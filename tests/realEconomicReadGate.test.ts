@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import { canReadRealEconomics } from "../lib/realEconomicReadGate"
-import { encodeJointReadIds } from "../lib/jointReadIds"
+import { encodeJointReadIds, jointReadIdLimit } from "../lib/jointReadIds"
 import { loadCatalogModule } from "./helpers/loadCatalogModule"
 import * as overlay from "../lib/publicEconomicOverlay"
 import * as research from "../lib/researchEconomic"
@@ -14,7 +14,7 @@ test("real economics is off by default, rejects malformed rollout, and selects e
   const on = { REAL_ECONOMICS_READ_ENABLED: "1", REAL_ECONOMICS_READ_EA_IDS: "12,123" }
   assert.equal(canReadRealEconomics("12", on), true)
   assert.equal(canReadRealEconomics("1", on), false)
-  for (const raw of ["", "12,12", "12, 13", "012", "12,", Array.from({ length: 1025 }, (_, i) => i + 1).join(",")])
+  for (const raw of ["", "12,12", "12, 13", "012", "12,", Array.from({ length: jointReadIdLimit + 1 }, (_, i) => i + 1).join(",")])
     assert.equal(canReadRealEconomics("12", { ...on, REAL_ECONOMICS_READ_EA_IDS: raw }), false)
   const expanded = { ...on, REAL_ECONOMICS_READ_EA_IDS: Array.from({ length: 297 }, (_, i) => i + 1).join(",") }
   assert.equal(canReadRealEconomics("297", expanded), true)
@@ -23,7 +23,21 @@ test("real economics is off by default, rejects malformed rollout, and selects e
   assert.equal(canReadRealEconomics("297", compressed), true)
   assert.equal(canReadRealEconomics("298", compressed), false)
   assert.equal(canReadRealEconomics("12", { ...on, REAL_ECONOMICS_READ_EA_IDS: "deflate:v1:bad!" }), false)
-  assert.equal(canReadRealEconomics("12", { ...on, REAL_ECONOMICS_READ_EA_IDS: encodeJointReadIds(Array.from({ length: 1025 }, (_, i) => String(i + 1))) }), false)
+  assert.equal(canReadRealEconomics("12", { ...on, REAL_ECONOMICS_READ_EA_IDS: encodeJointReadIds(Array.from({ length: 1025 }, (_, i) => String(i + 1))) }), true)
+})
+
+test("large economic rollouts retain exact selection and the shared decoder bound", () => {
+  for (const count of [7500, jointReadIdLimit]) {
+    const ids = Array.from({ length: count }, (_, i) => String(100000 + i))
+    for (const raw of [ids.join(","), encodeJointReadIds(ids)]) {
+      const env = { REAL_ECONOMICS_READ_ENABLED: "1", REAL_ECONOMICS_READ_EA_IDS: raw }
+      assert.equal(canReadRealEconomics(ids[0], env), true)
+      assert.equal(canReadRealEconomics(ids.at(-1), env), true)
+      assert.equal(canReadRealEconomics("99999", env), false)
+      assert.equal(canReadRealEconomics(String(100000 + count), env), false)
+      assert.equal(canReadRealEconomics(ids[0], { ...env, REAL_ECONOMICS_READ_ENABLED: "0" }), false)
+    }
+  }
 })
 
 function component(enabled: boolean, manual: object | undefined, published: object | undefined) {
