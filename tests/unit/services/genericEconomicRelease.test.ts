@@ -52,3 +52,35 @@ test("release configuration cannot silently read local files, fetch an artifact 
   assert.doesNotMatch(source, /node:fs|readFile|fetch\s*\(|console\.|NEXT_PUBLIC_|DIRECT_URL/)
   assert.doesNotMatch(readFileSync("lib/genericEconomicPublication.ts", "utf8"), /from ["']\.\/data\//)
 })
+
+function brotliConfiguration(value: unknown = syntheticGenericEconomicRelease()) {
+  const compressed = zlib.brotliCompressSync(JSON.stringify(value))
+  return { GENERIC_ECONOMICS_READ_ENABLED: "1", GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64: compressed.toString("base64"),
+    GENERIC_ECONOMICS_RELEASE_BROTLI_SHA256: crypto.createHash("sha256").update(compressed).digest("hex") }
+}
+
+test("Brotli transport preserves the entire release, approval gap and content hashes", () => {
+  const api = loader(), fixture = syntheticGenericEconomicRelease(), env = brotliConfiguration(fixture)
+  const decoded = api.readGenericEconomicRelease(env)!
+  assert.equal(JSON.stringify(decoded), JSON.stringify(fixture))
+  assert.equal(api.readGenericEconomicRelease(env), decoded)
+  assert.equal(policy.genericEconomicHash(decoded), policy.genericEconomicHash(api.readGenericEconomicRelease(configuration(fixture))))
+  assert.equal(decoded.approval.supplierConsentStatus, "MODEL_B_CONSENT_GAP")
+  assert.equal(api.readGenericEconomicRelease({ ...env, GENERIC_ECONOMICS_READ_ENABLED: "0" }), undefined)
+})
+
+test("Brotli rejects wrong hashes, ambiguous formats, corrupt data and excess decompression", () => {
+  const api = loader(), env = brotliConfiguration()
+  for (const patch of [{ GENERIC_ECONOMICS_RELEASE_BROTLI_SHA256: "0".repeat(64) },
+    { GENERIC_ECONOMICS_RELEASE_BROTLI_SHA256: "wrong" },
+    { GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64: env.GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64 + "\n" },
+    { GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64: "A".repeat(131076) },
+    { GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64: "!!!!" }])
+    assert.equal(api.readGenericEconomicRelease({ ...env, ...patch }), undefined)
+  assert.equal(api.readGenericEconomicRelease({ ...env, ...configuration() }), undefined)
+  assert.equal(api.readGenericEconomicRelease(brotliConfiguration({ padding: "x".repeat(1048577) })), undefined)
+  assert.equal(api.readGenericEconomicRelease(brotliConfiguration({})), undefined)
+  const malformed = Buffer.from("invalid brotli")
+  assert.equal(api.readGenericEconomicRelease({ ...env, GENERIC_ECONOMICS_RELEASE_BROTLI_BASE64: malformed.toString("base64"),
+    GENERIC_ECONOMICS_RELEASE_BROTLI_SHA256: crypto.createHash("sha256").update(malformed).digest("hex") }), undefined)
+})
