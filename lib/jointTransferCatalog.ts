@@ -23,8 +23,13 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
   const ids = (values: string[]) => values.length ? Prisma.sql`p."externalId" IN (${Prisma.join(values)})` : Prisma.sql`FALSE`
   const outside = overrides.length ? Prisma.sql`(p."externalId" IS NULL OR p."externalId" NOT IN (${Prisma.join(overrides)}))` : Prisma.sql`TRUE`
   const outsideWhere: Prisma.PlayerWhereInput = { OR: [{ externalId: null }, { externalId: { notIn: overrides } }] }
+  const membershipBounds: string[][] = [], legacyBounds: Prisma.PlayerWhereInput[] = []
+  let legacyAllowed = true, nameSearch: Prisma.PlayerWhereInput[] | undefined, clubSearch: Set<string> | undefined
+  let legacySearch: Prisma.PlayerWhereInput | undefined
   const matching = (f: (m: NonNullable<typeof selected[number]["member"]>) => boolean) => selected.filter(r => f(r.member!)).map(r => r.eaId)
   const bound = (values: string[], legacyWhere?: Prisma.PlayerWhereInput, legacySql?: Prisma.Sql) => {
+    membershipBounds.push(values)
+    if (legacyWhere) legacyBounds.push(legacyWhere); else legacyAllowed = false
     where.push({ OR: [{ externalId: { in: values } }, ...(context === "GAME" && legacyWhere ? [{ AND: [outsideWhere, legacyWhere] }] : [])] })
     sql.push(Prisma.sql`(${ids(values)}${context === "GAME" && legacySql ? Prisma.sql` OR (${outside} AND ${legacySql})` : Prisma.empty})`)
   }
@@ -34,8 +39,11 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
     const match = new RegExp(escaped, "iu")
     const values = matching(m => match.test(`${m.club?.name ?? ""} ${m.parentClub?.name ?? ""}`))
     const aliases = nationalitySearchAliases(params.search)
-    where.push({ OR: [{ name: { contains: params.search, mode: "insensitive" } }, { nationality: { contains: params.search, mode: "insensitive" } },
-      ...(aliases.length ? [{ nationality: { in: aliases, mode: "insensitive" as const } }] : []), { externalId: { in: values } },
+    nameSearch = [{ name: { contains: params.search, mode: "insensitive" } }, { nationality: { contains: params.search, mode: "insensitive" } },
+      ...(aliases.length ? [{ nationality: { in: aliases, mode: "insensitive" as const } }] : [])]
+    clubSearch = new Set(values)
+    legacySearch = { OR: [...nameSearch, { club: { is: { name: { contains: params.search, mode: "insensitive" } } } }] }
+    where.push({ OR: [...nameSearch, { externalId: { in: values } },
       ...(context === "GAME" ? [{ AND: [outsideWhere, { club: { is: { name: { contains: params.search, mode: "insensitive" as const } } } }] }] : [])] })
     sql.push(Prisma.sql`(p.name ILIKE ${pattern} OR p.nationality ILIKE ${pattern}${aliases.length ? Prisma.sql` OR p.nationality IN (${Prisma.join(aliases)})` : Prisma.empty}
       OR ${ids(values)}${context === "GAME" ? Prisma.sql` OR (${outside} AND c.name ILIKE ${pattern})` : Prisma.empty})`)
@@ -47,5 +55,28 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
   if (params.parentClub) bound(matching(m => m.parentClub?.id === params.parentClub))
   if (params.clubState) bound(matching(m => m.state === params.clubState))
   if (params.nationalTeam) bound(matching(m => m.context === "GAME" && m.nationalTeams.some(t => t.eaTeamId === params.nationalTeam)))
+  // Factor the disjoint selected/legacy branches once. Repeating NOT IN(overrides)
+  // for search, club and league can exceed Prisma's parameter budget at catalogue scale.
+  const exclusions = where.slice(0, excluded.length ? 1 : 0)
+  if (context === "REAL" || membershipBounds.length) {
+    let allowed = overrides.filter(id => !excluded.includes(id))
+    for (const values of membershipBounds) { const set = new Set(values); allowed = allowed.filter(id => set.has(id)) }
+    if (scope?.clubId && params.currentClub && params.currentClub !== scope.clubId) allowed = []
+    const selectedBranches: Prisma.PlayerWhereInput[] = nameSearch && clubSearch ? [
+      { externalId: { in: allowed.filter(id => clubSearch.has(id)) } },
+      { AND: [{ externalId: { in: allowed.filter(id => !clubSearch.has(id)) } }, { OR: nameSearch }] },
+    ] : [{ externalId: { in: allowed } }]
+    const branches: Prisma.PlayerWhereInput[] = [{ OR: selectedBranches }]
+    if (context === "GAME" && legacyAllowed && !(scope?.clubId && params.currentClub && params.currentClub !== scope.clubId))
+      branches.push({ AND: [outsideWhere, ...legacyBounds, ...(legacySearch ? [legacySearch] : [])] })
+    where.splice(0, where.length, ...exclusions, { OR: branches })
+  } else if (nameSearch && clubSearch && legacySearch) {
+    // Partition the override IDs: each is bound once even for a broad club search.
+    const nonmatching = overrides.filter(id => !clubSearch.has(id))
+    where.splice(0, where.length, ...exclusions, { OR: [...nameSearch, { AND: [
+      { OR: [{ externalId: null }, { externalId: { notIn: nonmatching } }] },
+      { OR: [{ externalId: { in: [...clubSearch] } }, { club: { is: { name: { contains: params.search, mode: "insensitive" } } } }] },
+    ] }] })
+  }
   return { where, sql: sql.length ? Prisma.join(sql, " AND ") : Prisma.sql`TRUE` }
 }
