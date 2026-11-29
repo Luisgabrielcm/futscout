@@ -8,11 +8,18 @@ export type GameClubSnapshot = {
   nativeTeamIds: string[]; nativeClubTeamIds: string[]
   membership: BoundMembership
   economicsZeroBefore: boolean
+  /** Explicit selection of a separately validated projection; the native observation remains immutable. */
+  projectionSelected?: true
 }
 
 export function validateGameClubSnapshot(payload: JointTransferPayload) {
   const selected = payload.gameClubSnapshot
   if (!selected) return
+  if (selected.projectionSelected !== undefined && (selected.projectionSelected !== true ||
+      payload.jointTransfer.futscoutProjection?.version !== 3 ||
+      payload.jointTransfer.futscoutProjection.status !== "READY" ||
+      !payload.jointTransfer.futscoutProjection.membership))
+    throw new Error("GAME_CLUB_SNAPSHOT_PROJECTION_SELECTION_INVALID")
   const m = selected.membership
   if (selected.version !== 1 || typeof selected.economicsZeroBefore !== "boolean" || m.context !== "GAME" ||
       !["CLUB", "FREE_AGENT"].includes(m.state) || (m.state === "CLUB") !== (m.club !== null) ||
