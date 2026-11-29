@@ -14,6 +14,7 @@
       "codex/generic-economics-publication": false,
       "codex/club-contexts-readers-preview": false,
       "beta-next": false,
+      "codex/fix-joint-catalog-parameter-budget": false,
       "codex/research-economic-null-club": false,
       "codex/context-reader-version-transition": false
     }
