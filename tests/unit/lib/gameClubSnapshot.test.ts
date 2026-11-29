@@ -5,6 +5,8 @@ import { jointTransferViews, validateJointTransferPayload } from "../../../lib/j
 import { selectedGameMembership } from "../../../lib/realGameProjection"
 import { zeroGameFreeAgentEconomics } from "../../../lib/publicEconomicOverlay"
 import { gameClubSnapshotDecision, transferDecisionReadScope } from "../../../lib/transferReadScope"
+import { projectionFixture } from "../../fixtures/realGameProjection"
+import { assessReviewedRealGameProjection, reviewedRealGamePolicyHash } from "../../../lib/realGameProjection"
 
 function fixture() {
   const p = jointFixture()
@@ -66,4 +68,45 @@ test("read scope explicitly separates GAME-only from preserved paired readers", 
   assert.deepEqual(transferDecisionReadScope(gameClubSnapshotDecision(h, "PAIRED_NATIVE")), { contexts: ["REAL", "GAME"], gameView: "EA_SNAPSHOT" })
   assert.deepEqual(transferDecisionReadScope(gameClubSnapshotDecision(h, "PAIRED_PROJECTED")), { contexts: ["REAL", "GAME"], gameView: "FUTSCOUT_PROJECTED" })
   assert.throws(() => transferDecisionReadScope("game-club-snapshot:v1:invalid:GAME"), /DECISION_INVALID/)
+})
+
+function selectedProjection() {
+  const f = projectionFixture()
+  f.eligibility.policyHash = reviewedRealGamePolicyHash
+  const p = f.candidate
+  p.jointTransfer.futscoutProjection = assessReviewedRealGameProjection(p, f.eligibility, f.movement, "2026-11-27")
+  p.gameClubSnapshot = { ...fixture().gameClubSnapshot!, membership: structuredClone(p.jointTransfer.game),
+    nativeTeamIds: ["10", "1370"], nativeClubTeamIds: ["10"], projectionSelected: true }
+  return p
+}
+test("an explicitly selected reviewed projection supersedes the native view without replacing its evidence", () => {
+  const p = selectedProjection(), native = structuredClone(p.gameClubSnapshot), source = structuredClone(p.game)
+  validateJointTransferPayload(p)
+  const views = jointTransferViews(p, "2026-11-27", "FUTSCOUT_PROJECTED")
+  assert.equal(views.game?.playingClub?.id, benfica.id)
+  assert.equal(views.game?.parentClub?.id, city.id)
+  assert.equal(views.game?.displayContext, "FUTSCOUT_PROJECTED")
+  assert.equal(views.snapshotGame?.playingClub?.id, city.id)
+  assert.equal(selectedGameMembership(p, true).club?.id, benfica.id)
+  assert.deepEqual(p.gameClubSnapshot, native); assert.deepEqual(p.game, source)
+  assert.deepEqual(views.game?.nationalTeams, p.jointTransfer.game.nationalTeams)
+  delete p.gameClubSnapshot!.projectionSelected
+  assert.equal(jointTransferViews(p, "2026-11-27", "FUTSCOUT_PROJECTED").game?.playingClub?.id, city.id)
+  assert.equal(selectedGameMembership(p, true).club?.id, city.id)
+})
+test("projection selection requires its reviewed payload and matching read scope", () => {
+  const p = selectedProjection()
+  assert.throws(() => jointTransferViews(p, "2026-11-27"), /PROJECTION_SCOPE_REQUIRED/)
+  assert.throws(() => selectedGameMembership(p, false), /PROJECTION_SCOPE_REQUIRED/)
+  delete p.jointTransfer.futscoutProjection
+  assert.throws(() => validateJointTransferPayload(p), /PROJECTION_SELECTION_INVALID/)
+})
+test("projection selection retains an existing GAME economic zero and never zeros REAL", () => {
+  const p = selectedProjection()
+  p.gameClubSnapshot!.economicsZeroBefore = true
+  const transferContexts = jointTransferViews(p, "2026-11-27", "FUTSCOUT_PROJECTED")
+  assert.equal(zeroGameFreeAgentEconomics({ transferContexts }), true)
+  assert.equal(zeroGameFreeAgentEconomics({ transferContexts }, "REAL"), false)
+  p.gameClubSnapshot!.economicsZeroBefore = false
+  assert.equal(jointTransferViews(p, "2026-11-27", "FUTSCOUT_PROJECTED").gameEconomicsZero, undefined)
 })

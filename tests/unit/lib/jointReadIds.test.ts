@@ -31,10 +31,10 @@ test("delta transport preserves unsorted IDs and rejects noncanonical numbers an
 
 
 test("expanded cohorts preserve prior IDs and appended IDs across the previous transport limit", () => {
-  const existing = Array.from({ length: 7789 }, (_, i) => String(800001 + i))
-  const added = Array.from({ length: 571 }, (_, i) => String(900001 + i)).reverse()
+  const existing = Array.from({ length: 15211 }, (_, i) => String(800001 + i))
+  const added = Array.from({ length: 2612 }, (_, i) => String(900001 + i)).reverse()
   const ids = [...existing, ...added]
-  assert(ids.length > 8192 && ids.length <= jointReadIdLimit)
+  assert(ids.length > 16384 && ids.length <= jointReadIdLimit)
   const decoded = decodeJointReadIds(encodeJointReadIds(ids))
   assert.deepEqual(decoded, ids)
   assert.deepEqual(decoded?.slice(0, existing.length), existing)
