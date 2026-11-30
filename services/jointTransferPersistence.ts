@@ -15,7 +15,8 @@ export function prepareJointTransferCommit(items: readonly JointCommitItem[], de
   if (!items.length || !decisionReference.trim() || new Set(items.map(i => i.payload.eaPlayerId)).size !== items.length) throw new Error("JOINT_COMMIT_SCOPE_INVALID")
   for (const item of items) validateJointTransferPayload(item.payload)
   if (isRealOnlyTransferDecision(decisionReference)) for (const item of items) {
-    if (item.expectedSelection !== null || item.expectedGameBaselineHash !== preservedGameHash(item.payload)) throw new Error("REAL_ONLY_NEW_SELECTION_AND_GAME_BASELINE_REQUIRED")
+    if (item.expectedSelection !== null && !isRealOnlyTransferDecision(item.expectedSelection.decisionReference) ||
+      item.expectedGameBaselineHash !== preservedGameHash(item.payload)) throw new Error("REAL_ONLY_NEW_SELECTION_AND_GAME_BASELINE_REQUIRED")
     validateRealOnlyMovement(item.payload, new Date().toISOString().slice(0, 10))
   }
   const inspected = inspectLoanBatch(items.flatMap(i => [i.payload.jointTransfer.game.loan, i.payload.jointTransfer.real?.loan,
@@ -69,6 +70,9 @@ export async function commitJointTransfers(db: Db, plan: JointCommit, authorizat
         const priorRevision = await tx.playerClubContextRevision.findUnique({ where: { id: current.revisionId } })
         if (!priorRevision || jointHash(priorRevision.payload) !== priorRevision.contentHash) throw new Error("JOINT_PREVIOUS_REVISION_INVALID")
         const prior = priorRevision.payload as unknown as Partial<JointTransferPayload>
+        if (isRealOnlyTransferDecision(plan.decisionReference) && (!isRealOnlyTransferDecision(current.decisionReference) ||
+          !prior.jointTransfer || prior.jointTransfer.futscoutProjection || preservedGameHash(prior as JointTransferPayload) !== item.expectedGameBaselineHash))
+          throw new Error("REAL_ONLY_PUBLISHED_GAME_BASELINE_CHANGED")
         if (prior.jointTransfer) {
           const transition = prepareJointTransferSynchronization({ before: [prior as JointTransferPayload], candidates: [payload],
             expectedBeforeHash: jointHash([prior]), asOf: new Date().toISOString().slice(0, 10), unverifiedRealEaIds: [] })

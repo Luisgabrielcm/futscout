@@ -109,6 +109,66 @@ function persistenceFixture(clubs = [city, benfica]) {
   return { db: db as unknown as Parameters<typeof commitJointTransfers>[0], state: () => state, protectedState, item }
 }
 
+function realOnlyConfirmationItem(f: ReturnType<typeof persistenceFixture>) {
+  const item = f.item(), p = item.payload
+  p.jointTransfer.real!.loan = null; p.jointTransfer.real!.parentClub = null
+  p.jointTransfer.movements = [{ eaId: p.eaPlayerId, context: "REAL", kind: "CURRENT_CLUB_CONFIRMED",
+    sourceUrl: p.real!.sourceUrl, evidenceHash: p.real!.evidenceHash, evidenceConfirmed: true, effectiveAt: null }]
+  item.expectedGameBaselineHash = preservedGameHash(p)
+  return item
+}
+
+function realOnlyStatusUpdate(item: JointCommitItem, expectedSelection: NonNullable<JointCommitItem["expectedSelection"]>) {
+  const next = structuredClone(item), p = next.payload
+  next.expectedSelection = expectedSelection
+  p.real!.status = "RETIRED"; p.real!.club = null
+  p.jointTransfer.real!.state = "RETIRED"; p.jointTransfer.real!.club = null
+  p.jointTransfer.movements = [{ eaId: p.eaPlayerId, context: "REAL", kind: "RETIREMENT_CONFIRMED",
+    sourceUrl: p.real!.sourceUrl, evidenceHash: p.real!.evidenceHash, evidenceConfirmed: true, effectiveAt: null }]
+  return next
+}
+
+test("REAL-only existing selection updates retain GAME, replay and rollback by version", async () => {
+  const f = persistenceFixture(), initial = realOnlyConfirmationItem(f), protectedBefore = structuredClone(f.protectedState)
+  const first = prepareJointTransferCommit([initial], realOnlyTransferDecision("a".repeat(64)))
+  const before = await commitJointTransfers(f.db, first, { target: "DISPOSABLE", approvedBatchHash: first.batchHash })
+  const update = realOnlyStatusUpdate(initial, before.entries[0].applied)
+  const plan = prepareJointTransferCommit([update], realOnlyTransferDecision("b".repeat(64)))
+  const receipt = await commitJointTransfers(f.db, plan, { target: "DISPOSABLE", approvedBatchHash: plan.batchHash })
+  assert.equal(receipt.entries[0].applied.version, 2)
+  assert.equal(preservedGameHash(update.payload), preservedGameHash(initial.payload))
+  assert.deepEqual(await commitJointTransfers(f.db, plan, { target: "DISPOSABLE", approvedBatchHash: plan.batchHash }), receipt)
+  await rollbackJointTransfers(f.db, receipt, jointHash(receipt))
+  assert.equal(f.state().selections.get(initial.payload.eaPlayerId)!.revisionId, before.entries[0].applied.revisionId)
+  assert.equal(f.state().selections.get(initial.payload.eaPlayerId)!.version, 3)
+  assert.equal(f.state().revisions.size, 2); assert.deepEqual(f.protectedState, protectedBefore)
+})
+
+test("REAL-only existing update checks the stored GAME baseline before writing", async () => {
+  const f = persistenceFixture(), initial = realOnlyConfirmationItem(f)
+  const first = prepareJointTransferCommit([initial], realOnlyTransferDecision("a".repeat(64)))
+  const before = await commitJointTransfers(f.db, first, { target: "DISPOSABLE", approvedBatchHash: first.batchHash })
+  const update = realOnlyStatusUpdate(initial, before.entries[0].applied)
+  update.payload.game.evidenceHash = "f".repeat(64)
+  update.expectedGameBaselineHash = preservedGameHash(update.payload)
+  const plan = prepareJointTransferCommit([update], realOnlyTransferDecision("b".repeat(64)))
+  await assert.rejects(commitJointTransfers(f.db, plan, { target: "DISPOSABLE", approvedBatchHash: plan.batchHash }), /REAL_ONLY_PUBLISHED_GAME_BASELINE_CHANGED/)
+  assert.equal(f.state().revisions.size, 1)
+  assert.equal(f.state().selections.get(initial.payload.eaPlayerId)!.version, 1)
+})
+
+test("REAL-only existing update rejects paired selections and intervening edits", async () => {
+  const f = persistenceFixture(), initial = realOnlyConfirmationItem(f)
+  const first = prepareJointTransferCommit([initial], realOnlyTransferDecision("a".repeat(64)))
+  const before = await commitJointTransfers(f.db, first, { target: "DISPOSABLE", approvedBatchHash: first.batchHash })
+  const update = realOnlyStatusUpdate(initial, before.entries[0].applied)
+  assert.throws(() => prepareJointTransferCommit([{ ...update, expectedSelection: { ...update.expectedSelection!, decisionReference: "approved-joint" } }], realOnlyTransferDecision("b".repeat(64))), /NEW_SELECTION/)
+  const plan = prepareJointTransferCommit([update], realOnlyTransferDecision("b".repeat(64)))
+  f.state().selections.get(initial.payload.eaPlayerId)!.version = 2
+  await assert.rejects(commitJointTransfers(f.db, plan, { target: "DISPOSABLE", approvedBatchHash: plan.batchHash }), /JOINT_SELECTION_CAS_CONFLICT/)
+  assert.equal(f.state().revisions.size, 1)
+})
+
 test("verified REAL brand alias binds by exact EA ID, slug and league without changing signed names", async () => {
   const real = { ...benfica, eaId: "115845", name: "Atalanta" }, registered = { ...real, name: "Bergamo Calcio" }
   const make = (f: ReturnType<typeof persistenceFixture>) => {

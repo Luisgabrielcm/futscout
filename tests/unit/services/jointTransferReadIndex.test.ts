@@ -1,18 +1,21 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { performance } from "node:perf_hooks"
+import { createHash } from "node:crypto"
+import { join } from "node:path"
 import { canonicalJson } from "../../../lib/clubContexts"
 import { jointHash, jointReadConfiguration, verifyJointReadIndex, extendJointReadIndex, jointReadIndexLimit, type JointReadIndex } from "../../../lib/jointTransferContexts"
 import { assessRealGameProjection, realGamePolicyHash } from "../../../lib/realGameProjection"
 import { projectionFixture } from "../../fixtures/realGameProjection"
 import { city, benfica } from "../../fixtures/jointTransfer"
 import { realOnlyTransferDecision } from "../../../lib/transferReadScope"
+import * as scopeIds from "../../../lib/jointReadIds"
 import { encodeJointReadIds } from "../../../lib/jointReadIds"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { jointCatalogFilter } from "../../../lib/jointTransferCatalog"
 
 const date = "2026-11-17"
-function fixture(count = 361) {
+function fixture(count = 361, scopeFile?: typeof import("../../../services/jointReadScopeFile.server")) {
   const rows = Array.from({ length: count }, (_, i) => {
     const f = projectionFixture(String(800001 + i))
     if (i >= 34) {
@@ -47,10 +50,39 @@ function fixture(count = 361) {
   } }, club: { findMany: async (query: unknown) => { queries.push({ kind: "clubs", ids: [], query, bytes: 0 }); return clubRows } } }
   const reader = loadCatalogModule<typeof import("../../../services/jointTransferRead.server")>("services/jointTransferRead.server.ts", {
     "server-only": {}, "../lib/prisma": { prisma: db }, "../lib/clubContexts": { canonicalJson },
+    "./jointReadScopeFile.server": scopeFile,
   })
   return { rows, index, env, queries, clubRows, reader, setAfterHeaders: (fn: () => void) => { afterHeaders = fn },
     db: db as unknown as NonNullable<Parameters<typeof reader.readJointTransferSelections>[1]> }
 }
+
+test("server scope file authenticates exact ordered IDs and existing DB pins before reading bodies", async () => {
+  const ids = ["800001", "800002"], contents = Buffer.from(ids.join(","))
+  const digest = createHash("sha256").update(contents).digest("hex")
+  let reads = 0
+  const file = loadCatalogModule<typeof import("../../../services/jointReadScopeFile.server")>("services/jointReadScopeFile.server.ts", {
+    "server-only": {}, "node:crypto": { createHash }, "node:path": { join }, "../lib/jointReadIds": scopeIds,
+    "node:fs": { readFileSync: (path: string) => {
+      reads++
+      assert.equal(path, join("server-root", "private", "joint-reader-scope", digest + ".ids"))
+      return contents
+    } },
+  }, { process: { cwd: () => "server-root" } })
+  const f = fixture(2, file)
+  f.env.JOINT_TRANSFER_READ_EA_IDS = "file:v1:" + digest
+  assert.deepEqual([...(await f.reader.readJointTransferSelections([ids[0]], f.db, f.env, date)).keys()], [ids[0]])
+  assert.equal((await f.reader.readJointTransferSelections(["999"], f.db, f.env, date)).size, 0)
+  assert.equal(reads, 1)
+  assert.deepEqual(f.queries.map(q => q.kind), ["headers", "payloads", "clubs"])
+  f.rows[1].version++
+  await assert.rejects(f.reader.readJointTransferSelections([ids[0]], f.db, f.env, date), /APPROVED_INDEX_CHANGED/)
+  assert.throws(() => file.loadJointReadScopeFile("../outside"), /INVALID_SCOPE_FILE/)
+  const damaged = loadCatalogModule<typeof file>("services/jointReadScopeFile.server.ts", {
+    "server-only": {}, "node:crypto": { createHash }, "node:path": { join }, "../lib/jointReadIds": scopeIds,
+    "node:fs": { readFileSync: () => Buffer.from("800001,800003") },
+  }, { process: { cwd: () => "server-root" } })
+  assert.throws(() => damaged.loadJointReadScopeFile(digest), /SCOPE_FILE_CHANGED/)
+})
 
 function transitionFixture() {
   const f = fixture(2)

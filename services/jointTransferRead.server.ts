@@ -17,8 +17,12 @@ class ApprovedIndexReadRace extends Error {
 
 export async function readJointTransferSelections(ids?: readonly (string | null)[], db: Pick<PrismaClient, "playerClubContextSelection" | "club"> = prisma,
   env: Readonly<Record<string, string | undefined>> = process.env, asOf = new Date().toISOString().slice(0, 10)): Promise<Map<string, JointSelection>> {
-  const config = jointReadConfiguration(env)
-  if (!config) return new Map()
+  const configured = jointReadConfiguration(env)
+  if (!configured) return new Map()
+  const config = configured.source === "DATABASE_INDEX_FILE"
+    ? { ...configured, source: "DATABASE_INDEX" as const,
+      eaIds: (await import("./jointReadScopeFile.server")).loadJointReadScopeFile(configured.scopeHash) }
+    : configured
   try {
     return await readAuthenticatedSelections(ids, db, env, asOf, config)
   } catch (error) {
@@ -30,7 +34,7 @@ export async function readJointTransferSelections(ids?: readonly (string | null)
 
 async function readAuthenticatedSelections(ids: readonly (string | null)[] | undefined,
   db: Pick<PrismaClient, "playerClubContextSelection" | "club">, env: Readonly<Record<string, string | undefined>>,
-  asOf: string, config: JointReadConfiguration): Promise<Map<string, JointSelection>> {
+  asOf: string, config: Exclude<JointReadConfiguration, { source: "DATABASE_INDEX_FILE" }>): Promise<Map<string, JointSelection>> {
   const configuredIds = config.source === "INLINE" ? config.manifest.entries.map(e => e.eaId) : config.eaIds
   const requested = ids ? new Set(ids) : null
   if (requested && !configuredIds.some(id => requested.has(id))) return new Map()
