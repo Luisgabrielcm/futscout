@@ -135,6 +135,8 @@ export type JointReadConfiguration = { source: "INLINE"; manifest: JointReadMani
   source: "DATABASE"; eaIds: string[]; selectionVersion: number; manifestHash: string
 } | {
   source: "DATABASE_INDEX"; eaIds: string[]; manifestHash: string; transitionHashes?: readonly [string, string]
+} | {
+  source: "DATABASE_INDEX_FILE"; scopeHash: string; manifestHash: string; transitionHashes?: readonly [string, string]
 }
 
 export const jointReadIndexLimit = jointReadIdLimit
@@ -184,13 +186,19 @@ export function jointReadConfiguration(env: Readonly<Record<string, string | und
     !sha.test(env.JOINT_TRANSFER_READ_MANIFEST_SHA256 ?? "")) return null
   const rawIds = env.JOINT_TRANSFER_READ_EA_IDS ?? "", rawVersion = env.JOINT_TRANSFER_READ_SELECTION_VERSION ?? ""
   if (env.JOINT_TRANSFER_READ_MANIFEST_SOURCE === "DATABASE_INDEX") {
-    const eaIds = decodeJointReadIds(rawIds)
-    if (env.JOINT_TRANSFER_READ_SELECTION_VERSION !== undefined || !eaIds) return null
+    if (env.JOINT_TRANSFER_READ_SELECTION_VERSION !== undefined) return null
     const hashes = transitionEnabled === "1" ? (transitionRaw ?? "").split(",") : []
     if (transitionEnabled === "1" && (hashes.length !== 2 || hashes.some(h => !sha.test(h)) ||
       new Set([env.JOINT_TRANSFER_READ_MANIFEST_SHA256!, ...hashes]).size !== 3)) return null
-    return { source: "DATABASE_INDEX", eaIds, manifestHash: env.JOINT_TRANSFER_READ_MANIFEST_SHA256!,
+    const pins = { manifestHash: env.JOINT_TRANSFER_READ_MANIFEST_SHA256!,
       ...(transitionEnabled === "1" ? { transitionHashes: hashes as [string, string] } : {}) }
+    if (rawIds.startsWith("file:v1:")) {
+      const scopeHash = rawIds.slice(8)
+      if (!sha.test(scopeHash) || scopeHash.length !== 64) throw new Error("JOINT_INVALID_SCOPE_FILE_REFERENCE")
+      return { source: "DATABASE_INDEX_FILE", scopeHash, ...pins }
+    }
+    const eaIds = decodeJointReadIds(rawIds)
+    return eaIds ? { source: "DATABASE_INDEX", eaIds, ...pins } : null
   }
   const eaIds = rawIds.split(","), selectionVersion = Number(rawVersion)
   if (rawIds.length > 200 || !eaIds.length || eaIds.length > 10 || new Set(eaIds).size !== eaIds.length ||
