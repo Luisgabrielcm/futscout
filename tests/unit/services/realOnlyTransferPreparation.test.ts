@@ -25,6 +25,30 @@ function candidate(eaId = "800001", loan = true): RealOnlyTransferCandidate {
 }
 const plan = (rows: RealOnlyTransferCandidate[]) => prepareRealOnlyTransferBatch({ candidates: rows, excludedEaIds: [], asOf })
 
+test("a REAL-only recall or return requires the independently confirmed closed episode and reverse route", () => {
+  for (const kind of ["LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED"] as const) {
+    const c = candidate("800444", false)
+    c.patch.movement.kind = kind
+    c.patch.movement.effectiveAt = kind === "LOAN_RECALL_CONFIRMED" ? asOf : null
+    const episode = jointFixture("800444").jointTransfer.real!.loan!
+    const closed = { ...episode, playingClub: city, parentClub: benfica, state: "RETURN_CONFIRMED" as const,
+      startsAt: null, endsAt: c.patch.movement.effectiveAt, evidence: { ...episode.evidence,
+        url: c.patch.movement.sourceUrl, contentHash: c.patch.movement.evidenceHash, evidenceDate: asOf } }
+    assert.equal(plan([c]).eligible, 0)
+    c.patch.history = [closed]
+    const result = plan([c])
+    assert.equal(result.eligible, 1, JSON.stringify(result.pending))
+    assert.equal(result.recalls + result.loanReturns, 1)
+    assert.equal(result.transfers + result.loans, 0)
+    assert.equal(preservedGameHash(result.batches[0].updates[0].payload), preservedGameHash(c.base))
+    for (const invalid of [{ ...closed, parentClub: city }, { ...closed, chronologyConfirmed: false },
+      { ...closed, endsAt: "2026-11-19" }, { ...closed, evidence: { ...closed.evidence, contentHash: "f".repeat(64) } }]) {
+      c.patch.history = [invalid]
+      assert.equal(plan([c]).eligible, 0)
+    }
+  }
+})
+
 test("REAL-only loan and transfer retain the exact GAME snapshot, national team and movement history", () => {
   for (const loan of [true, false]) {
     const c = candidate("800001", loan), original = structuredClone(c), r = plan([c])
