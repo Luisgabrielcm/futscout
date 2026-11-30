@@ -18,7 +18,7 @@ export function prepareRealOnlyTransferBatch(input: { candidates: readonly RealO
   if (!Number.isInteger(chunk) || chunk < 1 || chunk > 200) throw new Error("REAL_ONLY_CHUNK_INVALID")
   const excluded = new Set(input.excludedEaIds), grouped = new Map<string, RealOnlyTransferCandidate[]>()
   for (const c of input.candidates) grouped.set(c.base.eaPlayerId, [...grouped.get(c.base.eaPlayerId) ?? [], c])
-  const eligible: { eaId: string; payload: JointTransferPayload; expectedGameBaselineHash: string; category: "REAL_ONLY_TRANSFER" | "REAL_ONLY_LOAN" | "REAL_ONLY_CLUB_CONFIRMATION" | "REAL_ONLY_FREE_AGENT" | "REAL_ONLY_RETIRED"; gamePendingReasons: readonly string[] }[] = []
+  const eligible: { eaId: string; payload: JointTransferPayload; expectedGameBaselineHash: string; category: ReturnType<typeof prepareRealOnlyPayload>["category"]; gamePendingReasons: readonly string[] }[] = []
   const pending: { eaId: string; reasons: string[] }[] = [], duplicatesAvoided: string[] = []
   for (const [eaId, rows] of grouped) {
     if (excluded.has(eaId)) { duplicatesAvoided.push(eaId); continue }
@@ -56,6 +56,8 @@ export function prepareRealOnlyTransferBatch(input: { candidates: readonly RealO
     checkpoint.completedBatchIds.some(id => !batches.some(b => b.batchId === id))) throw new Error("REAL_ONLY_CHECKPOINT_MISMATCH")
   return { version: 1, inputHash, checkpoint, batches, remainingBatches: batches.filter(b => !checkpoint.completedBatchIds.includes(b.batchId)), eligible: eligible.length,
     transfers: eligible.filter(r => r.category === "REAL_ONLY_TRANSFER").length, loans: eligible.filter(r => r.category === "REAL_ONLY_LOAN").length,
+    recalls: eligible.filter(r => r.category === "REAL_ONLY_LOAN_RECALL").length,
+    loanReturns: eligible.filter(r => r.category === "REAL_ONLY_LOAN_RETURN").length,
     clubConfirmations: eligible.filter(r => r.category === "REAL_ONLY_CLUB_CONFIRMATION").length,
     freeAgents: eligible.filter(r => r.category === "REAL_ONLY_FREE_AGENT").length,
     retirements: eligible.filter(r => r.category === "REAL_ONLY_RETIRED").length,

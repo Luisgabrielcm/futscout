@@ -9,7 +9,7 @@ export function validateRealOnlyMovement(p: JointTransferPayload, asOf: string) 
   validateJointTransferPayload(p)
   if (!p.real || !p.jointTransfer.real || p.jointTransfer.futscoutProjection) throw new Error("REAL_ONLY_INDEPENDENT_CONTEXT_REQUIRED")
   const m = p.jointTransfer.movements.at(-1), real = p.jointTransfer.real
-  if (!m || m.context !== "REAL" || !m.evidenceConfirmed || !["PERMANENT_TRANSFER", "LOAN_TO_PERMANENT", "LOAN_START", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(m.kind))
+  if (!m || m.context !== "REAL" || !m.evidenceConfirmed || !["PERMANENT_TRANSFER", "LOAN_TO_PERMANENT", "LOAN_START", "LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(m.kind))
     throw new Error("REAL_ONLY_EXPLICIT_MOVEMENT_REQUIRED")
   if (m.evidenceHash !== p.real.evidenceHash || m.sourceUrl !== p.real.sourceUrl)
     throw new Error("REAL_ONLY_MOVEMENT_BINDING_REQUIRED")
@@ -26,6 +26,16 @@ export function validateRealOnlyMovement(p: JointTransferPayload, asOf: string) 
     return "REAL_ONLY_CLUB_CONFIRMATION" as const
   }
   if (!m.route || m.route.toClub.id !== real.club?.id) throw new Error("REAL_ONLY_MOVEMENT_BINDING_REQUIRED")
+  if (m.kind === "LOAN_RETURN_CONFIRMED" || m.kind === "LOAN_RECALL_CONFIRMED") {
+    const closed = p.jointTransfer.history.filter(episode => episode.context === "REAL" && episode.state === "RETURN_CONFIRMED" &&
+      episode.playingClub.id === m.route?.fromClub?.id && episode.parentClub.id === real.club?.id &&
+      episode.evidence.url === m.sourceUrl && episode.evidence.contentHash === m.evidenceHash &&
+      episode.identityConfirmed && episode.chronologyConfirmed && episode.movementTypeConfirmed)
+    if (real.loan || real.parentClub || closed.length !== 1 || closed[0].endsAt !== m.effectiveAt ||
+      (closed[0].evidence.evidenceDate ?? asOf) > asOf || (closed[0].startsAt ?? asOf) > asOf)
+      throw new Error("REAL_ONLY_DOCUMENTED_LOAN_CLOSURE_REQUIRED")
+    return m.kind === "LOAN_RECALL_CONFIRMED" ? "REAL_ONLY_LOAN_RECALL" as const : "REAL_ONLY_LOAN_RETURN" as const
+  }
   if (m.kind === "LOAN_START") {
     if (!real.loan || loanEffectiveState(real.loan, asOf) !== "ACTIVE" || m.route.fromClub?.id !== real.parentClub?.id || m.route.fromState !== "CLUB" ||
       real.loan.evidence.contentHash !== m.evidenceHash || real.loan.evidence.url !== m.sourceUrl)
