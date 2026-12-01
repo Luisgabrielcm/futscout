@@ -110,3 +110,51 @@ test("projection selection retains an existing GAME economic zero and never zero
   p.gameClubSnapshot!.economicsZeroBefore = false
   assert.equal(jointTransferViews(p, "2026-11-27", "FUTSCOUT_PROJECTED").gameEconomicsZero, undefined)
 })
+
+function absentFromSelectedFile() {
+  const p = fixture(), selected = p.gameClubSnapshot!
+  selected.snapshot = { ...selected.snapshot, origin: "GAME_SQUAD_FILE", platform: "PC64", gameBuild: "1199",
+    rosterVersion: "synthetic-1199; file date 2026-11-23", effectiveAt: null,
+    effectiveDateEvidence: null, approvedForCareer: false }
+  selected.membership = { ...selected.membership, state: "NOT_IN_SQUAD", club: null, parentClub: null, loan: null }
+  selected.nativeTeamIds = []; selected.nativeClubTeamIds = []
+  selected.absence = { eaPlayerId: p.eaPlayerId, snapshotHash: selected.snapshot.contentHash, matchedBy: "EA_ID", playerFound: false }
+  return p
+}
+test("exact-ID absence is bound to the selected file while original GAME, REAL, nationals and economics survive", () => {
+  const p = absentFromSelectedFile(), original = jointFixture()
+  validateJointTransferPayload(p)
+  const views = jointTransferViews(p, "2026-12-01")
+  assert.equal(views.game?.clubLabel, "Não encontrado neste squad")
+  assert.equal(views.game?.playingClub, null)
+  assert.equal(views.game?.evidence?.snapshot?.contentHash, p.gameClubSnapshot!.snapshot.contentHash)
+  assert.deepEqual(views.game?.nationalTeams, original.jointTransfer.game.nationalTeams)
+  assert.deepEqual(p.game, original.game); assert.deepEqual(p.jointTransfer, original.jointTransfer)
+  assert.deepEqual(views.real, jointTransferViews(original, "2026-12-01").real)
+  assert.equal(views.snapshotGame?.playingClub?.id, city.id)
+  assert.equal(selectedGameMembership(p, false).state, "NOT_IN_SQUAD")
+  assert.equal(zeroGameFreeAgentEconomics({ transferContexts: views }), false)
+  p.gameClubSnapshot!.economicsZeroBefore = true
+  assert.equal(zeroGameFreeAgentEconomics({ transferContexts: jointTransferViews(p, "2026-12-01") }), true)
+})
+test("absence cannot be inferred from a template, another EA ID, a different hash or an unspecified file version", () => {
+  const mutations: ((p: ReturnType<typeof absentFromSelectedFile>) => void)[] = [
+    p => { delete p.gameClubSnapshot!.absence },
+    p => { p.gameClubSnapshot!.absence!.eaPlayerId = "999999" },
+    p => { p.gameClubSnapshot!.absence!.snapshotHash = "0".repeat(64) },
+    p => { p.gameClubSnapshot!.snapshot.origin = "THIRD_PARTY_TEMPLATE" },
+    p => { p.gameClubSnapshot!.snapshot.gameBuild = null },
+    p => { p.gameClubSnapshot!.snapshot.rosterVersion = null },
+    p => { p.gameClubSnapshot!.snapshot.platform = null },
+    p => { p.gameClubSnapshot!.membership.club = benfica },
+    p => { p.gameClubSnapshot!.membership.parentClub = city },
+    p => { p.gameClubSnapshot!.membership.loan = structuredClone(p.jointTransfer.real!.loan) },
+    p => { p.gameClubSnapshot!.nativeTeamIds = ["111592"] },
+  ]
+  for (const mutate of mutations) { const p = absentFromSelectedFile(); mutate(p)
+    assert.throws(() => validateJointTransferPayload(p), /GAME_CLUB_SNAPSHOT_ABSENCE_EVIDENCE_REQUIRED/) }
+  const changedNationals = absentFromSelectedFile(); changedNationals.gameClubSnapshot!.membership.nationalTeams = []
+  assert.throws(() => validateJointTransferPayload(changedNationals), /GAME_CLUB_SNAPSHOT_INVALID/)
+  const freeAgent = fixture(); freeAgent.gameClubSnapshot!.absence = absentFromSelectedFile().gameClubSnapshot!.absence
+  assert.throws(() => validateJointTransferPayload(freeAgent), /GAME_CLUB_SNAPSHOT_ABSENCE_STATE_REQUIRED/)
+})
