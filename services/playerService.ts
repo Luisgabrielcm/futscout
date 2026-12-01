@@ -33,6 +33,7 @@ import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
 import { readGenericGameWage } from "../lib/genericGameWage.server"
+import { zeroGameSalary } from "../lib/publicEconomicOverlay"
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>): Promise<Player[]> {
@@ -57,6 +58,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
       ?? (withWage ? readGenericGameWage(databasePlayer, context) : undefined)
     if (wage) player.wage = wage
     const selection = joint.get(databasePlayer.externalId ?? "")
+    if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts }, context)) player.gameSalaryZero = true
     if (!apply || !(context === "GAME" ? selection?.views.game : selection?.views.real)) return player
     const shown = apply(player, joint.get(databasePlayer.externalId ?? ""), context) as Player
     if (shown.club?.id) shown.club.asset = assets.clubs.get(shown.club.id) ?? null

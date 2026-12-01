@@ -4,12 +4,17 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { zeroGameSalary, publicContractUntil } from "../../../lib/publicEconomicOverlay"
 import { jointTransferViews } from "../../../lib/jointTransferContexts"
-import { jointFixture } from "../../fixtures/jointTransfer"
+import { jointFixture, jointEnvironment } from "../../fixtures/jointTransfer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import type { PublishedWage } from "../../../lib/wagePublication"
+import * as mapper from "../../../mappers/mapDatabasePlayer"
+import * as catalogOrder from "../../../lib/playerCatalogOrder"
+import * as playerSelections from "../../../lib/playerSelections"
+import * as comparison from "../../../lib/playerComparison"
+import { jointCatalogFilter } from "../../../lib/jointTransferCatalog"
 
 const base = jointTransferViews(jointFixture(), "2026-12-01")
 const player = mapDatabasePlayer(catalogPlayer({ marketValue: BigInt(765432) }))
@@ -59,4 +64,63 @@ test("real unemployment zeros GAME salary even if a historic EA squad still has 
     real: { ...base.real!, clubState: "FREE_AGENT" as const, playingClub: null } } }
   assert.equal(zeroGameSalary(selected), true)
   assert.equal(zeroGameSalary(selected, "REAL"), false)
+})
+
+test("the salary-only DTO flag is true-only and cannot zero REAL remuneration", () => {
+  assert.equal(zeroGameSalary({ gameSalaryZero: true }), true)
+  assert.equal(zeroGameSalary({ gameSalaryZero: true }, "REAL"), false)
+  assert.equal(zeroGameSalary({ gameSalaryZero: false }), false)
+  assert.equal(zeroGameSalary({ gameSalaryZero: false, transferContexts: { ...base, game: null,
+    real: { ...base.real!, clubState: "FREE_AGENT", playingClub: null } } }), true)
+})
+
+for (const state of ["FREE_AGENT", "RETIRED"] as const) test(`REAL-only ${state}: services retain legacy GAME club and carry salary zero through cards, profile and comparison`, async () => {
+  const payload = jointFixture(), views = { ...base, game: null,
+    real: { ...base.real!, clubState: state, playingClub: null } }
+  const row = catalogPlayer({ externalId: payload.eaPlayerId, club: { id: "legacy-club", name: "Legacy GAME club", imageUrl: null,
+    league: { id: "legacy-league", name: "Legacy league", slug: "legacy-league" } } })
+  const before = structuredClone(row)
+  const selections = new Map([[payload.eaPlayerId, { payload, views }]])
+  const deps = {
+    "server-only": {}, "../lib/prisma": { prisma: { player: {
+      count: async () => 1, findMany: async () => [row], findUnique: async () => row,
+    } } }, "../mappers/mapDatabasePlayer": mapper, "../lib/playerCatalogOrder": catalogOrder,
+    "../lib/playerSelections": playerSelections,
+    "../lib/jointTransferCatalog": { jointCatalogFilter },
+    "./jointTransferRead.server": { readJointTransferSelections: async () => selections,
+      applyJointPlayerPresentation: () => { throw Error("GAME_NULL_MUST_NOT_CHANGE_CLUB_PRESENTATION") } },
+    "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
+    "./adminEconomic.server": { readManualEconomics: async () => new Map(), manualWage: () => wage },
+  }
+  const globals = { process: { env: jointEnvironment([payload], ["REAL"]) } }
+  const catalog = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", deps, globals)
+  const result = (await catalog.getPlayers()).players[0]
+  assert.equal(result.gameSalaryZero, true)
+  assert.equal(result.transferContexts, undefined)
+  assert.equal(result.club?.name, "Legacy GAME club")
+  assert.equal(result.wage?.weeklyEur, 123456)
+  const card = renderToStaticMarkup(createElement(Card, { ...result, club: result.club?.name ?? null }))
+  assert.match(card, /Legacy GAME club/); assert.match(card, /data-game-salary="zeroed"/); assert.doesNotMatch(card, /123[.,]456/)
+  const profile = await catalog.getPlayerBySlug(row.slug)
+  assert.equal(profile?.status, "ready")
+  if (profile?.status !== "ready") throw Error("EXPECTED_READY_PROFILE")
+  assert.equal(profile.player.gameSalaryZero, true)
+  assert.equal(profile.player.transferContexts, undefined)
+  const header = renderToStaticMarkup(createElement(Header, { player: profile.player, wage }))
+  assert.match(header, /Legacy GAME club/); assert.match(header, /data-game-salary="zeroed"/); assert.doesNotMatch(header, /123[.,]456/)
+  const selectedService = loadCatalogModule<typeof import("../../../services/playerSelectionService")>("services/playerSelectionService.ts", deps, globals)
+  for (const limit of [2, playerSelections.FAVORITES_LIMIT] as const) {
+    const selected = (await selectedService.getSelectedPlayers([row.slug], limit))[0]
+    assert.equal(selected.gameSalaryZero, true)
+    assert.equal(selected.transferContexts, undefined)
+    assert.equal(selected.club, "Legacy GAME club")
+    const selectedCard = renderToStaticMarkup(createElement(Card, selected))
+    assert.match(selectedCard, /Legacy GAME club/); assert.match(selectedCard, /data-game-salary="zeroed"/); assert.doesNotMatch(selectedCard, /123[.,]456/)
+    const { default: Comparison } = loadCatalogModule<typeof import("../../../app/components/PlayerComparison")>("app/components/PlayerComparison.tsx", {
+      ...dependencies, "../../lib/playerComparison": comparison,
+    })
+    const compared = renderToStaticMarkup(createElement(Comparison, { players: [selected, { ...selected, id: "control", slug: "control", wage: undefined, gameSalaryZero: undefined }] }))
+    assert.match(compared, /Legacy GAME club/); assert.match(compared, /data-game-salary="zeroed"/); assert.doesNotMatch(compared, /123[.,]456/)
+  }
+  assert.deepEqual(row, before)
 })
