@@ -8,9 +8,10 @@ import type { JointTransferViews } from "./jointTransferContexts"
 export type PublicEconomicOverlay = { contract?: ResearchContract; clause?: ClausePayload }
 
 /** Salary-only display policy. REAL remuneration and all persisted economics remain untouched. */
-export function zeroGameSalary(player: Parameters<typeof zeroGameFreeAgentEconomics>[0],
+export function zeroGameSalary(player: Parameters<typeof zeroGameFreeAgentEconomics>[0] & { gameSalaryZero?: boolean },
   context = player.transferContext ?? "GAME"): boolean {
   if (context !== "GAME") return false
+  if (player.gameSalaryZero === true) return true
   const views = player.transferContexts
   if (views?.real && ["FREE_AGENT", "RETIRED"].includes(views.real.clubState)) return true
   if (player.clubContexts?.real && ["FREE_AGENT", "RETIRED"].includes(player.clubContexts.real.status)) return true

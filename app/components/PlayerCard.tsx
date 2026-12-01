@@ -24,6 +24,7 @@ type PlayerCardProps = {
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
   transferContext?: "GAME" | "REAL"
+  gameSalaryZero?: boolean
   locale?: Locale
   id?: string
   wage?: PublishedWage
@@ -63,7 +64,7 @@ type PlayerCardProps = {
 ======================================== */
 
 export default function PlayerCard({ locale = "pt",
-  transferContexts, clubContexts, transferContext = "GAME",
+  transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero,
   id,
   wage,
   name,
@@ -93,7 +94,7 @@ export default function PlayerCard({ locale = "pt",
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
   const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
-  const zeroSalary = zeroGameSalary({ transferContexts, clubContexts }, transferContext)
+  const zeroSalary = zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
   const salaryLabel = zeroSalary ? null : displaySalary(salary, locale)
   const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
   /* ======================================

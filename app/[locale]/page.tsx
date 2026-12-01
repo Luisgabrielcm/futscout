@@ -101,6 +101,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
               (player) => (
                 <PlayerCard locale={locale}
                   transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
+                  gameSalaryZero={player.gameSalaryZero}
                   id={player.id}
                   wage={player.wage}
                   key={player.id}

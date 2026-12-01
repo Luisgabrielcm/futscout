@@ -9,6 +9,7 @@ export type SelectedPlayer = {
   transferContext?: "GAME" | "REAL"
   id: string; slug: string; name: string; position: string
   wage?: import("../lib/wagePublication").PublishedWage
+  gameSalaryZero?: boolean
   club: string | null; age: number | null; image?: string
   clubImageUrl?: string | null; nationality?: string | null
   clubAsset?: AssetReference | null
