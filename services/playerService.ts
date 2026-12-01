@@ -1,7 +1,7 @@
 import "server-only"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
-import { selectedGameMembership } from "../lib/realGameProjection"
+import { displayedGameMembership } from "../lib/realGameProjection"
 import type { JointSelection } from "./jointTransferRead.server"
 
 import { prisma } from "../lib/prisma"
@@ -58,7 +58,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     if (!apply || !(context === "GAME" ? selection?.views.game : selection?.views.real)) return player
     const shown = apply(player, joint.get(databasePlayer.externalId ?? ""), context) as Player
     if (shown.club?.id) shown.club.asset = assets.clubs.get(shown.club.id) ?? null
-    const membership = context === "GAME" ? selection && selectedGameMembership(selection.payload, selection.views.game?.displayContext === "FUTSCOUT_PROJECTED") : selection?.payload.jointTransfer.real
+    const membership = context === "GAME" ? selection && displayedGameMembership(selection.payload, selection.views.game) : selection?.payload.jointTransfer.real
     if (membership?.club?.league) shown.leagueAsset = assets.leagues.get(membership.club.league.id) ?? null
     return shown
   })
@@ -365,7 +365,8 @@ export async function getPlayers(
   ======================================== */
 
   const projectedIds = new Set([...joint].filter(([, s]) => s.views.game?.displayContext === "FUTSCOUT_PROJECTED").map(([id]) => id))
-  const jointFilter = joint.size ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds) : null
+  const pendingGameLoans = new Set([...joint].filter(([, s]) => s.views.game?.loanStatus === "PENDING_VERIFICATION").map(([id]) => id))
+  const jointFilter = joint.size ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans) : null
   if (jointFilter) {
     delete where.clubId; delete where.club; delete where.OR
     where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), ...jointFilter.where]
@@ -415,7 +416,7 @@ export async function getPlayers(
 
   return {
     ...(joint.size ? {
-      jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? selectedGameMembership(s.payload, s.views.game.displayContext === "FUTSCOUT_PROJECTED") : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
+      jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? displayedGameMembership(s.payload, s.views.game) : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
       jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
     } : {}),
     players: await mapPlayersWithBrandAssets(databasePlayers, true, params.membershipContext ?? "GAME", joint),

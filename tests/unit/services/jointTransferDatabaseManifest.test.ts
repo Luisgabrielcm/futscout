@@ -12,9 +12,10 @@ import * as order from "../../../lib/playerCatalogOrder"
 import { jointCatalogFilter } from "../../../lib/jointTransferCatalog"
 
 const date = "2026-11-16"
-function fixture(count = 2) {
+function fixture(count = 2, firstLoanEndsAt?: string) {
   const payloads = Array.from({ length: count }, (_, i) => {
     const f = projectionFixture(String(700001 + i))
+    if (i === 0 && firstLoanEndsAt) f.candidate.jointTransfer.real!.loan = { ...f.candidate.jointTransfer.real!.loan!, endsAt: firstLoanEndsAt }
     f.candidate.jointTransfer.futscoutProjection = assessRealGameProjection(f.candidate, f.eligibility, f.movement, date)
     return f.candidate
   })
@@ -160,4 +161,38 @@ test("catalog routing accepts the database transport and applies the verified pr
   assert.match(JSON.stringify(where[0]), /700001/)
   assert.equal(f.queries.length, 1)
   assert.deepEqual(row, before)
+})
+
+
+test("expiry marks only that projected loan pending in a mixed batch and retains historical evidence", async () => {
+  const f = fixture(2, "2026-11-30")
+  const [expired, active] = f.payloads
+  const prior = structuredClone(f.rows)
+  const onEndDate = await f.reader.readJointTransferSelections(undefined, f.db, f.env, "2026-11-30")
+  assert.equal(onEndDate.get(expired.eaPlayerId)?.views.game?.loanStatus, "ACTIVE")
+  const result = await f.reader.readJointTransferSelections(undefined, f.db, f.env, "2026-12-01")
+  assert.equal(result.size, 2)
+  assert.equal(result.get(active.eaPlayerId)?.views.game?.loanStatus, "ACTIVE")
+  const selected = result.get(expired.eaPlayerId)!
+  const { game, real, snapshotGame } = selected.views
+  assert.equal(game?.loanStatus, "PENDING_VERIFICATION")
+  assert.equal(game?.clubState, "UNKNOWN")
+  assert.equal(game.playingClub, null)
+  assert.equal(game.parentClub, null)
+  assert.equal(game.loanBadge, null)
+  assert.equal(game.mainContractClub, null)
+  assert.equal(game.realFreeAgent, false)
+  assert.equal(game.loanDates?.endsAt, "2026-11-30")
+  assert.equal(game.loanParties?.playingClub.id, benfica.id)
+  assert.deepEqual(game.nationalTeams, snapshotGame?.nationalTeams)
+  assert.equal(snapshotGame?.playingClub?.id, city.id)
+  assert.equal(real?.loanStatus, "PENDING_VERIFICATION")
+  assert.equal(f.reader.applyJointPlayerPresentation({ club: benfica }, selected).club, null)
+  const filter = jointCatalogFilter(f.payloads, { membershipContext: "GAME", currentClub: benfica.id },
+    undefined, new Set(f.payloads.map(p => p.eaPlayerId)), new Set([expired.eaPlayerId]))
+  const selectedIds = (filter.where[0] as { OR: { OR: { externalId: { in: string[] } }[] }[] }).OR[0].OR[0].externalId.in
+  assert.deepEqual(selectedIds, [active.eaPlayerId])
+  assert.deepEqual(f.rows, prior)
+  f.rows[0].revision.contentHash = "a".repeat(64)
+  await assert.rejects(f.reader.readJointTransferSelections(undefined, f.db, f.env, "2026-12-01"))
 })

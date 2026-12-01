@@ -4,7 +4,7 @@ import { canonicalJson } from "../lib/clubContexts"
 import { jointHash, jointReadConfiguration, jointReadManifest, jointTransferViews, validateJointTransferPayload, verifyJointReadIndex,
   type JointReadConfiguration, type JointReadIndexEntry, type JointReadManifest, type JointTransferPayload } from "../lib/jointTransferContexts"
 import type { PrismaClient } from "../app/generated/prisma/client"
-import { realGamePolicyHash, selectedGameMembership, projectedGameClubView } from "../lib/realGameProjection"
+import { realGamePolicyHash, displayedGameMembership, projectedGameClubView } from "../lib/realGameProjection"
 import { isRealOnlyTransferDecision, isGameClubSnapshotDecision, transferDecisionReadScope } from "../lib/transferReadScope"
 
 export type JointSelection = { payload: JointTransferPayload; views: ReturnType<typeof jointTransferViews> }
@@ -160,7 +160,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
 
 /** Only presentation fields are projected. The database Player and economic inputs are never patched. */
 export function applyJointPlayerPresentation<T extends { club: unknown; league?: string | null }>(player: T, selected: JointSelection | undefined, context: "GAME" | "REAL" = "GAME") {
-  const membership = context === "GAME" ? selected && selectedGameMembership(selected.payload, selected.views.game?.displayContext === "FUTSCOUT_PROJECTED") : selected?.payload.jointTransfer.real
+  const membership = context === "GAME" ? selected && displayedGameMembership(selected.payload, selected.views.game) : selected?.payload.jointTransfer.real
   if (!selected || !membership || !(context === "GAME" ? selected.views.game : selected.views.real)) return player
   const club = membership.club
   return { ...player, transferContexts: selected.views, transferContext: context,
