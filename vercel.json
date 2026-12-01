@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "codex/expired-projected-loan-852": false,
       "codex/compact-joint-reader-scope": false,
       "codex/top100-real-economics": false,
       "codex/clause-conditions-publication": false,

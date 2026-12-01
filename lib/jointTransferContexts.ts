@@ -100,11 +100,12 @@ export function jointTransferViews(payload: JointTransferPayload, asOf: string, 
   const selected = payload.gameClubSnapshot
   const projectionSelected = selected?.projectionSelected === true
   if (projectionSelected && mode !== "FUTSCOUT_PROJECTED") throw new Error("GAME_CLUB_SNAPSHOT_PROJECTION_SCOPE_REQUIRED")
-  return { game: selected && !projectionSelected ? view(selected.membership, selected.snapshot, selected.evidenceHash) : mode === "FUTSCOUT_PROJECTED" ? realGameProjectionView(payload, asOf) : original,
+  const game = selected && !projectionSelected ? view(selected.membership, selected.snapshot, selected.evidenceHash) : mode === "FUTSCOUT_PROJECTED" ? realGameProjectionView(payload, asOf) : original
+  return { game,
     real: payload.jointTransfer.real ? view(payload.jointTransfer.real) : null,
     ...(selected && (!projectionSelected || selected.economicsZeroBefore) ? { gameEconomicsZero: selected.economicsZeroBefore } : {}),
     ...(mode === "FUTSCOUT_PROJECTED" || selected ? { snapshotGame: original,
-      projectedRealLoanRoute: payload.jointTransfer.futscoutProjection?.representation === "FREE_AGENT" ? payload.jointTransfer.futscoutProjection.realLoanRoute : null } : {}),
+      projectedRealLoanRoute: game?.loanStatus !== "PENDING_VERIFICATION" && payload.jointTransfer.futscoutProjection?.representation === "FREE_AGENT" ? payload.jointTransfer.futscoutProjection.realLoanRoute : null } : {}),
   }
 }
 export type JointTransferViews = { game: LoanPresentation | null; real: LoanPresentation | null; snapshotGame?: LoanPresentation | null;

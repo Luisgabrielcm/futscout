@@ -5,16 +5,16 @@ import type { JointTransferPayload } from "./jointTransferContexts"
 import { selectedGameMembership, projectedGameClub } from "./realGameProjection"
 
 /** The same selected IDs drive Prisma count/rows and SQL economic ordering before pagination. */
-export function jointCatalogFilter(payloads: readonly JointTransferPayload[], params: GetPlayersParams, scope?: { clubId?: string }, projectedEaIds: ReadonlySet<string> = new Set()) {
+export function jointCatalogFilter(payloads: readonly JointTransferPayload[], params: GetPlayersParams, scope?: { clubId?: string }, projectedEaIds: ReadonlySet<string> = new Set(), pendingGameLoans: ReadonlySet<string> = new Set()) {
   const context = params.membershipContext ?? "GAME"
   const selected = payloads.map(p => {
     const projected = context === "GAME" && projectedEaIds.has(p.eaPlayerId)
-    const member = context === "GAME" ? selectedGameMembership(p, projected) : p.jointTransfer.real
+    const member = context === "GAME" ? selectedGameMembership(p, projected, pendingGameLoans.has(p.eaPlayerId)) : p.jointTransfer.real
     return { eaId: p.eaPlayerId, member: projected && member ? { ...member, club: projectedGameClub(member.club), parentClub: projectedGameClub(member.parentClub) } : member }
   }).filter(r => r.member !== null)
   const overrides = selected.map(r => r.eaId)
   const where: Prisma.PlayerWhereInput[] = [], sql: Prisma.Sql[] = []
-  const excluded = context === "GAME" ? payloads.filter(p => !p.gameClubSnapshot && projectedEaIds.has(p.eaPlayerId) &&
+  const excluded = context === "GAME" ? payloads.filter(p => !p.gameClubSnapshot && projectedEaIds.has(p.eaPlayerId) && !pendingGameLoans.has(p.eaPlayerId) &&
     p.jointTransfer.futscoutProjection?.status === "READY" && p.jointTransfer.futscoutProjection.representation === "EXCLUDED").map(p => p.eaPlayerId) : []
   if (excluded.length) {
     where.push({ OR: [{ externalId: null }, { externalId: { notIn: excluded } }] })

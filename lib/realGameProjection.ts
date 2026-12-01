@@ -240,8 +240,21 @@ export function realGameProjectionView(payload: JointTransferPayload, asOf: stri
   const p = payload.jointTransfer.futscoutProjection
   if (!p || p.status !== "READY" || !p.membership) return null
   validateRealGameProjection(payload)
-  if (revalidateProjection(payload, p, asOf).status !== "READY") throw new Error("REAL_GAME_PROJECTION_REQUIRES_REVALIDATION")
+  const current = revalidateProjection(payload, p, asOf)
   const m = p.membership, real = payload.jointTransfer.real!
+  if (current.status !== "READY") {
+    // The projection was valid at approval. Only an elapsed loan may become a per-player pending view.
+    if (asOf <= p.asOf || current.reasons.length !== 1 || current.reasons[0] !== "REAL_LOAN_CHRONOLOGY_OR_ORIGIN_REVIEW" ||
+      !real.loan || loanEffectiveState(real.loan, asOf) !== "PENDING_VERIFICATION")
+      throw new Error("REAL_GAME_PROJECTION_REQUIRES_REVALIDATION")
+    const historical = projectLoanMembership({
+      membership: { eaId: payload.eaPlayerId, context: "REAL", state: real.state, club: real.club, nationalTeams: m.nationalTeams },
+      loan: { ...real.loan, parentClub: real.parentClub!, playingClub: real.club! }, asOf,
+    })
+    return { ...historical, context: "GAME", displayContext: "FUTSCOUT_PROJECTED", clubState: "UNKNOWN",
+      playingClub: null, parentClub: null, mainContractClub: null, clubLabel: "Vínculo em verificação",
+      provenanceLabel: "Projeção FutScout — vínculo em verificação" }
+  }
   // Approval is checked above; derive loan facts from REAL without relabeling them as EA evidence.
   const value = projectLoanMembership({ membership: { eaId: payload.eaPlayerId, context: "REAL", state: m.state, club: m.club, nationalTeams: m.nationalTeams },
     loan: m.loan ? { ...m.loan, parentClub: m.parentClub!, playingClub: m.club! } : null, asOf })
@@ -256,11 +269,15 @@ export function realGameProjectionView(payload: JointTransferPayload, asOf: stri
   }
 }
 
-export function selectedGameMembership(payload: JointTransferPayload, projected: boolean): BoundMembership {
+export function selectedGameMembership(payload: JointTransferPayload, projected: boolean, pendingLoan = false): BoundMembership {
   if (payload.gameClubSnapshot && !payload.gameClubSnapshot.projectionSelected) return payload.gameClubSnapshot.membership
   if (payload.gameClubSnapshot?.projectionSelected && !projected) throw new Error("GAME_CLUB_SNAPSHOT_PROJECTION_SCOPE_REQUIRED")
   if (!projected) return payload.jointTransfer.game
   const p = payload.jointTransfer.futscoutProjection
   if (!p || p.status !== "READY" || !p.membership) throw new Error("READY_JOINT_PROJECTION_REQUIRED")
-  return p.membership
+  return pendingLoan ? { ...p.membership, state: "UNKNOWN", club: null, parentClub: null, loan: null } : p.membership
+}
+
+export function displayedGameMembership(payload: JointTransferPayload, view: LoanPresentation | null) {
+  return selectedGameMembership(payload, view?.displayContext === "FUTSCOUT_PROJECTED", view?.loanStatus === "PENDING_VERIFICATION")
 }
