@@ -3,7 +3,11 @@ import { canonicalJson } from "./clubContexts"
 import type { GameClubState } from "./eaSquadSync"
 
 export type LoanContext = "REAL" | "GAME"
-export type MembershipState = GameClubState | "RETIRED"
+export type MembershipState = GameClubState | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
+export type RealMembershipQualifiers = {
+  loanQualification?: "UNKNOWN"
+  activity?: { professional: "RETIRED"; amateur: "DOCUMENTED"; amateurClubUnknown: true }
+}
 export type LoanClub = Readonly<{ id: string; name: string }>
 export type LoanEvidence = Readonly<{
   url: string; evidenceDate: string | null; consultedAt: string; contentHash: string
@@ -22,7 +26,7 @@ export type LoanObservation = Readonly<{
   identityConfirmed: boolean; chronologyConfirmed: boolean; movementTypeConfirmed: boolean
   evidence: LoanEvidence
 }>
-export type MovementKind = "PERMANENT_TRANSFER" | "LOAN_START" | "LOAN_RETURN_CONFIRMED" | "LOAN_RECALL_CONFIRMED" | "LOAN_TO_PERMANENT" | "CURRENT_CLUB_CONFIRMED" | "CURRENT_FREE_AGENT_CONFIRMED" | "RETIREMENT_CONFIRMED"
+export type MovementKind = "PERMANENT_TRANSFER" | "LOAN_START" | "LOAN_RETURN_CONFIRMED" | "LOAN_RECALL_CONFIRMED" | "LOAN_TO_PERMANENT" | "CURRENT_CLUB_CONFIRMED" | "CURRENT_FREE_AGENT_CONFIRMED" | "RETIREMENT_CONFIRMED" | "DEATH_CONFIRMED" | "PROFESSIONAL_EXIT_CONFIRMED" | "OWNER_MEMBERSHIP_OVERRIDE"
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex")
 const date = (value: string | null) => value === null || /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
@@ -109,12 +113,12 @@ export function inspectLoanBatch(rows: readonly LoanObservation[], asOf: string)
 
 export function classifyMovement(kind: MovementKind, evidenceConfirmed: boolean) {
   if (!evidenceConfirmed) throw new Error("MOVEMENT_EVIDENCE_REQUIRED")
-  if (!["PERMANENT_TRANSFER", "LOAN_START", "LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED", "LOAN_TO_PERMANENT", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(kind)) throw new Error("MOVEMENT_KIND_INVALID")
+  if (!["PERMANENT_TRANSFER", "LOAN_START", "LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED", "LOAN_TO_PERMANENT", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED", "DEATH_CONFIRMED", "PROFESSIONAL_EXIT_CONFIRMED"].includes(kind)) throw new Error("MOVEMENT_KIND_INVALID")
   return { kind, changesMainContractOwner: kind === "PERMANENT_TRANSFER" || kind === "LOAN_TO_PERMANENT",
     autoReturnOnEndDate: false, autoPurchaseOnOptionOrObligation: false }
 }
 
-export type LoanMembership = Readonly<{
+export type LoanMembership = Readonly<RealMembershipQualifiers & {
   eaId: string; context: LoanContext; state: MembershipState; club: LoanClub | null
   nationalTeams: readonly { eaTeamId: string; name: string }[]
 }>
@@ -128,7 +132,8 @@ export function projectLoanMembership(input: {
   mode?: "NATIVE_CONTEXT" | "FUTSCOUT_PROJECTED"; eligibility?: ProjectedEligibility; approvedEligibilityPolicyHash?: string
 }) {
   const { membership, loan, asOf } = input
-  if (membership.context === "GAME" && membership.state === "RETIRED") throw new Error("RETIREMENT_IS_REAL_CONTEXT_ONLY")
+  if (membership.context === "GAME" && ["RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"].includes(membership.state)) throw new Error("RETIREMENT_IS_REAL_CONTEXT_ONLY")
+  if (membership.context === "GAME" && (membership.activity || membership.loanQualification)) throw new Error("REAL_QUALIFIER_IN_GAME")
   const projected = input.mode === "FUTSCOUT_PROJECTED"
   if (projected && (!input.eligibility?.allowed || input.eligibility.eaId !== membership.eaId ||
       input.eligibility.destinationId !== membership.club?.id || !input.eligibility.policyVersion ||
@@ -145,9 +150,10 @@ export function projectLoanMembership(input: {
     eaId: membership.eaId, context: membership.context, clubState: membership.state,
     playingClub: membership.club, parentClub: loan && isActive(loan) ? loan.parentClub : null,
     realFreeAgent: membership.context === "REAL" && membership.state === "FREE_AGENT",
-    clubLabel: membership.context === "REAL" && membership.state === "FREE_AGENT" ? "Jogador sem clube" : membership.club?.name ?? ({ FREE_AGENT: "Agente livre", RETIRED: "Aposentado", UNKNOWN: "Clube desconhecido", NOT_IN_SQUAD: "Não encontrado neste squad", CLUB: "Clube desconhecido" }[membership.state]),
+    clubLabel: membership.activity ? "Aposentado profissionalmente — atuação amadora documentada" : membership.context === "REAL" && membership.state === "FREE_AGENT" ? "Jogador sem clube" : membership.club?.name ?? ({ FREE_AGENT: "Agente livre", RETIRED: "Aposentado", DECEASED: "Falecido", PROFESSIONAL_CAREER_INACTIVE: "Fora do futebol profissional de associação", UNKNOWN: "Clube desconhecido", NOT_IN_SQUAD: "Não encontrado neste squad", CLUB: "Clube desconhecido" }[membership.state]),
     loanBadge: active ? `Emprestado pelo ${active.parentClub.name}` : null,
-    loanStatus: state, loanDates: loan ? { startsAt: loan.startsAt, endsAt: loan.endsAt, endSeason: loan.endSeason } : null,
+    loanStatus: membership.loanQualification === "UNKNOWN" ? "UNKNOWN" as const : state, loanDates: loan ? { startsAt: loan.startsAt, endsAt: loan.endsAt, endSeason: loan.endSeason } : null,
+    ...(membership.activity ? { activity: membership.activity } : {}),
     purchase: loan?.purchase ?? null, evidence: loan?.evidence ?? null,
     mainContractClub: loan && isActive(loan) ? loan.parentClub : null, mainContractEnd: null,
     loanParties: loan ? { parentClub: loan.parentClub, playingClub: loan.playingClub } : null,

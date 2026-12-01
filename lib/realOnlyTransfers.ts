@@ -9,11 +9,19 @@ export function validateRealOnlyMovement(p: JointTransferPayload, asOf: string) 
   validateJointTransferPayload(p)
   if (!p.real || !p.jointTransfer.real || p.jointTransfer.futscoutProjection) throw new Error("REAL_ONLY_INDEPENDENT_CONTEXT_REQUIRED")
   const m = p.jointTransfer.movements.at(-1), real = p.jointTransfer.real
-  if (!m || m.context !== "REAL" || !m.evidenceConfirmed || !["PERMANENT_TRANSFER", "LOAN_TO_PERMANENT", "LOAN_START", "LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(m.kind))
+  if (!m || m.context !== "REAL" || (!m.evidenceConfirmed && m.kind !== "OWNER_MEMBERSHIP_OVERRIDE") || !["PERMANENT_TRANSFER", "LOAN_TO_PERMANENT", "LOAN_START", "LOAN_RETURN_CONFIRMED", "LOAN_RECALL_CONFIRMED", "CURRENT_CLUB_CONFIRMED", "CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED", "DEATH_CONFIRMED", "PROFESSIONAL_EXIT_CONFIRMED", "OWNER_MEMBERSHIP_OVERRIDE"].includes(m.kind))
     throw new Error("REAL_ONLY_EXPLICIT_MOVEMENT_REQUIRED")
   if (m.evidenceHash !== p.real.evidenceHash || m.sourceUrl !== p.real.sourceUrl)
     throw new Error("REAL_ONLY_MOVEMENT_BINDING_REQUIRED")
   if (m.effectiveAt && m.effectiveAt > asOf) throw new Error("REAL_ONLY_FUTURE_MOVEMENT")
+  if (m.kind === "OWNER_MEMBERSHIP_OVERRIDE") {
+    if (p.real.evidenceKind !== "OWNER_DECISION" || !["CLUB", "FREE_AGENT"].includes(real.state) || real.loan || real.parentClub || m.route) throw new Error("REAL_ONLY_OWNER_MEMBERSHIP_INVALID")
+    return "REAL_ONLY_OWNER_DECISION" as const
+  }
+  if (m.kind === "DEATH_CONFIRMED" || m.kind === "PROFESSIONAL_EXIT_CONFIRMED") {
+    if (real.state !== (m.kind === "DEATH_CONFIRMED" ? "DECEASED" : "PROFESSIONAL_CAREER_INACTIVE") || real.club || real.loan || real.parentClub || m.route) throw new Error("REAL_ONLY_ACTIVITY_STATUS_INVALID")
+    return "REAL_ONLY_ACTIVITY_STATUS" as const
+  }
   if (m.kind === "CURRENT_FREE_AGENT_CONFIRMED" || m.kind === "RETIREMENT_CONFIRMED") {
     const expected = m.kind === "RETIREMENT_CONFIRMED" ? "RETIRED" : "FREE_AGENT"
     if (real.state !== expected || p.real.status !== expected || real.club || real.loan || real.parentClub || m.route)

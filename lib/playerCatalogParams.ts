@@ -42,7 +42,7 @@ export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
   membershipContext?: "GAME" | "REAL"
   currentClub?: string
   parentClub?: string
-  clubState?: "CLUB" | "FREE_AGENT" | "UNKNOWN" | "NOT_IN_SQUAD"
+  clubState?: "CLUB" | "FREE_AGENT" | "UNKNOWN" | "NOT_IN_SQUAD" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
   nationalTeam?: string
 }
 
@@ -85,7 +85,9 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
     league: textValue(input.league),
     membershipContext: textValue(input.membershipContext) === "REAL" ? "REAL" as const : textValue(input.membershipContext) === "GAME" ? "GAME" as const : undefined,
     currentClub: textValue(input.currentClub), parentClub: textValue(input.parentClub),
-    clubState: (["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD"] as const).find(s => s === textValue(input.clubState)),
+    clubState: (textValue(input.membershipContext) === "REAL"
+      ? ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"] as const
+      : ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD"] as const).find(s => s === textValue(input.clubState)),
     nationalTeam: /^\d{1,12}$/.test(textValue(input.nationalTeam) ?? "") ? textValue(input.nationalTeam) : undefined,
     playStyle: styles.find(style => style.key === textValue(input.playStyle))?.key,
     playStyleLevel: styles.some(style => style.key === textValue(input.playStyle)) && textValue(input.playStyleLevel) === "plus" ? "plus" as const : undefined,

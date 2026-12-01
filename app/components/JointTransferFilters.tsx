@@ -17,6 +17,7 @@ export default function JointTransferFilters({ params, clubs, nations, locale }:
     <label>{en ? "Club status in selected evidence" : "Situação na evidência selecionada"}<select name="clubState" defaultValue={params.clubState ?? ""}>
       <option value="">{en ? "All" : "Todos"}</option><option value="CLUB">{en ? "Club" : "Clube"}</option>
       <option value="FREE_AGENT">{en ? "Free agent" : "Agente livre"}</option><option value="UNKNOWN">{en ? "Unknown" : "Desconhecido"}</option><option value="NOT_IN_SQUAD">{en ? "Not in squad" : "Ausente do squad"}</option>
+      {params.membershipContext === "REAL" && <><option value="RETIRED">{en ? "Retired" : "Aposentado"}</option><option value="DECEASED">{en ? "Deceased" : "Falecido"}</option><option value="PROFESSIONAL_CAREER_INACTIVE">{en ? "Outside professional association football" : "Fora do futebol profissional de associação"}</option></>}
     </select></label>
     <label>{en ? "National team in squad" : "Seleção no squad"}<select name="nationalTeam" defaultValue={params.nationalTeam ?? ""}>
       <option value="">{en ? "All" : "Todas"}</option>{nations.map(t => <option key={t.eaTeamId} value={t.eaTeamId}>{t.name}</option>)}

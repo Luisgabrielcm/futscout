@@ -16,9 +16,13 @@ export default function PlayerLoanContext({ value, playerName, variant = "profil
 }) {
   const pt = locale === "pt"
   const shownDate = (date: string | null) => date ? pt ? date.split("-").reverse().join("/") : date : pt ? "Não informada" : "Not documented"
-  const employmentOnly = value.realFreeAgent || value.context === "REAL" && ["FREE_AGENT", "RETIRED"].includes(value.clubState)
-  const status = employmentOnly ? value.clubState === "RETIRED" ? pt ? "Aposentadoria confirmada" : "Retirement confirmed"
+  const employmentOnly = value.realFreeAgent || value.context === "REAL" && ["FREE_AGENT", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"].includes(value.clubState)
+  const status = value.clubState === "DECEASED" ? pt ? "Falecimento documentado" : "Death documented"
+    : value.clubState === "PROFESSIONAL_CAREER_INACTIVE" ? pt ? "Fora do futebol profissional de associação" : "Outside professional association football"
+    : value.activity ? pt ? "Aposentado profissionalmente; atuação amadora documentada" : "Professionally retired; amateur participation documented"
+    : employmentOnly ? value.clubState === "RETIRED" ? pt ? "Aposentadoria confirmada" : "Retirement confirmed"
     : pt ? "Jogador sem clube" : "Player without a club"
+    : value.loanStatus === "UNKNOWN" ? pt ? "Modalidade do vínculo não confirmada" : "Registration type unconfirmed"
     : value.loanStatus === "ACTIVE_IN_SNAPSHOT" ? pt ? "Emprestado neste snapshot" : "On loan in this snapshot"
     : value.loanStatus === "ACTIVE" ? pt ? "Empréstimo ativo" : "Active loan"
     : value.loanStatus === "PENDING_VERIFICATION" ? pt ? "Situação atual em verificação" : "Current status under review"
@@ -33,7 +37,8 @@ export default function PlayerLoanContext({ value, playerName, variant = "profil
     : purchase === "NONE_CONFIRMED" ? pt ? "Ausência de cláusula confirmada" : "Absence of purchase terms confirmed"
     : pt ? "Não documentada" : "Not documented"
   const clubLabel = value.realFreeAgent ? pt ? "Jogador sem clube" : "Player without a club"
-    : locale === "en" && value.clubState !== "CLUB" ? { FREE_AGENT: "Free agent", RETIRED: "Retired", UNKNOWN: "Unknown club", NOT_IN_SQUAD: "Not found in this squad" }[value.clubState] : value.clubLabel
+    : locale === "en" && value.activity ? "Professionally retired — amateur participation documented"
+    : locale === "en" && value.clubState !== "CLUB" ? { FREE_AGENT: "Free agent", RETIRED: "Retired", DECEASED: "Deceased", PROFESSIONAL_CAREER_INACTIVE: "Outside professional association football", UNKNOWN: "Unknown club", NOT_IN_SQUAD: "Not found in this squad" }[value.clubState] : value.clubLabel
   return <section className="loan-context" aria-label={`${playerName} — ${value.displayContext}`}>
     <p className="loan-context-kicker">{value.displayContext === "FUTSCOUT_PROJECTED" ? pt ? "Elenco projetado FutScout" : "FutScout projected roster"
       : value.context === "REAL" ? pt ? "Vida real" : "Real life" : "EA FC 27"}</p>
@@ -53,10 +58,11 @@ export default function PlayerLoanContext({ value, playerName, variant = "profil
       </dl>
       {value.mainContractClub && <p className="loan-context-note">{pt ? "O vínculo principal pertence ao clube de origem na evidência consultada. As datas do empréstimo não representam o término desse contrato." : "The main registration belongs to the parent club in the consulted evidence. Loan dates do not establish the end of that contract."}</p>}
       {purchase === "OBLIGATION" && !value.purchase?.condition && <p className="loan-context-note">{pt ? "Condições de acionamento da compra não confirmadas nesta evidência." : "Purchase trigger conditions are not confirmed in this evidence."}</p>}
-      {value.evidence && <p className="loan-context-note"><a href={value.evidence.url} target="_blank" rel="noreferrer">{pt ? "Fonte" : "Source"}</a>{" · "}{pt ? "Evidência:" : "Evidence:"} {shownDate(value.evidence.evidenceDate)}{" · "}{pt ? "Consulta:" : "Consulted:"} {shownDate(value.evidence.consultedAt.slice(0, 10))}
+      {value.evidence && <p className="loan-context-note">{value.evidence.url.startsWith("https:") ? <a href={value.evidence.url} target="_blank" rel="noreferrer">{pt ? "Fonte" : "Source"}</a> : <span>{pt ? "Ajuste manual autorizado — sem confirmação externa" : "Authorized manual adjustment — not externally verified"}</span>}{" · "}{pt ? "Evidência:" : "Evidence:"} {shownDate(value.evidence.evidenceDate)}{" · "}{pt ? "Consulta:" : "Consulted:"} {shownDate(value.evidence.consultedAt.slice(0, 10))}
         {value.evidence.snapshot && <>{" · "}{pt ? "Elenco:" : "Roster:"} {value.evidence.snapshot.version}{value.evidence.snapshot.effectiveAt === null ? pt ? " — data efetiva não comprovada" : " — effective date unconfirmed" : null}</>}</p>}
     </>}
     {value.loanStatus === "PENDING_VERIFICATION" && <p className="loan-context-note">{pt ? "Nenhum retorno ou compra foi presumido. O último clube conhecido foi preservado." : "No return or purchase was inferred. The last known club was preserved."}</p>}
+    {value.loanStatus === "UNKNOWN" && <p className="loan-context-note">{pt ? "Clube atual confirmado; empréstimo, retorno ou transferência definitiva não foram presumidos." : "Current club confirmed; no loan, return or permanent transfer was inferred."}</p>}
     {value.displayContext === "FUTSCOUT_PROJECTED" && <p className="loan-context-note">{pt ? "Projeção FutScout; não corresponde a um squad oficial." : "FutScout projection; not an official squad."}</p>}
   </section>
 }
