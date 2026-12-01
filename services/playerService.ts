@@ -32,6 +32,7 @@ import { marketValueWhere, economicBargainsSql } from "../lib/economicData/catal
 import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
+import { readGenericGameWage } from "../lib/genericGameWage.server"
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>): Promise<Player[]> {
@@ -53,6 +54,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null
     const wage = manualWage(player.id, manual.get(player.id)) ?? researchWage(player.id, research.get(player.id))
+      ?? (withWage ? readGenericGameWage(databasePlayer, context) : undefined)
     if (wage) player.wage = wage
     const selection = joint.get(databasePlayer.externalId ?? "")
     if (!apply || !(context === "GAME" ? selection?.views.game : selection?.views.real)) return player
@@ -511,6 +513,8 @@ export async function getPlayerBySlug(
   if (profile.status === "incomplete") return profile
   // Reuse the same bounded native/joint reads as cards; do not query the pilot twice.
   const [player] = await mapPlayersWithBrandAssets([databasePlayer], false)
+  const gameWage = readGenericGameWage(databasePlayer)
+  if (gameWage) player.wage = gameWage
   if (player.transferContexts?.game) return { status: "ready", player }
   return { status: "ready", player: player.clubContexts ? { ...player,
     // Legacy league belongs to the legacy club projection, not this selected snapshot.

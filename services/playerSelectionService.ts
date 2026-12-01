@@ -11,6 +11,7 @@ import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
+import { readGenericGameWage } from "../lib/genericGameWage.server"
 
 export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT): Promise<SelectedPlayer[]> {
   const slugs = normalizePlayerSlugs(input, limit)
@@ -38,11 +39,11 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)
     if (!row) return []
+    const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
     return [{
       id: row.id, slug: row.slug, name: row.name, position: row.position,
       ...(native.has(row.externalId ?? "") ? { clubContexts: native.get(row.externalId!) } : {}),
-      ...((manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)))
-        ? { wage: manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) } : {}),
+      ...(wage ? { wage } : {}),
       club: row.club?.name ?? null, age: calculateAge(row.dateOfBirth),
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),

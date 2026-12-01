@@ -7,6 +7,18 @@ import type { JointTransferViews } from "./jointTransferContexts"
 
 export type PublicEconomicOverlay = { contract?: ResearchContract; clause?: ClausePayload }
 
+/** Salary-only display policy. REAL remuneration and all persisted economics remain untouched. */
+export function zeroGameSalary(player: Parameters<typeof zeroGameFreeAgentEconomics>[0],
+  context = player.transferContext ?? "GAME"): boolean {
+  if (context !== "GAME") return false
+  const views = player.transferContexts
+  if (views?.real && ["FREE_AGENT", "RETIRED"].includes(views.real.clubState)) return true
+  if (player.clubContexts?.real && ["FREE_AGENT", "RETIRED"].includes(player.clubContexts.real.status)) return true
+  if (views?.game && ["FREE_AGENT", "NOT_IN_SQUAD", "RETIRED"].includes(views.game.clubState)) return true
+  if (player.clubContexts?.game.status === "NG_FA") return true
+  return zeroGameFreeAgentEconomics(player, context)
+}
+
 /** Display-only GAME rule. Never overwrite the REAL economic record or infer free agency from a missing club. */
 export function zeroGameFreeAgentEconomics(player: {
   transferContexts?: JointTransferViews; clubContexts?: ClubContexts; transferContext?: "GAME" | "REAL"

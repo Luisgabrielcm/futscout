@@ -11,12 +11,14 @@ export type PublishedWage = Readonly<{
   period: string | null
   confidence: "LOW"
   contractVerified: false
+  simulationOnly?: true
 }>
 
 export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en") {
   if (!wage || wage.playerId !== playerId || !Number.isFinite(wage.weeklyEur) || wage.weeklyEur <= 0 ||
       wage.weeklyEur > Number.MAX_SAFE_INTEGER || wage.confidence !== "LOW" || wage.contractVerified !== false ||
       !["ESTIMATE", "HISTORICAL_REFERENCE", "MANUAL", "RESEARCHED"].includes(wage.kind)) return null
+  if (wage.simulationOnly !== undefined && (wage.simulationOnly !== true || wage.kind !== "ESTIMATE" || wage.source !== "FutScout")) return null
   const classification = wage.classification ?? legacyWageClassification(wage.kind === "HISTORICAL_REFERENCE" ? "RECENT_HISTORICAL_REFERENCE" : "WAGE_V2")
   if (!isWageClassification(classification)) return null
   const official = classification.method === "OFFICIAL_REFERENCE"
@@ -41,14 +43,16 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
   const composition = { BASE: pt ? "Base" : "Base", GUARANTEED: pt ? "Garantido" : "Guaranteed", TOTAL: pt ? "Total" : "Total",
     MIXED_UNCLASSIFIED: pt ? "Composição não confirmada" : "Composition unconfirmed", UNKNOWN: pt ? "Composição não confirmada" : "Composition unconfirmed" }[classification.composition]
   return {
-    title: classification.taxType === "NET" ? (pt ? "Salário líquido" : "Net salary")
+    title: wage.simulationOnly ? (pt ? "Estimativa salarial para simulação" : "Salary estimate for simulation")
+      : classification.taxType === "NET" ? (pt ? "Salário líquido" : "Net salary")
       : classification.taxType === "GROSS" ? (pt ? "Salário bruto" : "Gross salary")
       : researched ? (pt ? "Referência salarial — base tributária não confirmada" : "Salary reference — tax basis unconfirmed")
       : manual ? (pt ? "Salário cadastrado — composição não confirmada" : "Entered salary — composition unconfirmed")
       : reference ? (pt ? "Referência salarial — composição não confirmada" : "Salary reference — composition unconfirmed")
       : (pt ? "Salário estimado — composição não confirmada" : "Estimated salary — composition unconfirmed"),
     value: `€ ${value}/${pt ? "semana" : "week"}`,
-    label: manual ? (pt ? "Valor cadastrado — contrato não verificado" : "Entered value — contract unverified")
+    label: wage.simulationOnly ? (pt ? "Simulação GAME — baixa confiança" : "GAME simulation — low confidence")
+      : manual ? (pt ? "Valor cadastrado — contrato não verificado" : "Entered value — contract unverified")
       : researched ? (pt ? "Valor pesquisado — baixa confiança" : "Researched value — low confidence")
       : official ? (pt ? "Referência oficial histórica — baixa confiança" : "Official historical reference — low confidence")
       : external ? (pt ? "Estimativa da fonte — baixa confiança" : "Source estimate — low confidence")
@@ -56,7 +60,8 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
       ? (pt ? "Referência histórica — baixa confiança" : "Historical reference — low confidence")
       : (pt ? "Estimado — baixa confiança" : "Estimated — low confidence"),
     sourceUrl: wage.sourceUrl,
-    detail: `${official || external || researched ? wage.sourceName : wage.source}${wage.period ? ` · ${wage.period}` : ""} · ${composition} · ${pt ? "Vigência contratual não comprovada" : "Current contract not verified"}`,
+    detail: wage.simulationOnly ? (pt ? "FutScout Wage · Estimativa para simulação · Não representa remuneração real ou contrato confirmado" : "FutScout Wage · Simulation estimate · Does not represent real remuneration or a verified contract")
+      : `${official || external || researched ? wage.sourceName : wage.source}${wage.period ? ` · ${wage.period}` : ""} · ${composition} · ${pt ? "Vigência contratual não comprovada" : "Current contract not verified"}`,
     comparisonNotice: pt ? "Líquido, bruto e composições diferentes não são diretamente comparáveis." : "Net, gross and different compositions are not directly comparable.",
   }
 }

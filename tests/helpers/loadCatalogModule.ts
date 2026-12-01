@@ -114,6 +114,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/adminEconomic.server") && !Object.hasOwn(allowed, name)) return {
       readManualEconomics: async () => new Map(), manualWage: () => undefined,
     }
+    if (name.endsWith("/genericGameWage.server") && !Object.hasOwn(allowed, name)) return { readGenericGameWage: () => undefined }
     if (name.endsWith("/researchEconomicRead.server") && !Object.hasOwn(allowed, name)) return {
       readResearchEconomics: async () => new Map(),
     }

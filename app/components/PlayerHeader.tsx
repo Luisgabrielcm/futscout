@@ -26,7 +26,7 @@ import ClubBadge from "./ClubBadge"
 import LeagueLogo from "./LeagueLogo"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
-import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
+import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
   locale?: Locale
@@ -44,7 +44,8 @@ export default function PlayerHeader({ locale = "pt",
   economicOverlay,
 }: PlayerHeaderProps) {
   const zeroGameEconomics = zeroGameFreeAgentEconomics(player, "GAME")
-  const publishedWage = zeroGameEconomics ? null : wagePresentation(wage, player.id, locale)
+  const zeroSalary = zeroGameSalary(player, "GAME")
+  const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const positions = getPlayerProfilePositions(player)
   const clubHref = entityHref(locale, "clubes", player.club?.slug)
   const leagueHref = entityHref(locale, "ligas", player.leagueSlug)
@@ -267,11 +268,11 @@ export default function PlayerHeader({ locale = "pt",
               ? formatCurrency(player.marketValue, locale)
               : "—"}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd>
           </div>
-            <div><dt>{publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd>{zeroGameEconomics ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
-              {zeroGameEconomics && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Agente livre no jogo" : "Free agent in game"}</small>}
+            <div><dt>{publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd data-game-salary={zeroSalary ? "zeroed" : undefined}>{zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
+              {zeroSalary && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Sem remuneração no jogo" : "No remuneration in game"}</small>}
               {publishedWage && <><small className="mutedText" style={{ display: "block" }}>{publishedWage.label}</small><small className="mutedText" style={{ display: "block" }}>{publishedWage.detail}</small></>}
             </dd></div>
-          {!zeroGameEconomics && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
+          {!zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
             <small className="mutedText" style={{ display: "block" }}>{fixedSalary.detail}</small>
             <a href={fixedSalary.sourceUrl} target="_blank" rel="noopener noreferrer">{locale === "pt" ? "Fonte" : "Source"}</a>
           </dd></div>}
