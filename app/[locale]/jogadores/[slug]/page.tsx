@@ -73,7 +73,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const isGoalkeeper = player.position === "GOL"
   const manual = (await readManualEconomics([player.id])).get(player.id)
   const research = (await readResearchEconomics([player.id])).get(player.id)
-  const wage = manualWage(player.id, manual) ?? researchWage(player.id, research)
+  const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
   return <main className="playerPage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>

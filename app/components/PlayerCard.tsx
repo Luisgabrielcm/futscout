@@ -7,7 +7,7 @@ import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
-import { zeroGameFreeAgentEconomics } from "../../lib/publicEconomicOverlay"
+import { zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 
 import Link from "next/link"
 
@@ -93,8 +93,9 @@ export default function PlayerCard({ locale = "pt",
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
   const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
-  const salaryLabel = zeroGameEconomics ? null : displaySalary(salary, locale)
-  const publishedWage = !zeroGameEconomics && id ? wagePresentation(wage, id, locale) : null
+  const zeroSalary = zeroGameSalary({ transferContexts, clubContexts }, transferContext)
+  const salaryLabel = zeroSalary ? null : displaySalary(salary, locale)
+  const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -253,7 +254,7 @@ export default function PlayerCard({ locale = "pt",
           </div>
 
         </div>
-        <p className="cardSalary" data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{publishedWage?.title ?? visualText(locale, "salary")}</span> <strong>{zeroGameEconomics ? formatCurrency(0, locale) : publishedWage?.value ?? salaryLabel ?? "—"}</strong></p>
+        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{publishedWage?.title ?? visualText(locale, "salary")}</span> <strong>{zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? salaryLabel ?? "—"}</strong></p>
         {publishedWage && <p className="mutedText">{publishedWage.label}<br />{publishedWage.detail}</p>}
         {!publishedWage && salaryLabel && <p className="mutedText">{visualText(locale, "observedSalary")} · {visualText(locale, "salarySource")}: {salary?.source}</p>}
       </Link>

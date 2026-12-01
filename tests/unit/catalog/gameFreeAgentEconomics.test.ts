@@ -62,11 +62,13 @@ test("cards preserve REAL wages while GAME cards ignore every wage source", () =
   }
 })
 
-test("unknown GAME and actual real free agents preserve their existing economic presentation", () => {
+test("unknown GAME preserves wages; actual free agents keep contracts but zero GAME salary", () => {
   const actualFree = { ...views, real: { ...views.real!, clubState: "FREE_AGENT" as const, playingClub: null } }
   for (const transferContexts of [actualFree, { ...views, game: { ...views.game!, clubState: "UNKNOWN" as const } }]) {
     const html = renderToStaticMarkup(createElement(Header, { player: { ...player, transferContexts }, wage, economicOverlay: economic }))
-    assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /123\.456/); assert.match(html, /2031/)
+    assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /2031/)
+    if (transferContexts === actualFree) { assert.match(html, /data-game-salary="zeroed"/); assert.doesNotMatch(html, /123\.456/) }
+    else assert.match(html, /123\.456/)
   }
 })
 
