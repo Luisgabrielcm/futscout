@@ -8,7 +8,8 @@ export default function PlayerClubContexts({ contexts, locale = "pt" }: { contex
   const gameName = game.status === "CLUB" ? game.club!.name : game.status === "NG_FA" ? "NG - FA" : en ? "Unknown" : "Não identificado"
   const realName = real?.status === "CLUB" ? real.club!.name : real?.status === "FREE_AGENT" ?
     en ? "Player without a club" : "Jogador sem clube" : real?.status === "RETIRED" ?
-      en ? "Retired" : "Aposentado" : en ? "Not confirmed" : "Não confirmado"
+      en ? "Retired" : "Aposentado" : real?.status === "DECEASED" ? en ? "Deceased" : "Falecido"
+      : real?.status === "PROFESSIONAL_CAREER_INACTIVE" ? en ? "Outside professional association football" : "Fora do futebol profissional de associação" : en ? "Not confirmed" : "Não confirmado"
   return <div className="playerClubContexts" style={{ display: "grid", gap: "0.75rem", marginBlock: "0.75rem" }}>
     <div><span className="catalogContextLabel">{en ? "In game" : "No jogo"} · {game.snapshot.gameVersion}</span>
       <div><strong>{gameName}</strong></div>
@@ -22,7 +23,7 @@ export default function PlayerClubContexts({ contexts, locale = "pt" }: { contex
     </div>
     <div><span className="catalogContextLabel">{en ? "Real-world club" : "Clube na vida real"}</span>
       <div><strong>{realName}</strong></div>
-      {real && <small><a href={real.sourceUrl} target="_blank" rel="noreferrer">{en ? "Source" : "Fonte"}</a> · {real.evidenceKind === "CACHED_SOURCE_REVIEW" ? en ? "Evidence reviewed" : "Evidência revisada" : en ? "Observed" : "Consultado"} {day(real.observedAt)}
+      {real && <small>{real.evidenceKind === "OWNER_DECISION" ? <span>{en ? "Authorized manual adjustment — not externally verified" : "Ajuste manual autorizado — sem confirmação externa"}</span> : <a href={real.sourceUrl} target="_blank" rel="noreferrer">{en ? "Source" : "Fonte"}</a>} · {real.evidenceKind === "CACHED_SOURCE_REVIEW" ? en ? "Evidence reviewed" : "Evidência revisada" : en ? "Observed" : "Consultado"} {day(real.observedAt)}
         {real.effectiveAt && <> · {en ? "Effective" : "Vigência"} {day(real.effectiveAt)}</>}</small>}
     </div>
   </div>

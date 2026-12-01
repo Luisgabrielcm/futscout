@@ -7,7 +7,7 @@ export type RealOnlyTransferCandidate = {
   base: JointTransferPayload; expectedBaseHash: string; patch: Parameters<typeof prepareRealOnlyPayload>[1];
   proof: { identityConfirmed: boolean; movementTypeConfirmed: boolean; currentClubOnlyConfirmed?: boolean; currentEmploymentStatusConfirmed?: boolean; currentPlayingConfirmed: boolean;
     chronologyConfirmed: boolean; sourceFileVerified: boolean; sourceHash: string; currentSourceHash: string;
-    currentObservedAt: string; authority: "OFFICIAL" | "CORROBORATED" | "LEAD_ONLY"; conflicts: readonly string[] };
+    currentObservedAt: string; authority: "OFFICIAL" | "CORROBORATED" | "LEAD_ONLY" | "OWNER_AUTHORIZED"; ownerDecisionAuthorized?: boolean; conflicts: readonly string[] };
   gamePendingReasons: readonly string[]
 }
 /** Offline preparation only. REAL eligibility is independent of GAME; no DB/provider/scheduler is invoked. */
@@ -29,12 +29,15 @@ export function prepareRealOnlyTransferBatch(input: { candidates: readonly RealO
       if (p.conflicts.length) throw new Error(p.conflicts.join(";"))
       if (jointHash(c.base) !== c.expectedBaseHash) throw new Error("REAL_ONLY_BASELINE_CHANGED")
       const membershipOnly = c.patch.movement.kind === "CURRENT_CLUB_CONFIRMED"
-      const employmentOnly = ["CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(c.patch.movement.kind)
+      const employmentOnly = ["CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED", "DEATH_CONFIRMED", "PROFESSIONAL_EXIT_CONFIRMED"].includes(c.patch.movement.kind)
+      const ownerOverride = c.patch.movement.kind === "OWNER_MEMBERSHIP_OVERRIDE"
+      if (ownerOverride && (p.authority !== "OWNER_AUTHORIZED" || p.ownerDecisionAuthorized !== true || p.currentPlayingConfirmed !== false || p.movementTypeConfirmed !== false || p.currentSourceHash !== c.patch.movement.ownerDecisionHash)) throw new Error("REAL_ONLY_OWNER_AUTHORIZATION_REQUIRED")
+      if (!ownerOverride && (p.authority === "OWNER_AUTHORIZED" || p.ownerDecisionAuthorized)) throw new Error("REAL_ONLY_OWNER_KIND_REQUIRED")
       if (membershipOnly && (p.currentClubOnlyConfirmed !== true || p.movementTypeConfirmed !== false)) throw new Error("REAL_ONLY_MEMBERSHIP_PROOF_REQUIRED")
       if (employmentOnly && (p.currentEmploymentStatusConfirmed !== true || p.movementTypeConfirmed !== false)) throw new Error("REAL_ONLY_EMPLOYMENT_PROOF_REQUIRED")
-      if (![p.identityConfirmed, employmentOnly ? p.currentEmploymentStatusConfirmed : membershipOnly ? p.currentClubOnlyConfirmed : p.movementTypeConfirmed,
-        employmentOnly ? p.currentEmploymentStatusConfirmed : p.currentPlayingConfirmed, p.chronologyConfirmed, p.sourceFileVerified].every(Boolean) ||
-        !["OFFICIAL", "CORROBORATED"].includes(p.authority) || !/^[a-f0-9]{64}$/.test(p.currentSourceHash)) throw new Error("REAL_ONLY_PROOF_INCOMPLETE")
+      if (![p.identityConfirmed, ownerOverride ? p.ownerDecisionAuthorized : employmentOnly ? p.currentEmploymentStatusConfirmed : membershipOnly ? p.currentClubOnlyConfirmed : p.movementTypeConfirmed,
+        ownerOverride ? p.ownerDecisionAuthorized : employmentOnly ? p.currentEmploymentStatusConfirmed : p.currentPlayingConfirmed, p.chronologyConfirmed, p.sourceFileVerified].every(Boolean) ||
+        !["OFFICIAL", "CORROBORATED", ...(ownerOverride ? ["OWNER_AUTHORIZED"] : [])].includes(p.authority) || !/^[a-f0-9]{64}$/.test(p.currentSourceHash)) throw new Error("REAL_ONLY_PROOF_INCOMPLETE")
       const observed = Date.parse(p.currentObservedAt), dayEnd = Date.parse(input.asOf) + 86400000 - 1
       if (!Number.isFinite(observed) || observed > dayEnd || dayEnd - observed > 7 * 86400000) throw new Error("REAL_ONLY_CURRENT_STATUS_REQUIRES_REFRESH")
       if (p.sourceHash !== c.patch.real.evidence.evidenceHash) throw new Error("REAL_ONLY_EVIDENCE_HASH_MISMATCH")
@@ -61,6 +64,8 @@ export function prepareRealOnlyTransferBatch(input: { candidates: readonly RealO
     clubConfirmations: eligible.filter(r => r.category === "REAL_ONLY_CLUB_CONFIRMATION").length,
     freeAgents: eligible.filter(r => r.category === "REAL_ONLY_FREE_AGENT").length,
     retirements: eligible.filter(r => r.category === "REAL_ONLY_RETIRED").length,
+    activityStatuses: eligible.filter(r => r.category === "REAL_ONLY_ACTIVITY_STATUS").length,
+    ownerDecisions: eligible.filter(r => r.category === "REAL_ONLY_OWNER_DECISION").length,
     pending, duplicatesAvoided, executionAuthorized: false, productionWrites: 0, gameWrites: 0, canonicalEaReferenceChosen: false,
     paidCalls: 0, autoActivationAllowed: false, requiresFreshTargetBaseline: true }
 }

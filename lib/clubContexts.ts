@@ -14,6 +14,7 @@ export type RosterReference = {
   approvedForCareer: boolean
 }
 
+export type OwnerDecision = { decisionId: string; recordedAt: string; actor: "OWNER"; contentHash: string }
 export type ClubContexts = {
   eaPlayerId: string
   game: {
@@ -26,11 +27,12 @@ export type ClubContexts = {
     evidenceHash: string
   }
   real: {
-    status: "CLUB" | "FREE_AGENT" | "RETIRED" | "UNKNOWN"
+    status: "CLUB" | "FREE_AGENT" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE" | "UNKNOWN"
     club: { name: string; eaId: string | null } | null
     sourceUrl: string
     observedAt: string
-    evidenceKind?: "DIRECT_SOURCE" | "CACHED_SOURCE_REVIEW"
+    evidenceKind?: "DIRECT_SOURCE" | "CACHED_SOURCE_REVIEW" | "OWNER_DECISION"
+    ownerDecision?: OwnerDecision
     effectiveAt: string | null
     evidenceHash: string
   } | null
@@ -66,9 +68,19 @@ export function validateClubContexts(value: ClubContexts, expectedEaId: string):
       !game.nativeTeamIds.includes(game.club.eaId) || !game.nativeClubTeamIds.includes(game.club.eaId))) throw new Error("GAME_CLUB_NOT_IN_NATIVE_LINKS")
   if (game.status !== "CLUB" && game.club !== null) throw new Error("SPECIAL_OR_UNKNOWN_IS_NOT_A_CLUB")
   if (game.status === "NG_FA" && !game.nativeTeamIds.includes("111592")) throw new Error("NG_FA_EVIDENCE_REQUIRED")
-  if (real && (!["CLUB", "FREE_AGENT", "RETIRED", "UNKNOWN"].includes(real.status) ||
-      !hash.test(real.evidenceHash) || !source(real.sourceUrl) || !date(real.observedAt) ||
+  if (real && (!["CLUB", "FREE_AGENT", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE", "UNKNOWN"].includes(real.status) ||
+      !hash.test(real.evidenceHash) || !(real.evidenceKind === "OWNER_DECISION" ? validOwnerDecision(real) : source(real.sourceUrl)) || !date(real.observedAt) ||
       (real.effectiveAt !== null && !date(real.effectiveAt)))) throw new Error("REAL_PROVENANCE_REQUIRED")
   if (real && ((real.status === "CLUB") !== (real.club !== null))) throw new Error("REAL_CLUB_STATE_INVALID")
   if (real?.club?.eaId === "111592") throw new Error("NG_FA_IS_NOT_A_REAL_CLUB")
+  if (real?.ownerDecision && real.evidenceKind !== "OWNER_DECISION") throw new Error("OWNER_DECISION_PROVENANCE_REQUIRED")
+}
+
+/** Owner decisions are auditable instructions, never claims of external verification. */
+export function validOwnerDecision(real: NonNullable<ClubContexts["real"]>): boolean {
+  const decision = real.ownerDecision
+  return real.evidenceKind === "OWNER_DECISION" && !!decision && decision.actor === "OWNER" &&
+    !!decision.decisionId.trim() && hash.test(decision.contentHash) && decision.contentHash === real.evidenceHash &&
+    date(decision.recordedAt) && decision.recordedAt === real.observedAt &&
+    real.sourceUrl === `urn:futscout:owner-decision:${decision.contentHash}` && real.effectiveAt === null
 }

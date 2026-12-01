@@ -1,19 +1,21 @@
 import { createHash } from "node:crypto"
-import { canonicalJson, validateClubContexts, type ClubContexts } from "./clubContexts"
-import { classifyMovement, projectLoanMembership, validateLoanObservation, type LoanObservation, type MovementKind, type LoanPresentation, type MembershipState } from "./jointTransferLoanSync"
+import { canonicalJson, validateClubContexts, validOwnerDecision, type ClubContexts, type OwnerDecision } from "./clubContexts"
+import { classifyMovement, projectLoanMembership, validateLoanObservation, type LoanObservation, type MovementKind, type LoanPresentation, type MembershipState, type RealMembershipQualifiers } from "./jointTransferLoanSync"
 import { validateRealGameProjection, realGameProjectionView, realGamePolicyHash, type RealGameProjection } from "./realGameProjection"
 import { decodeJointReadIds, jointReadIdLimit } from "./jointReadIds"
 import { validateGameClubSnapshot, type GameClubSnapshot } from "./gameClubSnapshot"
 
 export type BoundClub = { id: string; eaId: string | null; name: string; slug: string | null;
   league: { id: string; name: string; slug: string | null } | null }
-export type BoundMembership = {
+export type BoundMembership = RealMembershipQualifiers & {
   context: "REAL" | "GAME"; state: MembershipState; club: BoundClub | null; parentClub: BoundClub | null
   loan: LoanObservation | null; nationalTeams: readonly { eaTeamId: string; name: string }[]
   nationalCoverage: "KNOWN" | "UNKNOWN" | "NOT_IN_SQUAD"
 }
 export type JointMovement = { eaId: string; context: "REAL" | "GAME"; kind: MovementKind; evidenceConfirmed: boolean;
   sourceUrl: string; evidenceHash: string; effectiveAt: string | null;
+  ownerDecisionHash?: string;
+  ownerDecision?: OwnerDecision;
   route?: { fromState: "CLUB" | "FREE_AGENT"; fromClub: BoundClub | null; toClub: BoundClub } }
 export type JointTransferPayload = ClubContexts & { gameClubSnapshot?: GameClubSnapshot; jointTransfer: {
   version: 1; game: BoundMembership; real: BoundMembership | null; history: readonly LoanObservation[];
@@ -30,8 +32,10 @@ export function validateJointTransferPayload(payload: JointTransferPayload, eaId
   if (!j || j.version !== 1 || j.projected !== false || j.game.context !== "GAME" || j.real && j.real.context !== "REAL")
     throw new Error("JOINT_CONTEXT_VERSION_OR_PROJECTION_INVALID")
   for (const member of [j.game, ...(j.real ? [j.real] : [])]) {
-    if (!["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD", ...(member.context === "REAL" ? ["RETIRED"] : [])].includes(member.state) ||
+    if (!["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD", ...(member.context === "REAL" ? ["RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"] : [])].includes(member.state) ||
       (member.state === "CLUB") !== (member.club !== null) || !["KNOWN", "UNKNOWN", "NOT_IN_SQUAD"].includes(member.nationalCoverage)) throw new Error("JOINT_MEMBERSHIP_INVALID")
+    if (member.loanQualification !== undefined && (member.context !== "REAL" || member.state !== "CLUB" || member.loanQualification !== "UNKNOWN" || member.loan || member.parentClub)) throw new Error("JOINT_UNKNOWN_LOAN_QUALIFICATION_INVALID")
+    if (member.activity !== undefined && (member.context !== "REAL" || member.state !== "RETIRED" || member.activity.professional !== "RETIRED" || member.activity.amateur !== "DOCUMENTED" || member.activity.amateurClubUnknown !== true)) throw new Error("JOINT_ACTIVITY_QUALIFICATION_INVALID")
     for (const club of [member.club, member.parentClub].filter((c): c is BoundClub => c !== null))
       if (!club.id || !club.name || club.eaId === "111592" || club.eaId !== null && !/^\d+$/.test(club.eaId)) throw new Error("JOINT_CLUB_BINDING_INVALID")
     if (member.context === "REAL" && member.nationalTeams.length) throw new Error("GAME_NATIONALS_IN_REAL_CONTEXT")
@@ -52,20 +56,36 @@ export function validateJointTransferPayload(payload: JointTransferPayload, eaId
   const game = j.game
   if ((game.state === "CLUB" ? "CLUB" : game.state === "FREE_AGENT" ? "NG_FA" : "UNKNOWN") !== payload.game.status ||
     game.club?.eaId !== (payload.game.club?.eaId ?? undefined) && game.club !== null) throw new Error("JOINT_GAME_STATE_MISMATCH")
-  if (j.real && ((j.real.state === "CLUB" ? "CLUB" : j.real.state === "FREE_AGENT" ? "FREE_AGENT" : j.real.state === "RETIRED" ? "RETIRED" : "UNKNOWN") !== payload.real?.status ||
+  if (j.real && ((["CLUB", "FREE_AGENT", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"].includes(j.real.state) ? j.real.state : "UNKNOWN") !== payload.real?.status ||
     j.real.club && (j.real.club.name !== payload.real?.club?.name || j.real.club.eaId !== payload.real?.club?.eaId))) throw new Error("JOINT_REAL_STATE_MISMATCH")
-  if (j.real && ["FREE_AGENT", "RETIRED"].includes(j.real.state)) {
+  if (j.real && ["FREE_AGENT", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"].includes(j.real.state)) {
     const latest = j.movements.filter(m => m.context === "REAL").at(-1)
-    const expected = j.real.state === "RETIRED" ? "RETIREMENT_CONFIRMED" : "CURRENT_FREE_AGENT_CONFIRMED"
+    const expected = j.real.state === "RETIRED" ? "RETIREMENT_CONFIRMED" : j.real.state === "DECEASED" ? "DEATH_CONFIRMED" : j.real.state === "PROFESSIONAL_CAREER_INACTIVE" ? "PROFESSIONAL_EXIT_CONFIRMED" : payload.real?.evidenceKind === "OWNER_DECISION" ? "OWNER_MEMBERSHIP_OVERRIDE" : "CURRENT_FREE_AGENT_CONFIRMED"
     if (latest?.kind !== expected || latest.evidenceHash !== payload.real?.evidenceHash || latest.sourceUrl !== payload.real?.sourceUrl || latest.route)
       throw new Error("JOINT_REAL_EMPLOYMENT_EVIDENCE_REQUIRED")
   }
+  if (payload.real?.evidenceKind === "OWNER_DECISION") {
+    const latest = j.movements.filter(m => m.context === "REAL").at(-1)
+    if (latest?.kind !== "OWNER_MEMBERSHIP_OVERRIDE" || latest.ownerDecisionHash !== payload.real.evidenceHash ||
+      latest.sourceUrl !== payload.real.sourceUrl || !j.real || !["CLUB", "FREE_AGENT"].includes(j.real.state) || j.real.loan || j.real.parentClub) throw new Error("OWNER_OVERRIDE_BINDING_REQUIRED")
+  }
   for (const row of j.history) { validateLoanObservation(row); if (row.eaId !== eaId) throw new Error("JOINT_HISTORY_IDENTITY_MISMATCH") }
   for (const row of j.movements) {
-    classifyMovement(row.kind, row.evidenceConfirmed)
-    if (["CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED"].includes(row.kind) && row.context !== "REAL")
+    const ownerOverride = row.kind === "OWNER_MEMBERSHIP_OVERRIDE"
+    if (ownerOverride) {
+      if (row.context !== "REAL" || row.evidenceConfirmed !== false || !row.ownerDecision || !validOwnerDecision({
+        status: "UNKNOWN", club: null, evidenceKind: "OWNER_DECISION", sourceUrl: row.sourceUrl,
+        evidenceHash: row.evidenceHash, observedAt: row.ownerDecision.recordedAt, effectiveAt: row.effectiveAt,
+        ownerDecision: row.ownerDecision,
+      }) || row.ownerDecisionHash !== row.ownerDecision.contentHash || row.evidenceHash !== row.ownerDecisionHash ||
+        row.route || row.effectiveAt !== null) throw new Error("OWNER_OVERRIDE_BINDING_REQUIRED")
+    } else {
+      if (row.ownerDecisionHash !== undefined || row.ownerDecision !== undefined) throw new Error("OWNER_OVERRIDE_KIND_REQUIRED")
+      classifyMovement(row.kind, row.evidenceConfirmed)
+    }
+    if (["CURRENT_FREE_AGENT_CONFIRMED", "RETIREMENT_CONFIRMED", "DEATH_CONFIRMED", "PROFESSIONAL_EXIT_CONFIRMED"].includes(row.kind) && row.context !== "REAL")
       throw new Error("EMPLOYMENT_OBSERVATION_IS_REAL_ONLY")
-    if (row.eaId !== eaId || !["REAL", "GAME"].includes(row.context) || !sha.test(row.evidenceHash) || !https(row.sourceUrl) ||
+    if (row.eaId !== eaId || !["REAL", "GAME"].includes(row.context) || !sha.test(row.evidenceHash) || !(ownerOverride || https(row.sourceUrl)) ||
       row.effectiveAt !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(row.effectiveAt) || new Date(row.effectiveAt).toISOString().slice(0, 10) !== row.effectiveAt)) throw new Error("JOINT_MOVEMENT_INVALID")
     if (row.route) {
       const r = row.route
@@ -86,6 +106,7 @@ export function jointTransferViews(payload: JointTransferPayload, asOf: string, 
   const view = (m: BoundMembership, snapshot = payload.game.snapshot, evidenceHash = payload.game.evidenceHash) => {
     const value = projectLoanMembership({ asOf, membership: {
       eaId: payload.eaPlayerId, context: m.context, state: m.state, club: m.club, nationalTeams: m.nationalTeams,
+      ...(m.loanQualification ? { loanQualification: m.loanQualification } : {}), ...(m.activity ? { activity: m.activity } : {}),
     }, loan: m.loan ? { ...m.loan, parentClub: m.parentClub!, playingClub: m.club! } : null })
     if (!value.evidence && m.context === "GAME") value.evidence = {
       url: snapshot.sourceUrl, evidenceDate: snapshot.effectiveAt?.slice(0, 10) ?? null,
