@@ -124,3 +124,28 @@ test("original salary currencies preserve unknown composition without inventing 
     { weeklyAmount: "500", currency: "XYZ" }, { weeklyAmount: "500", currency: "BRL", weeklyEur: "100" }])
     assert.throws(() => parseResearchPayload("SALARY", "PUBLISH", { taxType: "UNKNOWN", composition: "UNKNOWN", ...raw }))
 })
+
+test("explicit undated EUR references render without inventing a salary season or changing legacy raw references", () => {
+  const payload = { weeklyAmount: "1234.56", currency: "EUR", taxType: "UNKNOWN", composition: "UNKNOWN",
+    periodUnknown: true }
+  const parsed = parseResearchPayload("SALARY", "PUBLISH", payload)
+  assert.deepEqual(parsed, payload)
+  const command = prepareResearchCommand({ ...base, field: "SALARY", classification: "ESTIMATED", payload })
+  assert.deepEqual(command.payload, payload)
+  const wage = researchWage("p", { salary: { value: parsed as never,
+    sourceUrl: "https://example.test/pay", sourcePublishedOn: "2026-12-01" } })
+  assert.equal(wage?.weeklyEur, 1234.56)
+  assert.equal(wage?.period, null)
+  assert.equal(wage?.confidence, "LOW")
+  const presentation = wagePresentation(wage, "p", "pt")
+  assert.match(presentation?.detail ?? "", /período não informado/)
+  assert.doesNotMatch(presentation?.detail ?? "", /2026/)
+  assert.match(presentation?.label ?? "", /baixa confiança/)
+  for (const invalid of [{ ...payload, periodUnknown: false }, { ...payload, currency: "GBP" },
+    { ...payload, season: "2026" }, { ...payload, fx: null }, { ...payload, weeklyAmount: "0" },
+    { ...payload, weeklyEur: "1234.56", season: "2026", fx: null }])
+    assert.throws(() => parseResearchPayload("SALARY", "PUBLISH", invalid))
+  const legacy = { weeklyAmount: "1234.56", currency: "EUR", taxType: "UNKNOWN", composition: "UNKNOWN" }
+  assert.equal(researchWage("p", { salary: { value: legacy as never,
+    sourceUrl: "https://example.test/pay", sourcePublishedOn: null } }), undefined)
+})

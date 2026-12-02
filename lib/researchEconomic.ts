@@ -11,7 +11,7 @@ export type ResearchContract = { until: string; precision: "DAY" | "MONTH" | "YE
 export type ResearchSalaryReference = { weeklyAmount: string; currency: "EUR" | "GBP" | "USD" | "BRL";
   taxType: "GROSS" | "NET" | "UNKNOWN"; composition: "BASE" | "GUARANTEED" | "TOTAL" | "UNKNOWN";
   weeklyEur?: string; season?: string; fx?: { unitsPerEur: string; asOf: string; sourceUrl: string } | null;
-  originalAmount?: string; originalPeriod?: "WEEK" | "MONTH" | "YEAR" }
+  originalAmount?: string; originalPeriod?: "WEEK" | "MONTH" | "YEAR"; periodUnknown?: true }
 export type ResearchPayload = ResearchContract | ClausePayload | SalaryPayload | ResearchSalaryReference
 export type ResearchCommand = {
   playerId: string; eaId: string; clubId: string | null; field: ResearchField; action: ResearchAction;
@@ -85,6 +85,12 @@ export function parseResearchPayload(field: ResearchField, action: ResearchActio
       reference.originalAmount = p.originalAmount as string
       reference.originalPeriod = p.originalPeriod as ResearchSalaryReference["originalPeriod"]
     }
+    if (p.periodUnknown !== undefined) {
+      if (p.periodUnknown !== true || p.currency !== "EUR" || normalized ||
+          p.season !== undefined || p.fx !== undefined)
+        throw Error("RESEARCH_SALARY_UNKNOWN_PERIOD_INVALID")
+      reference.periodUnknown = true
+    }
     return reference
   }
   if (field === "CONTRACT") {
@@ -151,13 +157,17 @@ export function formatResearchContract(contract: ResearchContract, locale: "pt" 
 export function researchWage(playerId: string, research: { salary?: { value: SalaryPayload | ResearchSalaryReference; sourceUrl: string;
   sourcePublishedOn: string | null } } | undefined): PublishedWage | undefined {
   const salary = research?.salary
-  if (!salary || !("weeklyEur" in salary.value) || !salary.value.weeklyEur ||
-      !("weeklyAmount" in salary.value) && (salary.value.taxType !== "GROSS" || salary.value.composition !== "TOTAL")) return undefined
-  const amount = Number(salary.value.weeklyEur)
+  if (!salary) return undefined
+  const undatedEur = "periodUnknown" in salary.value && salary.value.periodUnknown === true &&
+    salary.value.currency === "EUR"
+  if (!undatedEur && (!("weeklyEur" in salary.value) || !salary.value.weeklyEur ||
+      !("weeklyAmount" in salary.value) && (salary.value.taxType !== "GROSS" || salary.value.composition !== "TOTAL"))) return undefined
+  const amount = Number(undatedEur && "weeklyAmount" in salary.value ? salary.value.weeklyAmount
+    : "weeklyEur" in salary.value ? salary.value.weeklyEur : NaN)
   if (!Number.isFinite(amount) || amount <= 0) return undefined
   return { playerId, weeklyEur: amount, kind: "RESEARCHED", source: "External",
-    sourceUrl: salary.sourceUrl, sourceName: "Fonte pesquisada",
-    period: "season" in salary.value ? salary.value.season ?? salary.sourcePublishedOn : salary.sourcePublishedOn,
+    sourceUrl: salary.sourceUrl, sourceName: undatedEur ? "Estimativa — período não informado" : "Fonte pesquisada",
+    period: undatedEur ? null : "season" in salary.value ? salary.value.season ?? salary.sourcePublishedOn : salary.sourcePublishedOn,
     classification: { taxType: salary.value.taxType, composition: salary.value.composition, method: "RESEARCHED_REFERENCE" },
     confidence: "LOW", contractVerified: false }
 }
