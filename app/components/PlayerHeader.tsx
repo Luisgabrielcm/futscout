@@ -47,7 +47,7 @@ export default function PlayerHeader({ locale = "pt",
   economicOverlay,
   careerEconomics,
 }: PlayerHeaderProps) {
-  const zeroGameEconomics = zeroGameFreeAgentEconomics(player, "GAME")
+  const zeroGameEconomics = !careerEconomics?.active && zeroGameFreeAgentEconomics(player, "GAME")
   const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')

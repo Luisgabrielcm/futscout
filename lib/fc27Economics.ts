@@ -11,10 +11,19 @@ export const FC27_UNIT_CONFIRMATION = Object.freeze({ status: 'USER_CONFIRMED' a
   recordedAt: '2026-12-03T12:52:45-04:00', currency: 'EUR' as const, period: 'WEEK' as const,
   evidenceRef: 'docs/fc27-economic-integration.md#unit-confirmation-2026-12-03',
   validationScope: 'Career display units and previously confirmed numeric samples; not 21868 individual UI checks' })
-export const FC27_POLICY: FC27Gate = Object.freeze({ currency: 'EUR', period: 'WEEK', unitEvidence: FC27_UNIT_CONFIRMATION.evidenceRef,
-  commercialRights: 'UNKNOWN', rightsEvidence: null, artifactHash: null, enabled: false,
+// Owner confirmation is recorded separately from an independently inspected license.
+// The exact manifest remains inactive unless explicitly enabled in this deployment.
+export const FC27_RELEASE_BINDING = Object.freeze({
+  artifactHash: '5be5df34dc256ab94cd529f39c34840b59eaacb58a609bcdf6fce3ee9c1355f1',
+  rightsEvidence: 'USER_DECLARATION_COMMERCIAL_ISSUE_RESOLVED_2026-12-04',
+  rightsEvidenceType: 'USER_CONFIRMED' as const,
+})
+export function fc27ReleaseGate(enabled = false): FC27Gate { return Object.freeze({ currency: 'EUR', period: 'WEEK', unitEvidence: FC27_UNIT_CONFIRMATION.evidenceRef,
+  commercialRights: 'CONFIRMED', rightsEvidence: FC27_RELEASE_BINDING.rightsEvidence,
+  artifactHash: FC27_RELEASE_BINDING.artifactHash, enabled,
   launchDecision: 'OWNER_AUTHORIZED_GAME_REFERENCE',
-  operationalAuthorizationRef: 'docs/fc27-salary-policy-v2.md#operational-authorization' })
+  operationalAuthorizationRef: 'docs/fc27-salary-policy-v2.md#operational-authorization' }) }
+export const FC27_POLICY = fc27ReleaseGate(process.env.FUTSCOUT_FC27_ECONOMICS_ENABLED === '1')
 export function fc27PublicationReady(gate: FC27Gate) {
   // Operational authorization does not satisfy the separate commercial gate.
   // The owner explicitly requires optimization-only publication while it is open.

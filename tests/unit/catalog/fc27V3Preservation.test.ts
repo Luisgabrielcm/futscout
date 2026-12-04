@@ -8,6 +8,7 @@ import { mapDatabasePlayer } from '../../../mappers/mapDatabasePlayer'
 import { formatCurrency } from '../../../utils/formatCurrency'
 import * as fc27 from '../../../lib/fc27Economics'
 import * as research from '../../../lib/researchEconomic'
+import { visualText } from '../../../lib/i18n/visualRevision'
 
 test('enabled policy preserves an absent-save Game salary while disabled policy retains Production representation', () => {
   const { default: Header } = loadCatalogModule<typeof import('../../../app/components/PlayerHeader')>('app/components/PlayerHeader.tsx', {
@@ -21,6 +22,27 @@ test('enabled policy preserves an absent-save Game salary while disabled policy 
   assert.match(active, /1\.234/)
   assert.doesNotMatch(active, /data-game-salary="zeroed"/)
   assert.match(inactive, /data-game-salary="zeroed"/)
+})
+
+test('active Game policy preserves absent-save contracts and unknown clauses instead of legacy zeroes', () => {
+  const { default: Header } = loadCatalogModule<typeof import('../../../app/components/PlayerHeader')>('app/components/PlayerHeader.tsx', {
+    '../../utils/getOverallDifference': { getOverallDifference: () => 0 }, '../../utils/formatCurrency': { formatCurrency },
+  })
+  const player = { ...mapDatabasePlayer(catalogPlayer()), transferContexts: { game: null, real: null, gameEconomicsZero: true } }
+  const economicOverlay = { contract: { until: '2034', precision: 'YEAR' as const },
+    clause: { status: 'UNKNOWN' as const, amount: null, currency: null, conditions: null, validUntil: null } }
+  const render = (active: boolean) => renderToStaticMarkup(React.createElement(Header, { player, economicOverlay, careerEconomics: { active } }))
+  const field = (html: string, label: string) => [...html.matchAll(/<dt>([\s\S]*?)<\/dt><dd[^>]*>([\s\S]*?)<\/dd>/g)].find(m => m[1] === label)?.[2]
+  const active = render(true), inactive = render(false)
+  assert.equal(field(active, visualText('pt', 'contractUntil')), '2034')
+  assert.equal(field(active, visualText('pt', 'releaseClause')), '—')
+  assert.doesNotMatch(active, /data-game-economics="free-agent-zeroed"/)
+  assert.equal(field(inactive, visualText('pt', 'contractUntil')), '0')
+  assert.equal(field(inactive, visualText('pt', 'releaseClause')), formatCurrency(0, 'pt'))
+  assert.match(inactive, /data-game-economics="free-agent-zeroed"/)
+  const empty = renderToStaticMarkup(React.createElement(Header, { player, careerEconomics: { active: true } }))
+  assert.equal(field(empty, visualText('pt', 'contractUntil')), '—')
+  assert.equal(field(empty, visualText('pt', 'releaseClause')), '—')
 })
 
 test('new Real eligibility preserves confirmed contract and clause even outside the old reader ID scope', async () => {

@@ -11,6 +11,21 @@ export function projectFC27PublicEconomics(context: 'GAME' | 'REAL', game: Caree
   manual: ManualEconomic | undefined, research: ResearchEconomic | undefined, wage: PublishedWage | undefined,
   id: string, locale: 'pt' | 'en', retiredConfirmed = false) {
   const result = catalogEconomics(context, game, manual, wage, id, locale)
+  // When the save has no eligible row, the Game profile already retains this
+  // published overlay. Use the same values for catalogue filters and ordering.
+  if (context === 'GAME' && !game) {
+    const overlay = publicEconomicOverlay(manual, research)
+    const source = locale === 'pt' ? 'Registro Game existente' : 'Existing Game record'
+    if (overlay.contract) {
+      result.contractYear = Number(overlay.contract.until.slice(0, 4))
+      result.cells.contract = { value: publicContractUntil(overlay, locale), source }
+    }
+    if (overlay.clause && overlay.clause.status !== 'UNKNOWN') {
+      result.clauseEur = overlay.clause.status === 'YES' && overlay.clause.currency === 'EUR' && overlay.clause.amount
+        ? Number(overlay.clause.amount) : null
+      result.cells.clause = { value: publicClause(overlay, locale), source }
+    }
+  }
   if (context === 'REAL') {
     const overlay = publicEconomicOverlay(manual, research)
     if (overlay.contract) {

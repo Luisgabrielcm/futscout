@@ -19,7 +19,8 @@ test('user-confirmed EUR/WEEK units do not authorize publication or assert unive
   assert.equal(FC27_POLICY.currency, 'EUR')
   assert.equal(FC27_POLICY.period, 'WEEK')
   assert.equal(FC27_POLICY.unitEvidence, fc27.FC27_UNIT_CONFIRMATION.evidenceRef)
-  assert.equal(FC27_POLICY.commercialRights, 'UNKNOWN')
+  assert.equal(FC27_POLICY.commercialRights, 'CONFIRMED')
+  assert.equal(fc27.FC27_RELEASE_BINDING.rightsEvidenceType, 'USER_CONFIRMED')
   assert.equal(fc27PublicationReady(FC27_POLICY), false)
   assert.equal(careerView(row, approved)?.salary?.amount, row.wageOriginalRaw)
 })
@@ -33,7 +34,7 @@ test('FC27 default policy and every incomplete gate reject publication', () => {
 })
 
 test('owner authorization cannot bypass the pending commercial or technical gates', () => {
-  const operational = { ...FC27_POLICY, enabled: true, artifactHash: 'a'.repeat(64) }
+  const operational = { ...FC27_POLICY, enabled: true, artifactHash: 'a'.repeat(64), commercialRights: 'UNKNOWN' as const, rightsEvidence: null }
   assert.equal(operational.commercialRights, 'UNKNOWN')
   assert.equal(fc27PublicationReady(operational), false)
   assert.equal(fc27PublicationReady({ ...operational, operationalAuthorizationRef: 'unapproved' }), false)

@@ -1,6 +1,6 @@
 # FC27 economic data — commercial clearance
 
-Reviewed on 2026-12-04, America/Cuiaba. Status: **UNKNOWN / NOT CLEARED**.
+Reviewed on 2026-12-04, America/Cuiaba. Current owner declaration: **USER_CONFIRMED / COMMERCIAL ISSUE RESOLVED**, recorded below. Earlier legal research and its historical status remain preserved; no new legal investigation was performed.
 The owner authorizes the project operationally. No EA data-reuse license or
 specific legal assessment establishing this commercial use has been supplied.
 Production `3bffd58bc5dd60625f28eda39ff55f753020d0ca` remains unchanged.
@@ -97,6 +97,18 @@ the required clearance is established.
 [Authorized representative and contact details]
 
 ## Release gate
+
+### Owner declaration — 2026-12-04
+
+The owner stated in the reconciliation request: “O usuário informou que a questão comercial foi resolvida.” Recorded at **2026-12-04 13:05:55 -04:00** (America/Cuiaba), reference `USER_DECLARATION_COMMERCIAL_ISSUE_RESOLVED_2026-12-04`.
+
+This is evidence of the owner's explicit confirmation, not an independently inspected license, grant or legal opinion. No such document was attached to this message. The private reconciliation gate records `commercialRights=CONFIRMED`, `evidenceType=USER_CONFIRMED` and this reference, while preserving `documentaryGrantProvided=false` and `independentLegalVerification=false`. No permission request was sent.
+
+The immutable candidate `6b16100` and its runtime configuration remain unchanged. The private amendment remains `enabled=false`; this reconciliation authorizes neither import nor deployment. Any subsequent release must explicitly bind the amendment and the declared evidence to its own validated artifact rather than implying the existing candidate was activated.
+
+Receipt: `audit/output/fc27-economic-preparation/remaining-4200/0f5fdde2c531af26/commercial-gate.private.json`.
+
+### Historical gate before this declaration
 
 The commercial gate remains blocked. The data preparation and synthetic tests do
 not satisfy it. After clearance: verify the grant's applicability, bind the v3
