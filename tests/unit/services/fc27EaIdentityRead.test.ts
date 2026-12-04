@@ -1,4 +1,5 @@
 import * as birthIdentity from '../../../lib/fc27BirthReferencePolicy'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
@@ -43,9 +44,10 @@ test('incomplete amendment does not mask an existing valid Real triple', async (
 
 test('birth-reference amendment requires its own switch and identical exception/person proof in both contexts', async () => {
   const f = fixture(), ids = f.locals.map(p => p.id)
+  const personRef = createHash('sha256').update('c'.repeat(64)).digest('hex')
   for (const r of f.rows) if (r.metadata.evidenceRef === identity.FC27_EA_IDENTITY_POLICY.artifactHash) Object.assign(r.metadata, {
     evidenceRef: birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash,
-    fc27SourceBirthDate: '2000-02-02', fc27BirthExceptionRef: 'c'.repeat(64),
+    fc27SourceBirthDate: '2000-02-02', fc27BirthExceptionRef: 'c'.repeat(64), fc27RealIdentityRef: personRef,
   })
   for (const context of ['GAME', 'REAL'] as const) {
     const disabled = await f.reader.readFC27EconomicBatch(f.tx, ids, context, f.gate, true, false)
@@ -55,6 +57,6 @@ test('birth-reference amendment requires its own switch and identical exception/
     for (const r of f.rows) if (r.metadata.evidenceRef === birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash) r.metadata.fc27RealIdentityRef = 'd'.repeat(64)
     const rejected = await f.reader.readFC27EconomicBatch(f.tx, ids, context, f.gate, true, true)
     assert.equal(rejected.has('new-real'), disabled.has('new-real'))
-    for (const r of f.rows) if (r.metadata.evidenceRef === birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash) r.metadata.fc27RealIdentityRef = 'c'.repeat(64)
+    for (const r of f.rows) if (r.metadata.evidenceRef === birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash) r.metadata.fc27RealIdentityRef = personRef
   }
 })

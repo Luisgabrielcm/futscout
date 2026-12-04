@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 // Narrow economic-reference exception. Canonical dates are never rewritten.
 export const FC27_BIRTH_REFERENCE_POLICY = Object.freeze({
   version: 'fc27-birth-reference-v1',
@@ -14,6 +15,12 @@ export type BirthReferenceFacts = {
   explicitFictionalGeneratedOrGameOnly: boolean
 }
 const digest = (v: string | null): v is string => !!v && /^[a-f0-9]{64}$/.test(v)
+// The unchanged writer stores the birth evidence reference directly, and hashes
+// the real-person evidence reference. Both must originate from the same proof.
+export function samePersonBirthProof(birthRef: unknown, personRef: unknown) {
+  return typeof birthRef === 'string' && digest(birthRef) &&
+    createHash('sha256').update(birthRef).digest('hex') === personRef
+}
 const day = (v: string | null): v is string => !!v && /^\d{4}-\d\d-\d\d$/.test(v) &&
   Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v
 export function decideBirthReference(f: BirthReferenceFacts) {

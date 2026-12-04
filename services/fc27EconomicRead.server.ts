@@ -1,5 +1,5 @@
 import 'server-only'
-import { FC27_BIRTH_REFERENCE_POLICY } from '../lib/fc27BirthReferencePolicy'
+import { FC27_BIRTH_REFERENCE_POLICY, samePersonBirthProof } from '../lib/fc27BirthReferencePolicy'
 import { FC27_EA_IDENTITY_POLICY } from '../lib/fc27EaIdentityPolicy'
 import { careerView, FC27_POLICY, FC27_SAVE_SHA, FC27_SALARY_POLICY_VERSION, fc27PublicationReady } from '../lib/fc27Economics'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
@@ -48,7 +48,7 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
         const m = r.metadata as Record<string, unknown> | null
         return (!policy.amendment || m?.fc27IdentityClass === 'GAME_AND_REAL' && (policy.birthException
           ? m.fc27SourceBirthDate !== m.fc27BirthDate && typeof m.fc27BirthExceptionRef === 'string' &&
-            /^[a-f0-9]{64}$/.test(m.fc27BirthExceptionRef) && m.fc27BirthExceptionRef === m.fc27RealIdentityRef
+            samePersonBirthProof(m.fc27BirthExceptionRef, m.fc27RealIdentityRef)
           : m.fc27SourceBirthDate === m.fc27BirthDate && m.fc27BirthExceptionRef === 'NONE')) &&
           m?.source === 'FC27_ECONOMICO_A' && m.sourceVersion === FC27_SAVE_SHA && m.evidenceRef === policy.artifactHash &&
           m.fc27PolicyVersion === FC27_SALARY_POLICY_VERSION &&
