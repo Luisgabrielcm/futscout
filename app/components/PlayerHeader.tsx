@@ -26,6 +26,8 @@ import ClubBadge from "./ClubBadge"
 import LeagueLogo from "./LeagueLogo"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
+import { careerEconomicCells, type CareerEconomicView } from '../../lib/fc27Economics'
+import CareerEconomicValue from './CareerEconomicValue'
 import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
@@ -35,6 +37,7 @@ type PlayerHeaderProps = {
   wage?: PublishedWage
   fixedSalary?: { title: string; value: string; detail: string; sourceUrl: string }
   economicOverlay?: PublicEconomicOverlay
+  careerEconomics?: { active: boolean; view?: CareerEconomicView }
 }
 
 export default function PlayerHeader({ locale = "pt",
@@ -42,10 +45,13 @@ export default function PlayerHeader({ locale = "pt",
   wage,
   fixedSalary,
   economicOverlay,
+  careerEconomics,
 }: PlayerHeaderProps) {
   const zeroGameEconomics = zeroGameFreeAgentEconomics(player, "GAME")
-  const zeroSalary = zeroGameSalary(player, "GAME")
+  const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
+  const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
+  const selectedGame = careerEconomics?.active && careerEconomics.view
   const positions = getPlayerProfilePositions(player)
   const clubHref = entityHref(locale, "clubes", player.club?.slug)
   const leagueHref = entityHref(locale, "ligas", player.leagueSlug)
@@ -268,17 +274,17 @@ export default function PlayerHeader({ locale = "pt",
               ? formatCurrency(player.marketValue, locale)
               : "—"}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd>
           </div>
-            <div><dt>{publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd data-game-salary={zeroSalary ? "zeroed" : undefined}>{zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
-              {zeroSalary && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Sem remuneração no jogo" : "No remuneration in game"}</small>}
-              {publishedWage && <><small className="mutedText" style={{ display: "block" }}>{publishedWage.label}</small><small className="mutedText" style={{ display: "block" }}>{publishedWage.detail}</small></>}
+            <div><dt>{selectedGame ? visualText(locale, 'weeklySalary') : publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
+              {!selectedGame && zeroSalary && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Sem remuneração no jogo" : "No remuneration in game"}</small>}
+              {!selectedGame && publishedWage && <><small className="mutedText" style={{ display: "block" }}>{publishedWage.label}</small><small className="mutedText" style={{ display: "block" }}>{publishedWage.detail}</small></>}
             </dd></div>
-          {!zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
+          {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
             <small className="mutedText" style={{ display: "block" }}>{fixedSalary.detail}</small>
             <a href={fixedSalary.sourceUrl} target="_blank" rel="noopener noreferrer">{locale === "pt" ? "Fonte" : "Source"}</a>
           </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{zeroGameEconomics ? "0" : publicContractUntil(economicOverlay, locale)}</dd></div>
-          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{zeroGameEconomics ? formatCurrency(0, locale) : publicClause(economicOverlay, locale)}
-            {!zeroGameEconomics && economicOverlay?.clause?.status === "YES" && economicOverlay.clause.conditions &&
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.contract} /> : zeroGameEconomics ? "0" : publicContractUntil(economicOverlay, locale)}</dd></div>
+          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : publicClause(economicOverlay, locale)}
+            {!selectedGame && !zeroGameEconomics && economicOverlay?.clause?.status === "YES" && economicOverlay.clause.conditions &&
               <small className="mutedText releaseClauseConditions" style={{ display: "block" }}>{economicOverlay.clause.conditions}</small>}
           </dd></div>
         </dl>

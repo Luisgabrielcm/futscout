@@ -578,6 +578,13 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .careerFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 22px; margin: 24px 0; }
 .careerFields dt { color: var(--gray); font-size: 12px; }
 .careerFields dd { margin: 6px 0 0; overflow-wrap: anywhere; }
+.careerFields > div { min-width: 0; }
+.careerEconomicValue, .careerEconomicAmount, .careerEconomicSource { display: block; min-width: 0; overflow-wrap: anywhere; }
+.careerEconomicValue { line-height: 1.5; }
+.careerEconomicAmount { font-variant-numeric: tabular-nums; }
+@media (max-width: 430px) {
+  .playerHeader .careerFields, .playerCareer .careerFields { grid-template-columns: minmax(0, 1fr); }
+}
 .transferTimeline { list-style: none; padding: 0; }
 .transferTimeline li { display: flex; flex-wrap: wrap; gap: 12px 24px; border-bottom: 1px solid var(--border); padding: 16px 0; }
 .transferTimeline li > span { color: var(--gray); font-size: 13px; }

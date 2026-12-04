@@ -1,11 +1,11 @@
 import type { PrismaClient } from "../app/generated/prisma/client"
 import { economicFingerprint, normalizeEstimateAmount, validInstant, type EconomicStateInput } from "../lib/economicData/value"
-
+import { admitEconomicWrite, verifyEconomicWriteLease } from "./economicWriterMaintenance"
 export type EconomicAuthorization = Readonly<{ provider: string; context: EconomicStateInput["context"]; field: EconomicStateInput["field"]; evidenceRef: string }>
 export type EconomicWrite = {
   state: EconomicStateInput; observedAt: string; requestId: string
   selectCurrent: boolean; expectedRevision: number | null; selectionReason: string; policyVersion: string
-  expectedEaId?: string
+  expectedEaId?: string; expectedBirthDate?: string
 }
 /** No ambient client, API, logs or retry. Empty authorization list denies every provider. */
 export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transaction">, grants: readonly EconomicAuthorization[] = [], options: { idempotentStaging?: boolean } = {}) {
@@ -13,6 +13,10 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
   return async (plan: EconomicWrite) => {
     const state = structuredClone(plan.state)
     const contentHash = economicFingerprint(state)
+    if (state.provider === 'FC27_CAREER' && (plan.selectCurrent || !plan.expectedEaId ||
+      state.providerPlayerId !== `EA_${plan.expectedEaId}` || plan.expectedBirthDate !== state.metadata.fc27BirthDate ||
+      !/^\d{4}-\d\d-\d\d$/.test(plan.expectedBirthDate ?? '')))
+      throw Error('ECONOMIC_FC27_STAGING_OR_BIRTH_BINDING_REQUIRED')
     if (state.provider === 'FUTSCOUT_VALUE' && (plan.selectCurrent || !plan.expectedEaId || state.providerPlayerId !== `EA_${plan.expectedEaId}`))
       throw Error('ECONOMIC_ESTIMATE_PUBLICATION_OR_IDENTITY_REJECTED')
     if (state.confidence !== "HIGH" || state.matchState !== "MATCHED" || state.status === "REJECTED") throw new Error("ECONOMIC_IDENTITY_REJECTED")
@@ -22,9 +26,13 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
         (plan.expectedRevision !== null && (!Number.isSafeInteger(plan.expectedRevision) || plan.expectedRevision < 1))) throw new Error("ECONOMIC_PLAN_INVALID")
     const command = { ...plan }
     return client.$transaction(async tx => {
+      await admitEconomicWrite(client, tx)
       if (command.expectedEaId) {
-        const player = await tx.player.findUnique({ where: { id: state.playerId }, select: { externalId: true } })
+        const player = await tx.player.findUnique({ where: { id: state.playerId },
+          select: { externalId: true, ...(command.expectedBirthDate ? { dateOfBirth: true } : {}) } })
         if (!player || player.externalId !== command.expectedEaId) throw Error('ECONOMIC_EA_IDENTITY_CONFLICT')
+        if (command.expectedBirthDate && (!player.dateOfBirth ||
+          player.dateOfBirth.toISOString().slice(0, 10) !== command.expectedBirthDate)) throw Error('ECONOMIC_BIRTH_IDENTITY_CONFLICT')
       }
       if (options.idempotentStaging) {
         if (command.selectCurrent) throw Error('ECONOMIC_IDEMPOTENT_MODE_IS_STAGE_ONLY')
@@ -36,6 +44,7 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
           if (state.provider === 'FUTSCOUT_VALUE' && (prior.amount === null || normalizeEstimateAmount(prior.amount.toString()) !== state.amount))
             throw Error('ECONOMIC_EXACT_AMOUNT_READ_BACK_CONFLICT')
           const current = await tx.playerEconomicCurrent.findUnique({ where: { playerId_field: { playerId: state.playerId, field: state.field } } })
+          await verifyEconomicWriteLease(client)
           return { stateId: prior.id, observationId: existing.id, current, retries: 0 as const }
         }
       }
@@ -65,6 +74,7 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
         }
         if (current.observationId !== observation.id) throw new Error("ECONOMIC_READ_BACK_CONFLICT")
       }
+      await verifyEconomicWriteLease(client)
       return { stateId: persisted.id, observationId: observation.id, current, retries: 0 as const }
     }, { isolationLevel: "Serializable", maxWait: 5000, timeout: 10000 })
   }

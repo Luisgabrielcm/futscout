@@ -31,8 +31,13 @@ import * as nationalityDirectory from "../../lib/nationalityDirectory"
 import * as nationalitySearch from "../../lib/nationalitySearch"
 import * as careerPresentation from "../../lib/playerCareerPresentation"
 import * as wagePublication from "../../lib/wagePublication"
+import * as fc27Economics from '../../lib/fc27Economics'
+import * as fc27PublicProjection from '../../lib/fc27PublicProjection'
+import * as fc27RealPresentation from '../../lib/fc27RealPresentation'
+import * as fc27CatalogEconomics from '../../lib/fc27CatalogEconomics'
 import * as wageClassification from "../../lib/wageClassification"
 import * as researchEconomic from "../../lib/researchEconomic"
+import * as researchContractPresentation from "../../lib/researchContractPresentation"
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
 import * as realEconomicReadGate from "../../lib/realEconomicReadGate"
 import * as visualAssets from "../../lib/visualAssets"
@@ -64,6 +69,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }
+    if (name.endsWith('/publicCacheVersion.server')) return { readPublicCacheVersion: async () => null }
     if (name === "react" && !Object.hasOwn(allowed, name)) return { ...React, cache: (fn: unknown) => fn }
     if (name.endsWith("/clubContextReadGate")) return clubContextReadGate
     if (name.endsWith("/jointTransferContexts") && !Object.hasOwn(allowed, name)) return jointTransferContexts
@@ -94,8 +102,13 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/nationalitySearch": nationalitySearch,
       "lib/playerCareerPresentation": careerPresentation,
       "lib/wagePublication": wagePublication,
+      'lib/fc27Economics': fc27Economics,
+      'lib/fc27PublicProjection': fc27PublicProjection,
+      'lib/fc27RealPresentation': fc27RealPresentation,
+      'lib/fc27CatalogEconomics': fc27CatalogEconomics,
       "lib/wageClassification": wageClassification,
       "lib/researchEconomic": researchEconomic,
+      "lib/researchContractPresentation": researchContractPresentation,
       "lib/publicEconomicOverlay": publicEconomicOverlay,
       "lib/realEconomicReadGate": realEconomicReadGate,
       "./wageClassification": wageClassification,
@@ -127,7 +140,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (!Object.hasOwn(allowed, name) && component && ["PlayerPublishedEconomics", "EstimatedValueNote", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component && ["CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {

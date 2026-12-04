@@ -5,6 +5,7 @@ export const PLAYER_SORTS = [
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc",
   "pace-desc", "passing-desc", "dribbling-desc", "value-asc",
   "value-desc", "name-asc", "name-desc", "position-asc",
+  'wage-asc', 'wage-desc', 'contract-asc', 'contract-desc', 'clause-asc', 'clause-desc',
 ] as const
 
 export type PlayerSort = (typeof PLAYER_SORTS)[number]
@@ -21,6 +22,9 @@ export const NUMERIC_FILTER_LIMITS = {
   maxPotential: [0, 99],
   minValue: [0, Number.MAX_SAFE_INTEGER],
   maxValue: [0, Number.MAX_SAFE_INTEGER],
+  minWeeklyWage: [0, Number.MAX_SAFE_INTEGER], maxWeeklyWage: [0, Number.MAX_SAFE_INTEGER],
+  minContractYear: [1900, 2200], maxContractYear: [1900, 2200],
+  minReleaseClause: [0, Number.MAX_SAFE_INTEGER], maxReleaseClause: [0, Number.MAX_SAFE_INTEGER],
   minPace: [0, 99],
   minShooting: [0, 99],
   minPassing: [0, 99],
@@ -40,6 +44,7 @@ export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
   pageSize?: number
   sort?: PlayerSort
   membershipContext?: "GAME" | "REAL"
+  economicContext?: 'GAME' | 'REAL'
   currentClub?: string
   parentClub?: string
   clubState?: "CLUB" | "FREE_AGENT" | "UNKNOWN" | "NOT_IN_SQUAD" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
@@ -83,6 +88,7 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
     search: textValue(input.search),
     position: POSITIONS.find((item) => item === position),
     league: textValue(input.league),
+    economicContext: textValue(input.economicContext) === 'REAL' ? 'REAL' as const : textValue(input.economicContext) === 'GAME' ? 'GAME' as const : undefined,
     membershipContext: textValue(input.membershipContext) === "REAL" ? "REAL" as const : textValue(input.membershipContext) === "GAME" ? "GAME" as const : undefined,
     currentClub: textValue(input.currentClub), parentClub: textValue(input.parentClub),
     clubState: (textValue(input.membershipContext) === "REAL"

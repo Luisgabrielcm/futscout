@@ -9,12 +9,12 @@ export type ResearchEconomic = {
   clause?: ClausePayload
 }
 
-export async function readResearchEconomics(playerIds: readonly string[]): Promise<Map<string, ResearchEconomic>> {
+export async function readResearchEconomics(playerIds: readonly string[], db: Pick<typeof prisma, '$queryRaw'> = prisma, strict = false): Promise<Map<string, ResearchEconomic>> {
   const result = new Map<string, ResearchEconomic>()
   const ids = [...new Set(playerIds)]
   if (!ids.length) return result
   try {
-    const rows = await prisma.$queryRaw<Array<{ playerId: string; field: "SALARY" | "CONTRACT" | "CLAUSE";
+    const rows = await db.$queryRaw<Array<{ playerId: string; field: "SALARY" | "CONTRACT" | "CLAUSE";
       payload: unknown; classification: ResearchClassification; sourceUrl: string; sourcePublishedOn: string | null }>>`
       SELECT "playerId",field,payload,classification,"sourceUrl","sourcePublishedOn"
       FROM "ResearchEconomicPublic" WHERE "playerId"=ANY(${ids}::text[])`
@@ -30,6 +30,7 @@ export async function readResearchEconomics(playerIds: readonly string[]): Promi
       } catch { /* Invalid research stays private. */ }
     }
   } catch (error) {
+    if (strict) throw error
     // The site remains readable before installation of the additive research migration.
     const code = (error as { code?: string; meta?: { code?: string } }).meta?.code ?? (error as { code?: string }).code
     if (code !== "42P01" && code !== "P2021") throw error

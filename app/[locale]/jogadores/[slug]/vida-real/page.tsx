@@ -23,7 +23,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const player = await getPlayerRealLifeBySlug(slug)
   if (!player) notFound()
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
-  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale })
+  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
   const approvedClub = player.approvedCurrentClub
   const career = approvedClub ? {
     source: "approved-current-club-v2",

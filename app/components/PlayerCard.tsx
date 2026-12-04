@@ -21,6 +21,7 @@ import ClubBadge from "./ClubBadge"
 import type { AssetReference } from "../../lib/assetPipeline"
 
 type PlayerCardProps = {
+  careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
   transferContext?: "GAME" | "REAL"
@@ -67,6 +68,7 @@ export default function PlayerCard({ locale = "pt",
   transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero,
   id,
   wage,
+  careerEconomicCells,
   name,
   slug,
   catalogContext,
@@ -94,7 +96,7 @@ export default function PlayerCard({ locale = "pt",
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
   const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
-  const zeroSalary = zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
+  const zeroSalary = !careerEconomicCells?.salary && zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
   const salaryLabel = zeroSalary ? null : displaySalary(salary, locale)
   const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
   /* ======================================
@@ -255,9 +257,10 @@ export default function PlayerCard({ locale = "pt",
           </div>
 
         </div>
-        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{publishedWage?.title ?? visualText(locale, "salary")}</span> <strong>{zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? salaryLabel ?? "—"}</strong></p>
-        {publishedWage && <p className="mutedText">{publishedWage.label}<br />{publishedWage.detail}</p>}
-        {!publishedWage && salaryLabel && <p className="mutedText">{visualText(locale, "observedSalary")} · {visualText(locale, "salarySource")}: {salary?.source}</p>}
+        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{publishedWage?.title ?? visualText(locale, "salary")}</span> <strong>{careerEconomicCells?.salary?.value ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? salaryLabel ?? "—")}</strong></p>
+        {careerEconomicCells?.salary && <p className="mutedText">{careerEconomicCells.salary.source}</p>}
+        {!careerEconomicCells?.salary && publishedWage && <p className="mutedText">{publishedWage.label}<br />{publishedWage.detail}</p>}
+        {!careerEconomicCells?.salary && !publishedWage && salaryLabel && <p className="mutedText">{visualText(locale, "observedSalary")} · {visualText(locale, "salarySource")}: {salary?.source}</p>}
       </Link>
     </article>
   )

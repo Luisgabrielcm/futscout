@@ -1,4 +1,6 @@
 "use client"
+import { ECONOMIC_FILTER_KEYS } from "../../lib/fc27CatalogEconomics"
+import CareerEconomicFilters, { economicFilterLabels, type EconomicDraft } from "./CareerEconomicFilters"
 
 import { t, localeTags, type Locale } from "../../lib/i18n"
 import { getPlayStyleVisual } from "../../lib/playStyleAssets"
@@ -36,6 +38,8 @@ type LeagueOption = {
 ======================================== */
 
 type PlayersSearchProps = {
+  economicsEnabled?: boolean
+  initialEconomicParams?: EconomicDraft
   jointFilters?: Pick<import("../../lib/playerCatalogParams").GetPlayersParams, "membershipContext" | "currentClub" | "parentClub" | "clubState" | "nationalTeam">
   catalogContext?: string
   locale?: Locale
@@ -65,7 +69,7 @@ type PlayersSearchProps = {
   initialSort?: string
 }
 
-type FilterOverrides = {
+type FilterOverrides = EconomicDraft & {
   playStyle?: string
   playStyleLevel?: string
   search?: string
@@ -94,6 +98,7 @@ type FilterOverrides = {
 
 export default function PlayersSearch({ locale = "pt",
   jointFilters = {},
+  economicsEnabled = false, initialEconomicParams = {},
   catalogContext,
   players,
   leagues,
@@ -125,6 +130,7 @@ export default function PlayersSearch({ locale = "pt",
   const pathname =
     usePathname()
 
+  const [economicDraft, setEconomicDraft] = useState<EconomicDraft>(initialEconomicParams)
   const [
     isPending,
     startTransition,
@@ -328,7 +334,7 @@ export default function PlayersSearch({ locale = "pt",
         sortBy,
     }
 
-    const applied = parsePlayerCatalogParams(values)
+    const applied = parsePlayerCatalogParams({ ...values, ...(economicsEnabled ? economicDraft : {}) })
     // Also reset drafts when normalization results in the current URL (no remount).
     setSearch(applied.search ?? "")
     setPosition(applied.position ?? "")
@@ -378,6 +384,7 @@ export default function PlayersSearch({ locale = "pt",
   ======================================== */
 
   function clearFilters() {
+    setEconomicDraft({})
     setSearch("")
 
     setPosition("")
@@ -420,6 +427,7 @@ export default function PlayersSearch({ locale = "pt",
       keyof FilterOverrides
   ) {
     const query = removePlayerCatalogFilter({
+      ...jointFilters, ...(economicsEnabled ? initialEconomicParams : {}),
       playStyle: initialPlayStyle,
       playStyleLevel: initialPlayStyleLevel,
       search: initialSearch,
@@ -714,7 +722,8 @@ export default function PlayersSearch({ locale = "pt",
 
               <option value="name-desc">
                 {t(locale, "Nome Z-A")}</option>
-            </select>
+            {economicsEnabled && [['wage', 'Salário semanal', 'Weekly salary'], ['contract', 'Ano de vencimento', 'Contract year'], ['clause', 'Cláusula', 'Release clause']].flatMap(([key, pt, en]) => ['asc', 'desc'].map(direction => <option key={key + direction} value={key + '-' + direction}>{locale === 'pt' ? pt : en} · {direction}</option>))}
+</select>
           </div>
 
           {/* IDADE */}
@@ -1042,6 +1051,10 @@ export default function PlayersSearch({ locale = "pt",
         )}
       </div>
 
+      {economicsEnabled && <>
+        <CareerEconomicFilters value={economicDraft} onChange={setEconomicDraft} locale={locale} />
+        <div className="activeFilters">{ECONOMIC_FILTER_KEYS.filter(key => initialEconomicParams[key] !== undefined && initialEconomicParams[key] !== "").map(key => <button key={key} type="button" onClick={() => removeFilter(key)}>{economicFilterLabels[key][locale === "pt" ? 0 : 1]}: {initialEconomicParams[key]} ×</button>)}</div>
+      </>}
       {/* ====================================
           FILTROS AVANÇADOS
       ==================================== */}
@@ -1290,6 +1303,7 @@ export default function PlayersSearch({ locale = "pt",
                 gameSalaryZero={player.gameSalaryZero}
                 id={player.id}
                 wage={player.wage}
+                careerEconomicCells={player.careerEconomicCells}
                 key={
                   player.id
                 }

@@ -1,3 +1,4 @@
+import { FC27_POLICY, fc27PublicationReady } from "../../../lib/fc27Economics"
 import { t, localizedHref, localeTags, type Locale } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
@@ -33,7 +34,7 @@ export default async function PlayersPage(props: PlayersPageProps) {
 async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps & { locale?: Locale }) {
   const params = parsePlayerCatalogParams(await searchParams)
   const [result, leagues] = await Promise.all([
-    getPlayers({ ...params, pageSize: 24 }),
+    getPlayers({ ...params, pageSize: 24 }, { locale }),
     getLeagues(),
   ])
   const query = playerCatalogQuery(params)
@@ -54,7 +55,8 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         {result.total === 1 ? t(locale, "jogador encontrado") : t(locale, "jogadores encontrados")}
       </div>
       {result.jointFilterClubs && <JointTransferFilters locale={locale} params={params} clubs={result.jointFilterClubs} nations={result.jointFilterNations ?? []} />}
-      <PlayersSearch locale={locale}
+      <PlayersSearch locale={locale} economicsEnabled={fc27PublicationReady(FC27_POLICY)}
+        initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}
         jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
         catalogContext={query}
         key={query}

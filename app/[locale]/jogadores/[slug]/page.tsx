@@ -1,3 +1,5 @@
+import { readFC27Economics } from "../../../../services/fc27EconomicRead.server"
+import { FC27_POLICY, fc27PublicationReady } from "../../../../lib/fc27Economics"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
@@ -80,7 +82,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
-    <PlayerHeader locale={locale} player={player} valueContext="career-mode" wage={wage}
+    <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
     <PlayerActions locale={locale} slug={player.slug} name={player.name} />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />

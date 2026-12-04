@@ -5,6 +5,8 @@ function getOrderBy(
   sort: PlayerSort = "overall-desc"
 ): Prisma.PlayerOrderByWithRelationInput[] {
   switch (sort) {
+    case 'wage-asc': case 'wage-desc': case 'contract-asc': case 'contract-desc': case 'clause-asc': case 'clause-desc':
+      throw Error('FC27_ECONOMIC_REQUIRES_CONTEXT_PROJECTION')
     case "position-asc":
       return [{ position: "asc" }, { officialOverall: "desc" }, { name: "asc" }]
     /* ======================================

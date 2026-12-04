@@ -11,12 +11,12 @@ const canonical = (value: unknown): string => JSON.stringify(value, (_, item) =>
   item && typeof item === "object" && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item)
 
-export async function readManualEconomics(playerIds: readonly string[], strict = false): Promise<Map<string, ManualEconomic>> {
+export async function readManualEconomics(playerIds: readonly string[], strict = false, db: Pick<typeof prisma, '$queryRaw'> = prisma): Promise<Map<string, ManualEconomic>> {
   const result = new Map<string, ManualEconomic>()
   const ids = [...new Set(playerIds)]
   if (!ids.length) return result
   try {
-    const rows = await prisma.$queryRaw<Array<{ playerId: string; section: ManualSection; revision: number; payload: ManualPayload }>>`
+    const rows = await db.$queryRaw<Array<{ playerId: string; section: ManualSection; revision: number; payload: ManualPayload }>>`
       SELECT "playerId","section","revision","payload" FROM "AdminEconomicPublic"
       WHERE "playerId"=ANY(${ids}::text[])`
     for (const row of rows) {

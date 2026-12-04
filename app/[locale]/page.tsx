@@ -16,7 +16,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
   // Catalog data is read per request, never frozen into the deployment artifact.
   await connection()
   const players =
-    await getFeaturedPlayers()
+    await getFeaturedPlayers(locale)
 
   return (
     <div className="homePage">

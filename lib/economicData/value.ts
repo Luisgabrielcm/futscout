@@ -19,7 +19,9 @@ export type EconomicStateInput = {
   confidence: "HIGH" | "MEDIUM" | "LOW" | "NOT_FOUND"
   matchState: "MATCHED" | "AMBIGUOUS" | "NOT_FOUND"
   status: "VALID" | "MISSING" | "REJECTED"
-  metadata: { source: string; sourceVersion?: string; evidenceRef?: string; estimate?: EstimateMetadata }
+  metadata: { source: string; sourceVersion?: string; evidenceRef?: string; estimate?: EstimateMetadata;
+    fc27PolicyVersion?: string; fc27IdentityClass?: string; fc27BirthDate?: string; fc27RealIdentityRef?: string;
+    fc27SourceBirthDate?: string; fc27BirthExceptionRef?: string }
 }
 export function normalizeAmount(value: unknown): string {
   // Decimal text only; no floating point rounding, abbreviations or guessed locale.
@@ -52,9 +54,30 @@ export function economicFingerprint(input: EconomicStateInput): string {
       !["VALUE", "NULL", "ABSENT"].includes(input.presence) || !["VALID", "MISSING", "REJECTED"].includes(input.status)) throw new Error("ECONOMIC_STATE_INVALID")
   if (input.providerEffectiveAt !== null && !validInstant(input.providerEffectiveAt)) throw new Error("ECONOMIC_EFFECTIVE_AT_INVALID")
   const own = input.provider === 'FUTSCOUT_VALUE'
-  const allowed = ["source", "sourceVersion", "evidenceRef", ...(own ? ['estimate'] : [])]
+  const career = input.provider === 'FC27_CAREER' && input.context === 'EA_CAREER' && input.field !== 'MARKET_VALUE'
+  const identityKeys = ['fc27PolicyVersion', 'fc27IdentityClass', 'fc27BirthDate', 'fc27RealIdentityRef', 'fc27SourceBirthDate', 'fc27BirthExceptionRef'] as const
+  const allowed = ["source", "sourceVersion", "evidenceRef", ...(own ? ['estimate'] : []), ...(career ? identityKeys : [])]
   if (!input.metadata || !input.metadata.source || Object.keys(input.metadata).some(key => !allowed.includes(key)) ||
       Object.entries(input.metadata).filter(([key]) => key !== 'estimate').some(([, value]) => typeof value !== "string" || !/^[a-zA-Z0-9._/-]{1,160}$/.test(value) || /(?:secret|password|token|api.?key)/i.test(value))) throw new Error("ECONOMIC_METADATA_INVALID")
+  if (career && identityKeys.some(k => input.metadata[k] !== undefined)) {
+    const m = input.metadata
+    if (!['fc27-game-real-salary-v2', 'fc27-game-real-salary-v3'].includes(m.fc27PolicyVersion ?? '') ||
+      !['GAME_AND_REAL', 'GAME_ONLY', 'FICTIONAL_GAME_PLAYER'].includes(m.fc27IdentityClass ?? '') ||
+      !/^\d{4}-\d\d-\d\d$/.test(m.fc27BirthDate ?? '') || !Number.isFinite(Date.parse(m.fc27BirthDate!)) ||
+      new Date(m.fc27BirthDate!).toISOString().slice(0, 10) !== m.fc27BirthDate ||
+      (m.fc27IdentityClass === 'GAME_AND_REAL' ? !/^[a-f0-9]{64}$/.test(m.fc27RealIdentityRef ?? '') : m.fc27RealIdentityRef !== 'UNKNOWN'))
+      throw Error('ECONOMIC_FC27_IDENTITY_METADATA_INVALID')
+    if (m.fc27PolicyVersion === 'fc27-game-real-salary-v3') {
+      if (!/^\d{4}-\d\d-\d\d$/.test(m.fc27SourceBirthDate ?? '') ||
+        !Number.isFinite(Date.parse(m.fc27SourceBirthDate!)) ||
+        new Date(m.fc27SourceBirthDate!).toISOString().slice(0, 10) !== m.fc27SourceBirthDate ||
+        (m.fc27SourceBirthDate === m.fc27BirthDate ? m.fc27BirthExceptionRef !== 'NONE' :
+          m.fc27IdentityClass !== 'GAME_AND_REAL' || !/^[a-f0-9]{64}$/.test(m.fc27BirthExceptionRef ?? '')))
+        throw Error('ECONOMIC_FC27_BIRTH_EXCEPTION_INVALID')
+    } else if (m.fc27SourceBirthDate !== undefined || m.fc27BirthExceptionRef !== undefined) {
+      throw Error('ECONOMIC_FC27_BIRTH_EXCEPTION_INVALID')
+    }
+  }
   if (own) {
     if (input.field !== 'MARKET_VALUE' || input.context !== 'REAL_WORLD' || input.presence !== 'VALUE' ||
         input.currency !== 'EUR' || input.providerEffectiveAt !== null) throw Error('ECONOMIC_ESTIMATE_SCOPE_INVALID')
