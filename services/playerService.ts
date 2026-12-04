@@ -37,7 +37,7 @@ import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
 import { readGenericGameWage } from "../lib/genericGameWage.server"
-import { zeroGameSalary } from "../lib/publicEconomicOverlay"
+import { zeroGameSalary, zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
@@ -70,7 +70,9 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     const selection = joint.get(databasePlayer.externalId ?? "")
     if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts }, context)) player.gameSalaryZero = true
     const decorate = (shown: Player) => {
-      if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale, shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED").cells
+      if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
+        shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
+        zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts }, "GAME")).cells
       return shown
     }
     if (!apply || !(context === "GAME" ? selection?.views.game : selection?.views.real)) return decorate(player)
@@ -410,7 +412,13 @@ export async function getPlayers(
       } else candidates = await tx.player.findMany({ where, select, take: limit + 1,
         orderBy: [...getPlayerOrderBy(economicSort(params.sort) ? 'overall-desc' : params.sort), { id: 'asc' }] })
       if (candidates.length > limit) throw Error('FC27_CATALOG_CANDIDATE_LIMIT')
-      const values = await readCatalogEconomics(tx, candidates.map(p => ({ ...p, retiredConfirmed: joint.get(p.externalId ?? "")?.views.real?.clubState === "RETIRED" })), params.economicContext ?? 'GAME', scope?.locale)
+      const economicNativeIds = candidates.map(p => p.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
+      const economicNative = economicNativeIds.length
+        ? await (await import('./playerClubContexts')).readPlayerClubContextsBatch(economicNativeIds, tx) : new Map()
+      const values = await readCatalogEconomics(tx, candidates.map(p => ({ ...p,
+        retiredConfirmed: joint.get(p.externalId ?? "")?.views.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
+        gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? "") }, "GAME"),
+      })), params.economicContext ?? 'GAME', scope?.locale)
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
       if (economicSort(params.sort)) matches.sort((a, b) => compareCatalogEconomics(values.get(a.id), values.get(b.id), params.sort))
       const ids = matches.slice(skip, skip + pageSize).map(p => p.id)

@@ -9,11 +9,12 @@ import { publicEconomicOverlay, publicClause, publicContractUntil } from './publ
 // never from save absence, an empty club, licensing or the salary amount.
 export function projectFC27PublicEconomics(context: 'GAME' | 'REAL', game: CareerEconomicView | undefined,
   manual: ManualEconomic | undefined, research: ResearchEconomic | undefined, wage: PublishedWage | undefined,
-  id: string, locale: 'pt' | 'en', retiredConfirmed = false) {
+  id: string, locale: 'pt' | 'en', retiredConfirmed = false, gameEconomicsExcluded = false) {
   const result = catalogEconomics(context, game, manual, wage, id, locale)
   // When the save has no eligible row, the Game profile already retains this
-  // published overlay. Use the same values for catalogue filters and ordering.
-  if (context === 'GAME' && !game) {
+  // published overlay unless its existing Game binding excludes these fields.
+  // Use that same distinction for catalogue filters and ordering.
+  if (context === 'GAME' && !game && !gameEconomicsExcluded) {
     const overlay = publicEconomicOverlay(manual, research)
     const source = locale === 'pt' ? 'Registro Game existente' : 'Existing Game record'
     if (overlay.contract) {

@@ -47,7 +47,9 @@ export default function PlayerHeader({ locale = "pt",
   economicOverlay,
   careerEconomics,
 }: PlayerHeaderProps) {
-  const zeroGameEconomics = !careerEconomics?.active && zeroGameFreeAgentEconomics(player, "GAME")
+  const gameEconomicsExcluded = zeroGameFreeAgentEconomics(player, "GAME")
+  const zeroGameEconomics = !careerEconomics?.active && gameEconomicsExcluded
+  const unknownGameFields = !!careerEconomics?.active && !careerEconomics.view && gameEconomicsExcluded
   const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
@@ -282,9 +284,9 @@ export default function PlayerHeader({ locale = "pt",
             <small className="mutedText" style={{ display: "block" }}>{fixedSalary.detail}</small>
             <a href={fixedSalary.sourceUrl} target="_blank" rel="noopener noreferrer">{locale === "pt" ? "Fonte" : "Source"}</a>
           </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.contract} /> : zeroGameEconomics ? "0" : publicContractUntil(economicOverlay, locale)}</dd></div>
-          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : publicClause(economicOverlay, locale)}
-            {!selectedGame && !zeroGameEconomics && economicOverlay?.clause?.status === "YES" && economicOverlay.clause.conditions &&
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : publicContractUntil(economicOverlay, locale)}</dd></div>
+          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}
+            {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && economicOverlay.clause.conditions &&
               <small className="mutedText releaseClauseConditions" style={{ display: "block" }}>{economicOverlay.clause.conditions}</small>}
           </dd></div>
         </dl>

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { projectFC27PublicEconomics } from '../../../lib/fc27PublicProjection'
 import type { CareerEconomicView } from '../../../lib/fc27Economics'
 import { matchesCatalogEconomics, compareCatalogEconomics } from '../../../lib/fc27CatalogEconomics'
+import { zeroGameFreeAgentEconomics } from '../../../lib/publicEconomicOverlay'
+import type { ClubContexts } from '../../../lib/clubContexts'
 
 const game: CareerEconomicView = { source: 'EA SPORTS FC 27', salary: { amount: 123, currency: 'EUR', period: 'WEEK' },
   contractYear: 2030, clause: { status: 'YES', amount: 1000, currency: 'EUR' } }
@@ -45,4 +47,27 @@ test('preserved non-EUR, explicit NO and unknown clauses are not invented as EUR
   assert.equal(none.cells.clause?.value, 'No clause')
   assert.equal(none.clauseEur, null)
   assert.equal(projectFC27PublicEconomics('GAME', undefined, undefined, undefined, undefined, 'p', 'en').cells.clause, null)
+})
+
+test('actual joint and native Game exclusions block Real-only fallback, without changing salary or valid save priority', () => {
+  const native: ClubContexts = { eaPlayerId: '990001', game: { status: 'NG_FA', club: null, nativeTeamIds: ['111592'], nativeClubTeamIds: [],
+    authenticity: 'REAL_CONFIRMED', evidenceHash: 'a'.repeat(64), snapshot: { id: 'fixture', gameVersion: 'FC27', origin: 'GAME_SQUAD_FILE', sourceUrl: 'https://example.test/squads',
+      contentHash: 'a'.repeat(64), observedAt: '2026-12-01T00:00:00Z', effectiveAt: null, effectiveDateEvidence: null, platform: null, gameBuild: null, rosterVersion: null, approvedForCareer: false } },
+    real: { status: 'CLUB', club: { name: 'Real club', eaId: '1' }, sourceUrl: 'https://example.test/club', observedAt: '2026-12-01T00:00:00Z', effectiveAt: null, evidenceHash: 'b'.repeat(64) } }
+  const bindings = [ { transferContexts: { game: null, real: null, gameEconomicsZero: true } }, { clubContexts: native } ]
+  const research = { contract: { until: '2034', precision: 'YEAR' as const }, clause: { status: 'YES' as const, amount: '2000', currency: 'EUR', conditions: null, validUntil: null } }
+  const wage = { playerId: 'p', weeklyEur: 300, kind: 'ESTIMATE' as const, source: 'FutScout' as const, period: null, confidence: 'LOW' as const, contractVerified: false as const }
+  for (const binding of bindings) {
+    const excluded = zeroGameFreeAgentEconomics(binding, 'GAME')
+    assert.equal(excluded, true)
+    const absent = projectFC27PublicEconomics('GAME', undefined, undefined, research, wage, 'p', 'en', false, excluded)
+    assert.equal(absent.weeklyEur, 300)
+    assert.equal(absent.contractYear, null); assert.equal(absent.cells.contract, null)
+    assert.equal(absent.clauseEur, null); assert.equal(absent.cells.clause, null)
+    assert.equal(matchesCatalogEconomics(absent, { minContractYear: 2020 }), false)
+    const saved = projectFC27PublicEconomics('GAME', game, undefined, research, wage, 'p', 'en', false, excluded)
+    assert.equal(saved.contractYear, 2030); assert.equal(saved.clauseEur, 1000)
+    const real = projectFC27PublicEconomics('REAL', undefined, undefined, research, wage, 'p', 'en', false, excluded)
+    assert.equal(real.contractYear, 2034); assert.equal(real.clauseEur, 2000)
+  }
 })

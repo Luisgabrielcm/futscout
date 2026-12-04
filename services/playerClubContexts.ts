@@ -25,10 +25,11 @@ function approvedContexts(selection: SelectedContext, eaPlayerId: string): ClubC
 }
 
 /** Same four-player gate and provenance checks as the point reader, in one bounded query. */
-export async function readPlayerClubContextsBatch(eaPlayerIds: readonly (string | null | undefined)[]): Promise<Map<string, ClubContexts>> {
+export async function readPlayerClubContextsBatch(eaPlayerIds: readonly (string | null | undefined)[],
+  db: Pick<typeof prisma, 'playerClubContextSelection'> = prisma): Promise<Map<string, ClubContexts>> {
   const ids = [...new Set(eaPlayerIds.filter((id): id is string => !!id && canReadClubContexts(id, process.env)))]
   if (!ids.length) return new Map()
-  const rows = await prisma.playerClubContextSelection.findMany({
+  const rows = await db.playerClubContextSelection.findMany({
     where: { eaPlayerId: { in: ids }, player: { eaImportVisibility: "PUBLIC" } },
     include: { revision: { include: { rosterReference: true } } },
   })
