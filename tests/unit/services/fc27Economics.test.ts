@@ -1,3 +1,4 @@
+import * as birthIdentity from '../../../lib/fc27BirthReferencePolicy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { careerView, FC27_POLICY, fc27PublicationReady, classifyCareerIdentity, careerEconomicCells, preferExistingReal,
@@ -90,7 +91,7 @@ test('documentary real identity needs no external API ID and is pinned to EA ID 
   const fictional = { ...documented, realIdentityEvidence: { ...evidence, status: 'FICTIONAL_CONFIRMED' as const } }
   assert.equal(classifyCareerIdentity(row, [fictional]), 'FICTIONAL_GAME_PLAYER')
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity, '../lib/fc27EaIdentityPolicy': { FC27_EA_IDENTITY_POLICY: { enabled: false, artifactHash: 'disabled' } }, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
   })
   let plans = prepareFC27Writes([row], [documented], approved, '2026-12-03T14:00:00Z').writes
   let dob = new Date(row.birthDate!)
@@ -112,7 +113,7 @@ test('documentary real identity needs no external API ID and is pinned to EA ID 
 test('disabled server reader opens no database; unverified destination is rejected before transaction', async () => {
   let calls = 0
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27Economics': fc27,
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity, '../lib/fc27EaIdentityPolicy': { FC27_EA_IDENTITY_POLICY: { enabled: false, artifactHash: 'disabled' } }, '../lib/fc27Economics': fc27,
     '../lib/prismaReadOnly': { withPrismaReadOnly: () => { calls++; throw Error('FORBIDDEN') } },
   })
   assert.equal(await reader.readFC27Economics('p', 'GAME'), undefined)
@@ -124,7 +125,7 @@ test('disabled server reader opens no database; unverified destination is reject
 
 test('batch projection pins EA ownership and approved artifact, rejecting duplicate/revoked fields without N+1', async () => {
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity, '../lib/fc27EaIdentityPolicy': { FC27_EA_IDENTITY_POLICY: { enabled: false, artifactHash: 'disabled' } }, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
   })
   let playerReads = 0, stateReads = 0
   const decimal = (n: number) => ({ toString: () => String(n), greaterThan: (v: number) => n > v })

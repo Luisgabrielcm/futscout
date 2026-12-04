@@ -1,4 +1,5 @@
 import 'server-only'
+import { FC27_BIRTH_REFERENCE_POLICY } from '../lib/fc27BirthReferencePolicy'
 import { FC27_EA_IDENTITY_POLICY } from '../lib/fc27EaIdentityPolicy'
 import { careerView, FC27_POLICY, FC27_SAVE_SHA, FC27_SALARY_POLICY_VERSION, fc27PublicationReady } from '../lib/fc27Economics'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
@@ -15,7 +16,8 @@ export async function readFC27Economics(playerId: string, context: 'GAME' | 'REA
 
 // Caller supplies an existing read-only transaction. Bounded batches avoid N+1.
 export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, playerIds: readonly string[],
-  context: 'GAME' | 'REAL', gate: FC27Gate = FC27_POLICY, identityPolicyEnabled = FC27_EA_IDENTITY_POLICY.enabled) {
+  context: 'GAME' | 'REAL', gate: FC27Gate = FC27_POLICY, identityPolicyEnabled = FC27_EA_IDENTITY_POLICY.enabled,
+  birthPolicyEnabled = FC27_BIRTH_REFERENCE_POLICY.enabled) {
   const result = new Map<string, CareerEconomicView>()
   if (!fc27PublicationReady(gate) || !playerIds.length) return result
   if (playerIds.length > 5000) throw Error('FC27_READ_BATCH_LIMIT')
@@ -37,13 +39,17 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
     if (!p.externalId || !/^[1-9]\d*$/.test(p.externalId)) continue
     const rows = (byPlayer.get(p.id) ?? []).filter(r => r.providerPlayerId === `EA_${p.externalId}`)
     const policies = [
-      ...(context === 'REAL' && identityPolicyEnabled ? [{ artifactHash: FC27_EA_IDENTITY_POLICY.artifactHash, amendment: true }] : []),
-      { artifactHash: gate.artifactHash, amendment: false },
+      ...(birthPolicyEnabled ? [{ artifactHash: FC27_BIRTH_REFERENCE_POLICY.artifactHash, amendment: true, birthException: true }] : []),
+      ...(context === 'REAL' && identityPolicyEnabled ? [{ artifactHash: FC27_EA_IDENTITY_POLICY.artifactHash, amendment: true, birthException: false }] : []),
+      { artifactHash: gate.artifactHash, amendment: false, birthException: false },
     ]
     for (const policy of policies) {
       const approved = rows.filter(r => {
         const m = r.metadata as Record<string, unknown> | null
-        return (!policy.amendment || m?.fc27IdentityClass === 'GAME_AND_REAL' && m.fc27SourceBirthDate === m.fc27BirthDate && m.fc27BirthExceptionRef === 'NONE') &&
+        return (!policy.amendment || m?.fc27IdentityClass === 'GAME_AND_REAL' && (policy.birthException
+          ? m.fc27SourceBirthDate !== m.fc27BirthDate && typeof m.fc27BirthExceptionRef === 'string' &&
+            /^[a-f0-9]{64}$/.test(m.fc27BirthExceptionRef) && m.fc27BirthExceptionRef === m.fc27RealIdentityRef
+          : m.fc27SourceBirthDate === m.fc27BirthDate && m.fc27BirthExceptionRef === 'NONE')) &&
           m?.source === 'FC27_ECONOMICO_A' && m.sourceVersion === FC27_SAVE_SHA && m.evidenceRef === policy.artifactHash &&
           m.fc27PolicyVersion === FC27_SALARY_POLICY_VERSION &&
           ['GAME_AND_REAL', 'GAME_ONLY', 'FICTIONAL_GAME_PLAYER'].includes(String(m.fc27IdentityClass)) &&

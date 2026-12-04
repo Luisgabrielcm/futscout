@@ -1,3 +1,4 @@
+import * as birthIdentity from '../../../lib/fc27BirthReferencePolicy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
@@ -7,7 +8,7 @@ import { prepareFC27Writes } from '../../../services/fc27EconomicPreparation'
 
 test('multi-player reader uses one SQL IN predicate and filters unapproved fields without relaxing identity guards', async () => {
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
   })
   const gate = { ...fc27.fc27ReleaseGate(true), artifactHash: 'a'.repeat(64) }
   const birth = '2000-01-02'

@@ -1,3 +1,4 @@
+import * as birthIdentity from '../../../lib/fc27BirthReferencePolicy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { finalizeFC27Identities, selectFC27Salary, type DocumentarySalaryIdentity } from '../../../lib/fc27EconomicIdentityFinalization'
@@ -125,7 +126,7 @@ test('reader confirms an explicit save-date exception against canonical DOB and 
   let states = plans.map(p => ({ ...p.state, amount: decimal(p.state.amount),
     contractUntil: p.state.contractUntil ? new Date(p.state.contractUntil) : null }))
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity, '../lib/fc27EaIdentityPolicy': { FC27_EA_IDENTITY_POLICY: { enabled: false, artifactHash: 'disabled' } }, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
   })
   const tx = { player: { findMany: async () => [{ id: 'p', externalId: '123', dateOfBirth: birthday }] },
     playerEconomicState: { findMany: async () => states } } as unknown as Parameters<typeof reader.readFC27EconomicBatch>[0]

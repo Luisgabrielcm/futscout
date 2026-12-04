@@ -1,3 +1,4 @@
+import * as birthIdentity from '../../../lib/fc27BirthReferencePolicy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
@@ -13,7 +14,7 @@ function fixture() {
   const amended = base.filter(r => r.playerId === 'new-real').map(r => ({ ...r, metadata: { ...r.metadata, evidenceRef: identity.FC27_EA_IDENTITY_POLICY.artifactHash, fc27IdentityClass: 'GAME_AND_REAL', fc27RealIdentityRef: 'c'.repeat(64) } }))
   const rows = [...base, ...amended]
   const tx = { player: { findMany: async () => locals.map(p => ({ id: p.id, externalId: p.externalId, dateOfBirth: new Date(birth) })) }, playerEconomicState: { findMany: async () => rows } } as unknown as Parameters<typeof import('../../../services/fc27EconomicRead.server').readFC27EconomicBatch>[0]
-  const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', { 'server-only': {}, '../lib/fc27Economics': fc27, '../lib/fc27EaIdentityPolicy': identity, '../lib/prismaReadOnly': {} })
+  const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', { 'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27Economics': fc27, '../lib/fc27EaIdentityPolicy': identity, '../lib/prismaReadOnly': {} })
   return { gate, locals, tx, reader, rows, base }
 }
 test('separate switch preserves old Production behavior', async () => {
@@ -38,4 +39,22 @@ test('incomplete amendment does not mask an existing valid Real triple', async (
   const f = fixture(), row = f.base.find(r => r.playerId === 'old-real' && r.field === 'CONTRACT_UNTIL')!
   f.rows.push({ ...row, metadata: { ...row.metadata, evidenceRef: identity.FC27_EA_IDENTITY_POLICY.artifactHash } })
   assert((await f.reader.readFC27EconomicBatch(f.tx, f.locals.map(p => p.id), 'REAL', f.gate, true)).has('old-real'))
+})
+
+test('birth-reference amendment requires its own switch and identical exception/person proof in both contexts', async () => {
+  const f = fixture(), ids = f.locals.map(p => p.id)
+  for (const r of f.rows) if (r.metadata.evidenceRef === identity.FC27_EA_IDENTITY_POLICY.artifactHash) Object.assign(r.metadata, {
+    evidenceRef: birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash,
+    fc27SourceBirthDate: '2000-02-02', fc27BirthExceptionRef: 'c'.repeat(64),
+  })
+  for (const context of ['GAME', 'REAL'] as const) {
+    const disabled = await f.reader.readFC27EconomicBatch(f.tx, ids, context, f.gate, true, false)
+    const enabled = await f.reader.readFC27EconomicBatch(f.tx, ids, context, f.gate, true, true)
+    assert.equal(enabled.get('new-real')?.salary?.amount, 100)
+    if (context === 'REAL') assert.equal(disabled.has('new-real'), false)
+    for (const r of f.rows) if (r.metadata.evidenceRef === birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash) r.metadata.fc27RealIdentityRef = 'd'.repeat(64)
+    const rejected = await f.reader.readFC27EconomicBatch(f.tx, ids, context, f.gate, true, true)
+    assert.equal(rejected.has('new-real'), disabled.has('new-real'))
+    for (const r of f.rows) if (r.metadata.evidenceRef === birthIdentity.FC27_BIRTH_REFERENCE_POLICY.artifactHash) r.metadata.fc27RealIdentityRef = 'c'.repeat(64)
+  }
 })
