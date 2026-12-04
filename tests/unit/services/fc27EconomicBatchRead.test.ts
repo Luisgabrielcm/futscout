@@ -23,7 +23,7 @@ test('multi-player reader uses one SQL IN predicate and filters unapproved field
     amount: w.state.amount === null ? null : decimal(w.state.amount), contractUntil: w.state.contractUntil ? new Date(w.state.contractUntil) : null }))
   const rawRows = states.filter(r => r.playerId !== 'extra-only').map(r => r.playerId === 'wrong-proof' && r.field === 'WAGE_WEEKLY'
     ? { ...r, metadata: { ...r.metadata, evidenceRef: 'b'.repeat(64) } } : r)
-  rawRows.push(...states.filter(r => r.playerId === 'extra-only').map(r => ({ ...r, field: 'MARKET_VALUE' })))
+  rawRows.push(...states.filter(r => r.playerId === 'extra-only').map(r => ({ ...r, field: 'MARKET_VALUE' as const })))
   rawRows.push({ ...states[0], field: 'MARKET_VALUE' })
   let queries = 0
   const tx = {
