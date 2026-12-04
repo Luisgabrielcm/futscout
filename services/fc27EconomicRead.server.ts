@@ -19,12 +19,19 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
   if (!fc27PublicationReady(gate) || !playerIds.length) return result
   if (playerIds.length > 5000) throw Error('FC27_READ_BATCH_LIMIT')
   const players = await tx.player.findMany({ where: { id: { in: [...playerIds] } }, select: { id: true, externalId: true, dateOfBirth: true } })
+  // Avoid the btree multi-ANY omission observed on PostgreSQL 17.2; 17.3 documents
+  // the matching fix: https://www.postgresql.org/docs/release/17.3/ . Keep the
+  // same field restriction below, without another SQL array predicate.
   const allRows = await tx.playerEconomicState.findMany({ where: { playerId: { in: [...playerIds] }, provider: 'FC27_CAREER', context: 'EA_CAREER',
-      snapshotVersion: 'economico-a-v1', field: { in: ['WAGE_WEEKLY', 'CONTRACT_UNTIL', 'RELEASE_CLAUSE'] } },
+      snapshotVersion: 'economico-a-v1' },
       select: { playerId: true, providerPlayerId: true, field: true, amount: true, currency: true, period: true, presence: true, status: true,
         confidence: true, matchState: true, contractUntil: true, datePrecision: true, metadata: true } })
   const byPlayer = new Map<string, typeof allRows>()
-  for (const row of allRows) { const list = byPlayer.get(row.playerId) ?? []; list.push(row); byPlayer.set(row.playerId, list) }
+  const permittedFields = new Set(['WAGE_WEEKLY', 'CONTRACT_UNTIL', 'RELEASE_CLAUSE'])
+  for (const row of allRows) {
+    if (!permittedFields.has(row.field)) continue
+    const list = byPlayer.get(row.playerId) ?? []; list.push(row); byPlayer.set(row.playerId, list)
+  }
   for (const p of players) {
     if (!p.externalId || !/^[1-9]\d*$/.test(p.externalId)) continue
     const rows = (byPlayer.get(p.id) ?? []).filter(r => r.providerPlayerId === `EA_${p.externalId}`)

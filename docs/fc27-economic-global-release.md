@@ -15,3 +15,11 @@ The eight private normalization amendments remain draft-only in this release. Or
 The new bounded writer passed a six-field synthetic PostgreSQL test: repeat idempotence, independent read, rejected birth/authorization/current-selection requests, and full rollback for observation failure and conflicting request ID. This does not represent Production execution. The manifest's old execution-plan label `createEconomicWriter/applyBatch` was corrected in the final artifact to the actual `createPlayerEconomicWriter/createFC27StageBatchWriter` APIs.
 
 Rollback restores the previous disabled economic deployment (`3bffd58bc5dd60625f28eda39ff55f753020d0ca` baseline); retain immutable staged history. Never roll back by deleting existing salaries or market values.
+
+## Verified batch-read workaround
+
+The identified Production server reports PostgreSQL 17.2. A same-snapshot proof over 1,000 player IDs returned 2,508 rows using the composite B-tree plan with player and field arrays, versus 2,682 using a sequential scan or an equivalent single-array predicate. Individual reads returned the complete triples. PostgreSQL 17.3 documents a related B-tree ScalarArrayOp omission fix: https://www.postgresql.org/docs/release/17.3/ . This is consistent with that issue; no index corruption or upgrade is claimed.
+
+The reader avoids the second SQL array predicate and applies the identical three-field allowlist before grouping in memory. Player/provider/context/snapshot restrictions and every identity, artifact, status and metadata check remain unchanged. No index, server setting, migration or data was changed. Temporary planner settings used only for the read-only diagnostic were rolled back.
+
+All 54,111 fields were staged and independently confirmed by writer candidate `007626c2e69f0f3d31d1ba76ffd6459028cb7be9`. The successor reader fix consumes the same immutable artifact; it requires no new import. Keep the original staging receipts and validate the successor's full reader coverage before promotion.
