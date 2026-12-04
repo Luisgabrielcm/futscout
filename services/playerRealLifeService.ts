@@ -2,13 +2,15 @@ import "server-only"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 
+import { cache } from "react"
 import { prisma } from "../lib/prisma"
 import type { PlayerRealLifeProfile } from "../types/playerRealLife"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { projectRealStatistics } from "../lib/realStatistics"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 
-export async function getPlayerRealLifeBySlug(slug: string): Promise<PlayerRealLifeProfile | null> {
+// Share the profile read between the page and generateMetadata for one render.
+export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<PlayerRealLifeProfile | null> => {
   const player = await prisma.player.findUnique({
     where: { slug },
     select: {
@@ -82,4 +84,4 @@ export async function getPlayerRealLifeBySlug(slug: string): Promise<PlayerRealL
     approvedCurrentClub: realClub ? { ...realClub, asset: assets.clubs.get(realClub.id) ?? null,
       league: { ...realClub.league, asset: assets.leagues.get(realClub.league.id) ?? null } } : null,
   }
-}
+})

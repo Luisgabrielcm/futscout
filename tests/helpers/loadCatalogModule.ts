@@ -64,6 +64,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name === "react" && !Object.hasOwn(allowed, name)) return { ...React, cache: (fn: unknown) => fn }
     if (name.endsWith("/clubContextReadGate")) return clubContextReadGate
     if (name.endsWith("/jointTransferContexts") && !Object.hasOwn(allowed, name)) return jointTransferContexts
     if (name.endsWith("/realGameProjection") && !Object.hasOwn(allowed, name)) return realGameProjection

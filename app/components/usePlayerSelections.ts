@@ -8,17 +8,26 @@ const stores = {
   favorites: createPlayerSelectionStore(browserStorage, FAVORITES_KEY, FAVORITES_LIMIT),
   comparison: createPlayerSelectionStore(browserStorage, COMPARISON_KEY, 2),
 }
+const subscriberCounts = { favorites: 0, comparison: 0 }
+const storageHandlers = {
+  favorites: (event: StorageEvent) => {
+    if (event.key === FAVORITES_KEY || event.key === null) stores.favorites.notify()
+  },
+  comparison: (event: StorageEvent) => {
+    if (event.key === COMPARISON_KEY || event.key === null) stores.comparison.notify()
+  },
+}
 
 function subscribe(kind: keyof typeof stores, listener: () => void) {
   const unsubscribe = stores[kind].subscribe(listener)
-  const key = kind === "favorites" ? FAVORITES_KEY : COMPARISON_KEY
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) stores[kind].notify()
+  if (subscriberCounts[kind]++ === 0 && typeof window !== "undefined") {
+    window.addEventListener("storage", storageHandlers[kind])
   }
-  if (typeof window !== "undefined") window.addEventListener("storage", onStorage)
   return () => {
     unsubscribe()
-    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage)
+    if (--subscriberCounts[kind] === 0 && typeof window !== "undefined") {
+      window.removeEventListener("storage", storageHandlers[kind])
+    }
   }
 }
 const subscriptions = {

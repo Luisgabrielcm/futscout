@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 import { displayedGameMembership } from "../lib/realGameProjection"
@@ -486,7 +487,7 @@ export function getTransferMarketPlayers(input: GetPlayersParams = {}) {
    PLAYER BY SLUG
 ======================================== */
 
-export async function getPlayerBySlug(
+export const getPlayerBySlug = cache(async function getPlayerBySlug(
   slug: string
 ): Promise<PlayerProfile | null> {
   const visibility = await prisma.player.findUnique({
@@ -521,27 +522,21 @@ export async function getPlayerBySlug(
   return { status: "ready", player: player.clubContexts ? { ...player,
     // Legacy league belongs to the legacy club projection, not this selected snapshot.
     league: null, leagueSlug: null, leagueAsset: null, leagueLogoUrl: null } : player }
-}
+})
 
 /* ========================================
    FEATURED
 ======================================== */
 
-export async function getFeaturedPlayers(): Promise<
-  Player[]
-> {
-  const elite =
-    await prisma.player.findMany({
-      where: {
-        eaImportVisibility: "PUBLIC",
+async function selectFeaturedPlayerIds(): Promise<string[]> {
+  const [elite, badForm, bargainIds, prospectIds] = await Promise.all([
+    prisma.player.findMany({
+      where: { eaImportVisibility: "PUBLIC",
         attributes: {
           isNot: null,
         },
       },
-
-      include:
-        playerInclude,
-
+      select: { id: true },
       orderBy: [
         {
           officialOverall:
@@ -553,14 +548,10 @@ export async function getFeaturedPlayers(): Promise<
             "asc",
         },
       ],
-
       take: 8,
-    })
-
-  const badForm =
-    await prisma.player.findMany({
-      where: {
-        eaImportVisibility: "PUBLIC",
+    }),
+    prisma.player.findMany({
+      where: { eaImportVisibility: "PUBLIC",
         officialOverall: {
           gte: 84,
         },
@@ -577,9 +568,7 @@ export async function getFeaturedPlayers(): Promise<
         },
       },
 
-      include:
-        playerInclude,
-
+      select: { id: true },
       orderBy: [
         {
           officialOverall:
@@ -591,38 +580,30 @@ export async function getFeaturedPlayers(): Promise<
             "asc",
         },
       ],
-
       take: 4,
-    })
+    }),
+    prisma.$queryRaw<{ id: string }[]>(economicBargainsSql),
+    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 })),
+  ])
 
-  const bargainIds = await prisma.$queryRaw<{ id: string }[]>(economicBargainsSql)
-  const bargainRows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: bargainIds.map(row => row.id) } }, include: playerInclude })
-  const bargainMap = new Map(bargainRows.map(row => [row.id, row]))
-  const bargains = bargainIds.map(row => bargainMap.get(row.id)!).filter(Boolean)
-
-  const prospectIds = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 }))
-  const prospectRows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: prospectIds.map(row => row.id) } }, include: playerInclude })
-  const prospectMap = new Map(prospectRows.map(row => [row.id, row]))
-  const prospects = prospectIds.map(row => prospectMap.get(row.id)!).filter(Boolean)
-
-  const combinedPlayers = [
+  // Rank by the original four sources, but hydrate each player and its relations once.
+  return Array.from(new Set([
     ...elite,
     ...badForm,
-    ...bargains,
-    ...prospects,
-  ]
+    ...bargainIds,
+    ...prospectIds,
+  ].map(row => row.id)))
+}
 
-  const uniquePlayers =
-    Array.from(
-      new Map(
-        combinedPlayers.map(
-          (player) => [
-            player.id,
-            player,
-          ]
-        )
-      ).values()
-    )
+export async function getFeaturedPlayers(): Promise<
+  Player[]
+> {
+  const selectedIds = await selectFeaturedPlayerIds()
+  const selectedRows = selectedIds.length ? await prisma.player.findMany({
+    where: { eaImportVisibility: "PUBLIC", id: { in: selectedIds } }, include: playerInclude,
+  }) : []
+  const byId = new Map(selectedRows.map(row => [row.id, row]))
+  const uniquePlayers = selectedIds.map(id => byId.get(id)).filter((row): row is (typeof selectedRows)[number] => Boolean(row))
 
   if (
     uniquePlayers.length <
@@ -636,8 +617,7 @@ export async function getFeaturedPlayers(): Promise<
 
     const remaining =
       await prisma.player.findMany({
-        where: {
-          eaImportVisibility: "PUBLIC",
+        where: { eaImportVisibility: "PUBLIC",
           id: {
             notIn:
               existingIds,

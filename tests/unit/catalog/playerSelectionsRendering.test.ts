@@ -165,6 +165,44 @@ test("real local hook and actions render without window/localStorage during SSR"
   assert.match(html, /Adicionar Jogador A aos favoritos/)
 })
 
+test("selection hooks share one browser storage listener per kind", () => {
+  const active = new Set<(event: { key: string | null }) => void>()
+  const subscriptions: (() => void)[] = []
+  let attached = 0
+  let detached = 0
+  const browser = {
+    localStorage: { getItem: () => null, setItem: () => {} },
+    addEventListener: (_name: string, listener: (event: { key: string | null }) => void) => {
+      attached++
+      active.add(listener)
+    },
+    removeEventListener: (_name: string, listener: (event: { key: string | null }) => void) => {
+      detached++
+      active.delete(listener)
+    },
+  }
+  const hook = loadCatalogModule<typeof import("../../../app/components/usePlayerSelections")>("app/components/usePlayerSelections.ts", {
+    react: {
+      useMemo: (calculate: () => unknown) => calculate(),
+      useSyncExternalStore: (subscribe: (listener: () => void) => () => void, getSnapshot: () => unknown) => {
+        subscriptions.push(subscribe(() => {}))
+        return getSnapshot()
+      },
+    },
+    "../../lib/playerSelections": selections,
+  }, { window: browser })
+  for (let i = 0; i < 24; i++) {
+    hook.usePlayerSelections("favorites")
+    hook.usePlayerSelections("comparison")
+  }
+  assert.equal(attached, 2)
+  assert.equal(active.size, 2)
+  active.forEach(listener => listener({ key: selections.FAVORITES_KEY }))
+  subscriptions.forEach(unsubscribe => unsubscribe())
+  assert.equal(detached, 2)
+  assert.equal(active.size, 0)
+})
+
 function buttons(node: ReactNode): React.ReactElement<{ children?: ReactNode; onClick?: () => void }>[] {
   if (Array.isArray(node)) return node.flatMap(buttons)
   if (!React.isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return []

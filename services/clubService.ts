@@ -45,13 +45,16 @@ export async function getClubs(input: DirectoryInput = {}) {
     }),
   ])
   const ratings = await getClubRatings(clubs.map(club => ({ id: club.id, total: club._count.players })))
-  const assets = await getBrandAssetsForEntities({ clubIds: clubs.map(club => club.id), leagueIds: clubs.map(club => club.league.id) })
-  const rated = clubs.map(club => ({ ...club,
+  const rated = clubs.map(club => ({ ...club, rating: ratings.get(club.id)! }))
+  const ranked = sort === "best"
+    ? rated.sort(compareRatedClubs)
+      .slice((page - 1) * pageSize, page * pageSize)
+    : rated
+  const assets = await getBrandAssetsForEntities({ clubIds: ranked.map(club => club.id), leagueIds: ranked.map(club => club.league.id) })
+  const result = ranked.map(club => ({ ...club,
     slug: alias && club.id === alias.target.id ? BAYER_LEVERKUSEN_LEGACY_ALIAS.slug : club.slug,
     asset: assets.clubs.get(club.id) ?? null,
-    league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null }, rating: ratings.get(club.id)! }))
-  // Rank compact club metadata + DB aggregates, never all player rows or a single page.
-  const result = sort === "best" ? rated.sort(compareRatedClubs).slice((page - 1) * pageSize, page * pageSize) : rated
+    league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }))
   return { clubs: result, ...directoryPagination(total, page) }
 }
 
@@ -62,7 +65,14 @@ export async function getClubRatings(clubs: { id: string; total: number }[]) {
     where: { eaImportVisibility: "PUBLIC", clubId: { in: clubs.map(club => club.id) }, officialOverall: { gte: 0, lte: 99 } },
     _sum: { officialOverall: true }, _count: { _all: true },
   })
-  return new Map(clubs.map(club => [club.id, calculateClubRating(groups.filter(group => group.clubId === club.id).map(group => ({ position: group.position, totalOverall: group._sum.officialOverall, count: group._count._all })), club.total)]))
+  const positionsByClub = new Map<string, { position: string; totalOverall: number | null; count: number }[]>()
+  for (const group of groups) {
+    if (group.clubId === null) continue
+    const positions = positionsByClub.get(group.clubId) ?? []
+    positions.push({ position: group.position, totalOverall: group._sum.officialOverall, count: group._count._all })
+    positionsByClub.set(group.clubId, positions)
+  }
+  return new Map(clubs.map(club => [club.id, calculateClubRating(positionsByClub.get(club.id) ?? [], club.total)]))
 }
 
 // Overview loads only one club's compact roster. No stats/PlayStyle/attribute joins.

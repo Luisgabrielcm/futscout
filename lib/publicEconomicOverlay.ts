@@ -1,7 +1,8 @@
 import type { ManualEconomic } from "../services/adminEconomic.server"
 import type { ResearchEconomic } from "../services/researchEconomicRead.server"
 import type { ClausePayload } from "./adminEconomic"
-import { formatResearchContract, type ResearchContract } from "./researchEconomic"
+import type { ResearchContract } from "./researchEconomic"
+import { formatResearchContract } from "./researchContractPresentation"
 import type { ClubContexts } from "./clubContexts"
 import type { JointTransferViews } from "./jointTransferContexts"
 
