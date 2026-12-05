@@ -1,4 +1,5 @@
 import "server-only"
+import{verifyRealStatisticEvidence}from'../lib/realStatisticDigest.server'
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 
@@ -78,7 +79,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     imageUrl: player.imageUrl,
     nationality: player.nationality,
     realMarketValue: readEconomicMarketValue(player, "SOURCE"),
-    statistics: projectRealStatistics(player.realLifeStats ?? []),
+    statistics: projectRealStatistics((player.realLifeStats ?? []).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)}))),
     eaCatalogClub: player.club ? { ...player.club, asset: assets.clubs.get(player.club.id) ?? null,
       league: player.club.league ? { ...player.club.league, asset: assets.leagues.get(player.club.league.id) ?? null } : null } : null,
     approvedCurrentClub: realClub ? { ...realClub, asset: assets.clubs.get(realClub.id) ?? null,

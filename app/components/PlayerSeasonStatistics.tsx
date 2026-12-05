@@ -21,8 +21,10 @@ export default function PlayerSeasonStatistics({ locale, rows }: { locale: Local
     {visible.length === 0 && <p className="careerEmpty">{pt ? "Estatísticas indisponíveis. Ausência de dados não significa zero jogos." : "Statistics unavailable. Missing data does not mean zero appearances."}</p>}
     {visible.map(row => {
       const goalkeeper = row.position === "Goalkeeper" || row.position === "GOL"
-      const metrics = goalkeeper ? ["appearances", "minutes"] as const : ["appearances", "minutes", "goals", "assists"] as const
-      const labels = pt ? { appearances: "Jogos", minutes: "Minutos", goals: "Gols", assists: "Assistências" } : { appearances: "Appearances", minutes: "Minutes", goals: "Goals", assists: "Assists" }
+      const basic = goalkeeper ? ["appearances", "minutes"] as const : ["appearances", "minutes", "goals", "assists"] as const
+      const extra=['lineups','shots','shotsOnTarget','passes','keyPasses','tackles','interceptions','duels','duelsWon','dribbles','dribblesSuccess','foulsDrawn','foulsCommitted','yellowCards','redCards'] as const
+      const metrics = [...basic,...(row.coverage==='partial'?extra:[])]
+      const labels = pt ? { appearances: "Jogos", minutes: "Minutos", goals: "Gols", assists: "Assistências",lineups:'Titularidades',shots:'Finalizações',shotsOnTarget:'Finalizações no alvo',passes:'Passes',keyPasses:'Passes decisivos',tackles:'Desarmes',interceptions:'Interceptações',duels:'Duelos',duelsWon:'Duelos ganhos',dribbles:'Dribles tentados',dribblesSuccess:'Dribles certos',foulsDrawn:'Faltas sofridas',foulsCommitted:'Faltas cometidas',yellowCards:'Cartões amarelos',redCards:'Cartões vermelhos' } : { appearances: "Appearances", minutes: "Minutes", goals: "Goals", assists: "Assists",lineups:'Starts',shots:'Shots',shotsOnTarget:'Shots on target',passes:'Passes',keyPasses:'Key passes',tackles:'Tackles',interceptions:'Interceptions',duels:'Duels',duelsWon:'Duels won',dribbles:'Dribble attempts',dribblesSuccess:'Successful dribbles',foulsDrawn:'Fouls drawn',foulsCommitted:'Fouls committed',yellowCards:'Yellow cards',redCards:'Red cards' }
       return <article key={row.id}>
         <h3>{row.teamName} · {row.competitionName}</h3>
         <p className="mutedText">{row.source} · {row.observedAt && Number.isFinite(Date.parse(row.observedAt))
