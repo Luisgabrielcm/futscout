@@ -6,6 +6,8 @@ node_modules
 audit/output
 audit/reports
 audit/results
+# Operational audits and migration candidates are not application runtime files.
+audit
 app/generated/prisma
 *.tsbuildinfo
 private/generic-economics

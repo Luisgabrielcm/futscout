@@ -8,7 +8,7 @@ Migration 20261204220000_ea_roster_tracking_metadata aplicada uma vez pelo Prism
 
 ## Inclusões retidas por controles técnicos
 
-Os 1.754 candidatos têm subatributos brutos, mas não possuem seis agregados necessários ao modelo atual: pace, shooting, passing, dribblingStat, defending e physical. Nenhum desses IDs foi encontrado no cache oficial de Ratings que poderia fornecer esses agregados. O schema PlayerAttributes exige todos como NOT NULL e o leitor público rejeita jogadores sem esse registro. Não são zero, nem se pode confundir dribbling individual com o agregado de drible.
+Os 1.754 candidatos têm subatributos brutos, mas não possuem seis agregados necessários ao modelo atual: pace, shooting, passing, dribbling (agregado), defending e physical. Nenhum desses IDs foi encontrado no cache oficial de Ratings que poderia fornecer esses agregados. O schema PlayerAttributes exige todos como NOT NULL e o leitor público rejeita jogadores sem esse registro. Não são zero: o dribbling individual do arquivo corresponde a dribblingStat no modelo, e não ao agregado de drible.
 
 O writer vigente também grava potential diretamente em Player.potential; isso não deve receber automaticamente o potencial EA quando a política exige potencial FutScout separado. A projeção Game nova preserva essa separação, mas não modifica o contrato legado de criação.
 
