@@ -40,6 +40,12 @@ test("accepts intact manifest and refuses tampered attributes or special squads"
   special.batches[0].clubStatus = "SPECIAL_OR_UNKNOWN_TEAM"
   assert.throws(() => validateEaMaleManifest(special), /BATCH_MEMBERSHIP_INVALID/)
 })
+test('priority v2 leaves FutScout potential unknown while retaining source EA potential',()=>{
+ const m=fixture(),c=m.candidates[0];m.priorityManifestHash='b'.repeat(64);c.potential=null;c.gamePotential=90;c.priorityCategory='ACTIVE_CLUB';c.priorityEvidenceHash=m.priorityManifestHash
+ const refresh=()=>{const {contentHash:old,...body}=c;void old;c.contentHash=hash(JSON.stringify(body));m.selectionHash=hash(c.contentHash);m.batches[0].batchHash=hash(c.contentHash)}
+ refresh();assert.equal(validateEaMaleManifest(m).get(c.eaPlayerId)?.potential,null)
+ c.priorityEvidenceHash='c'.repeat(64);refresh();assert.throws(()=>validateEaMaleManifest(m),/CANDIDATE_DATA_INVALID/)
+})
 
 test("native EA club evidence blocks real-club substitution and unresolved NG-FA before any insert", async () => {
   for (const status of ["KNOWN_CLUB", "FREE_AGENT_EA"] as const) {

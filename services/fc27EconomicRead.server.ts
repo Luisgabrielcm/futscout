@@ -1,6 +1,7 @@
 import 'server-only'
 import { FC27_BIRTH_REFERENCE_POLICY, samePersonBirthProof } from '../lib/fc27BirthReferencePolicy'
 import { FC27_EA_IDENTITY_POLICY } from '../lib/fc27EaIdentityPolicy'
+import {FC27_PRIORITY_POLICY} from '../lib/fc27PriorityPolicy'
 import { careerView, FC27_POLICY, FC27_SAVE_SHA, FC27_SALARY_POLICY_VERSION, fc27PublicationReady } from '../lib/fc27Economics'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import type { Prisma } from '../app/generated/prisma/client'
@@ -17,7 +18,7 @@ export async function readFC27Economics(playerId: string, context: 'GAME' | 'REA
 // Caller supplies an existing read-only transaction. Bounded batches avoid N+1.
 export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, playerIds: readonly string[],
   context: 'GAME' | 'REAL', gate: FC27Gate = FC27_POLICY, identityPolicyEnabled = FC27_EA_IDENTITY_POLICY.enabled,
-  birthPolicyEnabled = FC27_BIRTH_REFERENCE_POLICY.enabled) {
+  birthPolicyEnabled = FC27_BIRTH_REFERENCE_POLICY.enabled,priorityPolicyEnabled=FC27_PRIORITY_POLICY.enabled) {
   const result = new Map<string, CareerEconomicView>()
   if (!fc27PublicationReady(gate) || !playerIds.length) return result
   if (playerIds.length > 5000) throw Error('FC27_READ_BATCH_LIMIT')
@@ -39,6 +40,7 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
     if (!p.externalId || !/^[1-9]\d*$/.test(p.externalId)) continue
     const rows = (byPlayer.get(p.id) ?? []).filter(r => r.providerPlayerId === `EA_${p.externalId}`)
     const policies = [
+      ...(priorityPolicyEnabled ? [{artifactHash:FC27_PRIORITY_POLICY.artifactHash,amendment:true,birthException:false}] : []),
       ...(birthPolicyEnabled ? [{ artifactHash: FC27_BIRTH_REFERENCE_POLICY.artifactHash, amendment: true, birthException: true }] : []),
       ...(context === 'REAL' && identityPolicyEnabled ? [{ artifactHash: FC27_EA_IDENTITY_POLICY.artifactHash, amendment: true, birthException: false }] : []),
       { artifactHash: gate.artifactHash, amendment: false, birthException: false },

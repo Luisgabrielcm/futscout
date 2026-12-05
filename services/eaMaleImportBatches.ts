@@ -7,7 +7,12 @@ export type EaMaleCandidate = {
   dateOfBirth: string
   primaryPosition: string
   overall: number
-  potential: number
+  potential: number | null
+  gamePotential?: number
+  nationality?: string | null
+  secondaryPositions?: string[]
+  priorityCategory?: 'ACTIVE_CLUB'
+  priorityEvidenceHash?: string
   attributes: Record<string, number>
   club: { eaTeamId: string } | null
   sourceTeamLinks?: { eaTeamId: string; classification?: string }[]
@@ -27,6 +32,7 @@ export type EaMaleBatch = {
 }
 
 export type EaMaleManifest = {
+  priorityManifestHash?: string
   source: { commit: string; binarySha256: string; rosterDate: string | null; rightsForPublicUse: string }
   selectionHash: string
   candidates: EaMaleCandidate[]
@@ -89,7 +95,7 @@ export function validateEaMaleManifest(manifest: EaMaleManifest): Map<string, Ea
     const { contentHash, ...content } = candidate
     if (sha256(JSON.stringify(content)) !== contentHash) fail("CANDIDATE_HASH_MISMATCH")
     if (!candidate.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(candidate.dateOfBirth) ||
-      !rating(candidate.overall) || !rating(candidate.potential) ||
+      !rating(candidate.overall) || !(rating(candidate.potential) || candidate.potential===null&&rating(candidate.gamePotential)&&candidate.priorityCategory==='ACTIVE_CLUB'&&/^[a-f0-9]{64}$/.test(candidate.priorityEvidenceHash??'')&&candidate.priorityEvidenceHash===manifest.priorityManifestHash) ||
       [...attributeFields, ...keeperFields].some(field => !rating(candidate.attributes[field]))) fail("CANDIDATE_DATA_INVALID")
     byId.set(candidate.eaPlayerId, candidate)
   }
@@ -166,9 +172,9 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
         clubId = found.rows[0].id
       }
       const playerId = randomUUID()
-      await tx.query('INSERT INTO "Player" (id, "externalId", slug, name, "dateOfBirth", position, "officialOverall", potential, "clubId", "eaImportVisibility", "eaFreeAgentEvidence", "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now(),now())',
+      await tx.query('INSERT INTO "Player" (id, "externalId", slug, name, "dateOfBirth", position, "officialOverall", potential, "clubId", "eaImportVisibility", "eaFreeAgentEvidence", nationality, "secondaryPositions", "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(),now())',
         [playerId, externalId, slug, row.name, row.dateOfBirth, row.primaryPosition, row.overall,
-          row.potential, clubId, "STAGED", row.clubStatus === "FREE_AGENT_EA" ? "SOURCE_POSSIBLE" : "UNKNOWN"])
+          row.potential, clubId, "STAGED", row.clubStatus === "FREE_AGENT_EA" ? "SOURCE_POSSIBLE" : "UNKNOWN", row.nationality ?? null, row.secondaryPositions ?? []])
       const columns = ["id", "playerId", ...attributeFields, "createdAt", "updatedAt"]
       const placeholders = columns.map((_, index) => index === 0 ? "$1" : index === 1 ? "$2" :
         index >= columns.length - 2 ? "now()" : `$${index + 1}`)

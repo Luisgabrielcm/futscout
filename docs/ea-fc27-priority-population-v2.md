@@ -1,0 +1,41 @@
+# FC27: população prioritária masculina v2
+
+Decisão operacional: diretiva do proprietário nesta conversa em 04/12/2026. Substitui a interpretação de que todos os 19.826 registros masculinos são atletas reais ativos. Não autoriza incluir Classic, genéricos, fictícios, gerados ou identidades conflitantes. Não exclui cadastros anteriores.
+
+## Denominador e limites da evidência
+
+Baseline oficial disponível: Squads 1199, SHA-256 `1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864`. Não comprova ser a versão mais recente no servidor. A situação esportiva é a corroborada pelas fontes locais desse snapshot, não uma conferência em tempo real de todos os atletas.
+
+19.294 elegíveis: 19.102 com clube masculino ordinário, um sem clube com evidência profissional anterior e 191 com presença em carreira/seleção e vínculo de clube não resolvido. Já cadastrados: 17.766; ausentes: 1.528. Cobertura inicial: 92,08%.
+
+532 fora da prioridade ou em revisão: 190 Classic exclusivos (não chamados automaticamente de aposentados), sete aposentados confirmados, dois genéricos explícitos, 14 conflitos de identidade, 40 registros exclusivamente especiais/marketing, 270 identidades não comprovadas e nove sem atividade comprovada. Os 2.328 registros femininos ficam adiados, preservados nos arquivos.
+
+Não há um campo universal de tipo Legend/Icon nestes exports. `icontrait` representa PlayStyles+, e `isretiring=0` não prova atividade. NG-FA não comprova desemprego real ou falta de licença. Registros brasileiros de licenciamento cuja identidade pessoal não foi demonstrada ficam UNKNOWN, sem presumir que sejam fictícios.
+
+## Inclusão seletiva
+
+Manifesto congelado em `audit/output/fc27-priority-correction-20261204/import-manifest.private.json`: 1.242 jogadores de linha com clube EA exato já cadastrado, todos dentro dos 1.754 anteriormente autorizados. Outros 286 elegíveis ficam retidos: 148 goleiros com clube conhecido e 138 vínculos de clube não resolvidos, incluindo 25 goleiros. Nenhum clube novo é criado por aproximação.
+
+Hash da política/classificação: `e162223a95b9fc598b24568b1e9d8db2038fcff2d7bdb451a6e36aa3f3689463`. A evidência pessoal segue a política autorizada de ID EA e dados pessoais compatíveis, sem exigir API externa. A classificação não converte uma identidade desconhecida em VERIFIED.
+
+Os agregados de linha são os campos armazenados `pacdiv/shohan/paskic/driref/defspe/phypos`, separados de `dribblingStat`. Não são médias calculadas. Em 238 pares entre versões com os 29 subatributos idênticos, os seis grupos coincidiram integralmente. Em 2.199 goleiros, os campos duais correspondem aos atributos de goleiro; por isso não entram como grupos de linha. Não se inventam agregados para liberar esses goleiros.
+
+Potencial EA é preservado separadamente em `gamePotential`/projeção Game. Potencial FutScout desconhecido permanece null. Nacionalidade e posições secundárias vêm da fonte. Fotos, estatísticas e mapeamentos nominais de PlayStyles/funções ausentes não são inventados; códigos brutos permanecem no manifesto privado.
+
+## Economia e preservação
+
+Referências do Economico A: EUR/WEEK, confirmação prévia USER_CONFIRMED; contrato com precisão YEAR; cláusula zero UNKNOWN. A flag individual `FUTSCOUT_FC27_PRIORITY_ENABLED` libera somente estados vinculados ao hash exato desta política nos dois contextos. São referências FC27, não contratos reais documentalmente comprovados. Políticas e estados anteriores continuam intactos. Nenhum valor de mercado é importado ou substituído.
+
+## Execução e recuperação
+
+Conexão direct DPAPI atestada exclusivamente para Production `rknsog8tmbl5u4xqbogxfux5`; não usa dotenv. `launch.mjs preflight` verifica IDs ausentes, clubes, 34 migrations e hashes dos registros antigos. Os checksums são comparados com os bytes originais já atestados: blob Git ou arquivo original conforme a evidência de cada migration; nenhuma normalização permissiva, reaplicação ou modificação do histórico.
+
+`launch.mjs stage` usa `stageEaMaleBatch`: lote serializável oculto, identidade/versão/destino exigidos, recibo e atributos atômicos. Após cada lote, leitura independente. `launch.mjs economics` reutiliza o writer econômico com até 150 estados por transação, sem selecionar ou sobrescrever referências antigas. `launch.mjs publish` libera exclusivamente lotes confirmados. `launch.mjs verify` compara novamente todos os registros protegidos preexistentes, distinguindo inclusões legítimas dos hashes dos IDs antigos.
+
+Intenção durável precede cada escrita; recibo temporário é publicado por rename antes de remover o marcador pendente. Marcador pendente ou conflito encerra as escritas e exige reconciliação em leitura; nenhum retry automático. A reversão existente marca as inclusões como ROLLED_BACK sem apagar jogadores ou histórico. Rollback do deployment usa o deployment anterior `dpl_CN72kwvV4Z6V5LyEXJT8aSqLBqmj`; não remove dados do banco.
+
+O painel administrativo apresenta `priorityPopulation` v2 separadamente do relatório histórico de identidade. Snapshots e observações anteriores permanecem imutáveis. Escrita automática irrestrita continua desativada.
+
+## Validação
+
+25 testes direcionados de classificação, atributos e writer; ensaio PostgreSQL isolado com cadastro oculto, idempotência, economia nos dois contextos, confirmação e reversão; TypeScript, lint e build. Recibos reais e listas por OVR ficam fora do pacote público em `audit/output/fc27-priority-correction-20261204/`.

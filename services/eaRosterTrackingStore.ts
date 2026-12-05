@@ -7,6 +7,7 @@ import { compareRosterSnapshots, emptyTrackingHistory, makeRosterSnapshot, prepa
 type Stream = { snapshotId: string; detectedAt: string; history: TrackingHistory }
 type State = { version: 1; streams: Record<string, Stream> }
 export type TrackingDashboard = {
+  priorityPopulation?:{version:2;eligible:number;registered:number;newEligible:number;outsidePriority:number;byCategory:Record<string,number>;womenDeferred:number;sourceSnapshot:string}
   processingScope?:'MEN'|'MIXED_ARCHIVE'
   maleCoverage?:{rosterMen:number;corroboratedReal:number;registeredCorroborated:number;pendingInclusions:number;identityReview:number;deferredWomen:number}
   schemaVersion: 1; currentEdition: string; lastDetectedAt: string; lastSyncAt: null; status: string; snapshotId: string
