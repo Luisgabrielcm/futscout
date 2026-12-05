@@ -27,13 +27,15 @@ function contractFixture(row: mapper.DatabasePlayer) {
           return { eaImportVisibility: "STAGED" }
         },
         findMany: async (args: Prisma.PlayerFindManyArgs) => {
+          const excluded=typeof args.where?.id==='object'&&args.where.id!==null&&'notIn' in args.where.id
+          if(args.select?.id && Object.keys(args.select).length===1)return excluded?[]:[{id:row.id}]
           // include retains scalar columns. Fail if a future query excludes them.
           for (const field of ["potential", "form", "marketValue"] as const) {
             if (args.select) assert.equal(args.select[field], true, `${field} selected`)
             assert.notEqual(args.omit?.[field], true, `${field} not omitted`)
           }
           // Featured queries can request a fill after deduplication.
-          return args.where?.id ? [] : [row]
+          return excluded ? [] : [row]
         },
       } } },
       "../mappers/mapDatabasePlayer": mapper,
@@ -73,6 +75,10 @@ function contractFixture(row: mapper.DatabasePlayer) {
 test("hidden player profile exits before loading its relations", async () => {
   const { service } = contractFixture(catalogPlayer())
   assert.equal(await service.getPlayerBySlug("staged-player"), null)
+})
+test('keeper without outfield groups crosses the real catalogue mapper and card',async()=>{
+ const row=catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}})
+ const {service,Search}=contractFixture(row),result=await service.getPlayers({position:'GOL'});assert.equal(result.players.length,1);assert.equal(result.players[0].attributes,null);const html=renderToStaticMarkup(createElement(Search,{players:result.players,leagues:[]}));assert.match(html,/Jogador de teste/)
 })
 
 for (const scenario of [

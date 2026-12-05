@@ -6,9 +6,9 @@ Decisão operacional: diretiva do proprietário nesta conversa em 04/12/2026. Su
 
 Baseline oficial disponível: Squads 1199, SHA-256 `1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864`. Não comprova ser a versão mais recente no servidor. A situação esportiva é a corroborada pelas fontes locais desse snapshot, não uma conferência em tempo real de todos os atletas.
 
-19.294 elegíveis: 19.102 com clube masculino ordinário, um sem clube com evidência profissional anterior e 191 com presença em carreira/seleção e vínculo de clube não resolvido. Já cadastrados: 17.766; ausentes: 1.528. Cobertura inicial: 92,08%.
+19.258 elegíveis: 19.066 com clube masculino ordinário, um sem clube com evidência profissional anterior e 191 com presença em carreira/seleção e vínculo de clube não resolvido. Já cadastrados: 17.730; ausentes: 1.528. Cobertura inicial: 92,07%.
 
-532 fora da prioridade ou em revisão: 190 Classic exclusivos (não chamados automaticamente de aposentados), sete aposentados confirmados, dois genéricos explícitos, 14 conflitos de identidade, 40 registros exclusivamente especiais/marketing, 270 identidades não comprovadas e nove sem atividade comprovada. Os 2.328 registros femininos ficam adiados, preservados nos arquivos.
+568 fora da prioridade ou em revisão: 190 Classic exclusivos (não chamados automaticamente de aposentados), sete aposentados confirmados, dois genéricos explícitos, 14 conflitos de identidade, 40 registros exclusivamente especiais/marketing, 30 identidades não comprovadas, 276 registros com evidência explícita anterior de uso exclusivo Game/simulação e nove sem atividade comprovada. Os 2.328 registros femininos ficam adiados, preservados nos arquivos.
 
 Não há um campo universal de tipo Legend/Icon nestes exports. `icontrait` representa PlayStyles+, e `isretiring=0` não prova atividade. NG-FA não comprova desemprego real ou falta de licença. Registros brasileiros de licenciamento cuja identidade pessoal não foi demonstrada ficam UNKNOWN, sem presumir que sejam fictícios.
 
@@ -16,7 +16,7 @@ Não há um campo universal de tipo Legend/Icon nestes exports. `icontrait` repr
 
 Manifestos congelados em `audit/output/fc27-priority-correction-20261204/import-manifest.private.json` e `keeper/import-manifest.private.json`: 1.242 jogadores de linha e 148 goleiros com clube EA exato já cadastrado, todos dentro dos 1.754 anteriormente autorizados. Outros 138 vínculos de clube não resolvidos, incluindo 25 goleiros, ficam retidos. Nenhum clube novo é criado por aproximação.
 
-Hash da política/classificação: `e162223a95b9fc598b24568b1e9d8db2038fcff2d7bdb451a6e36aa3f3689463`. A evidência pessoal segue a política autorizada de ID EA e dados pessoais compatíveis, sem exigir API externa. A classificação não converte uma identidade desconhecida em VERIFIED.
+Hash da decisão congelada de importação: `e162223a95b9fc598b24568b1e9d8db2038fcff2d7bdb451a6e36aa3f3689463`. A evidência pessoal segue a política autorizada de ID EA e dados pessoais compatíveis, sem exigir API externa. A classificação não converte uma identidade desconhecida em VERIFIED.
 
 Os agregados de linha são os campos armazenados `pacdiv/shohan/paskic/driref/defspe/phypos`, separados de `dribblingStat`. Não são médias calculadas. Em 238 pares entre versões com os 29 subatributos idênticos, os seis grupos coincidiram integralmente. Em 2.199 goleiros, os campos duais correspondem aos atributos de goleiro; por isso não entram como grupos de linha. O modo `keeperAttributesOnly` exige posição GOL e evidência da política, grava os cinco atributos originais na tabela de goleiros e deixa ausente a relação opcional de agregados de linha. O perfil existente já lê a tabela própria. Não há DDL novo nem zeros fabricados.
 
@@ -38,4 +38,6 @@ O painel administrativo apresenta `priorityPopulation` v2 separadamente do relat
 
 ## Validação
 
-26 testes direcionados de classificação, atributos e writer; ensaios PostgreSQL isolados para linha e goleiro com cadastro oculto, idempotência, economia nos dois contextos, confirmação e reversão; leitura com flag desligada e ligada; TypeScript, lint e build. Recibos reais e listas por OVR ficam fora do pacote público em `audit/output/fc27-priority-correction-20261204/`. `launch-keeper.mjs` usa os mesmos modos, com manifestos e recibos separados e sem escrita simultânea com o lote de linha.
+49 testes direcionados de classificação, atributos e writer; ensaios PostgreSQL isolados para linha e goleiro com cadastro oculto, idempotência, economia nos dois contextos, confirmação e reversão; leitura com flag desligada e ligada; TypeScript, lint e build. Recibos reais e listas por OVR ficam fora do pacote público em `audit/output/fc27-priority-correction-20261204/`. `launch-keeper.mjs` usa os mesmos modos, com manifestos e recibos separados e sem escrita simultânea com o lote de linha.
+
+A revisão final v2.1 reutiliza retained-game-only-276.private.csv: 36 registros anteriormente contados como ativos foram retirados da prioridade; outros 240 já estavam retidos. Nenhum deles pertence aos 1.390 novos cadastros. Os manifestos congelados e seus hashes não foram reescritos. A classificação corrigida e o novo denominador ficam em final-population/. O mapper e a listagem aceitam goleiros com cinco atributos nativos e agregados de linha null, sem fabricar valores. A validação pública inicial identificou essa dependência e a correção foi testada antes da conclusão.

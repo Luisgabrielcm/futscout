@@ -376,9 +376,11 @@ export async function getPlayers(
       },
     }
   } else {
-    where.attributes = {
-      isNot: null,
-    }
+    const previous = where.AND ? Array.isArray(where.AND) ? where.AND : [where.AND] : []
+    where.AND = [...previous, { OR: [
+      { attributes: { isNot: null } },
+      { position: 'GOL', goalkeeperAttributes: { isNot: null } },
+    ] }]
   }
 
   /* ========================================

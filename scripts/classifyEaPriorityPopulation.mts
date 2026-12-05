@@ -7,7 +7,7 @@ type Row=Record<string,unknown>
 type ClassifiedRow={eaId:string;name:string;overall:number;birthDate:string;playerId:string|null;category:PriorityCategory;eligible:boolean;reason:string;evidence:PriorityEvidence;memberships:{id:number;name:string;leagues:{id:unknown;name:unknown}[]}[];availabilityScope:string;activityAsOf:string;licensingStatus:string;careerWageAvailable:boolean;contractAvailable:boolean;clausePositive:boolean;photoReferenceAvailable:boolean;rawGame:Row;inclusion:string;publicationAllowed:false}
 const read=async(file:string)=>JSON.parse(await fs.readFile(file,'utf8'))
 async function main(){
- const root=path.resolve('audit/output/fc27-priority-correction-20261204');await fs.mkdir(root,{recursive:true})
+ const root=path.resolve('audit/output/fc27-priority-correction-20261204/final-population');await fs.mkdir(root,{recursive:true})
  const c=await read('audit/output/ea-male-roster-final-20261204/config.private.json'),tables=await read(c.baselineTables) as {name:string;records:Row[]}[],get=(n:string)=>tables.find(t=>t.name===n)!.records
  const players=get('players'),teams=new Map(get('teams').map(r=>[Number(r.teamid),r])),leagues=new Map(get('leagues').map(r=>[Number(r.leagueid),r])),links=get('teamplayerlinks'),leagueLinks=get('leagueteamlinks')
  const old=await read('audit/output/ea-male-roster-final-20261204/male-priority.private.json') as Row[],oldById=new Map(old.map(r=>[String(r.eaId),r]))
@@ -15,6 +15,9 @@ async function main(){
  const prior=await read(c.priorIdentityManifest) as Row[],real=new Map(prior.filter(r=>r.context==='REAL').map(r=>[String(r.eaId),r]))
  const birthExceptions=new Map<string,Row>();for(const p of prior){const e=(p.identity as Row|undefined)?.birthException as Row|undefined;if(e)birthExceptions.set(String(p.eaId),e)}
  const fictitious=new Set(prior.filter(r=>r.identityClass==='FICTIONAL_GAME_PLAYER').map(r=>String(r.eaId)))
+ const simulationCsv=await fs.readFile('audit/output/fc27-economic-preparation/ea-personal-policy-v1/retained-game-only-276.private.csv','utf8')
+ const simulationOnly=new Set([...simulationCsv.matchAll(/^"[^"]*","(\d+)",/gm)].map(m=>m[1]))
+ if(simulationOnly.size!==276)throw Error('EXISTING_SIMULATION_MANIFEST_INCOMPLETE')
  const proof='C:/Users/Antonio/Documents/FC27-Economia-A-proof/career-reader-output/'
  const career=new Map((await read(c.economicPlayers) as Row[]).map(r=>[String(r.playerid),r]))
  const generated=new Set((await read(proof+'save-decoded/tables/career_youthplayers.json') as Row[]).map(r=>String(r.playerid)))
@@ -36,7 +39,7 @@ async function main(){
   const brazilLicensingRisk=ordinary.some(t=>teamNations.get(t.id)===54&&t.leagues.every(l=>[1003,1014].includes(Number(l.leagueid))))&&!canonical?.apiFootballId
   const evidence:PriorityEvidence={eaId:id,gender:'0',personCompatible:p.category==='CORROBORATED_MALE_PERSON',personalConflict,
    retiredConfirmed:state?.professionalStatus==='CONFIRMED_RETIRED',freeAgentConfirmed:state?.professionalStatus==='REAL_FREE_AGENT',activeProfessionalConfirmed:state?.professionalStatus==='REAL_WITH_CLUB_AT_SNAPSHOT',fictionalConfirmed:fictitious.has(id),generatedConfirmed:generated.has(id),
-   genericConfirmed:genericKeepers.has(id)&&memberships.some(t=>[131524,131527].includes(t.id))&&p.name==='Rush Goalkeeper',legendConfirmed:false,
+   simulationGameOnlyConfirmed:simulationOnly.has(id),genericConfirmed:genericKeepers.has(id)&&memberships.some(t=>[131524,131527].includes(t.id))&&p.name==='Rush Goalkeeper',legendConfirmed:false,
    ordinaryClub:ordinary.length>0,nationalTeam:national,classic:memberships.some(t=>t.leagues.some(l=>classicLeagues.has(Number(l.leagueid)))),specialTeam:memberships.some(t=>marketingTeams.has(t.id)||t.leagues.some(l=>specialLeagues.has(Number(l.leagueid)))),freeAgentContainer:ids.some(id=>freeContainers.has(id)),careerPresent:career.has(id),licensingPersonReview:brazilLicensingRisk}
   const decision=classifyEaPriority(evidence)
   rows.push({eaId:id,name:String(p.name??''),overall:Number(raw.overallrating),birthDate:birth,playerId:typeof p.playerId==='string'?p.playerId:null,...decision,evidence,

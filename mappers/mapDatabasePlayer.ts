@@ -399,9 +399,9 @@ function mapGoalkeeperAttributes(
   }
 }
 
-// Keep the complete catalog DTO strict; do not invent attributes for a partial row.
+// Outfield requires its groups; GK may use only its dedicated native statistics.
 export function mapDatabasePlayerProfile(databasePlayer: DatabasePlayer): PlayerProfile {
-  if (!databasePlayer.attributes) {
+  if (!databasePlayer.attributes && !(databasePlayer.position === 'GOL' && databasePlayer.goalkeeperAttributes)) {
     return { status: "incomplete", id: databasePlayer.id, name: databasePlayer.name }
   }
   return { status: "ready", player: mapDatabasePlayer(databasePlayer) }
@@ -414,7 +414,7 @@ export function mapDatabasePlayer(
   const attributes =
     databasePlayer.attributes
 
-  if (!attributes) {
+  if (!attributes && !(databasePlayer.position === 'GOL' && databasePlayer.goalkeeperAttributes)) {
     throw new Error(
       `Jogador ${databasePlayer.name} não possui atributos cadastrados`
     )
@@ -563,7 +563,7 @@ export function mapDatabasePlayer(
        ATRIBUTOS
     ====================================== */
 
-    attributes: {
+    attributes: attributes ? {
       pace: {
         overall:
           attributes.pace,
@@ -682,7 +682,7 @@ export function mapDatabasePlayer(
         aggression:
           attributes.aggression,
       },
-    },
+    } : null,
 
     goalkeeperAttributes:
       mapGoalkeeperAttributes(databasePlayer.goalkeeperAttributes),

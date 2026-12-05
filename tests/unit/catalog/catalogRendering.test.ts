@@ -25,6 +25,7 @@ function detailPage(profile: PlayerProfile | null) {
   }>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/link": link,
     "next/navigation": { notFound: () => { throw notFoundSignal } },
+    "../../../../services/fc27EconomicRead.server": { readFC27Economics: async () => undefined },
     "../../../../services/playerService": { getPlayerBySlug: async () => profile },
     "../../../components/PlayerHeader": marker("header"),
     "../../../components/PlayerQuickProfile": marker("quick-profile"),
@@ -62,6 +63,10 @@ test("goalkeeper uses its dedicated factual empty state and never enters outfiel
   assert.match(html, /data-section="goalkeeper-attributes"/)
   assert.doesNotMatch(html, /data-section="persisted-attributes"/)
   assert.doesNotMatch(html, /outfield-/)
+})
+test('keeper profile with only five native stats reaches the full page without an incomplete guard',async()=>{
+ const profile=mapDatabasePlayerProfile(catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}}))
+ const html=renderToStaticMarkup(await detailPage(profile).render());assert.match(html,/goalkeeper-attributes/);assert.match(html,/data-section="header"/);assert.doesNotMatch(html,/Perfil incompleto|outfield-/)
 })
 
 test("outfield player keeps the existing analysis and attribute sections", async () => {

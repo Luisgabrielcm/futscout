@@ -1,5 +1,5 @@
-export type PriorityCategory='ACTIVE_CLUB'|'ACTIVE_FREE_AGENT'|'ACTIVE_GAME_CLUB_UNAVAILABLE'|'RETIRED'|'CLASSIC'|'LEGEND_ICON'|'GENERIC'|'FICTIONAL'|'CAREER_GENERATED'|'UNKNOWN_IDENTITY'|'IDENTITY_CONFLICT'|'SPECIAL_TEAM_REVIEW'|'ACTIVITY_UNKNOWN'|'WOMEN_DEFERRED'
-export type PriorityEvidence={eaId:string;gender:string|null;personCompatible:boolean;personalConflict:boolean;retiredConfirmed:boolean;freeAgentConfirmed:boolean;activeProfessionalConfirmed:boolean;fictionalConfirmed:boolean;generatedConfirmed:boolean;genericConfirmed:boolean;legendConfirmed:boolean;ordinaryClub:boolean;nationalTeam:boolean;classic:boolean;specialTeam:boolean;freeAgentContainer:boolean;careerPresent:boolean;licensingPersonReview:boolean}
+export type PriorityCategory='ACTIVE_CLUB'|'ACTIVE_FREE_AGENT'|'ACTIVE_GAME_CLUB_UNAVAILABLE'|'RETIRED'|'CLASSIC'|'LEGEND_ICON'|'GENERIC'|'FICTIONAL'|'CAREER_GENERATED'|'SIMULATION_GAME_ONLY'|'UNKNOWN_IDENTITY'|'IDENTITY_CONFLICT'|'SPECIAL_TEAM_REVIEW'|'ACTIVITY_UNKNOWN'|'WOMEN_DEFERRED'
+export type PriorityEvidence={eaId:string;gender:string|null;personCompatible:boolean;personalConflict:boolean;retiredConfirmed:boolean;freeAgentConfirmed:boolean;activeProfessionalConfirmed:boolean;fictionalConfirmed:boolean;generatedConfirmed:boolean;simulationGameOnlyConfirmed?:boolean;genericConfirmed:boolean;legendConfirmed:boolean;ordinaryClub:boolean;nationalTeam:boolean;classic:boolean;specialTeam:boolean;freeAgentContainer:boolean;careerPresent:boolean;licensingPersonReview:boolean}
 export function classifyEaPriority(e:PriorityEvidence):{category:PriorityCategory;eligible:boolean;reason:string}{
  const result=(category:PriorityCategory,reason:string,eligible=false)=>({category,reason,eligible})
  if(e.gender==='1')return result('WOMEN_DEFERRED','FUTURE_SCOPE_SOURCE_PRESERVED')
@@ -7,6 +7,7 @@ export function classifyEaPriority(e:PriorityEvidence):{category:PriorityCategor
  if(e.genericConfirmed)return result('GENERIC','EXPLICIT_GENERIC_NAME_AND_SPECIAL_TEAM_CORROBORATION')
  if(e.fictionalConfirmed)return result('FICTIONAL','EXISTING_EXPLICIT_FICTIONAL_EVIDENCE')
  if(e.generatedConfirmed)return result('CAREER_GENERATED','EXPLICIT_GENERATION_TABLE_RECORD')
+ if(e.simulationGameOnlyConfirmed)return result('SIMULATION_GAME_ONLY','EXISTING_EXPLICIT_FICTIONAL_GENERATED_OR_SIMULATION_GAME_ONLY_EVIDENCE')
  if(e.personalConflict)return result('IDENTITY_CONFLICT','PERSONAL_DATA_CONFLICT_WITHOUT_APPROVED_EXCEPTION')
  if(e.retiredConfirmed)return result('RETIRED','EXISTING_CONFIRMED_RETIREMENT_NOT_GAME_FLAG')
  if(e.legendConfirmed)return result('LEGEND_ICON','EXPLICIT_LEGEND_OR_ICON_EVIDENCE')

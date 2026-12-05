@@ -294,7 +294,7 @@ export type Player = {
      ATRIBUTOS
   ====================================== */
 
-  attributes: PlayerAttributes
+  attributes: PlayerAttributes | null
 
   goalkeeperAttributes?: PlayerGoalkeeperAttributes | null
   careerEconomicCells?: import('../lib/fc27Economics').CareerEconomicCells

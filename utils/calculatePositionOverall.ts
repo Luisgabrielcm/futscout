@@ -27,6 +27,7 @@ export function calculatePositionOverall(
   player: Player,
   position: CalculatedPosition
 ) {
+  if (!player.attributes) throw new Error('OUTFIELD_ATTRIBUTES_REQUIRED')
   const {
     pace,
     shooting,

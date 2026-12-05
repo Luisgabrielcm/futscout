@@ -11,6 +11,7 @@ export function generateScoutAnalysis(
   player: Player,
   locale: Locale = "pt"
 ): ScoutAnalysis {
+  if (!player.attributes) return { strengths: [], weaknesses: [], roles: [] }
   const {
     pace,
     shooting,
