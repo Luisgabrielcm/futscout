@@ -355,7 +355,7 @@ function mapForm(
    PLAYSTYLES
 ======================================== */
 
-function mapPlayStyles(
+export function mapPlayStyles(
   playStyles:
     DatabasePlayer["playStyles"]
 ): PlayerPlayStyle[] {

@@ -54,7 +54,7 @@ test("comparison with one player renders the player and asks for the second", as
 test("comparison URL is bounded before the service; two players render a semantic table", async () => {
   const f = comparePage([selected("b"), selected("a")])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({ players: ["b,a,c", "d,e"] }) }))
-  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], 2]])
+  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], 2, "pt"]])
   assert.match(html, /<table/)
   assert.match(html, /scope="row"/)
   assert.ok(html.indexOf("Jogador b") < html.indexOf("Jogador a"))
@@ -86,9 +86,40 @@ test("a goalkeeper preserves general fields but suppresses outfield attribute co
   const html = renderToStaticMarkup(createElement(Comparison, {
     players: [selected("a", { attributes }), selected("b", { position: "GOL", attributes })],
   }))
-  assert.match(html, /Há um goleiro/)
+  assert.match(html, /Atributos de linha não são comparados/)
   assert.match(html, /OVR EA/)
   assert.doesNotMatch(html, />99<|>98<|comparisonHigher/)
+})
+
+test("two goalkeepers compare native skills without inventing missing values", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [
+    selected("a", { position: "GOL", goalkeeperAttributes: { diving: 91, handling: 83, kicking: 70, positioning: 89, reflexes: 94 } }),
+    selected("b", { position: "GOL" }),
+  ] }))
+  assert.match(html, /Elasticidade/)
+  assert.match(html, />91<\/td><td>—/)
+  assert.doesNotMatch(html, /ainda não estão disponíveis/)
+})
+
+test("comparison displays FC27 salary and annual contract, keeping a zero clause unknown", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [
+    selected("a", { careerEconomicCells: { salary: { value: "€ 123.456/semana", source: "EA SPORTS FC 27" }, contract: { value: "2029", source: "EA SPORTS FC 27" }, clause: null } }),
+    selected("b"),
+  ] }))
+  assert.match(html, /123.456\/semana/)
+  assert.match(html, /2029/)
+  assert.match(html, /EA SPORTS FC 27/)
+  assert.match(html, /Cláusula de rescisão<\/th><td>Desconhecido<\/td><td>Desconhecido/)
+  assert.doesNotMatch(html, /comparisonHigher/)
+})
+
+test("comparison distinguishes Plus and source-bound styles without declaring an empty list absent", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [selected("a", { playStyles: [
+    { id: "unmapped-test", name: "Validated style", level: "plus", sourceSnapshot: { edition: "FC27", rosterVersion: "1199", rosterDate: null } },
+  ] }), selected("b")] }))
+  assert.match(html, /PlayStyle\+/)
+  assert.match(html, /Fonte: FC27 · elenco 1199/)
+  assert.match(html, /Sem informação cadastrada/)
 })
 
 function favoritesView(slugs: string[], ready = true) {

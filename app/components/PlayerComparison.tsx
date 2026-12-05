@@ -10,10 +10,12 @@ import { formatCurrency } from "../../utils/formatCurrency"
 import ClubBadge from "./ClubBadge"
 import { wagePresentation } from "../../lib/wagePublication"
 import { zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
+import { getPlayStyleVisual } from "../../lib/playStyleAssets"
 
 export default function PlayerComparison({ locale = "pt", players }: { locale?: Locale; players: [SelectedPlayer, SelectedPlayer] }) {
   const [left, right] = players
   const goalkeeper = players.some((player) => player.position === "GOL")
+  const bothGoalkeepers = players.every(player => player.position === "GOL")
   const zeroGameEconomics = players.map(player => zeroGameFreeAgentEconomics(player))
   const zeroSalary = players.map(player => zeroGameSalary(player))
   const wages = players.map((player, index) => zeroSalary[index] ? null : wagePresentation(player.wage, player.id, locale))
@@ -28,9 +30,13 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
       label: [t(locale, "Ritmo"), t(locale, "Finalização"), t(locale, "Passe"), t(locale, "Drible"), t(locale, "Defesa"), t(locale, "Físico")][i],
       values: players.map((player) => comparisonAttribute(players, player, key)) as [number | null, number | null],
     })),
+    ...(bothGoalkeepers ? (["diving", "handling", "kicking", "positioning", "reflexes"] as const).map((key, i) => ({
+      label: (locale === "pt" ? ["Elasticidade", "Manejo", "Reposição", "Posicionamento", "Reflexos"] : ["Diving", "Handling", "Kicking", "Positioning", "Reflexes"])[i],
+      values: players.map(player => player.goalkeeperAttributes?.[key] ?? null) as [number | null, number | null],
+    })) : []),
   ]
   return <section className="comparisonPanel" aria-label={t(locale, "Comparação de dois jogadores")}>
-    {goalkeeper && <p className="comparisonNotice">{t(locale, "Há um goleiro nesta comparação. Os atributos de linha não são equivalentes e não serão comparados. Atributos específicos de goleiro ainda não estão disponíveis.")}</p>}
+    {goalkeeper && <p className="comparisonNotice">{locale === "pt" ? "Atributos de linha não são comparados com goleiros. Atributos específicos são comparados somente entre dois goleiros, quando disponíveis." : "Outfield attributes are not compared with goalkeepers. Goalkeeper attributes are compared only between two goalkeepers, when available."}</p>}
     <table className="comparisonTable">
       <caption>{t(locale, "Valores disponíveis · ↑ indica apenas o maior valor numérico, não uma recomendação.")}</caption>
       <thead><tr>
@@ -50,9 +56,12 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
             {winner === index && <span aria-label={t(locale, "Maior valor")}> ↑</span>}
           </td>)}
         </tr>
-      })}{(wages.some(Boolean) || zeroSalary.some(Boolean)) && <tr><th scope="row">{locale === "pt" ? "Remuneração semanal" : "Weekly remuneration"}</th>
-        {wages.map((wage, index) => <td key={index} data-game-salary={zeroSalary[index] ? "zeroed" : undefined} data-game-economics={zeroGameEconomics[index] ? "free-agent-zeroed" : undefined}>{zeroSalary[index] ? <strong>{formatCurrency(0, locale)}</strong> : wage ? <><span>{wage.title}</span><br /><strong>{wage.value}</strong><br /><small>{wage.label}<br />{wage.detail}</small></> : "—"}</td>)}
-      </tr>}</tbody>
+      })}{(wages.some(Boolean) || zeroSalary.some(Boolean) || players.some(player => player.careerEconomicCells?.salary)) && <tr><th scope="row">{locale === "pt" ? "Remuneração semanal" : "Weekly remuneration"}</th>
+        {wages.map((wage, index) => { const cell = players[index].careerEconomicCells?.salary; return <td key={index} data-game-salary={zeroSalary[index] ? "zeroed" : undefined} data-game-economics={zeroGameEconomics[index] ? "free-agent-zeroed" : undefined}>{zeroSalary[index] ? <strong>{formatCurrency(0, locale)}</strong> : cell ? <><strong>{cell.value}</strong><br /><small>{cell.source}</small></> : wage ? <><span>{wage.title}</span><br /><strong>{wage.value}</strong><br /><small>{wage.label}<br />{wage.detail}</small></> : "—"}</td> })}
+      </tr>}
+      {(["contract", "clause"] as const).map(field => <tr key={field}><th scope="row">{field === "contract" ? locale === "pt" ? "Contrato · precisão da fonte" : "Contract · source precision" : locale === "pt" ? "Cláusula de rescisão" : "Release clause"}</th>{players.map(player => { const cell = player.careerEconomicCells?.[field]; return <td key={player.id}>{cell ? <><strong>{cell.value}</strong><br /><small>{cell.source}</small></> : locale === "pt" ? "Desconhecido" : "Unknown"}</td> })}</tr>)}
+      <tr><th scope="row">PlayStyles</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ? player.playStyles.map(style => <div key={style.id}><strong>{getPlayStyleVisual(style, locale).displayName}{style.level === "plus" ? " · PlayStyle+" : ""}</strong>{style.sourceSnapshot && <small style={{ display: "block" }}>{locale === "pt" ? "Fonte: FC27 · elenco 1199; data não comprovada" : "Source: FC27 · roster 1199; date unverified"}</small>}</div>) : locale === "pt" ? "Sem informação cadastrada" : "No registered information"}</td>)}</tr>
+      </tbody>
     </table>
     {wages.some(Boolean) && <p className="comparisonNotice">{wages.find(Boolean)?.comparisonNotice}</p>}
     <div className="comparisonActionGrid">

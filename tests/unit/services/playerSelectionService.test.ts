@@ -2,8 +2,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Prisma } from "../../../app/generated/prisma/client"
 import * as selections from "../../../lib/playerSelections"
-import { calculateAge } from "../../../mappers/mapDatabasePlayer"
+import { calculateAge, mapPlayStyles } from "../../../mappers/mapDatabasePlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import * as fc27Economics from "../../../lib/fc27Economics"
 
 const row = (slug: string) => ({
   id: slug, slug, name: slug, position: "MC", dateOfBirth: null, imageUrl: null,
@@ -11,17 +12,32 @@ const row = (slug: string) => ({
   officialOverall: 80, dynamicOverall: null, potential: null, marketValue: null, form: null,
   club: null, attributes: null,
 })
-function fixture() {
+function fixture(enabled = false) {
   const reads: Prisma.PlayerFindManyArgs[] = []
   const service = loadCatalogModule<typeof import("../../../services/playerSelectionService")>("services/playerSelectionService.ts", {
     "server-only": {}, "../lib/prisma": { prisma: { player: {
       findMany: async (args: Prisma.PlayerFindManyArgs) => { reads.push(args); return [row("a"), row("b")] },
     } } },
-    "../lib/playerSelections": selections, "../mappers/mapDatabasePlayer": { calculateAge },
+    "../lib/playerSelections": selections, "../mappers/mapDatabasePlayer": { calculateAge, mapPlayStyles },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
+    "../lib/fc27Economics": { ...fc27Economics, FC27_POLICY: fc27Economics.fc27ReleaseGate(enabled) },
+    "../lib/prismaReadOnly": { withPrismaReadOnly: async (_db: unknown, read: (tx: unknown) => Promise<unknown>) => read("read-only-tx") },
+    "./fc27EconomicRead.server": { readFC27EconomicBatch: async (tx: unknown, ids: string[], context: string) => {
+      assert.equal(tx, "read-only-tx"); assert.equal(context, "GAME"); assert.deepEqual(Array.from(ids), ["a", "b"])
+      return new Map([["a", { salary: { amount: 123456, currency: "EUR", period: "WEEK" }, contractYear: 2029, clause: { status: "UNKNOWN", amount: null, currency: null }, source: "EA SPORTS FC 27" }]])
+    } },
   })
   return { service, reads }
 }
+
+test("enabled comparison reads Game FC27 through the read-only wrapper and preserves market absence", async () => {
+  const result = await fixture(true).service.getSelectedPlayers(["a", "b"], 2, "en")
+  assert.match(result[0].careerEconomicCells?.salary?.value ?? "", /123,456\/week/)
+  assert.equal(result[0].careerEconomicCells?.contract?.value, "2029")
+  assert.equal(result[0].careerEconomicCells?.clause, null)
+  assert.equal(result[0].marketValue, null)
+  assert.equal(result[1].careerEconomicCells?.salary, null)
+})
 
 test("comparison resolves two players in one bounded IN query and restores URL order", async () => {
   const f = fixture()
