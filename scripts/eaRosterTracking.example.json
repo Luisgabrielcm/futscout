@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "storageDir": "./ea-tracking-private",
+  "currentEdition": "FC27",
+  "autoWrite": false,
+  "watch": [
+    {
+      "id": "local-official-squads",
+      "directory": "C:/Users/Antonio/AppData/Local/EA SPORTS FC 27/settings",
+      "prefix": "Squads",
+      "edition": "FC27"
+    }
+  ]
+}

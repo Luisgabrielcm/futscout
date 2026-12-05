@@ -677,3 +677,16 @@ ESCALABILIDADE
 VELOCIDADE DE IMPLEMENTAÇÃO
 
 É melhor uma feature levar mais tempo e preservar integridade do que produzir rapidamente dados incorretos.
+
+---
+
+## 27. Política permanente de acompanhamento EA FC
+
+- Nesta fase, desenvolvimento e filas prioritárias são exclusivamente de futebol masculino, priorizando atletas reais da edição atual. Futebol feminino fica adiado, preservando arquivos, snapshots e registros existentes. Atletas reais ativos fora do EA FC são enriquecidos progressivamente, sem bloquear a conclusão da edição atual.
+
+- Priorizar a cobertura dos jogadores da edição atual; a busca salarial de jogadores históricos é opcional, não um gate obrigatório da edição atual.
+- Acompanhar edições e atualizações por snapshots completos e compatíveis, com ID EA, origem, hash, edição, versão/data comprovadas e data de detecção separada.
+- Distinguir banco estático residual, ratings, Squads e população de uma carreira. Registro estático ou cache de ratings não prova disponibilidade jogável.
+- Remoção de elenco não significa aposentadoria: preservar cadastro, histórico, dados Real e todos os valores de mercado. Retornos reutilizam o mesmo cadastro.
+- Reutilizar o pipeline EA, leitores, observações e invalidação existentes. Fontes incompletas ou falhas nunca autorizam remoções.
+- A detecção e preparação locais não autorizam migrations, criação de jogadores ou ativação automática de escrita; apresentar o resultado e obter a aprovação correspondente antes da ativação.
