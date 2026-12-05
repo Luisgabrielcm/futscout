@@ -24,9 +24,9 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
       nationality: true,
       economicCurrents: economicMarketValueReadSelect,
       realLifeStats: {
-        select: { id: true, season: true, apiTeamId: true, apiLeagueId: true,
-          teamName: true, competitionName: true, position: true,
-          appearances: true, minutes: true, goals: true, assists: true },
+        // Verify the digest against every persisted source scalar before the
+        // public projection strips uncertain/internal fields. A legacy narrow
+        // select cannot establish the expanded-metric provenance contract.
         orderBy: [{ season: "desc" }, { competitionName: "asc" }, { id: "asc" }],
       },
       club: {
