@@ -5,6 +5,7 @@ import type {
   PlayerPosition,
 } from "../types/player"
 import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
+import{readPlayStyleSnapshot}from'../lib/playStyleSnapshot'
 
 /* ========================================
    DATABASE PLAYER
@@ -150,6 +151,8 @@ export type DatabasePlayer = {
   } | null
 
   playStyles: {
+    id?:string
+    playerId?:string
     level: string
 
     playStyle: {
@@ -368,6 +371,7 @@ function mapPlayStyles(
         playerPlayStyle
           .playStyle.name,
 
+      ...(playerPlayStyle.id&&playerPlayStyle.playerId&&readPlayStyleSnapshot({id:playerPlayStyle.id,playerId:playerPlayStyle.playerId,code:playerPlayStyle.playStyle.code,level:playerPlayStyle.level})?{sourceSnapshot:readPlayStyleSnapshot({id:playerPlayStyle.id,playerId:playerPlayStyle.playerId,code:playerPlayStyle.playStyle.code,level:playerPlayStyle.level})!}:{}),
       level:
         playerPlayStyle
           .level === "plus"

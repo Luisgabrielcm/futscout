@@ -40,6 +40,7 @@ export type PlayerPlayStyleLevel =
   | "plus"
 
 export type PlayerPlayStyle = {
+  sourceSnapshot?:import('../lib/playStyleSnapshot').PlayStyleSnapshot
   id: string
 
   name: string
