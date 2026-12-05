@@ -13,6 +13,7 @@ import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
 export type DatabasePlayer = {
   id: string
   externalId?: string | null
+  eaFreeAgentEvidence?: string
   slug: string
   name: string
 
@@ -423,6 +424,7 @@ export function mapDatabasePlayer(
   return {
     id:
       databasePlayer.id,
+    ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 
     slug:
       databasePlayer.slug,

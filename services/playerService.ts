@@ -60,7 +60,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   }
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
-    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer), ...readEconomicMarketValue(databasePlayer),
+    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer), ...readEconomicMarketValue(databasePlayer), transferContext:context,
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null
@@ -173,7 +173,8 @@ export async function getPlayers(
       ...(scope?.clubId ? { clubId: scope.clubId } : {}),
       ...(scope?.nationalities ? { nationality: { in: scope.nationalities } } : {}),
     }
-  if (!joint.size && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
+  const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
+  if (!joint.size && !nativeNgfa && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
     where.playStyles = { some: { playStyle: { code: params.playStyle }, ...(params.playStyleLevel ? { level: params.playStyleLevel } : {}) } }
@@ -391,9 +392,11 @@ export async function getPlayers(
   const pendingGameLoans = new Set([...joint].filter(([, s]) => s.views.game?.loanStatus === "PENDING_VERIFICATION").map(([id]) => id))
   const jointFilter = joint.size ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans) : null
   if (jointFilter) {
+    const nativeBranch:Prisma.PlayerWhereInput={eaFreeAgentEvidence:'CONFIRMED',clubId:null,...(search?{OR:where.OR}:{})}
     delete where.clubId; delete where.club; delete where.OR
-    where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), ...jointFilter.where]
-  }
+    where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), ...(nativeNgfa?[{OR:[{AND:jointFilter.where},nativeBranch]}]:jointFilter.where)]
+    if(nativeNgfa){const{Prisma:SqlPrisma}=await import('../app/generated/prisma/client');const match=search?SqlPrisma.sql`AND (p.name ILIKE ${'%'+search+'%'} OR p.nationality ILIKE ${'%'+search+'%'})`:SqlPrisma.sql``;jointFilter.sql=SqlPrisma.sql`((${jointFilter.sql}) OR (p."eaFreeAgentEvidence"='CONFIRMED' AND p."clubId" IS NULL ${match}))`}
+  }else if(nativeNgfa){where.eaFreeAgentEvidence='CONFIRMED';where.clubId=null}
 
   if (economicsEnabled && hasEconomicFilters(params)) {
     const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')

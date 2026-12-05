@@ -240,6 +240,7 @@ export type Player = {
   ====================================== */
 
   club: PlayerClub | null
+  gameRosterMembership?: 'NG_FA'
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
   transferContext?: "GAME" | "REAL"

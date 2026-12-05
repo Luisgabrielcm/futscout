@@ -25,6 +25,7 @@ type PlayerCardProps = {
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
   transferContext?: "GAME" | "REAL"
+  gameRosterMembership?: 'NG_FA'
   gameSalaryZero?: boolean
   locale?: Locale
   id?: string
@@ -65,7 +66,7 @@ type PlayerCardProps = {
 ======================================== */
 
 export default function PlayerCard({ locale = "pt",
-  transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero,
+  transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero, gameRosterMembership,
   id,
   wage,
   careerEconomicCells,
@@ -111,7 +112,7 @@ export default function PlayerCard({ locale = "pt",
   const playerClub =
     (transferContext === "REAL" ? transferContexts?.real?.clubLabel : transferContexts?.game?.clubLabel) ??
     (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
-    t(locale, "Sem clube")
+    (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
 
   const playerPotential =

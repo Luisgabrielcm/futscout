@@ -129,3 +129,51 @@ export function createFutscoutPotentialWriter(store: PotentialTransactionStore, 
     }
   }
 }
+
+/** Bounded missing-only extension. Same fingerprint, model, snapshots and output
+ * semantics as the individual writer. Never registers a model or replaces a
+ * current selection. The store must confirm the single outer COMMIT. */
+export function createMissingFutscoutPotentialBatchWriter(store:PotentialTransactionStore,model:RegisteredPotentialCalculator){
+  const binding=Object.freeze({...model})
+  return async(plans:readonly PotentialWritePlan[])=>{
+    if(!plans.length||plans.length>100||new Set(plans.map(p=>p.playerId)).size!==plans.length)throw new Error('POTENTIAL_BATCH_LIMIT_OR_DUPLICATE')
+    const prepared=plans.map(plan=>{
+      if(!plan.playerId.trim()||!plan.decisionRef.trim()||plan.expectedCurrent!==null)throw new Error('MISSING_POTENTIAL_ONLY')
+      parsePotentialInstant(plan.expectedPlayerUpdatedAt);parsePotentialInstant(plan.operationAt)
+      const fingerprint=fingerprintFutscoutPotential(binding,plan.input),calculation=binding.calculate(fingerprint.coreInput)
+      if(calculation.status!=='EXPERIMENTAL'||calculation.modelVersion!==binding.version)throw new Error('POTENTIAL_INVALID_INPUT')
+      const p=calculation.potential
+      if(!Number.isFinite(p.raw)||p.raw<1||p.raw>99||p.rounded!==Math.round(p.raw)||!Number.isInteger(p.season)||p.season<1||p.season>10)throw new Error('POTENTIAL_INVALID_OUTPUT')
+      const expected={playerId:plan.playerId,modelVersion:binding.version,inputHash:fingerprint.inputHash,
+        inputSnapshot:{...fingerprint.coreInput,contract:fingerprint.payload},inputAge:fingerprint.coreInput.age,inputOverall:plan.input.overall,
+        inputPosition:plan.input.primaryPosition,inputDateOfBirth:plan.input.birthDate,referenceAt:plan.input.referenceAt,
+        provenance:{kind:'FUTSCOUT_ESTIMATE',inputSource:'PLAYER_SNAPSHOT',sourceUpdatedAt:null,agePolicy:fingerprint.payload.agePolicy},
+        status:'EXPERIMENTAL',invalidReason:null,potentialRaw:p.raw,potentialRounded:p.rounded,peakSeason:p.season}
+      return{plan:structuredClone(plan),expected}
+    })
+    try{return await store.transaction(async tx=>{
+      const ids=prepared.map(p=>p.plan.playerId)
+      const players=(await tx.query(`SELECT id,"externalId","dateOfBirth" AT TIME ZONE 'UTC' AS "dateOfBirth","officialOverall",position,"updatedAt" AT TIME ZONE 'UTC' AS "updatedAt" FROM "Player" WHERE id=ANY($1::text[]) ORDER BY id FOR SHARE`,[ids])).rows
+      if(players.length!==ids.length)conflict('PLAYER_NOT_FOUND')
+      for(const{plan}of prepared){const p=players.find(p=>p.id===plan.playerId)!;if(p.externalId!==plan.expectedExternalId||iso(p.dateOfBirth)!==plan.input.birthDate||p.officialOverall!==plan.input.overall||p.position!==plan.input.primaryPosition||iso(p.updatedAt)!==plan.expectedPlayerUpdatedAt)conflict('PLAYER_STATE_CONFLICT')}
+      if((await tx.query(`SELECT "playerId" FROM "PlayerFutscoutPotentialCurrent" WHERE "playerId"=ANY($1::text[]) ORDER BY "playerId" FOR UPDATE`,[ids])).rows.length)conflict('CURRENT_CAS_CONFLICT')
+      const registered=(await tx.query(`SELECT version,"artifactHash","inputContractVersion" FROM "FutscoutPotentialModel" WHERE version=$1`,[binding.version])).rows[0]
+      if(!registered||!equal(registered,{version:binding.version,artifactHash:binding.artifactHash,inputContractVersion:binding.inputContractVersion}))conflict('MODEL_CONFLICT')
+      const payload=prepared.map(({plan,expected})=>({...expected,computedAt:plan.operationAt}))
+      await tx.query(`INSERT INTO "PlayerFutscoutPotentialEstimate" (id,"playerId","modelVersion","inputHash","inputSnapshot","inputAge","inputOverall","inputPosition","inputDateOfBirth","referenceAt",provenance,status,"potentialRaw","potentialRounded","peakSeason","computedAt","createdAt")
+        SELECT gen_random_uuid()::text,x."playerId",x."modelVersion",x."inputHash",x."inputSnapshot",x."inputAge",x."inputOverall",x."inputPosition",x."inputDateOfBirth",x."referenceAt",x.provenance,'EXPERIMENTAL'::"FutscoutPotentialEstimateStatus",x."potentialRaw",x."potentialRounded",x."peakSeason",x."computedAt",x."computedAt"
+        FROM jsonb_to_recordset($1::jsonb) AS x("playerId" text,"modelVersion" text,"inputHash" text,"inputSnapshot" jsonb,"inputAge" double precision,"inputOverall" double precision,"inputPosition" text,"inputDateOfBirth" timestamptz,"referenceAt" timestamptz,provenance jsonb,"potentialRaw" double precision,"potentialRounded" integer,"peakSeason" integer,"computedAt" timestamptz)
+        ON CONFLICT ("playerId","modelVersion","inputHash") DO NOTHING`,[JSON.stringify(payload)])
+      const rows=(await tx.query(`SELECT id,"playerId","modelVersion","inputHash","inputSnapshot","inputAge","inputOverall","inputPosition","inputDateOfBirth" AT TIME ZONE 'UTC' AS "inputDateOfBirth","referenceAt" AT TIME ZONE 'UTC' AS "referenceAt",provenance,status,"invalidReason","potentialRaw","potentialRounded","peakSeason" FROM "PlayerFutscoutPotentialEstimate" WHERE "playerId"=ANY($1::text[]) AND "modelVersion"=$2`,[ids,binding.version])).rows
+      const selected=prepared.map(({plan,expected})=>{const matches=rows.filter(r=>r.playerId===plan.playerId&&r.inputHash===expected.inputHash);if(matches.length!==1)conflict('ESTIMATE_READ_BACK_MISMATCH');const{id,...data}=matches[0];if(!equal({...data,inputDateOfBirth:iso(data.inputDateOfBirth),referenceAt:iso(data.referenceAt)},expected))conflict('ESTIMATE_CONTENT_CONFLICT');return{playerId:plan.playerId,estimateId:String(id),operationAt:plan.operationAt,decisionRef:plan.decisionRef,inputHash:expected.inputHash}})
+      const changes=await tx.query(`INSERT INTO "PlayerFutscoutPotentialCurrent" ("playerId","estimateId",version,"selectedAt","decisionRef","createdAt") SELECT x."playerId",x."estimateId",1,x."operationAt",x."decisionRef",x."operationAt" FROM jsonb_to_recordset($1::jsonb) AS x("playerId" text,"estimateId" text,"operationAt" timestamptz,"decisionRef" text) ON CONFLICT ("playerId") DO NOTHING RETURNING "playerId"`,[JSON.stringify(selected)])
+      if(changes.rows.length!==selected.length)conflict('CURRENT_CAS_CONFLICT')
+      const currents=(await tx.query(`SELECT "playerId","estimateId",version FROM "PlayerFutscoutPotentialCurrent" WHERE "playerId"=ANY($1::text[])`,[ids])).rows
+      for(const p of selected){const c=currents.find(c=>c.playerId===p.playerId);if(!c||c.estimateId!==p.estimateId||c.version!==1)conflict('CURRENT_READ_BACK_MISMATCH')}
+      return{status:'COMMITTED' as const,transactionState:'COMMIT_CONFIRMED' as const,entries:selected,retries:0 as const}
+    },{isolation:'Serializable',timeoutMs:30000})}catch(error){
+      if(error instanceof PotentialTransactionFailure&&error.state==='ROLLED_BACK')return{status:'REJECTED' as const,transactionState:'ROLLED_BACK' as const,entries:[],reason:safe(error.safeReason),retries:0 as const}
+      return{status:'COMMIT_INDETERMINATE' as const,transactionState:'COMMIT_INDETERMINATE' as const,entries:[],reason:'TRANSACTION_CONFIRMATION_UNKNOWN',retries:0 as const}
+    }
+  }
+}

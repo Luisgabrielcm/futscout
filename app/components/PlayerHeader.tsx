@@ -95,7 +95,7 @@ export default function PlayerHeader({ locale = "pt",
 
   const clubName =
     player.club?.name ??
-    t(locale, "Sem clube")
+    (player.gameRosterMembership==='NG_FA'?(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)'):t(locale, "Sem clube"))
 
   const clubIdentity = <><ClubBadge locale={locale} asset={player.club?.asset} name={clubName} className="playerHeaderClubBadge" /><span>{clubName}</span></>
 
@@ -260,7 +260,7 @@ export default function PlayerHeader({ locale = "pt",
           <small>
             {player.potential !==
             null
-              ? t(locale, "Potencial máximo")
+              ? player.futscoutPotential?.status==='EXPERIMENTAL'?(locale==='pt'?'Estimativa FutScout · E-v1':'FutScout estimate · E-v1'):t(locale, "Potencial máximo")
               : t(locale, "Não informado")}
           </small>
         </div>

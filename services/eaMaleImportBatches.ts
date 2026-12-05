@@ -12,7 +12,8 @@ export type EaMaleCandidate = {
   nationality?: string | null
   secondaryPositions?: string[]
   keeperAttributesOnly?: true
-  priorityCategory?: 'ACTIVE_CLUB'
+  priorityCategory?: 'ACTIVE_CLUB' | 'ACTIVE_GAME_CLUB_UNAVAILABLE'
+  gameRosterMembership?: {kind:'EA_NG_FA';eaTeamId:'111592';eaLeagueId:'382';sourceSha256:string;realClubState:'UNKNOWN'}
   priorityEvidenceHash?: string
   attributes: Record<string, number>
   club: { eaTeamId: string } | null
@@ -86,6 +87,14 @@ function slugFor(candidate: EaMaleCandidate): string {
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
   return `${base || "jogador"}-${candidate.eaPlayerId}`
 }
+function confirmedNgfa(row:EaMaleCandidate,manifest:EaMaleManifest):boolean {
+  const e=row.gameRosterMembership
+  return row.clubStatus==='FREE_AGENT_EA'&&row.club===null&&row.priorityCategory==='ACTIVE_GAME_CLUB_UNAVAILABLE'&&
+    /^[a-f0-9]{64}$/.test(row.priorityEvidenceHash??'')&&row.priorityEvidenceHash===manifest.priorityManifestHash&&
+    e?.kind==='EA_NG_FA'&&e.eaTeamId==='111592'&&e.eaLeagueId==='382'&&e.realClubState==='UNKNOWN'&&e.sourceSha256===manifest.source.binarySha256&&
+    !!row.sourceTeamLinks?.some(t=>t.eaTeamId==='111592'&&t.classification==='EA_NG_FA')&&
+    !row.sourceTeamLinks?.some(t=>t.classification==='MALE_CLUB')
+}
 
 export function validateEaMaleManifest(manifest: EaMaleManifest): Map<string, EaMaleCandidate> {
   if (!/^[a-f0-9]{64}$/.test(manifest.source.binarySha256) || !/^[a-f0-9]{64}$/.test(manifest.selectionHash))
@@ -95,9 +104,10 @@ export function validateEaMaleManifest(manifest: EaMaleManifest): Map<string, Ea
     if (!/^\d+$/.test(candidate.eaPlayerId) || byId.has(candidate.eaPlayerId)) fail("SOURCE_ID_INVALID_OR_DUPLICATE")
     const { contentHash, ...content } = candidate
     if (sha256(JSON.stringify(content)) !== contentHash) fail("CANDIDATE_HASH_MISMATCH")
-    if(candidate.keeperAttributesOnly && (candidate.primaryPosition!=='GOL'||candidate.priorityCategory!=='ACTIVE_CLUB'||!manifest.priorityManifestHash||candidate.priorityEvidenceHash!==manifest.priorityManifestHash))fail('KEEPER_PRIORITY_EVIDENCE_REQUIRED')
+    if(candidate.gameRosterMembership&&!confirmedNgfa(candidate,manifest))fail('NG_FA_SOURCE_EVIDENCE_REQUIRED')
+    if(candidate.keeperAttributesOnly && (candidate.primaryPosition!=='GOL'||!(candidate.priorityCategory==='ACTIVE_CLUB'||confirmedNgfa(candidate,manifest))||!manifest.priorityManifestHash||candidate.priorityEvidenceHash!==manifest.priorityManifestHash))fail('KEEPER_PRIORITY_EVIDENCE_REQUIRED')
     if (!candidate.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(candidate.dateOfBirth) ||
-      !rating(candidate.overall) || !(rating(candidate.potential) || candidate.potential===null&&rating(candidate.gamePotential)&&candidate.priorityCategory==='ACTIVE_CLUB'&&/^[a-f0-9]{64}$/.test(candidate.priorityEvidenceHash??'')&&candidate.priorityEvidenceHash===manifest.priorityManifestHash) ||
+      !rating(candidate.overall) || !(rating(candidate.potential) || candidate.potential===null&&rating(candidate.gamePotential)&&(candidate.priorityCategory==='ACTIVE_CLUB'||confirmedNgfa(candidate,manifest))&&/^[a-f0-9]{64}$/.test(candidate.priorityEvidenceHash??'')&&candidate.priorityEvidenceHash===manifest.priorityManifestHash) ||
       [...(candidate.keeperAttributesOnly?[]:attributeFields), ...keeperFields].some(field => !rating(candidate.attributes[field]))) fail("CANDIDATE_DATA_INVALID")
     byId.set(candidate.eaPlayerId, candidate)
   }
@@ -129,6 +139,7 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
   const requireNativeClub = () => {
     for (const id of batch.eaPlayerIds) {
       const row = byId.get(id)!
+      if(confirmedNgfa(row,manifest))continue
       if (row.clubStatus === "FREE_AGENT_EA") fail("NG_FA_REPRESENTATION_REQUIRES_REVIEW")
       if (!row.club || row.club.eaTeamId === "111592" ||
           !row.sourceTeamLinks?.some(link => link.eaTeamId === row.club!.eaTeamId && link.classification === "MALE_CLUB"))
@@ -176,7 +187,7 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
       const playerId = randomUUID()
       await tx.query('INSERT INTO "Player" (id, "externalId", slug, name, "dateOfBirth", position, "officialOverall", potential, "clubId", "eaImportVisibility", "eaFreeAgentEvidence", nationality, "secondaryPositions", "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(),now())',
         [playerId, externalId, slug, row.name, row.dateOfBirth, row.primaryPosition, row.overall,
-          row.potential, clubId, "STAGED", row.clubStatus === "FREE_AGENT_EA" ? "SOURCE_POSSIBLE" : "UNKNOWN", row.nationality ?? null, row.secondaryPositions ?? []])
+          row.potential, clubId, "STAGED", confirmedNgfa(row,manifest) ? "CONFIRMED" : row.clubStatus === "FREE_AGENT_EA" ? "SOURCE_POSSIBLE" : "UNKNOWN", row.nationality ?? null, row.secondaryPositions ?? []])
       const columns = ["id", "playerId", ...attributeFields, "createdAt", "updatedAt"]
       const placeholders = columns.map((_, index) => index === 0 ? "$1" : index === 1 ? "$2" :
         index >= columns.length - 2 ? "now()" : `$${index + 1}`)
@@ -209,13 +220,14 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
   approval: EaMalePublicationApproval): Promise<"PUBLISHED" | "ALREADY_PUBLISHED"> {
   const byId = validateEaMaleManifest(manifest)
   const batch = manifest.batches.find(item => item.id === batchId) ?? fail("BATCH_NOT_FOUND")
-  if (batch.clubStatus !== "KNOWN_CLUB" && batch.clubStatus !== "CLUB_NOT_REGISTERED")
+  if (batch.clubStatus !== "KNOWN_CLUB" && batch.clubStatus !== "CLUB_NOT_REGISTERED" && !batch.eaPlayerIds.every(id=>confirmedNgfa(byId.get(id)!,manifest)))
     fail("CLUB_CONTEXT_NOT_PUBLISHABLE")
   if (approval.rightsForPublicUse !== "APPROVED" || approval.undatedRosterAcknowledged !== true ||
     approval.selectionHash !== manifest.selectionHash ||
     approval.sourceBinarySha256 !== manifest.source.binarySha256) fail("PUBLICATION_APPROVAL_MISMATCH")
   for (const id of batch.eaPlayerIds) {
     const row = byId.get(id)!
+    if(confirmedNgfa(row,manifest))continue
     if (!row.club || row.club.eaTeamId === "111592" ||
         !row.sourceTeamLinks?.some(link => link.eaTeamId === row.club!.eaTeamId && link.classification === "MALE_CLUB"))
       fail("GAME_CLUB_NOT_IN_NATIVE_CLUB_LINKS")
@@ -234,10 +246,10 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
       fail("BATCH_RECEIPT_CONFLICT")
     const entries = await tx.query<{ externalId: string; playerId: string; contentHash: string; clubExternalId: string | null; status: string;
       playerExternalId: string; visibility: string; playerClubId: string | null; mappedClubId: string | null;
-      clubVisibility: string | null }>(
+      clubVisibility: string | null;freeAgentEvidence:string }>(
       `SELECT e."externalId",e."playerId",e."contentHash",e."clubExternalId",e.status,
         p."externalId" AS "playerExternalId",p."eaImportVisibility" AS visibility,p."clubId" AS "playerClubId",
-        c.id AS "mappedClubId",c."eaImportVisibility" AS "clubVisibility"
+        c.id AS "mappedClubId",c."eaImportVisibility" AS "clubVisibility",p."eaFreeAgentEvidence" AS "freeAgentEvidence"
        FROM "EaMaleImportEntry" e JOIN "Player" p ON p.id=e."playerId"
        LEFT JOIN "Club" c ON c."externalId"=e."clubExternalId"
        WHERE e."batchId"=$1 ORDER BY e."externalId" FOR UPDATE OF e,p`, [batch.id])
@@ -248,8 +260,8 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
       const source = byId.get(externalId)!
       const row = entriesById.get(externalId)
       if (!row || row.contentHash !== source.contentHash || row.playerExternalId !== externalId ||
-        row.clubExternalId !== source.club?.eaTeamId || !row.mappedClubId || row.clubVisibility !== "PUBLIC" ||
-        row.playerClubId !== row.mappedClubId) fail("IMPORT_IDENTITY_OR_CLUB_MISMATCH")
+        row.clubExternalId !== (source.club?.eaTeamId??null) || (confirmedNgfa(source,manifest)?row.playerClubId!==null||row.mappedClubId!==null||row.freeAgentEvidence!=='CONFIRMED':!row.mappedClubId || row.clubVisibility !== "PUBLIC" ||
+        row.playerClubId !== row.mappedClubId)) fail("IMPORT_IDENTITY_OR_CLUB_MISMATCH")
       if (row.status === "PUBLISHED" && row.visibility === "PUBLIC") { already++; continue }
       if (row.status !== "STAGED" || row.visibility !== "STAGED") fail("IMPORT_VISIBILITY_CONFLICT")
     }

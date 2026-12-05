@@ -1300,6 +1300,7 @@ export default function PlayersSearch({ locale = "pt",
             (player) => (
               <PlayerCard locale={locale}
                 transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
+                gameRosterMembership={player.gameRosterMembership}
                 gameSalaryZero={player.gameSalaryZero}
                 id={player.id}
                 wage={player.wage}

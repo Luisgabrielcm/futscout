@@ -76,6 +76,9 @@ test("hidden player profile exits before loading its relations", async () => {
   const { service } = contractFixture(catalogPlayer())
   assert.equal(await service.getPlayerBySlug("staged-player"), null)
 })
+test('native NG-FA is searchable as a Game free agent without declaring Real unemployment',async()=>{
+ const {service}=contractFixture(catalogPlayer({club:null,eaFreeAgentEvidence:'CONFIRMED'}));const game=await service.getTransferMarketPlayers();assert.equal(game.players.length,1);assert.equal(game.players[0].gameRosterMembership,'NG_FA');assert.equal(game.players[0].transferContext,'GAME');const real=await service.getPlayers({membershipContext:'REAL',clubState:'FREE_AGENT'});assert.equal(real.players.length,0)
+})
 test('keeper without outfield groups crosses the real catalogue mapper and card',async()=>{
  const row=catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}})
  const {service,Search}=contractFixture(row),result=await service.getPlayers({position:'GOL'});assert.equal(result.players.length,1);assert.equal(result.players[0].attributes,null);const html=renderToStaticMarkup(createElement(Search,{players:result.players,leagues:[]}));assert.match(html,/Jogador de teste/)

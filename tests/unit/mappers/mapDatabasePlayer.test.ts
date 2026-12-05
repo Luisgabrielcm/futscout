@@ -10,6 +10,10 @@ test("profile without attributes returns an explicit incomplete state without cr
   })
   assert.equal(row.attributes, null)
 })
+test('confirmed EA free-agent container maps only a Game marker, not a Real club status',()=>{
+ const p=mapDatabasePlayer(catalogPlayer({club:null,eaFreeAgentEvidence:'CONFIRMED'}));assert.equal(p.gameRosterMembership,'NG_FA');assert.equal(p.club,null);assert.equal(p.clubContexts,undefined)
+ assert.equal(mapDatabasePlayer(catalogPlayer({eaFreeAgentEvidence:'SOURCE_POSSIBLE'})).gameRosterMembership,undefined)
+})
 test('keeper with native GK attributes is ready without fabricated outfield groups',()=>{
  const row=catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}})
  const profile=mapDatabasePlayerProfile(row);assert.equal(profile.status,'ready');if(profile.status!=='ready')assert.fail('expected ready keeper');assert.equal(profile.player.attributes,null);assert.equal(profile.player.goalkeeperAttributes?.reflexes,84)
