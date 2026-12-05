@@ -5,3 +5,7 @@ export function outfieldRosterAttributes(raw:Record<string,unknown>){
  if(raw.preferredposition1===0)throw Error('GOALKEEPER_DUAL_FIELDS_ARE_NOT_OUTFIELD_COMPOSITES')
  return Object.fromEntries(Object.entries(EA_OUTFIELD_ATTRIBUTE_FIELDS).map(([target,source])=>{const value=raw[source];if(!Number.isInteger(value)||Number(value)<0||Number(value)>99)throw Error('EA_SOURCE_ATTRIBUTE_MISSING_OR_INVALID:'+source);return[target,Number(value)]}))
 }
+export function keeperRosterAttributes(raw:Record<string,unknown>){
+ if(raw.preferredposition1!==0)throw Error('EXACT_GOALKEEPER_POSITION_REQUIRED')
+ return Object.fromEntries(Object.entries(EA_OUTFIELD_ATTRIBUTE_FIELDS).filter(([k])=>k.startsWith('gk')).map(([k,source])=>{const v=raw[source];if(!Number.isInteger(v)||Number(v)<0||Number(v)>99)throw Error('EA_SOURCE_ATTRIBUTE_MISSING_OR_INVALID:'+source);return[k,Number(v)]}))
+}

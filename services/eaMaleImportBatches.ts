@@ -11,6 +11,7 @@ export type EaMaleCandidate = {
   gamePotential?: number
   nationality?: string | null
   secondaryPositions?: string[]
+  keeperAttributesOnly?: true
   priorityCategory?: 'ACTIVE_CLUB'
   priorityEvidenceHash?: string
   attributes: Record<string, number>
@@ -94,9 +95,10 @@ export function validateEaMaleManifest(manifest: EaMaleManifest): Map<string, Ea
     if (!/^\d+$/.test(candidate.eaPlayerId) || byId.has(candidate.eaPlayerId)) fail("SOURCE_ID_INVALID_OR_DUPLICATE")
     const { contentHash, ...content } = candidate
     if (sha256(JSON.stringify(content)) !== contentHash) fail("CANDIDATE_HASH_MISMATCH")
+    if(candidate.keeperAttributesOnly && (candidate.primaryPosition!=='GOL'||candidate.priorityCategory!=='ACTIVE_CLUB'||!manifest.priorityManifestHash||candidate.priorityEvidenceHash!==manifest.priorityManifestHash))fail('KEEPER_PRIORITY_EVIDENCE_REQUIRED')
     if (!candidate.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(candidate.dateOfBirth) ||
       !rating(candidate.overall) || !(rating(candidate.potential) || candidate.potential===null&&rating(candidate.gamePotential)&&candidate.priorityCategory==='ACTIVE_CLUB'&&/^[a-f0-9]{64}$/.test(candidate.priorityEvidenceHash??'')&&candidate.priorityEvidenceHash===manifest.priorityManifestHash) ||
-      [...attributeFields, ...keeperFields].some(field => !rating(candidate.attributes[field]))) fail("CANDIDATE_DATA_INVALID")
+      [...(candidate.keeperAttributesOnly?[]:attributeFields), ...keeperFields].some(field => !rating(candidate.attributes[field]))) fail("CANDIDATE_DATA_INVALID")
     byId.set(candidate.eaPlayerId, candidate)
   }
   if (sha256(manifest.candidates.map(candidate => candidate.contentHash).join("\n")) !== manifest.selectionHash)
@@ -178,7 +180,7 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
       const columns = ["id", "playerId", ...attributeFields, "createdAt", "updatedAt"]
       const placeholders = columns.map((_, index) => index === 0 ? "$1" : index === 1 ? "$2" :
         index >= columns.length - 2 ? "now()" : `$${index + 1}`)
-      await tx.query(`INSERT INTO "PlayerAttributes" (${columns.map(col => `"${col}"`).join(",")}) VALUES (${placeholders.join(",")})`,
+      if(!row.keeperAttributesOnly)await tx.query(`INSERT INTO "PlayerAttributes" (${columns.map(col => `"${col}"`).join(",")}) VALUES (${placeholders.join(",")})`,
         [randomUUID(), playerId, ...attributeFields.map(field => row.attributes[field])])
       if (row.primaryPosition === "GOL") {
         await tx.query('INSERT INTO "PlayerGoalkeeperAttributes" (id, "playerId", diving, handling, kicking, positioning, reflexes, provider, "observedAt", "payloadHash", "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now(),$9,now(),now())',

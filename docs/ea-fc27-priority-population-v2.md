@@ -14,11 +14,11 @@ Não há um campo universal de tipo Legend/Icon nestes exports. `icontrait` repr
 
 ## Inclusão seletiva
 
-Manifesto congelado em `audit/output/fc27-priority-correction-20261204/import-manifest.private.json`: 1.242 jogadores de linha com clube EA exato já cadastrado, todos dentro dos 1.754 anteriormente autorizados. Outros 286 elegíveis ficam retidos: 148 goleiros com clube conhecido e 138 vínculos de clube não resolvidos, incluindo 25 goleiros. Nenhum clube novo é criado por aproximação.
+Manifestos congelados em `audit/output/fc27-priority-correction-20261204/import-manifest.private.json` e `keeper/import-manifest.private.json`: 1.242 jogadores de linha e 148 goleiros com clube EA exato já cadastrado, todos dentro dos 1.754 anteriormente autorizados. Outros 138 vínculos de clube não resolvidos, incluindo 25 goleiros, ficam retidos. Nenhum clube novo é criado por aproximação.
 
 Hash da política/classificação: `e162223a95b9fc598b24568b1e9d8db2038fcff2d7bdb451a6e36aa3f3689463`. A evidência pessoal segue a política autorizada de ID EA e dados pessoais compatíveis, sem exigir API externa. A classificação não converte uma identidade desconhecida em VERIFIED.
 
-Os agregados de linha são os campos armazenados `pacdiv/shohan/paskic/driref/defspe/phypos`, separados de `dribblingStat`. Não são médias calculadas. Em 238 pares entre versões com os 29 subatributos idênticos, os seis grupos coincidiram integralmente. Em 2.199 goleiros, os campos duais correspondem aos atributos de goleiro; por isso não entram como grupos de linha. Não se inventam agregados para liberar esses goleiros.
+Os agregados de linha são os campos armazenados `pacdiv/shohan/paskic/driref/defspe/phypos`, separados de `dribblingStat`. Não são médias calculadas. Em 238 pares entre versões com os 29 subatributos idênticos, os seis grupos coincidiram integralmente. Em 2.199 goleiros, os campos duais correspondem aos atributos de goleiro; por isso não entram como grupos de linha. O modo `keeperAttributesOnly` exige posição GOL e evidência da política, grava os cinco atributos originais na tabela de goleiros e deixa ausente a relação opcional de agregados de linha. O perfil existente já lê a tabela própria. Não há DDL novo nem zeros fabricados.
 
 Potencial EA é preservado separadamente em `gamePotential`/projeção Game. Potencial FutScout desconhecido permanece null. Nacionalidade e posições secundárias vêm da fonte. Fotos, estatísticas e mapeamentos nominais de PlayStyles/funções ausentes não são inventados; códigos brutos permanecem no manifesto privado.
 
@@ -38,4 +38,4 @@ O painel administrativo apresenta `priorityPopulation` v2 separadamente do relat
 
 ## Validação
 
-25 testes direcionados de classificação, atributos e writer; ensaio PostgreSQL isolado com cadastro oculto, idempotência, economia nos dois contextos, confirmação e reversão; TypeScript, lint e build. Recibos reais e listas por OVR ficam fora do pacote público em `audit/output/fc27-priority-correction-20261204/`.
+26 testes direcionados de classificação, atributos e writer; ensaios PostgreSQL isolados para linha e goleiro com cadastro oculto, idempotência, economia nos dois contextos, confirmação e reversão; leitura com flag desligada e ligada; TypeScript, lint e build. Recibos reais e listas por OVR ficam fora do pacote público em `audit/output/fc27-priority-correction-20261204/`. `launch-keeper.mjs` usa os mesmos modos, com manifestos e recibos separados e sem escrita simultânea com o lote de linha.
