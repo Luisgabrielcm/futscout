@@ -144,6 +144,13 @@ test('comparison preserves confirmed visual absence separately from unknown Play
   assert.match(html,/ausência visual confirmada pelo usuário/);assert.match(html,/PlayStyles ainda não confirmados/)
 })
 
+test('comparison explicitly distinguishes observed absence from a baseline pattern inference',()=>{
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'NONE_INFERRED',basis:'VISUAL_PATTERN_1199'}})]}))
+  assert.match(html,/ausência visual confirmada pelo usuário/)
+  assert.match(html,/ausência inferida por combinação de flags validada visualmente/)
+  assert.match(html,/jogador não conferido individualmente/)
+})
+
 function favoritesView(slugs: string[], ready = true) {
   const navigations: string[] = []
   const effects: (() => void)[] = []
