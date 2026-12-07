@@ -1,10 +1,98 @@
 export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL'; rosterVersion: '1199' }
-// Exact observed raw codes only. Xbox/PC correspondence is USER_CONFIRMED; unknown counterparts remain unresolved.
+// Exact observed raw codes only. Xbox/PC correspondence is USER_CONFIRMED; unused counterparts remain unresolved.
+// 99-photo evidence and order-independent intersection proof: docs/fc27-fciq-xbox99-20261207.md.
 export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[] }>> = {
+  "1": {
+    "position": "GOL",
+    "name": "Goleiro",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
+  },
+  "2": {
+    "position": "GOL",
+    "name": "Goleiro-líbero",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Armação"
+    ]
+  },
+  "3": {
+    "position": "LD",
+    "name": "Lateral",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado",
+      "Versátil"
+    ]
+  },
+  "4": {
+    "position": "LD",
+    "name": "Lateral invertido",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
+  },
+  "5": {
+    "position": "LD",
+    "name": "Ala",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Apoio"
+    ]
+  },
   "6": {
     "position": "LD",
     "name": "Ala atacante",
-    "familiarity": "+"
+    "familiarity": "+",
+    "availableFocuses": [
+      "Apoio",
+      "Ataque"
+    ]
+  },
+  "7": {
+    "position": "LE",
+    "name": "Lateral",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado",
+      "Versátil"
+    ]
+  },
+  "8": {
+    "position": "LE",
+    "name": "Lateral invertido",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
+  },
+  "9": {
+    "position": "LE",
+    "name": "Ala",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Apoio"
+    ]
+  },
+  "10": {
+    "position": "LE",
+    "name": "Ala atacante",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Apoio",
+      "Ataque"
+    ]
   },
   "11": {
     "position": "ZAG",
@@ -15,10 +103,61 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
       "Equilibrado"
     ]
   },
+  "12": {
+    "position": "ZAG",
+    "name": "Marcador",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Combatividade"
+    ]
+  },
   "13": {
     "position": "ZAG",
     "name": "Sai jogando",
-    "familiarity": "+"
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Armação",
+      "Combatividade"
+    ]
+  },
+  "14": {
+    "position": "VOL",
+    "name": "Contenção",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Roubada de bola",
+      "Deslocamento"
+    ]
+  },
+  "15": {
+    "position": "VOL",
+    "name": "Zaga",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa"
+    ]
+  },
+  "16": {
+    "position": "VOL",
+    "name": "Armador recuado",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Defesa",
+      "Deslocamento"
+    ]
+  },
+  "17": {
+    "position": "VOL",
+    "name": "Meia pelas laterais",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Armação"
+    ]
   },
   "18": {
     "position": "MC",
@@ -26,6 +165,15 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
     "familiarity": "+",
     "availableFocuses": [
       "Equilibrado",
+      "Roubada de bola"
+    ]
+  },
+  "19": {
+    "position": "MC",
+    "name": "Contenção",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
       "Roubada de bola"
     ]
   },
@@ -38,10 +186,80 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
       "Defesa"
     ]
   },
+  "21": {
+    "position": "MC",
+    "name": "Armador",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Deslocamento"
+    ]
+  },
+  "22": {
+    "position": "MC",
+    "name": "Meia pelas pontas",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Apoio"
+    ]
+  },
   "23": {
     "position": "MD",
     "name": "Ala",
-    "familiarity": "+"
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "24": {
+    "position": "MD",
+    "name": "Meia aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Apoio",
+      "Defesa",
+      "Armação"
+    ]
+  },
+  "25": {
+    "position": "MD",
+    "name": "Armador aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "26": {
+    "position": "MD",
+    "name": "Corta pra dentro",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "27": {
+    "position": "ME",
+    "name": "Ala",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "28": {
+    "position": "ME",
+    "name": "Meia aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Apoio",
+      "Defesa",
+      "Armação"
+    ]
   },
   "29": {
     "position": "ME",
@@ -71,6 +289,63 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
       "Deslocamento"
     ]
   },
+  "32": {
+    "position": "MEI",
+    "name": "Atacante sombra",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque"
+    ]
+  },
+  "33": {
+    "position": "MEI",
+    "name": "Meia pelas pontas",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Deslocamento"
+    ]
+  },
+  "34": {
+    "position": "MEI",
+    "name": "Camisa 10 clássico",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Com abertura",
+      "Versátil"
+    ]
+  },
+  "35": {
+    "position": "PD",
+    "name": "Ala",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque",
+      "Versátil"
+    ]
+  },
+  "36": {
+    "position": "PD",
+    "name": "Corta pra dentro",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Deslocamento"
+    ]
+  },
+  "37": {
+    "position": "PD",
+    "name": "Armador aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
   "38": {
     "position": "PE",
     "name": "Ala",
@@ -86,10 +361,89 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
       "Deslocamento"
     ]
   },
+  "40": {
+    "position": "PE",
+    "name": "Armador aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "41": {
+    "position": "ATA",
+    "name": "Centroavante",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Apoio",
+      "Versátil"
+    ]
+  },
+  "42": {
+    "position": "ATA",
+    "name": "Oportunista",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Apoio",
+      "Versátil"
+    ]
+  },
   "43": {
     "position": "ATA",
     "name": "Falso 9",
-    "familiarity": "+"
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "44": {
+    "position": "ATA",
+    "name": "Pivô",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Com abertura"
+    ]
+  },
+  "45": {
+    "position": "GOL",
+    "name": "Goleiro-linha",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação"
+    ]
+  },
+  "46": {
+    "position": "LD",
+    "name": "Ala invertido",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "47": {
+    "position": "LE",
+    "name": "Ala invertido",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "48": {
+    "position": "ZAG",
+    "name": "Zagueiro aberto",
+    "familiarity": "+",
+    "availableFocuses": [
+      "Defesa",
+      "Combatividade",
+      "Apoio"
+    ]
   },
   "49": {
     "position": "VOL",
@@ -104,10 +458,87 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
     "name": "Goleiro",
     "familiarity": "++"
   },
+  "102": {
+    "position": "GOL",
+    "name": "Goleiro-líbero",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Armação"
+    ]
+  },
+  "103": {
+    "position": "LD",
+    "name": "Lateral",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado",
+      "Versátil"
+    ]
+  },
+  "104": {
+    "position": "LD",
+    "name": "Lateral invertido",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
+  },
+  "105": {
+    "position": "LD",
+    "name": "Ala",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Apoio"
+    ]
+  },
   "106": {
     "position": "LD",
     "name": "Ala atacante",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": [
+      "Apoio",
+      "Ataque"
+    ]
+  },
+  "108": {
+    "position": "LE",
+    "name": "Lateral invertido",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
+  },
+  "109": {
+    "position": "LE",
+    "name": "Ala",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Apoio"
+    ]
+  },
+  "110": {
+    "position": "LE",
+    "name": "Ala atacante",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Apoio",
+      "Ataque"
+    ]
+  },
+  "111": {
+    "position": "ZAG",
+    "name": "Defesa",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Equilibrado"
+    ]
   },
   "112": {
     "position": "ZAG",
@@ -118,27 +549,300 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
       "Combatividade"
     ]
   },
+  "113": {
+    "position": "ZAG",
+    "name": "Sai jogando",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Armação",
+      "Combatividade"
+    ]
+  },
+  "114": {
+    "position": "VOL",
+    "name": "Contenção",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Roubada de bola",
+      "Deslocamento"
+    ]
+  },
+  "116": {
+    "position": "VOL",
+    "name": "Armador recuado",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Defesa",
+      "Deslocamento"
+    ]
+  },
+  "117": {
+    "position": "VOL",
+    "name": "Meia pelas laterais",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Armação"
+    ]
+  },
   "118": {
     "position": "MC",
     "name": "Box-to-box",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Roubada de bola"
+    ]
+  },
+  "120": {
+    "position": "MC",
+    "name": "Armador recuado",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Defesa"
+    ]
+  },
+  "121": {
+    "position": "MC",
+    "name": "Armador",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Deslocamento"
+    ]
+  },
+  "124": {
+    "position": "MD",
+    "name": "Meia aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Apoio",
+      "Defesa",
+      "Armação"
+    ]
+  },
+  "125": {
+    "position": "MD",
+    "name": "Armador aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "126": {
+    "position": "MD",
+    "name": "Corta pra dentro",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "127": {
+    "position": "ME",
+    "name": "Ala",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "128": {
+    "position": "ME",
+    "name": "Meia aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Apoio",
+      "Defesa",
+      "Armação"
+    ]
+  },
+  "129": {
+    "position": "ME",
+    "name": "Armador aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "130": {
+    "position": "ME",
+    "name": "Corta pra dentro",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque"
+    ]
+  },
+  "131": {
+    "position": "MEI",
+    "name": "Armador",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Equilibrado",
+      "Deslocamento"
+    ]
   },
   "132": {
     "position": "MEI",
     "name": "Atacante sombra",
     "familiarity": "++"
   },
+  "134": {
+    "position": "MEI",
+    "name": "Camisa 10 clássico",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Com abertura",
+      "Versátil"
+    ]
+  },
+  "135": {
+    "position": "PD",
+    "name": "Ala",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque",
+      "Versátil"
+    ]
+  },
+  "136": {
+    "position": "PD",
+    "name": "Corta pra dentro",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Deslocamento"
+    ]
+  },
+  "137": {
+    "position": "PD",
+    "name": "Armador aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "138": {
+    "position": "PE",
+    "name": "Ala",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado",
+      "Ataque",
+      "Versátil"
+    ]
+  },
   "139": {
     "position": "PE",
     "name": "Corta pra dentro",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Deslocamento"
+    ]
+  },
+  "140": {
+    "position": "PE",
+    "name": "Armador aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
   },
   "141": {
     "position": "ATA",
     "name": "Centroavante",
     "familiarity": "++"
+  },
+  "142": {
+    "position": "ATA",
+    "name": "Oportunista",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Apoio",
+      "Versátil"
+    ]
+  },
+  "143": {
+    "position": "ATA",
+    "name": "Falso 9",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "144": {
+    "position": "ATA",
+    "name": "Pivô",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Ataque",
+      "Equilibrado",
+      "Com abertura"
+    ]
+  },
+  "145": {
+    "position": "GOL",
+    "name": "Goleiro-linha",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação"
+    ]
+  },
+  "146": {
+    "position": "LD",
+    "name": "Ala invertido",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "147": {
+    "position": "LE",
+    "name": "Ala invertido",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Armação",
+      "Ataque"
+    ]
+  },
+  "148": {
+    "position": "ZAG",
+    "name": "Zagueiro aberto",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Defesa",
+      "Combatividade",
+      "Apoio"
+    ]
+  },
+  "149": {
+    "position": "VOL",
+    "name": "Volante oportunista",
+    "familiarity": "++",
+    "availableFocuses": [
+      "Equilibrado"
+    ]
   }
 }
+
 export function decodeFcIq(codes: readonly number[]) {
   if (!Array.isArray(codes) || codes.length > 9 || codes.some(c => !Number.isSafeInteger(c) || !((c>=0&&c<=49)||(c>=101&&c<=149)))) throw Error('FC_IQ_RAW_CODES_INVALID')
   const unique = [...new Set(codes.filter(c => c !== 0))]

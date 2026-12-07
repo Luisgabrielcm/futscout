@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -10,10 +11,33 @@ import { Prisma } from '../../../app/generated/prisma/client'
 import { potentialPageSql } from '../../../lib/futscoutPotential/catalog'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 
-test('twenty exact observed codes are named; unobserved counterparts and ambiguous codes stay unresolved', () => {
-  assert.equal(Object.keys(fcIq.FC_IQ_CODES).length, 20)
+test('48 independently transcribed player sets uniquely identify 49 families and all 92 observed raw codes', () => {
+  const observations = JSON.parse(readFileSync(new URL('../../fixtures/fcIqVisual20261207.json', import.meta.url), 'utf8')) as { eaId: string; codes: number[]; observed: [string,string,number][] }[]
+  assert.equal(observations.length,48)
+  const domains=new Map<string,Set<number>>()
+  for(const p of observations)for(const[position,name,level]of p.observed){
+    const key=position+':'+name,candidates=p.codes.filter(c=>level===2?c>100:c<50).map(c=>c>100?c-100:c),prior=domains.get(key)
+    domains.set(key,new Set(prior?[...prior].filter(c=>candidates.includes(c)):candidates))
+    assert(fcIq.decodeFcIq(p.codes).roles.some(r=>r.position===position&&r.name===name&&r.familiarity===(level===2?'++':'+')),p.eaId+':'+key)
+    assert.deepEqual(fcIq.decodeFcIq(p.codes).unresolved,[])
+  }
+  assert.equal(domains.size,49)
+  const keys=[...domains.keys()].sort((a,b)=>domains.get(a)!.size-domains.get(b)!.size)
+  let solutions=0,nodes=0
+  const support=new Map(keys.map(k=>[k,new Set<number>()]))
+  function solve(i:number,used:Set<number>,assignment:Map<string,number>){
+    assert(++nodes<100000,'CONSTRAINT_BUDGET')
+    if(i===keys.length){solutions++;for(const[k,c]of assignment)support.get(k)!.add(c);return}
+    const key=keys[i];for(const code of domains.get(key)!)if(!used.has(code)){used.add(code);assignment.set(key,code);solve(i+1,used,assignment);used.delete(code);assignment.delete(key)}
+  }
+  solve(0,new Set(),new Map());assert.equal(solutions,1)
+  for(const[code,role]of Object.entries(fcIq.FC_IQ_CODES))assert(support.get(role.position+':'+role.name)!.has(Number(code)>100?Number(code)-100:Number(code)))
+})
+
+test('92 observed codes are named; unused counterparts remain unresolved', () => {
+  assert.equal(Object.keys(fcIq.FC_IQ_CODES).length, 92)
   assert.deepEqual(fcIq.decodeFcIq([6, 106]).roles.map(r => [r.position, r.name, r.familiarity]), [['LD', 'Ala atacante', '+'], ['LD', 'Ala atacante', '++']])
-  assert.deepEqual(fcIq.decodeFcIq([1, 5, 14, 17, 19, 24, 0]).unresolved, [1, 5, 14, 17, 19, 24])
+  assert.deepEqual(fcIq.decodeFcIq([107, 115, 119, 122, 123, 133, 0]).unresolved, [107, 115, 119, 122, 123, 133])
   assert.equal(fcIq.decodeFcIq([0, 0]).roles.length, 0)
   assert.throws(() => fcIq.decodeFcIq([200]), /INVALID/)
   assert.throws(() => fcIq.decodeFcIq(Array(10).fill(6)), /INVALID/)
@@ -26,7 +50,8 @@ test('field order and duplicates cannot change role meaning', () => {
 test('FC IQ filters are explicit Game-only codes and survive canonical URLs', () => {
   assert.equal(parsePlayerCatalogParams({ fcIq: '106' }).fcIq, 106)
   assert.equal(parsePlayerCatalogParams({ fcIq: '139' }).fcIq, 139)
-  assert.equal(parsePlayerCatalogParams({ fcIq: '5' }).fcIq, undefined)
+  assert.equal(parsePlayerCatalogParams({ fcIq: '5' }).fcIq, 5)
+  assert.equal(parsePlayerCatalogParams({ fcIq: '107' }).fcIq, undefined)
   assert.equal(parsePlayerCatalogParams({ fcIq: '106', membershipContext: 'REAL' }).fcIq, undefined)
   assert.equal(parsePlayerCatalogParams({ fcIq: '106', economicContext: 'REAL' }).fcIq, undefined)
   assert.match(playerCatalogQuery({ fcIq: 106, search: 'test' }), /fcIq=106/)
@@ -40,7 +65,7 @@ test('derived value/potential filtering preserves ordinary club, league and sear
 function reader(enabled: boolean, confirmed: boolean, badHash = false) {
   let reads = 0
   const data = { edition: 'FC27', rosterVersion: '1199', sourceSha256: '1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864',
-    rows: Array.from({length:19258}, (_, i) => ({ eaId: String(i+1), birthDate: '2000-01-01', codes: i===0 ? [101, 5] : [] })) }
+    rows: Array.from({length:19258}, (_, i) => ({ eaId: String(i+1), birthDate: '2000-01-01', codes: i===0 ? [101, 107] : [] })) }
   const bytes = Buffer.from(JSON.stringify(data)), hash = createHash('sha256').update(bytes).digest('hex')
   const service = loadCatalogModule<typeof import('../../../services/fcIqRead.server')>('services/fcIqRead.server.ts', {
     'server-only': {}, 'node:fs': { statSync: () => ({isFile:()=>true,size:bytes.length}), readFileSync: () => { reads++; return bytes } },
@@ -57,29 +82,31 @@ test('unconfirmed context, disabled feature and REAL return before opening an ar
 test('hash, exact edition roster and EA identity/date gate the Game projection, without mutating source', () => {
   const f=reader(true,true),player={externalId:'1',dateOfBirth:new Date('2000-01-01')}
   assert.equal(f.service.readFcIq(player)?.roles[0].name,'Goleiro')
-  assert.deepEqual(Array.from(f.service.readFcIq(player)!.unresolved),[5]);assert.equal(f.reads(),1)
+  assert.deepEqual(Array.from(f.service.readFcIq(player)!.unresolved),[107]);assert.equal(f.reads(),1)
   assert.equal(f.service.readFcIq({...player,dateOfBirth:new Date('2001-01-01')}),undefined)
   assert.equal(f.service.readFcIq({...player,externalId:'999999'}),undefined)
   assert.throws(()=>reader(true,true,true).service.readFcIq(player),/HASH/)
 })
 test('profile presentation keeps unknown roles distinct and labels the transcription provenance', () => {
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
-  const html=renderToStaticMarkup(createElement(component.default,{roles:fcIq.decodeFcIq([106,5]).roles,unresolved:1}))
+  const html=renderToStaticMarkup(createElement(component.default,{roles:fcIq.decodeFcIq([106,107]).roles,unresolved:1}))
   assert.match(html,/Ala atacante \+\+/);assert.match(html,/transcrição visual/);assert.match(html,/1 códigos/)
   assert.doesNotMatch(html,/Defesa|Sai jogando/)
 })
 
-test('new Xbox intersections resolve Darder, Damsgaard and Pacho without slot order; Adam and Archie remain partial', () => {
+test('Xbox intersections resolve old ambiguities without slot order, including Adam and Archie', () => {
   assert.deepEqual(fcIq.decodeFcIq([49,30,39,31,18]).roles.map(r=>r.name).sort(),['Armador','Box-to-box','Corta pra dentro','Corta pra dentro','Volante oportunista'].sort())
   assert.deepEqual(fcIq.decodeFcIq([29,20,31]).roles.map(r=>r.name),['Armador aberto','Armador recuado','Armador'])
   assert.deepEqual(fcIq.decodeFcIq([11,112]).roles.map(r=>r.familiarity),['+','++'])
-  assert.deepEqual(fcIq.decodeFcIq([24,5]).unresolved,[24,5])
-  assert.equal(fcIq.decodeFcIq([5,11,19,14,17,24]).roles.length,1)
+  assert.deepEqual(fcIq.decodeFcIq([24,5]).roles.map(r=>[r.position,r.name]),[['MD','Meia aberto'],['LD','Ala']])
+  assert.equal(fcIq.decodeFcIq([5,11,19,14,17,24]).roles.length,6)
+  assert.deepEqual(fcIq.decodeFcIq([14,17,19]).roles.map(r=>[r.position,r.name]),[['VOL','Contenção'],['VOL','Meia pelas laterais'],['MC','Contenção']])
 })
 test('focus options are observed availability, never the assigned focus or an inferred counterpart', () => {
   const result=fcIq.decodeFcIq([18,118,31,112])
   assert.deepEqual(result.roles[0].availableFocuses,['Equilibrado','Roubada de bola'])
-  assert.equal(result.roles[1].availableFocuses,undefined)
+  assert.deepEqual(result.roles[1].availableFocuses,['Equilibrado','Roubada de bola'])
+  assert.equal(fcIq.decodeFcIq([101]).roles[0].availableFocuses,undefined)
   assert(result.roles.every(r=>r.assignedFocus===null))
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:result.roles}))
