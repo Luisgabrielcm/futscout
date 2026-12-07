@@ -25,11 +25,20 @@ const { default: Comparison } = loadCatalogModule<typeof import("../../../app/co
 )
 
 test('Game FC IQ comparison labels only the player actually bound to the source', () => {
-  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[5]}}),selected('b')]}))
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'SPECIALIZED',roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[107]}}),selected('b')]}))
   assert.match(html,/Ala atacante \+\+/)
   assert.match(html,/Interpretação parcial/)
   assert.equal((html.match(/transcrição visual do usuário/g)??[]).length,1)
   assert.doesNotMatch(html,/Sai jogando/)
+})
+
+test('Game comparison distinguishes unavailable, no specialization and withheld conflict, without claiming no basic roles',()=>{
+  const empty=renderToStaticMarkup(createElement(Comparison,{players:[selected('a'),selected('b')]}))
+  assert.match(empty,/FC IQ · Game/);assert.equal((empty.match(/especialização tática indisponível/g)??[]).length,2)
+  const states=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'NO_SPECIALIZATION',roles:[],unresolved:[]}}),selected('b',{fcIq:{status:'WITHHELD_CONFLICT',roles:[],unresolved:[]}})]}))
+  assert.match(states,/Sem especialização/);assert.match(states,/funções básicas/);assert.match(states,/retida por conflito/)
+  const real=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{transferContext:'REAL'}),selected('b',{transferContext:'REAL'})]}))
+  assert.doesNotMatch(real,/FC IQ · Game/)
 })
 
 function comparePage(players: SelectedPlayer[]) {

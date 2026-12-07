@@ -111,7 +111,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         : <PlayerAttributes locale={locale} attributes={player.attributes} />}
     </section>
     <div id="playstyles" className="profileSection" data-domain="ea">
-      <PlayerFcIq locale={locale} roles={player.fcIq?.roles} unresolved={player.fcIq?.unresolved.length} />
+      <PlayerFcIq locale={locale} view={player.fcIq} />
       <PlayerPlayStyles locale={locale} player={player} />
     </div>
     {!isGoalkeeper && <section className="profileSection" data-domain="ea">

@@ -1,4 +1,18 @@
 export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL'; rosterVersion: '1199' }
+export type FcIqView = { status: 'SPECIALIZED' | 'NO_SPECIALIZATION' | 'UNAVAILABLE' | 'WITHHELD_CONFLICT'; roles: FcIqRole[]; unresolved: number[] }
+export function fcIqView(codes: readonly number[]): FcIqView {
+  const decoded = decodeFcIq(codes)
+  return { ...decoded, status: decoded.roles.length ? 'SPECIALIZED' : decoded.unresolved.length ? 'UNAVAILABLE' : 'NO_SPECIALIZATION' }
+}
+export function fcIqStatusText(status: FcIqView['status'], locale: 'pt' | 'en') {
+  const labels = {
+    SPECIALIZED: ['Especializações Role+ / Role++', 'Role+ / Role++ specializations'],
+    NO_SPECIALIZATION: ['Sem especialização Role+ ou Role++ registrada nesta fonte. Isso não significa ausência de funções básicas.', 'No Role+ or Role++ specialization recorded in this source. This does not mean no basic roles.'],
+    UNAVAILABLE: ['Informação de especialização tática indisponível. Não é confirmação de ausência de Role+ ou Role++.', 'Tactical specialization information unavailable. This does not confirm the absence of Role+ or Role++.'],
+    WITHHELD_CONFLICT: ['Informação retida por conflito de identidade. Isso não significa ausência de funções táticas.', 'Information withheld due to an identity conflict. This does not mean no tactical roles.'],
+  }
+  return labels[status][locale === 'pt' ? 0 : 1]
+}
 // Exact observed raw codes only. Xbox/PC correspondence is USER_CONFIRMED; unused counterparts remain unresolved.
 // 99-photo evidence and order-independent intersection proof: docs/fc27-fciq-xbox99-20261207.md.
 export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[] }>> = {

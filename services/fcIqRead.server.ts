@@ -2,8 +2,8 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { decodeFcIq, type FcIqRole } from '../lib/fcIq'
-type Entry = { eaId: string; birthDate: string; codes: number[] }
+import { decodeFcIq, fcIqView, type FcIqView } from '../lib/fcIq'
+type Entry = { eaId: string; birthDate: string; codes: number[]; identityException?: { canonicalBirthDate: string; sourceBirthDate: string; evidenceRef: string } }
 let cached: { key: string; rows: Map<string, Entry> } | undefined
 export function fcIqEnabled() {
   return process.env.FUTSCOUT_FCIQ_ENABLED === '1' && process.env.FUTSCOUT_FCIQ_EVIDENCE_CONTEXT_CONFIRMED === '1'
@@ -23,16 +23,30 @@ function entries() {
   const rows = new Map<string, Entry>()
   for (const row of data.rows) {
     if (!/^[1-9]\d{0,11}$/.test(row.eaId) || !/^\d{4}-\d\d-\d\d$/.test(row.birthDate) || rows.has(row.eaId)) throw Error('FC_IQ_IDENTITY')
+    const proof = row.identityException
+    const day = (value: string) => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value
+    if (proof && (!day(proof.canonicalBirthDate) || proof.sourceBirthDate !== row.birthDate || proof.canonicalBirthDate === row.birthDate || !/^[a-f0-9]{64}$/.test(proof.evidenceRef))) throw Error('FC_IQ_EXCEPTION_INVALID')
     decodeFcIq(row.codes); rows.set(row.eaId, row)
   }
   cached = { key, rows }; return rows
 }
-export function readFcIq(player: { externalId?: string | null; dateOfBirth?: Date | null }, context: 'GAME' | 'REAL' = 'GAME'): { roles: FcIqRole[]; unresolved: number[] } | undefined {
-  if (context !== 'GAME' || !fcIqEnabled() || !player.externalId || !player.dateOfBirth) return undefined
-  const row = entries().get(player.externalId)
-  return row && row.birthDate === player.dateOfBirth.toISOString().slice(0, 10) ? decodeFcIq(row.codes) : undefined
+function availableEntries() {
+  try { return entries() } catch (error) {
+    if (error instanceof Error && (/^FC_IQ_/.test(error.message) || 'code' in error && ['ENOENT','EACCES'].includes(String(error.code)))) return new Map<string, Entry>()
+    throw error
+  }
+}
+export function readFcIq(player: { externalId?: string | null; dateOfBirth?: Date | null }, context: 'GAME' | 'REAL' = 'GAME'): FcIqView | undefined {
+  if (context !== 'GAME') return undefined
+  const unavailable: FcIqView = { status: 'UNAVAILABLE', roles: [], unresolved: [] }
+  if (!fcIqEnabled() || !player.externalId || !player.dateOfBirth || !Number.isFinite(player.dateOfBirth.getTime())) return unavailable
+  const row = availableEntries().get(player.externalId)
+  if (!row) return unavailable
+  const birth = player.dateOfBirth.toISOString().slice(0,10)
+  if (row.birthDate !== birth && row.identityException?.canonicalBirthDate !== birth) return { status: 'WITHHELD_CONFLICT', roles: [], unresolved: [] }
+  return fcIqView(row.codes)
 }
 export function fcIqFilterIds(code: number, context: 'GAME' | 'REAL') {
   if (context !== 'GAME' || !fcIqEnabled()) return []
-  return [...entries().values()].filter(row => decodeFcIq(row.codes).roles.some(role => role.code === code)).map(row => row.eaId)
+  return [...availableEntries().values()].filter(row => decodeFcIq(row.codes).roles.some(role => role.code === code)).map(row => row.eaId)
 }

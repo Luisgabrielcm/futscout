@@ -62,10 +62,10 @@ test('derived value/potential filtering preserves ordinary club, league and sear
   assert.match(query.text, /externalId/)
 })
 
-function reader(enabled: boolean, confirmed: boolean, badHash = false) {
+function reader(enabled: boolean, confirmed: boolean, badHash = false, rowOverride: Record<string,unknown> = {}) {
   let reads = 0
   const data = { edition: 'FC27', rosterVersion: '1199', sourceSha256: '1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864',
-    rows: Array.from({length:19258}, (_, i) => ({ eaId: String(i+1), birthDate: '2000-01-01', codes: i===0 ? [101, 107] : [] })) }
+    rows: Array.from({length:19258}, (_, i) => ({ eaId: String(i+1), birthDate: '2000-01-01', codes: i===0 ? [101, 107] : [], ...(i===0?rowOverride:{}) })) }
   const bytes = Buffer.from(JSON.stringify(data)), hash = createHash('sha256').update(bytes).digest('hex')
   const service = loadCatalogModule<typeof import('../../../services/fcIqRead.server')>('services/fcIqRead.server.ts', {
     'server-only': {}, 'node:fs': { statSync: () => ({isFile:()=>true,size:bytes.length}), readFileSync: () => { reads++; return bytes } },
@@ -75,7 +75,7 @@ function reader(enabled: boolean, confirmed: boolean, badHash = false) {
 }
 test('unconfirmed context, disabled feature and REAL return before opening an artifact', () => {
   for(const [enabled,confirmed] of [[false,false],[true,false]]) {
-    const f=reader(enabled,confirmed); assert.equal(f.service.readFcIq({externalId:'1',dateOfBirth:new Date('2000-01-01')}),undefined);assert.equal(f.reads(),0)
+    const f=reader(enabled,confirmed); assert.equal(f.service.readFcIq({externalId:'1',dateOfBirth:new Date('2000-01-01')})?.status,'UNAVAILABLE');assert.equal(f.reads(),0)
   }
   const f=reader(true,true);assert.equal(f.service.readFcIq({externalId:'1',dateOfBirth:new Date('2000-01-01')},'REAL'),undefined);assert.equal(f.reads(),0)
 })
@@ -83,9 +83,9 @@ test('hash, exact edition roster and EA identity/date gate the Game projection, 
   const f=reader(true,true),player={externalId:'1',dateOfBirth:new Date('2000-01-01')}
   assert.equal(f.service.readFcIq(player)?.roles[0].name,'Goleiro')
   assert.deepEqual(Array.from(f.service.readFcIq(player)!.unresolved),[107]);assert.equal(f.reads(),1)
-  assert.equal(f.service.readFcIq({...player,dateOfBirth:new Date('2001-01-01')}),undefined)
-  assert.equal(f.service.readFcIq({...player,externalId:'999999'}),undefined)
-  assert.throws(()=>reader(true,true,true).service.readFcIq(player),/HASH/)
+  assert.equal(f.service.readFcIq({...player,dateOfBirth:new Date('2001-01-01')})?.status,'WITHHELD_CONFLICT')
+  assert.equal(f.service.readFcIq({...player,externalId:'999999'})?.status,'UNAVAILABLE')
+  assert.equal(reader(true,true,true).service.readFcIq(player)?.status,'UNAVAILABLE')
 })
 test('profile presentation keeps unknown roles distinct and labels the transcription provenance', () => {
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
@@ -111,4 +111,32 @@ test('focus options are observed availability, never the assigned focus or an in
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:result.roles}))
   assert.match(html,/Focos disponíveis/);assert.match(html,/Foco atribuído: não informado/)
+})
+
+test('previously approved exception accepts only its exact EA ID/source/canonical date pair and never changes the player',()=>{
+  const proof={canonicalBirthDate:'2000-01-02',sourceBirthDate:'2000-01-01',evidenceRef:'a'.repeat(64)}
+  const f=reader(true,true,false,{identityException:proof}),player={externalId:'1',dateOfBirth:new Date('2000-01-02')},before=player.dateOfBirth.toISOString()
+  assert.equal(f.service.readFcIq(player)?.status,'SPECIALIZED')
+  assert.equal(f.service.readFcIq({...player,dateOfBirth:new Date('2000-01-03')})?.status,'WITHHELD_CONFLICT')
+  assert.equal(f.service.readFcIq({...player,externalId:'2'})?.status,'WITHHELD_CONFLICT')
+  assert.equal(player.dateOfBirth.toISOString(),before)
+  assert.equal(f.service.fcIqFilterIds(101,'GAME').includes('1'),true)
+  assert.equal(f.service.readFcIq(player,'REAL'),undefined)
+  for(const invalid of [{...proof,sourceBirthDate:'1999-01-01'},{...proof,canonicalBirthDate:'2000-02-31'},{...proof,evidenceRef:'unapproved'}])assert.equal(reader(true,true,false,{identityException:invalid}).service.readFcIq(player)?.status,'UNAVAILABLE')
+})
+
+test('all zero slots, unknown codes, absent evidence and identity conflict have distinct states',()=>{
+  const player={externalId:'1',dateOfBirth:new Date('2000-01-01')}
+  assert.equal(reader(true,true,false,{codes:[0,0,0,0,0,0,0,0,0]}).service.readFcIq(player)?.status,'NO_SPECIALIZATION')
+  assert.equal(reader(true,true,false,{codes:[107]}).service.readFcIq(player)?.status,'UNAVAILABLE')
+  assert.equal(reader(true,true).service.readFcIq({externalId:'1'})?.status,'UNAVAILABLE')
+  assert.equal(reader(true,true).service.readFcIq({...player,dateOfBirth:new Date('1990-01-01')})?.status,'WITHHELD_CONFLICT')
+  const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
+  for(const locale of ['pt','en'] as const)for(const status of ['SPECIALIZED','NO_SPECIALIZATION','UNAVAILABLE','WITHHELD_CONFLICT'] as const){
+    const html=renderToStaticMarkup(createElement(component.default,{locale,view:{status,roles:status==='SPECIALIZED'?fcIq.decodeFcIq([106]).roles:[],unresolved:[]}}))
+    assert.match(html,/FC IQ/);assert(html.includes(fcIq.fcIqStatusText(status,locale)))
+    if(status==='NO_SPECIALIZATION')assert(html.includes(locale==='pt'?'funções básicas':'basic roles'))
+  }
+  assert.match(renderToStaticMarkup(createElement(component.default,{})),/indisponível/)
+  assert.doesNotMatch(renderToStaticMarkup(createElement(component.default,{view:{status:'WITHHELD_CONFLICT',roles:fcIq.decodeFcIq([106]).roles,unresolved:[]}})),/Ala atacante/)
 })
