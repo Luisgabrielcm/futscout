@@ -1,4 +1,5 @@
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
+import { readFcIq, fcIqFilterIds } from './fcIqRead.server'
 import "server-only"
 import { cache } from "react"
 import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView } from "../lib/fc27Economics"
@@ -61,6 +62,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
     const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+      ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context) } : {}),
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null
@@ -174,6 +176,14 @@ export async function getPlayers(
       ...(scope?.nationalities ? { nationality: { in: scope.nationalities } } : {}),
     }
   const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
+  let fcIqIds: string[] | undefined
+  if (params.fcIq !== undefined) {
+    const ids = fcIqFilterIds(params.fcIq, params.membershipContext === 'REAL' || params.economicContext === 'REAL' ? 'REAL' : 'GAME')
+    const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')
+    const candidates = ids.length ? await withPrismaReadOnly(prisma, tx => tx.player.findMany({ where: { externalId: { in: ids }, eaImportVisibility: 'PUBLIC' }, select: { externalId: true, dateOfBirth: true } })) : []
+    fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => role.code === params.fcIq)).map(p => p.externalId!)
+    where.externalId = { in: fcIqIds }
+  }
   if (!joint.size && !nativeNgfa && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
@@ -397,6 +407,11 @@ export async function getPlayers(
     where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), ...(nativeNgfa?[{OR:[{AND:jointFilter.where},nativeBranch]}]:jointFilter.where)]
     if(nativeNgfa){const{Prisma:SqlPrisma}=await import('../app/generated/prisma/client');const match=search?SqlPrisma.sql`AND (p.name ILIKE ${'%'+search+'%'} OR p.nationality ILIKE ${'%'+search+'%'})`:SqlPrisma.sql``;jointFilter.sql=SqlPrisma.sql`((${jointFilter.sql}) OR (p."eaFreeAgentEvidence"='CONFIRMED' AND p."clubId" IS NULL ${match}))`}
   }else if(nativeNgfa){where.eaFreeAgentEvidence='CONFIRMED';where.clubId=null}
+  let fcIqFilterSql: Prisma.Sql | undefined
+  if (fcIqIds !== undefined) {
+    const { Prisma: FcIqSql } = await import('../app/generated/prisma/client')
+    fcIqFilterSql = FcIqSql.sql`p."externalId"=ANY(${fcIqIds}::text[])`
+  }
 
   if (economicsEnabled && hasEconomicFilters(params)) {
     const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')
@@ -410,7 +425,7 @@ export async function getPlayers(
       let candidates
       if (derived) {
         const ids = await tx.$queryRaw<{ id: string }[]>(potentialPageSql({ ...params, page: 1, pageSize: limit + 1 }, scope,
-          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql))
+          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql))
         const rows = await tx.player.findMany({ where: { id: { in: ids.map(r => r.id) } }, select })
         const byId = new Map(rows.map(r => [r.id, r]))
         candidates = ids.flatMap(r => byId.has(r.id) ? [byId.get(r.id)!] : [])
@@ -447,7 +462,7 @@ export async function getPlayers(
 
       params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
         const ids = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql(params, scope,
-          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql))
+          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql))
         const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids.map(row => row.id) } }, include: playerInclude })
         const byId = new Map(rows.map(row => [row.id, row]))
         return ids.map(row => byId.get(row.id)!).filter(Boolean)

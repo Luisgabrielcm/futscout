@@ -24,6 +24,14 @@ const { default: Comparison } = loadCatalogModule<typeof import("../../../app/co
   },
 )
 
+test('Game FC IQ comparison labels only the player actually bound to the source', () => {
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[5]}}),selected('b')]}))
+  assert.match(html,/Ala atacante \+\+/)
+  assert.match(html,/Interpretação parcial/)
+  assert.equal((html.match(/transcrição visual do usuário/g)??[]).length,1)
+  assert.doesNotMatch(html,/Sai jogando/)
+})
+
 function comparePage(players: SelectedPlayer[]) {
   const calls: unknown[] = []
   const page = loadCatalogModule<typeof import("../../../app/[locale]/comparar/page")>("app/[locale]/comparar/page.tsx", {

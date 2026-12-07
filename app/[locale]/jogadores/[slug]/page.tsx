@@ -23,6 +23,7 @@ import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
 import PlayerPositions from "../../../components/PlayerPositions"
+import PlayerFcIq from '../../../components/PlayerFcIq'
 import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import GoalkeeperScoutAnalysis from "../../../components/GoalkeeperScoutAnalysis"
@@ -110,6 +111,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         : <PlayerAttributes locale={locale} attributes={player.attributes} />}
     </section>
     <div id="playstyles" className="profileSection" data-domain="ea">
+      <PlayerFcIq locale={locale} roles={player.fcIq?.roles} unresolved={player.fcIq?.unresolved.length} />
       <PlayerPlayStyles locale={locale} player={player} />
     </div>
     {!isGoalkeeper && <section className="profileSection" data-domain="ea">

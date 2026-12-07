@@ -6,6 +6,8 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { getLeagues, getPlayers } from "../../../services/playerService"
 import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../lib/playerCatalogParams"
+import { fcIqEnabled } from '../../../services/fcIqRead.server'
+import FcIqFilter from '../../components/FcIqFilter'
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
 import CatalogPagination from "../../components/CatalogPagination"
@@ -55,7 +57,9 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         {result.total === 1 ? t(locale, "jogador encontrado") : t(locale, "jogadores encontrados")}
       </div>
       {result.jointFilterClubs && <JointTransferFilters locale={locale} params={params} clubs={result.jointFilterClubs} nations={result.jointFilterNations ?? []} />}
+      {fcIqEnabled() && params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' && <FcIqFilter params={params} locale={locale} />}
       <PlayersSearch locale={locale} economicsEnabled={fc27PublicationReady(FC27_POLICY)}
+        initialFcIq={params.fcIq}
         initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}
         jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
         catalogContext={query}

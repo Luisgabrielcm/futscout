@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
-    "/*": ["./private/joint-reader-scope/*.ids"],
+    "/*": ["./private/joint-reader-scope/*.ids", "./private/fciq/roles1199.json"],
   },
   images: {
     remotePatterns: [

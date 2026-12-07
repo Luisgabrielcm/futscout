@@ -38,6 +38,7 @@ type LeagueOption = {
 ======================================== */
 
 type PlayersSearchProps = {
+  initialFcIq?: number
   economicsEnabled?: boolean
   initialEconomicParams?: EconomicDraft
   jointFilters?: Pick<import("../../lib/playerCatalogParams").GetPlayersParams, "membershipContext" | "currentClub" | "parentClub" | "clubState" | "nationalTeam">
@@ -97,6 +98,7 @@ type FilterOverrides = EconomicDraft & {
 ======================================== */
 
 export default function PlayersSearch({ locale = "pt",
+  initialFcIq,
   jointFilters = {},
   economicsEnabled = false, initialEconomicParams = {},
   catalogContext,
@@ -273,6 +275,7 @@ export default function PlayersSearch({ locale = "pt",
     overrides: FilterOverrides = {}
   ) {
     const values = {
+      fcIq: initialFcIq,
       playStyle: initialPlayStyle,
       ...jointFilters,
       playStyleLevel: initialPlayStyleLevel,
@@ -427,6 +430,7 @@ export default function PlayersSearch({ locale = "pt",
       keyof FilterOverrides
   ) {
     const query = removePlayerCatalogFilter({
+      fcIq: initialFcIq,
       ...jointFilters, ...(economicsEnabled ? initialEconomicParams : {}),
       playStyle: initialPlayStyle,
       playStyleLevel: initialPlayStyleLevel,

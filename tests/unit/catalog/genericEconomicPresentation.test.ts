@@ -67,6 +67,7 @@ test("profile page defaults and out-of-batch controls preserve byte-identical le
       "app/[locale]/jogadores/[slug]/page.tsx", {
         "next/link": marker, "next/navigation": { notFound: () => { throw Error("NOT_FOUND") } },
         "../../../../services/playerService": { getPlayerBySlug: async () => profile },
+        "../../../../services/fc27EconomicRead.server": { readFC27Economics: async () => undefined },
         "../../../components/GenericEconomicSection": { default: Section, __esModule: true },
         ...Object.fromEntries(["PlayerHeader", "PlayerQuickProfile", "PlayerPositions", "ScoutAnalysis", "PlayerAttributes", "PlayerGoalkeeperAttributes", "GoalkeeperScoutAnalysis", "PlayerPlayStyles", "PlayerActions", "PlayerExperienceNav"].map(n => ["../../../components/" + n, { default: () => createElement("div", { "data-legacy": n }, n), __esModule: true }])),
       }, globals(flags))

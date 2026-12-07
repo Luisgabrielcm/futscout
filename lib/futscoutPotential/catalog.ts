@@ -22,7 +22,7 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 
 // SQL pagination handles derived potential and the to-many economic current relation.
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[] }, birthDate?: Date, jointFilter?: Prisma.Sql) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql) {
   const conditions = [Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
   if (scope?.clubId && !jointFilter) conditions.push(Prisma.sql`p."clubId"=${scope.clubId}`)
   if (scope?.nationalities) conditions.push(scope.nationalities.length
@@ -35,6 +35,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.position) conditions.push(Prisma.sql`(p.position=${params.position} OR p."secondaryPosition"=${params.position} OR ${params.position}=ANY(p."secondaryPositions"))`)
   if (params.league && !jointFilter) conditions.push(Prisma.sql`l.slug=${params.league}`)
   if (jointFilter) conditions.push(jointFilter)
+  if (fcIqFilter) conditions.push(fcIqFilter)
   if (birthDate) conditions.push(Prisma.sql`p."dateOfBirth">=${birthDate}`)
   if (params.minOverall !== undefined) conditions.push(Prisma.sql`p."officialOverall">=${params.minOverall}`)
   if (params.minValue !== undefined) conditions.push(Prisma.sql`${marketValueSql}>=${params.minValue}`)

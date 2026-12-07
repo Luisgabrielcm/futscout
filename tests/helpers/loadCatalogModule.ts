@@ -39,6 +39,7 @@ import * as wageClassification from "../../lib/wageClassification"
 import * as researchEconomic from "../../lib/researchEconomic"
 import * as researchContractPresentation from "../../lib/researchContractPresentation"
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
+import * as fcIq from '../../lib/fcIq'
 import * as realEconomicReadGate from "../../lib/realEconomicReadGate"
 import * as visualAssets from "../../lib/visualAssets"
 import * as assetPipeline from "../../lib/assetPipeline"
@@ -70,6 +71,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }
     if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }
     if (name.endsWith('/publicCacheVersion.server')) return { readPublicCacheVersion: async () => null }
     if (name === "react" && !Object.hasOwn(allowed, name)) return { ...React, cache: (fn: unknown) => fn }
@@ -103,6 +105,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/playerCareerPresentation": careerPresentation,
       "lib/wagePublication": wagePublication,
       'lib/fc27Economics': fc27Economics,
+      'lib/fcIq': fcIq,
       'lib/fc27PublicProjection': fc27PublicProjection,
       'lib/fc27RealPresentation': fc27RealPresentation,
       'lib/fc27CatalogEconomics': fc27CatalogEconomics,
@@ -132,6 +135,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/researchEconomicRead.server") && !Object.hasOwn(allowed, name)) return {
       readResearchEconomics: async () => new Map(),
     }
+    if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))

@@ -178,6 +178,7 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  fcIq?: { roles: import('../lib/fcIq').FcIqRole[]; unresolved: number[] }
   id: string
   wage?: import("../lib/wagePublication").PublishedWage
   gameSalaryZero?: boolean
