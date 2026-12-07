@@ -58,6 +58,7 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
       </div>
       {result.jointFilterClubs && <JointTransferFilters locale={locale} params={params} clubs={result.jointFilterClubs} nations={result.jointFilterNations ?? []} />}
       {fcIqEnabled() && params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' && <FcIqFilter params={params} locale={locale} />}
+      {params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' && <p className="mutedText">{locale === 'pt' ? 'Filtros de PlayStyles selecionam apenas estilos identificados. Informação não confirmada não é tratada como ausência de PlayStyles.' : 'PlayStyle filters select identified styles only. Unconfirmed information is not treated as absence of PlayStyles.'}</p>}
       <PlayersSearch locale={locale} economicsEnabled={fc27PublicationReady(FC27_POLICY)}
         initialFcIq={params.fcIq}
         initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}

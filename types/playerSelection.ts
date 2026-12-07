@@ -4,6 +4,7 @@ export const COMPARISON_ATTRIBUTES = ["pace", "shooting", "passing", "dribbling"
 export type ComparisonAttribute = (typeof COMPARISON_ATTRIBUTES)[number]
 
 export type SelectedPlayer = {
+  playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
   fcIq?: import('../lib/fcIq').FcIqView
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../lib/clubContexts").ClubContexts

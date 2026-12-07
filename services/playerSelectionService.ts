@@ -1,5 +1,6 @@
 import "server-only"
 import { readFcIq } from './fcIqRead.server'
+import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
 import { prisma } from "../lib/prisma"
 import { calculateAge, mapPlayStyles } from "../mappers/mapDatabasePlayer"
 import { FAVORITES_LIMIT, normalizePlayerSlugs } from "../lib/playerSelections"
@@ -58,6 +59,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     return [{
       id: row.id, slug: row.slug, name: row.name, position: row.position,
       fcIq: readFcIq(row, 'GAME'),
+      playStyleAvailability: readPlayStyleAvailability(row, 'GAME'),
       ...(native.has(row.externalId ?? "") ? { clubContexts: native.get(row.externalId!) } : {}),
       ...(wage ? { wage } : {}),
       ...(gameSalaryZero ? { gameSalaryZero: true } : {}),

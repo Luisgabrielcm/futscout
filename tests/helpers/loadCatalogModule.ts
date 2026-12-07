@@ -40,6 +40,7 @@ import * as researchEconomic from "../../lib/researchEconomic"
 import * as researchContractPresentation from "../../lib/researchContractPresentation"
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
 import * as fcIq from '../../lib/fcIq'
+import * as playStyleAvailability from '../../lib/playStyleAvailability'
 import * as realEconomicReadGate from "../../lib/realEconomicReadGate"
 import * as visualAssets from "../../lib/visualAssets"
 import * as assetPipeline from "../../lib/assetPipeline"
@@ -71,6 +72,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/playStyleAvailabilityRead.server')) return { readPlayStyleAvailability: () => undefined }
     if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }
     if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }
     if (name.endsWith('/publicCacheVersion.server')) return { readPublicCacheVersion: async () => null }
@@ -106,6 +108,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/wagePublication": wagePublication,
       'lib/fc27Economics': fc27Economics,
       'lib/fcIq': fcIq,
+        'lib/playStyleAvailability': playStyleAvailability,
       'lib/fc27PublicProjection': fc27PublicProjection,
       'lib/fc27RealPresentation': fc27RealPresentation,
       'lib/fc27CatalogEconomics': fc27CatalogEconomics,

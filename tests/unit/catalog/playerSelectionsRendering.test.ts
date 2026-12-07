@@ -136,7 +136,12 @@ test("comparison distinguishes Plus and source-bound styles without declaring an
   ] }), selected("b")] }))
   assert.match(html, /PlayStyle\+/)
   assert.match(html, /Fonte: FC27 · elenco 1199/)
-  assert.match(html, /Sem informação cadastrada/)
+  assert.match(html, /PlayStyles ainda não confirmados/)
+})
+
+test('comparison preserves confirmed visual absence separately from unknown PlayStyles',()=>{
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'UNKNOWN'}})]}))
+  assert.match(html,/ausência visual confirmada pelo usuário/);assert.match(html,/PlayStyles ainda não confirmados/)
 })
 
 function favoritesView(slugs: string[], ready = true) {

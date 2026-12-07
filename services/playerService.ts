@@ -1,5 +1,6 @@
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
 import { readFcIq, fcIqFilterIds } from './fcIqRead.server'
+import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
 import "server-only"
 import { cache } from "react"
 import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView } from "../lib/fc27Economics"
@@ -62,7 +63,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
     const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer), ...readEconomicMarketValue(databasePlayer), transferContext:context,
-      ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context) } : {}),
+      ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context), playStyleAvailability: readPlayStyleAvailability(databasePlayer, context) } : {}),
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null

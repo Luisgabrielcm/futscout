@@ -178,6 +178,7 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
   fcIq?: import('../lib/fcIq').FcIqView
   id: string
   wage?: import("../lib/wagePublication").PublishedWage

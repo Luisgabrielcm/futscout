@@ -8,6 +8,7 @@ import PlayStyleIcon from "./PlayStyleIcon"
 import Link from "next/link"
 import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { styles } from "../../lib/playStyleAssets"
+import { playStylePresentation } from '../../lib/playStyleAvailability'
 
 type PlayerPlayStylesProps = {
   locale?: Locale
@@ -36,6 +37,7 @@ export default function PlayerPlayStyles({ locale = "pt",
           {t(locale, "Características especiais do jogador dentro do jogo.")}</p>
       </div>
 
+      {player.playStyles.length > 0 && <p>{playStylePresentation(true,player.playStyleAvailability,locale).text}</p>}
       {player.playStyles.length > 0 ? (
         <div
           className="playerPlayStylesGrid"
@@ -99,7 +101,7 @@ export default function PlayerPlayStyles({ locale = "pt",
           </span>
 
           <p>
-            {t(locale, "Este jogador não possui PlayStyles cadastrados.")}</p>
+            {playStylePresentation(false,player.playStyleAvailability,locale).text}</p>
         </div>
       )}
     </section>
