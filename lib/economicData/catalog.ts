@@ -1,13 +1,16 @@
 import { Prisma } from "../../app/generated/prisma/client"
-import { marketValueHeldPlayerIds, marketValueHeldEaIds } from './publicationHolds'
+import { marketValueHeldPlayerIds, marketValueHeldEaIds, approvedReviewReferences } from './publicationHolds'
 import { approvedEstimateHashes, SUPPLIER_NOTICE_POLICY } from './estimatePublication'
 import { externalReferenceScope, EXTERNAL_REFERENCE_POLICY, EXTERNAL_REFERENCE_PROVIDER } from './externalReference'
 
 // Mirrors readEconomicMarketValue: EUR, HIGH identity, explicit valid amount.
 export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhereInput {
-  return { externalId: { not: null }, NOT: { OR: [
+  return { externalId: { not: null }, OR: [{ NOT: { OR: [
     { id: { in: marketValueHeldPlayerIds } }, { externalId: { in: [...marketValueHeldEaIds, ''] } },
-  ] }, economicCurrents: { some: { field: "MARKET_VALUE", OR: [
+  ] } }, ...approvedReviewReferences.map(ref => ({ id: ref.playerId, externalId: ref.eaId,
+    economicCurrents: { some: { field: 'MARKET_VALUE' as const,
+      observation: { is: { state: { is: { provider: ref.provider, contentHash: ref.contentHash } } } } } } })),
+  ], economicCurrents: { some: { field: "MARKET_VALUE", OR: [
     { observation: { is: { state: { is: { provider: 'LIVE_FOOTBALL' } } } } },
     { policyVersion: SUPPLIER_NOTICE_POLICY, observation: { is: { state: { is: { provider: 'FUTSCOUT_VALUE', contentHash: { in: approvedEstimateHashes } } } } } },
     { policyVersion: EXTERNAL_REFERENCE_POLICY, observation: { is: { state: { is: { provider: EXTERNAL_REFERENCE_PROVIDER, contentHash: { in: externalReferenceScope.map(r => r.contentHash) } } } } } },
@@ -30,8 +33,10 @@ export const marketValueSql = Prisma.sql`(SELECT s.amount FROM "PlayerEconomicCu
       (s.provider=${EXTERNAL_REFERENCE_PROVIDER} AND ec."policyVersion"=${EXTERNAL_REFERENCE_POLICY} AND
        (${Prisma.join(externalReferenceScope.map(r => Prisma.sql`(p.id=${r.playerId} AND p."externalId"=${r.eaId} AND s."contentHash"=${r.contentHash})`), ' OR ')})))
     AND NULLIF(p."externalId", '') IS NOT NULL
-    AND p.id NOT IN (${Prisma.join(marketValueHeldPlayerIds)})
-    AND p."externalId" NOT IN (${Prisma.join(marketValueHeldEaIds)})
+    AND ((p.id NOT IN (${Prisma.join(marketValueHeldPlayerIds)})
+    AND p."externalId" NOT IN (${Prisma.join(marketValueHeldEaIds)})) OR
+    (${approvedReviewReferences.length ? Prisma.join(approvedReviewReferences.map(ref => Prisma.sql`(p.id=${ref.playerId}
+      AND p."externalId"=${ref.eaId} AND s.provider=${ref.provider} AND s."contentHash"=${ref.contentHash})`), ' OR ') : Prisma.sql`FALSE`}))
     AND s.amount > 0 AND s.amount <= 9007199254740991)`
 
 export const economicBargainsSql = Prisma.sql`SELECT p.id FROM "Player" p

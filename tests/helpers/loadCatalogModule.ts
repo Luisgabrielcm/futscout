@@ -1,3 +1,4 @@
+import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { runInNewContext } from "node:vm"
@@ -127,6 +128,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/economicData/read": economicRead,
       "lib/economicData/catalog": economicCatalog,
       "lib/economicData/estimateNotice": estimateNotice,
+      "lib/economicData/liveFootballNotice": liveFootballNotice,
       "lib/futscoutPotential/catalog": potentialCatalog,
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")

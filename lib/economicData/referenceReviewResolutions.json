@@ -1,0 +1,38 @@
+{
+  "version": "lf-directed-review-resolution-v1",
+  "authorization": "CURRENT_CHAT_OWNER_DIRECTED_RECOVERY_20261208",
+  "entries": [
+    {
+      "playerId": "cmt9b8oos00kgukucd027y0w1",
+      "eaId": "181458",
+      "provider": "LIVE_FOOTBALL",
+      "contentHash": "cef70325b6e9b6cd8aa9d5ed34db3859b7f32568ef79c2a6c244f02e917cf3a1",
+      "priorDecisionHash": "4f7685910a146a16f6adf9cb4b2d58e45d496b6c4a5db09f32b300a085f3f0f0",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmt9azsl00026ukuchmdmw0zy",
+      "eaId": "210602",
+      "provider": "LIVE_FOOTBALL",
+      "contentHash": "4e283c3329145bcd2f623d651dec29493aa779921524311a26ace978af7de310",
+      "priorDecisionHash": "f0c1d9398d1b7834313744ec740983d429a4610dbc82edf5b155c4df844c4038",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmt9b69zy00ewukuc1m0x3b9q",
+      "eaId": "192366",
+      "provider": "LIVE_FOOTBALL",
+      "contentHash": "08d21ec8ff066af6a21a9a08b7054de469083f7c18c2f1d2941526577a08d918",
+      "priorDecisionHash": "8d95d6433959cb067d8c1cf738622b0518d3174d407fee4da00dad4a37c2480e",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmt9c1z54029qukuc6gfmmnts",
+      "eaId": "199422",
+      "provider": "LIVE_FOOTBALL",
+      "contentHash": "4f3894ceefde2feb5afcd6e483bbd0d36fdd06b38040f55235b860a043b7e1b5",
+      "priorDecisionHash": "0b7e9a0e9c6bca00ba8dc8ccdf35fb681e8dc7c8d82077699db2714a1ba66100",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    }
+  ]
+}

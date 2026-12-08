@@ -50,7 +50,7 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
     return { ...base, marketValueReadState: "INVALID_CURRENT" as const }
   if (state.provider === EXTERNAL_REFERENCE_PROVIDER) {
     const ref = approvedExternalReference(player.id, player.externalId, state.contentHash, current?.policyVersion)
-    const hold = publicationHoldFor(player.id, player.externalId)
+    const hold = publicationHoldFor(player.id, player.externalId, state)
     if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount))
       return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
     return { ...base, economicMarketValue: { ...metadata!, method: 'EXTERNAL_REAL_REFERENCE', publicationPolicyVersion: EXTERNAL_REFERENCE_POLICY },
@@ -58,7 +58,7 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
   }
   if (currencyScope === "SOURCE" && state.currency !== "EUR")
     return { ...base, marketValue: value, marketCurrency: state.currency, marketValueReadState: "READY" as const }
-  const hold = publicationHoldFor(player.id, player.externalId)
+  const hold = publicationHoldFor(player.id, player.externalId, state)
   const decision = decideValuePublication({
     playerId: player.id ?? '', eaId: player.externalId ?? null, valueEur: value, currency: 'EUR',
     type: state.provider === 'LIVE_FOOTBALL' ? 'PROVIDER' : own ? 'FUTSCOUT_ESTIMATE' : 'UNAVAILABLE', method,
