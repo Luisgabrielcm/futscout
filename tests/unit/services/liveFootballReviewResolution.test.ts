@@ -11,8 +11,8 @@ const refs = approvedReviewReferences.map(ref => ({ ...ref, observedAt: '2026-12
   state: { playerId: ref.playerId, provider: 'LIVE_FOOTBALL', field: 'MARKET_VALUE' as const,
     context: 'REAL_WORLD' as const, presence: 'VALUE' as const, status: 'VALID' as const,
     confidence: 'HIGH' as const, matchState: 'MATCHED' as const, currency: 'EUR', amount: new Prisma.Decimal('1234.00') } }))
-test('only four exact references supersede legacy estimate review, without removing holds', () => {
-  assert.equal(approvedReviewReferences.length, 4)
+test('only five exact references supersede legacy estimate review, without removing holds', () => {
+  assert.equal(approvedReviewReferences.length, 5)
   for (const ref of refs) {
     const hold = publicationHoldFor(ref.state.playerId, ref.eaId)
     assert.equal(hold?.reviewRequired, true)

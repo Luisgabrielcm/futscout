@@ -33,6 +33,14 @@
       "contentHash": "4f3894ceefde2feb5afcd6e483bbd0d36fdd06b38040f55235b860a043b7e1b5",
       "priorDecisionHash": "0b7e9a0e9c6bca00ba8dc8ccdf35fb681e8dc7c8d82077699db2714a1ba66100",
       "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmt9d34om04keukucgryrnb9c",
+      "eaId": "162347",
+      "provider": "LIVE_FOOTBALL",
+      "contentHash": "ef48d1c2fd48b3d6d57890306ef066242596a1a52df59c91e8c09bbe9a8edb31",
+      "priorDecisionHash": "506f83e5c691d74a510ab33a9cdbfdcb5639d3743f75a481614191470a89723c",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
     }
   ]
 }
