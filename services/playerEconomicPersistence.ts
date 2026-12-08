@@ -1,6 +1,8 @@
 import type { PrismaClient } from "../app/generated/prisma/client"
 import { economicFingerprint, normalizeEstimateAmount, validInstant, type EconomicStateInput } from "../lib/economicData/value"
 import { admitEconomicWrite, verifyEconomicWriteLease } from "./economicWriterMaintenance"
+import { approvedExternalReference, EXTERNAL_REFERENCE_PROVIDER } from '../lib/economicData/externalReference'
+import { publicationHoldFor } from '../lib/economicData/publicationHolds'
 export type EconomicAuthorization = Readonly<{ provider: string; context: EconomicStateInput["context"]; field: EconomicStateInput["field"]; evidenceRef: string }>
 export type EconomicWrite = {
   state: EconomicStateInput; observedAt: string; requestId: string
@@ -13,6 +15,13 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
   return async (plan: EconomicWrite) => {
     const state = structuredClone(plan.state)
     const contentHash = economicFingerprint(state)
+    if (state.provider === EXTERNAL_REFERENCE_PROVIDER) {
+      const ref = approvedExternalReference(state.playerId, plan.expectedEaId, contentHash, plan.policyVersion)
+      const hold = publicationHoldFor(state.playerId, plan.expectedEaId)
+      if (!ref || ref.birthDate !== plan.expectedBirthDate || state.field !== 'MARKET_VALUE' || state.context !== 'REAL_WORLD' ||
+        !plan.selectCurrent || plan.expectedRevision !== null || hold?.reviewRequired || hold?.activityHold)
+        throw Error('ECONOMIC_EXTERNAL_REFERENCE_SCOPE_OR_CURRENT_CONFLICT')
+    }
     if (state.provider === 'FC27_CAREER' && (plan.selectCurrent || !plan.expectedEaId ||
       state.providerPlayerId !== `EA_${plan.expectedEaId}` || plan.expectedBirthDate !== state.metadata.fc27BirthDate ||
       !/^\d{4}-\d\d-\d\d$/.test(plan.expectedBirthDate ?? '')))

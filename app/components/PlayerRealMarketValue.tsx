@@ -1,6 +1,7 @@
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
 import { localeTags, type Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
+import EstimatedValueNote from './EstimatedValueNote'
 
 export default function PlayerRealMarketValue({ locale, value }: {
   locale: Locale
@@ -19,6 +20,7 @@ export default function PlayerRealMarketValue({ locale, value }: {
     <strong className="playerMarketValue">{amount !== null ? new Intl.NumberFormat(localeTags[locale], {
       style: "currency", currency: currency!, currencyDisplay: "code", maximumFractionDigits: 2,
     }).format(amount) : "—"}</strong>
+    <EstimatedValueNote provider={source?.provider} value={amount} locale={locale} />
     {source && <p>{playerExperienceText(locale, providerEstimate ? "marketValueEstimateNote" : "marketValueNatureUnknown")}</p>}
     {amount === null && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
     {source && <dl className="careerFields">

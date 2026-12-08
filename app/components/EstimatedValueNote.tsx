@@ -4,6 +4,9 @@ import { estimateNoticeRequired } from '../../lib/economicData/estimateNotice'
 export default function EstimatedValueNote({ provider, value, required = false, locale = 'pt' }: {
   required?: boolean; provider?: string; value: number | null | undefined; locale?: Locale;
 }) {
+  if (provider === 'TRANSFERMARKT_REFERENCE' && value != null) return <small className="estimatedValueNote" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 400 }}>
+    {locale === 'en' ? 'External reference · Transfermarkt attribution supplied by owner; not independently verified at origin. Not a native FC27 value.' : 'Referência externa · atribuição ao Transfermarkt informada pelo proprietário; não verificada independentemente na origem. Não é valor nativo FC27.'}
+  </small>
   if (!(estimateNoticeRequired || required) || provider !== 'FUTSCOUT_VALUE' || value == null) return null
   return <small className="estimatedValueNote" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 400 }}>
     {locale === 'en' ? 'Estimated statistical data' : 'Dados estatísticos estimados'}

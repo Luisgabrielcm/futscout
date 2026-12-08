@@ -1,6 +1,7 @@
 import { Prisma } from "../../app/generated/prisma/client"
 import { marketValueHeldPlayerIds, marketValueHeldEaIds } from './publicationHolds'
 import { approvedEstimateHashes, SUPPLIER_NOTICE_POLICY } from './estimatePublication'
+import { externalReferenceScope, EXTERNAL_REFERENCE_POLICY, EXTERNAL_REFERENCE_PROVIDER } from './externalReference'
 
 // Mirrors readEconomicMarketValue: EUR, HIGH identity, explicit valid amount.
 export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhereInput {
@@ -9,6 +10,7 @@ export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhere
   ] }, economicCurrents: { some: { field: "MARKET_VALUE", OR: [
     { observation: { is: { state: { is: { provider: 'LIVE_FOOTBALL' } } } } },
     { policyVersion: SUPPLIER_NOTICE_POLICY, observation: { is: { state: { is: { provider: 'FUTSCOUT_VALUE', contentHash: { in: approvedEstimateHashes } } } } } },
+    { policyVersion: EXTERNAL_REFERENCE_POLICY, observation: { is: { state: { is: { provider: EXTERNAL_REFERENCE_PROVIDER, contentHash: { in: externalReferenceScope.map(r => r.contentHash) } } } } } },
   ], observation: { is: { state: { is: {
     field: "MARKET_VALUE", context: "REAL_WORLD", presence: "VALUE", status: "VALID",
     confidence: "HIGH", matchState: "MATCHED", currency: "EUR",
@@ -24,7 +26,9 @@ export const marketValueSql = Prisma.sql`(SELECT s.amount FROM "PlayerEconomicCu
     AND s.context='REAL_WORLD' AND s.presence='VALUE' AND s.status='VALID'
     AND s.confidence='HIGH' AND s."matchState"='MATCHED' AND s.currency='EUR'
     AND (s.provider='LIVE_FOOTBALL' OR (s.provider='FUTSCOUT_VALUE' AND ec."policyVersion"=${SUPPLIER_NOTICE_POLICY}
-      AND s."contentHash" = ANY(${approvedEstimateHashes}::text[])))
+      AND s."contentHash" = ANY(${approvedEstimateHashes}::text[])) OR
+      (s.provider=${EXTERNAL_REFERENCE_PROVIDER} AND ec."policyVersion"=${EXTERNAL_REFERENCE_POLICY} AND
+       (${Prisma.join(externalReferenceScope.map(r => Prisma.sql`(p.id=${r.playerId} AND p."externalId"=${r.eaId} AND s."contentHash"=${r.contentHash})`), ' OR ')})))
     AND NULLIF(p."externalId", '') IS NOT NULL
     AND p.id NOT IN (${Prisma.join(marketValueHeldPlayerIds)})
     AND p."externalId" NOT IN (${Prisma.join(marketValueHeldEaIds)})
