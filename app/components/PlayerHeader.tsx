@@ -274,7 +274,7 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
-              : "—"}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd>
+              : "—"}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd>
           </div>
             <div><dt>{selectedGame ? visualText(locale, 'weeklySalary') : publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
               {!selectedGame && zeroSalary && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Sem remuneração no jogo" : "No remuneration in game"}</small>}

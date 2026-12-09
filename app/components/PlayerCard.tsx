@@ -254,7 +254,7 @@ export default function PlayerCard({ locale = "pt",
                 ? formatCurrency(marketValue, locale)
                 : "—"}
             </strong>
-            <EstimatedValueNote required={economicMarketValue?.noticeRequired} provider={economicMarketValue?.provider} value={marketValue} locale={locale} />
+            <EstimatedValueNote required={economicMarketValue?.noticeRequired} source={economicMarketValue} provider={economicMarketValue?.provider} value={marketValue} locale={locale} />
           </div>
 
         </div>

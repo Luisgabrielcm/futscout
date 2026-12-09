@@ -1,0 +1,1712 @@
+[
+  {
+    "playerId": "732f5c7e-055e-488c-a883-54a37441d17b",
+    "eaId": "86824",
+    "birthDate": "2008-01-01",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "4000000.00",
+    "contentHash": "889a98855e4f763dcd0dd21bff59de47998d8629b3bfe32fdd2dd04cb8c49090",
+    "date": "2026-08-31",
+    "period": null
+  },
+  {
+    "playerId": "087007cd-ac3f-45df-beb4-f8258f73ab57",
+    "eaId": "85290",
+    "birthDate": "2004-12-27",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "659bb6d6b6ba368bd87ae606e8f5000f7daa60aada19de377d8d0df104f6573b",
+    "date": "2026-06-01",
+    "period": null
+  },
+  {
+    "playerId": "b7f70d99-6a5c-4e1c-8f52-07f6b6b3786d",
+    "eaId": "76760",
+    "birthDate": "2006-09-24",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "20000000.00",
+    "contentHash": "b1e22ffd041e20b7f4a9ac0b18c45fb5f7a4872afa22913a43d72d385577edc0",
+    "date": "2026-05-26",
+    "period": null
+  },
+  {
+    "playerId": "3807038a-4d93-417f-a1ae-7f59ff08e2f6",
+    "eaId": "79095",
+    "birthDate": "2009-02-10",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "4000000.00",
+    "contentHash": "2e69c7357c97b4aa220a2bdddeca1dd4ed27cdd7dcb184e4fef1b0a828afad8d",
+    "date": "2026-06-25",
+    "period": null
+  },
+  {
+    "playerId": "627508a6-7a76-405f-9009-2789f973a038",
+    "eaId": "81524",
+    "birthDate": "2007-03-13",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "50000.00",
+    "contentHash": "4729930a246a270bc0911f802bf52285d6839826284eeb4d243679665b6b6c13",
+    "date": "2026-06-25",
+    "period": null
+  },
+  {
+    "playerId": "2b3544ef-211f-48c4-b1c8-294383244df6",
+    "eaId": "263873",
+    "birthDate": "2003-12-04",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "c4859ff83df09683d90bfdef99afcf4bba16df24a12348c15188f346ee6f7485",
+    "date": "2026-06-17",
+    "period": null
+  },
+  {
+    "playerId": "c23853a7-3f7c-4fa6-8431-5b38752635e4",
+    "eaId": "87035",
+    "birthDate": "2006-11-12",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "125000.00",
+    "contentHash": "30d6109313b6924ffc5ba9219d02bef60ae92422473e819a187dbfc13bc53d3d",
+    "date": "2026-06-17",
+    "period": null
+  },
+  {
+    "playerId": "d51a57a3-49f3-40a5-9970-6568a1f259ec",
+    "eaId": "80780",
+    "birthDate": "2006-03-02",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "125000.00",
+    "contentHash": "9a82fee5983f36340aae7dd5d918808f80debcb3c652dc29d739f38926cc4633",
+    "date": "2026-06-01",
+    "period": null
+  },
+  {
+    "playerId": "b12939b1-5719-4b71-8161-af74c5cb4f04",
+    "eaId": "86857",
+    "birthDate": "2008-01-31",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "f98f0900ee7ac645b58f268b911eb96c33a2712092eae68428ce538a9b51a474",
+    "date": "2026-05-26",
+    "period": null
+  },
+  {
+    "playerId": "b10bf2f6-0973-4e1d-b5e9-43165b549f49",
+    "eaId": "76534",
+    "birthDate": "2006-03-21",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "3d31f515885a938c27163d1eb1d6a24b1a1b3a7666ea70260653467754da5f27",
+    "date": "2026-08-24",
+    "period": null
+  },
+  {
+    "playerId": "3f3300f8-a688-4630-b768-3253a3f259fd",
+    "eaId": "83565",
+    "birthDate": "2009-05-13",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "1000000.00",
+    "contentHash": "8dafc425e13dee4fd8a46ace73c208670aaafda9020fcc508329c88077c52000",
+    "date": "2026-06-01",
+    "period": null
+  },
+  {
+    "playerId": "07403b54-17b7-49ca-b270-b08604a637e2",
+    "eaId": "88771",
+    "birthDate": "2006-11-02",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "7d8a7943f7427f773d17f125a13a4f04c6b48856c261ece88c80f8ae74189ce9",
+    "date": "2026-06-25",
+    "period": null
+  },
+  {
+    "playerId": "89fff37c-9c1b-43ea-b684-48e8485c63cd",
+    "eaId": "80834",
+    "birthDate": "2007-08-16",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "80fff135845148ee9659baa906c30fca4257dabdd1d8084ab89d025909ecb2b9",
+    "date": "2026-06-04",
+    "period": null
+  },
+  {
+    "playerId": "446c4264-24f3-448c-84be-0da76abc867f",
+    "eaId": "87431",
+    "birthDate": "2000-12-14",
+    "provider": "HF_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "b23ce92bb18186f514b102b485396ab22a08f1cfbf3022e4554c143a946a77e8",
+    "date": "2026-06-19",
+    "period": null
+  },
+  {
+    "playerId": "9ffad378-4377-496f-b99f-4e105e4d7333",
+    "eaId": "272489",
+    "birthDate": "2002-05-28",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "600000.00",
+    "contentHash": "5c8a204de2a55969d3b28509ff3048a8fddfae7d6ca720274bc86a98fa9a060e",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "09d2cb37-3574-4c6c-a8e8-6fc37823061b",
+    "eaId": "236429",
+    "birthDate": "1997-04-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "4734c5cbcc889d291733968e264eb38b2252446be1e23b9da6b864a59fa59e07",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "edacc2e9-39dc-4893-801c-fbf944bfa5b9",
+    "eaId": "234892",
+    "birthDate": "1996-06-03",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "9a0469488bd682ef7a6f45ac5e329b46fddcda5fea23771b2c41cad12c7d5c98",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "d9631e30-8807-48b4-ba1e-968269230f1b",
+    "eaId": "234094",
+    "birthDate": "1997-01-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "175000.00",
+    "contentHash": "df77d8e14e62a4417e62b1acb0b0aea7033c61e5418293207e7e260b9870e2f8",
+    "date": null,
+    "period": "2018_s"
+  },
+  {
+    "playerId": "455ba0a2-d55a-496a-a4ca-67a69142532c",
+    "eaId": "276490",
+    "birthDate": "2003-08-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "ed92e69055d78bc6fc82064ffe7d61865fafdc1fd66bb89f077db03a406d59a8",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "d22d8f47-84fe-4c34-833c-831e934313c7",
+    "eaId": "244812",
+    "birthDate": "1999-04-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "e8a6f4cf92e6c55098f3fcd181adb468985b81c5d9474ecb842fd45347d8e479",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "309bffb4-257b-4a6b-b716-0a1cfb87249e",
+    "eaId": "276327",
+    "birthDate": "1999-07-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "4c8f034dedbd21f0100ac2f5e9fb266d898dbf29d4ddfcbc94c8c4a61918efd0",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "009937dd-854d-4f89-8793-2705650ea0bd",
+    "eaId": "277186",
+    "birthDate": "2002-03-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "791b366cf1ebe8ea54df756762027856d24a5bb24450c1ae91bb1213d91019b7",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "9b5113d8-0e3e-4982-bea7-178455bb46d0",
+    "eaId": "87111",
+    "birthDate": "2003-07-07",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "90f3638a888adb8878ad933983b4235894000d2eb9708df0e3d9b90d60f713e9",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "3c8b039a-adb9-4af2-9dff-3f2b33d9e5f3",
+    "eaId": "83547",
+    "birthDate": "1999-01-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "2dbcb3dc1de706814e751ee8bae189a6d621c47466d51f4f4a76acd43e2f9446",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "9bb72eed-2e54-4eaf-a070-cdad55e49942",
+    "eaId": "218731",
+    "birthDate": "1992-09-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1200000.00",
+    "contentHash": "b22d50e81f0d4e59997c132d8c95f1fee0a4a6643c3563298d7dc455c09ae09f",
+    "date": null,
+    "period": "2019_w"
+  },
+  {
+    "playerId": "52313831-adf6-4bd0-96c7-f15bf9dbf709",
+    "eaId": "241406",
+    "birthDate": "1996-06-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "2000000.00",
+    "contentHash": "d69498df880598dfd087c2d265846efa08e79ab2b77d9134479040c59259f037",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "13fdb5e2-a019-4106-ab77-a70d244e70a0",
+    "eaId": "214703",
+    "birthDate": "1987-05-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "01315f260e669a9c822b6e6066d5e841b02d4206b59eb3d08fb574b2faa2ea1b",
+    "date": null,
+    "period": "2021_w"
+  },
+  {
+    "playerId": "d8617808-32f1-4ccf-8a99-9b7fd5d168d2",
+    "eaId": "229201",
+    "birthDate": "1989-06-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "2de23c41ea0e64fb4c56f056539bbda4bd892442d762b442d8ac3f15d894d9b1",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "e39ff55d-cb0b-4557-bee9-b21710781ca6",
+    "eaId": "238837",
+    "birthDate": "1989-01-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "0a307a201e4e4c974e7840f67def0b3b887975c64ce8566c3c30738bb399d865",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "4d04429a-2f34-4b2d-8743-a80b3b5e2938",
+    "eaId": "248257",
+    "birthDate": "1997-08-17",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "4ea9bf280351bb99413124fdfe4ade2eebbc1a91b3b40d975f038a5e1fb10d13",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "d42782f3-1622-4d05-8120-3cf16f163c82",
+    "eaId": "248259",
+    "birthDate": "1998-03-16",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "6fdf3b01a96f6de10d6e3a5f1dd2c0e42a5a13d415aba77d87cef36e63090b6a",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "ab06e16d-7584-4229-8364-bee937128ec1",
+    "eaId": "265186",
+    "birthDate": "2000-07-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "b5d621b17ba88a3ac04ae8a24d73127585698fc2f5d376edd13384707b995ff1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "63d4d060-f637-4241-91df-70acd1ee290e",
+    "eaId": "259540",
+    "birthDate": "2000-08-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "2000000.00",
+    "contentHash": "60f630b995402472c589c551c379581751dbf291030e56bbc18d5d8f7838745e",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "dcc160a6-745d-4b48-a98e-68eb1cb3dd89",
+    "eaId": "260208",
+    "birthDate": "1993-05-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "475000.00",
+    "contentHash": "d3b989167089dfc25a6c9e3a77dfe683972f1a62e2b836f2086bc46aedebb34e",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "71cea7b3-b677-4ef8-8f04-ab67df43d18c",
+    "eaId": "253847",
+    "birthDate": "1993-04-23",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "800000.00",
+    "contentHash": "4167739adfa3ef145417d3cefa524e2d962d92d8fbf7cd4190b53c94d0b53f32",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "2d1096f9-2dcb-4a14-becd-4c5e57155738",
+    "eaId": "272410",
+    "birthDate": "1998-02-28",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "750000.00",
+    "contentHash": "b134d90cd999670529608a9dc03c353fc07f9341e5a2e89fe570170ce09b73ee",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "5d9a2ed8-ad5e-419b-8212-701b141ce9f5",
+    "eaId": "273661",
+    "birthDate": "2004-06-22",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "572e31b4e28a129857c3a90d46532af27b0c525650fac7a2f4c3fea2f2a645db",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "e5716d32-ead0-4cb9-9e6c-25025fbb3486",
+    "eaId": "247780",
+    "birthDate": "2002-02-09",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "450000.00",
+    "contentHash": "30b3968d0325a829c60c8aced9f889a7ea82bd8942b8284570c3dba433f95141",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "57d5c297-8ebd-4204-99fa-3c71dfaef3b9",
+    "eaId": "226556",
+    "birthDate": "1997-01-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "7a252f4f57bbd3aee68c814dc3687d0a927e65abc1d7a7fd5d255b919ddea24c",
+    "date": null,
+    "period": "2021_w"
+  },
+  {
+    "playerId": "762e77b3-1915-485a-8883-1b55a7e35d72",
+    "eaId": "216532",
+    "birthDate": "1995-01-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "25ed15fe5634d217af1da4583b5c947ae590b6333ac9d1400f927a786042bd66",
+    "date": null,
+    "period": "2020_w"
+  },
+  {
+    "playerId": "7ce78b4d-bc75-43c4-a3a6-cfde7afdf69f",
+    "eaId": "244514",
+    "birthDate": "1990-08-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "daee2e0e836f36cd09d27531691c18a62045fb77e3db5dca5ac3436b0e4bc772",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "a991cb4f-c489-4004-9a9c-c305236ad175",
+    "eaId": "244829",
+    "birthDate": "1998-04-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "25000.00",
+    "contentHash": "2e9d02c5a62bf1934a4d7f684c06cb89d2ff20fb8b8c0df228b32c30878ec9c1",
+    "date": null,
+    "period": "2018_s"
+  },
+  {
+    "playerId": "d4bd45a8-298e-4c8a-b2e8-bfb5d9fb8dd6",
+    "eaId": "263527",
+    "birthDate": "1993-03-28",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "7d78d49153c3ca0d4e83069c47b866d6c6a36ec2d93c4dd6bc26c849db79eda8",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "3fb1bb03-953f-4fa4-a73f-ed766dd440c7",
+    "eaId": "248260",
+    "birthDate": "2000-03-03",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "550000.00",
+    "contentHash": "63e4f94161d1f2a25bfc7de609e0c642e256c2386383ecb4614215e912f0d63b",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "9c8a223e-0857-4577-862e-09b84182997a",
+    "eaId": "243295",
+    "birthDate": "1998-05-27",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "2171b37ff14efd024e4ec1b1316f8819303cded9d5d58bb15789c12c08936bf6",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "7e223733-3545-416e-95e0-531872d6d81c",
+    "eaId": "274203",
+    "birthDate": "1995-01-28",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "54242fa79ff0fc7d4cea0021ca28da1a869340402b75bc17a4626a8af2fda180",
+    "date": null,
+    "period": "2019_w"
+  },
+  {
+    "playerId": "be8bb412-d934-4584-a46a-a484a0924eea",
+    "eaId": "214318",
+    "birthDate": "1995-09-03",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "410beaec0e0f43b284f1e80cc885e27dad66e0c36ee3fd390c4de435d0fe7ab4",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "1fa56739-2bb1-4898-a8eb-5555b961c284",
+    "eaId": "259438",
+    "birthDate": "2001-04-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "4f37c1ad733fbe60fd73d760729dd864af62f530e446ada51baf8d4f7246c98f",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "0c3a3b04-b27d-428e-809a-26f428a15ea9",
+    "eaId": "275344",
+    "birthDate": "2002-09-05",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "1d821d48c83a83d78e120076b2f7f10eceef22a7b8ce21230f302311e7361043",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "78b3364b-3653-417c-98db-f13db5cf1525",
+    "eaId": "228682",
+    "birthDate": "1997-05-14",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "eda2b2a536709c08babf9cfa4e6a42298e224e434b61fb63658b478c59507c1a",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "1efcd54b-b94a-4b11-9a11-a66df815d6f8",
+    "eaId": "252804",
+    "birthDate": "1999-07-02",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "700000.00",
+    "contentHash": "d782f5f55caf7e0085488d661de025605e6c6592db5b13daebc56818d79d7a11",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "5a267625-cc84-482a-8268-9dc8ba894749",
+    "eaId": "256152",
+    "birthDate": "2001-08-01",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "392b11b568f8c3003d3031dbdf04570d5a2edcbcd41111781a08622b80733c19",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "727b5661-c324-4954-941b-1e95ca6d158d",
+    "eaId": "214033",
+    "birthDate": "1993-05-30",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "6b69d7c066a9a4d97a46fafeb6f2d31585492ebd83aa32d4bce65914a5735f88",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "5a16d812-2922-4ac9-bd10-03b4c708f00d",
+    "eaId": "272423",
+    "birthDate": "2001-05-02",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "e95e7fa8e57f9abd88c3e76fc1debaf1b09c88b96b85aa4fefc051475ad56461",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "7bb4aac4-eeda-4104-a5a3-3d00cee595e0",
+    "eaId": "77261",
+    "birthDate": "1995-06-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "de043ccb3749ca23aae02a4bcdf0ee4aed4db854c2d64245686a3d0c13254c72",
+    "date": null,
+    "period": "2020_w"
+  },
+  {
+    "playerId": "a78f0356-90a1-48b2-be72-77fbbbe487a8",
+    "eaId": "257155",
+    "birthDate": "1996-05-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "ae686db679a696775fff4d276fface2d5847fa82993b2665cc60b5346aac3fe9",
+    "date": null,
+    "period": "2021_w"
+  },
+  {
+    "playerId": "afe7e426-932d-4f63-bcfc-4aa92354fac1",
+    "eaId": "76443",
+    "birthDate": "2002-03-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "99650027de410aa76528f1fea07477b7628a375cd17a6f48858f40d0759d3e28",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "25e85afb-9b90-4999-afc5-0e5a42e30cfc",
+    "eaId": "273541",
+    "birthDate": "1997-12-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "2ef2646ba3fa86ec3849b1fa3792107bc9a0d610579b24586b0b021fae692da3",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "bc9431dc-1e7c-4b3a-bbeb-4b10dafdf062",
+    "eaId": "273559",
+    "birthDate": "2003-08-20",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "915d76a3c2b85f3282d5b01755f18c6ecf19b1f0ed48359ffc64fbb08355a5e8",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "40d91836-660e-47d9-afe1-d7f2b46a9a67",
+    "eaId": "257211",
+    "birthDate": "1994-12-22",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "750000.00",
+    "contentHash": "3d94da2a0539e57a9db65f0a7727d4338e657e655055adefeac745a306da1ac2",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "19c73bed-747f-42b1-b62b-b4db1a43da95",
+    "eaId": "278176",
+    "birthDate": "1997-07-15",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "48041f501366999bb2ff9b5087f277eee55fb264ba1aaa5780635aa1a24b9842",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "d0476092-e947-4594-bcd8-5e5343b2a300",
+    "eaId": "254618",
+    "birthDate": "1997-01-20",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "175000.00",
+    "contentHash": "c780af7b9054e21ed4dc935919a96dbcc66452d0121674d4749063763434725e",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "813526f7-6f16-4969-9cba-e4e321683414",
+    "eaId": "83906",
+    "birthDate": "2000-01-15",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "325000.00",
+    "contentHash": "7924cb151c288826590418ae33d672a4495ba7894d12314eaacd002a26890cb5",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "ae321977-3bee-46df-97ae-233bb45a47e3",
+    "eaId": "253284",
+    "birthDate": "2000-10-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "b5ac0a42648b25cadd5ee22c8549e4366e0ad1396c2b61b7fd185353bd13ddb2",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "0c77c943-d89e-4cb4-9522-07abbb6d3f7a",
+    "eaId": "252140",
+    "birthDate": "1997-06-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "eb4d560b5c8504fdcbb03c571eadfd74f9f1bcdad79d458a7aa7f34ae03b1b7a",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "c5299619-7a30-41db-85de-2aaa0a7c4fac",
+    "eaId": "255399",
+    "birthDate": "1999-03-16",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "450000.00",
+    "contentHash": "7e23cbb0453b4a5e39408edf91d0a03635174d82aa140ac3aab3529fe6ca1693",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "95b5f19e-6b46-4c32-8472-96c046ceb6b3",
+    "eaId": "256189",
+    "birthDate": "2001-03-01",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "700000.00",
+    "contentHash": "73355c93fd0eebe6a638874df4fffe308ad4f76210f729ff6d6a93eae47ce0c0",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "f1804bb8-0fc5-4950-953e-57672c11e23e",
+    "eaId": "247454",
+    "birthDate": "2000-07-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "401fc37d4a31c2b27279acfdef883f44d92ccbd67339a6cc2d5e7c1841781196",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "8b51e162-e883-4e54-8c61-20e8ac50345a",
+    "eaId": "244832",
+    "birthDate": "1998-02-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "4500000.00",
+    "contentHash": "adb55fca8a570fe5630313dd6387cef0d1c89e1548ec1998e3ebeb59631bc393",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "abf111df-92ee-4f2d-8858-77d9b7f7b043",
+    "eaId": "243384",
+    "birthDate": "2000-01-07",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "900000.00",
+    "contentHash": "031cb9f8444ec03ab1c9b0d9287234e6c5e9ba13a48ed7e73fb5b8facdb57543",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "6862cfdc-0da3-40f5-84e2-66cc1237903c",
+    "eaId": "255445",
+    "birthDate": "2001-01-20",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "cecb441e24072ebd6017a8dfe713134d43604dbdf117482a6e40903565a04f4c",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "80574f89-111c-4005-b53f-e74909e8cc40",
+    "eaId": "268410",
+    "birthDate": "2003-09-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "450000.00",
+    "contentHash": "4fd490c912e69205927f7435930955a1720d07b02c3b10004125eb6f676e78e6",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "3921a2a4-7241-4b64-abba-1df2ebd8d385",
+    "eaId": "182365",
+    "birthDate": "1989-02-18",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "7400250889e489cd983f304928be1218a3eeaeb89206bf44aab7cc575dae4da1",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "7c9cf4db-8c04-4961-80ce-e0a6cc3a91e1",
+    "eaId": "212513",
+    "birthDate": "1996-06-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "10163c40d308a1be40b0a1dbc06ab89c9205ebf4b33190c6867d7cbd8503d8e0",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "00de9b68-9423-42bf-b203-58446e3bf43e",
+    "eaId": "173891",
+    "birthDate": "1989-02-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "175000.00",
+    "contentHash": "835246742cae8896b5d0252b8808705ddd61cf079f043eb2bdf262d9b7f04b0e",
+    "date": null,
+    "period": "2012_s"
+  },
+  {
+    "playerId": "a4f97d08-f574-41e5-aee6-c1e13aba7d26",
+    "eaId": "231951",
+    "birthDate": "1996-12-30",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "325000.00",
+    "contentHash": "b6658f1c0147f6d015bc50c979963a2bce6b08919875b087bae42ed2c24ea75b",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "82b4ebab-0c32-4fac-9fbf-9ba27e9e7de3",
+    "eaId": "228638",
+    "birthDate": "1997-03-23",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "82490abd22f2fb61255e3499571e621bcf88c8ddcaf4eb610b4c963fcb8191bd",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "8d782685-4ccd-47fd-a105-382a21bb9397",
+    "eaId": "235397",
+    "birthDate": "1995-11-07",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "d49bac674a8879835906cb7f69e48cd75adc232241bb738027ff0ad408f5284e",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "433800d8-5961-458c-8b0d-e966e8f3ef20",
+    "eaId": "228178",
+    "birthDate": "1996-11-16",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "50000.00",
+    "contentHash": "e8f10711d27f23c4b182c405d8ddd3427266b4f7fdb0649935a876a8ef55f1a4",
+    "date": null,
+    "period": "2017_w"
+  },
+  {
+    "playerId": "902b6e1d-d967-4a52-85ca-d9c2e74fd771",
+    "eaId": "118646",
+    "birthDate": "1985-01-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "288fd0492f40b55e75cb21df9e8d0863a9f3f6fd857efd2d9222bfabe722365b",
+    "date": null,
+    "period": "2007_s"
+  },
+  {
+    "playerId": "80943aeb-0d7e-41ea-ab2b-052738b32b95",
+    "eaId": "259396",
+    "birthDate": "2002-09-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "175000.00",
+    "contentHash": "2158038ad6a58e73a5614c5cf68b7b2d4c0cdc988a354f914867cd208a503823",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "e77864b1-02c2-4d8c-9a01-dce5c9b2640d",
+    "eaId": "202528",
+    "birthDate": "1993-10-23",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "3049885128d14badb2ef819834d17e63f02fcba5a3d3b86be3223881b8a43242",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "077aad09-d4ed-4e29-8ac8-7b46a1c7884c",
+    "eaId": "200928",
+    "birthDate": "1992-09-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "125000.00",
+    "contentHash": "96c46dc6cb504755d59de98f2d6d6e39a411a88fb84414246814c3bd2fbabd19",
+    "date": null,
+    "period": "2016_s"
+  },
+  {
+    "playerId": "ceb69378-e5ea-4aab-a00b-7653f1b0c257",
+    "eaId": "272809",
+    "birthDate": "1995-09-09",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "600000.00",
+    "contentHash": "56ebc7af9910b1071b039ed26a510f83c04f633ee739e748ebd0a6c693c041dd",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "5ed66696-0045-4645-a1c2-f14d1ff92c65",
+    "eaId": "248775",
+    "birthDate": "1993-09-17",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "0eac0d27dbca2938b0ec36dc21f12455fde3f8d531206845d0de2dbc117933de",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "25d34afd-cf60-472a-83dc-876c433e4be7",
+    "eaId": "240729",
+    "birthDate": "1997-10-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "600000.00",
+    "contentHash": "dbc1f0cb04d1f997271a68a8b8ef078ef589e8ddf31f428d218ad0d23213798c",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "5721d2aa-8eb5-413b-9762-7147866235a1",
+    "eaId": "246450",
+    "birthDate": "1999-07-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "3500000.00",
+    "contentHash": "16baee4b54eb8e04c01a25cc8514021347622fda28fc75212148fd5565e934fe",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "344de8bf-94ef-40cb-9b8c-40cea2a37b1a",
+    "eaId": "276865",
+    "birthDate": "2004-10-18",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "50000.00",
+    "contentHash": "5940b0191d744fab203728bb03e52efb0fb05c6612215a3d17c3b18cedd51ad1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "21d57e49-3db1-45ac-aaf8-3210d660e28b",
+    "eaId": "236976",
+    "birthDate": "1998-10-30",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "16589b4b7c467706c3a3e8faf2237a14d30edbec5f519e441a103c2f9f63ea40",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "00b2da07-c256-46d6-9545-56c034311edb",
+    "eaId": "277767",
+    "birthDate": "2002-06-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "aef8a89d4e9a0916bb9e132e43fff7feaee6408e1443603af04e2799b8c42303",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "25485513-0457-4246-9a34-06deb39bc40c",
+    "eaId": "222024",
+    "birthDate": "1995-11-14",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "710b6e3f9b594223ca3d64bd364b2466068e12bece2f80bda5a2fd6d31ef354e",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "64d16d8b-53b8-484c-9fd8-eae225b0a524",
+    "eaId": "72421",
+    "birthDate": "2003-02-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "4b558916b327d6f230b6698b034b0bbbdafe16b1c43f4731365b5afc70e2d67b",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "8c86c2c9-adad-4ae2-9449-2c54af7a8bf6",
+    "eaId": "257172",
+    "birthDate": "1999-11-03",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "110598e88114dc9f317fd101285a8ab177ddbc46b19b8825b3f24548c4e8b72e",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "5d037af6-dc5c-447f-b0a9-18d2123411de",
+    "eaId": "238674",
+    "birthDate": "1995-08-23",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "600000.00",
+    "contentHash": "4b291a97f4ed3fd5f5b213024dfed326135e1726c947ee7482032083bc4abb20",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "c1e7cd16-11cf-4b04-8000-52f6249cdb2c",
+    "eaId": "268349",
+    "birthDate": "1997-09-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "8f7526dc90eab4534772fe222b2afc1a605e996d39c4e2329b36e81047307d88",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "54b0f954-ee31-4211-83ff-7c5a4cdb1284",
+    "eaId": "251370",
+    "birthDate": "1995-10-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "71cb90696efdd317b59d7b5abf95c5f6f24fe67ca70397b8770e079505b7a5bd",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "30b1b543-bebe-4701-ac01-fcb1b121b176",
+    "eaId": "215968",
+    "birthDate": "1994-02-01",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "125000.00",
+    "contentHash": "98d651849e127ad67838b7c9a6d9e5f744c7ff4780285815386121d926d8a87e",
+    "date": null,
+    "period": "2017_s"
+  },
+  {
+    "playerId": "d977e299-0108-44db-9760-85fa8cf787e2",
+    "eaId": "251307",
+    "birthDate": "2000-12-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "529b717b83a3e3aba63ff96f1dd56e64c5c00c41313f4ee369bff9395d0bcfdf",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "74285eb2-8690-4c51-acb0-3627ac6a7b73",
+    "eaId": "247217",
+    "birthDate": "1995-03-05",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "77c50b0d060aeb44ad970b75c31e747e1c27f094e34007cde65407a5cca61864",
+    "date": null,
+    "period": "2018_w"
+  },
+  {
+    "playerId": "3363c14e-c4f6-4164-b665-ca4d81e3552a",
+    "eaId": "244028",
+    "birthDate": "1998-12-22",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "275000.00",
+    "contentHash": "3070868be431e826978d13cd8c0f8286a869511e142e3cdb095abc6dca43d49b",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "6ea72d36-1132-4506-8f1b-d5a925b6a540",
+    "eaId": "239341",
+    "birthDate": "1998-02-09",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "b0bbd453817807008657d656a36372d795f2322a0c8ba74af3948bb8c6bac89a",
+    "date": null,
+    "period": "2019_s"
+  },
+  {
+    "playerId": "63ffadbb-5b9a-478d-a0cb-d21891f7806a",
+    "eaId": "272601",
+    "birthDate": "2003-03-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "275000.00",
+    "contentHash": "799b33ccb397859bd360f594e8dd93f20d0707e87fb336b968e4725d8810721c",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "ab2a835d-8c25-48f5-837e-7c77b363c3c0",
+    "eaId": "85609",
+    "birthDate": "2002-06-23",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "88d3e28777757ef7d51abe991212ee9c1a84e474a7a59a42b936e7d6b8cfb243",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "b0d41008-1c05-49b3-81eb-59fe1351b9aa",
+    "eaId": "85605",
+    "birthDate": "2000-06-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "450000.00",
+    "contentHash": "b937ca44a57ab1f660e17c284e5c5b7ff924e1ad7288bfd542c935fccd2d29cf",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "3ee127fb-5b1b-4622-89d3-6fe829765307",
+    "eaId": "85614",
+    "birthDate": "2004-01-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "bb16e01724bc1190035da68bdc1d87d3c99f68d7ecafc33d6bb40d440e776ebd",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "55be4ba4-afb1-404e-a0bc-1925f5251ea0",
+    "eaId": "256877",
+    "birthDate": "2001-01-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "225000.00",
+    "contentHash": "69228fb666d72ce1ee46e577610b212cffd97d942456455cc3b3e6ca965adf31",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "37e6da95-17ca-4523-a285-527bc189f9c7",
+    "eaId": "239497",
+    "birthDate": "1999-12-18",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "d8bcf317526c21f70488096ac0eeb5975f9eb8c8aad2c86fb0a41201c59c2b90",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "712b61be-6968-45b1-9e76-498c2354e7e9",
+    "eaId": "235881",
+    "birthDate": "1993-06-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "75000.00",
+    "contentHash": "d066ab80f3b67bf626981c5229cedafa7dee31fb4af378e84e1fdf740ef013ac",
+    "date": null,
+    "period": "2018_s"
+  },
+  {
+    "playerId": "d1603238-08ce-4e33-856a-b75b806a9b5b",
+    "eaId": "86098",
+    "birthDate": "2001-09-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "75000.00",
+    "contentHash": "23a25fe3aa9f64e63b787b39213009fcf762af8dc437fea93afef759b063c6ce",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "0dda4fe9-f893-4982-a3a5-b6316aef55a8",
+    "eaId": "277987",
+    "birthDate": "2002-11-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "225000.00",
+    "contentHash": "cd8cf1ff2cd21fa2ba7b4c6201fe1e224f2bdc7a365b0cc81bf8996f6cf8b8e6",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "060e698e-5808-4376-8106-dfa233244e33",
+    "eaId": "251953",
+    "birthDate": "1998-03-14",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "275000.00",
+    "contentHash": "20e65114804dd797e1c890e290d63b4513510f5d2cadeff7b6551ad2a2a420bf",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "fe28de1f-b809-4345-bbcb-0ca1547c1b5f",
+    "eaId": "278276",
+    "birthDate": "2003-06-15",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "a9ddeb9a868fa8190c80ddb5e95e8684bab9d584623269d6d9c2d96e03aae71a",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "e6660724-2f19-467a-9b55-f6803536dc8e",
+    "eaId": "230972",
+    "birthDate": "1996-07-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "450000.00",
+    "contentHash": "981384c6fa5e479a8c6c0bae6ae95685c8caf592ee135d94fb4cf45f5888575d",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "1aa36278-4251-4ecb-9590-839c87a0fce1",
+    "eaId": "236958",
+    "birthDate": "1997-07-20",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "700000.00",
+    "contentHash": "e3f367f34d559b40e42a807236faef70682f640f471ad966656d97cde78a3051",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "9e75b32f-4c2c-4b8a-911b-e01bc6424aec",
+    "eaId": "239822",
+    "birthDate": "1996-05-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "800000.00",
+    "contentHash": "16e154f48385a0b95cd0a9520c53f61e5d2117a4623572ea7449c5154407e551",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "c6f2de14-c209-4ce9-8fed-12b291597c58",
+    "eaId": "265589",
+    "birthDate": "2002-05-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "3d1130437313e8a23370f0bd611976c951e3a48b400aa530d7330aa1fd9cda00",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "25490ab2-e43a-454e-96e4-380130b427b2",
+    "eaId": "238114",
+    "birthDate": "1999-02-14",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1500000.00",
+    "contentHash": "bc427b8de187d6edc89adc0c833d2c8d7a30aa12e35da94383004faed4777fe5",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "edf04e0b-bd79-4590-9206-df601c771c14",
+    "eaId": "263631",
+    "birthDate": "2000-04-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "700000.00",
+    "contentHash": "f8325137c08c99b5fda1aa8071baaed765da7ef5521e9787b2929856a33e1c2d",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "e07fcf70-a115-4834-8eac-f0c8d56979a0",
+    "eaId": "75495",
+    "birthDate": "2007-11-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "9e6ff1cf65252a803f5f0edb94c98a6c20a6e2abdf93e23e4484f1ef8e0f0ed7",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "ad7af31b-d488-459f-b3fc-8ecde44d40e0",
+    "eaId": "244212",
+    "birthDate": "1994-09-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "e7dab3971b97bb028c13d1dd759ebf5f083f95cca5fc24e89d42d81c9f055853",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "d50066e5-b048-41a6-926d-51fcc5d2d74e",
+    "eaId": "269630",
+    "birthDate": "1999-08-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "2ee1615f0afa9c7c681e24d96ff6d51c64a44d8d34727e3599860826d671e66e",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "8878c014-1aa7-412e-a4da-bfb5d63cfa10",
+    "eaId": "276061",
+    "birthDate": "2001-12-18",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "3bb1762a9fd393eea9f9c39df76aff93498ff6b5172ae43372d0c112c5037f66",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "4d77cad8-a805-4f3f-9b36-b45abe3e3553",
+    "eaId": "235303",
+    "birthDate": "1998-08-22",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "bf521e8ab5d2951e00765b9d86fdc31bfc4cfcb6cd085f9486444115e2cb5432",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "aec01895-2bc8-4dfb-b96b-6d440e3def71",
+    "eaId": "86450",
+    "birthDate": "2003-12-15",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "9a09267f251c7a91a43e2ff7e5c37ec4d340c2a8c9a6b8e3d7e4bee1d5df8235",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "90671640-574d-4b0a-98ed-c28251c1a631",
+    "eaId": "231941",
+    "birthDate": "1995-07-07",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "96d8c88e05b698635039fe809de0306a7e2f950e7888d773755f1c7a88b61b3f",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "8c1013a1-f31e-4c47-a4d7-0b7c04f132e7",
+    "eaId": "243862",
+    "birthDate": "1995-07-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "4de2d0cdaaba5a87f5b8d901efecdf03c56f714f8fc2e007bb57d1f7e42a06cf",
+    "date": null,
+    "period": "2022_w"
+  },
+  {
+    "playerId": "64997521-386e-466e-8f24-3bd6a1901dd5",
+    "eaId": "275730",
+    "birthDate": "1997-10-29",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "0c9e7039c53400ac0f81c0efc800de5515c7beef9704cca5e71e2c00a226d9d7",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "d262c5e5-0bf6-4faf-9344-0e472fc28022",
+    "eaId": "208614",
+    "birthDate": "1994-02-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1000000.00",
+    "contentHash": "86ea14d8dc69eb89602e3bfaa0f8ff7b387cf8ab24de7df3650b56708535f736",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "61ac31e5-109f-4b07-a6b6-faf6da973b97",
+    "eaId": "251075",
+    "birthDate": "2000-03-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "275000.00",
+    "contentHash": "25b7901da20f2ccf0cf1ff8d74a6c361ce07a9da5b0d62c800f11b8872c0a2da",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "4d232fa1-e346-4b2c-ba2c-d35c4fc3a3e4",
+    "eaId": "87421",
+    "birthDate": "2001-07-30",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "53bf3ca77f3b45a6b828fb8f89ea5f742a65dc843745297da52c2bfc5ef5731f",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "7f262ba8-96b6-4d16-bbda-8429d138d6d7",
+    "eaId": "240775",
+    "birthDate": "1998-12-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "a3d84adfb06b62ce80c85998399ab3d2a99de23ae267fd600ea01fb45448314f",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "9eb64829-91ac-460e-953a-26036cd53443",
+    "eaId": "236742",
+    "birthDate": "1998-11-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "ad57eb374ac1f8c8095f1a4b70145c2b748aab788272d121632ab8c921677b26",
+    "date": null,
+    "period": "2021_w"
+  },
+  {
+    "playerId": "9a79c78a-d243-4438-a70c-bb97d56c9b08",
+    "eaId": "241583",
+    "birthDate": "1998-12-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "c33a869c31b918f10b803e13dd5824bd54aa9b832d379b17b2487d6ea1bf9cf3",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "0cc1fc97-0cca-4379-b3a3-8c1efa984d8d",
+    "eaId": "261288",
+    "birthDate": "1999-07-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "75000.00",
+    "contentHash": "5425aacc58fb0a5f653c43995590e23fc351c194a967a83a3802a8e55de8b74b",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "04f9e92c-b84d-4c5b-94ef-2a3090bf296e",
+    "eaId": "227895",
+    "birthDate": "1997-03-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "81c11e59f603c868cc98f8aa2aeb85cf238bd34ad8e41bb7c26142fa9c9e3955",
+    "date": null,
+    "period": "2021_s"
+  },
+  {
+    "playerId": "b43ba67c-6dd2-4d45-85db-e4c7c6dd29a8",
+    "eaId": "71137",
+    "birthDate": "2000-07-02",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "50000.00",
+    "contentHash": "f49246632d8240f633a73f7fecf28574d5757b0708bcf742378ba9858bd1eda5",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "668809cf-5f26-4310-b0e7-bbdf7ff7fd4f",
+    "eaId": "254138",
+    "birthDate": "2000-07-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "be1e2a0f7a26235ae33e5bf7fd12bb076ca553f592d2193c91892a225e937246",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "85684e08-9696-4ca1-9780-876d049bc458",
+    "eaId": "89495",
+    "birthDate": "1995-04-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "f08f0155e2445565da1cb788b76679d3b9c622062d29ecf7f4a43dc16b565480",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "b5954987-80d9-40a8-a0a3-49a924f1838f",
+    "eaId": "69983",
+    "birthDate": "2000-02-27",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "1200000.00",
+    "contentHash": "30650801a86b641ed002b4439e3a3ef2d9a29cb9cf793b9d61e65679b598d3bf",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "193da3ef-558c-452e-98b6-1d5b078e8393",
+    "eaId": "259989",
+    "birthDate": "2000-03-05",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "3500000.00",
+    "contentHash": "e0a57c61fb28a85891ada5c570cfb923edc6a1c2a1586e5073de453bc02b134e",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "f64b4afc-4582-4f74-91b6-c2313b766ead",
+    "eaId": "80611",
+    "birthDate": "2001-05-20",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "2000000.00",
+    "contentHash": "7e5a6b00c5a361bc236e829045d2e367b8bafeb4825fcb5cb7365df11eff71a5",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "a9dd7f13-9d2f-4609-845a-4698aedf58f7",
+    "eaId": "274007",
+    "birthDate": "2002-02-19",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "fa52d0de478346abaf1e14f34d8c203e8276ac1a08a9cda93379ccd28fc8ab90",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "33c9576f-6672-4e5f-8cdf-bf1dba7bc595",
+    "eaId": "248679",
+    "birthDate": "2003-01-02",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "9067ed89e60f9e91d19d9094ca2af0bc1c908119a45ed406bae829c6c5ccefbc",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "b62586b7-dc76-4a45-aa24-3c36dd6b3c46",
+    "eaId": "86536",
+    "birthDate": "1997-12-07",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "50000.00",
+    "contentHash": "23ad85d981520b18e086a3ccad8fdd9844317838fcd399226a32929114195d7d",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "b2bfb3ff-3911-4315-ba7f-7771e047f957",
+    "eaId": "247912",
+    "birthDate": "1999-10-08",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "c47c165bd42ce5cf19db0b440c62cf7561aafc2a3ba2990dfc6c0b6eb1246499",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "bce0e15c-dd0f-433e-a6cc-f0e6f6682c8e",
+    "eaId": "253438",
+    "birthDate": "1999-10-15",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "350000.00",
+    "contentHash": "320796b6d4a35571b8a2b5f36ebfde171bf52a2fdd80e8f869bfd3814f2766db",
+    "date": null,
+    "period": "2020_s"
+  },
+  {
+    "playerId": "b37ff35f-deb6-4458-96f0-cb04e216a4ff",
+    "eaId": "271877",
+    "birthDate": "1998-07-28",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "06a64fa48d255c362f71eab2d3dd1592e8e2cedf15ff8dca84ce2880377e743c",
+    "date": null,
+    "period": "2023_w"
+  },
+  {
+    "playerId": "5eda8544-1632-4a6c-9def-dbc0962912d7",
+    "eaId": "251913",
+    "birthDate": "1999-01-11",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "718c9656d86587acfb2bb3a11bb6b825e855a76220ca43e2f8aeb25b4b8bc6d4",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "09cb8f98-ea70-4ccb-bb17-eef7bf4c1fba",
+    "eaId": "278111",
+    "birthDate": "2002-04-02",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "125000.00",
+    "contentHash": "dd7f5bd3e18f73eba15a2a19406c013dacd32e74fedd1428c4a1b305cac1042b",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "011c4de9-d9c7-4ea0-86fe-4e9e29285848",
+    "eaId": "247946",
+    "birthDate": "1994-10-24",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "500000.00",
+    "contentHash": "65c58b33790c62523667de9b96a73bf6f2627579468803a6b300fd3582b57290",
+    "date": null,
+    "period": "2021_w"
+  },
+  {
+    "playerId": "fa8695ea-b6e9-4626-b3a4-f77b052f0232",
+    "eaId": "86872",
+    "birthDate": "2000-10-17",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "150000.00",
+    "contentHash": "376ac5aed9d57e646b5e7d71b677a54b2707889b87fbf1df1d703dd56c2463f9",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "c89d4f93-93d5-45ad-b6d1-654081f9d0e6",
+    "eaId": "246798",
+    "birthDate": "1998-01-04",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "2a1f8ddcb8e3fa9a5cd657db17a8f06398fb322b0b5d549947f2528c0eb2e8a5",
+    "date": null,
+    "period": "2019_w"
+  },
+  {
+    "playerId": "2587135e-2a0f-48e8-9a11-876c442a3e4e",
+    "eaId": "241083",
+    "birthDate": "1997-01-29",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "8b567c999f68db46fe867089bed1661e82b27dfaaa6afda320b6e436575f8c8d",
+    "date": null,
+    "period": "2020_s"
+  },
+  {
+    "playerId": "59d1508c-5634-42ee-a300-cab8f45cd0ad",
+    "eaId": "263038",
+    "birthDate": "2002-07-05",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "78dc3f24735bed8d4d78126af53098ec34f901cc5df4b0e2befef5aa57b9dcca",
+    "date": null,
+    "period": "2022_s"
+  },
+  {
+    "playerId": "09e9d68a-698d-4070-b361-31c4014a3b37",
+    "eaId": "270855",
+    "birthDate": "2000-09-29",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "e24fd52c6acc9da64391d3d6c929893eb3667d0d107b465f43ed6e2b24385ff1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "6b29d65e-62f7-4c73-917b-c2c4f204b630",
+    "eaId": "229428",
+    "birthDate": "1995-05-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "700000.00",
+    "contentHash": "2a00b3a5dc961f745cb473504d27d3c48786249b3912d62c749b2154858bf430",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "e3919e8c-fed3-4706-a9b3-809d0153c31b",
+    "eaId": "71239",
+    "birthDate": "2001-05-10",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "876b831a4867666d08cfcd12415cd82b5e89acdd6b6beaa038c940687b2228c3",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "27a8bd7c-8bf8-491b-8a8f-9fa9ddff0fe9",
+    "eaId": "274538",
+    "birthDate": "2003-02-26",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "91ee13acd725fa3fcae4e1c421c82b76e69373b1bff75315fbcedba1da298755",
+    "date": null,
+    "period": "2024_w"
+  },
+  {
+    "playerId": "620799a8-4554-4706-96ca-b931f2fd9156",
+    "eaId": "272928",
+    "birthDate": "2004-11-21",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "400000.00",
+    "contentHash": "0d6e8c48db6aeaedd261c7b642fda063e7e2fc2edce0a1dac229228e8cbf1b1c",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "f67377bc-8e9e-4b4e-a17f-fecdea60cc72",
+    "eaId": "247014",
+    "birthDate": "2000-04-06",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "550000.00",
+    "contentHash": "43585ea17203d56317e3e326df41debff154af3d5ac353a32549a4654cddeef7",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "2b4c2e37-602a-48cb-a324-43bc7f88ddc4",
+    "eaId": "270927",
+    "birthDate": "2004-03-17",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "cba31aabcc7dbc0a60255a6aa71cebe1fdffa2c30264ab93d307ca3c886c0cbf",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "dc79c4de-ac19-4c9e-83e3-01d25992077d",
+    "eaId": "266580",
+    "birthDate": "2001-04-30",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "69968277e7791dc2c41c4e3ca2b96e68994a81b364b4da1e34d33ca730559632",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "06ab28ea-6c40-4ae4-899a-aad97925122f",
+    "eaId": "209458",
+    "birthDate": "1991-10-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "100000.00",
+    "contentHash": "941c733af01880d097fc21f98da04004eed13704b0f0f0eaee06695ec2a905a1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "9fcb3b60-99ee-454e-b0cb-b8acab7384ca",
+    "eaId": "244978",
+    "birthDate": "1996-06-25",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "c5d13706a25e3442dcb82beb7490101ce5106a1e7c355d4c475c5fd38221b631",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "9860e6d7-93d3-464a-9876-ccff9d29fcad",
+    "eaId": "251689",
+    "birthDate": "2002-06-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "35ba0e76c5d439b14ac74e4d4b7e1a1a8c112db1cf9fd3ced6880d8168209a5b",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "3e4790aa-3431-40dc-b143-00e8a1be9449",
+    "eaId": "256401",
+    "birthDate": "2000-09-16",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "e23680bc134621ffed5601271f299d99010ea4f49bc5e93e39917811dfd191b1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "da3b9640-0533-4ed0-ad83-69cfcf925fca",
+    "eaId": "256706",
+    "birthDate": "1997-09-13",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "250000.00",
+    "contentHash": "5b458c0b5f3551a9f4844cbe9c26d578ae2fb07826940a21b7009a8885b38486",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "3d941ce3-6ab8-4017-9390-d9b13160af05",
+    "eaId": "263656",
+    "birthDate": "2003-07-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "300000.00",
+    "contentHash": "4a4bb2f95484ab82de59e41830da6ad0daf7f2af4b4f800231e15da077ab484e",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "b68f05e8-901b-4a0d-bb64-f794fa631c23",
+    "eaId": "86028",
+    "birthDate": "1998-02-12",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "598cf494e69b96f7d6bd42fbd45b0732aa8df58b57948907b62952745df260d1",
+    "date": null,
+    "period": "2024_s"
+  },
+  {
+    "playerId": "fa6d7e7e-2a3e-422d-a8b7-620224a53d4e",
+    "eaId": "87158",
+    "birthDate": "2003-03-01",
+    "provider": "CUMETTI_TRANSFERMARKT_HISTORICAL",
+    "amount": "200000.00",
+    "contentHash": "c3a3cbb5acdb9decd99c97a0f1bcf2136ed5e1b3c917dceb92363453fc83503c",
+    "date": null,
+    "period": "2023_s"
+  },
+  {
+    "playerId": "1bda9643-8416-494a-a2e7-dd4342018175",
+    "eaId": "73878",
+    "birthDate": "2008-07-05",
+    "provider": "DCARIBOU_TRANSFER_HISTORY_MARKET_REFERENCE",
+    "amount": "100000.00",
+    "contentHash": "9423c27643054ad85205d4c6aa69f2dca0dfd9e3460a07799247427d2acefb60",
+    "date": null,
+    "period": null
+  }
+]

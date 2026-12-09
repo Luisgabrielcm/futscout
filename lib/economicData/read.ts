@@ -1,3 +1,4 @@
+import { historicalReference, historicalProviders } from './historicalReference'
 import { approvedDatasetReference, DATASET_REFERENCE_PROVIDER, DATASET_REFERENCE_POLICY } from './datasetReference'
 import { privateEstimateMethod } from './privateEstimateScope'
 import { approvedExternalReference, EXTERNAL_REFERENCE_PROVIDER, EXTERNAL_REFERENCE_POLICY } from './externalReference'
@@ -49,6 +50,13 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
   // observed source currency without converting or relabeling it.
   if (!isStructurallyValidEconomicCurrent(player, currencyScope))
     return { ...base, marketValueReadState: "INVALID_CURRENT" as const }
+  if (historicalProviders.includes(state.provider)) {
+    const ref = historicalReference(player.id, player.externalId, state.provider, state.contentHash, current?.policyVersion)
+    const hold = publicationHoldFor(player.id, player.externalId, state)
+    if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount)) return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
+    return { ...base, marketValue: value, marketCurrency: 'EUR', marketValueReadState: 'READY' as const,
+      economicMarketValue: { ...metadata!, noticeRequired:true, method:'HISTORICAL_EXTERNAL_REFERENCE', valuationDate:ref.date, publicationPolicyVersion:current?.policyVersion } }
+  }
   if (state.provider === DATASET_REFERENCE_PROVIDER) {
     const ref = approvedDatasetReference(player.id, player.externalId, state.contentHash, current?.policyVersion)
     const hold = publicationHoldFor(player.id, player.externalId, state)
