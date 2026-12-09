@@ -11,7 +11,7 @@ const byEa = new Map(holds.entries.map(entry => [entry.eaId, entry]))
 // Only the individually reviewed external State hash can supersede that review.
 export const approvedReviewReferences = resolutions.entries.filter(entry => {
   const hold = byPlayer.get(entry.playerId)
-  return entry.provider === 'LIVE_FOOTBALL' && hold?.eaId === entry.eaId &&
+  return ['LIVE_FOOTBALL', 'DCARIBOU_TRANSFERMARKT'].includes(entry.provider) && hold?.eaId === entry.eaId &&
     hold.decisionHash === entry.priorDecisionHash && hold.reviewRequired && !hold.activityHold
 })
 export function publicationHoldFor(playerId?: string, eaId?: string | null,

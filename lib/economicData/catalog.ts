@@ -1,3 +1,4 @@
+import { DATASET_REFERENCE_POLICY, DATASET_REFERENCE_PROVIDER, datasetReferenceHashes, datasetReferenceSqlBindings } from './datasetReference'
 import { Prisma } from "../../app/generated/prisma/client"
 import { marketValueHeldPlayerIds, marketValueHeldEaIds, approvedReviewReferences } from './publicationHolds'
 import { approvedEstimateHashes, SUPPLIER_NOTICE_POLICY } from './estimatePublication'
@@ -13,6 +14,7 @@ export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhere
   ], economicCurrents: { some: { field: "MARKET_VALUE", OR: [
     { observation: { is: { state: { is: { provider: 'LIVE_FOOTBALL' } } } } },
     { policyVersion: SUPPLIER_NOTICE_POLICY, observation: { is: { state: { is: { provider: 'FUTSCOUT_VALUE', contentHash: { in: approvedEstimateHashes } } } } } },
+    { policyVersion: DATASET_REFERENCE_POLICY, observation: { is: { state: { is: { provider: DATASET_REFERENCE_PROVIDER, contentHash: { in: datasetReferenceHashes } } } } } },
     { policyVersion: EXTERNAL_REFERENCE_POLICY, observation: { is: { state: { is: { provider: EXTERNAL_REFERENCE_PROVIDER, contentHash: { in: externalReferenceScope.map(r => r.contentHash) } } } } } },
   ], observation: { is: { state: { is: {
     field: "MARKET_VALUE", context: "REAL_WORLD", presence: "VALUE", status: "VALID",
@@ -28,7 +30,10 @@ export const marketValueSql = Prisma.sql`(SELECT s.amount FROM "PlayerEconomicCu
   WHERE ec."playerId"=p.id AND ec.field='MARKET_VALUE' AND s.field='MARKET_VALUE'
     AND s.context='REAL_WORLD' AND s.presence='VALUE' AND s.status='VALID'
     AND s.confidence='HIGH' AND s."matchState"='MATCHED' AND s.currency='EUR'
-    AND (s.provider='LIVE_FOOTBALL' OR (s.provider='FUTSCOUT_VALUE' AND ec."policyVersion"=${SUPPLIER_NOTICE_POLICY}
+    AND ((s.provider=${DATASET_REFERENCE_PROVIDER} AND ec."policyVersion"=${DATASET_REFERENCE_POLICY} AND EXISTS (
+      SELECT 1 FROM jsonb_to_recordset(${datasetReferenceSqlBindings}::jsonb)
+        AS ds("playerId" text,"eaId" text,"contentHash" text)
+      WHERE ds."playerId"=p.id AND ds."eaId"=p."externalId" AND ds."contentHash"=s."contentHash")) OR s.provider='LIVE_FOOTBALL' OR (s.provider='FUTSCOUT_VALUE' AND ec."policyVersion"=${SUPPLIER_NOTICE_POLICY}
       AND s."contentHash" = ANY(${approvedEstimateHashes}::text[])) OR
       (s.provider=${EXTERNAL_REFERENCE_PROVIDER} AND ec."policyVersion"=${EXTERNAL_REFERENCE_POLICY} AND
        (${Prisma.join(externalReferenceScope.map(r => Prisma.sql`(p.id=${r.playerId} AND p."externalId"=${r.eaId} AND s."contentHash"=${r.contentHash})`), ' OR ')})))

@@ -41,6 +41,14 @@
       "contentHash": "ef48d1c2fd48b3d6d57890306ef066242596a1a52df59c91e8c09bbe9a8edb31",
       "priorDecisionHash": "506f83e5c691d74a510ab33a9cdbfdcb5639d3743f75a481614191470a89723c",
       "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmtbq7p0802s8pkuccz2fo9i3",
+      "eaId": "76886",
+      "provider": "DCARIBOU_TRANSFERMARKT",
+      "contentHash": "54be3a582d539b02b6f708262500dc6f3a075de790878e8b127c8c02cc9215db",
+      "priorDecisionHash": "91c660890880c1c61f1953fa941fd041e158c0e859bf11f5119869ac34b06633",
+      "resolution": "OWNER_APPROVED_CC0_REFERENCE_SUPERSEDES_THIS_LEGACY_ESTIMATE_REVIEW_ONLY"
     }
   ]
 }

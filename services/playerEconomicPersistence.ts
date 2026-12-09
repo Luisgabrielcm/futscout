@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import type { PrismaClient } from "../app/generated/prisma/client"
 import { economicFingerprint, normalizeEstimateAmount, validInstant, type EconomicStateInput } from "../lib/economicData/value"
 import { admitEconomicWrite, verifyEconomicWriteLease } from "./economicWriterMaintenance"
+import { approvedDatasetReference, DATASET_REFERENCE_PROVIDER } from '../lib/economicData/datasetReference'
 import { approvedExternalReference, EXTERNAL_REFERENCE_PROVIDER } from '../lib/economicData/externalReference'
 import { publicationHoldFor } from '../lib/economicData/publicationHolds'
 /** Select an existing eligible observation; never rewrites State or Observation.
@@ -124,6 +125,14 @@ export function createPlayerEconomicWriter(client: Pick<PrismaClient, "$transact
   return async (plan: EconomicWrite) => {
     const state = structuredClone(plan.state)
     const contentHash = economicFingerprint(state)
+    if (state.provider === DATASET_REFERENCE_PROVIDER) {
+      const ref = approvedDatasetReference(state.playerId, plan.expectedEaId, contentHash, plan.policyVersion)
+      const hold = publicationHoldFor(state.playerId, plan.expectedEaId, { provider: state.provider, contentHash })
+      if (!ref || ref.birthDate !== plan.expectedBirthDate || state.field !== 'MARKET_VALUE' || state.context !== 'REAL_WORLD' ||
+        !plan.selectCurrent || plan.expectedRevision !== null || hold?.reviewRequired || hold?.activityHold ||
+        state.currency !== 'EUR' || state.amount !== ref.amount || state.providerEffectiveAt !== null)
+        throw Error('ECONOMIC_DATASET_REFERENCE_SCOPE_OR_CURRENT_CONFLICT')
+    }
     if (state.provider === EXTERNAL_REFERENCE_PROVIDER) {
       const ref = approvedExternalReference(state.playerId, plan.expectedEaId, contentHash, plan.policyVersion)
       const hold = publicationHoldFor(state.playerId, plan.expectedEaId)

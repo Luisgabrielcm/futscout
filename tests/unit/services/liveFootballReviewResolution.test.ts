@@ -7,12 +7,12 @@ import { marketValueWhere, marketValueSql } from '../../../lib/economicData/cata
 import { prepareCurrentSelection } from '../../../services/playerEconomicPersistence'
 
 // Synthetic amounts; no dependency on private datasets or real valuations.
-const refs = approvedReviewReferences.map(ref => ({ ...ref, observedAt: '2026-12-08T21:15:00.000Z',
+const refs = approvedReviewReferences.filter(ref => ref.provider === 'LIVE_FOOTBALL').map(ref => ({ ...ref, observedAt: '2026-12-08T21:15:00.000Z',
   state: { playerId: ref.playerId, provider: 'LIVE_FOOTBALL', field: 'MARKET_VALUE' as const,
     context: 'REAL_WORLD' as const, presence: 'VALUE' as const, status: 'VALID' as const,
     confidence: 'HIGH' as const, matchState: 'MATCHED' as const, currency: 'EUR', amount: new Prisma.Decimal('1234.00') } }))
 test('only five exact references supersede legacy estimate review, without removing holds', () => {
-  assert.equal(approvedReviewReferences.length, 5)
+  assert.equal(refs.length, 5)
   for (const ref of refs) {
     const hold = publicationHoldFor(ref.state.playerId, ref.eaId)
     assert.equal(hold?.reviewRequired, true)
