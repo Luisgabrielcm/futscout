@@ -23,6 +23,12 @@ export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhere
   } } } } } } }
 }
 
+/** Preserve independent search, FC IQ, membership and attribute predicates. */
+export function applyMarketValueWhere(where: Prisma.PlayerWhereInput, min?: number, max?: number): void {
+  const existing = where.AND === undefined ? [] : Array.isArray(where.AND) ? where.AND : [where.AND]
+  where.AND = [...existing, marketValueWhere(min, max)]
+}
+
 // Scalar current lookup uses the existing (playerId, field) primary key.
 export const marketValueSql = Prisma.sql`(SELECT s.amount FROM "PlayerEconomicCurrent" ec
   JOIN "PlayerEconomicObservation" o ON o.id=ec."observationId" AND o."playerId"=ec."playerId" AND o.field=ec.field
