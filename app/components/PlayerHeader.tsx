@@ -1,4 +1,3 @@
-import IndieMarketSource from './IndieMarketSource'
 import { t, type Locale } from "../../lib/i18n"
 import { displayFoot, displayPosition } from "../../lib/i18n/presentation"
 
@@ -216,7 +215,7 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
-              : "—"}<IndieMarketSource source={player.economicMarketValue} value={player.marketValue} locale={locale} /></dd>
+              : "—"}</dd>
           </div>
             <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
             </dd></div>

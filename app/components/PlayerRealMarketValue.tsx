@@ -1,4 +1,3 @@
-import IndieMarketSource from './IndieMarketSource'
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
 import { localeTags, type Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
@@ -20,7 +19,6 @@ export default function PlayerRealMarketValue({ locale, value }: {
     <strong className="playerMarketValue">{amount !== null ? new Intl.NumberFormat(localeTags[locale], {
       style: "currency", currency: currency!, currencyDisplay: "code", maximumFractionDigits: 2,
     }).format(amount) : "—"}</strong>
-    <IndieMarketSource source={source} value={amount} locale={locale} />
     {amount === null && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
   </section>
 }
