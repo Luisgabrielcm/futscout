@@ -4100,7 +4100,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .brandAssetFallback-league { border-radius: 50%; }
 .brandAssetFallbackIcon { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 .comparisonClub { justify-content: center; }
-.playerCard { padding: 16px; }
+.playerCard { align-self: start; padding: 16px 16px 10px; }
 .playerCard .playerPhotoArea { margin-top: 8px; }
 .playerCard .playerPhotoGlow { width: 120px; height: 120px; }
 .playerCard .playerIdentity { margin-top: 10px; }
@@ -4136,7 +4136,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 .playerCardMetrics > :is(div, p) {
   display: flex;

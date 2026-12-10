@@ -44,7 +44,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(nav.includes(`href="/${locale}/jogadores/rodri/vida-real"`))
     for (const label of ["Rodri", "ATTRIBUTES", "PLAYSTYLES", "ANALYSIS"]) assert.ok(html.includes(label))
     assert.equal((html.match(/aria-label="(?:Dados econômicos|Economic data)"/g) ?? []).length, 1)
-    assert.equal((html.match(/<dt>(?:Salário semanal|Weekly wage)<\/dt>/g) ?? []).length, 1)
+    assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-domain="real"|id="statistics"|id="history"/)
     assert.match(html, /Manchester City/)
   })
@@ -69,7 +69,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.doesNotMatch(html, /Fonte de valor real ainda não conectada|Real-world value source is not connected yet/)
     assert.match(html, locale === "pt" ? /Estatísticas indisponíveis/ : /Statistics unavailable/)
     assert.doesNotMatch(html, /contentHash|evidenceHash|providerPlayerId/)
-    assert.match(html, /<dt>(?:Salário semanal|Weekly wage)<\/dt><dd>—<\/dd>/)
+    assert.match(html, /<dt>(?:Salário semanal|Weekly salary)<\/dt><dd>—<\/dd>/)
   })
 }
 

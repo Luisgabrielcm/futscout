@@ -48,7 +48,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(section, /EUR/)
     assert.doesNotMatch(section, /€3M/)
     assert.doesNotMatch(section, /Live Football|<time/)
-    assert.doesNotMatch(section, /OVR|EA FC|POTENCIAL|WAGE|Salário|Weekly wage|contentHash|providerPlayerId|evidenceRef/)
+    assert.doesNotMatch(section, /OVR|EA FC|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
   })
 
   test(`${locale}: explicit null and unselected/legacy values remain unavailable without fallback`, async () => {

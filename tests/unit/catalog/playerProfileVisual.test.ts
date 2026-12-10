@@ -29,7 +29,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: economic definition list preserves values, zero and missing without source labels`, () => {
     const labels = locale === "pt"
       ? ["Valor de mercado", "Salário semanal", "Contrato até", "Cláusula de rescisão"]
-      : ["Market value", "Weekly wage", "Contract until", "Release clause"]
+      : ["Market value", "Weekly salary", "Contract until", "Release clause"]
     for (const value of [220000000, 130000000, 200000000, 150000000, 0, null]) {
       const player = { ...mapDatabasePlayer(catalogPlayer()), marketValue: value,
         marketCurrency: "EUR", economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-10-08T00:00:00Z" } }

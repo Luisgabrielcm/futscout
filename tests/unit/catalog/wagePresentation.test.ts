@@ -31,13 +31,13 @@ for (const locale of ["pt", "en"] as const) {
     return { profile, card }
   }
 
-  test(`${locale}: card shows the original currency with weekly label and keeps annual units`, () => {
+  test(`${locale}: card shows original currency with a short label and keeps annual units`, () => {
     const weekly = { ...observed, amount: 95000, currency: "GBP" }
     const annual = { ...weekly, period: "year" as const }
     const { profile, card } = render(weekly)
     const expected = locale === "pt" ? "£ 95.000" : "£95,000"
-    const weeklyLabel = locale === "pt" ? "Salário semanal" : "Weekly wage"
-    assert.ok(card.includes(`<span>${weeklyLabel}</span> <strong>${expected}</strong>`))
+    const weeklyLabel = locale === "pt" ? "Salário semanal" : "Weekly salary"
+    assert.ok(card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected}</strong>`))
     assert.ok(profile.includes(`<dt>${weeklyLabel}</dt><dd>${expected}</dd>`))
     assert.doesNotMatch(card, /\/\s*(?:semana|week)|Synthetic public salary source/)
     assert.doesNotMatch(profile, /Synthetic public salary source/)
@@ -45,7 +45,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(displaySalary({ ...observed, amount: 0 }, locale))
   })
 
-  test(`${locale}: known weekly wages keep their tax or estimate label without a repeated unit`, () => {
+  test(`${locale}: weekly wage types use one short label without changing amounts`, () => {
     const player = mapDatabasePlayer(catalogPlayer())
     const base: PublishedWage = { playerId: player.id, weeklyEur: 629383, kind: "ESTIMATE", source: "FutScout",
       period: null, confidence: "LOW", contractVerified: false }
@@ -65,9 +65,9 @@ for (const locale of ["pt", "en"] as const) {
       { wage: base, pt: "Salário semanal estimado — composição não confirmada", en: "Estimated weekly salary — composition unconfirmed" },
     ] as const satisfies readonly { wage: PublishedWage; pt: string; en: string }[]
     const expected = locale === "pt" ? "€ 629.383" : "€ 629,383"
-    for (const { wage, ...labels } of cases) {
+    for (const { wage } of cases) {
       const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale, wage }))
-      assert.ok(html.includes(`<span>${labels[locale]}</span> <strong>${expected}</strong>`))
+      assert.ok(html.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected}</strong>`))
       assert.doesNotMatch(html, /\/\s*(?:semana|week)|example\.invalid|FootyStats/)
       assert.equal(wagePresentation(wage, player.id, locale)?.value, `${expected}/${locale === "pt" ? "semana" : "week"}`)
     }

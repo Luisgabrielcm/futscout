@@ -168,7 +168,7 @@ test("salary is independent, sourced, finite and explicitly weekly or annual; mi
   assert.ok(displaySalary({ ...salary, amount: 0 }, "en"))
   const player = mapDatabasePlayer(catalogPlayer({ marketValue: BigInt(9000000) }))
   const html = renderToStaticMarkup(React.createElement(Card, { ...player, club: null, salary, locale: "en" }))
-  assert.match(html, /Weekly wage/)
+  assert.match(html, /<span>Salary<\/span>/)
   assert.match(html, /1,000/)
   assert.doesNotMatch(html, /\/ week|synthetic verified fixture/)
 })

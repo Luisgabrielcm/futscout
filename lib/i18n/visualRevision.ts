@@ -31,7 +31,7 @@ const copy = {
   wageEstimateUnavailable: ["Estimativa FutScout indisponível.", "FutScout estimate unavailable."],
   economicData: ["Dados econômicos", "Economic data"],
   marketValue: ["Valor de mercado", "Market value"],
-  weeklySalary: ["Salário semanal", "Weekly wage"],
+  weeklySalary: ["Salário semanal", "Weekly salary"],
   releaseClause: ["Cláusula de rescisão", "Release clause"],
   week: ["semana", "week"],
   year: ["ano", "year"],
