@@ -15,13 +15,22 @@ import { Prisma } from "../../../app/generated/prisma/client"
 
 test("actual card/profile headers show independent loan clubs; a free agent retains Brasil and controls remain legacy", () => {
   const p = jointFixture(), views = jointTransferViews(p, "2026-11-16")
-  const player = mapper.mapDatabasePlayer(catalogPlayer({ name: "Claudio Echeverri" }))
+  const player = mapper.mapDatabasePlayer(catalogPlayer({ name: "Claudio Echeverri", nationality: "Brazil", club: { name: city.name, imageUrl: null, league: { name: "Premier League" } } }))
   const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", {
     "./PlayerActions": () => null, "../../utils/formatCurrency": { formatCurrency },
   })
   const props = { ...player, club: "Legacy club", transferContexts: views, transferContext: "REAL" as const }
   const realCard = renderToStaticMarkup(createElement(Card, props))
   assert.match(realCard, /Benfica/); assert.match(realCard, /Emprestado pelo/); assert.match(realCard, /Manchester City/)
+  for (const locale of ["pt", "en"] as const) {
+    const game = { ...views.real!, loanStatus: "ACTIVE_IN_SNAPSHOT" as const,
+      displayContext: "FUTSCOUT_PROJECTED" as const, nationalTeams: [{ eaTeamId: "fixture-national", name: "Fixture national team" }] }
+    const projected = renderToStaticMarkup(createElement(Card, {
+      ...props, locale, transferContexts: { ...views, game }, transferContext: "GAME",
+    }))
+    assert.match(projected, locale === "pt" ? /Emprestado pelo Manchester City/ : /On loan from Manchester City/)
+    assert.doesNotMatch(projected, /Snapshot consultado|Consulted snapshot|Seleção no squad|National team in squad|Elenco atualizado|Roster updated|Fixture national team/)
+  }
   const gameCard = renderToStaticMarkup(createElement(Card, { ...props, transferContext: "GAME" }))
   assert.doesNotMatch(gameCard, /Emprestado pelo|Benfica/)
   const free = renderToStaticMarkup(createElement(Card, { ...props, transferContext: "GAME", transferContexts: jointTransferViews(freeAgentFixture(), "2026-11-16") }))

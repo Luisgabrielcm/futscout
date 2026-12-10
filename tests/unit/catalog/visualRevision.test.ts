@@ -168,9 +168,9 @@ test("salary is independent, sourced, finite and explicitly weekly or annual; mi
   assert.ok(displaySalary({ ...salary, amount: 0 }, "en"))
   const player = mapDatabasePlayer(catalogPlayer({ marketValue: BigInt(9000000) }))
   const html = renderToStaticMarkup(React.createElement(Card, { ...player, club: null, salary, locale: "en" }))
-  assert.match(html, /Salary/)
+  assert.match(html, /Weekly wage/)
   assert.match(html, /1,000/)
-  assert.match(html, /week/)
+  assert.doesNotMatch(html, /\/ week|synthetic verified fixture/)
 })
 test("career distinguishes catalog club from confirmed club and does not invent absent data", () => {
   const html = renderToStaticMarkup(React.createElement(Career, { locale: "en", catalogClub: "Catalog Fixture" }))

@@ -1,8 +1,7 @@
 import { t, type Locale } from "../../lib/i18n"
-import EstimatedValueNote from './EstimatedValueNote'
 import { displayPosition } from "../../lib/i18n/presentation"
 import CountryFlag from "./CountryFlag"
-import { displaySalary } from "../../lib/playerCareerPresentation"
+import { displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
 import { playerProfileHref } from "../../lib/connectedNavigation"
@@ -57,7 +56,6 @@ type PlayerCardProps = {
   marketValue:
     | number
     | null
-  economicMarketValue?: { provider: string; noticeRequired?: boolean } | null
 
 }
 
@@ -93,13 +91,17 @@ export default function PlayerCard({ locale = "pt",
   potential,
 
   marketValue,
-  economicMarketValue,
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
   const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
   const zeroSalary = !careerEconomicCells?.salary && zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
-  const salaryLabel = zeroSalary ? null : displaySalary(salary, locale)
+  const observedSalary = zeroSalary ? null : displaySalary(salary, locale)
   const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
+  const careerSalary = careerEconomicCells?.salary?.value
+  const salaryValue = careerSalary ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
+  const compactSalary = withoutWeeklyUnit(salaryValue)
+  const weeklyLabel = compactSalary !== salaryValue && (careerSalary !== undefined || !publishedWage)
+  const salaryTitle = weeklyLabel ? visualText(locale, "weeklySalary") : publishedWage?.title ?? visualText(locale, "salary")
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -215,11 +217,8 @@ export default function PlayerCard({ locale = "pt",
         <div
           className="playerDetails"
         >
-          {loan?.displayContext === "FUTSCOUT_PROJECTED" && <p className="mutedText">{locale === "en" ? "Roster updated by FutScout · not an official EA update" : "Elenco atualizado pelo FutScout · não é atualização oficial da EA"}</p>}
           {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}
-          {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}
-            {loan.loanStatus === "ACTIVE_IN_SNAPSHOT" && <small style={{ display: "block" }}>{locale === "en" ? "Consulted snapshot · roster date unconfirmed" : "Snapshot consultado · data do elenco não comprovada"}</small>}</p>}
-          {!!loan?.nationalTeams.length && <p className="mutedText">{locale === "en" ? "National team in squad:" : "Seleção no squad:"} {loan.nationalTeams.map(t => t.name).join(", ")}</p>}
+          {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}</p>}
           <div>
             <span>
               {t(locale, "Potencial")}</span>
@@ -254,14 +253,10 @@ export default function PlayerCard({ locale = "pt",
                 ? formatCurrency(marketValue, locale)
                 : "—"}
             </strong>
-            <EstimatedValueNote required={economicMarketValue?.noticeRequired} source={economicMarketValue} provider={economicMarketValue?.provider} value={marketValue} locale={locale} />
           </div>
 
         </div>
-        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{publishedWage?.title ?? visualText(locale, "salary")}</span> <strong>{careerEconomicCells?.salary?.value ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? salaryLabel ?? "—")}</strong></p>
-        {careerEconomicCells?.salary && <p className="mutedText">{careerEconomicCells.salary.source}</p>}
-        {!careerEconomicCells?.salary && publishedWage && <p className="mutedText">{publishedWage.label}<br />{publishedWage.detail}</p>}
-        {!careerEconomicCells?.salary && !publishedWage && salaryLabel && <p className="mutedText">{visualText(locale, "observedSalary")} · {visualText(locale, "salarySource")}: {salary?.source}</p>}
+        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{salaryTitle}</span> <strong>{weeklyLabel ? compactSalary : salaryValue}</strong></p>
       </Link>
     </article>
   )
