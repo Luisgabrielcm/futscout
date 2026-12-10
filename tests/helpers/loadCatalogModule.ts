@@ -1,3 +1,5 @@
+import * as fcIqLanguage from "../../lib/i18n/fcIq"
+import * as similarGamePlayers from "../../lib/similarGamePlayers"
 import * as profileRating from "../../lib/profileRating"
 import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
@@ -101,6 +103,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/clubPitchLayout": clubPitchLayout,
       "lib/playerProfilePositions": playerProfilePositions,
       "lib/profileRating": profileRating,
+      "lib/i18n/fcIq": fcIqLanguage,
+      "lib/similarGamePlayers": similarGamePlayers,
       "lib/i18n/visualRevision": visualRevision,
       "lib/i18n/playerHistory": playerHistory,
       "lib/i18n/playerExperience": playerExperience,

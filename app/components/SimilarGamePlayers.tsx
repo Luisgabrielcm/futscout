@@ -7,7 +7,7 @@ import type { Player } from "../../types/player"
 import PlayerImage from "./PlayerImage"
 
 export default async function SimilarGamePlayers({ player, locale, catalogContext }: {
-  player: Pick<Player, "id" | "position" | "baseOverall">
+  player: Pick<Player, "id" | "position" | "baseOverall" | "secondaryPosition" | "secondaryPositions">
   locale: Locale
   catalogContext?: string
 }) {
