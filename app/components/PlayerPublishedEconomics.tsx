@@ -30,15 +30,12 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>
     <dl className="careerFields">
-      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : wage?.title ?? originalSalary?.title ?? visualText(locale, "weeklySalary")}</dt><dd>{cells.salary ? <CareerEconomicValue cell={cells.salary} /> : wage?.value ?? originalSalary?.value ?? "—"}
-        {!cells.salary && wage && <small className="mutedText" style={{ display: "block" }}>{wage.label} · {wage.detail}</small>}
-        {!cells.salary && originalSalary && <small className="mutedText" style={{ display: "block" }}>{originalSalary.detail}</small>}
-        {!cells.salary && (selectedWage?.sourceUrl ?? originalSalary?.sourceUrl) && <a href={selectedWage?.sourceUrl ?? originalSalary?.sourceUrl} target="_blank" rel="noopener noreferrer">{locale === "pt" ? "Fonte" : "Source"}</a>}
+      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : wage?.title ?? originalSalary?.title ?? visualText(locale, "weeklySalary")}</dt><dd>{cells.salary ? <CareerEconomicValue compact cell={cells.salary} /> : wage?.value ?? originalSalary?.value ?? "—"}
+      {!cells.salary && ((wage && selectedWage?.kind === "ESTIMATE") ? (locale === "pt" ? " (estimado)" : " (estimated)") : (originalSalary || (wage && selectedWage?.kind !== "MANUAL")) && (locale === "pt" ? " (referência)" : " (reference)"))}
       </dd></div>
-      <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue cell={cells.contract} />}</dd></div>
-      <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue cell={cells.clause} />}
-        {economic.clause?.status === "YES" && economic.clause.conditions &&
-          <small className="mutedText releaseClauseConditions" style={{ display: "block" }}>{economic.clause.conditions}</small>}
+      <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />}</dd></div>
+      <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />}
+        {economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
       </dd></div>
     </dl>
   </section>

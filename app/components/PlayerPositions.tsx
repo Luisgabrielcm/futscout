@@ -1,7 +1,8 @@
 import { t, type Locale } from "../../lib/i18n"
+import { getPlayerProfilePositions } from "../../lib/playerProfilePositions"
 import { displayPosition } from "../../lib/i18n/presentation"
 
-import type { Player } from "../../types/player"
+import type { Player, PlayerPosition } from "../../types/player"
 
 import {
     calculatePositionOverall,
@@ -20,6 +21,7 @@ export default function PlayerPositions({ locale = "pt",
      POSIÇÕES DISPONÍVEIS
   ======================================== */
 
+  const officialPositions = getPlayerProfilePositions(player)
   const positionNames: CalculatedPosition[] = [
     "ATA",
     "PE",
@@ -177,98 +179,26 @@ export default function PlayerPositions({ locale = "pt",
      ORDENA MELHORES POSIÇÕES
   ======================================== */
 
-  const bestPositions = [
-    ...adjustedPositions,
-  ]
-    .sort((a, b) => {
-      /* POSIÇÃO PRINCIPAL SEMPRE PRIMEIRO */
+  const pitchSlots = [
+    ["ATA", "pitchAta"], ["PE", "pitchPe"], ["SA", "pitchSa"], ["PD", "pitchPd"],
+    ["MEI", "pitchMei"], ["ME", "pitchMe"], ["MC", "pitchMc"], ["MD", "pitchMd"],
+    ["VOL", "pitchVol"], ["LE", "pitchLe"], ["ZAG", "pitchZag"], ["LD", "pitchLd"],
+  ] as const
+  const scores = new Map<PlayerPosition, number>(adjustedPositions.map(({ key, score }) => [key, score]))
+  const alternatives = adjustedPositions.filter(({ key }) => !officialPositions.includes(key))
+    .sort((a, b) => b.score - a.score).slice(0, Math.max(0, 6 - officialPositions.length))
+  const bestPositions = [...officialPositions, ...alternatives.map(({ key }) => key)]
 
-      if (
-        a.key === player.position
-      ) {
-        return -1
-      }
-
-      if (
-        b.key === player.position
-      ) {
-        return 1
-      }
-
-      /* POSIÇÃO SECUNDÁRIA VEM DEPOIS */
-
-      if (
-        a.key ===
-        player.secondaryPosition
-      ) {
-        return -1
-      }
-
-      if (
-        b.key ===
-        player.secondaryPosition
-      ) {
-        return 1
-      }
-
-      /* DEMAIS POSIÇÕES POR NOTA */
-
-      return b.score - a.score
-    })
-    .slice(0, 6)
-
-  /* ========================================
-     BUSCA POSIÇÃO
-  ======================================== */
-
-  function getPosition(
-    position: CalculatedPosition
-  ) {
-    return adjustedPositions.find(
-      (item) =>
-        item.key === position
-    )!
-  }
-
-  /* ========================================
-     COR DA NOTA
-  ======================================== */
-
-  function getPositionClass(
-    score: number
-  ) {
-    if (score >= 85) {
-      return "positionHigh"
-    }
-
-    if (score >= 75) {
-      return "positionMedium"
-    }
-
+  function getPositionClass(score: number | undefined) {
+    if (score === undefined) return ""
+    if (score >= 85) return "positionHigh"
+    if (score >= 75) return "positionMedium"
     return "positionLow"
   }
 
-  /* ========================================
-     TIPO DA POSIÇÃO
-  ======================================== */
-
-  function getPositionType(
-    position: CalculatedPosition
-  ) {
-    if (
-      position === player.position
-    ) {
-      return "primary"
-    }
-
-    if (
-      position ===
-      player.secondaryPosition
-    ) {
-      return "secondary"
-    }
-
-    return "alternative"
+  function getPositionType(position: PlayerPosition) {
+    if (position === player.position) return "primary"
+    return officialPositions.includes(position) ? "secondary" : "alternative"
   }
 
   return (
@@ -293,248 +223,16 @@ export default function PlayerPositions({ locale = "pt",
 
           <div className="pitchCircle" />
 
-          {/* ATA */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchAta
-              ${getPositionClass(
-                getPosition("ATA").score
-              )}
-              ${
-                getPositionType("ATA") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("ATA", locale)}</span>
-
-            <strong>
-              {
-                getPosition("ATA")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* PE */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchPe
-              ${getPositionClass(
-                getPosition("PE").score
-              )}
-              ${
-                getPositionType("PE") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("PE", locale)}</span>
-
-            <strong>
-              {
-                getPosition("PE")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* MEI */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchMei
-              ${getPositionClass(
-                getPosition("MEI").score
-              )}
-              ${
-                getPositionType("MEI") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("MEI", locale)}</span>
-
-            <strong>
-              {
-                getPosition("MEI")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* PD */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchPd
-              ${getPositionClass(
-                getPosition("PD").score
-              )}
-              ${
-                getPositionType("PD") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("PD", locale)}</span>
-
-            <strong>
-              {
-                getPosition("PD")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* MC */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchMc
-              ${getPositionClass(
-                getPosition("MC").score
-              )}
-              ${
-                getPositionType("MC") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("MC", locale)}</span>
-
-            <strong>
-              {
-                getPosition("MC")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* VOL */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchVol
-              ${getPositionClass(
-                getPosition("VOL").score
-              )}
-              ${
-                getPositionType("VOL") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("VOL", locale)}</span>
-
-            <strong>
-              {
-                getPosition("VOL")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* LE */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchLe
-              ${getPositionClass(
-                getPosition("LE").score
-              )}
-              ${
-                getPositionType("LE") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("LE", locale)}</span>
-
-            <strong>
-              {
-                getPosition("LE")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* ZAG */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchZag
-              ${getPositionClass(
-                getPosition("ZAG").score
-              )}
-              ${
-                getPositionType("ZAG") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("ZAG", locale)}</span>
-
-            <strong>
-              {
-                getPosition("ZAG")
-                  .score
-              }
-            </strong>
-          </div>
-
-          {/* LD */}
-
-          <div
-            className={`
-              pitchPosition
-              pitchLd
-              ${getPositionClass(
-                getPosition("LD").score
-              )}
-              ${
-                getPositionType("LD") ===
-                "primary"
-                  ? "primaryPitchPosition"
-                  : ""
-              }
-            `}
-          >
-            <span>{displayPosition("LD", locale)}</span>
-
-            <strong>
-              {
-                getPosition("LD")
-                  .score
-              }
-            </strong>
-          </div>
+          {pitchSlots.map(([position, slot]) => {
+            const type = getPositionType(position)
+            const score = scores.get(position)
+            return <div key={position} data-position={position} data-position-type={type}
+              title={type === "alternative" ? undefined : t(locale, type === "primary" ? "Principal" : "Secundária")}
+              className={`pitchPosition ${slot} ${getPositionClass(score)} ${type}PitchPosition`}>
+              <span>{displayPosition(position, locale)}</span>
+              <strong>{score ?? "—"}</strong>
+            </div>
+          })}
         </div>
 
         {/* ===================================
@@ -559,13 +257,13 @@ export default function PlayerPositions({ locale = "pt",
               ) => {
                 const positionType =
                   getPositionType(
-                    position.key
+                    position
                   )
 
                 return (
                   <div
                     key={
-                      position.key
+                      position
                     }
                     className={`
                       bestPositionItem
@@ -588,7 +286,7 @@ export default function PlayerPositions({ locale = "pt",
                     <div className="bestPositionInfo">
                       <span className="bestPositionName">
                         {
-                          position.label
+                          displayPosition(position, locale)
                         }
                       </span>
 
@@ -612,13 +310,9 @@ export default function PlayerPositions({ locale = "pt",
                     {/* NOTA */}
 
                     <strong
-                      className={getPositionClass(
-                        position.score
-                      )}
+                      className={getPositionClass(scores.get(position))}
                     >
-                      {
-                        position.score
-                      }
+                      {scores.get(position) ?? "—"}
                     </strong>
                   </div>
                 )

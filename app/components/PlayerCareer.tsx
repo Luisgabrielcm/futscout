@@ -26,15 +26,6 @@ export default function PlayerCareer({ locale, catalogClub, data, economics }: {
     <h2 id="real-life-title">{visualText(locale, "realLife")}</h2>
     <h3>{historyText(locale, "realSummary")}</h3>
     <p className="mutedText">{visualText(locale, "catalogNote")}</p>
-    <dl className="careerFields">{fields.map(([label, value]) => {
-      const source = label === visualText(locale, 'salary') && (principalGameSalary || !salaryLabel) ? economics?.salary?.source :
-        label === visualText(locale, 'contractUntil') && !verified?.contractUntil ? economics?.contract?.source :
-        label === visualText(locale, 'releaseClause') ? economics?.clause?.source : null
-      return <div key={label}><dt>{label}</dt><dd>{value}{source && <small className="mutedText" style={{ display: 'block', overflowWrap: 'anywhere' }}>{source}</small>}</dd></div>
-    })}</dl>
-    <p className="mutedText">{principalGameSalary ? principalGameSalary.source : salaryLabel
-      ? <>{visualText(locale, "observedSalary")} · {visualText(locale, "salarySource")}: {verified?.salary?.source}</>
-      : visualText(locale, "salaryUnavailable")}</p>
-    {!principalGameSalary && <p className="mutedText">{visualText(locale, "wageEstimateUnavailable")}</p>}
+    <dl className="careerFields">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
   </section>
 }

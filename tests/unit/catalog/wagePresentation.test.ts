@@ -29,15 +29,15 @@ for (const locale of ["pt", "en"] as const) {
     return { profile, card }
   }
 
-  test(`${locale}: authorized observed salary preserves amount, period and its own public source`, () => {
+  test(`${locale}: authorized observed salary preserves amount and period while only the card shows the source`, () => {
     const { profile, card } = render(observed)
     for (const html of [profile, card]) {
       assert.match(html, locale === "pt" ? /1\.234,56/ : /1,234\.56/)
       assert.match(html, locale === "pt" ? /\/ semana/ : /\/ week/)
-      assert.match(html, locale === "pt" ? /Salário observado/ : /Observed salary/)
-      assert.match(html, /Synthetic public salary source/)
       assert.doesNotMatch(html, /Salary source: synthetic career source|Fonte do salário: synthetic career source/)
     }
+    assert.match(card, /Synthetic public salary source/)
+    assert.doesNotMatch(profile, /Synthetic public salary source/)
     assert.match(displaySalary({ ...observed, period: "year", currency: "USD" }, locale)!, locale === "pt" ? /\/ ano$/ : /\/ year$/)
     assert.ok(displaySalary({ ...observed, amount: 0 }, locale))
   })
@@ -49,8 +49,6 @@ for (const locale of ["pt", "en"] as const) {
       { ...observed, source: "" }]) {
       assert.equal(displaySalary(candidate, locale), null)
       const { profile, card } = render(candidate)
-      assert.match(profile, locale === "pt" ? /Salário observado verificado indisponível/ : /Verified observed salary unavailable/)
-      assert.match(profile, locale === "pt" ? /Estimativa FutScout indisponível/ : /FutScout estimate unavailable/)
       for (const html of [profile, card]) assert.doesNotMatch(html, /1[.,]234|Synthetic public salary source/)
     }
   })
@@ -72,10 +70,10 @@ test("invalid salary values, units and malformed provenance fail closed without 
   }
 })
 
-test("public salary source is escaped as text", () => {
+test("salary source is absent from profile HTML", () => {
   const html = renderToStaticMarkup(createElement(Career, {
     locale: "en", catalogClub: null, data: { source: "synthetic", salary: { ...observed, source: "<script>synthetic</script>" } },
   }))
   assert.doesNotMatch(html, /<script>/)
-  assert.match(html, /&lt;script&gt;synthetic&lt;\/script&gt;/)
+  assert.doesNotMatch(html, /&lt;script|synthetic/)
 })

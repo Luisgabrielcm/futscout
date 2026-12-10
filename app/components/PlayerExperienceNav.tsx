@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { localizedHref, type Locale } from "../../lib/i18n"
+import { type Locale } from "../../lib/i18n"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
 
@@ -14,6 +14,5 @@ export default function PlayerExperienceNav({ locale, slug, active, catalogConte
     <Link href={playerProfileHref(locale, slug, catalogContext, "real")} aria-current={active === "real" ? "page" : undefined}>
       {playerExperienceText(locale, "realLife")}
     </Link>
-    <Link href={localizedHref(locale, `/jogadores/${encodeURIComponent(slug)}/historico`)} aria-current={active === "history" ? "page" : undefined}>{locale === "pt" ? "HISTÓRICO GAME" : "GAME HISTORY"}</Link>
   </nav>
 }

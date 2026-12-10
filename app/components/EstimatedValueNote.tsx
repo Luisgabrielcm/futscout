@@ -2,9 +2,12 @@ import type { Locale } from '../../lib/i18n'
 import { estimateNoticeRequired } from '../../lib/economicData/estimateNotice'
 import { liveFootballReferenceNotice } from '../../lib/economicData/liveFootballNotice'
 
-export default function EstimatedValueNote({ provider, value, required = false, source, locale = 'pt' }: {
-  source?: unknown; required?: boolean; provider?: string; value: number | null | undefined; locale?: Locale;
+export default function EstimatedValueNote({ provider, value, required = false, compact = false, source, locale = 'pt' }: {
+  compact?: boolean; source?: unknown; required?: boolean; provider?: string; value: number | null | undefined; locale?: Locale;
 }) {
+  if (compact) return value != null && provider ? <small className="estimatedValueNote">
+    {locale === "pt" ? " (estimativa ou referência)" : " (estimate or reference)"}
+  </small> : null
   const valuationDate = source && typeof source === 'object' && 'valuationDate' in source && typeof source.valuationDate === 'string' ? source.valuationDate : null
   if (value != null && (provider === 'APISH_TRANSFERMARKT_DATED' || provider === 'HF_TRANSFERMARKT_DATED')) {
     const sourceUrl = source && typeof source === 'object' && 'sourceUrl' in source && typeof source.sourceUrl === 'string' ? source.sourceUrl : null

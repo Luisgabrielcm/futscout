@@ -39,13 +39,5 @@ export default function GenericEconomicPanel({ view, locale }: { view: GenericEc
           <small>{pt ? "Cenário de 2 × o valor simulado. Não é uma cláusula comprovada." : "Scenario of 2 × the simulation value. Not a confirmed release clause."}</small></div>
       </dl>
     </details>
-    <details className={styles.details}>
-      <summary>{pt ? "Fonte e limites" : "Source and limitations"}</summary>
-      <p>{pt ? "Avaliação em" : "Assessment on"} {pt ? "15/11/2026" : view.asOf}. {pt ? "Idade usada no cálculo é a do jogo, sem comprovação como idade real." : "The calculation uses game age, unconfirmed as real age."}</p>
-      <p>{pt ? "Arquivo declarado FC27 pelo eafc-db-kit. Data efetiva e referência canônica do elenco indefinidas." : "File declared as FC27 by eafc-db-kit. Effective date and canonical squad reference remain undefined."}</p>
-      <a href={`https://github.com/ViniMacacari/eafc-db-kit/tree/${view.contractReference.sourceCommit}`} target="_blank" rel="noopener noreferrer">{pt ? "Procedência do arquivo local" : "Local file provenance"}</a>
-      <p className={styles.hash}>SHA-256: {view.contractReference.sourceFileSha256}</p>
-      <p>{pt ? "Salário por comparáveis FutScout; valor por comparáveis de resultados do modelo B, originalmente treinado no contexto real. Todos os valores desta seção pertencem apenas à simulação." : "Wage from FutScout comparables; value from comparable outputs of model B, originally trained in the real-world context. Every amount in this section belongs only to simulation."}</p>
-    </details>
   </section>
 }

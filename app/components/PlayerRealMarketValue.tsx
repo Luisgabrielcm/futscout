@@ -20,16 +20,7 @@ export default function PlayerRealMarketValue({ locale, value }: {
     <strong className="playerMarketValue">{amount !== null ? new Intl.NumberFormat(localeTags[locale], {
       style: "currency", currency: currency!, currencyDisplay: "code", maximumFractionDigits: 2,
     }).format(amount) : "—"}</strong>
-    <EstimatedValueNote source={source} provider={source?.provider} value={amount} locale={locale} />
-    {source && <p>{playerExperienceText(locale, providerEstimate ? "marketValueEstimateNote" : "marketValueNatureUnknown")}</p>}
+    <EstimatedValueNote compact source={source} provider={source?.provider} value={amount} locale={locale} />
     {amount === null && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
-    {source && <dl className="careerFields">
-      <div><dt>{playerExperienceText(locale, "marketValueSource")}</dt><dd>{source.provider === "LIVE_FOOTBALL" ? "Live Football" : source.provider.replaceAll("_", " ")}</dd></div>
-      <div><dt>{playerExperienceText(locale, "marketValueObserved")}</dt><dd>
-        <time dateTime={source.observedAt}>{new Intl.DateTimeFormat(localeTags[locale], {
-          dateStyle: "medium", timeZone: "UTC",
-        }).format(new Date(source.observedAt))}</time>
-      </dd></div>
-    </dl>}
   </section>
 }

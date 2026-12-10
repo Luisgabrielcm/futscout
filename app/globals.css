@@ -2956,41 +2956,61 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 }
 
 .pitchAta {
-  top: 8%;
+  top: 4%;
   left: 50%;
 
   transform: translateX(-50%);
 }
 
 .pitchPe {
-  top: 28%;
+  top: 21%;
   left: 10%;
 }
 
 .pitchMei {
-  top: 26%;
+  top: 36%;
   left: 50%;
 
   transform: translateX(-50%);
 }
 
 .pitchPd {
-  top: 28%;
+  top: 21%;
   right: 10%;
 }
 
 .pitchMc {
-  top: 43%;
+  top: 51%;
   left: 50%;
 
   transform: translateX(-50%);
 }
 
 .pitchVol {
-  top: 60%;
+  top: 66%;
   left: 50%;
 
   transform: translateX(-50%);
+}
+
+.pitchSa {
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pitchMe {
+  top: 51%;
+  left: 10%;
+}
+
+.pitchMd {
+  top: 51%;
+  right: 10%;
+}
+
+.secondaryPitchPosition {
+  border-color: #d9b65f;
 }
 
 /* ========================================
@@ -3122,7 +3142,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 
 @media (max-width: 520px) {
   .positionPitch {
-    min-height: 300px;
+    min-height: 360px;
   }
 
   .pitchPosition {
@@ -3146,19 +3166,19 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 ======================================== */
 
 .pitchLe {
-  bottom: 10%;
+  bottom: 4%;
   left: 10%;
 }
 
 .pitchZag {
-  bottom: 5%;
+  bottom: 4%;
   left: 50%;
 
   transform: translateX(-50%);
 }
 
 .pitchLd {
-  bottom: 10%;
+  bottom: 4%;
   right: 10%;
 }
 

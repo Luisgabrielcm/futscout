@@ -61,11 +61,10 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         <dl className="careerFields" aria-label={visualText(locale, "economicData")}>
           <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{wage?.value ?? "—"}</dd></div>
           {fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
-            <small className="mutedText" style={{ display: "block" }}>{fixedSalary.detail}</small>
-            <a href={fixedSalary.sourceUrl} target="_blank" rel="noopener noreferrer">{locale === "pt" ? "Fonte" : "Source"}</a>
+            {(locale === "pt" ? " (referência)" : " (reference)")}
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{publicContractUntil(economic, locale)}</dd></div>
-          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{publicClause(economic, locale)}</dd></div>
+          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{publicClause(economic, locale)}{economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</dd></div>
         </dl>
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>
