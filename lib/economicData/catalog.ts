@@ -6,7 +6,7 @@ import { approvedEstimateHashes, SUPPLIER_NOTICE_POLICY } from './estimatePublic
 import { externalReferenceScope, EXTERNAL_REFERENCE_POLICY, EXTERNAL_REFERENCE_PROVIDER } from './externalReference'
 
 // Mirrors readEconomicMarketValue: EUR, HIGH identity, explicit valid amount.
-export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhereInput {
+export function marketValueWhere(min?: number, max?: number, estimateHashes = approvedEstimateHashes): Prisma.PlayerWhereInput {
   return { externalId: { not: null }, OR: [{ NOT: { OR: [
     { id: { in: marketValueHeldPlayerIds } }, { externalId: { in: [...marketValueHeldEaIds, ''] } },
   ] } }, ...approvedReviewReferences.map(ref => ({ id: ref.playerId, externalId: ref.eaId,
@@ -14,7 +14,7 @@ export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhere
       observation: { is: { state: { is: { provider: ref.provider, contentHash: ref.contentHash } } } } } } })),
   ], economicCurrents: { some: { field: "MARKET_VALUE", OR: [
     { observation: { is: { state: { is: { provider: 'LIVE_FOOTBALL' } } } } },
-    { policyVersion: SUPPLIER_NOTICE_POLICY, observation: { is: { state: { is: { provider: 'FUTSCOUT_VALUE', contentHash: { in: approvedEstimateHashes } } } } } },
+    { policyVersion: SUPPLIER_NOTICE_POLICY, observation: { is: { state: { is: { provider: 'FUTSCOUT_VALUE', contentHash: { in: estimateHashes } } } } } },
     ...historicalGroups.map(g => ({ policyVersion: historicalPolicy, observation: { is: { state: { is: { provider:g.provider,contentHash:{in:g.hashes} } } } } })),
     { policyVersion: DATASET_REFERENCE_POLICY, observation: { is: { state: { is: { provider: DATASET_REFERENCE_PROVIDER, contentHash: { in: datasetReferenceHashes } } } } } },
     { policyVersion: EXTERNAL_REFERENCE_POLICY, observation: { is: { state: { is: { provider: EXTERNAL_REFERENCE_PROVIDER, contentHash: { in: externalReferenceScope.map(r => r.contentHash) } } } } } },
@@ -26,9 +26,21 @@ export function marketValueWhere(min?: number, max?: number): Prisma.PlayerWhere
 }
 
 /** Preserve independent search, FC IQ, membership and attribute predicates. */
-export function applyMarketValueWhere(where: Prisma.PlayerWhereInput, min?: number, max?: number): void {
+export function applyMarketValueWhere(where: Prisma.PlayerWhereInput, min?: number, max?: number, estimateHashes = approvedEstimateHashes): void {
   const existing = where.AND === undefined ? [] : Array.isArray(where.AND) ? where.AND : [where.AND]
-  where.AND = [...existing, marketValueWhere(min, max)]
+  where.AND = [...existing, marketValueWhere(min, max, estimateHashes)]
+}
+
+// Send the complete allowlist as one PostgreSQL array. Only matching current
+// hashes need bind parameters in the subsequent Prisma count and page query.
+export function currentEstimateHashesSql(min?: number, max?: number) {
+  return Prisma.sql`SELECT DISTINCT s."contentHash" FROM "PlayerEconomicCurrent" c
+    JOIN "PlayerEconomicObservation" o ON o.id=c."observationId" AND o."playerId"=c."playerId" AND o.field=c.field
+    JOIN "PlayerEconomicState" s ON s.id=o."stateId" AND s."playerId"=o."playerId" AND s.field=o.field
+    WHERE c.field='MARKET_VALUE' AND c."policyVersion"=${SUPPLIER_NOTICE_POLICY}
+      AND s.provider='FUTSCOUT_VALUE' AND s.currency='EUR' AND s.amount>0
+      AND s.amount BETWEEN ${min ?? 0} AND ${max ?? Number.MAX_SAFE_INTEGER}
+      AND s."contentHash"=ANY(${approvedEstimateHashes}::text[])`
 }
 
 // Scalar current lookup uses the existing (playerId, field) primary key.

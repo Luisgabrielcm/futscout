@@ -34,7 +34,7 @@ import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
 import { potentialWhere, potentialPageSql } from "../lib/futscoutPotential/catalog"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
-import { applyMarketValueWhere, economicBargainsSql } from "../lib/economicData/catalog"
+import { applyMarketValueWhere, currentEstimateHashesSql, economicBargainsSql } from "../lib/economicData/catalog"
 import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
@@ -312,7 +312,8 @@ export async function getPlayers(
   if (
     params.minValue !== undefined || params.maxValue !== undefined
   ) {
-    applyMarketValueWhere(where, params.minValue, params.maxValue)
+    const estimates = await prisma.$queryRaw<{ contentHash: string }[]>(currentEstimateHashesSql(params.minValue, params.maxValue))
+    applyMarketValueWhere(where, params.minValue, params.maxValue, estimates.map(row => row.contentHash))
   }
 
   /* ========================================
