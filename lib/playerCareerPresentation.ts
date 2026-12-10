@@ -10,6 +10,11 @@ export function displaySalary(salary: VerifiedSalary | null | undefined, locale:
   return `${new Intl.NumberFormat(localeTags[locale], { style: "currency", currency: salary.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(salary.amount)} / ${visualText(locale, salary.period)}`
 }
 
+// Profile labels already state the weekly period. Annual values retain their unit.
+export function withoutWeeklyUnit(value: string | null | undefined): string | undefined {
+  return value?.replace(/\s*\/\s*(?:semana|week)(?=\s*(?:$|\())/i, "")
+}
+
 export function displayCareerDate(value: string | null | undefined, locale: Locale): string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "—"
   const date = new Date(`${value}T00:00:00Z`)

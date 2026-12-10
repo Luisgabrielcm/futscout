@@ -9,6 +9,7 @@ import { readResearchEconomics } from "../../services/researchEconomicRead.serve
 import { readFC27Economics } from '../../services/fc27EconomicRead.server'
 import { FC27_POLICY, fc27PublicationReady } from '../../lib/fc27Economics'
 import { projectFC27PublicEconomics } from '../../lib/fc27PublicProjection'
+import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 
 export default async function PlayerPublishedEconomics({ playerId, eaId, locale, retiredConfirmed = false }: {
@@ -30,8 +31,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>
     <dl className="careerFields">
-      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : wage?.title ?? originalSalary?.title ?? visualText(locale, "weeklySalary")}</dt><dd>{cells.salary ? <CareerEconomicValue compact cell={cells.salary} /> : wage?.value ?? originalSalary?.value ?? "—"}
-      {!cells.salary && ((wage && selectedWage?.kind === "ESTIMATE") ? (locale === "pt" ? " (estimado)" : " (estimated)") : (originalSalary || (wage && selectedWage?.kind !== "MANUAL")) && (locale === "pt" ? " (referência)" : " (reference)"))}
+      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : (wage ? visualText(locale, "weeklySalary") : originalSalary?.title) ?? visualText(locale, "weeklySalary")}</dt><dd>{cells.salary ? <CareerEconomicValue compact weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"}
       </dd></div>
       <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />}</dd></div>
       <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />}

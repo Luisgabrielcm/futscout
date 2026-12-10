@@ -1,13 +1,10 @@
 import { t, type Locale } from "../../lib/i18n"
-import { getPlayerProfilePositions } from "../../lib/playerProfilePositions"
+import { getBestProfileSecondary, getProfilePositionScore } from "../../lib/playerProfilePositions"
 import { displayPosition } from "../../lib/i18n/presentation"
 
 import type { Player, PlayerPosition } from "../../types/player"
 
-import {
-    calculatePositionOverall,
-    type CalculatedPosition,
-} from "../../utils/calculatePositionOverall"
+import type { CalculatedPosition } from "../../utils/calculatePositionOverall"
 
 type PlayerPositionsProps = {
   locale?: Locale
@@ -17,177 +14,20 @@ type PlayerPositionsProps = {
 export default function PlayerPositions({ locale = "pt",
   player,
 }: PlayerPositionsProps) {
-  /* ========================================
-     POSIÇÕES DISPONÍVEIS
-  ======================================== */
-
-  const officialPositions = getPlayerProfilePositions(player)
-  const positionNames: CalculatedPosition[] = [
-    "ATA",
-    "PE",
-    "MEI",
-    "PD",
-    "MC",
-    "VOL",
-    "LE",
-    "ZAG",
-    "LD",
-  ]
-
-  /* ========================================
-     CALCULA NOTA DE CADA POSIÇÃO
-  ======================================== */
-
-  const positions = positionNames.map(
-    (position) => ({
-      key: position,
-      label: displayPosition(position, locale),
-
-      score: calculatePositionOverall(
-        player,
-        position
-      ),
-    })
-  )
-
-  /* ========================================
-     POSIÇÃO PRINCIPAL
-  ======================================== */
-
-  const primaryPositionData =
-    positions.find(
-      (item) =>
-        item.key === player.position
-    )
-
-  /* ========================================
-     POSIÇÕES RELACIONADAS
-  ======================================== */
-
-  const relatedPositions: Partial<
-    Record<
-      CalculatedPosition,
-      CalculatedPosition[]
-    >
-  > = {
-    MC: ["MEI", "VOL"],
-
-    MEI: [
-      "MC",
-      "PE",
-      "PD",
-    ],
-
-    VOL: [
-      "MC",
-      "ZAG",
-    ],
-
-    PE: [
-      "PD",
-      "ATA",
-    ],
-
-    PD: [
-      "PE",
-      "ATA",
-    ],
-
-    ATA: [
-      "PE",
-      "PD",
-    ],
-
-    LE: [
-      "LD",
-      "VOL",
-    ],
-
-    LD: [
-      "LE",
-      "VOL",
-    ],
-
-    ZAG: [
-      "VOL",
-    ],
-  }
-
-  /* ========================================
-     AJUSTE DE PROXIMIDADE POSICIONAL
-  ======================================== */
-
-  const adjustedPositions =
-    positions.map((position) => {
-      if (!primaryPositionData) {
-        return position
-      }
-
-      /* NÃO ALTERA A POSIÇÃO PRINCIPAL */
-
-      if (
-        position.key === player.position
-      ) {
-        return position
-      }
-
-      const related =
-        relatedPositions[
-          player.position as CalculatedPosition
-        ] ?? []
-
-      const isRelated =
-        related.includes(
-          position.key
-        )
-
-      /*
-        Regra FutScout:
-
-        Se uma posição relacionada tiver
-        uma nota maior que a posição principal,
-        sua vantagem máxima será de +1.
-
-        Exemplo:
-
-        MC principal = 88
-        MEI calculado = 90
-
-        Resultado:
-        MC = 88
-        MEI = 89
-      */
-
-      if (
-        isRelated &&
-        position.score >= 80 &&
-        position.score >
-          primaryPositionData.score + 1
-      ) {
-        return {
-          ...position,
-
-          score:
-            primaryPositionData.score + 1,
-        }
-      }
-
-      return position
-    })
-
-  /* ========================================
-     ORDENA MELHORES POSIÇÕES
-  ======================================== */
-
   const pitchSlots = [
     ["ATA", "pitchAta"], ["PE", "pitchPe"], ["SA", "pitchSa"], ["PD", "pitchPd"],
     ["MEI", "pitchMei"], ["ME", "pitchMe"], ["MC", "pitchMc"], ["MD", "pitchMd"],
     ["VOL", "pitchVol"], ["LE", "pitchLe"], ["ZAG", "pitchZag"], ["LD", "pitchLd"],
-  ] as const
-  const scores = new Map<PlayerPosition, number>(adjustedPositions.map(({ key, score }) => [key, score]))
-  const alternatives = adjustedPositions.filter(({ key }) => !officialPositions.includes(key))
-    .sort((a, b) => b.score - a.score).slice(0, Math.max(0, 6 - officialPositions.length))
-  const bestPositions = [...officialPositions, ...alternatives.map(({ key }) => key)]
+  ] as const satisfies readonly (readonly [CalculatedPosition, string])[]
+  const secondary = getBestProfileSecondary(player)
+  const slots = pitchSlots.map(([position, slot]) => ({
+    position, slot, score: getProfilePositionScore(player, position),
+  }))
+  const scores = new Map<PlayerPosition, number>(slots.map(({ position, score }) => [position, score]))
+  const displayed: PlayerPosition[] = secondary ? [player.position, secondary] : [player.position]
+  const alternatives = slots.filter(({ position }) => !displayed.includes(position))
+    .sort((a, b) => b.score - a.score)
+  const bestPositions = [...displayed, ...alternatives.slice(0, 6 - displayed.length).map(({ position }) => position)]
 
   function getPositionClass(score: number | undefined) {
     if (score === undefined) return ""
@@ -198,7 +38,7 @@ export default function PlayerPositions({ locale = "pt",
 
   function getPositionType(position: PlayerPosition) {
     if (position === player.position) return "primary"
-    return officialPositions.includes(position) ? "secondary" : "alternative"
+    return position === secondary ? "secondary" : "alternative"
   }
 
   return (
@@ -223,14 +63,13 @@ export default function PlayerPositions({ locale = "pt",
 
           <div className="pitchCircle" />
 
-          {pitchSlots.map(([position, slot]) => {
+          {slots.map(({ position, slot, score }) => {
             const type = getPositionType(position)
-            const score = scores.get(position)
             return <div key={position} data-position={position} data-position-type={type}
               title={type === "alternative" ? undefined : t(locale, type === "primary" ? "Principal" : "Secundária")}
               className={`pitchPosition ${slot} ${getPositionClass(score)} ${type}PitchPosition`}>
               <span>{displayPosition(position, locale)}</span>
-              <strong>{score ?? "—"}</strong>
+              <strong>{score}</strong>
             </div>
           })}
         </div>

@@ -14,7 +14,7 @@ const current = () => ({ observation: { observedAt: new Date("2026-01-02T00:00:0
 async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra: Record<string, unknown> = {}) {
   let queries = 0
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
-    "server-only": {}, "../lib/prisma": { prisma: { player: { findUnique: async (args: { select: Record<string, unknown> }) => {
+    "server-only": {}, "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false }, "../lib/prisma": { prisma: { player: { findUnique: async (args: { select: Record<string, unknown> }) => {
       queries++
       assert.deepEqual(args.select.economicCurrents, economicMarketValueReadSelect)
       assert.equal(args.select.externalId, true)
@@ -28,6 +28,7 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
   const player = await service.getPlayerRealLifeBySlug("synthetic-player")
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/vida-real/page")>("app/[locale]/jogadores/[slug]/vida-real/page.tsx", {
     "next/navigation": { notFound: (): never => { throw Error("NOT_FOUND") } },
+    "../../../../components/PlayerPublishedEconomics": { __esModule: true, default: async () => null },
     "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => player },
     "../../../../components/PlayerRealLifeHeader": () => createElement("h1", null, "Synthetic Player"),
   })
@@ -39,16 +40,14 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
 }
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: persisted selected value reaches real-life page with public provenance, without economic or EA mixing`, async () => {
+  test(`${locale}: persisted selected value reaches real-life page without public provenance or economic or EA mixing`, async () => {
     const { section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
     assert.match(section, locale === "pt" ? /Estimativa de valor de mercado da fonte/ : /Provider market value estimate/)
     assert.match(section, locale === "pt" ? /2\.500\.000,00/ : /2,500,000\.00/)
     assert.match(section, /EUR/)
-    assert.match(section, locale === "pt" ? /não uma estimativa FutScout/ : /not a FutScout estimate/)
     assert.doesNotMatch(section, /€3M/)
-    assert.match(section, /Live Football/)
-    assert.match(section, /<time dateTime="2026-01-02T00:00:00.000Z"/)
+    assert.doesNotMatch(section, /Live Football|<time/)
     assert.doesNotMatch(section, /OVR|EA FC|POTENCIAL|WAGE|Salário|Weekly wage|contentHash|providerPlayerId|evidenceRef/)
   })
 
@@ -87,8 +86,7 @@ for (const locale of ["pt", "en"] as const) {
       assert.match(section, new RegExp(currency))
       assert.match(section, locale === "pt" ? /1\.234,56/ : /1,234\.56/)
       assert.doesNotMatch(section, /EUR|€/)
-      assert.match(section, /Live Football/)
-      assert.match(section, /2026-01-02T00:00:00.000Z/)
+      assert.doesNotMatch(section, /Live Football|<time/)
     }
   })
 

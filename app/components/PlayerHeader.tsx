@@ -1,5 +1,4 @@
 import { t, type Locale } from "../../lib/i18n"
-import EstimatedValueNote from './EstimatedValueNote'
 import { displayFoot, displayPosition } from "../../lib/i18n/presentation"
 
 import type {
@@ -10,13 +9,9 @@ import {
   formatCurrency,
 } from "../../utils/formatCurrency"
 
-import {
-  getOverallDifference,
-} from "../../utils/getOverallDifference"
-
 import PlayerImage from "./PlayerImage"
 import CountryFlag from "./CountryFlag"
-import { getPlayerProfilePositions } from "../../lib/playerProfilePositions"
+import { getBestProfileSecondary } from "../../lib/playerProfilePositions"
 import Link from "next/link"
 import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { clubText } from "../../lib/i18n/clubExperience"
@@ -25,6 +20,7 @@ import LeagueLogo from "./LeagueLogo"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { careerEconomicCells, type CareerEconomicView } from '../../lib/fc27Economics'
+import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
@@ -52,26 +48,11 @@ export default function PlayerHeader({ locale = "pt",
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
   const selectedGame = careerEconomics?.active && careerEconomics.view
-  const positions = getPlayerProfilePositions(player)
+  const secondary = getBestProfileSecondary(player)
+  const positions = secondary ? [player.position, secondary] : [player.position]
   const clubHref = entityHref(locale, "clubes", player.club?.slug)
   const leagueHref = entityHref(locale, "ligas", player.leagueSlug)
   const countryHref = nationalityHref(locale, player.nationality)
-  /* ========================================
-     OVR ATUAL
-  ======================================== */
-
-  const displayedDynamicOverall =
-    player.dynamicOverall ??
-    player.baseOverall
-
-  const overallDifference =
-    player.dynamicOverall !== null
-      ? getOverallDifference(
-          player.baseOverall,
-          player.dynamicOverall
-        )
-      : null
-
   /* ========================================
      DADOS OPCIONAIS
   ======================================== */
@@ -204,31 +185,6 @@ export default function PlayerHeader({ locale = "pt",
               player.baseOverall
             }
           </strong></Link>
-          <small>{clubText(locale, "exploreOverall")} {player.baseOverall}</small>
-
-          {player.dynamicOverall !== null && <small>OVR FutScout: {displayedDynamicOverall}</small>}
-          {overallDifference !== null && overallDifference !== 0 && (
-            <small
-              className={
-                overallDifference >
-                0
-                  ? "positive"
-                  : overallDifference <
-                      0
-                    ? "negative"
-                    : "stable"
-              }
-            >
-              {overallDifference >
-              0
-                ? "+"
-                : ""}
-
-              {
-                overallDifference
-              }
-            </small>
-          )}
         </div>
 
         {/* ==================================
@@ -248,12 +204,6 @@ export default function PlayerHeader({ locale = "pt",
               : "—"}
           </strong>
 
-          <small>
-            {player.potential !==
-            null
-              ? player.futscoutPotential?.status==='EXPERIMENTAL'?(locale==='pt'?'Estimativa FutScout · E-v1':'FutScout estimate · E-v1'):t(locale, "Potencial máximo")
-              : t(locale, "Não informado")}
-          </small>
         </div>
 
         {/* ==================================
@@ -265,14 +215,11 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
-              : "—"}<EstimatedValueNote compact required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd>
+              : "—"}</dd>
           </div>
-            <div><dt>{selectedGame ? visualText(locale, 'weeklySalary') : publishedWage?.title ?? visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? "—"}
-              {!selectedGame && zeroSalary && <small className="mutedText" style={{ display: "block" }}>{locale === "pt" ? "Sem remuneração no jogo" : "No remuneration in game"}</small>}
-              {!selectedGame && publishedWage && wage?.kind !== "MANUAL" && (wage?.kind === "ESTIMATE" ? (locale === "pt" ? " (estimado)" : " (estimated)") : (locale === "pt" ? " (referência)" : " (reference)"))}
+            <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
             </dd></div>
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
-            {(locale === "pt" ? " (referência)" : " (reference)")}
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : publicContractUntil(economicOverlay, locale)}</dd></div>
           <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}

@@ -21,6 +21,9 @@ const { default: Header } = loadCatalogModule<typeof import("../../../app/compon
 const { default: QuickProfile } = loadCatalogModule<typeof import("../../../app/components/PlayerQuickProfile")>(
   "app/components/PlayerQuickProfile.tsx", {},
 )
+const { default: PositionMap } = loadCatalogModule<typeof import("../../../app/components/PlayerPositions")>(
+  "app/components/PlayerPositions.tsx", {},
+)
 
 for (const locale of ["pt", "en"] as const) {
   test(`${locale}: economic definition list preserves values, zero and missing without source labels`, () => {
@@ -63,12 +66,24 @@ test("no secondary position means exactly one primary badge", () => {
   assert.doesNotMatch(html, /title="Posição secundária"/)
 })
 
-test("header groups unique primary/secondary badges before the player name", () => {
+test("header and map highlight only the highest-scoring registered secondary", () => {
   const player = mapDatabasePlayer(catalogPlayer({ position: "MC", secondaryPosition: "VOL", secondaryPositions: ["VOL", "MEI", "MC"] }))
+  assert.equal(positions.getBestProfileSecondary(player), "MEI")
   const html = renderToStaticMarkup(createElement(Header, { player }))
-  assert.equal((html.match(/title="Posição secundária"/g) ?? []).length, 2)
+  assert.equal((html.match(/title="Posição secundária"/g) ?? []).length, 1)
   assert.ok(html.indexOf("playerPositionPrimary") < html.indexOf("playerPositionSecondary"))
   assert.ok(html.indexOf(">MEI</a>") >= 0 && html.indexOf(">MEI</a>") < html.indexOf("<h1>"))
+  for (const locale of ["pt", "en"] as const) {
+    const pitch = renderToStaticMarkup(createElement(PositionMap, { locale, player }))
+    assert.equal((pitch.match(/data-position-type="secondary"/g) ?? []).length, 1)
+    assert.match(pitch, /data-position="MEI" data-position-type="secondary"/)
+    for (const position of ["SA", "ME", "MD"]) {
+      assert.match(pitch, new RegExp(`data-position="${position}"[^>]*><span>[^<]+</span><strong>\\d+</strong>`))
+    }
+    const none = { ...player, secondaryPosition: undefined, secondaryPositions: [] }
+    assert.doesNotMatch(renderToStaticMarkup(createElement(PositionMap, { locale, player: none })), /data-position-type="secondary"/)
+  }
+  assert.deepEqual(player.secondaryPositions, ["VOL", "MEI", "MC"])
 })
 
 test("header keeps EA overall primary and renders only supplied league text without a guessed logo", () => {
@@ -77,7 +92,7 @@ test("header keeps EA overall primary and renders only supplied league text with
   const html = renderToStaticMarkup(createElement(Header, { player }))
   assert.match(html, /OVR EA/)
   assert.match(html, /class="playerHeaderStatMain">85</)
-  assert.match(html, /OVR FutScout: 88/)
+  assert.doesNotMatch(html, /OVR FutScout: 88|Potencial máximo|\+3/)
   assert.match(html, /class="playerHeaderLeague"/)
   assert.match(html, /Liga Teste/)
   assert.match(html, /brandAssetFallback-league/)

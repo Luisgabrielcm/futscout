@@ -46,7 +46,7 @@ test('active Game policy does not copy Real contract or clause into an excluded 
   assert.equal(field(empty, visualText('pt', 'releaseClause')), '—')
   const eligible = renderToStaticMarkup(React.createElement(Header, { player: { ...player, transferContexts: undefined }, economicOverlay, careerEconomics: { active: true } }))
   assert.equal(field(eligible, visualText('pt', 'contractUntil')), '2034')
-  assert.match(eligible, /REAL_ONLY_CONDITION/)
+  assert.match(eligible, /condicional/); assert.doesNotMatch(eligible, /REAL_ONLY_CONDITION/)
   const fromSave = renderToStaticMarkup(React.createElement(Header, { player, economicOverlay, careerEconomics: { active: true,
     view: { source: 'EA SPORTS FC 27', salary: { amount: 321, currency: 'EUR', period: 'WEEK' }, contractYear: 2030,
       clause: { status: 'UNKNOWN', amount: null, currency: null } } } }))
@@ -79,5 +79,5 @@ test('new Real eligibility preserves confirmed contract and clause even outside 
   assert.equal(oldReads, 1)
   assert.match(html, /2034/); assert.doesNotMatch(html, />2029</)
   assert.match(html, /Sem cláusula/); assert.match(html, /321/)
-  assert.match(html, /EA SPORTS FC 27/)
+  assert.doesNotMatch(html, /EA SPORTS FC 27|\/semana/)
 })

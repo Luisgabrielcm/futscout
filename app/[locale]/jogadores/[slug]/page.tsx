@@ -15,6 +15,7 @@ import { manualWage, readManualEconomics } from "../../../../services/adminEcono
 import { readResearchEconomics } from "../../../../services/researchEconomicRead.server"
 import { researchFixedSalary, researchWage } from "../../../../lib/researchEconomic"
 import { publicClause, publicContractUntil, publicEconomicOverlay } from "../../../../lib/publicEconomicOverlay"
+import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
 import PlayerAttributes from "../../../components/PlayerAttributes"
@@ -59,9 +60,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
         <dl className="careerFields" aria-label={visualText(locale, "economicData")}>
-          <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{wage?.value ?? "—"}</dd></div>
+          <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{withoutWeeklyUnit(wage?.value) ?? "—"}</dd></div>
           {fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
-            {(locale === "pt" ? " (referência)" : " (reference)")}
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{publicContractUntil(economic, locale)}</dd></div>
           <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{publicClause(economic, locale)}{economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</dd></div>

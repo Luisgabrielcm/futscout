@@ -27,6 +27,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: EA page has exactly two experience links and keeps attributes and PlayStyles in EA`, async () => {
     const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", {
       "next/navigation": { notFound: () => { throw new Error("NOT_FOUND") } },
+      "../../../../services/fc27EconomicRead.server": { readFC27Economics: async () => undefined },
       "../../../../services/playerService": { getPlayerBySlug: async () => complete },
       "../../../components/PlayerHeader": loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", {
         "../../utils/formatCurrency": { formatCurrency: (value: number) => String(value) },
@@ -52,6 +53,7 @@ for (const locale of ["pt", "en"] as const) {
     const player = realProfile("Rodri", "Barcelona")
     const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/vida-real/page")>("app/[locale]/jogadores/[slug]/vida-real/page.tsx", {
       "next/navigation": { notFound: () => { throw new Error("NOT_FOUND") } },
+      "../../../../components/PlayerPublishedEconomics": { __esModule: true, default: async () => null },
       "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => player },
       "../../../../components/PlayerRealLifeHeader": ({ player: value }: { player: PlayerRealLifeProfile }) => createElement("p", null, `REAL_HEADER:${value.approvedCurrentClub?.name}`),
     })
@@ -64,12 +66,10 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /id="history"/)
     assert.match(html, /id="real-market-title"/)
     assert.match(html, locale === "pt" ? /Valor de mercado verificado indisponível/ : /Verified market value unavailable/)
-    assert.match(html, locale === "pt" ? /Salário observado verificado indisponível/ : /Verified observed salary unavailable/)
-    assert.match(html, locale === "pt" ? /Estimativa FutScout indisponível/ : /FutScout estimate unavailable/)
     assert.doesNotMatch(html, /Fonte de valor real ainda não conectada|Real-world value source is not connected yet/)
     assert.match(html, locale === "pt" ? /Estatísticas indisponíveis/ : /Statistics unavailable/)
     assert.doesNotMatch(html, /contentHash|evidenceHash|providerPlayerId/)
-    assert.doesNotMatch(html, /aria-label="(?:Dados econômicos|Economic data)"|<dt>(?:Salário semanal|Weekly wage)<\/dt>/)
+    assert.match(html, /<dt>(?:Salário semanal|Weekly wage)<\/dt><dd>—<\/dd>/)
   })
 }
 
@@ -84,7 +84,8 @@ test("approved real-club contract covers four promoted players and leaves review
 test("real-life page and metadata preserve the localized 404 contract", async () => {
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/vida-real/page")>("app/[locale]/jogadores/[slug]/vida-real/page.tsx", {
     "next/navigation": { notFound: (): never => { throw new Error("NOT_FOUND") } },
-    "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => null },
+    "../../../../components/PlayerPublishedEconomics": { __esModule: true, default: async () => null },
+      "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => null },
     "../../../../components/PlayerRealLifeHeader": marker("UNREACHABLE"),
   })
   await assert.rejects(page.default({ params: Promise.resolve({ locale: "en", slug: "missing" }) }), /NOT_FOUND/)

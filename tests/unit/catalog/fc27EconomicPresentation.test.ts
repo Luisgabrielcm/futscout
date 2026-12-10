@@ -21,15 +21,15 @@ test('Game integration preserves exact existing market markup and displays year 
   const market = (html: string) => html.match(/<dd class="playerHeaderMarketValue">[\s\S]*?<\/dd>/)?.[0]
   assert.equal(market(before), market(after))
   assert(after.includes('2029')); assert(!after.includes('01/01/2029')); assert(!after.includes('Sem cláusula'))
-  assert(after.includes('EA SPORTS FC 27'))
+  assert.match(after, /1\.234/); assert.doesNotMatch(after, /EA SPORTS FC 27|\/semana/)
 })
-test('Real principal FC27 salary carries explicit provenance without claiming a real contract', () => {
+test('Real principal FC27 salary keeps the published amount without showing provenance', () => {
   for (const locale of ['pt', 'en'] as const) {
     const html = renderToStaticMarkup(React.createElement(Career, { locale, catalogClub: null,
       economics: careerEconomicCells(view, locale, 'REAL'), data: { source: 'verified-real', salary: {
         nature: 'OBSERVED', publicationAllowed: true, amount: 9876, currency: 'EUR', period: 'week', source: 'Verified real' } } }))
-    assert(!html.includes('Verified real')); assert(html.includes('2029')); assert(html.includes('EA SPORTS FC 27'))
-    assert(html.includes(locale === 'pt' ? 'não é contrato real confirmado' : 'not a verified real contract'))
+    assert.match(html, /2029/); assert.match(html, /1[.,]234/)
+    assert.doesNotMatch(html, /Verified real|EA SPORTS FC 27|\/(?:semana|week)/)
   }
 })
 
@@ -38,5 +38,5 @@ test('existing Game wage is preserved when the player is absent from the save', 
   const wage = { playerId: player.id, weeklyEur: 1234, kind: 'ESTIMATE' as const, source: 'FutScout' as const,
     period: null, confidence: 'LOW' as const, contractVerified: false as const }
   const html = renderToStaticMarkup(React.createElement(Header, { player, wage, careerEconomics: { active: true } }))
-  assert(html.includes('FutScout')); assert(html.includes('1.234'))
+  assert.match(html, /1\.234/); assert.doesNotMatch(html, /FutScout|\/semana/)
 })

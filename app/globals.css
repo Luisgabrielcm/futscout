@@ -3814,8 +3814,8 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .playerHeaderLeague { color: var(--gray); font-size: 13px; }
 .playerHeaderMeta > span:nth-child(even) { color: var(--gray); }
 .playerNationality > span { color: inherit; }
-.playerHeaderStats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.playerHeaderStat { min-width: 0; min-height: 112px; padding: 14px 8px; overflow-wrap: anywhere; }
+.playerHeaderStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.playerHeaderStat { min-width: 0; min-height: 86px; padding: 14px 8px; overflow-wrap: anywhere; }
 .playerHeaderStat > span:first-child { letter-spacing: .6px; }
 .playerHeaderMarketValue { font-size: 22px !important; }
 .quickProfileGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3844,7 +3844,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   .playerHeaderPhoto { width: 64px; height: 64px; border-radius: 12px; }
   .playerHeaderPhoto > span { font-size: 30px; }
   .playerHeaderInfo h1 { font-size: 25px; }
-  .playerHeaderStat { min-height: 104px; }
+  .playerHeaderStat { min-height: 78px; }
   .playerHeaderStat strong { font-size: 28px; }
   .playerHeaderMarketValue { font-size: 18px !important; }
   .playerHeaderStat small { font-size: 10px; }
