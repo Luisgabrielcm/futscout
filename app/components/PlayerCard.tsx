@@ -96,12 +96,13 @@ export default function PlayerCard({ locale = "pt",
   const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
   const zeroSalary = !careerEconomicCells?.salary && zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
   const observedSalary = zeroSalary ? null : displaySalary(salary, locale)
-  const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
+  const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale, "week") : null
   const careerSalary = careerEconomicCells?.salary?.value
   const salaryValue = careerSalary ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
   const compactSalary = withoutWeeklyUnit(salaryValue)
-  const weeklyLabel = compactSalary !== salaryValue && (careerSalary !== undefined || !publishedWage)
-  const salaryTitle = weeklyLabel ? visualText(locale, "weeklySalary") : publishedWage?.title ?? visualText(locale, "salary")
+  const isWeekly = compactSalary !== salaryValue
+  const salaryTitle = careerSalary === undefined && publishedWage ? publishedWage.title
+    : visualText(locale, isWeekly ? "weeklySalary" : "salary")
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -256,7 +257,7 @@ export default function PlayerCard({ locale = "pt",
           </div>
 
         </div>
-        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{salaryTitle}</span> <strong>{weeklyLabel ? compactSalary : salaryValue}</strong></p>
+        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{salaryTitle}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
       </Link>
     </article>
   )

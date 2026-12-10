@@ -4,6 +4,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { displaySalary } from "../../../lib/playerCareerPresentation"
 import { careerEconomicCells } from "../../../lib/fc27Economics"
+import { wagePresentation, type PublishedWage } from "../../../lib/wagePublication"
 import type { VerifiedSalary } from "../../../types/playerCareer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
@@ -40,8 +41,36 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(profile.includes(`<dt>${weeklyLabel}</dt><dd>${expected}</dd>`))
     assert.doesNotMatch(card, /\/\s*(?:semana|week)|Synthetic public salary source/)
     assert.doesNotMatch(profile, /Synthetic public salary source/)
-    assert.ok(render(annual).card.includes(`<strong>${expected} / ${locale === "pt" ? "ano" : "year"}</strong>`))
+    assert.ok(render(annual).card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected} / ${locale === "pt" ? "ano" : "year"}</strong>`))
     assert.ok(displaySalary({ ...observed, amount: 0 }, locale))
+  })
+
+  test(`${locale}: known weekly wages keep their tax or estimate label without a repeated unit`, () => {
+    const player = mapDatabasePlayer(catalogPlayer())
+    const base: PublishedWage = { playerId: player.id, weeklyEur: 629383, kind: "ESTIMATE", source: "FutScout",
+      period: null, confidence: "LOW", contractVerified: false }
+    const researched = { ...base, kind: "RESEARCHED", source: "External", sourceUrl: "https://example.invalid/salary" } as const
+    const classification = { taxType: "GROSS", composition: "BASE", method: "RESEARCHED_REFERENCE" } as const
+    const cases = [
+      { wage: { ...researched, classification }, pt: "Salário semanal bruto", en: "Gross weekly salary" },
+      { wage: { ...researched, classification: { ...classification, taxType: "NET" } }, pt: "Salário semanal líquido", en: "Net weekly salary" },
+      { wage: { ...researched, classification: { ...classification, taxType: "UNKNOWN" } },
+        pt: "Referência salarial semanal — base tributária não confirmada", en: "Weekly salary reference — tax basis unconfirmed" },
+      { wage: { ...base, kind: "MANUAL", classification: { taxType: "UNKNOWN", composition: "UNKNOWN", method: "MANUAL_ENTRY" } },
+        pt: "Salário semanal cadastrado — composição não confirmada", en: "Entered weekly salary — composition unconfirmed" },
+      { wage: { ...base, kind: "HISTORICAL_REFERENCE", source: "FootyStats" },
+        pt: "Referência salarial semanal — composição não confirmada", en: "Weekly salary reference — composition unconfirmed" },
+      { wage: { ...base, simulationOnly: true },
+        pt: "Estimativa salarial semanal para simulação", en: "Weekly salary estimate for simulation" },
+      { wage: base, pt: "Salário semanal estimado — composição não confirmada", en: "Estimated weekly salary — composition unconfirmed" },
+    ] as const satisfies readonly { wage: PublishedWage; pt: string; en: string }[]
+    const expected = locale === "pt" ? "€ 629.383" : "€ 629,383"
+    for (const { wage, ...labels } of cases) {
+      const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale, wage }))
+      assert.ok(html.includes(`<span>${labels[locale]}</span> <strong>${expected}</strong>`))
+      assert.doesNotMatch(html, /\/\s*(?:semana|week)|example\.invalid|FootyStats/)
+      assert.equal(wagePresentation(wage, player.id, locale)?.value, `${expected}/${locale === "pt" ? "semana" : "week"}`)
+    }
   })
 
   test(`${locale}: FC27 card keeps the published amount without a source or repeated weekly unit`, () => {
