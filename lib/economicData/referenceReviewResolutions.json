@@ -49,6 +49,22 @@
       "contentHash": "54be3a582d539b02b6f708262500dc6f3a075de790878e8b127c8c02cc9215db",
       "priorDecisionHash": "91c660890880c1c61f1953fa941fd041e158c0e859bf11f5119869ac34b06633",
       "resolution": "OWNER_APPROVED_CC0_REFERENCE_SUPERSEDES_THIS_LEGACY_ESTIMATE_REVIEW_ONLY"
+    },
+    {
+      "playerId": "cmtbq6jp602o3pkucfm739amw",
+      "eaId": "278247",
+      "provider": "INDIEAPIS_FOTMOB_DATED",
+      "contentHash": "c1eee9ef6d30e9dcd3beca2627badfb2bbee6277178f9b4886ded19b827b6032",
+      "priorDecisionHash": "e4fe5f22c9c4479750ea1bef261b56185db36c509b6cbd140f1aa455d0dd5c76",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
+    },
+    {
+      "playerId": "cmt9g5uaz03fq1suc2hth0953",
+      "eaId": "260162",
+      "provider": "INDIEAPIS_TRANSFERMARKT_DATED",
+      "contentHash": "c9302b10592cc50b4669ba813d0b62aa45a4a47d0f87ecff55715386173f99f3",
+      "priorDecisionHash": "49336c7d703a535ea35eaa2c863f49e3d240e65a167ec1daf5792042ca2f7a51",
+      "resolution": "LEGACY_ESTIMATE_REVIEW_SUPERSEDED_FOR_EXACT_EXTERNAL_REFERENCE_ONLY"
     }
   ]
 }
