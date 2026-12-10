@@ -190,74 +190,16 @@ export default function PlayerCard({ locale = "pt",
             <CountryFlag locale={locale} country={nationality} /></div>
         </div>
 
-        {/* ==================================
-            OVERALL
-        ================================== */}
-
-        <div
-          className="overallArea"
-        >
-          <div>
-            <span
-              className="smallLabel"
-            >
-              OVR EA
-            </span>
-
-            <strong>
-              {baseOverall}
-            </strong>
+        {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}
+        {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}</p>}
+        <div className="playerCardMetrics">
+          <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
+          <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
+          <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
+            <strong className="marketValue">{marketValue !== null ? formatCurrency(marketValue, locale) : "—"}</strong>
           </div>
-
+          <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{salaryTitle}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
         </div>
-
-        {/* ==================================
-            DETALHES
-        ================================== */}
-
-        <div
-          className="playerDetails"
-        >
-          {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}
-          {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}</p>}
-          <div>
-            <span>
-              {t(locale, "Potencial")}</span>
-
-            <strong>
-              {
-                playerPotential
-              }
-            </strong>
-          </div>
-
-        </div>
-
-        {/* ==================================
-            MERCADO
-        ================================== */}
-
-        <div
-          className="marketArea"
-        >
-          <div>
-            <span
-              className="marketLabel"
-            >
-              {t(locale, "Valor de mercado")}</span>
-
-            <strong
-              className="marketValue"
-            >
-              {marketValue !==
-              null
-                ? formatCurrency(marketValue, locale)
-                : "—"}
-            </strong>
-          </div>
-
-        </div>
-        <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{salaryTitle}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
       </Link>
     </article>
   )
