@@ -6,6 +6,12 @@ export default function EstimatedValueNote({ provider, value, required = false, 
   source?: unknown; required?: boolean; provider?: string; value: number | null | undefined; locale?: Locale;
 }) {
   const valuationDate = source && typeof source === 'object' && 'valuationDate' in source && typeof source.valuationDate === 'string' ? source.valuationDate : null
+  if (value != null && (provider === 'APISH_TRANSFERMARKT_DATED' || provider === 'HF_TRANSFERMARKT_DATED')) {
+    const sourceUrl = source && typeof source === 'object' && 'sourceUrl' in source && typeof source.sourceUrl === 'string' ? source.sourceUrl : null
+    return <small className="estimatedValueNote" style={{display:'block'}}>
+      {locale === 'en' ? 'External market reference' : 'Referência externa de mercado'} · {sourceUrl ? <a href={sourceUrl}>Transfermarkt</a> : 'Transfermarkt'} · {valuationDate} · {provider === 'APISH_TRANSFERMARKT_DATED' ? 'via API.SH' : <><a href="https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11">minmaxxxer / Hugging Face</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {locale === 'en' ? 'Selected records matched to EA IDs, shown in EUR.' : 'Registros selecionados, associados aos IDs EA e apresentados em EUR.'}</>}
+    </small>
+  }
   const historicalSources: Record<string, [string,string]> = {
     CUMETTI_TRANSFERMARKT_HISTORICAL: ['Tiago Cumetti · Football Transfers Dataset (2005–2024)', 'https://doi.org/10.5281/zenodo.17921143'],
     HF_TRANSFERMARKT_HISTORICAL: ['minmaxxxer · Transfermarkt Player Market Values', 'https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11'],

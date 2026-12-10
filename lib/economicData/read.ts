@@ -55,7 +55,7 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
     const hold = publicationHoldFor(player.id, player.externalId, state)
     if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount)) return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
     return { ...base, marketValue: value, marketCurrency: 'EUR', marketValueReadState: 'READY' as const,
-      economicMarketValue: { ...metadata!, noticeRequired:true, method:'HISTORICAL_EXTERNAL_REFERENCE', valuationDate:ref.date, publicationPolicyVersion:current?.policyVersion } }
+      economicMarketValue: { ...metadata!, noticeRequired:true, method:state.provider.endsWith('_DATED') ? 'DATED_EXTERNAL_REFERENCE' : 'HISTORICAL_EXTERNAL_REFERENCE', sourceUrl:'sourceUrl' in ref && typeof ref.sourceUrl === 'string' ? ref.sourceUrl : undefined, valuationDate:ref.date, publicationPolicyVersion:current?.policyVersion } }
   }
   if (state.provider === DATASET_REFERENCE_PROVIDER) {
     const ref = approvedDatasetReference(player.id, player.externalId, state.contentHash, current?.policyVersion)
