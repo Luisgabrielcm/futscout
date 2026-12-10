@@ -563,6 +563,24 @@ export function getTransferMarketPlayers(input: GetPlayersParams = {}) {
    PLAYER BY SLUG
 ======================================== */
 
+export function getSimilarGamePlayers(player: Pick<Player, "id" | "position" | "baseOverall">) {
+  return prisma.player.findMany({
+    where: {
+      id: { not: player.id },
+      eaImportVisibility: "PUBLIC",
+      externalId: { not: null },
+      position: player.position,
+      officialOverall: { gte: Math.max(1, player.baseOverall - 4), lte: player.baseOverall + 4 },
+    },
+    orderBy: [{ officialOverall: "desc" }, { name: "asc" }, { id: "asc" }],
+    take: 8,
+    select: {
+      id: true, slug: true, name: true, imageUrl: true, officialOverall: true, potential: true,
+      position: true, secondaryPosition: true, secondaryPositions: true,
+    },
+  })
+}
+
 export const getPlayerBySlug = cache(async function getPlayerBySlug(
   slug: string
 ): Promise<PlayerProfile | null> {

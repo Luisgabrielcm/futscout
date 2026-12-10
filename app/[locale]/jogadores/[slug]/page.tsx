@@ -23,6 +23,7 @@ import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttr
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
+import SimilarGamePlayers from "../../../components/SimilarGamePlayers"
 import PlayerPositions from "../../../components/PlayerPositions"
 import PlayerFcIq from '../../../components/PlayerFcIq'
 import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
@@ -116,6 +117,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     {!isGoalkeeper && <section className="profileSection" data-domain="ea">
       <ScoutAnalysis locale={locale} player={player} />
     </section>}
+    <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
   </main>
 }
 

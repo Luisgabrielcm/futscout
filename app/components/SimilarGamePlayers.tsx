@@ -1,0 +1,37 @@
+import Link from "next/link"
+import { playerProfileHref } from "../../lib/connectedNavigation"
+import type { Locale } from "../../lib/i18n"
+import { displayPosition } from "../../lib/i18n/presentation"
+import { getSimilarGamePlayers } from "../../services/playerService"
+import type { Player } from "../../types/player"
+import PlayerImage from "./PlayerImage"
+
+export default async function SimilarGamePlayers({ player, locale, catalogContext }: {
+  player: Pick<Player, "id" | "position" | "baseOverall">
+  locale: Locale
+  catalogContext?: string
+}) {
+  const players = await getSimilarGamePlayers(player)
+  if (players.length === 0) return null
+
+  const title = locale === "pt" ? "Jogadores semelhantes" : "Similar players"
+  return <section className="profileSection" data-domain="ea" aria-labelledby="similar-game-players">
+    <h2 id="similar-game-players">{title}</h2>
+    <ul className="similarPlayersStrip" aria-labelledby="similar-game-players">
+      {players.map(candidate => {
+        const positions = new Set([candidate.position, ...candidate.secondaryPositions, candidate.secondaryPosition])
+        return <li key={candidate.id}>
+          <Link className="similarPlayer" href={playerProfileHref(locale, candidate.slug, catalogContext)} prefetch={false}>
+            <PlayerImage locale={locale} src={candidate.imageUrl ?? undefined} alt="" fallbackText="" className="similarPlayerPhoto" fallbackClassName="similarPlayerPhoto" width={48} height={48} loading="lazy" />
+            <strong className="similarPlayerName">{candidate.name}</strong>
+            <span className="similarPlayerPositions">{[...positions].filter(position => position !== null).map(position => displayPosition(position, locale)).join(" · ")}</span>
+            <dl>
+              <div><dt>OVR EA</dt><dd>{candidate.officialOverall}</dd></div>
+              <div><dt>{locale === "pt" ? "Potencial" : "Potential"}</dt><dd>{candidate.potential ?? "—"}</dd></div>
+            </dl>
+          </Link>
+        </li>
+      })}
+    </ul>
+  </section>
+}

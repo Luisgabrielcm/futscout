@@ -4154,3 +4154,36 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 }
 .playerCardMetrics span { margin: 0; color: var(--gray); font-size: 10px; }
 .playerCardMetrics strong { font: 700 18px/1.2 var(--font-sans); }
+
+.similarPlayersStrip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(144px, 26%, 180px);
+  gap: 12px;
+  margin: 0;
+  padding: 4px 4px 12px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.similarPlayersStrip > li { min-width: 0; scroll-snap-align: start; }
+
+.similarPlayer {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+  color: inherit;
+  border: 1px solid rgba(230, 223, 202, .2);
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.similarPlayer:hover, .similarPlayer:focus-visible { border-color: currentColor; }
+.similarPlayerPhoto { width: 48px; height: 48px; object-fit: contain; }
+.similarPlayerName, .similarPlayerPositions { overflow-wrap: anywhere; }
+.similarPlayerPositions, .similarPlayer dt { font-size: .75rem; }
+.similarPlayer dl { display: flex; gap: 12px; margin: 0; }
+.similarPlayer dd { margin: 0; font-weight: 700; }

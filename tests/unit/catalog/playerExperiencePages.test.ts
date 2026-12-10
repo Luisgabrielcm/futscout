@@ -35,6 +35,7 @@ for (const locale of ["pt", "en"] as const) {
       }).default, "../../../components/PlayerActions": marker("ACTIONS"),
       "../../../components/PlayerQuickProfile": marker("QUICK"), "../../../components/PlayerPositions": marker("POSITIONS"),
       "../../../components/PlayerAttributes": marker("ATTRIBUTES"), "../../../components/PlayerGoalkeeperAttributes": marker("GK_ATTRIBUTES"), "../../../components/PlayerPlayStyles": marker("PLAYSTYLES"),
+      "../../../components/SimilarGamePlayers": marker("SIMILAR_GAME"),
       "../../../components/ScoutAnalysis": marker("ANALYSIS"), "../../../components/GoalkeeperScoutAnalysis": marker("GK_ANALYSIS"),
     })
     const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "rodri" }) }))
@@ -47,6 +48,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-domain="real"|id="statistics"|id="history"/)
     assert.match(html, /Manchester City/)
+    assert.match(html, /ATTRIBUTES[\s\S]*PLAYSTYLES[\s\S]*ANALYSIS[\s\S]*SIMILAR_GAME[\s\S]*<\/main>/)
   })
 
   test(`${locale}: real-life page renders approved Barcelona independently from EA Manchester City`, async () => {
@@ -60,6 +62,7 @@ for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "rodri" }) }))
     assert.match(html, /REAL_HEADER:Barcelona/)
     assert.match(html, /Manchester City/)
+    assert.doesNotMatch(html, /similar-game-players|SIMILAR_GAME/)
     assert.match(html, /Barcelona/)
     assert.match(html, /data-domain="real"/)
     assert.match(html, /id="statistics"/)
