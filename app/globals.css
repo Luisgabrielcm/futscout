@@ -4208,10 +4208,10 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 }
 
 .gameProfileHeader .careerFields > div { min-width: 0; overflow-wrap: anywhere; }
-.gameProfileHeader .playerHeaderPosition[data-position-family="attack"] { color: #fff; background: #0753a0; border-color: #5aaaff; }
-.gameProfileHeader .playerHeaderPosition[data-position-family="midfield"] { color: #eaffea; background: #145826; border-color: #68cb78; }
-.gameProfileHeader .playerHeaderPosition[data-position-family="defense"] { color: #1e1700; background: #f5cc52; border-color: #f5cc52; }
-.gameProfileHeader .playerHeaderPosition[data-position-family="goalkeeper"] { color: #fff; background: #752740; border-color: #ee87a8; }
+.playerHeaderPosition[data-position-family="attack"] { color: #fff; background: #0753a0; border-color: #5aaaff; }
+.playerHeaderPosition[data-position-family="midfield"] { color: #eaffea; background: #145826; border-color: #68cb78; }
+.playerHeaderPosition[data-position-family="defense"] { color: #1e1700; background: #f5cc52; border-color: #f5cc52; }
+.playerHeaderPosition[data-position-family="goalkeeper"] { color: #fff; background: #752740; border-color: #ee87a8; }
 
 .gameProfileFacts {
   display: grid;
@@ -4237,6 +4237,9 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .gameProfileRoles > .profileSection p { margin: 4px 0; }
 .gameTeams h3 { margin: 0 0 8px; font-size: .9rem; }
 .gameTeamIdentity { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.gameCountryLink { min-height: 44px; padding-inline: 6px; text-decoration: underline; text-underline-offset: .2em; border-radius: 4px; }
+.gameCountryLink:active, .gameCountryLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.similarPlayerPositions { display: flex; flex-wrap: wrap; gap: 4px; }
 .gameTeamIdentity .countryFlag { width: 44px; height: 30px; object-fit: contain; }
 .gameTeamFields { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 0; font-size: .875rem; }
 .gameTeamCompetition { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; font-size: .875rem; }

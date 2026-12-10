@@ -576,10 +576,14 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
     },
     select: {
       id: true, slug: true, name: true, imageUrl: true, officialOverall: true, potential: true,
+      currentFutscoutPotential: futscoutPotentialReadSelect,
       position: true, secondaryPosition: true, secondaryPositions: true,
     },
   })
   return selectSimilarGamePlayers({ ...player, officialOverall: player.baseOverall }, candidates)
+    .map(({ currentFutscoutPotential, ...candidate }) => ({ ...candidate,
+      potential: readFutscoutPotential({ potential: candidate.potential, currentFutscoutPotential }).potential,
+    }))
 }
 
 export const getPlayerBySlug = cache(async function getPlayerBySlug(

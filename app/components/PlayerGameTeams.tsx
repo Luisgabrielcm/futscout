@@ -2,7 +2,7 @@ import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
 import { getCountryFlag } from "../../lib/countryFlags"
 import { displayPosition } from "../../lib/i18n/presentation"
-import { entityHref } from "../../lib/connectedNavigation"
+import { entityHref, nationalityHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
 import Link from "next/link"
@@ -64,8 +64,10 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
           const federation = code ? confederations[code] : undefined
           const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
             federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
+          const countryHref = nationalityHref(locale, team.name)
+          const flag = <CountryFlag locale={locale} country={team.name} />
           return <div key={team.eaTeamId}>
-            <div className="gameTeamIdentity"><CountryFlag locale={locale} country={team.name} /></div>
+            {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
             {fields(assignment ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
             <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
           </div>
