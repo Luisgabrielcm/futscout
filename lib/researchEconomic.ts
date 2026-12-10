@@ -176,7 +176,7 @@ export function researchFixedSalary(research: { salary?: { value: SalaryPayload 
   const fixed = salary.value.taxType === "GROSS" && salary.value.composition === "BASE"
   return { title: fixed ? pt ? "Salário bruto fixo estimado" : "Estimated gross base salary"
       : pt ? "Salário semanal estimado" : "Estimated weekly salary",
-    value: `${symbol} ${new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(amount)}/${pt ? "semana" : "week"}`,
+    value: `${symbol} ${new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(amount)}${fixed ? (pt ? "/semana" : "/week") : ""}`,
     detail: fixed ? pt ? "Estimativa da fonte; bônus excluídos" : "Source estimate; bonuses excluded"
       : pt ? "Estimativa da fonte; moeda original, sem conversão" : "Source estimate; original currency, no conversion",
     sourceUrl: salary.sourceUrl }
