@@ -1,5 +1,6 @@
 import { t, type Locale } from "../../lib/i18n"
 import { getBestProfileSecondary, getProfilePositionScore } from "../../lib/playerProfilePositions"
+import { profileScoreTier } from "../../lib/profileRating"
 import { displayPosition } from "../../lib/i18n/presentation"
 
 import type { Player, PlayerPosition } from "../../types/player"
@@ -23,19 +24,6 @@ export default function PlayerPositions({ locale = "pt",
   const slots = pitchSlots.map(([position, slot]) => ({
     position, slot, score: getProfilePositionScore(player, position),
   }))
-  const scores = new Map<PlayerPosition, number>(slots.map(({ position, score }) => [position, score]))
-  const displayed: PlayerPosition[] = secondary ? [player.position, secondary] : [player.position]
-  const alternatives = slots.filter(({ position }) => !displayed.includes(position))
-    .sort((a, b) => b.score - a.score)
-  const bestPositions = [...displayed, ...alternatives.slice(0, 6 - displayed.length).map(({ position }) => position)]
-
-  function getPositionClass(score: number | undefined) {
-    if (score === undefined) return ""
-    if (score >= 85) return "positionHigh"
-    if (score >= 75) return "positionMedium"
-    return "positionLow"
-  }
-
   function getPositionType(position: PlayerPosition) {
     if (position === player.position) return "primary"
     return position === secondary ? "secondary" : "alternative"
@@ -53,7 +41,7 @@ export default function PlayerPositions({ locale = "pt",
         <p>{t(locale, "Adequação estimada pelo FutScout — não são OVRs oficiais da EA.")}</p>
       </div>
 
-      <div className="playerPositionsLayout">
+      <div>
         {/* ===================================
             CAMPO
         ==================================== */}
@@ -67,98 +55,14 @@ export default function PlayerPositions({ locale = "pt",
             const type = getPositionType(position)
             return <div key={position} data-position={position} data-position-type={type}
               title={type === "alternative" ? undefined : t(locale, type === "primary" ? "Principal" : "Secundária")}
-              className={`pitchPosition ${slot} ${getPositionClass(score)} ${type}PitchPosition`}>
+              className={`pitchPosition ${slot} ${profileScoreTier(score)} ${type}PitchPosition`}>
               <span>{displayPosition(position, locale)}</span>
               <strong>{score}</strong>
+              {type !== "alternative" && <small className="pitchPositionMarker" aria-hidden="true">{type === "primary" ? "P" : "S"}</small>}
             </div>
           })}
         </div>
 
-        {/* ===================================
-            POSIÇÕES E ADEQUAÇÃO
-        ==================================== */}
-
-        <div className="bestPositions">
-          <div className="bestPositionsHeader">
-            <span>
-              {t(locale, "POSIÇÕES E ADEQUAÇÃO")}</span>
-
-            <strong>
-              {displayPosition(player.position, locale)}
-            </strong>
-          </div>
-
-          <div className="bestPositionsList">
-            {bestPositions.map(
-              (
-                position,
-                index
-              ) => {
-                const positionType =
-                  getPositionType(
-                    position
-                  )
-
-                return (
-                  <div
-                    key={
-                      position
-                    }
-                    className={`
-                      bestPositionItem
-                      ${
-                        positionType ===
-                        "primary"
-                          ? "primaryPosition"
-                          : ""
-                      }
-                    `}
-                  >
-                    {/* RANK */}
-
-                    <span className="bestPositionRank">
-                      {index + 1}
-                    </span>
-
-                    {/* POSIÇÃO */}
-
-                    <div className="bestPositionInfo">
-                      <span className="bestPositionName">
-                        {
-                          displayPosition(position, locale)
-                        }
-                      </span>
-
-                      {/* PRINCIPAL */}
-
-                      {positionType ===
-                        "primary" && (
-                        <small className="positionTypeLabel primary">
-                          {t(locale, "Principal")}</small>
-                      )}
-
-                      {/* SECUNDÁRIA */}
-
-                      {positionType ===
-                        "secondary" && (
-                        <small className="positionTypeLabel secondary">
-                          {t(locale, "Secundária")}</small>
-                      )}
-                    </div>
-
-                    {/* NOTA */}
-
-                    <strong
-                      className={getPositionClass(scores.get(position))}
-                    >
-                      {scores.get(position) ?? "—"}
-                    </strong>
-                  </div>
-                )
-              }
-            )}
-          </div>
-        </div>
       </div>
     </section>
   )

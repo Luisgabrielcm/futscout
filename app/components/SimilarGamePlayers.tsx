@@ -22,13 +22,14 @@ export default async function SimilarGamePlayers({ player, locale, catalogContex
         const positions = new Set([candidate.position, ...candidate.secondaryPositions, candidate.secondaryPosition])
         return <li key={candidate.id}>
           <Link className="similarPlayer" href={playerProfileHref(locale, candidate.slug, catalogContext)} prefetch={false}>
-            <PlayerImage locale={locale} src={candidate.imageUrl ?? undefined} alt="" fallbackText="" className="similarPlayerPhoto" fallbackClassName="similarPlayerPhoto" width={48} height={48} loading="lazy" />
+            <PlayerImage locale={locale} src={candidate.imageUrl ?? undefined} alt="" fallbackText="" fallback={<span aria-hidden="true">{candidate.name.slice(0, 1)}</span>} className="similarPlayerPhoto" fallbackClassName="similarPlayerPhoto" width={48} height={48} loading="lazy" />
             <strong className="similarPlayerName">{candidate.name}</strong>
             <span className="similarPlayerPositions">{[...positions].filter(position => position !== null).map(position => displayPosition(position, locale)).join(" · ")}</span>
             <dl>
               <div><dt>OVR EA</dt><dd>{candidate.officialOverall}</dd></div>
               <div><dt>{locale === "pt" ? "Potencial" : "Potential"}</dt><dd>{candidate.potential ?? "—"}</dd></div>
             </dl>
+            <span className="similarPlayerCta">{locale === "pt" ? "Ver perfil" : "View profile"} <span aria-hidden="true">→</span></span>
           </Link>
         </li>
       })}

@@ -4187,3 +4187,139 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .similarPlayerPositions, .similarPlayer dt { font-size: .75rem; }
 .similarPlayer dl { display: flex; gap: 12px; margin: 0; }
 .similarPlayer dd { margin: 0; font-weight: 700; }
+
+/* Game profile */
+.gameProfileHeader {
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr);
+  gap: 12px 20px;
+  padding: 14px;
+}
+
+.gameProfileHeader .playerHeaderIdentity { align-items: center; }
+.gameProfileHeader .playerHeaderPhoto { width: 76px; height: 76px; }
+.gameProfileHeader .playerHeaderPositions { margin: 8px 0 0; }
+.gameProfileHeader .playerHeaderStat { min-height: 0; padding: 6px; background: transparent; }
+.gameProfileHeader .careerFields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  gap: 8px;
+}
+
+.gameProfileHeader .careerFields > div { min-width: 0; overflow-wrap: anywhere; }
+.gameProfileHeader .playerHeaderPosition[data-position-family="attack"] { color: #fff; background: #0753a0; border-color: #5aaaff; }
+.gameProfileHeader .playerHeaderPosition[data-position-family="midfield"] { color: #eaffea; background: #145826; border-color: #68cb78; }
+.gameProfileHeader .playerHeaderPosition[data-position-family="defense"] { color: #1e1700; background: #f5cc52; border-color: #f5cc52; }
+.gameProfileHeader .playerHeaderPosition[data-position-family="goalkeeper"] { color: #fff; background: #752740; border-color: #ee87a8; }
+
+.gameProfileFacts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--border);
+}
+
+.gameProfileFacts > div, .gameTeamFields > div { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.gameProfileFacts dt, .gameTeamFields dt, .gameTeamCompetition > span:first-child { color: var(--gray); }
+.gameProfile :is(.gameProfileFacts, .gameTeamFields, .gameAttributesSummary, .gameAttributeGroups) dd { margin: 0; }
+.gameProfile > .playerActions .playerActionButtons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.gameProfile .playerActionButtons button { min-width: 0; min-height: 40px; padding-inline: 6px; overflow-wrap: anywhere; }
+
+.gameProfile > .profileSection { margin-block: 18px; padding-block-start: 14px; border-top: 1px solid var(--border); }
+.gameProfileColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.gameProfileColumns > * { min-width: 0; }
+.gameProfileColumns > :nth-child(2) { padding-inline-start: 20px; border-inline-start: 1px solid var(--border); }
+.gameProfileRoles > .profileSection { margin: 0 0 12px; }
+.gameProfileRoles > .profileSection > div { border-bottom: 1px solid var(--border); padding-block: 5px; }
+.gameProfileRoles > .profileSection p { margin: 4px 0; }
+.gameTeams h3 { margin: 0 0 8px; font-size: .9rem; }
+.gameTeamIdentity { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.gameTeamIdentity .countryFlag { width: 44px; height: 30px; object-fit: contain; }
+.gameTeamFields { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 0; font-size: .875rem; }
+.gameTeamCompetition { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; font-size: .875rem; }
+
+.profileScore {
+  display: inline-block;
+  color: var(--beige-light);
+  min-width: 2.1rem;
+  padding: 1px 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: 5px;
+}
+.gameProfile :is(.profileScore, .pitchPosition).tierElite { color: #f0fff1; background: #145522; }
+.gameProfile :is(.profileScore, .pitchPosition).tierGood { color: #142509; background: #8bdf56; }
+.gameProfile :is(.profileScore, .pitchPosition).tierLimited { color: #261d00; background: #f3cb43; }
+.gameProfile :is(.profileScore, .pitchPosition).tierWeak { color: #fff; background: #b32323; }
+.gameProfile .pitchPosition :is(span, strong) { color: inherit; }
+.gameProfile .pitchPositionMarker {
+  position: absolute; top: -7px; right: -5px; border-radius: 50%;
+  padding: 1px 4px; border: 1px solid #eee; background: #131913; color: #fff; font-size: .65rem;
+}
+.gameProfile .positionPitch { width: 100%; max-width: 440px; margin-inline: auto; }
+.profileRatingScale { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0; padding: 0; font-size: .75rem; }
+.profileRatingScale li { display: flex; align-items: center; gap: 4px; }
+.gamePositionKey { color: var(--gray); font-size: .8rem; margin: 4px 0 0; }
+
+.gameAttributesHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gameAttributesHeading h2, .gameAttributeGroups h3 { margin: 0; }
+.gameAttributesSummary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; text-align: center; padding: 8px 0; border-block: 1px solid var(--border); }
+.gameAttributesSummary dt { font-size: .8rem; overflow-wrap: anywhere; padding-bottom: 4px; }
+.gameAttributesSummary .profileScore { font-size: 1.1rem; }
+.gameAttributeGroups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
+.gameAttributeGroups h3 { font-size: 1rem; }
+.gameAttributeGroups dl { margin: 4px 0 0; font-size: .875rem; }
+.gameAttributeGroups dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1px solid var(--border); padding: 2px 0; }
+.gameAttributeGroups dl dt { overflow-wrap: anywhere; }
+.gameProfile #playstyles .playerPlayStylesGrid,
+.gameProfile #playstyles .scoutAnalysisGrid { grid-template-columns: minmax(0, 1fr); }
+.profileAdvertisement { text-align: center; margin-block: 12px; }
+.profileAdvertisement > span { display: block; color: var(--gray); font-size: .75rem; }
+.profileAdvertisement img { display: block; margin: auto; border-radius: 8px; max-width: 100%; height: auto; }
+
+@media (max-width: 720px) {
+  .gameProfileHeader, .gameProfileColumns { grid-template-columns: minmax(0, 1fr); }
+  .gameProfileColumns { gap: 12px; }
+  .gameProfileColumns > :nth-child(2) { padding-inline-start: 0; border-inline-start: none; }
+  .gameProfileColumns > :nth-child(2) { padding-block-start: 10px; border-top: 1px solid var(--border); }
+  .gameProfileHeader .careerFields, .gameAttributeGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gameProfileFacts, .gameAttributesSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.gameProfile { max-width: 1120px; }
+.gameProfileHeader .playerHeaderStat strong { color: var(--green); }
+.gameProfile .gameAttributesHeading h2 { font-size: 1.35rem; }
+.gameAttributeGroups > div + div { padding-inline-start: 12px; border-inline-start: 1px solid var(--border); }
+.gameAttributeGroups > div > section + section { margin-top: 8px; }
+.gameProfile #playstyles .scoutAnalysisCard {
+  min-height: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.gameProfile #playstyles :is(.scoutAnalysisGrid, .scoutAnalysisList) { gap: 4px; }
+.gameProfile #playstyles .scoutAnalysisLabel { margin-bottom: 4px; }
+.gameProfile #playstyles .playStyleCard { min-height: 0; padding: 6px 8px; gap: 8px; }
+.gameProfile #playstyles .playStyleIcon { width: 32px; height: 32px; flex: 0 0 32px; }
+.gameProfile #playstyles .playStyleIcon img { width: 100%; height: 100%; }
+.gameProfile .similarPlayersStrip { grid-auto-columns: clamp(208px, 33%, 280px); }
+.gameProfile .similarPlayer { grid-template: auto auto auto auto / 52px minmax(0, 1fr); gap: 3px 8px; align-content: start; }
+.gameProfile .similarPlayerPhoto {
+  grid-row: 1 / 5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: var(--surface-light);
+}
+.gameProfile .similarPlayer :is(.similarPlayerName, .similarPlayerPositions, dl, .similarPlayerCta) { grid-column: 2; }
+.similarPlayerCta { font-size: .75rem; color: var(--green); }
+@media (max-width: 720px) {
+  .gameAttributeGroups { grid-template-columns: minmax(0, 1fr); }
+  .gameAttributeGroups > div + div { padding-inline-start: 0; border-inline-start: 0; }
+}

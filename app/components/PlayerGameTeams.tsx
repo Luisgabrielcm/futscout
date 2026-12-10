@@ -1,0 +1,73 @@
+import type { Locale } from "../../lib/i18n"
+import { getCountryFlag } from "../../lib/countryFlags"
+import { displayPosition } from "../../lib/i18n/presentation"
+import { entityHref } from "../../lib/connectedNavigation"
+import type { BoundClub } from "../../lib/jointTransferContexts"
+import type { Player } from "../../types/player"
+import Link from "next/link"
+import ClubBadge from "./ClubBadge"
+import CountryFlag from "./CountryFlag"
+import LeagueLogo from "./LeagueLogo"
+
+// FIFA member-association affiliation. This never supplies player membership.
+const confederationNames = { CAF: "Confederação Africana de Futebol", UEFA: "União das Associações Europeias de Futebol" }
+
+const confederations: Record<string, string> = {
+  EG: "CAF", MA: "CAF", SN: "CAF", DZ: "CAF", TN: "CAF", GH: "CAF", NG: "CAF", CM: "CAF", CI: "CAF", ZA: "CAF",
+  FR: "UEFA", ES: "UEFA", DE: "UEFA", IT: "UEFA", PT: "UEFA", NL: "UEFA", BE: "UEFA", NO: "UEFA", SE: "UEFA",
+  DK: "UEFA", HR: "UEFA", RS: "UEFA", CH: "UEFA", AT: "UEFA", PL: "UEFA", CZ: "UEFA", UA: "UEFA", TR: "UEFA",
+  "GB-ENG": "UEFA", "GB-SCT": "UEFA", "GB-WLS": "UEFA", "GB-NIR": "UEFA", IE: "UEFA",
+  BR: "CONMEBOL", AR: "CONMEBOL", UY: "CONMEBOL", CO: "CONMEBOL", CL: "CONMEBOL", EC: "CONMEBOL",
+  US: "Concacaf", MX: "Concacaf", CA: "Concacaf", JP: "AFC", KR: "AFC", AU: "AFC", SA: "AFC", NZ: "OFC",
+}
+
+export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
+  const pt = locale === "pt"
+  const game = player.transferContexts?.game
+  const context = player.clubContexts?.game
+  const club = game ? game.playingClub : context ? context.club : player.club
+  const projected = game?.playingClub as BoundClub | null | undefined
+  const sameClub = club != null && player.club != null && (club === player.club || ("id" in club && club.id != null && club.id === player.club.id))
+  const league = projected?.league
+  const leagueName = league?.name ?? (sameClub ? player.league : null)
+  const clubHref = entityHref(locale, "clubes", projected?.slug ?? (sameClub ? player.club?.slug : null))
+  const leagueHref = entityHref(locale, "ligas", league?.slug ?? (sameClub ? player.leagueSlug : null))
+  const isFreeAgent = game ? game.clubState === "FREE_AGENT" : context ? context.status === "NG_FA" : player.gameRosterMembership === "NG_FA"
+  const clubName = club?.name ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
+  const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={sameClub ? player.club?.imageUrl : undefined} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
+  const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
+  const teams = game?.nationalTeams ?? []
+  const fields = (position?: string) => <dl className="gameTeamFields">
+    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>—</dd></div>
+    <div><dt>{pt ? "Posição" : "Position"}</dt><dd>{position ?? "—"}</dd></div>
+  </dl>
+
+  return <section className="profileSection gameTeams" aria-labelledby="game-teams-title">
+    <h2 id="game-teams-title">{pt ? "Onde joga e posições" : "Teams and positions"}</h2>
+    <div className="gameProfileColumns">
+      <div>
+        <h3>{pt ? "Clube" : "Club"}</h3>
+        {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
+        {fields(sameClub ? displayPosition(player.position, locale) : undefined)}
+        <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
+          {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
+        </div>
+      </div>
+      <div>
+        <h3>{pt ? "Seleção" : "National team"}</h3>
+        {teams.length === 0 && <><strong>—</strong>{fields()}<div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><span>—</span></div></>}
+        {teams.map(team => {
+          const code = getCountryFlag(team.name)?.code
+          const federation = code ? confederations[code] : undefined
+          const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
+            federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
+          return <div key={team.eaTeamId}>
+            <div className="gameTeamIdentity"><CountryFlag locale={locale} country={team.name} /></div>
+            {fields()}
+            <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
+          </div>
+        })}
+      </div>
+    </div>
+  </section>
+}

@@ -8,9 +8,11 @@ import { useState } from "react"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
 
-export default function PlayerActions({ locale = "pt", slug, name }: { locale?: Locale; slug: string; name: string }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false }: { locale?: Locale; slug: string; name: string; showDislike?: boolean }) {
   const favorites = usePlayerSelections("favorites")
   const comparison = usePlayerSelections("comparison")
+  const dislikes = usePlayerSelections("dislikes")
+  const disliked = dislikes.slugs.includes(slug)
   const [message, setMessage] = useState("")
   const favorite = favorites.slugs.includes(slug)
   const comparing = comparison.slugs.includes(slug)
@@ -38,6 +40,18 @@ export default function PlayerActions({ locale = "pt", slug, name }: { locale?: 
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
+      {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
+        onClick={() => {
+          const result = dislikes.toggle(slug)
+          if (result.status === "full" || result.status === "invalid") {
+            setMessage(locale === "pt" ? "Não foi possível registrar a reação." : "Could not record the reaction.")
+          } else {
+            setMessage(disliked ? (locale === "pt" ? "Reação removida." : "Reaction removed.") :
+              (locale === "pt" ? "Reação registrada neste navegador." : "Reaction recorded in this browser."))
+          }
+        }}>
+        {locale === "pt" ? "Não gostei" : "Dislike"}
+      </button>}
     </div>
     {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))}>
       {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}

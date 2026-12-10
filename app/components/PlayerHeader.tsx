@@ -1,5 +1,5 @@
 import { t, type Locale } from "../../lib/i18n"
-import { displayFoot, displayPosition } from "../../lib/i18n/presentation"
+import { displayPosition } from "../../lib/i18n/presentation"
 
 import type {
   Player,
@@ -10,13 +10,11 @@ import {
 } from "../../utils/formatCurrency"
 
 import PlayerImage from "./PlayerImage"
-import CountryFlag from "./CountryFlag"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { getBestProfileSecondary } from "../../lib/playerProfilePositions"
 import Link from "next/link"
-import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { clubText } from "../../lib/i18n/clubExperience"
-import ClubBadge from "./ClubBadge"
-import LeagueLogo from "./LeagueLogo"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { careerEconomicCells, type CareerEconomicView } from '../../lib/fc27Economics'
@@ -50,41 +48,9 @@ export default function PlayerHeader({ locale = "pt",
   const selectedGame = careerEconomics?.active && careerEconomics.view
   const secondary = getBestProfileSecondary(player)
   const positions = secondary ? [player.position, secondary] : [player.position]
-  const clubHref = entityHref(locale, "clubes", player.club?.slug)
-  const leagueHref = entityHref(locale, "ligas", player.leagueSlug)
-  const countryHref = nationalityHref(locale, player.nationality)
-  /* ========================================
-     DADOS OPCIONAIS
-  ======================================== */
-
-  const age =
-    player.age !== null
-      ? t(locale, "ageYears", { age: player.age })
-      : t(locale, "Idade não informada")
-
-  const height =
-    player.height !== null
-      ? `${player.height} cm`
-      : t(locale, "Altura não informada")
-
-  const preferredFoot =
-    player.preferredFoot
-      ? t(locale, "footLabel", { foot: displayFoot(player.preferredFoot, locale) })
-      : t(locale, "Pé não informado")
-
-  const clubName =
-    player.club?.name ??
-    (player.gameRosterMembership==='NG_FA'?(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)'):t(locale, "Sem clube"))
-
-  const clubIdentity = <><ClubBadge locale={locale} asset={player.club?.asset} name={clubName} className="playerHeaderClubBadge" /><span>{clubName}</span></>
-
-  /* ========================================
-     RENDER
-  ======================================== */
-
   return (
     <section
-      className="playerHeader"
+      className="playerHeader gameProfileHeader"
     >
       {/* ====================================
           IDENTIDADE
@@ -105,58 +71,16 @@ export default function PlayerHeader({ locale = "pt",
         <div
           className="playerHeaderInfo"
         >
+          <h1>{player.name}</h1>
           <div className="playerHeaderPositions" aria-label={t(locale, "Posições do jogador")}>
             {positions.map((position, index) => <Link key={position} href={relatedPlayersHref(locale, { position })}
+              data-position-family={profilePositionFamily(position)}
               className={`playerHeaderPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`}
               title={index === 0 ? t(locale, "Posição principal") : t(locale, "Posição secundária")}>
               {displayPosition(position, locale)}
             </Link>)}
           </div>
 
-          <h1>
-            {player.name}
-          </h1>
-
-          <div
-            className="playerHeaderClub"
-          >
-            <span className="catalogContextLabel">EA FC</span>
-            {clubHref ? <Link href={clubHref} className="playerClubLink">{clubIdentity}</Link> : <div className="playerClubLink">{clubIdentity}</div>}
-            {player.league && (leagueHref ? <Link className="playerHeaderLeague" href={leagueHref}><LeagueLogo locale={locale} name={player.league} asset={player.leagueAsset} size="small" />{player.league}</Link> : <span className="playerHeaderLeague"><LeagueLogo locale={locale} name={player.league} asset={player.leagueAsset} size="small" />{player.league}</span>)}
-          </div>
-
-          <div
-            className="playerHeaderMeta"
-          >
-            <span className="catalogContextLabel">{visualText(locale, "nationality")}</span>
-            {countryHref ? <Link href={countryHref}><CountryFlag locale={locale} country={player.nationality} /></Link> : <CountryFlag locale={locale} country={player.nationality} />}
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {age}
-            </span>
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {height}
-            </span>
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {
-                preferredFoot
-              }
-            </span>
-          </div>
         </div>
       </div>
 
@@ -210,6 +134,7 @@ export default function PlayerHeader({ locale = "pt",
             MERCADO
         ================================== */}
 
+      </div>
         <dl className="careerFields" data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined} aria-label={visualText(locale, "economicData")} style={{ gridColumn: "1 / -1" }}>
           <div>
             <dt>{visualText(locale, "marketValue")}</dt>
@@ -226,7 +151,6 @@ export default function PlayerHeader({ locale = "pt",
             {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && (economicOverlay.clause.conditions || economicOverlay.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
           </dd></div>
         </dl>
-      </div>
     </section>
   )
 }

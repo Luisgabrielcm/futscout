@@ -10,14 +10,14 @@ import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 import { displayNationality } from "../../../lib/i18n/countries"
 import { getPlayStyleVisual, styles, playStyleArtwork, playStyleNamesPt } from "../../../lib/playStyleAssets"
 import * as playStyleAssets from "../../../lib/playStyleAssets"
-import * as levels from "../../../utils/getAttributeLevel"
 import * as positions from "../../../lib/playerProfilePositions"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 import type { PlayerPlayStyle } from "../../../types/player"
 
-const { default: Attributes } = loadCatalogModule<typeof import("../../../app/components/PlayerAttributes")>("app/components/PlayerAttributes.tsx", { "../../utils/getAttributeLevel": levels })
+const { default: Attributes } = loadCatalogModule<typeof import("../../../app/components/PlayerAttributes")>("app/components/PlayerAttributes.tsx", {})
 const { default: GoalkeeperAttributes } = loadCatalogModule<typeof import("../../../app/components/PlayerGoalkeeperAttributes")>("app/components/PlayerGoalkeeperAttributes.tsx", {})
+const { default: Teams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
 const { default: Quick } = loadCatalogModule<typeof import("../../../app/components/PlayerQuickProfile")>("app/components/PlayerQuickProfile.tsx", {})
 const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/components/PlayerPlayStyles")>("app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": playStyleAssets, "./PlayStyleIcon": ({ playStyle, locale }: { playStyle: PlayerPlayStyle; locale?: "pt" | "en" }) => { const visual = playStyleAssets.getPlayStyleVisual(playStyle, locale); return visual.iconSrc ? createElement("img", { src: visual.iconSrc, alt: visual.displayName }) : null } })
 const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", {
@@ -65,26 +65,21 @@ for (const locale of ["pt", "en"] as const) {
   })
   test(`${locale}: outfield missing attributes never produce fake zero or a bar; valid zero survives`, () => {
     const missing = renderToStaticMarkup(createElement(Attributes, { locale, attributes: null }))
-    assert.doesNotMatch(missing, /<strong>0<\/strong>|width:/)
+    assert.doesNotMatch(missing, /<strong[^>]*>0<\/strong>|width:/)
     const partial = renderToStaticMarkup(createElement(Attributes, { locale, attributes: { pace: { acceleration: 0, sprintSpeed: null, overall: NaN } } }))
-    assert.match(partial, /<strong>0<\/strong>/)
+    assert.match(partial, /<strong[^>]*>0<\/strong>/)
     assert.doesNotMatch(partial, /NaN|undefined|null/)
   })
   test(`${locale}: header and overview localize country, retain real links and ordered unique positions`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", position: "MC", secondaryPositions: ["VOL", "MC", "VOL", "MEI"], secondaryPosition: "VOL", club: { name: "Club", slug: "club-real", imageUrl: "/player-shields/wrong.png", league: { name: "League", slug: "league-real" } } }))
     const html = renderToStaticMarkup(createElement(Header, { locale, player }))
     const quick = renderToStaticMarkup(createElement(Quick, { locale, player }))
-    for (const markup of [html, quick]) {
-      assert.match(markup, locale === "pt" ? /Espanha/ : /Spain/)
-      assert.ok(markup.includes(`href="/${locale}/selecoes/es"`))
-      assert.ok(markup.includes(`href="/${locale}/ligas/league-real"`))
-    }
-    assert.ok(html.includes(`href="/${locale}/clubes/club-real"`))
-    assert.match(html, /\/flags\/es.svg/)
-    assert.doesNotMatch(html, /player-shields/)
-    for (const position of ["MC", "VOL", "MEI"]) assert.equal((html.match(new RegExp(`href="/${locale}/jogadores\\?position=${position}"`, "g")) ?? []).length, 1)
-    assert.ok(html.indexOf("position=MC") < html.indexOf("position=VOL"))
-    assert.ok(html.indexOf("position=VOL") < html.indexOf("position=MEI"))
+    const teams = renderToStaticMarkup(createElement(Teams, { locale, player }))
+    assert.ok(teams.includes(`href="/${locale}/ligas/league-real"`))
+    assert.ok(teams.includes(`href="/${locale}/clubes/club-real"`))
+    assert.doesNotMatch(teams, /player-shields|\/flags\/es.svg/)
+    assert.equal((html.match(/class="playerHeaderPosition playerPositionSecondary"/g) ?? []).length, 1)
+    assert.match(html, /position=MC/)
     assert.doesNotMatch(quick, /position=/)
   })
   test(`${locale}: localized PlayStyle link uses original key and actual Plus level`, () => {

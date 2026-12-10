@@ -1,3 +1,4 @@
+import * as profileRating from "../../lib/profileRating"
 import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -99,6 +100,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/playStyleAssets": playStyleAssets,
       "lib/clubPitchLayout": clubPitchLayout,
       "lib/playerProfilePositions": playerProfilePositions,
+      "lib/profileRating": profileRating,
       "lib/i18n/visualRevision": visualRevision,
       "lib/i18n/playerHistory": playerHistory,
       "lib/i18n/playerExperience": playerExperience,
@@ -140,6 +142,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/researchEconomicRead.server") && !Object.hasOwn(allowed, name)) return {
       readResearchEconomics: async () => new Map(),
     }
+    if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
+    if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
@@ -149,7 +153,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (!Object.hasOwn(allowed, name) && component && ["CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component && ["PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {

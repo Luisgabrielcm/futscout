@@ -1,3 +1,4 @@
+import { projectLoanMembership } from "../../../lib/jointTransferLoanSync"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createElement } from "react"
@@ -24,6 +25,8 @@ const { default: QuickProfile } = loadCatalogModule<typeof import("../../../app/
 const { default: PositionMap } = loadCatalogModule<typeof import("../../../app/components/PlayerPositions")>(
   "app/components/PlayerPositions.tsx", {},
 )
+
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
 
 for (const locale of ["pt", "en"] as const) {
   test(`${locale}: economic definition list preserves values, zero and missing without source labels`, () => {
@@ -72,7 +75,7 @@ test("header and map highlight only the highest-scoring registered secondary", (
   const html = renderToStaticMarkup(createElement(Header, { player }))
   assert.equal((html.match(/title="Posição secundária"/g) ?? []).length, 1)
   assert.ok(html.indexOf("playerPositionPrimary") < html.indexOf("playerPositionSecondary"))
-  assert.ok(html.indexOf(">MEI</a>") >= 0 && html.indexOf(">MEI</a>") < html.indexOf("<h1>"))
+  assert.ok(html.indexOf(">MEI</a>") >= 0 && html.indexOf(">MEI</a>") > html.indexOf("<h1>"))
   for (const locale of ["pt", "en"] as const) {
     const pitch = renderToStaticMarkup(createElement(PositionMap, { locale, player }))
     assert.equal((pitch.match(/data-position-type="secondary"/g) ?? []).length, 1)
@@ -93,17 +96,31 @@ test("header keeps EA overall primary and renders only supplied league text with
   assert.match(html, /OVR EA/)
   assert.match(html, /class="playerHeaderStatMain">85</)
   assert.doesNotMatch(html, /OVR FutScout: 88|Potencial máximo|\+3/)
-  assert.match(html, /class="playerHeaderLeague"/)
-  assert.match(html, /Liga Teste/)
-  assert.match(html, /brandAssetFallback-league/)
-  assert.doesNotMatch(html, /<img/)
-  const absent = renderToStaticMarkup(createElement(Header, { player: { ...player, league: null } }))
-  assert.doesNotMatch(absent, /playerHeaderLeague|Liga Teste/)
+  assert.doesNotMatch(html, /Liga Teste/)
+  const teams = renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
+  assert.match(teams, /Liga Teste/)
+  assert.match(teams, /brandAssetFallback-league/)
+  assert.doesNotMatch(teams, /<img/)
+  const absent = renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player: { ...player, league: null } }))
+  assert.doesNotMatch(absent, /Liga Teste/)
 })
 
-test("quick profile retains six factual fields without repeating header positions", () => {
+test("quick profile retains five factual fields without repeating header positions", () => {
   const html = renderToStaticMarkup(createElement(QuickProfile, { player: mapDatabasePlayer(catalogPlayer()) }))
-  for (const label of ["NACIONALIDADE", "LIGA", "ALTURA", "PÉ PREFERIDO", "SKILL MOVES", "PERNA RUIM"]) assert.ok(html.includes(label))
-  assert.equal((html.match(/class="quickProfileItem"/g) ?? []).length, 6)
+  for (const label of ["Idade", "Altura", "Pé preferido", "Fintas", "Perna ruim"]) assert.ok(html.includes(label))
+  assert.equal((html.match(/<dt>/g) ?? []).length, 5)
   assert.doesNotMatch(html, /POSIÇÃO|POSIÇÕES/)
+})
+
+test("Game team uses explicit selection data for CAF and UEFA and leaves unknown shirt and position blank", () => {
+  const player = mapDatabasePlayer(catalogPlayer({ nationality: "Egypt" }))
+  const html = renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
+  assert.doesNotMatch(html, /Egito|CAF/)
+  for (const [name, confederation] of [["Egypt", "CAF"], ["France", "UEFA"]]) {
+    const game = projectLoanMembership({ membership: { eaId: "1", context: "GAME", state: "UNKNOWN", club: null, nationalTeams: [{ eaTeamId: "1", name }] }, loan: null, asOf: "2026-12-10" })
+    const teams = renderToStaticMarkup(createElement(GameTeams, { locale: "en", player: { ...player, transferContexts: { game, real: null } } }))
+    assert.match(teams, new RegExp("<strong>" + confederation))
+    assert.match(teams, /<dt>Shirt<\/dt><dd>—<\/dd>/)
+    assert.match(teams, /<dt>Position<\/dt><dd>—<\/dd>/)
+  }
 })

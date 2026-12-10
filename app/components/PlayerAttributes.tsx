@@ -1,7 +1,8 @@
 import { t, type Locale } from "../../lib/i18n"
 
 import type { PlayerAttributes as PlayerAttributesType } from "../../types/player"
-import { getAttributeLevel } from "../../utils/getAttributeLevel"
+import { profileScoreTier } from "../../lib/profileRating"
+import ProfileRatingScale from "./ProfileRatingScale"
 
 type PlayerAttributesProps = {
   locale?: Locale
@@ -172,69 +173,24 @@ export default function PlayerAttributes({ locale = "pt",
   ]
 
   const isValue = (value: number | null | undefined): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 99
-  return (
-    <section className="playerAttributes">
-      <div className="attributesHeader">
-        <span>{t(locale, "ATRIBUTOS")}</span>
-        <h2>{t(locale, "Desempenho do jogador")}</h2>
-      </div>
-      <div className="attributesList">
-        {attributeGroups.map((attribute) => (
-          <details
-            className="attributeItem"
-            key={attribute.label}
-          >
-            <summary className="attributeSummary">
-              <div className="attributeMain">
-                <div className="attributeInfo">
-                  <span>{attribute.label}</span>
-                  <strong>{isValue(attribute.value) ? attribute.value : "—"}</strong>
-                </div>
-
-                {isValue(attribute.value) && <div className="attributeBar">
-                  <div
-                    className={`attributeBarFill ${getAttributeLevel(
-                      attribute.value
-                    )}`}
-                    style={{
-                      width: `${attribute.value}%`,
-                    }}
-                  />
-                </div>}
-              </div>
-
-              <span className="attributeExpandIcon">
-                +
-              </span>
-            </summary>
-
-            <div className="subAttributes">
-              {attribute.subAttributes.map((subAttribute) => (
-                <div
-                  className="subAttributeItem"
-                  key={subAttribute.label}
-                >
-                  <div className="subAttributeInfo">
-                    <span>{subAttribute.label}</span>
-                    <strong>{isValue(subAttribute.value) ? subAttribute.value : "—"}</strong>
-                  </div>
-
-                  {isValue(subAttribute.value) && <div className="subAttributeBar">
-                    <div
-                      className={`subAttributeBarFill ${getAttributeLevel(
-                        subAttribute.value
-                      )}`}
-                      style={{
-                        width: `${subAttribute.value}%`,
-                      }}
-                    />
-                  </div>}
-                </div>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
+  const score = (value: number | null | undefined) =>
+    <strong className={`profileScore ${isValue(value) ? profileScoreTier(value) : ""}`}>{isValue(value) ? value : "—"}</strong>
+  return <section className="playerAttributes gameAttributes">
+    <div className="gameAttributesHeading">
+      <h2>{t(locale, "Atributos")}</h2>
+      <ProfileRatingScale locale={locale} />
+    </div>
+    <dl className="gameAttributesSummary">
+      {attributeGroups.map(group => <div key={group.label}><dt>{group.label}</dt><dd>{score(group.value)}</dd></div>)}
+    </dl>
+    <div className="gameAttributeGroups">
+      {[attributeGroups.slice(0, 2), attributeGroups.slice(2, 4), attributeGroups.slice(4)].map(column =>
+        <div key={column[0].label}>{column.map(group => <section key={group.label}>
+          <h3>{group.label}</h3>
+          <dl>{group.subAttributes.map(attribute =>
+            <div key={attribute.label}><dt>{attribute.label}</dt><dd>{score(attribute.value)}</dd></div>)}</dl>
+        </section>)}</div>
+      )}
+    </div>
+  </section>
 }

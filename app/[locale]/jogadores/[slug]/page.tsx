@@ -7,7 +7,6 @@ import { t } from "../../../../lib/i18n"
 import { playerCatalogContext, playerCatalogReturnHref } from "../../../../lib/connectedNavigation"
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
-import { playerExperienceText } from "../../../../lib/i18n/playerExperience"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { visualText } from "../../../../lib/i18n/visualRevision"
 import { getPlayerBySlug } from "../../../../services/playerService"
@@ -26,6 +25,9 @@ import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
 import SimilarGamePlayers from "../../../components/SimilarGamePlayers"
 import PlayerPositions from "../../../components/PlayerPositions"
 import PlayerFcIq from '../../../components/PlayerFcIq'
+import ProfileAdSlot from "../../../components/ProfileAdSlot"
+import ProfileRatingScale from "../../../components/ProfileRatingScale"
+import PlayerGameTeams from "../../../components/PlayerGameTeams"
 import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import GoalkeeperScoutAnalysis from "../../../components/GoalkeeperScoutAnalysis"
@@ -78,30 +80,33 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const research = (await readResearchEconomics([player.id])).get(player.id)
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
-  return <main className="playerPage">
+  return <main className="playerPage gameProfile">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
     <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
-    <PlayerActions locale={locale} slug={player.slug} name={player.name} />
+    <PlayerQuickProfile locale={locale} player={player} />
+    <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
-    <section id="ea-sports-fc" className="profileSection" data-domain="ea" aria-labelledby="ea-title">
-      <span className="sectionEyebrow">{playerExperienceText(locale, "eaContext")}</span>
-      <h2 id="ea-title">EA SPORTS FC</h2>
-      <PlayerQuickProfile locale={locale} player={player} />
-      <dl className="careerFields eaCatalogContext">
-        <div><dt>{visualText(locale, "catalogClub")}</dt><dd>{player.transferContexts?.game ? player.transferContexts.game.clubLabel : player.clubContexts ?
-          player.clubContexts.game.status === "CLUB" ? player.clubContexts.game.club!.name :
-          player.clubContexts.game.status === "NG_FA" ? "NG - FA" : "—" : player.club?.name ?? "—"}</dd></div>
-        <div><dt>{visualText(locale, "catalogLeague")}</dt><dd>{player.league ?? "—"}</dd></div>
-      </dl>
-      {isGoalkeeper
-        ? <GoalkeeperScoutAnalysis locale={locale} attributes={player.goalkeeperAttributes ?? null} />
-        : <PlayerPositions locale={locale} player={player} />}
+    <PlayerGameTeams locale={locale} player={player} />
+    <section id="ea-sports-fc" className="profileSection" data-domain="ea" aria-label="EA SPORTS FC">
+      <div className="gameProfileColumns">
+        {isGoalkeeper
+          ? <GoalkeeperScoutAnalysis locale={locale} attributes={player.goalkeeperAttributes ?? null} />
+          : <PlayerPositions locale={locale} player={player} />}
+        <div className="gameProfileRoles">
+          <PlayerFcIq locale={locale} view={player.fcIq} />
+          <ProfileAdSlot locale={locale} slot="roles" />
+        </div>
+      </div>
+      {!isGoalkeeper && <>
+        <ProfileRatingScale locale={locale} />
+        <p className="gamePositionKey">{locale === "pt" ? "P: posição principal EA · S: posição secundária EA" : "P: EA primary position · S: EA secondary position"}</p>
+      </>}
     </section>
 
     <section id="attributes" className="profileSection" data-domain="ea" aria-label={visualText(locale, "attributes")}>
@@ -110,13 +115,11 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         ? <PlayerGoalkeeperAttributes locale={locale} attributes={player.goalkeeperAttributes ?? null} />
         : <PlayerAttributes locale={locale} attributes={player.attributes} />}
     </section>
-    <div id="playstyles" className="profileSection" data-domain="ea">
-      <PlayerFcIq locale={locale} view={player.fcIq} />
+    <div id="playstyles" className="profileSection gameProfileColumns" data-domain="ea">
       <PlayerPlayStyles locale={locale} player={player} />
+      {!isGoalkeeper && <ScoutAnalysis locale={locale} player={player} />}
     </div>
-    {!isGoalkeeper && <section className="profileSection" data-domain="ea">
-      <ScoutAnalysis locale={locale} player={player} />
-    </section>}
+    <ProfileAdSlot locale={locale} slot="analysis" />
     <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
   </main>
 }
