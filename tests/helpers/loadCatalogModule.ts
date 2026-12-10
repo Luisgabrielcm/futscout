@@ -1,3 +1,4 @@
+import * as eaGameTeamAssignments from "../../lib/eaGameTeamAssignments"
 import * as fcIqLanguage from "../../lib/i18n/fcIq"
 import * as similarGamePlayers from "../../lib/similarGamePlayers"
 import * as profileRating from "../../lib/profileRating"
@@ -103,6 +104,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/clubPitchLayout": clubPitchLayout,
       "lib/playerProfilePositions": playerProfilePositions,
       "lib/profileRating": profileRating,
+      "lib/eaGameTeamAssignments": eaGameTeamAssignments,
       "lib/i18n/fcIq": fcIqLanguage,
       "lib/similarGamePlayers": similarGamePlayers,
       "lib/i18n/visualRevision": visualRevision,

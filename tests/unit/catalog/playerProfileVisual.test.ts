@@ -124,3 +124,38 @@ test("Game team uses explicit selection data for CAF and UEFA and leaves unknown
     assert.match(teams, /<dt>Position<\/dt><dd>—<\/dd>/)
   }
 })
+
+test("Game kit and position render independently from the exact roster and team", () => {
+  const player = mapDatabasePlayer(catalogPlayer())
+  const snapshot = {
+    version: "1199",
+    contentHash: "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    effectiveAt: null,
+  }
+  for (const [eaId, clubId, clubName, nationalId, nationalName, expected] of [
+    ["209331", "436", "Trabzonspor", "111130", "Egypt", ["MD", "RM", "MEI", "CAM"]],
+    ["231747", "243", "Real Madrid", "1335", "France", ["ATA", "ST", "ATA", "ST"]],
+  ] as const) {
+    const club: { id: string; eaId: string; name: string } = { id: "club", eaId: clubId, name: clubName }
+    const game = projectLoanMembership({
+      membership: { eaId, context: "GAME", state: "CLUB", club, nationalTeams: [{ eaTeamId: nationalId, name: nationalName }] },
+      loan: null, asOf: "2026-12-10",
+    })
+    game.evidence = { snapshot, url: "https://eafc27.content.easports.com", contentHash: snapshot.contentHash, evidenceDate: null, consultedAt: "2026-11-27" }
+    for (const [i, locale] of (["pt", "en"] as const).entries()) {
+      const markup = (context: typeof game) => renderToStaticMarkup(createElement(GameTeams, {
+        locale, player: { ...player, transferContexts: { game: context, real: null } },
+      }))
+      const fields = (html: string) => [...html.matchAll(/<dl class="gameTeamFields">[\s\S]*?<\/dl>/g)]
+        .map(([group]) => [...group.matchAll(/<dd>([^<]+)<\/dd>/g)].map(value => value[1]))
+      assert.deepEqual(fields(markup(game)), [["10", expected[i]], ["10", expected[i + 2]]])
+      const otherClub = { ...club, eaId: "999" }
+      assert.deepEqual(fields(markup({ ...game, playingClub: otherClub })), [["—", "—"], ["10", expected[i + 2]]])
+      assert.deepEqual(fields(markup({ ...game, nationalTeams: [{ eaTeamId: "999", name: nationalName }] })), [["10", expected[i]], ["—", "—"]])
+      assert.deepEqual(fields(markup({ ...game, evidence: { ...game.evidence, snapshot: { ...snapshot, version: "1200" } } })), [["—", "—"], ["—", "—"]])
+      assert.deepEqual(fields(markup({ ...game, eaId: "1" })), [["—", "—"], ["—", "—"]])
+      assert.deepEqual(fields(markup({ ...game, evidence: { ...game.evidence, snapshot: { ...snapshot, contentHash: "0".repeat(64) } } })), [["—", "—"], ["—", "—"]])
+      assert.deepEqual(fields(markup({ ...game, displayContext: "FUTSCOUT_PROJECTED" })), [["—", "—"], ["—", "—"]])
+    }
+  }
+})

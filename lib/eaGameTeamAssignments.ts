@@ -1,0 +1,22 @@
+import type { JointTransferViews, BoundClub } from "./jointTransferContexts"
+import type { PlayerPosition } from "../types/player"
+
+// EA SPORTS FC 27 PC64 MAIN, Squads 1199. Source and raw columns are recorded
+// in docs/fc27-team-fields-1199.md. These are per-team roster assignments.
+const version = "1199"
+const contentHash = "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864"
+type Assignment = { shirt: number; position: PlayerPosition }
+type Evidence = Record<"club" | "national", Record<string, Assignment>>
+const rows: Record<string, Evidence> = {
+  "209331": { club: { "436": { shirt: 10, position: "MD" } }, national: { "111130": { shirt: 10, position: "MEI" } } },
+  "231747": { club: { "243": { shirt: 10, position: "ATA" } }, national: { "1335": { shirt: 10, position: "ATA" } } },
+}
+
+export function gameTeamAssignment(game: JointTransferViews["game"] | undefined, context: keyof Evidence, teamId?: string) {
+  const snapshot = game?.evidence?.snapshot
+  if (!game || game.displayContext !== "GAME" || snapshot?.version !== version ||
+      snapshot.contentHash !== contentHash || !teamId) return undefined
+  const matches = context === "club" ? game.clubState === "CLUB" && (game.playingClub as BoundClub | null)?.eaId === teamId
+    : game.nationalTeams.some(team => team.eaTeamId === teamId)
+  return matches ? rows[game.eaId]?.[context][teamId] : undefined
+}

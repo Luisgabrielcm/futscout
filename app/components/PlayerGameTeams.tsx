@@ -1,3 +1,4 @@
+import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
 import { getCountryFlag } from "../../lib/countryFlags"
 import { displayPosition } from "../../lib/i18n/presentation"
@@ -37,8 +38,9 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={sameClub ? player.club?.imageUrl : undefined} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
   const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
   const teams = game?.nationalTeams ?? []
-  const fields = (position?: string) => <dl className="gameTeamFields">
-    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>—</dd></div>
+  const clubAssignment = gameTeamAssignment(game, "club", projected?.eaId ?? undefined)
+  const fields = (position?: string, shirt?: number) => <dl className="gameTeamFields">
+    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>{shirt ?? "—"}</dd></div>
     <div><dt>{pt ? "Posição" : "Position"}</dt><dd>{position ?? "—"}</dd></div>
   </dl>
 
@@ -48,7 +50,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
-        {fields(sameClub ? displayPosition(player.position, locale) : undefined)}
+        {fields(clubAssignment ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
@@ -57,13 +59,14 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <h3>{pt ? "Seleção" : "National team"}</h3>
         {teams.length === 0 && <><strong>—</strong>{fields()}<div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><span>—</span></div></>}
         {teams.map(team => {
+          const assignment = gameTeamAssignment(game, "national", team.eaTeamId)
           const code = getCountryFlag(team.name)?.code
           const federation = code ? confederations[code] : undefined
           const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
             federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
           return <div key={team.eaTeamId}>
             <div className="gameTeamIdentity"><CountryFlag locale={locale} country={team.name} /></div>
-            {fields()}
+            {fields(assignment ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
             <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
           </div>
         })}
