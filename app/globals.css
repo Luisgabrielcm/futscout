@@ -4326,3 +4326,17 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
   .gameAttributeGroups { grid-template-columns: minmax(0, 1fr); }
   .gameAttributeGroups > div + div { padding-inline-start: 0; border-inline-start: 0; }
 }
+
+.gameRoleList { list-style: none; padding: 0; margin-block: 8px 0; }
+.gameRoleList li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding-block: 6px; border-bottom: 1px solid var(--border); }
+.gameRoleFamiliarity { color: var(--green); white-space: nowrap; }
+.gameAttributeRows { margin: 4px 0 0; font-size: .9rem; }
+.gameAttributeRows > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--border); padding: 5px 0; }
+.gameAttributeRows dt { color: var(--beige-light); overflow-wrap: anywhere; }
+.gameAttributeRows dd, .gameAttributesSummary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.gameAttributesSummary dd { text-align: center; }
+.gameGoalkeeperRows { max-width: 620px; }
+@media (max-width: 720px) {
+  .gameAttributeGroups { grid-template-columns: minmax(0, 1fr); }
+  .gameAttributeGroups > div + div { padding-inline-start: 0; border-inline-start: 0; }
+}

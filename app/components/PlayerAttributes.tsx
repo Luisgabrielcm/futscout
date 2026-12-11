@@ -175,22 +175,24 @@ export default function PlayerAttributes({ locale = "pt",
   const isValue = (value: number | null | undefined): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 99
   const score = (value: number | null | undefined) =>
     <strong className={`profileScore ${isValue(value) ? profileScoreTier(value) : ""}`}>{isValue(value) ? value : "—"}</strong>
+  const groups = attributeGroups.map(group => ({ ...group, subAttributes: group.subAttributes.filter(attribute => isValue(attribute.value)) }))
+    .filter(group => isValue(group.value) || group.subAttributes.length > 0)
   return <section className="playerAttributes gameAttributes">
     <div className="gameAttributesHeading">
       <h2>{t(locale, "Atributos")}</h2>
       <ProfileRatingScale locale={locale} />
     </div>
-    <dl className="gameAttributesSummary">
-      {attributeGroups.map(group => <div key={group.label}><dt>{group.label}</dt><dd>{score(group.value)}</dd></div>)}
-    </dl>
-    <div className="gameAttributeGroups">
-      {[attributeGroups.slice(0, 2), attributeGroups.slice(2, 4), attributeGroups.slice(4)].map(column =>
+    {groups.some(group => isValue(group.value)) && <dl className="gameAttributesSummary">
+      {groups.filter(group => isValue(group.value)).map(group => <div key={group.label}><dt>{group.label}</dt><dd>{score(group.value)}</dd></div>)}
+    </dl>}
+    {groups.some(group => group.subAttributes.length > 0) && <div className="gameAttributeGroups">
+      {[groups.slice(0, 2), groups.slice(2, 4), groups.slice(4)].map(column => column.filter(group => group.subAttributes.length > 0)).filter(column => column.length > 0).map(column =>
         <div key={column[0].label}>{column.map(group => <section key={group.label}>
           <h3>{group.label}</h3>
-          <dl>{group.subAttributes.map(attribute =>
+          <dl className="gameAttributeRows">{group.subAttributes.map(attribute =>
             <div key={attribute.label}><dt>{attribute.label}</dt><dd>{score(attribute.value)}</dd></div>)}</dl>
         </section>)}</div>
       )}
-    </div>
+    </div>}
   </section>
 }

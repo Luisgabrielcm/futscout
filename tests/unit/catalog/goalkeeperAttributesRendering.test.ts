@@ -25,6 +25,10 @@ test("renders the five persisted goalkeeper attributes in PT and EN without inve
     assert.match(pt, new RegExp(label))
   for (const label of ["Diving", "Handling", "Kicking", "Positioning", "Reflexes"])
     assert.match(en, new RegExp(label))
+  for (const html of [pt, en]) {
+    assert.equal((html.match(/<dd><strong class="profileScore /g) ?? []).length, 5)
+    assert.doesNotMatch(html, /Atributos específicos de goleiro|Goalkeeper-specific attributes/)
+  }
   assert.doesNotMatch(`${pt}${en}`, /GK Speed|Velocidade do goleiro/)
 })
 

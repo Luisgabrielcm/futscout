@@ -59,7 +59,7 @@ test("goalkeeper uses its dedicated factual empty state and never enters outfiel
   assert.match(html, /data-section="header"/)
   assert.match(html, /data-section="quick-profile"/)
   assert.match(html, /data-section="playstyles"/)
-  assert.match(html, /data-section="goalkeeper-analysis"/)
+  assert.doesNotMatch(html, /data-section="goalkeeper-analysis"/)
   assert.match(html, /data-section="goalkeeper-attributes"/)
   assert.doesNotMatch(html, /data-section="persisted-attributes"/)
   assert.doesNotMatch(html, /outfield-/)

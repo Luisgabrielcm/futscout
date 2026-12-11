@@ -87,10 +87,10 @@ test('hash, exact edition roster and EA identity/date gate the Game projection, 
   assert.equal(f.service.readFcIq({...player,externalId:'999999'})?.status,'UNAVAILABLE')
   assert.equal(reader(true,true,true).service.readFcIq(player)?.status,'UNAVAILABLE')
 })
-test('profile presentation keeps unknown roles distinct and labels the transcription provenance', () => {
+test('profile presentation shows only known role names and colored familiarity', () => {
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
-  const html=renderToStaticMarkup(createElement(component.default,{roles:fcIq.decodeFcIq([106,107]).roles,unresolved:1}))
-  assert.match(html,/Ala atacante \+\+/);assert.match(html,/transcrição visual/);assert.match(html,/1 códigos/)
+  const html=renderToStaticMarkup(createElement(component.default,{roles:fcIq.decodeFcIq([106,107]).roles}))
+  assert.match(html,/Ala atacante<\/span>/);assert.match(html,/gameRoleFamiliarity">\+\+/);assert.doesNotMatch(html,/transcrição visual|códigos/)
   assert.doesNotMatch(html,/Defesa|Sai jogando/)
 })
 
@@ -110,7 +110,7 @@ test('focus options are observed availability, never the assigned focus or an in
   assert(result.roles.every(r=>r.assignedFocus===null))
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:result.roles}))
-  assert.match(html,/Focos disponíveis/);assert.match(html,/Foco atribuído: não informado/)
+  assert.doesNotMatch(html,/Focos disponíveis|Foco atribuído|FC27/);assert.match(html,/gameRoleFamiliarity/)
 })
 
 test('previously approved exception accepts only its exact EA ID/source/canonical date pair and never changes the player',()=>{
@@ -134,10 +134,9 @@ test('all zero slots, unknown codes, absent evidence and identity conflict have 
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   for(const locale of ['pt','en'] as const)for(const status of ['SPECIALIZED','NO_SPECIALIZATION','UNAVAILABLE','WITHHELD_CONFLICT'] as const){
     const html=renderToStaticMarkup(createElement(component.default,{locale,view:{status,roles:status==='SPECIALIZED'?fcIq.decodeFcIq([106]).roles:[],unresolved:[]}}))
-    assert.match(html,locale === 'pt' ? /<h2>Funções<\/h2>/ : /<h2>Roles<\/h2>/);assert(html.includes(fcIq.fcIqStatusText(status,locale)))
-    if(status==='NO_SPECIALIZATION')assert(html.includes(locale==='pt'?'funções básicas':'basic roles'))
+    assert.match(html,locale === 'pt' ? /<h2>Funções<\/h2>/ : /<h2>Roles<\/h2>/);assert.equal(html.includes("gameRoleFamiliarity"), status === "SPECIALIZED")
+
   }
-  assert.match(renderToStaticMarkup(createElement(component.default,{})),/indisponível/)
+  assert.doesNotMatch(renderToStaticMarkup(createElement(component.default,{})),/<li>/)
   assert.doesNotMatch(renderToStaticMarkup(createElement(component.default,{view:{status:'WITHHELD_CONFLICT',roles:fcIq.decodeFcIq([106]).roles,unresolved:[]}})),/Ala atacante/)
 })
-

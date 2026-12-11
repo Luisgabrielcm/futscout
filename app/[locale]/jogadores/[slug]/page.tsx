@@ -30,7 +30,6 @@ import ProfileRatingScale from "../../../components/ProfileRatingScale"
 import PlayerGameTeams from "../../../components/PlayerGameTeams"
 import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
-import GoalkeeperScoutAnalysis from "../../../components/GoalkeeperScoutAnalysis"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -94,10 +93,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
 
     <PlayerGameTeams locale={locale} player={player} />
     <section id="ea-sports-fc" className="profileSection" data-domain="ea" aria-label="EA SPORTS FC">
-      <div className="gameProfileColumns">
-        {isGoalkeeper
-          ? <GoalkeeperScoutAnalysis locale={locale} attributes={player.goalkeeperAttributes ?? null} />
-          : <PlayerPositions locale={locale} player={player} />}
+      <div className={isGoalkeeper ? undefined : "gameProfileColumns"}>
+        {!isGoalkeeper && <PlayerPositions locale={locale} player={player} />}
         <div className="gameProfileRoles">
           <PlayerFcIq locale={locale} view={player.fcIq} />
           <ProfileAdSlot locale={locale} slot="roles" />
