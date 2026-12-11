@@ -18,5 +18,16 @@ export function gameTeamAssignment(game: JointTransferViews["game"] | undefined,
       snapshot.contentHash !== contentHash || !teamId) return undefined
   const matches = context === "club" ? game.clubState === "CLUB" && (game.playingClub as BoundClub | null)?.eaId === teamId
     : game.nationalTeams.some(team => team.eaTeamId === teamId)
-  return matches ? rows[game.eaId]?.[context][teamId] : undefined
+  if (!matches) return undefined
+  const proof = game.teamAssignments
+  if (proof) {
+    if (proof.eaPlayerId !== game.eaId || proof.rosterVersion !== version || proof.snapshotHash !== contentHash) return undefined
+    const entries = proof[context].filter(row => row.teamId === teamId)
+    if (entries.length !== 1) return undefined
+    const entry = entries[0]
+    const shirt = Number.isInteger(entry.shirt) && entry.shirt! >= 1 && entry.shirt! <= 99 ? entry.shirt! : undefined
+    const position = entry.position ?? undefined
+    return shirt !== undefined || position !== undefined ? { shirt, position } : undefined
+  }
+  return rows[game.eaId]?.[context][teamId]
 }

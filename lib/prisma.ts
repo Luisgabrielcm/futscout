@@ -12,8 +12,10 @@ if (!connectionString) {
 }
 
 const readOnly = clubContextPreviewReadOnly(process.env)
-const officialAdapter = new PrismaPg({ connectionString: readOnly ? previewPooledConnectionString(connectionString) : connectionString })
-const adapter = readOnly ? readOnlyPgAdapter(officialAdapter) : officialAdapter
+const previewSchema = process.env.FUTSCOUT_PREVIEW_SCHEMA
+if (previewSchema && (!readOnly || previewSchema !== "squad1199_release_20261211")) throw Error("PREVIEW_SCHEMA_REQUIRES_ISOLATED_READ_ONLY_CONTEXT")
+const officialAdapter = new PrismaPg({ connectionString: readOnly ? previewPooledConnectionString(connectionString) : connectionString }, previewSchema ? { schema: previewSchema } : undefined)
+const adapter = readOnly ? readOnlyPgAdapter(officialAdapter, previewSchema as "squad1199_release_20261211" | undefined) : officialAdapter
 
 const globalForPrisma =
   globalThis as unknown as {

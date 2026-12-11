@@ -1,4 +1,5 @@
-import type { Prisma, PrismaClient } from "../app/generated/prisma/client"
+import { official1199ClubNameMatches } from "./official1199ClubNames"
+import type { Prisma } from "../app/generated/prisma/client"
 import { canonicalJson } from "../lib/clubContexts"
 import { jointHash, validateJointTransferPayload, type JointTransferPayload } from "../lib/jointTransferContexts"
 import { inspectLoanBatch } from "../lib/jointTransferLoanSync"
@@ -7,7 +8,9 @@ import { isRealOnlyTransferDecision } from "../lib/transferReadScope"
 import { preservedGameHash, validateRealOnlyMovement } from "../lib/realOnlyTransfers"
 import { clubBindingNameMatches } from "../lib/realGameProjection"
 
-type Db = Pick<PrismaClient, "$transaction">
+type Db = { $transaction<R>(run: (tx: Prisma.TransactionClient) => Promise<R>, options?: {
+  isolationLevel?: Prisma.TransactionIsolationLevel; maxWait?: number; timeout?: number
+}): Promise<R> }
 type Selection = { revisionId: string; version: number; decisionReference: string }
 export type JointCommitItem = { payload: JointTransferPayload; expectedSelection: Selection | null;
   expectedLegacyClubId: string | null; expectedPlayerUpdatedAt: string; expectedGameBaselineHash?: string }
@@ -29,7 +32,7 @@ export type JointCommit = ReturnType<typeof prepareJointTransferCommit>
 export type JointReceipt = { batchHash: string; decisionReference: string; entries: {
   eaId: string; previous: Selection | null; applied: Selection; contentHash: string
 }[] }
-async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitItem) {
+async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitItem, importer?: "OFFICIAL_SQUADS_1199") {
   const id = item.payload.eaPlayerId
   await tx.$queryRawUnsafe('SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1, 0))', `joint-transfer:${id}`)
   await tx.$queryRawUnsafe('SELECT "externalId" FROM "Player" WHERE "externalId"=$1 FOR SHARE', id)
@@ -43,19 +46,19 @@ async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitIte
   const clubs = await tx.club.findMany({ where: { id: { in: refs.map(r => r.club.id) } }, select: { id: true, externalId: true, name: true, slug: true, league: { select: { id: true, name: true, slug: true } } } })
   for (const { club: c, context } of refs) {
     const actual = clubs.find(a => a.id === c.id)
-    if (!actual || actual.externalId !== c.eaId || !clubBindingNameMatches(c.eaId, c.name, actual.name, context) || c.slug !== null && actual.slug !== c.slug ||
+    if (!actual || actual.externalId !== c.eaId || !(clubBindingNameMatches(c.eaId, c.name, actual.name, context) || official1199ClubNameMatches(item.payload, c, actual, context, importer)) || c.slug !== null && actual.slug !== c.slug ||
       c.league && (actual.league.id !== c.league.id || actual.league.name !== c.league.name || c.league.slug !== null && actual.league.slug !== c.league.slug)) throw new Error("JOINT_CLUB_BINDING_CHANGED")
   }
 }
 /** Explicit operator API only. Not imported by public readers, builds, sync startup or routes. */
-export async function commitJointTransfers(db: Db, plan: JointCommit, authorization: { approvedBatchHash: string; target: "DISPOSABLE" | "PRODUCTION" }): Promise<JointReceipt> {
+export async function commitJointTransfers(db: Db, plan: JointCommit, authorization: { approvedBatchHash: string; target: "DISPOSABLE" | "PRODUCTION"; importer?: "OFFICIAL_SQUADS_1199" }): Promise<JointReceipt> {
   plan = structuredClone(plan)
   if (authorization.approvedBatchHash !== plan.batchHash || !["DISPOSABLE", "PRODUCTION"].includes(authorization.target) ||
     prepareJointTransferCommit(plan.items, plan.decisionReference).batchHash !== plan.batchHash) throw new Error("JOINT_WRITE_NOT_AUTHORIZED")
   return db.$transaction(async tx => {
     const entries: JointReceipt["entries"] = []
     for (const item of [...plan.items].sort((a, b) => a.payload.eaPlayerId.localeCompare(b.payload.eaPlayerId))) {
-      await playerAndClubs(tx, item)
+      await playerAndClubs(tx, item, authorization.importer)
       const payload = item.payload, eaId = payload.eaPlayerId, contentHash = jointHash(payload), revisionId = `joint-transfer:${eaId}:${contentHash}`
       const current = await tx.playerClubContextSelection.findUnique({ where: { eaPlayerId: eaId } })
       if (current?.revisionId === revisionId && current.decisionReference === plan.decisionReference) {

@@ -50,7 +50,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
-        {fields(clubAssignment ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}
+        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
@@ -68,7 +68,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
           const flag = <CountryFlag locale={locale} country={team.name} />
           return <div key={team.eaTeamId}>
             {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
-            {fields(assignment ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
+            {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
             <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
           </div>
         })}

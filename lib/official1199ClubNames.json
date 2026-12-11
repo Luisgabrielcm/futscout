@@ -1,0 +1,578 @@
+[
+  {
+    "eaId": "308",
+    "registered": "Univ. Craiova",
+    "squadName": "Universitatea Craiova",
+    "clubId": "cmtabt2aj00689gucz5xsb4ow",
+    "slug": "univ-craiova",
+    "leagueId": "cmt9gcakd03tm1sucmbno6tuo"
+  },
+  {
+    "eaId": "113018",
+    "registered": "St. Louis CITY SC",
+    "squadName": "St. Louis City SC",
+    "clubId": "cmt9cyd26048wukuc9axfsgw3",
+    "slug": "st-louis-city-sc",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "1013",
+    "registered": "San Lorenzo",
+    "squadName": "San Lorenzo de Almagro",
+    "clubId": "cmt9gctt703uz1sucais9tlpj",
+    "slug": "san-lorenzo",
+    "leagueId": "cmt9b3q3i00alukuc087t3u4x"
+  },
+  {
+    "eaId": "680",
+    "registered": "STVV",
+    "squadName": "Sint-Truiden",
+    "clubId": "cmta8310902kf6wuccviyn2mn",
+    "slug": "stvv",
+    "leagueId": "cmt9bm48f01cyukuceuen03tr"
+  },
+  {
+    "eaId": "70",
+    "registered": "Montpellier",
+    "squadName": "Montpellier HSC",
+    "clubId": "cmt9f2e26016p1sucnfdsis41",
+    "slug": "montpellier",
+    "leagueId": "cmt9ekar7005c1suckjql1hd7"
+  },
+  {
+    "eaId": "112124",
+    "registered": "SS Juve Stabia",
+    "squadName": "Juve Stabia",
+    "clubId": "cmtaeqnvq070z9gucz7xxhud4",
+    "slug": "ss-juve-stabia",
+    "leagueId": "cmt9c850x02nfukucwm8657h5"
+  },
+  {
+    "eaId": "112493",
+    "registered": "Carrarese Calcio",
+    "squadName": "Carrarese",
+    "clubId": "cmtac187p00rc9gucyat0n8cj",
+    "slug": "carrarese-calcio",
+    "leagueId": "cmt9c850x02nfukucwm8657h5"
+  },
+  {
+    "eaId": "744",
+    "registered": "Rio Ave FC",
+    "squadName": "Rio Ave",
+    "clubId": "cmt9fdm2801td1sucd800m16w",
+    "slug": "rio-ave-fc",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "322",
+    "registered": "GC Zürich",
+    "squadName": "Grasshopper Club Zürich",
+    "clubId": "cmta8p2os03zr6wucnik6ubs8",
+    "slug": "gc-zurich",
+    "leagueId": "cmt9cdhm202ycukuc9eatc0la"
+  },
+  {
+    "eaId": "1814",
+    "registered": "Laval MFC",
+    "squadName": "Stade Lavallois MFC",
+    "clubId": "cmta8dq7i038z6wucpv90ntvr",
+    "slug": "laval-mfc",
+    "leagueId": "cmt9ekar7005c1suckjql1hd7"
+  },
+  {
+    "eaId": "131798",
+    "registered": "Neom",
+    "squadName": "NEOM SC",
+    "clubId": "cmt9c03by0265ukuccdam2vem",
+    "slug": "neom",
+    "leagueId": "cmt99f99p005gvsuclbx5elkf"
+  },
+  {
+    "eaId": "114326",
+    "registered": "Raków",
+    "squadName": "Raków Częstochowa",
+    "clubId": "cmta7gtil016f6wuchdzbx341",
+    "slug": "rakow",
+    "leagueId": "cmt9fwhb402wv1suchlrareu6"
+  },
+  {
+    "eaId": "230",
+    "registered": "Royal Antwerp FC",
+    "squadName": "Antwerp",
+    "clubId": "cmt9cv6c1041mukucgw4krc7u",
+    "slug": "royal-antwerp-fc",
+    "leagueId": "cmt9bm48f01cyukuceuen03tr"
+  },
+  {
+    "eaId": "2014",
+    "registered": "R. Union St.-G.",
+    "squadName": "Union Saint-Gilloise",
+    "clubId": "cmt9cb8ts02tyukucm5t96k7k",
+    "slug": "r-union-st-g",
+    "leagueId": "cmt9bm48f01cyukuceuen03tr"
+  },
+  {
+    "eaId": "673",
+    "registered": "KRC Genk",
+    "squadName": "Genk",
+    "clubId": "cmt9c9lml02pqukuc0gpmw98t",
+    "slug": "krc-genk",
+    "leagueId": "cmt9bm48f01cyukuceuen03tr"
+  },
+  {
+    "eaId": "456",
+    "registered": "R. Racing Club",
+    "squadName": "Racing de Santander",
+    "clubId": "cmt9fbyv801pb1suclq6egkkw",
+    "slug": "r-racing-club",
+    "leagueId": "cmt9d4pi304mtukucja4z7u2q"
+  },
+  {
+    "eaId": "80",
+    "registered": "Hearts",
+    "squadName": "Heart of Midlothian",
+    "clubId": "cmta7prxq01qn6wuc6w16t532",
+    "slug": "hearts",
+    "leagueId": "cmt9bqcur01lrukucj5mdg07t"
+  },
+  {
+    "eaId": "10029",
+    "registered": "TSG Hoffenheim",
+    "squadName": "TSG 1899 Hoffenheim",
+    "clubId": "cmt9aoe5300322kucqgprwdz0",
+    "slug": "tsg-hoffenheim",
+    "leagueId": "cmt7hnpph0000z0ucroxfcazy"
+  },
+  {
+    "eaId": "1824",
+    "registered": "Frankfurt",
+    "squadName": "Eintracht Frankfurt",
+    "clubId": "cmt9b2xb6008xukucwuzl4ze8",
+    "slug": "frankfurt",
+    "leagueId": "cmt7hnpph0000z0ucroxfcazy"
+  },
+  {
+    "eaId": "1738",
+    "registered": "Havre AC",
+    "squadName": "Le Havre AC",
+    "clubId": "cmt9fj3x4024e1suc1sfpxnnq",
+    "slug": "havre-ac",
+    "leagueId": "cmt94s5bs000m5gucea56g6vg"
+  },
+  {
+    "eaId": "112764",
+    "registered": "Bromley FC",
+    "squadName": "Bromley",
+    "clubId": "cmtan4apd021atwucaiwxux8y",
+    "slug": "bromley-fc",
+    "leagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+  },
+  {
+    "eaId": "89",
+    "registered": "Charlton Ath",
+    "squadName": "Charlton Athletic",
+    "clubId": "cmt9g0q40036a1sucf4huty4w",
+    "slug": "charlton-ath",
+    "leagueId": "cmt9cn4x903jhukuctl70f0n1"
+  },
+  {
+    "eaId": "113224",
+    "registered": "Al Diriyah",
+    "squadName": "Diriyah Club",
+    "clubId": "bc6fc812-5fe9-43ae-8a22-9bed0aa7e58f",
+    "slug": "al-diriyah-113224",
+    "leagueId": "cmt99f99p005gvsuclbx5elkf"
+  },
+  {
+    "eaId": "131491",
+    "registered": "KFUM-Kameratene",
+    "squadName": "KFUM-Kameratene Oslo",
+    "clubId": "cmtajmdmt02kcq0ucoiwt4cm4",
+    "slug": "kfum-kameratene",
+    "leagueId": "cmt9coo6003nbukuc6lkgnwmb"
+  },
+  {
+    "eaId": "1896",
+    "registered": "SC Braga",
+    "squadName": "Sporting de Braga",
+    "clubId": "cmt9bbzuv00r0ukucrnki07u7",
+    "slug": "sc-braga",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "1891",
+    "registered": "Nacional",
+    "squadName": "Nacional da Madeira",
+    "clubId": "cmt9fdbyl01ss1sucs8bsvnht",
+    "slug": "nacional",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "110",
+    "registered": "Wolves",
+    "squadName": "Wolverhampton Wanderers",
+    "clubId": "cmtaotzgi06e2twucnytsc1qw",
+    "slug": "wolves",
+    "leagueId": "cmt92ouaa0000hwuc3mmpqdvt"
+  },
+  {
+    "eaId": "101083",
+    "registered": "Estudiantes",
+    "squadName": "Estudiantes de La Plata",
+    "clubId": "cmt9by8hf021jukucpa6u2ifp",
+    "slug": "estudiantes",
+    "leagueId": "cmt9b3q3i00alukuc087t3u4x"
+  },
+  {
+    "eaId": "142",
+    "registered": "Doncaster",
+    "squadName": "Doncaster Rovers",
+    "clubId": "cmtaluo5907zaq0uclh3pw9dk",
+    "slug": "doncaster",
+    "leagueId": "cmta7vu7o02496wucuxpwquwr"
+  },
+  {
+    "eaId": "1931",
+    "registered": "Stockport",
+    "squadName": "Stockport County",
+    "clubId": "cmtaff2lj08qb9guck5hk7h0s",
+    "slug": "stockport",
+    "leagueId": "cmta7vu7o02496wucuxpwquwr"
+  },
+  {
+    "eaId": "113299",
+    "registered": "Kerala Blasters",
+    "squadName": "Kerala Blasters FC",
+    "clubId": "cmtaj7s9501kpq0ucenrlswot",
+    "slug": "kerala-blasters",
+    "leagueId": "cmtacvytc02r59guc438hbrlo"
+  },
+  {
+    "eaId": "278",
+    "registered": "AEK Athens",
+    "squadName": "AEK",
+    "clubId": "cmt9cn30e03jcukucnoqup43g",
+    "slug": "aek-athens",
+    "leagueId": "cmt9blzhv01clukucvic0ft70"
+  },
+  {
+    "eaId": "110827",
+    "registered": "R. Oviedo",
+    "squadName": "Real Oviedo",
+    "clubId": "cmt9euxbb00rb1suceriap9g6",
+    "slug": "r-oviedo",
+    "leagueId": "cmt94rzm4000b5gucw3hp7cx7"
+  },
+  {
+    "eaId": "1933",
+    "registered": "Wycombe",
+    "squadName": "Wycombe Wanderers",
+    "clubId": "cmtafrcht09le9guc17h2mekz",
+    "slug": "wycombe",
+    "leagueId": "cmta7vu7o02496wucuxpwquwr"
+  },
+  {
+    "eaId": "819",
+    "registered": "F.C. København",
+    "squadName": "FC København",
+    "clubId": "cmt9ctt1l03xwukuc8lenbxr0",
+    "slug": "f-c-k-benhavn",
+    "leagueId": "cmt9ctsxc03xvukucfasxm83t"
+  },
+  {
+    "eaId": "110396",
+    "registered": "Newell's",
+    "squadName": "Newell's Old Boys",
+    "clubId": "cmt9cubo703z9ukucrpx79w95",
+    "slug": "newell-s",
+    "leagueId": "cmt9b3q3i00alukuc087t3u4x"
+  },
+  {
+    "eaId": "1862",
+    "registered": "Lausanne-Sport",
+    "squadName": "FC Lausanne-Sport",
+    "clubId": "cmtacop5d029q9gucn8a4tfrw",
+    "slug": "lausanne-sport",
+    "leagueId": "cmt9cdhm202ycukuc9eatc0la"
+  },
+  {
+    "eaId": "1801",
+    "registered": "Preston",
+    "squadName": "Preston North End",
+    "clubId": "cmta85hug02qw6wucw2w4vf3z",
+    "slug": "preston",
+    "leagueId": "cmt9cn4x903jhukuctl70f0n1"
+  },
+  {
+    "eaId": "101108",
+    "registered": "Olimpia",
+    "squadName": "Olimpia Asunción",
+    "clubId": "cmtdbi05601kmu4uczyqmxvs3",
+    "slug": "olimpia",
+    "leagueId": "cmt9c3i3502dgukuc28vz7prp"
+  },
+  {
+    "eaId": "114385",
+    "registered": "CFR 1907 Cluj",
+    "squadName": "CFR Cluj",
+    "clubId": "cmt9gcaon03tn1sucp35nm2g3",
+    "slug": "cfr-1907-cluj",
+    "leagueId": "cmt9gcakd03tm1sucmbno6tuo"
+  },
+  {
+    "eaId": "1888",
+    "registered": "Gil Vicente",
+    "squadName": "Gil Vicente FC",
+    "clubId": "cmt9f3jfs019s1sucbsth7o0u",
+    "slug": "gil-vicente",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "256",
+    "registered": "FK Austria Wien",
+    "squadName": "Austria Wien",
+    "clubId": "cmt9gj6s9048d1suc57xz5ijf",
+    "slug": "fk-austria-wien",
+    "leagueId": "cmt9f4vwv01c91suc25b5ctd1"
+  },
+  {
+    "eaId": "462",
+    "registered": "R. Valladolid CF",
+    "squadName": "Real Valladolid",
+    "clubId": "cmt9g8avo03lo1sucm70gs09q",
+    "slug": "r-valladolid-cf",
+    "leagueId": "cmt9d4pi304mtukucja4z7u2q"
+  },
+  {
+    "eaId": "310",
+    "registered": "FC Rapid 1923",
+    "squadName": "FC Rapid",
+    "clubId": "cmta8mc5h03t76wuc1xcckl1f",
+    "slug": "fc-rapid-1923",
+    "leagueId": "cmt9gcakd03tm1sucmbno6tuo"
+  },
+  {
+    "eaId": "115841",
+    "registered": "Latium",
+    "squadName": "Lazio",
+    "clubId": "cmt99mt09002quguc7ndm8llq",
+    "slug": "latium",
+    "leagueId": "cmt987w77005exoucgs0iro0p"
+  },
+  {
+    "eaId": "100757",
+    "registered": "FC Dinamo 1948",
+    "squadName": "Dinamo București",
+    "clubId": "cmtad3ftv038v9gucua91s5so",
+    "slug": "fc-dinamo-1948",
+    "leagueId": "cmt9gcakd03tm1sucmbno6tuo"
+  },
+  {
+    "eaId": "111928",
+    "registered": "SJ Earthquakes",
+    "squadName": "San Jose Earthquakes",
+    "clubId": "cmt9cglge0355ukuc8zucd5ft",
+    "slug": "sj-earthquakes",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "691",
+    "registered": "New England",
+    "squadName": "New England Revolution",
+    "clubId": "cmt9c2tw402bvukucfeh3zjp2",
+    "slug": "new-england",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "1757",
+    "registered": "Sandefjord",
+    "squadName": "Sandefjord Fotball",
+    "clubId": "cmtakhwpc04ryq0ucpm5q0f37",
+    "slug": "sandefjord",
+    "leagueId": "cmt9coo6003nbukuc6lkgnwmb"
+  },
+  {
+    "eaId": "111766",
+    "registered": "Well. Phoenix",
+    "squadName": "Wellington Phoenix",
+    "clubId": "cmtak2mwt03qjq0ucxumww8rp",
+    "slug": "well-phoenix",
+    "leagueId": "cmt9i85450055q4ucarbpij51"
+  },
+  {
+    "eaId": "110745",
+    "registered": "Jagiellonia",
+    "squadName": "Jagiellonia Białystok",
+    "clubId": "cmt9gg8gh041u1suckd2dev2z",
+    "slug": "jagiellonia",
+    "leagueId": "cmt9fwhb402wv1suchlrareu6"
+  },
+  {
+    "eaId": "101085",
+    "registered": "Racing Club",
+    "squadName": "Racing Club de Avellaneda",
+    "clubId": "cmt9cizg903a3ukuchi92767u",
+    "slug": "racing-club",
+    "leagueId": "cmt9b3q3i00alukuc087t3u4x"
+  },
+  {
+    "eaId": "101100",
+    "registered": "Atl. Nacional",
+    "squadName": "Atlético Nacional",
+    "clubId": "cmt9d64k404qrukuciefnks2l",
+    "slug": "atl-nacional",
+    "leagueId": "cmt9c3i3502dgukuc28vz7prp"
+  },
+  {
+    "eaId": "111397",
+    "registered": "Melb. Victory",
+    "squadName": "Melbourne Victory",
+    "clubId": "cmtakijdb04u6q0ucjczur7os",
+    "slug": "melb-victory",
+    "leagueId": "cmt9i85450055q4ucarbpij51"
+  },
+  {
+    "eaId": "2017",
+    "registered": "TSV Hartberg",
+    "squadName": "Hartberg",
+    "clubId": "cmtael7qh06o59gucjdbgl9t8",
+    "slug": "tsv-hartberg",
+    "leagueId": "cmt9f4vwv01c91suc25b5ctd1"
+  },
+  {
+    "eaId": "280",
+    "registered": "Olympiacos FC",
+    "squadName": "Olympiacos",
+    "clubId": "cmt9blzlt01cmukuce30x0ys7",
+    "slug": "olympiacos-fc",
+    "leagueId": "cmt9blzhv01clukucvic0ft70"
+  },
+  {
+    "eaId": "10020",
+    "registered": "Estoril Praia",
+    "squadName": "Estoril",
+    "clubId": "cmta78pzr00nn6wuc1vpix6yy",
+    "slug": "estoril-praia",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "111144",
+    "registered": "Sounders FC",
+    "squadName": "Seattle Sounders FC",
+    "clubId": "cmt9f4q9k01bw1sucien6vcpg",
+    "slug": "sounders-fc",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "113142",
+    "registered": "Alanyaspor",
+    "squadName": "Corendon Alanyaspor",
+    "clubId": "cmt9f74xj01gq1sucrbc6wm7f",
+    "slug": "alanyaspor",
+    "leagueId": "cmt99979i00brt4uc8h2cv0d2"
+  },
+  {
+    "eaId": "112606",
+    "registered": "Orlando City",
+    "squadName": "Orlando City SC",
+    "clubId": "cmt9ep9yb00g91sucremuzfcu",
+    "slug": "orlando-city",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "1823",
+    "registered": "AS Nancy Lorraine",
+    "squadName": "AS Nancy",
+    "clubId": "cmtac7paf015z9gucxgvakvl4",
+    "slug": "as-nancy-lorraine",
+    "leagueId": "cmt9ekar7005c1suckjql1hd7"
+  },
+  {
+    "eaId": "717",
+    "registered": "FC Alverca",
+    "squadName": "Alverca",
+    "clubId": "cmta8r7rr04656wuc29p4qm9k",
+    "slug": "fc-alverca",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "111019",
+    "registered": "Argentinos Jrs.",
+    "squadName": "Argentinos Juniors",
+    "clubId": "cmt9en37200b11suc1rkin0ry",
+    "slug": "argentinos-jrs",
+    "leagueId": "cmt9b3q3i00alukuc087t3u4x"
+  },
+  {
+    "eaId": "696",
+    "registered": "Sporting KC",
+    "squadName": "Sporting Kansas City",
+    "clubId": "cmt9fjjd1025l1suc2x5mn4bc",
+    "slug": "sporting-kc",
+    "leagueId": "cmt99do1v0025vsucfwh0wtco"
+  },
+  {
+    "eaId": "114510",
+    "registered": "Casa Pia AC",
+    "squadName": "Casa Pia",
+    "clubId": "cmtaawu9l00fygguc6thr71pv",
+    "slug": "casa-pia-ac",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "15009",
+    "registered": "SCR Altach",
+    "squadName": "Altach",
+    "clubId": "cmtadpyd004og9guc7jpra8m8",
+    "slug": "scr-altach",
+    "leagueId": "cmt9f4vwv01c91suc25b5ctd1"
+  },
+  {
+    "eaId": "1887",
+    "registered": "Vitória SC",
+    "squadName": "Vitória de Guimarães",
+    "clubId": "cmta77hxq00lz6wuctv3703if",
+    "slug": "vitoria-sc",
+    "leagueId": "cmt99o0480055ugucogcv1tys"
+  },
+  {
+    "eaId": "111396",
+    "registered": "Central Coast",
+    "squadName": "Central Coast Mariners",
+    "clubId": "cmtakuew205n6q0ucfkjqrmms",
+    "slug": "central-coast",
+    "leagueId": "cmt9i85450055q4ucarbpij51"
+  },
+  {
+    "eaId": "1930",
+    "registered": "Northampton",
+    "squadName": "Northampton Town",
+    "clubId": "cmtala2jc06oaq0ucavlsuum9",
+    "slug": "northampton",
+    "leagueId": "cmta7vu7o02496wucuxpwquwr"
+  },
+  {
+    "eaId": "1894",
+    "registered": "AD Ceuta FC",
+    "squadName": "AD Ceuta",
+    "clubId": "cmtaeiuxv06il9gucdl9gf20a",
+    "slug": "ad-ceuta-fc",
+    "leagueId": "cmt9d4pi304mtukucja4z7u2q"
+  },
+  {
+    "eaId": "393",
+    "registered": "PAOK FC",
+    "squadName": "PAOK",
+    "clubId": "cmt9ca0ti02qwukucs2griedd",
+    "slug": "paok-fc",
+    "leagueId": "cmt9blzhv01clukucvic0ft70"
+  },
+  {
+    "eaId": "100135",
+    "registered": "APOEL FC",
+    "squadName": "APOEL Nicosia FC",
+    "clubId": "cmt9gj2j404811suc2ug3rreg",
+    "slug": "apoel-fc",
+    "leagueId": "cmt9gj2es04801sucqqr7lpq7"
+  }
+]

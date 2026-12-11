@@ -23,14 +23,17 @@ function applicationQuery(query: SqlQuery): void {
 }
 
 /** Delegate Prisma 7 encoding/error mapping unchanged; never expose the underlying pool. */
-export function readOnlyPgAdapter(factory: SqlDriverAdapterFactory): SqlDriverAdapterFactory {
+export function readOnlyPgAdapter(factory: SqlDriverAdapterFactory, schema?: "squad1199_release_20261211"): SqlDriverAdapterFactory {
   return {
     provider: factory.provider, adapterName: factory.adapterName,
     async connect(): Promise<SqlDriverAdapter> {
       const base = await factory.connect()
       async function start(isolation?: IsolationLevel): Promise<Transaction> {
         const tx = await base.startTransaction(isolation)
-        try { await tx.executeRaw(control("SET TRANSACTION READ ONLY")) }
+        try {
+          await tx.executeRaw(control("SET TRANSACTION READ ONLY"))
+          if (schema) await tx.executeRaw(control('SET LOCAL search_path TO "squad1199_release_20261211", pg_catalog'))
+        }
         catch (error) {
           try { await tx.executeRaw(control("ROLLBACK")) } catch { /* Preserve setup failure. */ }
           try { await tx.rollback() } catch { /* Cleanup must not replace the original error. */ }
