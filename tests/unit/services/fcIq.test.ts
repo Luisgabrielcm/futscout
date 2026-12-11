@@ -134,9 +134,10 @@ test('all zero slots, unknown codes, absent evidence and identity conflict have 
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   for(const locale of ['pt','en'] as const)for(const status of ['SPECIALIZED','NO_SPECIALIZATION','UNAVAILABLE','WITHHELD_CONFLICT'] as const){
     const html=renderToStaticMarkup(createElement(component.default,{locale,view:{status,roles:status==='SPECIALIZED'?fcIq.decodeFcIq([106]).roles:[],unresolved:[]}}))
-    assert.match(html,/FC IQ/);assert(html.includes(fcIq.fcIqStatusText(status,locale)))
+    assert.match(html,locale === 'pt' ? /<h2>Funções<\/h2>/ : /<h2>Roles<\/h2>/);assert(html.includes(fcIq.fcIqStatusText(status,locale)))
     if(status==='NO_SPECIALIZATION')assert(html.includes(locale==='pt'?'funções básicas':'basic roles'))
   }
   assert.match(renderToStaticMarkup(createElement(component.default,{})),/indisponível/)
   assert.doesNotMatch(renderToStaticMarkup(createElement(component.default,{view:{status:'WITHHELD_CONFLICT',roles:fcIq.decodeFcIq([106]).roles,unresolved:[]}})),/Ala atacante/)
 })
+
