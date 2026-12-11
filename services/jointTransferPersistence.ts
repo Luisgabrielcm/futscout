@@ -1,10 +1,12 @@
+import { official1199ShirtClubNameMatches } from "./official1199ShirtClubNames"
+import { isShirtOnlyAddition } from "../lib/gameShirtEvidence1199"
 import { official1199ClubNameMatches } from "./official1199ClubNames"
 import type { Prisma } from "../app/generated/prisma/client"
 import { canonicalJson } from "../lib/clubContexts"
-import { jointHash, validateJointTransferPayload, type JointTransferPayload } from "../lib/jointTransferContexts"
+import { jointHash, jointTransferViews, validateJointTransferPayload, type JointTransferPayload } from "../lib/jointTransferContexts"
 import { inspectLoanBatch } from "../lib/jointTransferLoanSync"
 import { prepareJointTransferSynchronization } from "./jointTransferSyncPreparation"
-import { isRealOnlyTransferDecision } from "../lib/transferReadScope"
+import { isRealOnlyTransferDecision, transferDecisionReadScope } from "../lib/transferReadScope"
 import { preservedGameHash, validateRealOnlyMovement } from "../lib/realOnlyTransfers"
 import { clubBindingNameMatches } from "../lib/realGameProjection"
 
@@ -14,7 +16,8 @@ type Db = { $transaction<R>(run: (tx: Prisma.TransactionClient) => Promise<R>, o
 type Selection = { revisionId: string; version: number; decisionReference: string }
 export type JointCommitItem = { payload: JointTransferPayload; expectedSelection: Selection | null;
   expectedLegacyClubId: string | null; expectedPlayerUpdatedAt: string; expectedGameBaselineHash?: string }
-export function prepareJointTransferCommit(items: readonly JointCommitItem[], decisionReference: string) {
+export function prepareJointTransferCommit(items: readonly JointCommitItem[], decisionReference: string, preparationScope?: "SHIRT_FIELDS_1199") {
+  if (preparationScope !== undefined && preparationScope !== "SHIRT_FIELDS_1199") throw Error("GAME_SHIRT_PREPARATION_SCOPE_INVALID")
   if (!items.length || !decisionReference.trim() || new Set(items.map(i => i.payload.eaPlayerId)).size !== items.length) throw new Error("JOINT_COMMIT_SCOPE_INVALID")
   for (const item of items) validateJointTransferPayload(item.payload)
   if (isRealOnlyTransferDecision(decisionReference)) for (const item of items) {
@@ -24,15 +27,16 @@ export function prepareJointTransferCommit(items: readonly JointCommitItem[], de
   }
   const inspected = inspectLoanBatch(items.flatMap(i => [i.payload.jointTransfer.game.loan, i.payload.jointTransfer.real?.loan,
     ...i.payload.jointTransfer.history].filter(r => r != null)), new Date().toISOString().slice(0, 10))
-  if (inspected.review || inspected.rejected.length) throw new Error("JOINT_COMMIT_LOAN_REVIEW_REQUIRED")
-  const content = { items, decisionReference }
+  if (!preparationScope && (inspected.review || inspected.rejected.length)) throw new Error("JOINT_COMMIT_LOAN_REVIEW_REQUIRED")
+  if (preparationScope && items.some(item => !item.payload.gameShirtEvidence1199)) throw Error("GAME_SHIRT_EVIDENCE_REQUIRED")
+  const content = { items, decisionReference, ...(preparationScope ? { preparationScope } : {}) }
   return { ...content, batchHash: jointHash(content) }
 }
 export type JointCommit = ReturnType<typeof prepareJointTransferCommit>
 export type JointReceipt = { batchHash: string; decisionReference: string; entries: {
   eaId: string; previous: Selection | null; applied: Selection; contentHash: string
 }[] }
-async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitItem, importer?: "OFFICIAL_SQUADS_1199") {
+async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitItem, importer?: "OFFICIAL_SQUADS_1199" | "OFFICIAL_SQUADS_1199_FIELDS") {
   const id = item.payload.eaPlayerId
   await tx.$queryRawUnsafe('SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1, 0))', `joint-transfer:${id}`)
   await tx.$queryRawUnsafe('SELECT "externalId" FROM "Player" WHERE "externalId"=$1 FOR SHARE', id)
@@ -46,21 +50,23 @@ async function playerAndClubs(tx: Prisma.TransactionClient, item: JointCommitIte
   const clubs = await tx.club.findMany({ where: { id: { in: refs.map(r => r.club.id) } }, select: { id: true, externalId: true, name: true, slug: true, league: { select: { id: true, name: true, slug: true } } } })
   for (const { club: c, context } of refs) {
     const actual = clubs.find(a => a.id === c.id)
-    if (!actual || actual.externalId !== c.eaId || !(clubBindingNameMatches(c.eaId, c.name, actual.name, context) || official1199ClubNameMatches(item.payload, c, actual, context, importer)) || c.slug !== null && actual.slug !== c.slug ||
+    if (!actual || actual.externalId !== c.eaId || !(clubBindingNameMatches(c.eaId, c.name, actual.name, context) || official1199ShirtClubNameMatches(item.payload, c, actual, context, importer) || official1199ClubNameMatches(item.payload, c, actual, context, importer === "OFFICIAL_SQUADS_1199_FIELDS" ? undefined : importer)) || c.slug !== null && actual.slug !== c.slug ||
       c.league && (actual.league.id !== c.league.id || actual.league.name !== c.league.name || c.league.slug !== null && actual.league.slug !== c.league.slug)) throw new Error("JOINT_CLUB_BINDING_CHANGED")
   }
 }
 /** Explicit operator API only. Not imported by public readers, builds, sync startup or routes. */
-export async function commitJointTransfers(db: Db, plan: JointCommit, authorization: { approvedBatchHash: string; target: "DISPOSABLE" | "PRODUCTION"; importer?: "OFFICIAL_SQUADS_1199" }): Promise<JointReceipt> {
+export async function commitJointTransfers(db: Db, plan: JointCommit, authorization: { approvedBatchHash: string; target: "DISPOSABLE" | "PRODUCTION"; importer?: "OFFICIAL_SQUADS_1199" | "OFFICIAL_SQUADS_1199_FIELDS" }): Promise<JointReceipt> {
   plan = structuredClone(plan)
   if (authorization.approvedBatchHash !== plan.batchHash || !["DISPOSABLE", "PRODUCTION"].includes(authorization.target) ||
-    prepareJointTransferCommit(plan.items, plan.decisionReference).batchHash !== plan.batchHash) throw new Error("JOINT_WRITE_NOT_AUTHORIZED")
+    prepareJointTransferCommit(plan.items, plan.decisionReference, plan.preparationScope).batchHash !== plan.batchHash) throw new Error("JOINT_WRITE_NOT_AUTHORIZED")
+  if ((plan.preparationScope === "SHIRT_FIELDS_1199") !== (authorization.importer === "OFFICIAL_SQUADS_1199_FIELDS")) throw Error("GAME_SHIRT_AUTHORIZATION_SCOPE_REQUIRED")
   return db.$transaction(async tx => {
     const entries: JointReceipt["entries"] = []
     for (const item of [...plan.items].sort((a, b) => a.payload.eaPlayerId.localeCompare(b.payload.eaPlayerId))) {
       await playerAndClubs(tx, item, authorization.importer)
       const payload = item.payload, eaId = payload.eaPlayerId, contentHash = jointHash(payload), revisionId = `joint-transfer:${eaId}:${contentHash}`
       const current = await tx.playerClubContextSelection.findUnique({ where: { eaPlayerId: eaId } })
+      if (authorization.importer === "OFFICIAL_SQUADS_1199_FIELDS" && !current) throw Error("GAME_SHIRT_EXISTING_SELECTION_REQUIRED")
       if (current?.revisionId === revisionId && current.decisionReference === plan.decisionReference) {
         if (current.version !== (item.expectedSelection?.version ?? 0) + 1) throw new Error("JOINT_REPLAY_VERSION_CHANGED")
         const revision = await tx.playerClubContextRevision.findUnique({ where: { id: revisionId } })
@@ -73,10 +79,16 @@ export async function commitJointTransfers(db: Db, plan: JointCommit, authorizat
         const priorRevision = await tx.playerClubContextRevision.findUnique({ where: { id: current.revisionId } })
         if (!priorRevision || jointHash(priorRevision.payload) !== priorRevision.contentHash) throw new Error("JOINT_PREVIOUS_REVISION_INVALID")
         const prior = priorRevision.payload as unknown as Partial<JointTransferPayload>
+        if (authorization.importer === "OFFICIAL_SQUADS_1199_FIELDS") {
+          if (current.decisionReference !== plan.decisionReference || !isShirtOnlyAddition(prior as JointTransferPayload, payload)) throw Error("GAME_SHIRT_ONLY_ADDITION_REQUIRED")
+          const scope = transferDecisionReadScope(plan.decisionReference)
+          if (!scope.contexts.includes("GAME")) throw Error("GAME_SHIRT_CONTEXT_NOT_PUBLISHED")
+          jointTransferViews(payload, new Date().toISOString().slice(0, 10), scope.gameView)
+        }
         if (isRealOnlyTransferDecision(plan.decisionReference) && (!isRealOnlyTransferDecision(current.decisionReference) ||
           !prior.jointTransfer || prior.jointTransfer.futscoutProjection || preservedGameHash(prior as JointTransferPayload) !== item.expectedGameBaselineHash))
           throw new Error("REAL_ONLY_PUBLISHED_GAME_BASELINE_CHANGED")
-        if (prior.jointTransfer) {
+        if (prior.jointTransfer && !(authorization.importer === "OFFICIAL_SQUADS_1199_FIELDS" && current.decisionReference === plan.decisionReference && isShirtOnlyAddition(prior as JointTransferPayload, payload))) {
           const transition = prepareJointTransferSynchronization({ before: [prior as JointTransferPayload], candidates: [payload],
             expectedBeforeHash: jointHash([prior]), asOf: new Date().toISOString().slice(0, 10), unverifiedRealEaIds: [] })
           if (transition.review.length) throw new Error("JOINT_CURRENT_LOAN_TRANSITION_REQUIRES_REVIEW")

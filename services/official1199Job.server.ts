@@ -14,7 +14,7 @@ type Actor = { eaId: string; clubId: string | null; updatedAt: string }
 type Item = { eaId: string; payload: JointTransferPayload; contentHash: string; decision: string;
   previous: {revisionId: string; version: number; decisionReference: string}; expectedLegacyClubId: string | null }
 type Batch = { number: number; before: string; after: string; reversal: string; items: Item[] }
-type Manifest = { version: 1; snapshotHash: string; scopeHash: string; transitionHash: string; baseline: string;
+type Manifest = { version: 1 | 2; snapshotHash: string; scopeHash: string; transitionHash: string; baseline: string;
   totalPointers: number; outsideHash: string; batches: { number: number; fileHash: string; before: string; after: string; reversal: string }[] }
 const fingerprintFor = { preview: "547f0fe030b0", production: "8ac050b70b8b" }
 let client: PrismaClient | undefined
@@ -28,13 +28,16 @@ function file<T>(hash: string, suffix: string): T {
 function setup(number: number) {
   const manifest = file<Manifest>(process.env.FUTSCOUT_1199_JOB_PLAN_SHA256 ?? "", ".manifest.json")
   const pinned = manifest.batches.find(batch => batch.number === number)
-  if (manifest.version !== 1 || !pinned || manifest.batches.length !== 159 ||
+  const fields = manifest.version === 2
+  if (![1, 2].includes(manifest.version) || !pinned || manifest.batches.length !== (fields ? 16 : 159) ||
       manifest.snapshotHash !== "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864") throw Error("JOB_SCOPE_INVALID")
   const batch = file<Batch>(pinned.fileHash, ".batch.json")
   if (batch.number !== number || batch.before !== pinned.before || batch.after !== pinned.after || batch.reversal !== pinned.reversal ||
       !batch.items.length || batch.items.length > 100 || new Set(batch.items.map(item => item.eaId)).size !== batch.items.length ||
       batch.items.some(item => item.eaId === "209331" || item.eaId === "231747" || item.payload.eaPlayerId !== item.eaId ||
-        jointHash(item.payload) !== item.contentHash || item.payload.gameClubSnapshot?.snapshot.contentHash !== manifest.snapshotHash))
+        jointHash(item.payload) !== item.contentHash || (fields
+          ? ["74699", "210843", "227659", "231801", "261128"].includes(item.eaId) || item.payload.gameShirtEvidence1199?.snapshotHash !== manifest.snapshotHash
+          : item.payload.gameClubSnapshot?.snapshot.contentHash !== manifest.snapshotHash)))
     throw Error("JOB_BATCH_CHANGED")
   const ids = loadJointReadScopeFile(manifest.scopeHash)
   const roots = loadJointTransitionRoots(manifest.transitionHash, ids, manifest.baseline)
@@ -47,7 +50,7 @@ function setup(number: number) {
   const url = process.env.FUTSCOUT_ADMIN_DATABASE_URL
   if (!url) throw Error("JOB_CONNECTION_UNAVAILABLE")
   client ??= new PrismaClient({ adapter: new PrismaPg({ connectionString: url }, { schema }) })
-  return { manifest, batch, ids, roots, target, schema, client }
+  return { manifest, batch, ids, roots, target, schema, client, fields }
 }
 async function state(tx: Prisma.TransactionClient, config: ReturnType<typeof setup>) {
   const [identity] = await tx.$queryRawUnsafe<{cluster: string; db: string; oid: string}[]>(
@@ -79,14 +82,14 @@ async function state(tx: Prisma.TransactionClient, config: ReturnType<typeof set
   verifyJointReadIndex(index, config.ids, root)
   return { root, entries: entries.filter(row => config.batch.items.some(item => item.eaId === row.eaId)) }
 }
-function plans(batch: Batch, actors: Actor[]) {
+function plans(batch: Batch, actors: Actor[], fields = false) {
   if (actors.length !== batch.items.length || new Set(actors.map(actor => actor.eaId)).size !== actors.length) throw Error("JOB_ACTOR_SCOPE_CHANGED")
   return batch.items.map(item => {
     const actor = actors.find(row => row.eaId === item.eaId)
     if (!actor || actor.clubId !== item.expectedLegacyClubId || !/^\d{4}-\d{2}-\d{2}T/.test(actor.updatedAt) ||
         !Number.isFinite(Date.parse(actor.updatedAt))) throw Error("JOB_PLAYER_BASELINE_CHANGED")
     return prepareJointTransferCommit([{ payload: item.payload, expectedSelection: item.previous,
-      expectedLegacyClubId: actor.clubId, expectedPlayerUpdatedAt: actor.updatedAt }], item.decision)
+      expectedLegacyClubId: actor.clubId, expectedPlayerUpdatedAt: actor.updatedAt }], item.decision, fields ? "SHIRT_FIELDS_1199" : undefined)
   })
 }
 function expectedReceipts(batch: Batch, prepared: ReturnType<typeof plans>): JointReceipt[] {
@@ -106,11 +109,11 @@ export async function official1199Job(number: number, mode: "STATUS" | "EXECUTE"
     const players = await tx.player.findMany({ where: { externalId: { in: config.batch.items.map(item => item.eaId) } },
       select: { externalId: true, clubId: true, updatedAt: true } })
     const actors = players.map(player => ({ eaId: player.externalId!, clubId: player.clubId, updatedAt: player.updatedAt.toISOString() }))
-    return { ...current, actors, receipts: expectedReceipts(config.batch, plans(config.batch, actors)),
+    return { ...current, actors, receipts: expectedReceipts(config.batch, plans(config.batch, actors, config.fields)),
       batch: number, ms: Math.round(performance.now() - started) }
   }, { isolationLevel: "RepeatableRead", maxWait: 5000, timeout: 30000 })
   if (!actors) throw Error("JOB_ACTORS_REQUIRED")
-  const prepared = plans(config.batch, actors)
+  const prepared = plans(config.batch, actors, config.fields)
   const expected = expectedReceipts(config.batch, prepared)
   return config.client.$transaction(async tx => {
     await tx.$executeRawUnsafe("SET LOCAL statement_timeout='20s'")
@@ -122,7 +125,7 @@ export async function official1199Job(number: number, mode: "STATUS" | "EXECUTE"
     const receipts: JointReceipt[] = []
     if (mode === "EXECUTE") for (const plan of prepared) {
       receipts.push(await commitJointTransfers(nested, plan, { approvedBatchHash: plan.batchHash,
-        target: config.target === "production" ? "PRODUCTION" : "DISPOSABLE", importer: "OFFICIAL_SQUADS_1199" }))
+        target: config.target === "production" ? "PRODUCTION" : "DISPOSABLE", importer: config.fields ? "OFFICIAL_SQUADS_1199_FIELDS" : "OFFICIAL_SQUADS_1199" }))
     } else for (const receipt of expected.slice().reverse()) await rollbackJointTransfers(nested, receipt, jointHash(receipt))
     if (mode === "EXECUTE" && jointHash(receipts) !== jointHash(expected)) throw Error("JOB_RECEIPT_CHANGED")
     const after = await state(tx, config)

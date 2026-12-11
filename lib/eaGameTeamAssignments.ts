@@ -13,6 +13,13 @@ const rows: Record<string, Evidence> = {
 }
 
 export function gameTeamAssignment(game: JointTransferViews["game"] | undefined, context: keyof Evidence, teamId?: string) {
+  if (game?.fieldShirts && !game.teamAssignments && teamId) {
+    const evidence = game.fieldShirts
+    const current = context === "club" ? game.clubState === "CLUB" && (game.playingClub as BoundClub | null)?.eaId === teamId : game.nationalTeams.some(t => t.eaTeamId === teamId)
+    const entries = evidence[context].filter(row => row.teamId === teamId)
+    if (current && evidence.eaPlayerId === game.eaId && evidence.snapshotHash === contentHash && evidence.rosterVersion === version && entries.length === 1 && Number.isInteger(entries[0].shirt) && entries[0].shirt! >= 1 && entries[0].shirt! <= 99) return { shirt: entries[0].shirt!, position: undefined }
+    return undefined
+  }
   const snapshot = game?.evidence?.snapshot
   if (!game || game.displayContext !== "GAME" || snapshot?.version !== version ||
       snapshot.contentHash !== contentHash || !teamId) return undefined

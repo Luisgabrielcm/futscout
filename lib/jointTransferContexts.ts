@@ -1,3 +1,4 @@
+import { validateGameShirtEvidence, verifiedGameShirts, type GameShirtEvidence1199 } from "./gameShirtEvidence1199"
 import { createHash } from "node:crypto"
 import { canonicalJson, validateClubContexts, validOwnerDecision, type ClubContexts, type OwnerDecision } from "./clubContexts"
 import { classifyMovement, projectLoanMembership, validateLoanObservation, type LoanObservation, type MovementKind, type LoanPresentation, type MembershipState, type RealMembershipQualifiers } from "./jointTransferLoanSync"
@@ -19,7 +20,7 @@ export type JointMovement = { eaId: string; context: "REAL" | "GAME"; kind: Move
   route?: { fromState: "CLUB" | "FREE_AGENT"; fromClub: BoundClub | null; toClub: BoundClub } }
 export type TeamAssignment1199 = { teamId: string; shirt: number | null; position: import("../types/player").PlayerPosition | null; rawPosition: number; positionReason: string | null }
 export type GameTeamAssignments1199 = { version: 1; eaPlayerId: string; snapshotId: string; snapshotHash: string; rosterVersion: string; club: TeamAssignment1199[]; national: TeamAssignment1199[] }
-export type JointTransferPayload = ClubContexts & { gameTeamAssignments?: GameTeamAssignments1199; gameClubSnapshot?: GameClubSnapshot; jointTransfer: {
+export type JointTransferPayload = ClubContexts & { gameShirtEvidence1199?: GameShirtEvidence1199; gameTeamAssignments?: GameTeamAssignments1199; gameClubSnapshot?: GameClubSnapshot; jointTransfer: {
   version: 1; game: BoundMembership; real: BoundMembership | null; history: readonly LoanObservation[];
   movements: readonly JointMovement[]; projected: false
   futscoutProjection?: RealGameProjection
@@ -100,6 +101,7 @@ export function validateJointTransferPayload(payload: JointTransferPayload, eaId
   }
   validateRealGameProjection(payload)
   validateGameClubSnapshot(payload)
+  validateGameShirtEvidence(payload)
 }
 
 /** Source observations retain their original IDs/hashes. Only the display adapter binds database club IDs. */
@@ -128,14 +130,15 @@ export function jointTransferViews(payload: JointTransferPayload, asOf: string, 
   const gameWithAssignments = game && assignment && selected && assignment.version === 1 && assignment.eaPlayerId === payload.eaPlayerId &&
     assignment.snapshotId === selected.snapshot.id && assignment.snapshotHash === selected.snapshot.contentHash && assignment.rosterVersion === selected.snapshot.rosterVersion
     ? { ...game, teamAssignments: assignment } : game
-  return { game: gameWithAssignments,
+  const fieldShirts = verifiedGameShirts(payload, gameWithAssignments)
+  return { game: gameWithAssignments && fieldShirts ? { ...gameWithAssignments, fieldShirts } : gameWithAssignments,
     real: payload.jointTransfer.real ? view(payload.jointTransfer.real) : null,
     ...(selected && (!projectionSelected || selected.economicsZeroBefore) ? { gameEconomicsZero: selected.economicsZeroBefore } : {}),
     ...(mode === "FUTSCOUT_PROJECTED" || selected ? { snapshotGame: original,
       projectedRealLoanRoute: game?.loanStatus !== "PENDING_VERIFICATION" && payload.jointTransfer.futscoutProjection?.representation === "FREE_AGENT" ? payload.jointTransfer.futscoutProjection.realLoanRoute : null } : {}),
   }
 }
-export type JointTransferViews = { game: (LoanPresentation & { teamAssignments?: GameTeamAssignments1199 }) | null; real: LoanPresentation | null; snapshotGame?: LoanPresentation | null;
+export type JointTransferViews = { game: (LoanPresentation & { teamAssignments?: GameTeamAssignments1199; fieldShirts?: GameTeamAssignments1199 }) | null; real: LoanPresentation | null; snapshotGame?: LoanPresentation | null;
   gameEconomicsZero?: boolean;
   projectedRealLoanRoute?: RealGameProjection["realLoanRoute"] }
 
