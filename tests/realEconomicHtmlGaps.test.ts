@@ -43,5 +43,3 @@ test('the production server reader preserves every previous reference and enforc
  const first=entries[0];assert.deepEqual(reader.readRealEconomicGapReference(first.playerId,'999999999','pt'),{salary:null,contract:null,clause:null})
  assert.throws(()=>loadCatalogModule('services/realEconomicGapReferences.server.ts',{'server-only':{},'../lib/realEconomicGapRelease.json':previous,'../lib/realEconomicHtmlGapRelease.json':{entries:[previous.entries[0]]},'../lib/realEconomicGaps':gaps}),/DUPLICATE_IDENTITY/)
 })
-
-
