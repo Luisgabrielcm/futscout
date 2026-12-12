@@ -1,3 +1,4 @@
+import * as realEconomicGaps from '../../lib/realEconomicGaps'
 import * as eaGameTeamAssignments from "../../lib/eaGameTeamAssignments"
 import * as fcIqLanguage from "../../lib/i18n/fcIq"
 import * as similarGamePlayers from "../../lib/similarGamePlayers"
@@ -89,7 +90,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/clubContextPreviewPolicy")) return clubContextPreviewPolicy
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
+    if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
     const presentation: Record<string, unknown> = {
+      'lib/realEconomicGaps': realEconomicGaps,
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
       "lib/i18n/metadata": i18nMetadata, "lib/i18n/presentation": i18nPresentation,
       "lib/i18n/server": i18nServer,
