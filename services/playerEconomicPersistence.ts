@@ -1,3 +1,4 @@
+import { permitsExactMarketSupersession } from '../lib/economicData/ownerEconomicCompletion'
 import { decideValuePublication, EXPERIMENTAL_PUBLICATION_POLICY, type ValuePublicationInput } from '../experiments/futscout-value-v01/publication'
 import { SUPPLIER_NOTICE_POLICY } from '../lib/economicData/estimatePublication'
 import { canonicalEconomicDecimal } from '../lib/economicData/decimal'
@@ -93,7 +94,7 @@ export function selectExistingEconomicCurrent(client: Pick<PrismaClient, '$trans
       // Never replace an existing positive supplier selection through this path.
       if (current) {
         const previous = await tx.playerEconomicObservation.findUnique({ where: { id: current.observationId }, include: { state: true } })
-        if (previous?.state.provider === 'LIVE_FOOTBALL' && previous.state.amount !== null && previous.state.amount.greaterThan(0))
+        if (previous?.state.provider === 'LIVE_FOOTBALL' && previous.state.amount !== null && previous.state.amount.greaterThan(0) && !permitsExactMarketSupersession(record.playerId,record.eaId,previous.state.contentHash,current.observationId,current.revision,frozen.contentHash))
           throw Error('ECONOMIC_SUPPLIER_PRECEDENCE')
       }
       const data = { observationId: frozen.observationId, revision, selectedAt: new Date(frozen.selectedAt), selectionReason: reason, policyVersion: decision.policyVersion }

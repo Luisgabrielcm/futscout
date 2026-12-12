@@ -1,0 +1,2617 @@
+{
+  "version": "owner-economic-completion-v1",
+  "authorizationSHA256": "2bd59c6f00982b85184988838ecbab5fe1cc1ac9d1a937e8335a4786d5511c8a",
+  "marketResolutions": [
+    {
+      "playerId": "cmta7rdmb01v86wuczlwctem8",
+      "eaId": "191856",
+      "newHash": "d550f5a508409cad7753a7e2055f5a6b38b444b85f3a4919064fd199f42c120c",
+      "priorCurrentHash": "619a80cd2ed874f8663873dff337b0b146a90d3bccefa4e3bae7d810a5a34183",
+      "priorObservationId": "cmuzr9tuz005b7gucip0ffznq",
+      "priorRevision": 1,
+      "priorDecisionHash": "74ed78bc2e5a5f7d50d3a1a3d1e929335eecbe7fd18645715c619c0a52fb81ed",
+      "resolution": "OWNER_AUTHORIZED_FROZEN_ESTIMATE_SUPERSEDES_EXACT_INCONSISTENT_CURRENT"
+    },
+    {
+      "playerId": "cmtaecnv506499gucw0mtnyrn",
+      "eaId": "238263",
+      "newHash": "cd98c25d8e9ac9e2d41b2f32aa81c9390e45b2c3be502bf97d6682caa6755558",
+      "priorCurrentHash": "b28dff82f80a190a3af2c5fcd74440c1d61b04dbd92c6e88c884ffe9eb72d609",
+      "priorObservationId": "cmuzxr7am00x16suc00onx9xe",
+      "priorRevision": 1,
+      "priorDecisionHash": "276c5f8958fed33a97f24d8ae9d87d6ba0cf22203cf57e3c5e6495f9a9030b52",
+      "resolution": "OWNER_AUTHORIZED_FROZEN_ESTIMATE_SUPERSEDES_EXACT_INCONSISTENT_CURRENT"
+    }
+  ],
+  "gameClauseReferences": [
+    {
+      "playerId": "cmt997zk8009ft4uc71awrr06",
+      "eaId": "212198",
+      "birthDate": "1994-09-08",
+      "legacyClubId": "cmt997z4k009et4ucd72b4yil",
+      "nativeContractYear": 2027,
+      "amount": "65000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "212198",
+        "revisionId": "joint-transfer:212198:574efcdff9843df44ebe781a23395db4ac4cbc6d4ef0fe74310fa0f71477bf17",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:a318d85b600cb86fddb25bc487611867a7455b9e49d3f6328f7ff99b4d16907e:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "574efcdff9843df44ebe781a23395db4ac4cbc6d4ef0fe74310fa0f71477bf17"
+        }
+      },
+      "evidenceRef": "70a2899fd7717dc50cdf7a2cffbc45cafdae3df0baf37de0e2b160dedbda7af9",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "65000000",
+        "currency": "EUR",
+        "conditions": "Valor reportado no contrato atual. A opção de extensão até 2028 é separada; não se presume seu exercício.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt997zk8009ft4uc71awrr06",
+        "revisionId": "350b0a11-4c08-4a7b-9243-e026183c0d86",
+        "revision": 1,
+        "eaId": "212198",
+        "clubId": "cmt997z4k009et4ucd72b4yil",
+        "payload": {
+          "amount": "65000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Valor reportado no contrato atual. A opção de extensão até 2028 é separada; não se presume seu exercício.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.football365.com/news/bruno-fernandes-lisandro-martinez-manchester-united-new-contracts-fabrizio-romano",
+        "sourcePublishedOn": "2026-10-05",
+        "capturedOn": "2026-11-23",
+        "contentHash": "e9f5959ac3be2677f626651a8b8ab01c2fa8dd115bb40912067e55a7125f6b0e",
+        "createdAt": "2026-11-23T20:04:03.745Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9amt2300022kucdn4aq69p",
+      "eaId": "216201",
+      "birthDate": "1994-06-15",
+      "legacyClubId": "cmt99dyp8002ovsucnd49o3si",
+      "nativeContractYear": 2028,
+      "amount": "135000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "216201",
+        "revisionId": "joint-transfer:216201:f7d022af921f9be951e0148b84812ee541e37049855c7852a806d88f99f31f7e",
+        "version": 2,
+        "decisionReference": "game-projection-realignment:20261125:9006ff39fb925b5851cad0ead5c8a7e847e5335e3b2740520cc1fdba8d3dd76a",
+        "revision": {
+          "contentHash": "f7d022af921f9be951e0148b84812ee541e37049855c7852a806d88f99f31f7e"
+        }
+      },
+      "evidenceRef": "8485f2f9c4fac6113ed8420bcca03e147bd053b9287f104854f43d443e0cb405",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "135000000",
+        "currency": "EUR",
+        "conditions": "Fonte oficial do Athletic: €135 milhões, contrato até 30/06/2028, ainda o vínculo publicado. Conversão editorial £125m não é uma cláusula diferente.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9amt2300022kucdn4aq69p",
+        "revisionId": "4a69ec47-afc0-46a4-962a-73326f54e5cd",
+        "revision": 3,
+        "eaId": "216201",
+        "clubId": "cmt99dyp8002ovsucnd49o3si",
+        "payload": {
+          "amount": "135000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Fonte oficial do Athletic: €135 milhões, contrato até 30/06/2028, ainda o vínculo publicado. Conversão editorial £125m não é uma cláusula diferente.",
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.athletic-club.eus/en/news/2019/08/12/inaki-williams-contract-is-extended/",
+        "sourcePublishedOn": "2019-08-12",
+        "capturedOn": "2026-11-23",
+        "contentHash": "21d67777afe52dbd1ac7f131c452af3f0ebc1b8b86cc415fe6cd0f6c0062c848",
+        "createdAt": "2026-11-23T23:54:05.658Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9baoe400nrukuc9lmdwiia",
+      "eaId": "211688",
+      "birthDate": "1995-05-25",
+      "legacyClubId": "cmt9bao2d00nqukuc037v4hcu",
+      "nativeContractYear": 2027,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "211688",
+        "revisionId": "joint-transfer:211688:078ec852f8fa767c419f785866a25b3038adec200c2a023e97241f77038a1aba",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:91c48a379135f56821bf9b38b977e82a847c6a2e9b8d795263f8a2a6652fed62:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "078ec852f8fa767c419f785866a25b3038adec200c2a023e97241f77038a1aba"
+        }
+      },
+      "evidenceRef": "ff2463ee4dd1e3a2353a006b859b15235d175c2db0bb7832df6e1b518230ec79",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Linha individual José Gayà, ativo em 2026/27, campo Release Clause €100 milhões. Os €50 milhões de 2015 pertenciam a vínculo até 2020. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9baoe400nrukuc9lmdwiia",
+        "revisionId": "d8d1dcf6-8340-4afc-8faf-3eb8b3d228a5",
+        "revision": 2,
+        "eaId": "211688",
+        "clubId": "cmt9bao2d00nqukuc037v4hcu",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Linha individual José Gayà, ativo em 2026/27, campo Release Clause €100 milhões. Os €50 milhões de 2015 pertenciam a vínculo até 2020. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://capology.com/club/valencia/salaries",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "8eec933e4da833f45fc4154e4e7922a1eaa6e1a58e91078807f8b9aa225d9fee",
+        "createdAt": "2026-11-24T00:05:00.082Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9cizrx03a4ukucafcvv9q0",
+      "eaId": "253242",
+      "birthDate": "1992-07-07",
+      "legacyClubId": "cmt9cizg903a3ukuchi92767u",
+      "nativeContractYear": 2028,
+      "amount": "122000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "253242",
+        "revisionId": "joint-transfer:253242:0b430a8286e3f9264f5bf20dd294178172e9282ebe2c863b4492750903802cf0",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:71c190aa8f24c1b511264de97c6ebe0729714860839ee3f162f3ab79cda8852d:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "0b430a8286e3f9264f5bf20dd294178172e9282ebe2c863b4492750903802cf0"
+        }
+      },
+      "evidenceRef": "f7e2da28d447001f5c393971691e232b95044a25492e62c7a743bcff9888e370",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "122000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Deportv e La Nación reportam €122 milhões, Racing até 2028. Há outro relato em USD: preservar discrepância documental; publicação REPORTED em EUR conforme estas fontes. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9cizrx03a4ukucafcvv9q0",
+        "revisionId": "37a01c4c-4e00-4946-97b3-da670bb6a10b",
+        "revision": 2,
+        "eaId": "253242",
+        "clubId": "cmt9cizg903a3ukuchi92767u",
+        "payload": {
+          "amount": "122000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Deportv e La Nación reportam €122 milhões, Racing até 2028. Há outro relato em USD: preservar discrepância documental; publicação REPORTED em EUR conforme estas fontes. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://deportv.gob.ar/futbol/maravilla-martinez-racing-clausula-record-nid%3A5404",
+        "sourcePublishedOn": "2025-07-15",
+        "capturedOn": "2026-11-23",
+        "contentHash": "59c49441dad866b1753775ce2e6352acdbb372eef4cb7dc8fb7d447f995157a5",
+        "createdAt": "2026-11-24T02:57:52.129Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9ck5b803czukucnc0a2h0l",
+      "eaId": "241522",
+      "birthDate": "1999-02-07",
+      "legacyClubId": "cmt9bjwvh017eukucc73q2hhm",
+      "nativeContractYear": 2029,
+      "amount": "30000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "241522",
+        "revisionId": "joint-transfer:241522:be73c7abda7a06384e4da57ca850eaed312da91ddc228897f52cb687163cbb41",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:fa675318f40095a37b358f2d73aeaa895753823a6bf418b6a0ee4b5c1d592685:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "be73c7abda7a06384e4da57ca850eaed312da91ddc228897f52cb687163cbb41"
+        }
+      },
+      "evidenceRef": "02ca9e18fa6270c1a12ff0e1f0e3940f6928f5210111350e14865492ad5c15f3",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "30000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Novo contrato Braga até 2029. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9ck5b803czukucnc0a2h0l",
+        "revisionId": "564b9f44-3825-4f2f-9997-6c23c452e1df",
+        "revision": 2,
+        "eaId": "241522",
+        "clubId": "cmt9bjwvh017eukucc73q2hhm",
+        "payload": {
+          "amount": "30000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Novo contrato Braga até 2029. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.abola.pt/noticias/oficial-jonas-wind-assina-ate-2029-pelo-sc-braga-e-fica-com-clausula-milionaria-2026070114063717984",
+        "sourcePublishedOn": "2026-07-01",
+        "capturedOn": "2026-11-23",
+        "contentHash": "7aa3d8da6ff84237c622616ec1d25a168ef87bbd460169c60c535224b76562bd",
+        "createdAt": "2026-11-24T02:59:23.913Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9cky0l03ezukuc16v6ascg",
+      "eaId": "208137",
+      "birthDate": "1994-07-19",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2027,
+      "amount": "20000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "208137",
+        "revisionId": "joint-transfer:208137:ccc9171dc6d7aefbfd894c186d063647da772a520929c0e82a5a1d65856d39b3",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:3fe83ad79a9d0e75c843ebd0f5eab8f6a00b54724f72ca9c3e8cbf9872ed44c0:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "ccc9171dc6d7aefbfd894c186d063647da772a520929c0e82a5a1d65856d39b3"
+        }
+      },
+      "evidenceRef": "bb2f679af432c9ff28f2342cc21bb807b99f722975a775ab4c6a1aebe0a01c33",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "20000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Osasuna indica €20 milhões em abordagem do Wolfsburg; €10 milhões referiam-se a contrato anterior. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9cky0l03ezukuc16v6ascg",
+        "revisionId": "dd7cec7a-fc54-444b-9550-0909b0a72407",
+        "revision": 2,
+        "eaId": "208137",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "20000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Osasuna indica €20 milhões em abordagem do Wolfsburg; €10 milhões referiam-se a contrato anterior. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.diariodenavarra.es/noticias/deportes/futbol/osasuna/2026/02/04/dos-llamadas-osasuna-torro-boyomo-final-mercado-808902-32.html",
+        "sourcePublishedOn": "2026-02-04",
+        "capturedOn": "2026-11-23",
+        "contentHash": "f4037c1c56f6be31c3e8f8da309e688e2c245e15f41bdaf2b893623cf7fc73b3",
+        "createdAt": "2026-11-24T03:00:10.788Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9cotev03nqukuckzphgmjm",
+      "eaId": "230786",
+      "birthDate": "1998-08-11",
+      "legacyClubId": "cmt9bao2d00nqukuc037v4hcu",
+      "nativeContractYear": 2028,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "230786",
+        "revisionId": "joint-transfer:230786:15261700b3e5bfcd82f4b3211cdd8bf9bde34cd4967d122fc4923ac64584e837",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:0dcc5f84f7e2a7754246c1cb125381f0b151564e0717cca2ebfbd2ff607ef164:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "15261700b3e5bfcd82f4b3211cdd8bf9bde34cd4967d122fc4923ac64584e837"
+        }
+      },
+      "evidenceRef": "1635bba5bd520fdbd013d111b1be8046276eaf672275673a4231aa18997a65eb",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": null,
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9cotev03nqukuckzphgmjm",
+        "revisionId": "5d4f0d9c-f835-4aa0-9bc8-d6a1c24c945a",
+        "revision": 1,
+        "eaId": "230786",
+        "clubId": "cmt9bao2d00nqukuc037v4hcu",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": null,
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.valenciacf.com/en-official-statement-pepelu-2023-07-08",
+        "sourcePublishedOn": "2023-07-08",
+        "capturedOn": "2026-11-08",
+        "contentHash": "3c34b2ee08ff3b2f1cef8a6facdcc448b1221a7ad5a5d7edad5fe285d8b2517e",
+        "createdAt": "2026-11-09T02:54:37.724Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9ctiyn03x6ukuc3h40n0nt",
+      "eaId": "234730",
+      "birthDate": "1996-08-19",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2028,
+      "amount": "15000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "234730",
+        "revisionId": "joint-transfer:234730:43b432e2c8ef79f857ec5384ac89de9d012c633d37692a3ef0883847ac712db3",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:0b3fd8446fbec5f6b02f4090f0dff6f3ddb2b4f1eb7bddc6f2b955fd8bb2dd99:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "43b432e2c8ef79f857ec5384ac89de9d012c633d37692a3ef0883847ac712db3"
+        }
+      },
+      "evidenceRef": "8137b3e50a16284b47d0c705fd824e7dc18280a0f386e370b74ccbdff33e1b00",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "15000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Osasuna até o final de 2027/28; €15 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9ctiyn03x6ukuc3h40n0nt",
+        "revisionId": "f7fc42a9-73d2-4ed8-bb45-92edb54bb373",
+        "revision": 2,
+        "eaId": "234730",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "15000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Osasuna até o final de 2027/28; €15 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.osasuna.es/en/news/read/36571/osasuna-alcanza-un-acuerdo-con-valentin-rosier-para-las-proximas-tres-temporadas",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "f235443d7d5c2adf097ea226b1e09a93a28d56a179cd47fd7bf53773feb0f7a6",
+        "createdAt": "2026-11-24T03:05:40.561Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9d0vi604e7ukucijexqyzk",
+      "eaId": "258015",
+      "birthDate": "2000-01-10",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2030,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "258015",
+        "revisionId": "joint-transfer:258015:d762bc62fe2ac23b9c83f76d5e9a6b75e46a9c1f669997c263996f3f5aecca97",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:6d6308f67ffc8e268f6c26a63c35ee2e55d41f9586c4780601798fd59631fd80:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "d762bc62fe2ac23b9c83f76d5e9a6b75e46a9c1f669997c263996f3f5aecca97"
+        }
+      },
+      "evidenceRef": "419199068ec994befcb9839f3bff3575b7a6bf58988b3d86e5d41159c1b35409",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Sporting até 2030; €100 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9d0vi604e7ukucijexqyzk",
+        "revisionId": "208f73b0-3971-48a8-8a7b-d0f664617920",
+        "revision": 2,
+        "eaId": "258015",
+        "clubId": "cmt99qp6f00aluguc2e0o7o84",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Sporting até 2030; €100 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.sporting.pt/en/news/football/main-team/2025-09-01/fotis-ioannidis-joins-sporting-cp",
+        "sourcePublishedOn": "2025-09-01",
+        "capturedOn": "2026-11-23",
+        "contentHash": "66ea718d0512eb7fc1e7e75f75bec6b91eab704b93d7a9482e0587690854a78c",
+        "createdAt": "2026-11-24T03:04:54.814Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9eubpx00pq1sucvs029sed",
+      "eaId": "72997",
+      "birthDate": "2007-05-05",
+      "legacyClubId": "cmt99o0850056ugucu4ehsc23",
+      "nativeContractYear": 2031,
+      "amount": "120000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "72997",
+        "revisionId": "joint-transfer:72997:d02a337d579a4f7e013f7c30eaea26afd58ebf8549b7f49544d7df37b71471f4",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:855a4897f021df6bc185e764c90d91b6bb3eaa0fb64daacf45468c5d3cdc8a54:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "d02a337d579a4f7e013f7c30eaea26afd58ebf8549b7f49544d7df37b71471f4"
+        }
+      },
+      "evidenceRef": "7290d26680510570d865e1ab44a3c3c408d85afff7f4c07fc61a6c8b7f460f06",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "120000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Fonte secundária relata cláusula de €120 milhões também no novo contrato Roma, não apenas pagamento ao Porto. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9eubpx00pq1sucvs029sed",
+        "revisionId": "78c4e4e2-917a-4b96-a844-5e76a6fb0ea4",
+        "revision": 2,
+        "eaId": "72997",
+        "clubId": "cmt99o0850056ugucu4ehsc23",
+        "payload": {
+          "amount": "120000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Fonte secundária relata cláusula de €120 milhões também no novo contrato Roma, não apenas pagamento ao Porto. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://tribuna.com/en/news/2026-08-19-roma-announce-rodrigo-moras-signing/",
+        "sourcePublishedOn": "2026-08-19",
+        "capturedOn": "2026-11-23",
+        "contentHash": "9d8dc853b9e3d9602ed39fed9fca25c10c1a49d580df6819e56aa0706e15f9e2",
+        "createdAt": "2026-11-24T03:07:56.783Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9euhr000q31sucn671ttxd",
+      "eaId": "258139",
+      "birthDate": "2002-12-05",
+      "legacyClubId": null,
+      "nativeContractYear": 2031,
+      "amount": "50000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "258139",
+        "revisionId": "joint-transfer:258139:4287710ae6cad082d765c33711ed69003536595d444740ebae74345f47ddf2db",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:454abd1b4ae97e75c0b68a96ff382a5cc809d61cacd69025a4f4eae922d87087:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "4287710ae6cad082d765c33711ed69003536595d444740ebae74345f47ddf2db"
+        }
+      },
+      "evidenceRef": "09d6f66da51806185e1f9d9d5b847acc2d2e68c934290a4de66bd1e1ecd99460",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "50000000",
+        "currency": "EUR",
+        "conditions": "Osasuna até 2031, €50 milhões.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9euhr000q31sucn671ttxd",
+        "revisionId": "2ffc55ab-f0cf-471f-98e5-e3131b17b614",
+        "revision": 2,
+        "eaId": "258139",
+        "clubId": null,
+        "payload": {
+          "amount": "50000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Osasuna até 2031, €50 milhões.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://cadenaser.com/navarra/2026/01/22/osasuna-ficha-a-raul-moro-hasta-2031-radio-pamplona/",
+        "sourcePublishedOn": "2026-01-22",
+        "capturedOn": "2026-11-23",
+        "contentHash": "0dce9c8a836889b18b4ec7d2289f9aa522af6ac354f6764347451a77c8fe0430",
+        "createdAt": "2026-11-24T04:02:32.085Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9gl3zl04br1suc3ujuo078",
+      "eaId": "261987",
+      "birthDate": "2000-07-23",
+      "legacyClubId": "cmt9cllx203fdukucv6lwoemo",
+      "nativeContractYear": 2027,
+      "amount": "20000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "261987",
+        "revisionId": "joint-transfer:261987:b66032e171452dd8782a8696f88ce78c1b2d0a2e37ae5dc2a7978b9ace15ab56",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:53824d2a03fa14162d9608efcec34af8bcd1e1439dcd189d8f3bdb9a4e6159e0:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "b66032e171452dd8782a8696f88ce78c1b2d0a2e37ae5dc2a7978b9ace15ab56"
+        }
+      },
+      "evidenceRef": "b1d80129cba5de05f7078b452a43c6ee868b532d9e22a4cd6332a9b8096d05fd",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "20000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Notícia individual sobre Antonio Blanco e Alavés; valor reportado, sujeito à vigência do contrato. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9gl3zl04br1suc3ujuo078",
+        "revisionId": "b58ab1e0-f684-49a2-ad84-17e7811476eb",
+        "revision": 2,
+        "eaId": "261987",
+        "clubId": "cmt9cllx203fdukucv6lwoemo",
+        "payload": {
+          "amount": "20000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Notícia individual sobre Antonio Blanco e Alavés; valor reportado, sujeito à vigência do contrato. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.elgoldigital.com/futbol/alaves/antonio-blanco-alaves-clausula-20-millones-agosto-2026/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "9dc35135a762bcec55c317b0a72ce43669a15acd5095d47f2ec4fb6bd09a5876",
+        "createdAt": "2026-11-24T16:33:15.577Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtacifdz01tx9gucjrjemdrl",
+      "eaId": "274355",
+      "birthDate": "2002-11-05",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2030,
+      "amount": "20000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "274355",
+        "revisionId": "joint-transfer:274355:4c910cbb1a4f62de4f315583301d400fd8a8b5d465631a3bce55e456086d0b13",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:b9c2b6bebbb390f71147ebc60ae31242a813a99465ec923a8cd7c40fbca3ef3f:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "4c910cbb1a4f62de4f315583301d400fd8a8b5d465631a3bce55e456086d0b13"
+        }
+      },
+      "evidenceRef": "aa2247b4f53a30a7fe558b54274f31cdbc46c07836f86238fdd34bae0f7304f7",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "20000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna de abril de 2026 para Iker Muñoz, com €20 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtacifdz01tx9gucjrjemdrl",
+        "revisionId": "6c53e18a-2258-47c2-a889-3e1fb0225c96",
+        "revision": 2,
+        "eaId": "274355",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "20000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna de abril de 2026 para Iker Muñoz, com €20 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.osasuna.es/en/iker-munoz-2030",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "546f74fb0f6b8d62a4e1f5e94cf712f2eb0493dcbc245906470c849aa51b7b1c",
+        "createdAt": "2026-11-24T16:37:34.754Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtas7j5503a1dcucvlhfwtsl",
+      "eaId": "75754",
+      "birthDate": "2008-05-20",
+      "legacyClubId": "cmt9gg8gh041u1suckd2dev2z",
+      "nativeContractYear": 2029,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "75754",
+        "revisionId": "joint-transfer:75754:a3157fb685f7aa30ce7940a040bb5b3745cd434c19dfc1a9f3163ff2655574b9",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:7380dd22d86504fb4278ec348b54924f8f7b737e02e0ccf15f13dc9e277d8cd4:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "a3157fb685f7aa30ce7940a040bb5b3745cd434c19dfc1a9f3163ff2655574b9"
+        }
+      },
+      "evidenceRef": "f87e3f2338ff1b0ee2247d343c96f3956a1b43ad3695756a4829460989d089f3",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "60000000",
+        "currency": "EUR",
+        "conditions": "Contrato do FC Porto até janeiro de 2029 e cláusula de €60 milhões atribuídos individualmente.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtas7j5503a1dcucvlhfwtsl",
+        "revisionId": "c4b2a54c-e5b8-414a-bebd-1c466776ab4a",
+        "revision": 2,
+        "eaId": "75754",
+        "clubId": "cmt9gg8gh041u1suckd2dev2z",
+        "payload": {
+          "amount": "60000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Contrato do FC Porto até janeiro de 2029 e cláusula de €60 milhões atribuídos individualmente.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.rtp.pt/noticias/fc-porto/fc-porto-fecha-contratacao-de-jovem-avancado-polaco-oskar-pietuszewski-ate-2029_d1708420",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "52f7ff2bf9cdf7e8b43d64bc522d56c4b24a81180c938d99662620d414888912",
+        "createdAt": "2026-11-24T23:38:27.877Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtaf7ysi088u9gucx7tl4k86",
+      "eaId": "264188",
+      "birthDate": "2004-07-14",
+      "legacyClubId": "cmta75dua00gg6wucdkhd1xos",
+      "nativeContractYear": 2028,
+      "amount": "10000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "264188",
+        "revisionId": "joint-transfer:264188:b45f3c50defae3501aed02ead05386e2ec03f1006a88bbd7f10cc602192c2fe8",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:eb507dd53ed93f424e49ae0f7e08c8c751b9177bb86b95771ddfec8444125919:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "b45f3c50defae3501aed02ead05386e2ec03f1006a88bbd7f10cc602192c2fe8"
+        }
+      },
+      "evidenceRef": "d77baed03021bf7b6620a10bd264bfc83db3342713253dab48c789628b13072f",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "10000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtaf7ysi088u9gucx7tl4k86",
+        "revisionId": "093997a8-f93a-4fec-aa5b-0163a65e3951",
+        "revision": 2,
+        "eaId": "264188",
+        "clubId": "cmta75dua00gg6wucdkhd1xos",
+        "payload": {
+          "amount": "10000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.flashscore.pt/noticias/futebol-liga-portugal-betclic-taichi-fukui-e-a-adaptacao-ao-arouca-ja-consigo-contribuir-de-uma-forma-melhorada-para-o-jogo-da-equipa/8MaOb3as/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "3fc162dd4915f5c74426d9a6853b0ca0a8102ef98690702200a05f7762638b34",
+        "createdAt": "2026-11-24T21:33:53.796Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtalw4lr084fq0ucq3fi6obc",
+      "eaId": "75211",
+      "birthDate": "2004-04-07",
+      "legacyClubId": "cmta75dua00gg6wucdkhd1xos",
+      "nativeContractYear": 2029,
+      "amount": "12000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "75211",
+        "revisionId": "joint-transfer:75211:18311e28d15fd2308160a23ffad77056ce991affa933cd7ae90951c3da62cd39",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:23d2e0d8e7fd2387cfd29ce9efce1ed14e1d84a27630b0bde06a974e7b1957f9:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "18311e28d15fd2308160a23ffad77056ce991affa933cd7ae90951c3da62cd39"
+        }
+      },
+      "evidenceRef": "2c8219077185cb780a24d907b644995949c57859c1a7132e4a8c6ddde342a80c",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "12000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtalw4lr084fq0ucq3fi6obc",
+        "revisionId": "617d6c36-43ed-4642-9a5f-5a99a98f74e3",
+        "revision": 2,
+        "eaId": "75211",
+        "clubId": "cmta75dua00gg6wucdkhd1xos",
+        "payload": {
+          "amount": "12000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.record.pt/futebol/futebol-nacional/liga-betclic/arouca/detalhe/mateo-flores-e-reforco-do-arouca-ate-2029",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "41bad17396c3fdaff314702ad97a920b0fff5a8b7dc2796041abe2fefbe8fd01",
+        "createdAt": "2026-11-24T21:37:38.975Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtanfllf02tgtwuc6o92gotl",
+      "eaId": "79389",
+      "birthDate": "2006-05-20",
+      "legacyClubId": "cmt9c509w02fxukucsf97pnyf",
+      "nativeContractYear": 2028,
+      "amount": "100000000",
+      "currency": "USD",
+      "clubSelection": {
+        "eaPlayerId": "79389",
+        "revisionId": "joint-transfer:79389:7d77092f972909b8ae115fb8769635b83bc0540011544e8b0e8c92976b81f362",
+        "version": 2,
+        "decisionReference": "joint-transfer:autonomous-209:6ed955e835da728831cabcd0728267ded7e3fb42ba73895d61df47a98affd932:2",
+        "revision": {
+          "contentHash": "7d77092f972909b8ae115fb8769635b83bc0540011544e8b0e8c92976b81f362"
+        }
+      },
+      "evidenceRef": "1b9ce34cb67e8b4535c27db8248b5c71907c286a41007bab9fbb7197f6927bda",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "USD",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Relato sobre contrato principal no River Plate; não é cláusula do empréstimo ao Aldosivi. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtanfllf02tgtwuc6o92gotl",
+        "revisionId": "dbac29c8-38a7-4185-b062-113de424a9b0",
+        "revision": 2,
+        "eaId": "79389",
+        "clubId": "cmt9c509w02fxukucsf97pnyf",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "USD",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Relato sobre contrato principal no River Plate; não é cláusula do empréstimo ao Aldosivi. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://media.losandes.com.ar/adjuntos/368/documentos/100/682/0100682499.pdf",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "250b970dffc007af76e3a3136ffe1fbec9d965b6f26e0b9ea8ec763208437c22",
+        "createdAt": "2026-11-24T21:38:18.576Z"
+      },
+      "compatibilityEvidence": [
+        "SAME_VALIDATED_PRINCIPAL_CONTRACT_PARENT_IN_BOTH_CONTEXTS"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtanht8y02zztwucns7v9g36",
+      "eaId": "277664",
+      "birthDate": "2003-07-05",
+      "legacyClubId": "cmta75dua00gg6wucdkhd1xos",
+      "nativeContractYear": 2029,
+      "amount": "15000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "277664",
+        "revisionId": "joint-transfer:277664:4fe38e0f07a02cc39d82d74df3428f8914dc7f39f29df4f18f0fcbe49830a052",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:8c679db9bf350215deb59907f7a65d7e76b7c373bf7543724e3414d2b294de48:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "4fe38e0f07a02cc39d82d74df3428f8914dc7f39f29df4f18f0fcbe49830a052"
+        }
+      },
+      "evidenceRef": "2fb58edb4735a551a03e987b450cb5b31fbcc09a623e36da5836e0c57de3dd68",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "15000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtanht8y02zztwucns7v9g36",
+        "revisionId": "a7efdc19-0609-4335-963a-948ec1a2533b",
+        "revision": 2,
+        "eaId": "277664",
+        "clubId": "cmta75dua00gg6wucdkhd1xos",
+        "payload": {
+          "amount": "15000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://rodaviva.pt/espen-van-ee-e-o-nono-reforco-do-fca-com-clausula-de-15-milhoes-de-euros/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "b98122d70f748d0c7d7ee6c0f2899879e780c82a39c9346d60767250a774f9ad",
+        "createdAt": "2026-11-24T21:38:33.877Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtarpwnv01vodcucym3zmtrs",
+      "eaId": "279168",
+      "birthDate": "2004-10-04",
+      "legacyClubId": "cmt9c509w02fxukucsf97pnyf",
+      "nativeContractYear": 2027,
+      "amount": "25000000",
+      "currency": "USD",
+      "clubSelection": {
+        "eaPlayerId": "279168",
+        "revisionId": "joint-transfer:279168:1f5899e748e76afdf9d9215483e686eaeee76c416b203454b51326fcb876a08d",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:bcf3ef5a18b78f55a867b32dbc1f661a34fd7ddc27783edfc14e7434ae8551bd:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "1f5899e748e76afdf9d9215483e686eaeee76c416b203454b51326fcb876a08d"
+        }
+      },
+      "evidenceRef": "452ce301256e351c11ff8ee55ab79630cb1496427a1fd5bde65d7a302ccda33e",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "25000000",
+        "currency": "USD",
+        "conditions": "Referência a US$25 milhões no contrato até 2027. Renovação a 100 milhões ainda pretendida; moeda das notícias varia e deve ser conferida.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtarpwnv01vodcucym3zmtrs",
+        "revisionId": "9a58476a-75dd-4f7f-9147-4ab832873da7",
+        "revision": 2,
+        "eaId": "279168",
+        "clubId": "cmt9c509w02fxukucsf97pnyf",
+        "payload": {
+          "amount": "25000000",
+          "status": "YES",
+          "currency": "USD",
+          "conditions": "Referência a US$25 milhões no contrato até 2027. Renovação a 100 milhões ainda pretendida; moeda das notícias varia e deve ser conferida.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Santiago_Beltr%C3%A1n",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "e022d37968c23c410465f96ef81f30c047f3d5c68a8dc8f5475dbb1853db4b19",
+        "createdAt": "2026-11-24T23:38:35.201Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtauazko01ayzsuc9wvluq2i",
+      "eaId": "263734",
+      "birthDate": "2005-01-28",
+      "legacyClubId": "cmta75dua00gg6wucdkhd1xos",
+      "nativeContractYear": 2028,
+      "amount": "10000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "263734",
+        "revisionId": "joint-transfer:263734:4f3677defc06f2f855b0c32e087bfafa2536d7bda981a290d80083cdd8a1f64f",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:197d295c01420291f8427e054014ff3099e412bcc79041eab2ad700b7742517d:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "4f3677defc06f2f855b0c32e087bfafa2536d7bda981a290d80083cdd8a1f64f"
+        }
+      },
+      "evidenceRef": "83eaaa5410df102b6c8d095270d636f00f68d02636b7227fe152929f5462ede5",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "10000000",
+        "currency": "EUR",
+        "conditions": null,
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtauazko01ayzsuc9wvluq2i",
+        "revisionId": "511c4a62-37f3-44a8-91bf-e6f193a59715",
+        "revision": 2,
+        "eaId": "263734",
+        "clubId": "cmta75dua00gg6wucdkhd1xos",
+        "payload": {
+          "amount": "10000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": null,
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.record.pt/futebol/futebol-nacional/liga-betclic/arouca/amp/internacional-jovem-portugues-assina-pelo-arouca-ate-2028",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "c8c32226f32fe1d687961bcb75dffacbb146c0d84ddd0674b57d9320643e5109",
+        "createdAt": "2026-11-24T23:39:05.145Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt99edun003mvsucymeypc0m",
+      "eaId": "210257",
+      "birthDate": "1993-08-17",
+      "legacyClubId": "cmt99edix003lvsucj8kdheft",
+      "nativeContractYear": 2028,
+      "amount": "28000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "210257",
+        "revisionId": "joint-transfer:210257:9303a8902479b565983e51462893241ebe56bffd1016b5819dfa95a2ecad4074",
+        "version": 2,
+        "decisionReference": "game-projection-realignment:20261125:9006ff39fb925b5851cad0ead5c8a7e847e5335e3b2740520cc1fdba8d3dd76a",
+        "revision": {
+          "contentHash": "9303a8902479b565983e51462893241ebe56bffd1016b5819dfa95a2ecad4074"
+        }
+      },
+      "evidenceRef": "e588987b01caa63e29223fae93f17c45bbf58854c3e8c2e35a8112e90809f28c",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "MANUAL",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "28000000",
+        "currency": "EUR",
+        "conditions": "Valor definido pelo proprietário do FutScout após revisão das referências. Não representa divulgação oficial do contrato.",
+        "validUntil": null
+      },
+      "sourceEvidence": null,
+      "compatibilityEvidence": [
+        "EXISTING_OWNER_MANUAL_REFERENCE_WITH_EQUAL_VALIDATED_CURRENT_CLUB_AND_CONTRACT_YEAR"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9br24g01n9ukucrtc7iapc",
+      "eaId": "227890",
+      "birthDate": "1995-02-13",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2027,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "227890",
+        "revisionId": "joint-transfer:227890:8cf0b79c7b7c77729bc363b41c113257585dd0fb292870e826dc74b0f1d197f9",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:ddc146ffc5e04f3de2227d38000c1d59c76e8ffd419466a4fa7c79f86a3b53aa:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "8cf0b79c7b7c77729bc363b41c113257585dd0fb292870e826dc74b0f1d197f9"
+        }
+      },
+      "evidenceRef": "72b6562abeec60e1ba88c4076c2958b7da7941291282f8602482d16013fb603e",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "60000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Contrato Sporting até 2027 permanece vigente; cláusula €60 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9br24g01n9ukucrtc7iapc",
+        "revisionId": "fa33156b-3aee-4ee7-8c21-7e49d1e5d20a",
+        "revision": 2,
+        "eaId": "227890",
+        "clubId": "cmt99qp6f00aluguc2e0o7o84",
+        "payload": {
+          "amount": "60000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Contrato Sporting até 2027 permanece vigente; cláusula €60 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.sporting.pt/pt/noticias/futebol/equipa-principal/2023-08-16/nuno-santos-e-leao-ate-2027",
+        "sourcePublishedOn": "2023-08-16",
+        "capturedOn": "2026-11-23",
+        "contentHash": "0c9c60ee2b6ae5e46ce7227fedabec509fc1f81e2552fb81b1c79a32d562dcf7",
+        "createdAt": "2026-11-24T02:57:02.130Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9b0r4e003zukucr9ftou2y",
+      "eaId": "226226",
+      "birthDate": "1996-04-09",
+      "legacyClubId": "cmt99otvt006xuguc9ob97r6d",
+      "nativeContractYear": 2028,
+      "amount": "50000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "226226",
+        "revisionId": "joint-transfer:226226:263de5d1e6e507b2f72884a94520e8323d543cd054a2f85df53646d3ca24c829",
+        "version": 2,
+        "decisionReference": "global-transfer-prepared:4d33d9c3b034231e26d3ecb6aa00dae8d80a12a12407fba5f7f02ef951affeef:batch-2",
+        "revision": {
+          "contentHash": "263de5d1e6e507b2f72884a94520e8323d543cd054a2f85df53646d3ca24c829"
+        }
+      },
+      "evidenceRef": "e63253ed130f8ae60b4074ef4100068d1e47998bcb55560ffb200a5ad15f078a",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "50000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. €50 milhões reportados na ficha de contrato do Real Betis; fonte secundária fraca, sem confirmação oficial. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9b0r4e003zukucr9ftou2y",
+        "revisionId": "6bdfb809-bd4c-40ab-a8ca-0365c38a62d1",
+        "revision": 2,
+        "eaId": "226226",
+        "clubId": "cmt99otvt006xuguc9ob97r6d",
+        "payload": {
+          "amount": "50000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. €50 milhões reportados na ficha de contrato do Real Betis; fonte secundária fraca, sem confirmação oficial. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://classementlaliga.com/en/contracts/giovani-lo-celso",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "b3016a130fe49fb7a9df49dd67b4320083779d65c54beb1dfa4af172af2490ad",
+        "createdAt": "2026-11-23T23:56:10.934Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9bi9g7014iukuc2zerz7mh",
+      "eaId": "252802",
+      "birthDate": "2000-12-25",
+      "legacyClubId": "cmt9997da00bst4ucutt2pfcp",
+      "nativeContractYear": 2030,
+      "amount": "55000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "252802",
+        "revisionId": "joint-transfer:252802:c1844339deea5f8258f2b443eef303a110dbb76f712a57615440df09bee5a689",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:7c9bb049559f57c53eac00b1ec4dc30681cbd78d7558c38bbc42bff9cb5e2eb5:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "c1844339deea5f8258f2b443eef303a110dbb76f712a57615440df09bee5a689"
+        }
+      },
+      "evidenceRef": "a8a0a8bffa31e38dc15860cd01f6a85b4ad6b99c141d9b83ccfe0452fb3c53dc",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "55000000",
+        "currency": "EUR",
+        "conditions": "Segundo ano do vínculo Galatasaray, temporada 2026/27: €55 milhões. €60 milhões só eram aplicáveis no primeiro ano (2025/26).",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9bi9g7014iukuc2zerz7mh",
+        "revisionId": "e31c190b-9561-4533-8426-a8e9cc836316",
+        "revision": 3,
+        "eaId": "252802",
+        "clubId": "cmt9997da00bst4ucutt2pfcp",
+        "payload": {
+          "amount": "55000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Segundo ano do vínculo Galatasaray, temporada 2026/27: €55 milhões. €60 milhões só eram aplicáveis no primeiro ano (2025/26).",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://sports.yahoo.com/article/galatasaray-details-wilfried-singos-contract-193000307.html",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "b8876f34ca973b81b4c4fd3bf0f67dee22b53c741b8caa9995141848b4d6f51f",
+        "createdAt": "2026-11-24T00:15:26.990Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmta7w7hn025f6wucur08i0hf",
+      "eaId": "268621",
+      "birthDate": "1998-01-19",
+      "legacyClubId": "cmt9gctt703uz1sucais9tlpj",
+      "nativeContractYear": 2027,
+      "amount": "10000000",
+      "currency": "USD",
+      "clubSelection": {
+        "eaPlayerId": "268621",
+        "revisionId": "joint-transfer:268621:3ed5e3eb6778cb1f53a7ec4d00e165bc516a8fcfc04dced62598d26003ce2071",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:576987bb5faf7e1e36e02f57a9c9b9bb9b185fe6d19dcee3dd4cabe046d7306c:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "3ed5e3eb6778cb1f53a7ec4d00e165bc516a8fcfc04dced62598d26003ce2071"
+        }
+      },
+      "evidenceRef": "ab03017b25e87fa7eef55576564910c09a53030120cf86e0a9e6a35f5f8ebc46",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "10000000",
+        "currency": "USD",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Referência individual a renovação de dezembro de 2025 até 2027, com US$10 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmta7w7hn025f6wucur08i0hf",
+        "revisionId": "5d527ed3-a98b-4c7e-a723-84f8f28748ba",
+        "revision": 2,
+        "eaId": "268621",
+        "clubId": "cmt9gctt703uz1sucais9tlpj",
+        "payload": {
+          "amount": "10000000",
+          "status": "YES",
+          "currency": "USD",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Referência individual a renovação de dezembro de 2025 até 2027, com US$10 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Gast%C3%B3n_Hern%C3%A1ndez",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "c8b647de9828a06aa03a25f35e48276b56fb9b13f2054bfbe645c4c600d0a837",
+        "createdAt": "2026-11-24T16:34:54.601Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtadlouj04eb9guc7f60p5sm",
+      "eaId": "70007",
+      "birthDate": "2004-06-13",
+      "legacyClubId": "cmta84qfk02os6wucx1oc10uz",
+      "nativeContractYear": 2031,
+      "amount": "80000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "70007",
+        "revisionId": "joint-transfer:70007:755b9976e33e6bc3e051e901d20f23cd3c70d7618af62b5cba9a44fcd4633c28",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:8f2632f429767e59e9673c6f533323e271341cdb0158471307f9b4f2dad2984a:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "755b9976e33e6bc3e051e901d20f23cd3c70d7618af62b5cba9a44fcd4633c28"
+        }
+      },
+      "evidenceRef": "9c0ff7845077416c4760519d3f3c274d4831b4f3ca9dfd10a763a3611a8d4e08",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "80000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado oficial do Sporting para Silas Andersen, até 2031 e com €80 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtadlouj04eb9guc7f60p5sm",
+        "revisionId": "14abc3ec-567b-4bb3-b2b8-80afd7578def",
+        "revision": 2,
+        "eaId": "70007",
+        "clubId": "cmta84qfk02os6wucx1oc10uz",
+        "payload": {
+          "amount": "80000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado oficial do Sporting para Silas Andersen, até 2031 e com €80 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.sporting.pt/en/news/football/main-team/2026-06-09/silas-andersen-signs-sporting-cp",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "08c73620845a21d214a27eab40884d82e01b48dbb3c5a2f7fb6803e812658565",
+        "createdAt": "2026-11-24T16:40:09.194Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9bpzg701l3ukuc1tm32vwa",
+      "eaId": "213661",
+      "birthDate": "1996-04-10",
+      "legacyClubId": "cmt94sq79001l5guc4g4zj7y3",
+      "nativeContractYear": 2028,
+      "amount": "500000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "213661",
+        "revisionId": "joint-transfer:213661:f16837ae8fa2b46362f546d9a36bdb9b1da5e5e443fd485e940756cf6500fc62",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:ea61c00541a6a127f55ff3304134eeb89eab9a1e0cc120110057e5f78920fed4:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "f16837ae8fa2b46362f546d9a36bdb9b1da5e5e443fd485e940756cf6500fc62"
+        }
+      },
+      "evidenceRef": "22831c9c28d9c437cd93c7cf1631e951d6039ab4e05b97ef57503c13516c450e",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "500000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Linha individual Andreas Christensen: Barcelona até 2028, cláusula €500 milhões no quadro atual 2026/27; fonte secundária. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9bpzg701l3ukuc1tm32vwa",
+        "revisionId": "c5f74f8d-64c9-4a36-a583-0ab222cee44a",
+        "revision": 2,
+        "eaId": "213661",
+        "clubId": "cmt94sq79001l5guc4g4zj7y3",
+        "payload": {
+          "amount": "500000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Linha individual Andreas Christensen: Barcelona até 2028, cláusula €500 milhões no quadro atual 2026/27; fonte secundária. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://mesgazette.com/barcelona-squad-contracts/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "f1fad7998d43c72727e77d5b4c7900430abcbb04780abad48b494cac40cf5a66",
+        "createdAt": "2026-11-24T00:08:22.607Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9g7t3d03ki1suchanfvlu5",
+      "eaId": "74462",
+      "birthDate": "2002-02-26",
+      "legacyClubId": "cmt94sq79001l5guc4g4zj7y3",
+      "nativeContractYear": 2028,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "74462",
+        "revisionId": "joint-transfer:74462:1eda86f8a386b64823cf4d705b0b64cdb9cf93acdf6a824e7bc116655855b568",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:c43c4e6f691c25dbe3b11650cfefb520a7905281ed2e8cc6844bf5bd3a1b5ee8:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "1eda86f8a386b64823cf4d705b0b64cdb9cf93acdf6a824e7bc116655855b568"
+        }
+      },
+      "evidenceRef": "186712b80374d484de1fe66e5740614ac8c28d3d63469710f1a73a63a5903c0c",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual sobre Gerard Martín; €100 milhões ligados ao vínculo citado até 2028. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9g7t3d03ki1suchanfvlu5",
+        "revisionId": "174ca916-b3b6-4807-bf19-8d1a1e8a28cc",
+        "revision": 2,
+        "eaId": "74462",
+        "clubId": "cmt94sq79001l5guc4g4zj7y3",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual sobre Gerard Martín; €100 milhões ligados ao vínculo citado até 2028. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.mundodeportivo.com/en/20260914/1004227077/initial-talks-begin-over-gerard-martin-s-contract-extension.html?facet=amp",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "029c5ce90e4e9594a1482dc3a7829d36e7e809d1b08c28a26061378f7f4f8bc3",
+        "createdAt": "2026-11-24T16:33:30.290Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9b3lne00adukucr4wclz04",
+      "eaId": "237681",
+      "birthDate": "2001-06-04",
+      "legacyClubId": "cmt9an48l000q2kuc53xadjt6",
+      "nativeContractYear": 2029,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "237681",
+        "revisionId": "joint-transfer:237681:9cad57e0061490de6f1d9e7f02b0bfe3b33d8b89a01548988c16de0bc0a4be15",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:081a8ce96c20eecc407b5e5d3b619bfeeb8afaa3a9609cf2936bbf3d5de8bdea:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "9cad57e0061490de6f1d9e7f02b0bfe3b33d8b89a01548988c16de0bc0a4be15"
+        }
+      },
+      "evidenceRef": "c373188ad888bbf26bff412aa9faffa9cc7b5d00f437f2463131ca5c7a10295b",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "60000000",
+        "currency": "EUR",
+        "conditions": "Kubo, Real Sociedad até 2029, €60 milhões confirmados no relato atual de março de 2026; percentual de revenda do Real Madrid é conceito separado.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9b3lne00adukucr4wclz04",
+        "revisionId": "dd268563-1436-45df-93a3-5ae96fa21ba4",
+        "revision": 3,
+        "eaId": "237681",
+        "clubId": "cmt9an48l000q2kuc53xadjt6",
+        "payload": {
+          "amount": "60000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Kubo, Real Sociedad até 2029, €60 milhões confirmados no relato atual de março de 2026; percentual de revenda do Real Madrid é conceito separado.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.football-espana.net/2026/03/30/decisive-factor-revealed-in-future-of-japan-and-real-sociedad-star",
+        "sourcePublishedOn": "2026-03-30",
+        "capturedOn": "2026-11-23",
+        "contentHash": "bce24d2121afcf389258ba9d7064f75d21b5e62ef65b900759ff568d50ba5c7a",
+        "createdAt": "2026-11-24T00:04:32.588Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9bk5qw0180ukucomcu0i2w",
+      "eaId": "234579",
+      "birthDate": "1997-03-24",
+      "legacyClubId": "cmt9argto00852kuc9swyyo6x",
+      "nativeContractYear": 2029,
+      "amount": "200000000",
+      "currency": "USD",
+      "clubSelection": {
+        "eaPlayerId": "234579",
+        "revisionId": "joint-transfer:234579:ff58af3699a9eca72c1c2eb65368999ae3758cbbc1e16c5a73b1b1b5067fd317",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:2e6c8229a0f6fe3188f6240815a7669a2da7b81902f26bf90fe74ead9c2b1e0f:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "ff58af3699a9eca72c1c2eb65368999ae3758cbbc1e16c5a73b1b1b5067fd317"
+        }
+      },
+      "evidenceRef": "10b2dcae7aec7186320e06b7c15547de6ee8ad83a2cb7c0044d5650cf628156a",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "200000000",
+        "currency": "USD",
+        "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Cláusula de US$200 milhões de Julián Quiñones no Al-Qadisiya, não €200 milhões. Moeda original preservada. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9bk5qw0180ukucomcu0i2w",
+        "revisionId": "7382f2dc-38c8-4d49-856a-daff3c0ae0f4",
+        "revision": 2,
+        "eaId": "234579",
+        "clubId": "cmt9argto00852kuc9swyyo6x",
+        "payload": {
+          "amount": "200000000",
+          "status": "YES",
+          "currency": "USD",
+          "conditions": "Maior valor reportado comparável entre as referências admissíveis da pesquisa. Cláusula de US$200 milhões de Julián Quiñones no Al-Qadisiya, não €200 milhões. Moeda original preservada. Época: Contrato atual / referência individual revisada. Fonte preservada; vigência sujeita às condições reportadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://as.com/us/futbol/julian-quinones-ni-cerca-estas-son-las-clausula-de-rescision-mas-altas-del-futbol-f202607-n/",
+        "sourcePublishedOn": "2026-07-12",
+        "capturedOn": "2026-11-23",
+        "contentHash": "2738392b84729b616452d0902541ed12fdc70d6e96d5ebae4fa0b1a7bfce3f47",
+        "createdAt": "2026-11-24T00:12:21.703Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9bza1n0248ukuc7gmck3l4",
+      "eaId": "215270",
+      "birthDate": "1992-06-20",
+      "legacyClubId": "cmt9bz9pu0247ukuc4km26s5y",
+      "nativeContractYear": 2027,
+      "amount": "1300000",
+      "currency": "USD",
+      "clubSelection": {
+        "eaPlayerId": "215270",
+        "revisionId": "joint-transfer:215270:1cca085771fda05d08f3daedb301014b7dec3c77e0c61e775e9b6b6cf062b14c",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:7d28e42e2e07b6ae2fe5687c0b990017e411f46c9405e78c1495120ad866af61:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "1cca085771fda05d08f3daedb301014b7dec3c77e0c61e775e9b6b6cf062b14c"
+        }
+      },
+      "evidenceRef": "5738edf176c9c943ef76038d4caedacc6a6888641a6e0f186b54266a90fc89c0",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "1300000",
+        "currency": "USD",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Presidente Artime confirma US$1,3 milhão; moeda original preservada. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9bza1n0248ukuc7gmck3l4",
+        "revisionId": "d4b3485e-a296-49b2-8563-baca58597a4a",
+        "revision": 2,
+        "eaId": "215270",
+        "clubId": "cmt9bz9pu0247ukuc4km26s5y",
+        "payload": {
+          "amount": "1300000",
+          "status": "YES",
+          "currency": "USD",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Presidente Artime confirma US$1,3 milhão; moeda original preservada. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://viapais.com.ar/cordoba/belgrano-de-cuanto-es-la-clausula-de-lucas-zelarayan-que-interesa-en-river/",
+        "sourcePublishedOn": "2025-12-12",
+        "capturedOn": "2026-11-23",
+        "contentHash": "3bb12c86e40897a31725cc06f19d5f00c87ad4e2cc0883fe1c5e4166e266d332",
+        "createdAt": "2026-11-24T02:57:02.130Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9c7tab02moukuc4e44ju0h",
+      "eaId": "251615",
+      "birthDate": "1999-08-16",
+      "legacyClubId": "cmt99o0850056ugucu4ehsc23",
+      "nativeContractYear": 2029,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "251615",
+        "revisionId": "joint-transfer:251615:83b93af65245138a5da1777c5328cc6c93242471bf357aecf7f737cd154dde2c",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:b89a96ce6838e81d6ff9f56be2490710eb4f70f638f68f992a43c98c4b456724:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "83b93af65245138a5da1777c5328cc6c93242471bf357aecf7f737cd154dde2c"
+        }
+      },
+      "evidenceRef": "a5b5c47f4980d09d0820facdee1dd953519a369d5cc436440f6993e11f7e1d42",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "60000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Porto até 2029, €60 milhões; valor negociável inferior não é cláusula. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9c7tab02moukuc4e44ju0h",
+        "revisionId": "af1ec87f-c0ca-4803-82cb-82ac56cacfd1",
+        "revision": 2,
+        "eaId": "251615",
+        "clubId": "cmt99o0850056ugucu4ehsc23",
+        "payload": {
+          "amount": "60000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Porto até 2029, €60 milhões; valor negociável inferior não é cláusula. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.cmjornal.pt/desporto/futebol/amp/francisco-moura-na-mira-do-coventry",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "bf0f54ded48229a64f8679d45d61af5374372e0c63c2d9013e382bc52b24c4e7",
+        "createdAt": "2026-11-24T02:59:23.913Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9cip85039eukuck1mvg9pz",
+      "eaId": "211022",
+      "birthDate": "1993-07-14",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2027,
+      "amount": "8000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "211022",
+        "revisionId": "joint-transfer:211022:6f2b68aad2be512d4912839314f4928df569b32e4bfa5eb60fc7f1657a16a9d5",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:7c3f0cd0161ce3f4dc6a6e3aff0a0db94a2120a1da702d526453c85d50e2686f:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "6f2b68aad2be512d4912839314f4928df569b32e4bfa5eb60fc7f1657a16a9d5"
+        }
+      },
+      "evidenceRef": "72c4e9fed80f42d848757fc42cdf5bcceb82983535ff765063b02f3a13d3a65a",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "8000000",
+        "currency": "EUR",
+        "conditions": "AS reporta renovação em janeiro de 2026 e manutenção da cláusula de €8m.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9cip85039eukuck1mvg9pz",
+        "revisionId": "38ab99a6-72a1-4b73-ad9c-93e9e6cd9a36",
+        "revision": 2,
+        "eaId": "211022",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "8000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "AS reporta renovação em janeiro de 2026 e manutenção da cláusula de €8m.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://as.com/futbol/primera/ruben-garcia-rojillo-hasta-2027-f202601-n",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-26",
+        "contentHash": "5ea277e01430e5029c9d0ca79268e213db210be706de256feb520d2112df7df2",
+        "createdAt": "2026-11-27T04:59:47.794Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9d1n0n04gbukucr9h2jgyf",
+      "eaId": "246672",
+      "birthDate": "2001-12-27",
+      "legacyClubId": "cmt9an48l000q2kuc53xadjt6",
+      "nativeContractYear": 2030,
+      "amount": "75000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "246672",
+        "revisionId": "joint-transfer:246672:d7d9bfbdd2d3728bada1c3239214543422276bc8397e8c053fd6f8f2c1ef9fa8",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:7e60a6d8e154803be63d0fc6c03d274ead5b843fbc19a63cf7e890e3d3a97d82:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "d7d9bfbdd2d3728bada1c3239214543422276bc8397e8c053fd6f8f2c1ef9fa8"
+        }
+      },
+      "evidenceRef": "f83426f464ef86510b3647f5a95084b49df9fd2b93ea0eff1bb24cb643cbb8c5",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "75000000",
+        "currency": "EUR",
+        "conditions": "Cláusula reportada em junho de 2026; oferta negociável não muda automaticamente a cláusula.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9d1n0n04gbukucr9h2jgyf",
+        "revisionId": "cd38ebc5-2e02-4c6d-a918-05915bd8d0d5",
+        "revision": 2,
+        "eaId": "246672",
+        "clubId": "cmt9an48l000q2kuc53xadjt6",
+        "payload": {
+          "amount": "75000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Cláusula reportada em junho de 2026; oferta negociável não muda automaticamente a cláusula.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://readastonvilla.com/2026/06/05/barrenetxea-release-clause-villa-arsenal-tottenham-transfer-2026",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-26",
+        "contentHash": "ee6c8567e683c1164deed2311b4c4b4dd158ca2fb8f268ba7248b10ab3639082",
+        "createdAt": "2026-11-27T04:59:47.794Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9f0fl6012p1sucwg01xnz7",
+      "eaId": "271145",
+      "birthDate": "2000-08-21",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2029,
+      "amount": "20000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "271145",
+        "revisionId": "joint-transfer:271145:93eb1e296326e3bda06d0c2e693565a8aba9c1915e71fa88a2fe083290b08120",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:6142f17d486d22b1d128ded5bb85d8b429bafd9803a4a1a708d01169ac0e49f7:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "93eb1e296326e3bda06d0c2e693565a8aba9c1915e71fa88a2fe083290b08120"
+        }
+      },
+      "evidenceRef": "892a126e057e54a00ddc0745e0010d79fbe234f661f4c0225c7f384c493e32c7",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "20000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Perfil individual Osasuna até 2029 reporta €20 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9f0fl6012p1sucwg01xnz7",
+        "revisionId": "ca31445e-2d41-4151-af1a-40e2c2b0e2a0",
+        "revision": 2,
+        "eaId": "271145",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "20000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Perfil individual Osasuna até 2029 reporta €20 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.transfermarkt.es/abel-bretones/profil/spieler/658115",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "989560088ac0f871661849e0309bdf96bc01d29246931594b65e765b79d04982",
+        "createdAt": "2026-11-24T03:08:25.843Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9f4b9t01au1suc1zn64mnq",
+      "eaId": "255634",
+      "birthDate": "2001-09-12",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2030,
+      "amount": "80000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "255634",
+        "revisionId": "joint-transfer:255634:0ef2756a9cc7ae34faa5abae0b42a7859efb86e25e56209ec14cf45b8c24767d",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:2a06a7aa17f2918682ecaaa7b1dff94ffb8f676cebb9f90cb1021b9f7ab0eb4b:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "0ef2756a9cc7ae34faa5abae0b42a7859efb86e25e56209ec14cf45b8c24767d"
+        }
+      },
+      "evidenceRef": "2be806f168a4a2ff87c67ecdbe3b535b2ff804fa03b91182d5f88d8436aa5010",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "80000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Sporting até 2030; €80 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9f4b9t01au1suc1zn64mnq",
+        "revisionId": "68732ec9-6d9d-4d75-99e5-bfd66536071b",
+        "revision": 2,
+        "eaId": "255634",
+        "clubId": "cmt99qp6f00aluguc2e0o7o84",
+        "payload": {
+          "amount": "80000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Sporting até 2030; €80 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "OFFICIAL",
+        "sourceUrl": "https://www.sporting.pt/en/node/125127",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-23",
+        "contentHash": "67779870127fa067c2e3793c62afdc4c17831a389854186d14880bfd6a025d9b",
+        "createdAt": "2026-11-24T03:10:08.453Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9g6pjh03hq1suc7u5gvk1t",
+      "eaId": "266253",
+      "birthDate": "2004-09-20",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2028,
+      "amount": "80000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "266253",
+        "revisionId": "joint-transfer:266253:189f0f3ff25e009fd4c6526d042ca1b8af4d67beb7838d894aad17b38a737d69",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:a29e42d7ebdb65b7c0f3124d62a7343fe721ae8b3d76272dbe1d6a19af3bdaaa:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "189f0f3ff25e009fd4c6526d042ca1b8af4d67beb7838d894aad17b38a737d69"
+        }
+      },
+      "evidenceRef": "90f14ec871218cde71200305e86f90d2e2260c1594becd2050bc8e01fcb1eab7",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "80000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Cláusula reportada para Iván Fresneda no Sporting; identidade contextual confirmada, vigência contratual a conferir. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9g6pjh03hq1suc7u5gvk1t",
+        "revisionId": "46d3776f-cd72-48ac-b4ea-09da560460b2",
+        "revision": 2,
+        "eaId": "266253",
+        "clubId": "cmt99qp6f00aluguc2e0o7o84",
+        "payload": {
+          "amount": "80000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Cláusula reportada para Iván Fresneda no Sporting; identidade contextual confirmada, vigência contratual a conferir. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Iv%C3%A1n_Fresneda",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "209fefd40562dafa4d1047f467ffbede76d80503dd63f6e9661c24262d2cb5ad",
+        "createdAt": "2026-11-24T16:33:30.290Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9gky3o04bb1suciugynlsw",
+      "eaId": "225200",
+      "birthDate": "1997-04-01",
+      "legacyClubId": "cmt9b79po00h0ukucgt6c7vmw",
+      "nativeContractYear": 2028,
+      "amount": "15000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "225200",
+        "revisionId": "joint-transfer:225200:581dd79c31b6b3cf62fd49a00621893ff7284e03a79dd36b1ee59eea6d5a6c67",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:bd55903fd8c1862daa76f7aa4a7e1dcda43cad0d6009b0708f7cd28bf7ed55cb:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "581dd79c31b6b3cf62fd49a00621893ff7284e03a79dd36b1ee59eea6d5a6c67"
+        }
+      },
+      "evidenceRef": "0c7559b5f67c1e358188c2c7b8351c0ae40ad88e4636e8d97a606fad7b50fad7",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "15000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna para Kike Barja, com €15 milhões na LaLiga e término na temporada 2027/28. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9gky3o04bb1suciugynlsw",
+        "revisionId": "447920a0-f38b-4f26-a6fe-b18d6ad5c6b5",
+        "revision": 2,
+        "eaId": "225200",
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "payload": {
+          "amount": "15000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna para Kike Barja, com €15 milhões na LaLiga e término na temporada 2027/28. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.osasuna.es/en/kikebarja2028",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "602847c4c1006067bd990e0792c5ecab8f8fb9cda2a7c965a9abb4f84f7b899e",
+        "createdAt": "2026-11-24T16:33:44.265Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmta7pjqd01q16wuc5lxr2fif",
+      "eaId": "263883",
+      "birthDate": "2000-02-02",
+      "legacyClubId": "cmta7aatk00sh6wuccgit4cnh",
+      "nativeContractYear": 2030,
+      "amount": "40000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "263883",
+        "revisionId": "joint-transfer:263883:dd2d09136de4148246e171282aceeea0d4d51e24044a041f67c37426ffb6f891",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:d90052af98551b614e4b6bd8787fe646f8f62c058955250e05f13532fb9f95e5:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "dd2d09136de4148246e171282aceeea0d4d51e24044a041f67c37426ffb6f891"
+        }
+      },
+      "evidenceRef": "5ed1a04783a41ab872290fc293d8e53d6de5efeb0e640ba1bacdb44a9c6df839",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "40000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna para Jonathan Dubasin: €40 milhões e contrato até 2030. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmta7pjqd01q16wuc5lxr2fif",
+        "revisionId": "52b70eaa-3f6d-4482-b3c8-7388254171b1",
+        "revision": 2,
+        "eaId": "263883",
+        "clubId": "cmta7aatk00sh6wuccgit4cnh",
+        "payload": {
+          "amount": "40000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Comunicado do Osasuna para Jonathan Dubasin: €40 milhões e contrato até 2030. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://cadenaser.com/navarra/2026/07/27/osasuna-ficha-a-jonathan-dubasin-por-4-millones-de-euros-radio-pamplona/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "11d664de0284ea42d58213b768e0adf5c044080a139d26e4e807abb4d1cb2df5",
+        "createdAt": "2026-11-24T16:34:54.601Z"
+      },
+      "compatibilityEvidence": [
+        "ARCHIVED_REVIEW_EXPLICITLY_BINDS_CLAUSE_TO_NEW_CURRENT_CLUB_CONTRACT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtaes3pn075o9guctvm0e3ay",
+      "eaId": "270674",
+      "birthDate": "2003-09-29",
+      "legacyClubId": "cmt99o0850056ugucu4ehsc23",
+      "nativeContractYear": 2030,
+      "amount": "65000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "270674",
+        "revisionId": "joint-transfer:270674:1b064f480df9b066f56f12da7bcfc9a048dc12651f1a2097781b3b88d01f5d00",
+        "version": 1,
+        "decisionReference": "expanded-joint:v1:508056c822fc071d20ff9e833c054802367f7386ddcd9ca85e222164179a9503",
+        "revision": {
+          "contentHash": "1b064f480df9b066f56f12da7bcfc9a048dc12651f1a2097781b3b88d01f5d00"
+        }
+      },
+      "evidenceRef": "855bbe58f80a10f60064b8fa52dd6a1a1370b3997ce966c866451a52623fce05",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "65000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtaes3pn075o9guctvm0e3ay",
+        "revisionId": "e8de573b-47e6-430b-a482-a8b6b34ba01c",
+        "revision": 2,
+        "eaId": "270674",
+        "clubId": "cmt99o0850056ugucu4ehsc23",
+        "payload": {
+          "amount": "65000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.record.pt/futebol/futebol-nacional/liga-betclic/fc-porto/amp/fc-porto-oficializa-contratacao-de-alberto-costa",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "807de4eb232652a9fb9a6e1c0032163b5fe99a976f6eed3581644eef0c078b6b",
+        "createdAt": "2026-11-24T21:32:49.237Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmtafid0408yv9gucrpqya7ya",
+      "eaId": "74835",
+      "birthDate": "2005-09-04",
+      "legacyClubId": "cmt9c509w02fxukucsf97pnyf",
+      "nativeContractYear": 2028,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "74835",
+        "revisionId": "joint-transfer:74835:99385d5adc68663f4655b37b449e6c4e9f26db230f210b5ccf920d9cbe7a29d6",
+        "version": 3,
+        "decisionReference": "game-club-snapshot:v1:bbd7ed1d39bc565bd3da79d5d79d2f5726cfdc3c80bc0cdcd7cc58ee5417f0e4:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "99385d5adc68663f4655b37b449e6c4e9f26db230f210b5ccf920d9cbe7a29d6"
+        }
+      },
+      "evidenceRef": "f5658188742d2901b0830b373b16103a58b446c0354c2e1d0fbee4b746e43c12",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmtafid0408yv9gucrpqya7ya",
+        "revisionId": "25352512-7b34-4612-af6d-6b1965668519",
+        "revision": 2,
+        "eaId": "74835",
+        "clubId": "cmt9c509w02fxukucsf97pnyf",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.tycsports.com/river-plate/river-renovo-santiago-lencina-clausula-100-millones-de-euros-id698654.html",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "05f83cacd57113cfef7dcfcad96c96e923ce0034fb721b0ae5f09329cc7c980d",
+        "createdAt": "2026-11-24T21:33:46.076Z"
+      },
+      "compatibilityEvidence": [
+        "SAME_VALIDATED_PRINCIPAL_CONTRACT_PARENT_IN_BOTH_CONTEXTS"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt9g7lkv03jx1sucucfpiwnm",
+      "eaId": "277909",
+      "birthDate": "2006-06-23",
+      "legacyClubId": "cmt9bkwvw019qukuc9f73wx88",
+      "nativeContractYear": 2030,
+      "amount": "87000000",
+      "currency": "GBP",
+      "clubSelection": {
+        "eaPlayerId": "277909",
+        "revisionId": "joint-transfer:277909:f53d2e210ac8b91606b92def6b73e1a6bebe809d58be0df49a08788c58859a8b",
+        "version": 1,
+        "decisionReference": "global-transfer-prepared:4d33d9c3b034231e26d3ecb6aa00dae8d80a12a12407fba5f7f02ef951affeef:batch-4",
+        "revision": {
+          "contentHash": "f53d2e210ac8b91606b92def6b73e1a6bebe809d58be0df49a08788c58859a8b"
+        }
+      },
+      "evidenceRef": "4e4f04cf96e063cd9906ed694688f82898646315ddcd7f7f29638adadd3fcc26",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "87000000",
+        "currency": "GBP",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual sobre Eli Junior Kroupi; referência reportada, sem afirmar confirmação contratual oficial. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt9g7lkv03jx1sucucfpiwnm",
+        "revisionId": "8c992895-c593-4a59-8eba-2b3d3d3cbe62",
+        "revision": 2,
+        "eaId": "277909",
+        "clubId": "cmt9bkwvw019qukuc9f73wx88",
+        "payload": {
+          "amount": "87000000",
+          "status": "YES",
+          "currency": "GBP",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual sobre Eli Junior Kroupi; referência reportada, sem afirmar confirmação contratual oficial. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.fourfourtwo.com/transfer/arsenal-report-bournemouth-decision-reached-on-eli-junior-kroupi-transfer",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "941ba18b0e0bc4d396a2b0431b8cdcfcb09db91c35777bd77a8d4a0f80aa5302",
+        "createdAt": "2026-11-24T16:33:30.290Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt99e88o0038vsucsv0z1kl2",
+      "eaId": "192448",
+      "birthDate": "1992-04-30",
+      "legacyClubId": "02dfeb25-4071-4367-ba0d-062b34fa7420",
+      "nativeContractYear": 2028,
+      "amount": "500000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "192448",
+        "revisionId": "joint-transfer:192448:a07d90aad2ac93024fd4588e9370aeb01855b5ede0c3f7e04def4f2719913185",
+        "version": 2,
+        "decisionReference": "global-transfer-next:bf97271b31c278620a9f4bc1a544248381f68adb2c2bc5625b33c46d268d9668:batch-1",
+        "revision": {
+          "contentHash": "a07d90aad2ac93024fd4588e9370aeb01855b5ede0c3f7e04def4f2719913185"
+        }
+      },
+      "evidenceRef": "d44107073cb9ba0a5978de5268e2c8d3e4a37d490b5d1ecfaa0259abec6ba243",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "500000000",
+        "currency": "EUR",
+        "conditions": "€500 milhões referem-se ao contrato principal do Barcelona. Empréstimo ao Ajax e suas condições permanecem separados.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "cmt99e88o0038vsucsv0z1kl2",
+        "revisionId": "45089ec8-837b-4045-ad0a-bb8516e82f19",
+        "revision": 3,
+        "eaId": "192448",
+        "clubId": "02dfeb25-4071-4367-ba0d-062b34fa7420",
+        "payload": {
+          "amount": "500000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "€500 milhões referem-se ao contrato principal do Barcelona. Empréstimo ao Ajax e suas condições permanecem separados.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.channelstv.com/2023/08/25/ter-stegen-extends-barcelona-contract-to-2028/",
+        "sourcePublishedOn": "2023-08-25",
+        "capturedOn": "2026-11-25",
+        "contentHash": "b4ebfd6d6def1cff9169cf755756e732a3bbf946450d90bfa0f0b2bd2f818e3e",
+        "createdAt": "2026-11-25T16:38:26.867Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt99f9pe005ivsuceqitkyv7",
+      "eaId": "215914",
+      "birthDate": "1991-03-29",
+      "legacyClubId": "cmt99edix003lvsucj8kdheft",
+      "nativeContractYear": 2028,
+      "amount": "21000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "215914",
+        "revisionId": "joint-transfer:215914:2f0b34b66cc60672aae2eb01faa8c1229d6e9f4195eb0e15cfe9d6fa4932ec1e",
+        "version": 2,
+        "decisionReference": "global-transfer-publication:561d2fce31d1a91abdd70a5a40b3b3764ba207cc61173184481a71db45122eb2:batch-1",
+        "revision": {
+          "contentHash": "2f0b34b66cc60672aae2eb01faa8c1229d6e9f4195eb0e15cfe9d6fa4932ec1e"
+        }
+      },
+      "evidenceRef": "9925468502ee7f62679ca686a3903cc63e2330ea43dd8ca6f39c6ee41d4f06ef",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "MANUAL",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "21000000",
+        "currency": "EUR",
+        "conditions": "Valor definido pelo proprietário do FutScout após revisão das referências. Não representa divulgação oficial do contrato.",
+        "validUntil": null
+      },
+      "sourceEvidence": null,
+      "compatibilityEvidence": [
+        "EXISTING_OWNER_MANUAL_REFERENCE_WITH_EQUAL_VALIDATED_CURRENT_CLUB_AND_CONTRACT_YEAR"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "cmt954zui000y14ucsq41525y",
+      "eaId": "231866",
+      "birthDate": "1996-06-22",
+      "legacyClubId": "cmt94sq79001l5guc4g4zj7y3",
+      "nativeContractYear": 2030,
+      "amount": "1000000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "231866",
+        "revisionId": "joint-transfer:231866:4969d8461ea8cce3ff4965783bda1271cdb331d1741007bffef8f0a0c733b866",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:4512a1f649d1e789fc3e5554462ddf7a37f781dc5b19c7f7c7f0685498516fe5:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "4969d8461ea8cce3ff4965783bda1271cdb331d1741007bffef8f0a0c733b866"
+        }
+      },
+      "evidenceRef": "5b56d9120ee3986b4a52d347f0a21e849e41a15b7ac61182a00edbfd547dea6f",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "MANUAL",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "1000000000",
+        "currency": "EUR",
+        "conditions": "Valor definido pelo proprietário do FutScout após revisão das referências. Não representa divulgação oficial do contrato.",
+        "validUntil": null
+      },
+      "sourceEvidence": null,
+      "compatibilityEvidence": [
+        "EXISTING_OWNER_MANUAL_REFERENCE_WITH_EQUAL_VALIDATED_CURRENT_CLUB_AND_CONTRACT_YEAR"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "c59b9ae8-7ab0-4597-8dc8-ec6355a13f3d",
+      "eaId": "72418",
+      "birthDate": "2005-01-18",
+      "legacyClubId": "cmt9d4pm404muukucu587ifbe",
+      "nativeContractYear": 2029,
+      "amount": "10000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "72418",
+        "revisionId": "joint-transfer:72418:1b1e43085daa723fed1dec68c28c4ebbcaca55bcd2b84a198341cb26e49fe4e1",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:856763b8238af0edacc41dadb7a196a413bfcd280cefbef6b691efa9ee48fc9b:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "1b1e43085daa723fed1dec68c28c4ebbcaca55bcd2b84a198341cb26e49fe4e1"
+        }
+      },
+      "evidenceRef": "0221818972298e98866d964ee405391168e4c3946d63338bc4f85daa1b7c325b",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "10000000",
+        "currency": "EUR",
+        "conditions": "Título e corpo atribuem €10 milhões à renovação de Borja Vázquez até 2029.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "c59b9ae8-7ab0-4597-8dc8-ec6355a13f3d",
+        "revisionId": "85eea90c-52c8-4f13-a9b8-40866f1255a3",
+        "revision": 2,
+        "eaId": "72418",
+        "clubId": "cmt9d4pm404muukucu587ifbe",
+        "payload": {
+          "amount": "10000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Título e corpo atribuem €10 milhões à renovação de Borja Vázquez até 2029.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.diariodecadiz.es/cadizcf/borja-vazquez-queda-cadiz-cf_0_2007753707.html",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "e88f03f0889bd82c4cfe43b557c47b174b1cdec841e89cfd4da0d87203e75fc8",
+        "createdAt": "2026-11-24T23:36:10.525Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "6e3a16f3-5187-480a-b51b-7e1aeba8e5cb",
+      "eaId": "88084",
+      "birthDate": "2004-08-10",
+      "legacyClubId": "cmt9eli4i00821sucftm7ofvk",
+      "nativeContractYear": 2027,
+      "amount": "2500000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "88084",
+        "revisionId": "joint-transfer:88084:d4d55b8713971b131098d3b7eda78ffa64d70e94225d65f91eff1e497e62ad4a",
+        "version": 3,
+        "decisionReference": "game-club-snapshot:v1:bbd7ed1d39bc565bd3da79d5d79d2f5726cfdc3c80bc0cdcd7cc58ee5417f0e4:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "d4d55b8713971b131098d3b7eda78ffa64d70e94225d65f91eff1e497e62ad4a"
+        }
+      },
+      "evidenceRef": "b9c6dbe537a6b48ee244cbed37a445130e7d1a5812b916bf71e1e984f40675af",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "2500000",
+        "currency": "EUR",
+        "conditions": null,
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "6e3a16f3-5187-480a-b51b-7e1aeba8e5cb",
+        "revisionId": "204a2fa8-86b1-4063-989a-63dbac128070",
+        "revision": 2,
+        "eaId": "88084",
+        "clubId": "cmt9eli4i00821sucftm7ofvk",
+        "payload": {
+          "amount": "2500000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": null,
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://copeelche.com/umaru-konare-termina-contrato-en-2027-y-tiene-una-clausula-de-2-5m/",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "a28bb184dca93247b1b70e0db76040fc41d1eb4441e363b4e1504a5ac14741fe",
+        "createdAt": "2026-11-24T23:40:58.692Z"
+      },
+      "compatibilityEvidence": [
+        "SAME_VALIDATED_PRINCIPAL_CONTRACT_PARENT_IN_BOTH_CONTEXTS"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "550a34a6-037c-43ae-ba48-d09cec60c9f2",
+      "eaId": "71781",
+      "birthDate": "2005-05-26",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2031,
+      "amount": "80000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "71781",
+        "revisionId": "joint-transfer:71781:1f9d7646fb836b1629cec0335707753d96d037d22ed7c54f4705beffb8e1c04a",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:555768a10ce2f7cefef8a312201502479fa3591477d1d96a6157dec8381cb8f4:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "1f9d7646fb836b1629cec0335707753d96d037d22ed7c54f4705beffb8e1c04a"
+        }
+      },
+      "evidenceRef": "1e4c14e9c0e306169586830169a9dd25e6d3c9c54d4838ba8581e43d5c63a5cb",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "80000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual do Record sobre Ibrahima Ba no Sporting, até 2031, com €80 milhões. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "550a34a6-037c-43ae-ba48-d09cec60c9f2",
+        "revisionId": "eb9cbc9d-db67-4efe-9adb-3002696ba1df",
+        "revision": 2,
+        "eaId": "71781",
+        "clubId": "cmt99qp6f00aluguc2e0o7o84",
+        "payload": {
+          "amount": "80000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Reportagem individual do Record sobre Ibrahima Ba no Sporting, até 2031, com €80 milhões. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.record.pt/futebol/futebol-nacional/liga-betclic/sporting/detalhe/oficial-ibrahima-ba-e-reforco-do-sporting-ate-2031-e-fica-blindado-por-uma-clausula-de-80-milhoes-de-euros",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "acf99c5aa014c768c4b8a7f303b54eb7ce8a938878c1693985a29a08d6163ef5",
+        "createdAt": "2026-11-24T16:36:00.515Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "6080ce3f-b1ba-4b1e-b69f-e0d413ab7ce5",
+      "eaId": "85397",
+      "birthDate": "2007-02-26",
+      "legacyClubId": "cmt9c509w02fxukucsf97pnyf",
+      "nativeContractYear": 2028,
+      "amount": "100000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "85397",
+        "revisionId": "joint-transfer:85397:61b72e89d431dc8cf19a7f78f41a60afd3319b409fdc1c678eb8226ca83c2c4a",
+        "version": 2,
+        "decisionReference": "game-club-snapshot:v1:c530c422ba987aa2f7663c2f824213ceb5b2ce17931edbf8283400e2b983099d:PAIRED_NATIVE",
+        "revision": {
+          "contentHash": "61b72e89d431dc8cf19a7f78f41a60afd3319b409fdc1c678eb8226ca83c2c4a"
+        }
+      },
+      "evidenceRef": "338bbf154c5de447402a9d93c56e13e825365a09d042d5bda3073e3c33731ccd",
+      "sourceContext": "REAL",
+      "verifiedRealContract": false,
+      "sourceType": "EXISTING_PUBLISHED_REAL_REFERENCE",
+      "originalOrigin": "RESEARCH",
+      "originalRealClause": {
+        "status": "YES",
+        "amount": "100000000",
+        "currency": "EUR",
+        "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Notícia individual sobre o jovem Lucas Silva do River Plate, sem confundir com homônimos de outros clubes. Fonte e condições preservadas.",
+        "validUntil": null
+      },
+      "sourceEvidence": {
+        "playerId": "6080ce3f-b1ba-4b1e-b69f-e0d413ab7ce5",
+        "revisionId": "aab7f340-cd27-4572-8d5f-819be42bd5eb",
+        "revision": 2,
+        "eaId": "85397",
+        "clubId": "cmt9c509w02fxukucsf97pnyf",
+        "payload": {
+          "amount": "100000000",
+          "status": "YES",
+          "currency": "EUR",
+          "conditions": "Maior valor reportado aplicável entre as referências atuais admissíveis. Cláusula reportada; conferir identidade, contrato, vigência e condições antes de publicação. Notícia individual sobre o jovem Lucas Silva do River Plate, sem confundir com homônimos de outros clubes. Fonte e condições preservadas.",
+          "validUntil": null
+        },
+        "classification": "REPORTED",
+        "sourceUrl": "https://www.tycsports.com/river-plate/lucas-silva-primer-contrato-profesional-river-clausula-100-millones-de-euros-id733329.html",
+        "sourcePublishedOn": null,
+        "capturedOn": "2026-11-24",
+        "contentHash": "d79c7199412d8cce0fe834741592d436d3c12108389e37217dec9bb47a73e769",
+        "createdAt": "2026-11-24T16:37:48.073Z"
+      },
+      "compatibilityEvidence": [
+        "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
+      ],
+      "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    }
+  ]
+}

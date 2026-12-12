@@ -4364,3 +4364,52 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
   .gameAttributeGroups { grid-template-columns: minmax(0, 1fr); }
   .gameAttributeGroups > div + div { padding-inline-start: 0; border-inline-start: 0; }
 }
+
+/* Six intrinsic rows; 16px between equal-height pills, including P/S markers. */
+.playerPositions .positionPitch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, 64px);
+  gap: 16px 0;
+  padding: 16px;
+  min-height: 0;
+  align-items: center;
+  justify-items: center;
+}
+.playerPositions .positionPitch .pitchPosition { position: relative; inset: auto; transform: none; height: 64px; min-height: 64px; }
+.playerPositions .pitchAta { grid-area: 1 / 2; }
+.playerPositions .pitchPe { grid-area: 2 / 1; }
+.playerPositions .pitchSa { grid-area: 2 / 2; }
+.playerPositions .pitchPd { grid-area: 2 / 3; }
+.playerPositions .pitchMei { grid-area: 3 / 2; }
+.playerPositions .pitchMe { grid-area: 4 / 1; }
+.playerPositions .pitchMc { grid-area: 4 / 2; }
+.playerPositions .pitchMd { grid-area: 4 / 3; }
+.playerPositions .pitchVol { grid-area: 5 / 2; }
+.playerPositions .pitchLe { grid-area: 6 / 1; }
+.playerPositions .pitchZag { grid-area: 6 / 2; }
+.playerPositions .pitchLd { grid-area: 6 / 3; }
+
+/* Real and Game share the compact identity shell; only Real facts belong here. */
+.playerRealLifeHeader.gameProfileHeader { margin: 0; align-items: center; }
+.realHeaderClub { min-width: 0; display: grid; gap: 6px; }
+.realHeaderClubIdentity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.realHeaderClubIdentity > a, .realHeaderClubIdentity > strong { overflow-wrap: anywhere; }
+.realHeaderLeague { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.realHeaderLoan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
+
+.playerRealLifeHeader .realHeaderEconomics { grid-column: 2; grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; }
+.realHeaderEconomics dd { margin: 6px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.realEconomicQualifier { display: block; font-size: 11px; font-weight: 500; color: var(--beige-light); }
+.playerRealLifeHeader .realHeaderClub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+@media (max-width: 720px) {
+  .playerRealLifeHeader .realHeaderEconomics { grid-column: 1; grid-row: auto; }
+}
+
+.playerRealLifeHeader .playerHeaderIdentity { align-self: start; }
+
+.realHeaderIdentityColumn { display: grid; gap: 12px; min-width: 0; align-self: start; }
+/* Keep complete source-currency amounts readable in the two-column mobile card. */
+@media (max-width: 720px) {
+  .playerRealLifeHeader .realHeaderEconomics dd { font-size: 14px; }
+}
