@@ -72,4 +72,3 @@ for (const locale of ["pt", "en"] as const) {
     assert.doesNotMatch(html, /Game only|OVR|Potential|Potencial/)
   })
 }
-
