@@ -25,6 +25,8 @@ const dependencies = { "../../utils/formatCurrency": { formatCurrency }, "../../
 const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", dependencies)
 const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", dependencies)
 
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
 for (const state of ["FREE_AGENT", "NOT_IN_SQUAD", "RETIRED"] as const) test(`${state}: zero GAME salary even when an older snapshot retained economics`, () => {
   const transferContexts = { ...base, gameEconomicsZero: false, game: { ...base.game!, clubState: state, playingClub: null }, real: null }
   assert.equal(zeroGameSalary({ transferContexts }), true)
@@ -106,7 +108,7 @@ for (const state of ["FREE_AGENT", "RETIRED"] as const) test(`REAL-only ${state}
   if (profile?.status !== "ready") throw Error("EXPECTED_READY_PROFILE")
   assert.equal(profile.player.gameSalaryZero, true)
   assert.equal(profile.player.transferContexts, undefined)
-  const header = renderToStaticMarkup(createElement(Header, { player: profile.player, wage }))
+  const header = renderToStaticMarkup(createElement(Header, { player: profile.player, wage })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player: profile.player }))
   assert.match(header, /Legacy GAME club/); assert.match(header, /data-game-salary="zeroed"/); assert.doesNotMatch(header, /123[.,]456/)
   const selectedService = loadCatalogModule<typeof import("../../../services/playerSelectionService")>("services/playerSelectionService.ts", deps, globals)
   for (const limit of [2, playerSelections.FAVORITES_LIMIT] as const) {

@@ -15,6 +15,7 @@ test("real-life reader selects only approved Current Club V2 and performs no wri
     } },
   }
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
     "server-only": {}, react: { cache },
     "../lib/prisma": { prisma: { player: {
       findUnique: async (args: unknown) => { query = args; return row },
@@ -33,6 +34,7 @@ test("real-life reader selects only approved Current Club V2 and performs no wri
 test("real-life reader returns null approved club and null player honestly", async () => {
   let result: unknown = { approvedCurrentClub: { approvedClub: null } }
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma: { player: { findUnique: async () => result } } },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
@@ -53,6 +55,7 @@ test("page and metadata share one real-life profile read within a request", asyn
     }) as unknown as T
   }
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
     "server-only": {}, react: { cache: memoize },
     "../lib/prisma": { prisma: { player: { findUnique: async () => {
       dbReads++

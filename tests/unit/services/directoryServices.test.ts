@@ -102,7 +102,9 @@ test("club roster keeps scope, pagination and the existing catalog attribute con
   const result = await f.clubService.getClubPlayers("club-id", { page: 2 })
   assert.equal(result.players[0].slug, "fixture-player")
   assert.equal(f.players[0].where?.clubId, "club-id")
-  assert.deepEqual(plain(f.players[0].where?.attributes), { isNot: null })
+  assert.deepEqual(plain(f.players[0].where?.AND), [
+    { OR: [{ attributes: { isNot: null } }, { position: "GOL", goalkeeperAttributes: { isNot: null } }] },
+  ])
   assert.equal(f.players[0].take, 24)
   assert.equal(f.players[0].skip, 24)
   assert.deepEqual(f.players[0].orderBy, order.getPlayerOrderBy("overall-desc"))

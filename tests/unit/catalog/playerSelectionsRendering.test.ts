@@ -278,6 +278,7 @@ function actionsFixture(persist = true) {
   const stores = {
     favorites: selections.createPlayerSelectionStore(storage, selections.FAVORITES_KEY, 24),
     comparison: selections.createPlayerSelectionStore(storage, selections.COMPARISON_KEY, 2),
+    dislikes: selections.createPlayerSelectionStore(storage, "futscout:dislikes:v1", 24),
   }
   let message = ""
   const { default: Actions } = loadCatalogModule<typeof import("../../../app/components/PlayerActions")>("app/components/PlayerActions.tsx", {

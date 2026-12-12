@@ -13,7 +13,12 @@ export function economicActivationStore(options: { precision?: number; scale?: n
   let failObservation = false
   const copy = <T>(row: T): T => structuredClone(row)
   const tx = {
-    $queryRaw: async () => [{ numeric_precision: options.precision ?? 38, numeric_scale: options.scale ?? 18 }],
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join('?')
+      if (sql.includes('pg_try_advisory_xact_lock')) return [{ admitted: true }]
+      if (sql.includes('numeric_precision')) return [{ numeric_precision: options.precision ?? 38, numeric_scale: options.scale ?? 18 }]
+      throw Error('FIXTURE_UNSUPPORTED_RAW_QUERY')
+    },
     player: { findUnique: async ({ where }: { where: { id: string } }) => players.has(where.id) ? { externalId: players.get(where.id) } : null },
     playerEconomicState: {
       findUnique: async ({ where }: { where: { id?: string; economicStateKey?: Record<string, unknown> } }) =>

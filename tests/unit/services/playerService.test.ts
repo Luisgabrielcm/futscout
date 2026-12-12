@@ -12,7 +12,11 @@ function serviceFixture(row: mapper.DatabasePlayer | null = null, dependencies: 
   const service = loadCatalogModule<typeof import("../../../services/playerService")>(
     "services/playerService.ts", {
       "server-only": {},
-      "../lib/prisma": { prisma: { player: {
+      "../lib/prisma": { prisma: { $queryRaw: async (query: { text: string }) => {
+        assert.match(query.text, /SELECT DISTINCT s\."contentHash"/)
+        assert.match(query.text, /s\.provider='FUTSCOUT_VALUE'/)
+        return []
+      }, player: {
         count: async () => 0,
         findMany: async (args: Prisma.PlayerFindManyArgs) => { reads.push(args); return [] },
         findUnique: async () => row,

@@ -31,7 +31,9 @@ const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/co
   "app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": playStyleAssets, "./PlayStyleIcon": ({ playStyle, locale }: { playStyle: PlayerPlayStyle; locale?: "pt" | "en" }) => { const visual = playStyleAssets.getPlayStyleVisual(playStyle, locale); return visual.iconSrc ? createElement("img", { src: visual.iconSrc, alt: visual.displayName }) : null } },
 )
 
-test("header renders each player's own supplied image and club badge", () => {
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
+test("profile identity and teams render each player's own supplied image and club badge", () => {
   for (const [name, src] of [["Jogador A", "/portraits/a.png"], ["Jogador B", "/portraits/b.png"]]) {
     const player = mapDatabasePlayer(catalogPlayer({ name, imageUrl: src,
       club: { name: "Clube Teste", imageUrl: "/clubs/fixture.svg", league: { name: "Liga Teste" } },
@@ -42,10 +44,10 @@ test("header renders each player's own supplied image and club badge", () => {
       fetchedAt: "2026-09-16T12:00:00.000Z", rightsStatus: "APPROVED",
       displayPolicy: "DISPLAY_ALLOWED", status: "ACTIVE",
     }
-    const html = renderToStaticMarkup(createElement(Header, { player }))
+    const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
     assert.ok(html.includes(`src="${src}"`))
     assert.match(html, /src="\/clubs\/fixture.svg"/)
-    assert.match(html, /class="playerHeaderClubBadge"/)
+    assert.match(html, /class="gameTeamIdentity"/)
   }
 })
 
@@ -53,7 +55,7 @@ test("missing portrait and incorrect club card render neutral initials, not anot
   const player = mapDatabasePlayer(catalogPlayer({ imageUrl: null,
     club: { name: "Clube Teste", imageUrl: "/player-shields/en/999.png", league: { name: "Liga Teste" } },
   }))
-  const html = renderToStaticMarkup(createElement(Header, { player }))
+  const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
   assert.doesNotMatch(html, /<img|player-shields|bobb|musiala/i)
   assert.match(html, /Jogador de teste — imagem indisponível/)
   assert.match(html, /Clube Teste: representação genérica — escudo oficial indisponível/)

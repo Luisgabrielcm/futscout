@@ -13,6 +13,8 @@ import { formatCurrency } from "../../../utils/formatCurrency"
 import { prepareJointTransferSynchronization } from "../../../services/jointTransferSyncPreparation"
 import { Prisma } from "../../../app/generated/prisma/client"
 
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
 test("actual card/profile headers show independent loan clubs; a free agent retains Brasil and controls remain legacy", () => {
   const p = jointFixture(), views = jointTransferViews(p, "2026-11-16")
   const player = mapper.mapDatabasePlayer(catalogPlayer({ name: "Claudio Echeverri", nationality: "Brazil", club: { name: city.name, imageUrl: null, league: { name: "Premier League" } } }))
@@ -40,7 +42,8 @@ test("actual card/profile headers show independent loan clubs; a free agent reta
   const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", {
     "../../utils/formatCurrency": { formatCurrency }, "../../utils/getOverallDifference": { getOverallDifference: () => null },
   })
-  const header = renderToStaticMarkup(createElement(Header, { player: { ...player, transferContexts: views } }))
+  const profilePlayer = { ...player, transferContexts: views }
+  const header = renderToStaticMarkup(createElement(Header, { player: profilePlayer })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player: profilePlayer }))
   assert.match(header, /Manchester City/); assert.doesNotMatch(header, /Emprestado pelo|Benfica/)
   const { default: RealHeader } = loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {})
   const realHeader = renderToStaticMarkup(createElement(RealHeader, { locale: "pt", player: { id: "fixture", slug: "fixture", name: "Claudio Echeverri", imageUrl: null, nationality: null,

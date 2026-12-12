@@ -1,4 +1,6 @@
 import assert from "node:assert/strict"
+import { jointFixture } from "../../fixtures/jointTransfer"
+import { jointTransferViews } from "../../../lib/jointTransferContexts"
 import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -27,6 +29,8 @@ const { default: Card } = loadCatalogModule<typeof import("../../../app/componen
 const components = loadCatalogModule<typeof import("../../../app/components/DirectoryCatalog")>("app/components/DirectoryCatalog.tsx", {
   "./PlayerImage": Image, "./PlayerCard": Card, "../../lib/directoryCatalogParams": directory,
 })
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
 // Assertions inspect rendered text, not canonical values in URLs/serialized props.
 const visibleText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
 
@@ -68,12 +72,15 @@ for (const locale of ["pt", "en"] as const) {
     ["Jauregizar", "jauregizar", "Spain", "Espanha", "es"],
     ["Jude Bellingham", "jude-bellingham", "England", "Inglaterra", "gb-eng"],
   ]) {
-    test(`${locale}: real header, quick profile and squad localize ${name}`, () => {
+    test(`${locale}: profile team section and squad localize ${name}`, () => {
       const row = catalogPlayer({ name, slug, nationality })
       const player = mapDatabasePlayer(row)
+      const contexts = jointTransferViews(jointFixture(), "2026-11-16")
+      player.transferContexts = { ...contexts, game: { ...contexts.game!, nationalTeams: [{ eaTeamId: `fixture-${code}`, name: nationality }] } }
+      assert.ok(renderToStaticMarkup(createElement(Header, { locale, player })).includes(name))
+      assert.match(renderToStaticMarkup(createElement(Quick, { locale, player })), locale === "pt" ? /Idade|Altura/ : /Age|Height/)
       for (const html of [
-        renderToStaticMarkup(createElement(Header, { locale, player })),
-        renderToStaticMarkup(createElement(Quick, { locale, player })),
+        renderToStaticMarkup(createElement(GameTeams, { locale, player })),
         renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] })),
       ]) {
         assert.ok(visibleText(html).includes(locale === "pt" ? pt : nationality))

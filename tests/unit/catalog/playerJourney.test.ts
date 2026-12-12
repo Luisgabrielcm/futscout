@@ -105,9 +105,8 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
   const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", {
     "./PlayerActions": marker, "../../utils/formatCurrency": { formatCurrency },
   })
-  let stateIndex = 0
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
-    react: { ...React, useState: (value: unknown) => [stateIndex++ === 0 ? "unsaved draft" : value, () => {}],
+    react: { ...React, useState: (value: unknown) => [typeof input.search === "string" && input.search.length > 0 && value === input.search ? "unsaved draft" : value, () => {}],
       useTransition: () => [false, () => {}] },
     "next/navigation": { usePathname: () => `/${locale}/jogadores`, useRouter: () => ({ push: marker }) },
     "./PlayerCard": Card,

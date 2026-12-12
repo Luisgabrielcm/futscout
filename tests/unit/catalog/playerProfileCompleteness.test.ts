@@ -60,7 +60,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: GK uses a dedicated empty state without relabeling persisted outfield columns`, () => {
     const html = renderToStaticMarkup(createElement(GoalkeeperAttributes, { locale }))
     assert.match(html, locale === "pt" ? /ainda não estão persistidos/ : /not yet persisted/)
-    assert.match(html, locale === "pt" ? /Atributos específicos de goleiro/ : /Goalkeeper-specific attributes/)
+    assert.match(html, locale === "pt" ? /atributos específicos de goleiro/i : /goalkeeper-specific attributes/i)
     assert.doesNotMatch(html, /PAC|SHO|PAS|DRI|DEF|PHY|Aceleração|Acceleration|Diving|Mergulho|Handling|Manejo/)
   })
   test(`${locale}: outfield missing attributes never produce fake zero or a bar; valid zero survives`, () => {

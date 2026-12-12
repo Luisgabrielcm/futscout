@@ -53,7 +53,11 @@ test('service filters the whole candidate set before pagination and preserves ma
   const amounts = new Map([['a', 100], ['b', 300], ['c', 200]])
   let readonly = 0, queries = 0
   const service = loadCatalogModule<typeof import('../../../services/playerService')>('services/playerService.ts', {
-    'server-only': {}, '../lib/prisma': { prisma: {} }, '../mappers/mapDatabasePlayer': mapper,
+    'server-only': {}, '../lib/prisma': { prisma: { $queryRaw: async (query: { text: string }) => {
+      assert.match(query.text, /SELECT DISTINCT s\."contentHash"/)
+      assert.match(query.text, /s\.provider='FUTSCOUT_VALUE'/)
+      return []
+    } } }, '../mappers/mapDatabasePlayer': mapper,
     'next/cache': { unstable_cache: (fn: unknown) => fn },
     '../lib/publicCacheVersion.server': { readPublicCacheVersion: async () => null },
     '../lib/playerCatalogOrder': order, '../lib/fc27Economics': { ...policy, FC27_POLICY: { ...policy.FC27_POLICY,

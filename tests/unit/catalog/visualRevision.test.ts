@@ -178,7 +178,7 @@ test("career distinguishes catalog club from confirmed club and does not invent 
   assert.match(html, /Catalog Fixture/)
   assert.match(html, /Confirmed current club<\/dt><dd>—/)
   assert.match(html, /National team represented<\/dt><dd>—/)
-  assert.match(html, /Salary<\/dt><dd>—/)
+  assert.match(html, /Weekly salary<\/dt><dd>—/)
   assert.doesNotMatch(html, /href="#history"/)
   assert.doesNotMatch(html, /transferTimeline/)
 })

@@ -79,7 +79,10 @@ test("player filters compose secondary positions, search, nationality and PlaySt
   const where = JSON.parse(JSON.stringify(lists[0].where))
   assert.deepEqual(where, JSON.parse(JSON.stringify(counts[0].where)))
   assert.equal(where.OR[0].name.contains, "Player")
-  assert.deepEqual(where.AND, [{ OR: [{ position: "MC" }, { secondaryPositions: { has: "MC" } }, { secondaryPosition: "MC" }] }])
+  assert.deepEqual(where.AND, [
+    { OR: [{ position: "MC" }, { secondaryPositions: { has: "MC" } }, { secondaryPosition: "MC" }] },
+    { OR: [{ attributes: { isNot: null } }, { position: "GOL", goalkeeperAttributes: { isNot: null } }] },
+  ])
   assert.deepEqual(where.nationality, { in: ["Spain"] })
   assert.deepEqual(where.playStyles, { some: { playStyle: { code: "tiki-taka" }, level: "plus" } })
   assert.equal(lists[0].take, 24)

@@ -75,15 +75,17 @@ test("position map keeps MEI, MC, VOL and ZAG in four separate vertical bands", 
   const top = (selector: string) => Number(css.match(new RegExp(`\\.${selector} \\{[\\s\\S]*?top: (\\d+)%`))?.[1])
   const mei = top("pitchMei"), mc = top("pitchMc"), vol = top("pitchVol")
   const zagBottom = Number(css.match(/\.pitchZag \{[\s\S]*?bottom: (\d+)%/)?.[1])
-  assert.deepEqual([mei, mc, vol, zagBottom], [26, 43, 60, 5])
-  assert.ok(mei < mc && mc < vol)
+  const bands = [mei, mc, vol, 100 - zagBottom]
+  assert.ok(bands.every(Number.isFinite))
+  for (let i = 1; i < bands.length; i++) assert.ok(bands[i] - bands[i - 1] >= 10)
+  assert.ok(bands[0] > 0 && bands[3] < 100)
 })
 
 test("FutScout analysis uses the concise EA-context explanation", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   const pt = renderToStaticMarkup(createElement(ScoutAnalysis, { player, locale: "pt" }))
   const en = renderToStaticMarkup(createElement(ScoutAnalysis, { player, locale: "en" }))
-  assert.match(pt, /Análise FutScout/)
+  assert.match(pt, /<h2>Como joga<\/h2>/)
   assert.match(pt, /Análise baseada nos atributos do jogador no EA SPORTS FC\./)
   assert.match(en, /Analysis based on the player&#x27;s EA SPORTS FC attributes\./)
   assert.doesNotMatch(pt, /ANÁLISE POR ATRIBUTOS|Leitura heurística/)

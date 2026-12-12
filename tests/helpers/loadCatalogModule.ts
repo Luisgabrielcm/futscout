@@ -1,4 +1,5 @@
 import * as realEconomicGaps from '../../lib/realEconomicGaps'
+import * as fc27PriorityPolicy from '../../lib/fc27PriorityPolicy'
 import * as eaGameTeamAssignments from "../../lib/eaGameTeamAssignments"
 import * as fcIqLanguage from "../../lib/i18n/fcIq"
 import * as similarGamePlayers from "../../lib/similarGamePlayers"
@@ -149,6 +150,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/futscoutPotential/catalog": potentialCatalog,
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
+    if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
     if (Object.hasOwn(presentation, pureName)) return presentation[pureName]
     if (name.endsWith("/adminEconomic.server") && !Object.hasOwn(allowed, name)) return {
       readManualEconomics: async () => new Map(), manualWage: () => undefined,

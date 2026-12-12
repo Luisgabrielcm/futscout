@@ -144,15 +144,24 @@ test("GAME searches/current and origin filters use the projection while the hist
   assert.equal(selectedGameMembership(p, false).club?.id, city.id)
 })
 
-test("actual cards and profiles label FutScout projection and keep the EA snapshot accessible", () => {
+test("actual cards and teams show the projection while the source panel distinguishes the original EA context", () => {
   const f = prepared(), views = jointTransferViews(f.candidate, asOf, "FUTSCOUT_PROJECTED"), player = { ...mapDatabasePlayer(catalogPlayer({ name: "Claudio Echeverri" })), transferContexts: views }
   const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", { "./PlayerActions": () => null, "../../utils/formatCurrency": { formatCurrency } })
   const card = renderToStaticMarkup(createElement(Card, { ...player, club: null }))
-  assert.match(card, /Benfica/); assert.match(card, /Emprestado pelo Manchester City/); assert.match(card, /Elenco atualizado pelo FutScout/)
-  const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", { "../../utils/formatCurrency": { formatCurrency }, "../../utils/getOverallDifference": { getOverallDifference: () => null } })
-  const html = renderToStaticMarkup(createElement(Header, { player }))
-  assert.match(html, /Snapshot EA original/); assert.match(html, /Manchester City/); assert.match(html, /Benfica/)
-  assert.match(html, /Projeção FutScout/)
+  assert.match(card, /Benfica/); assert.match(card, /Emprestado pelo Manchester City/)
+  assert.doesNotMatch(card, /Elenco atualizado pelo FutScout|Snapshot EA original/)
+  const { default: Teams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+  const teams = renderToStaticMarkup(createElement(Teams, { locale: "pt", player }))
+  assert.match(teams, /Benfica/)
+  assert.equal(views.snapshotGame?.playingClub?.id, city.id)
+  const { default: Context } = loadCatalogModule<typeof import("../../../app/components/PlayerLoanContext")>("app/components/PlayerLoanContext.tsx", {})
+  const projected = renderToStaticMarkup(createElement(Context, { value: views.game!, playerName: player.name }))
+  const snapshot = renderToStaticMarkup(createElement(Context, { value: views.snapshotGame!, playerName: player.name }))
+  assert.match(projected, /Benfica/)
+  assert.match(projected, /Emprestado pelo Manchester City/)
+  assert.match(projected, /Projeção FutScout; não corresponde a um squad oficial/)
+  assert.match(snapshot, /Manchester City/)
+  assert.doesNotMatch(snapshot, /Benfica|Projeção FutScout/)
 })
 
 test("joint operator preparation rejects pending pairs and retains a single atomic revision for REAL and GAME", () => {

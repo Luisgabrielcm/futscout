@@ -74,11 +74,12 @@ test("REAL reuses published salary, contract and conditional clause; manual cont
     clause: { status: "YES", amount: "65000000", currency: "EUR", conditions: "Somente a partir do verão de 2027", validUntil: null },
   })
   const markup = renderToStaticMarkup(await c.render({ playerId: "p", eaId: "12", locale: "pt" }))
-  assert.match(markup, /1\.000\/semana/)
+  assert.match(markup, /Salário semanal/)
+  assert.match(markup, /€ 1\.000/)
   assert.match(markup, /2030/)
   assert.doesNotMatch(markup, /2028/)
   assert.match(markup, /65\.000\.000/)
-  assert.match(markup, /Somente a partir do verão de 2027/)
+  assert.match(markup, /65\.000\.000[^<]*\(condicional\)/)
   assert.deepEqual(c.calls, ["connection", "manual", "research"])
 })
 
@@ -94,8 +95,7 @@ test("REAL renders original-currency salary without overriding a manual salary o
     sourceUrl: "https://example.com/evidence", classification: "ESTIMATED", sourcePublishedOn: null } }
   const shown = component(true, undefined, published)
   const markup = renderToStaticMarkup(await shown.render({ playerId: "p", eaId: "12", locale: "pt" }))
-  assert.match(markup, /R\$ 1\.250\/semana/)
-  assert.match(markup, /sem conversão/)
+  assert.match(markup, /Salário semanal estimado<\/dt><dd>R\$ 1\.250/)
   assert.doesNotMatch(markup, /€ 1\.250|bônus excluídos/)
   const manual = component(true, { salary: { weeklyEur: "10" } }, published)
   assert.doesNotMatch(renderToStaticMarkup(await manual.render({ playerId: "p", eaId: "12", locale: "pt" })), /R\$/)
