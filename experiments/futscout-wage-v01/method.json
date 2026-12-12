@@ -1,0 +1,100 @@
+{
+  "methodVersion": "futscout-wage-method-v0.2",
+  "modelVersion": "futscout-wage-v0.1",
+  "target": "EUR/GROSS/TOTAL/YEAR",
+  "status": "SYNTHETIC_CALCULATION_ONLY_NOT_TRAINED",
+  "publicationAllowed": false,
+  "semanticContract": {
+    "version": "futscout-wage-total-remuneration-v1",
+    "decisionDate": "2026-10-28",
+    "definitionAuthority": "PRODUCT_OWNER_DECLARATION_NOT_PROVIDER_CONFIRMATION",
+    "definition": "Annual gross total remuneration in EUR includes salary, bonuses, benefits and image rights. Do not infer or add missing components.",
+    "supplierDefinition": "PENDING_DOCUMENTARY_CONFIRMATION",
+    "weeklyTarget": "EUR/GROSS/TOTAL/WEEK_EQUIVALENT",
+    "divisor": 52,
+    "conversionModule": "annual-gross-total.ts#convertAnnualGrossTotalEurToWeekly",
+    "presentationConvention": "Annual gross total /52 follows the product's EA Sports FC Career Mode weekly presentation convention; it is not contractual weekly base salary, a payroll schedule or an EA-sourced value.",
+    "sourcePreservation": "Keep original annual amount, raw source record, identity, club/league/season, effective and observation dates, hashes and provenance. Conversion passes provenance through without authenticating it.",
+    "missingAndInvalid": "Undefined remains ABSENT/undefined; null remains NULL/null; explicit zero remains ZERO/0 without becoming an eligible log label. Reject non-numbers, negatives, non-finite values and positive underflow; never coerce strings.",
+    "precision": "Finite IEEE-754 numbers divided by 52 with no monetary rounding. This converter does not promise exact decimal persistence or restore precision already lost by its caller.",
+    "eligibility": "Arithmetic conversion grants no label eligibility or publication permission. FootyStats annual_salary_eur must not be relabelled GROSS/TOTAL without documentary evidence. Existing BASE references remain BASE.",
+    "pending": ["Supplier confirmation of gross/total components and valuation of benefits/image rights", "Salary effective dates and observed-versus-estimated nature", "Versioned total-remuneration eligibility assessment before any real training"]
+  },
+  "legacyCompatibility": {
+    "target": "EUR/GROSS/BASE/WEEK",
+    "scope": "modelVersion, reference, hypotheses, inputInventory, contract, normalization, validationPlan and referenceEligibility below describe the preserved legacy base-wage experiment, not eligibility for the new total-remuneration target.",
+    "implementations": ["engine.ts#target/normalizeBase/syntheticArtifact", "reference-eligibility.ts#assessReference", "contextual-input.ts", "contextual-engine.ts", "method-contextual-v02.json"],
+    "impact": "BASE and TOTAL are different targets and cannot share labels or artifacts implicitly. Legacy runtime behavior, model/input/eligibility versions and artifact hashes remain unchanged. This method document has a new version and must not replace any frozen historical manifest.",
+    "migration": "None. No historical salary record, model coefficient, dataset or gate is modified. Only the new standalone conversion contract is available in this step."
+  },
+  "reference": {
+    "url": "https://salarysport.com/about-us/",
+    "reviewDate": "2026-10-08",
+    "declared": "Basic wages compiled from team/player press releases, major publications, experts/insiders and databases; ongoing review and corrections when better sources appear.",
+    "notEstablished": ["gross versus net", "per-record verification", "separate bonus completeness", "effective dates", "rights to commercial calibration"],
+    "trainingLicense": "UNKNOWN",
+    "individualSalaryCollection": false,
+    "frozenSelectionSha256": "809821820b26cb0a6c7938cc6af2aa2c34a8d43957a6406f933ebe2919a1587f"
+  },
+  "hypotheses": [
+    "A: ln(gross base EUR/week) ~ OVR + continuous age. Simplest baseline, no coefficients fitted here.",
+    "B: add position as a secondary comparison using development only; retain only with defensible out-of-group gain.",
+    "Future: eligible observed market value and documented club economic capacity may explain purchasing power; compare on the same eligible subset without filling missing values. Club/league are initially split/report groups, not arbitrary multipliers. Performance only from verified dated observations."
+  ],
+  "inputInventory": {
+    "availableInLocalSnapshot": ["Player.id", "EA externalId", "OVR", "DOB", "position", "club", "league", "capture timestamp"],
+    "partial": ["eligible observed MARKET_VALUE (effective date often unknown)", "real performance statistics (coverage and time alignment require audit)"],
+    "excludedInitially": ["FutScout Potential: exists independently, no proven robust salary gain", "market value: additional source rights required", "performance: incomplete"],
+    "missing": ["licensed comparable gross-base wage labels", "verified effective-time alignment", "standardized club financial capacity such as dated revenue/payroll", "global low-OVR salary coverage"],
+    "rule": "Never read legacy Player.marketValue; absent feature is not zero. No name coefficients or invented league/club tiers."
+  },
+  "contract": {
+    "inputSchemaVersion": "futscout-wage-input-v0.1",
+    "inputHash": "SHA256 canonical JSON of input schema version and original input values; sorted object keys, ordered arrays, finite numbers only, no ambient clock",
+    "requiredInputs": ["playerId", "ovr", "dateOfBirth", "referenceAt", "position", "clubId", "leagueId"],
+    "age": "(referenceAt-DOB)/(365.2425*86400000); no rounding",
+    "futureInputExtensions": "Versioned observed-value amount/currency/effective date/source/identity and capacity/performance measures; changing feature schema requires new version/hash.",
+    "artifactHash": "SHA256 canonical complete artifact payload excluding artifactHash; includes coefficients, feature order, domain, provenance, version and evaluation state",
+    "provenance": "Preserve source record/season, observation and effective timestamps separately, identity evidence, verified/estimated status, original unit/tax/component and dated FX. Unknowns remain unknown.",
+    "prediction": "exp(linear log output), a log-scale center, not automatically an unbiased mean or confirmed contract",
+    "predictionInterval": null,
+    "applicabilityDomain": "Current numeric ranges are synthetic test guards only; future domain must be derived from development support and externally validated.",
+    "abstentionReason": ["INVALID_OR_MISSING_INPUT", "OUTSIDE_SYNTHETIC_DOMAIN"],
+    "evaluationEvidence": null,
+    "identityConfidence": "Independent of statistical uncertainty; neither HIGH matching nor a finite prediction authorizes publication"
+  },
+  "normalization": {
+    "rule": "Require explicit GROSS and BASE, known currency and WEEK/YEAR. Reject NET/TOTAL/BONUS/UNKNOWN for base labels.",
+    "annualToWeekly": "annualized base /52; documented comparison convention, not payroll calendar or total contract value",
+    "fx": "EUR per original currency unit with source/date; multiply original amount, never infer an FX rate; original observation retained",
+    "missing": "ABSENT, NULL, ZERO distinct; zero preserved but excluded from log-label fitting",
+    "bonus": "Separate record/component, never added to base or inferred by subtracting incomparable totals",
+    "precision": "Offline finite floating point only, no production monetary persistence; future dataset pins exact source decimals and conversion precision"
+  },
+  "validationPlan": {
+    "gate": "No real fit until rights, tax basis, identity and temporal alignment are documented. Current code has no trainer/DB/network/CLI data loader and accepts only its fixed synthetic artifact.",
+    "splits": "Before any fit, freeze seed/algorithm/IDs/hashes. Group by club; assign all observations of a player to one split. Players spanning clubs connect those club groups. Reserve whole leagues; keep connected identities out of other splits.",
+    "fit": "Fit normalization/coefficients on train only; compare A/B inside development grouped folds; calibrate intervals on separate calibration; freeze artifact and rules before holdout and unseen-league evaluation.",
+    "metrics": ["MAE EUR/week", "median absolute percentage error for positive base", "MAE natural log", "signed bias", "50/80/90 interval empirical coverage and width", "abstention counts including denominators"],
+    "groups": ["club", "league", "region with documented mapping", "OVR", "age", "GK/DEF/MID/ATT", "verified versus estimated labels"],
+    "abstention": "Missing/incompatible inputs, unlicensed/unproven labels, sparse development support, unseen unsupported regimes and unusably wide intervals. Product must predeclare acceptable error/width and coverage tradeoffs; no arbitrary pass thresholds or holdout-tuned rules.",
+    "limits": "Selection/provider availability bias must be reported. MLS alone does not validate global wages. Current EA ratings cannot be assumed contemporaneous with historical salary. Real-world estimates for gameplay are not EA Career Mode database salaries."
+  },
+  "referenceEligibility": {
+    "version": "futscout-wage-reference-v0.1",
+    "module": "reference-eligibility.ts",
+    "policy": "Require documented CONFIRMED training AND calibration rights, HIGH independently evidenced identity, compatible club/season and explicit effective time. Evidence references require human/legal verification; the gate does not authenticate licenses.",
+    "temporal": "Explicit UTC dates/instants and declared season bounds; effectiveAt <= referenceAt within the same season, observedAt >= effectiveAt. Never substitute observation date for effective date.",
+    "labels": "OBSERVED and PROVIDER_ESTIMATE remain separate. GROSS/BASE only; bonus and total are rejected, never added. Normalize using existing normalizeBase to EUR/WEEK with documented dated FX.",
+    "classification": ["ELIGIBLE", "RIGHTS_UNKNOWN", "IDENTITY_INSUFFICIENT", "TEMPORAL_MISMATCH", "SEMANTICS_INCOMPATIBLE", "INVALID_VALUE"],
+    "precedence": "Rights, identity, temporal, semantics, value; all detected reasons retained. RESTRICTED maps to RIGHTS_UNKNOWN with RIGHTS_RESTRICTED reason, never permission.",
+    "hashes": "New versioned input/result hashes reuse engine.hash; ABSENT/NULL/ZERO are distinct. Unhashable invalid input yields null inputHash and explicit reason. Existing model/selection/artifact hashes unchanged.",
+    "limits": "Zero preserved but ineligible for log fitting. Eligibility does not authorize training execution or publication. No real references loaded, no model fitted. Floating-point experimental normalization is not production monetary persistence."
+  },
+  "commands": {
+    "tests": "npx tsx --test experiments/futscout-wage-v01/annual-gross-total.test.ts experiments/futscout-wage-v01/engine.test.ts experiments/futscout-wage-v01/reference-eligibility.test.ts",
+    "typecheck": "npx tsc --noEmit",
+    "lint": "npx eslint experiments/futscout-wage-v01/*.ts"
+  },
+  "nextStep": "Obtain permission and compatible dated labels; authorize an independently frozen dataset and evaluation protocol before implementing or running a real trainer. No Economic State/Observation/Current or runtime integration."
+}

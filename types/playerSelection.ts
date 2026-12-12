@@ -1,10 +1,31 @@
+import type { AssetReference } from "../lib/assetPipeline"
+
 export const COMPARISON_ATTRIBUTES = ["pace", "shooting", "passing", "dribbling", "defending", "physical"] as const
 export type ComparisonAttribute = (typeof COMPARISON_ATTRIBUTES)[number]
 
 export type SelectedPlayer = {
+  playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
+  fcIq?: import('../lib/fcIq').FcIqView
+  transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
+  clubContexts?: import("../lib/clubContexts").ClubContexts
+  transferContext?: "GAME" | "REAL"
   id: string; slug: string; name: string; position: string
+  wage?: import("../lib/wagePublication").PublishedWage
+  gameSalaryZero?: boolean
+  careerEconomicCells?: import("../lib/fc27Economics").CareerEconomicCells
+  playStyles?: import("./player").PlayerPlayStyle[]
+  goalkeeperAttributes?: import("../types/goalkeeperAttributes").GoalkeeperAttributeValues | null
   club: string | null; age: number | null; image?: string
+  clubImageUrl?: string | null; nationality?: string | null
+  clubAsset?: AssetReference | null
+  secondaryPosition?: string | null; secondaryPositions?: string[]
   baseOverall: number; dynamicOverall: number | null; potential: number | null
+  legacyPotential?: number | null
+  futscoutPotential?: import("../lib/futscoutPotential/read").FutscoutPotentialRead["futscoutPotential"]
+  potentialReadState?: import("../lib/futscoutPotential/read").FutscoutPotentialRead["potentialReadState"]
   marketValue: number | null; form: string | null; valueTrend: null
+  marketCurrency?: string | null
+  economicMarketValue?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["economicMarketValue"]
+  marketValueReadState?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["marketValueReadState"]
   attributes: Record<ComparisonAttribute, number | null> | null
 }

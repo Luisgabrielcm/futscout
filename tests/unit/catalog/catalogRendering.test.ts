@@ -25,12 +25,15 @@ function detailPage(profile: PlayerProfile | null) {
   }>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/link": link,
     "next/navigation": { notFound: () => { throw notFoundSignal } },
+    "../../../../services/fc27EconomicRead.server": { readFC27Economics: async () => undefined },
     "../../../../services/playerService": { getPlayerBySlug: async () => profile },
     "../../../components/PlayerHeader": marker("header"),
     "../../../components/PlayerQuickProfile": marker("quick-profile"),
     "../../../components/PlayerPositions": marker("outfield-positions"),
     "../../../components/ScoutAnalysis": marker("outfield-analysis"),
-    "../../../components/PlayerAttributes": marker("outfield-attributes"),
+    "../../../components/PlayerAttributes": marker("persisted-attributes"),
+    "../../../components/PlayerGoalkeeperAttributes": marker("goalkeeper-attributes"),
+    "../../../components/GoalkeeperScoutAnalysis": marker("goalkeeper-analysis"),
     "../../../components/PlayerPlayStyles": marker("playstyles"),
     "../../../components/PlayerActions": () => null,
   })
@@ -50,21 +53,27 @@ test("incomplete player renders explicit feedback without entering attribute com
   assert.doesNotMatch(html, /outfield-|data-section/)
 })
 
-test("goalkeeper retains general sections but never enters outfield analysis", async () => {
+test("goalkeeper uses its dedicated factual empty state and never enters outfield attributes or analysis", async () => {
   const page = detailPage(mapDatabasePlayerProfile(catalogPlayer({ position: "GOL" })))
   const html = renderToStaticMarkup(await page.render())
   assert.match(html, /data-section="header"/)
   assert.match(html, /data-section="quick-profile"/)
   assert.match(html, /data-section="playstyles"/)
-  assert.match(html, /Análise específica para goleiros em desenvolvimento/)
+  assert.doesNotMatch(html, /data-section="goalkeeper-analysis"/)
+  assert.match(html, /data-section="goalkeeper-attributes"/)
+  assert.doesNotMatch(html, /data-section="persisted-attributes"/)
   assert.doesNotMatch(html, /outfield-/)
+})
+test('keeper profile with only five native stats reaches the full page without an incomplete guard',async()=>{
+ const profile=mapDatabasePlayerProfile(catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}}))
+ const html=renderToStaticMarkup(await detailPage(profile).render());assert.match(html,/goalkeeper-attributes/);assert.match(html,/data-section="header"/);assert.doesNotMatch(html,/Perfil incompleto|outfield-/)
 })
 
 test("outfield player keeps the existing analysis and attribute sections", async () => {
   const html = renderToStaticMarkup(await detailPage(mapDatabasePlayerProfile(catalogPlayer())).render())
   assert.match(html, /outfield-positions/)
   assert.match(html, /outfield-analysis/)
-  assert.match(html, /outfield-attributes/)
+  assert.match(html, /persisted-attributes/)
 })
 
 test("card keeps market absences honest and actions outside its main link", () => {
@@ -84,11 +93,11 @@ test("card keeps market absences honest and actions outside its main link", () =
   assert.doesNotMatch(html, /TENDÊNCIA|Estável|OVR ATUAL|OVR FUTSCOUT/)
   assert.match(html, /<button[^>]*>Favoritar<\/button><a/)
   assert.doesNotMatch(html, /<a\b[^>]*>[^]*<button/)
-  const dynamic = renderToStaticMarkup(createElement(Card, { ...props, dynamicOverall: 82 }))
-  assert.match(dynamic, /OVR FUTSCOUT/)
+  assert.doesNotMatch(html, /OVR FUTSCOUT|Forma/)
+  assert.match(html, /Salário<\/span> <strong>—<\/strong>/)
 })
 
-test("header labels the base EA overall and does not invent market stability", () => {
+test("header labels the base EA overall and renders economic fields without inventing market stability", () => {
   type Props = Parameters<typeof import("../../../app/components/PlayerHeader").default>[0]
   const { default: Header } = loadCatalogModule<{ default: ComponentType<Props> }>(
     "app/components/PlayerHeader.tsx", {
@@ -103,12 +112,16 @@ test("header labels the base EA overall and does not invent market stability", (
   if (profile.status !== "ready") assert.fail("expected ready")
   const html = renderToStaticMarkup(createElement(Header, { player: profile.player }))
   assert.match(html, /OVR EA/)
-  assert.match(html, /Tendência não disponível/)
+  assert.match(html, /<dl class="careerFields" aria-label="Dados econômicos"/)
+  assert.match(html, /<dt>Valor de mercado<\/dt><dd class="playerHeaderMarketValue">€50M<\/dd>/)
+  assert.match(html, /<dt>Salário semanal<\/dt><dd>—<\/dd>/)
+  assert.match(html, /<dt>Contrato até<\/dt><dd>—<\/dd>/)
+  assert.match(html, /<dt>Cláusula de rescisão<\/dt><dd>—<\/dd>/)
   assert.doesNotMatch(html, /OVR ATUAL|Estável/)
 })
 
 test("Home has no placeholder links or unsupported coverage claims", async () => {
-  const { default: Home } = loadCatalogModule<{ default: () => Promise<ReactNode> }>(
+  const { default: Home } = loadCatalogModule<{ default: (props: { params?: Promise<{ locale: string }> }) => Promise<ReactNode> }>(
     "app/[locale]/page.tsx", {
       "next/server": { connection: async () => {} },
       "next/link": link,
@@ -117,7 +130,7 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
       "../components/PlayerCard": marker("card"),
     },
   )
-  const html = renderToStaticMarkup(await Home())
+  const html = renderToStaticMarkup(await Home({}))
   assert.doesNotMatch(html, /href="#"|70\.000\+|900\+|60\+|24H|compare atletas/)
   assert.match(html, /href="\/pt\/jogadores"/)
   assert.doesNotMatch(html, /class="sidebar"|class="menu"/)
@@ -167,7 +180,7 @@ test("active chips and chip removal use applied filters, never the edited draft"
   assert.ok(pace?.props.onClick)
   pace.props.onClick()
   assert.equal(navigations[0], "/pt/jogadores?search=applied")
-  const clear = elements(tree).find((element) => element.props.className === "clearFiltersButton")
+  const clear = elements(tree).find((element) => element.props.className?.split(" ").includes("clearFiltersButton"))
   assert.ok(clear?.props.onClick)
   clear.props.onClick()
   assert.equal(navigations[1], "/pt/jogadores")

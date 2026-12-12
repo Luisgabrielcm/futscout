@@ -20,16 +20,16 @@ export default function ScoutAnalysis({ locale = "pt",
   return (
     <section className="scoutAnalysis">
       <div className="scoutAnalysisHeader">
-        <span>{t(locale, "ANÁLISE POR ATRIBUTOS")}</span>
-
-        <h2>{t(locale, "Análise FutScout")}</h2>
-        <p>{t(locale, "Leitura heurística dos atributos disponíveis, não uma análise em tempo real.")}</p>
+        <h2>{locale === "pt" ? "Como joga" : "How they play"}</h2>
+        <p>{t(locale, "Análise baseada nos atributos do jogador no EA SPORTS FC.")}</p>
       </div>
 
+      {analysis.strengths.length + analysis.weaknesses.length + analysis.roles.length === 0 &&
+        <p>{locale === "pt" ? "Atributos insuficientes para descrever o estilo." : "Not enough attribute data to describe their style."}</p>}
       <div className="scoutAnalysisGrid">
         {/* PONTOS FORTES */}
 
-        <div className="scoutAnalysisCard">
+        {analysis.strengths.length > 0 && <div className="scoutAnalysisCard">
           <span className="scoutAnalysisLabel">
             {t(locale, "PONTOS FORTES")}</span>
 
@@ -43,11 +43,11 @@ export default function ScoutAnalysis({ locale = "pt",
               )
             )}
           </div>
-        </div>
+        </div>}
 
         {/* PONTOS DE ATENÇÃO */}
 
-        <div className="scoutAnalysisCard">
+        {analysis.weaknesses.length > 0 && <div className="scoutAnalysisCard">
           <span className="scoutAnalysisLabel">
             {t(locale, "PONTOS DE ATENÇÃO")}</span>
 
@@ -61,11 +61,11 @@ export default function ScoutAnalysis({ locale = "pt",
               )
             )}
           </div>
-        </div>
+        </div>}
 
         {/* FUNÇÕES IDEAIS */}
 
-        <div className="scoutAnalysisCard">
+        {analysis.roles.length > 0 && <div className="scoutAnalysisCard">
           <span className="scoutAnalysisLabel">
             {t(locale, "IDEAL PARA")}</span>
 
@@ -78,7 +78,7 @@ export default function ScoutAnalysis({ locale = "pt",
               )
             )}
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   )

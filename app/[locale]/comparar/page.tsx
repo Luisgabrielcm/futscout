@@ -14,7 +14,7 @@ import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 export default async function ComparePage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
   const slugs = parsePlayersParam((await searchParams).players)
-  const players = await getSelectedPlayers(slugs, 2)
+  const players = await getSelectedPlayers(slugs, 2, locale)
   const missing = slugs.filter((slug) => !players.some((player) => player.slug === slug))
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
@@ -33,7 +33,7 @@ export default async function ComparePage({ searchParams, params: routeParams }:
   </main>
 }
 
-export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> } = {}) {
+export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params)?.locale ?? "pt")
   return localizedMetadata(locale, "/comparar", t(locale, "Comparar jogadores"), true)
 }

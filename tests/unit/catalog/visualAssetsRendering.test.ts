@@ -12,6 +12,7 @@ import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
+import type { PlayerPlayStyle } from "../../../types/player"
 
 const { default: Image } = loadCatalogModule<typeof import("../../../app/components/PlayerImage")>(
   "app/components/PlayerImage.tsx", { react: React, "../../lib/visualAssets": visualAssets },
@@ -27,18 +28,26 @@ const { default: Header } = loadCatalogModule<typeof import("../../../app/compon
   },
 )
 const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/components/PlayerPlayStyles")>(
-  "app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": playStyleAssets, "./PlayerImage": Image },
+  "app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": playStyleAssets, "./PlayStyleIcon": ({ playStyle, locale }: { playStyle: PlayerPlayStyle; locale?: "pt" | "en" }) => { const visual = playStyleAssets.getPlayStyleVisual(playStyle, locale); return visual.iconSrc ? createElement("img", { src: visual.iconSrc, alt: visual.displayName }) : null } },
 )
 
-test("header renders each player's own supplied image and club badge", () => {
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
+test("profile identity and teams render each player's own supplied image and club badge", () => {
   for (const [name, src] of [["Jogador A", "/portraits/a.png"], ["Jogador B", "/portraits/b.png"]]) {
     const player = mapDatabasePlayer(catalogPlayer({ name, imageUrl: src,
       club: { name: "Clube Teste", imageUrl: "/clubs/fixture.svg", league: { name: "Liga Teste" } },
     }))
-    const html = renderToStaticMarkup(createElement(Header, { player }))
+    player.club!.asset = {
+      identity: { entityType: "club", provider: "fixture", providerEntityId: "1", assetType: "CREST" },
+      entityId: "club-1", sourceUrl: "/clubs/fixture.svg", version: 1,
+      fetchedAt: "2026-09-16T12:00:00.000Z", rightsStatus: "APPROVED",
+      displayPolicy: "DISPLAY_ALLOWED", status: "ACTIVE",
+    }
+    const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
     assert.ok(html.includes(`src="${src}"`))
     assert.match(html, /src="\/clubs\/fixture.svg"/)
-    assert.match(html, /class="playerHeaderClubBadge"/)
+    assert.match(html, /class="gameTeamIdentity"/)
   }
 })
 
@@ -46,11 +55,12 @@ test("missing portrait and incorrect club card render neutral initials, not anot
   const player = mapDatabasePlayer(catalogPlayer({ imageUrl: null,
     club: { name: "Clube Teste", imageUrl: "/player-shields/en/999.png", league: { name: "Liga Teste" } },
   }))
-  const html = renderToStaticMarkup(createElement(Header, { player }))
+  const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
   assert.doesNotMatch(html, /<img|player-shields|bobb|musiala/i)
   assert.match(html, /Jogador de teste — imagem indisponível/)
-  assert.match(html, /Clube Teste — imagem indisponível/)
-  assert.match(html, />C<\/span>/)
+  assert.match(html, /Clube Teste: representação genérica — escudo oficial indisponível/)
+  assert.match(html, /brandAssetFallbackIcon/)
+  assert.doesNotMatch(html, />F<\/span>/)
 })
 
 for (const kind of ["player", "club"] as const) {
@@ -78,8 +88,8 @@ for (const kind of ["player", "club"] as const) {
 test("known nationality renders its local flag and readable name", () => {
   const html = renderToStaticMarkup(createElement(Flag, { country: "England" }))
   assert.match(html, /src="\/flags\/gb-eng.svg"/)
-  assert.match(html, /Bandeira: England/)
-  assert.match(html, />England<\/span>/)
+  assert.match(html, /Bandeira: Inglaterra/)
+  assert.match(html, />Inglaterra<\/span>/)
 })
 
 test("an image that failed before hydration still becomes a neutral fallback", () => {
@@ -100,11 +110,30 @@ test("an image that failed before hydration still becomes a neutral fallback", (
   assert.doesNotMatch(renderToStaticMarkup(CachedImage(props)), /<img/)
 })
 
+test("API-Sports brand artwork uses the same-origin Next image proxy", () => {
+  const { default: ProxiedImage } = loadCatalogModule<typeof import("../../../app/components/PlayerImage")>(
+    "app/components/PlayerImage.tsx", {
+      react: React,
+      "../../lib/visualAssets": visualAssets,
+      "next/image": ({ src, ...props }: { src: string; [key: string]: unknown }) =>
+        createElement("img", { ...props, src, "data-next-image": "true" }),
+    },
+  )
+  const remote = renderToStaticMarkup(createElement(ProxiedImage, { src: "https://media.api-sports.io/football/teams/541.png",
+    alt: "Real Madrid", kind: "club", width: 72, height: 72, proxyRemote: true }))
+  const local = renderToStaticMarkup(createElement(ProxiedImage, { src: "/clubs/fixture.svg",
+    alt: "Fixture", kind: "club", width: 72, height: 72, proxyRemote: true }))
+  assert.match(remote, /data-next-image="true"/)
+  assert.match(remote, /media\.api-sports\.io\/football\/teams\/541\.png/)
+  assert.doesNotMatch(local, /data-next-image/)
+})
+
 test("unknown country or missing flag artwork shows only the country name", () => {
   for (const country of ["Unknown", "Congo", "Chinese Taipei", "Northern Ireland", null]) {
     const html = renderToStaticMarkup(createElement(Flag, { country }))
     assert.doesNotMatch(html, /<img|\/flags\//)
-    assert.ok(html.includes(country ?? "Não informada"))
+    const expected = country === "Northern Ireland" ? "Irlanda do Norte" : country === "Chinese Taipei" ? "Taipei Chinesa" : country ?? "Não informada"
+    assert.ok(html.includes(expected))
   }
 })
 
@@ -120,10 +149,10 @@ test("broken flag disappears without removing the country's readable name", () =
   )
   const html = renderToStaticMarkup(createElement(FailedFlag, { country: "France" }))
   assert.doesNotMatch(html, /<img/)
-  assert.match(html, /France<\/span>/)
+  assert.match(html, /França<\/span>/)
 })
 
-test("PlayStyle cards use canonical names, neutral art fallback and explicit Plus text", () => {
+test("PlayStyle cards use local FutScout art, canonical names and explicit Plus text", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   player.playStyles = [
     { id: "powerShot", name: "Power Shot", level: "normal" },
@@ -134,7 +163,8 @@ test("PlayStyle cards use canonical names, neutral art fallback and explicit Plu
   assert.match(html, /data-playstyle="power-shot"/)
   assert.match(html, /playStylePlus/)
   assert.match(html, /PlayStyle\+/)
-  assert.match(html, /Arte do PlayStyle indisponível/)
+  assert.match(html, /src="\/playstyles\/finishing\.svg"/)
   assert.match(html, /Unknown/)
-  assert.doesNotMatch(html, /★|◆|<img/)
+  assert.match(html, /Arte do PlayStyle indisponível/)
+  assert.doesNotMatch(html, /★|◆/)
 })

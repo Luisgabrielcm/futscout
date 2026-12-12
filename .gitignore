@@ -54,3 +54,10 @@ next-env.d.ts
 /audit/output/
 /audit/reports/
 /audit/results/
+
+# Private generic-economics releases and documentary approval records stay outside public Git.
+/lib/data/genericEconomicRelease.json
+/lib/data/genericEconomicPublicApproval.json
+/docs/generic-economic-activation-decision.json
+/private/generic-economics/
+/private/joint-reader-scope/

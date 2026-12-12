@@ -4,7 +4,11 @@ import type {
   Player,
 } from "../../types/player"
 import { getPlayStyleVisual } from "../../lib/playStyleAssets"
-import PlayerImage from "./PlayerImage"
+import PlayStyleIcon from "./PlayStyleIcon"
+import Link from "next/link"
+import { relatedPlayersHref } from "../../lib/connectedNavigation"
+import { styles } from "../../lib/playStyleAssets"
+import { playStylePresentation } from '../../lib/playStyleAvailability'
 
 type PlayerPlayStylesProps = {
   locale?: Locale
@@ -33,13 +37,15 @@ export default function PlayerPlayStyles({ locale = "pt",
           {t(locale, "Características especiais do jogador dentro do jogo.")}</p>
       </div>
 
+      {player.playStyles.length > 0 && <p>{playStylePresentation(true,player.playStyleAvailability,locale).text}</p>}
       {player.playStyles.length > 0 ? (
         <div
           className="playerPlayStylesGrid"
         >
           {player.playStyles.map(
             (playStyle) => {
-              const { playStyleKey, displayName, isPlus, iconSrc } = getPlayStyleVisual(playStyle)
+              const { playStyleKey, displayName, isPlus, iconSrc } = getPlayStyleVisual(playStyle, locale)
+              const known = styles.some(style => style.key === playStyle.id)
 
               return (
                 <div
@@ -53,13 +59,12 @@ export default function PlayerPlayStyles({ locale = "pt",
                   }`}
                   data-playstyle={playStyleKey}
                 >
-                  <div
+                  {iconSrc && <div
                     className="playStyleIcon"
                     title={iconSrc ? displayName : t(locale, "Arte do PlayStyle indisponível")}
                   >
-                    {iconSrc ? <PlayerImage locale={locale} src={iconSrc} alt={displayName} kind="asset" fallbackText="PS" />
-                      : <span className="playStyleArtUnavailable" role="img" aria-label={t(locale, "Arte do PlayStyle indisponível")} />}
-                  </div>
+                    <PlayStyleIcon locale={locale} playStyle={playStyle} />
+                  </div>}
 
                   <div
                     className="playStyleContent"
@@ -69,7 +74,7 @@ export default function PlayerPlayStyles({ locale = "pt",
                     >
                       <strong>
                         {
-                          displayName
+                          known ? <Link href={relatedPlayersHref(locale, { playStyle: playStyle.id, ...(playStyle.level === "plus" ? { playStyleLevel: "plus" as const } : {}) })}>{displayName}</Link> : displayName
                         }
                       </strong>
 
@@ -79,6 +84,8 @@ export default function PlayerPlayStyles({ locale = "pt",
                         </span>
                       )}
                     </div>
+                    {!iconSrc && <small className="playStyleArtUnavailable">{t(locale, "Arte do PlayStyle indisponível")}</small>}
+                    {playStyle.sourceSnapshot&&<small className="mutedText">{locale==='pt'?'Fonte: FC27 · elenco 1199; data da fonte não comprovada':'Source: FC27 · roster 1199; source date unverified'}</small>}
                   </div>
                 </div>
               )
@@ -94,7 +101,7 @@ export default function PlayerPlayStyles({ locale = "pt",
           </span>
 
           <p>
-            {t(locale, "Este jogador não possui PlayStyles cadastrados.")}</p>
+            {playStylePresentation(false,player.playStyleAvailability,locale).text}</p>
         </div>
       )}
     </section>

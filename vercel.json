@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "master": false,
+      "work/growth-engagement-foundation": false,
+      "codex/real-context-status-publication": false,
+      "codex/expired-projected-loan-852": false,
+      "codex/compact-joint-reader-scope": false,
+      "codex/top100-real-economics": false,
+      "codex/clause-conditions-publication": false,
+      "codex/research-clause-absence": false,
+      "codex/context-reader-capacity-16384": false,
+      "codex/autonomous-transfer-resolution-20261119": false,
+      "codex/expanded-transfer-discovery": false,
+      "codex/joint-reader-capacity-2973": false,
+      "codex/joint-loan-protected-preview": false,
+      "codex/generic-economic-repository-reconcile": false,
+      "codex/generic-economics-publication": false,
+      "codex/club-contexts-readers-preview": false,
+      "beta-next": false,
+      "codex/fix-joint-catalog-parameter-budget": false,
+      "codex/research-economic-null-club": false,
+      "codex/context-reader-version-transition": false,
+      "codex/production-reconciled-20261211": false
+    }
+  }
+}

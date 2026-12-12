@@ -1,0 +1,684 @@
+{
+  "decision": "OWNER_TRANSFERMARKT_75_BOTH_CONTEXTS_ACCEPTED_DISCREPANCIES",
+  "recordedAt": "2026-12-08T02:06:11.821Z",
+  "sourceSha256": "70d3200db0b1a05d806ceeb052ff97e53c29a307dcf8b137f14199dcb7635034",
+  "thirdPartyLicenseGranted": false,
+  "independentlyVerifiedAtOrigin": false,
+  "entries": [
+    {
+      "playerId": "ca7fa72e-ff34-45e0-9f22-f9433f0fae52",
+      "eaId": "85425",
+      "birthDate": "2006-05-08",
+      "amount": "7000000.00",
+      "contentHash": "5aabbd7ed16f5278d6836705f39c59b1d1fa64f0234db25cbb45d43b836b2c32",
+      "sourceUrl": "https://www.transfermarkt.com/jules-ahoka/profil/spieler/1401779",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "866eea78-fb6b-40c7-ad4a-193c3e9b7cc8",
+      "eaId": "81634",
+      "birthDate": "2007-09-03",
+      "amount": "4000000.00",
+      "contentHash": "407a037a8714fde26683775e77e0364c7b23d9533abf7a982b0c5543322c23bd",
+      "sourceUrl": "https://www.transfermarkt.com/yanik-spalt/profil/spieler/960462",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "4380872b-dcf9-47d5-9871-097cfdd5c945",
+      "eaId": "76522",
+      "birthDate": "2007-09-25",
+      "amount": "3500000.00",
+      "contentHash": "cfe6563eb73a4084e004aef58a4cb58b24c24acee68860be8c8996b0de784a4e",
+      "sourceUrl": "https://www.transfermarkt.com/sion-oppong/profil/spieler/1368526",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "d2da70df-bb46-4f80-9fab-b35102717219",
+      "eaId": "257083",
+      "birthDate": "2002-12-16",
+      "amount": "5000000.00",
+      "contentHash": "cb3e24a13be1b807cc13395fba7453d70237221bd43c4126d38ec07c54a63e57",
+      "sourceUrl": "https://www.transfermarkt.com/junior-kadile/profil/spieler/585958",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "e93c2835-f726-4285-b707-215666df1b8b",
+      "eaId": "80236",
+      "birthDate": "2005-01-24",
+      "amount": "2000000.00",
+      "contentHash": "8cdd12f4807d28894d6ac27f3b0a0300b5272f4ce4ee5910359d30ccc0b3b869",
+      "sourceUrl": "https://www.transfermarkt.com/paul-okon-engstler/profil/spieler/1064377",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "20a988ad-46c4-43ba-b3ad-cdd6107c511b",
+      "eaId": "82841",
+      "birthDate": "2008-01-19",
+      "amount": "2000000.00",
+      "contentHash": "ed012b05a84a088046b6804354f04b2e62946003b81ce7ba96306f73d3e286aa",
+      "sourceUrl": "https://www.transfermarkt.com/reigan-heskey/profil/spieler/1056437",
+      "claimedEffectiveAt": "2026-09-08T00:00:00.000Z"
+    },
+    {
+      "playerId": "223d581e-0b27-4b00-9b00-56eb2fa8f343",
+      "eaId": "82672",
+      "birthDate": "2008-02-14",
+      "amount": "400000.00",
+      "contentHash": "27bc51dbff4cdf3d2ac81dab545c5e100abf3b9b3a977b509da7516f5b555d55",
+      "sourceUrl": "https://www.transfermarkt.com/martin-james/profil/spieler/1077676",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "b8e36d1d-9fc0-4da9-86d3-92dad46826a3",
+      "eaId": "83695",
+      "birthDate": "2006-01-31",
+      "amount": "2000000.00",
+      "contentHash": "986fdcec038bbb8fd3142b1f11eee2bf863b5e5910ca6be320d2b96e33af6a71",
+      "sourceUrl": "https://www.transfermarkt.com/otto-ruoppi/profil/spieler/901877",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "22bd6608-7560-40c3-bc3c-6a56338fa5b7",
+      "eaId": "89424",
+      "birthDate": "2007-04-28",
+      "amount": "500000.00",
+      "contentHash": "c406a33bcbabb83c23464eefe1a6bd965d4d075bae346219ff7cbd83e60d2de1",
+      "sourceUrl": "https://www.transfermarkt.com/rael-nakuzola/profil/spieler/1112952",
+      "claimedEffectiveAt": "2026-09-08T00:00:00.000Z"
+    },
+    {
+      "playerId": "1942be73-238b-483d-a17e-861351903ef2",
+      "eaId": "83748",
+      "birthDate": "2008-04-02",
+      "amount": "20000000.00",
+      "contentHash": "cbb2eca253ea0bb5903a4635c27132115e25564e31f1d40c90819bae16b7bcea",
+      "sourceUrl": "https://www.transfermarkt.com/samuele-inacio/profil/spieler/1058359",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "e715949c-62a4-4ef1-82c2-44cf4324490f",
+      "eaId": "80873",
+      "birthDate": "2009-05-21",
+      "amount": "5000000.00",
+      "contentHash": "0bd96bc85ed2d7098b334afb897e8783ebf867fa8bef3cbdb8a2ca3a656dc78f",
+      "sourceUrl": "https://www.transfermarkt.com/mathis-albert/profil/spieler/1193849",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "79dd0dc8-15a4-4740-8f48-c00abcd1a912",
+      "eaId": "86362",
+      "birthDate": "2009-01-28",
+      "amount": "1500000.00",
+      "contentHash": "99e528f2bd62d70e9aca27fa1847698702ea11f858bca76b8eaedc20646109cd",
+      "sourceUrl": "https://www.transfermarkt.com/enzo-dos-santos/profil/spieler/1311594",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "03254763-dd09-4b0e-9ca1-dc0356e73248",
+      "eaId": "85547",
+      "birthDate": "2007-11-17",
+      "amount": "200000.00",
+      "contentHash": "d2b8d584ef7326bcd2c3ec043d96df07413be01be67739f7739b13a17aefc914",
+      "sourceUrl": "https://www.transfermarkt.com/tom-wisbereit/profil/spieler/954082",
+      "claimedEffectiveAt": "2026-09-16T00:00:00.000Z"
+    },
+    {
+      "playerId": "c2a8739c-b1f7-48dd-bd46-52da75daa46d",
+      "eaId": "85225",
+      "birthDate": "2007-12-31",
+      "amount": "8000000.00",
+      "contentHash": "d363962784745788f2a1c120037b8106e384f297ce4c1349a76c4e882dd7aca3",
+      "sourceUrl": "https://www.transfermarkt.com/bara-sapoko-ndiaye/profil/spieler/1497653",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "757eb889-24e9-4cd2-ad8b-1281888b8b93",
+      "eaId": "82098",
+      "birthDate": "2004-11-11",
+      "amount": "2500000.00",
+      "contentHash": "2d4be38a5109000b490ceab6d5717616697cd8f6e5f61d56b61c2e15bf4142ed",
+      "sourceUrl": "https://www.transfermarkt.com/jeremiaha-maluze/profil/spieler/1022523",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "336aa86e-0c1b-4676-b31e-6289f734f064",
+      "eaId": "262578",
+      "birthDate": "2001-11-16",
+      "amount": "500000.00",
+      "contentHash": "cbd1a1eb7f0c266995c628d61b38548cf779a786904b3799268541f627982e6f",
+      "sourceUrl": "https://www.transfermarkt.com/mario-vuskovic/profil/spieler/432757",
+      "claimedEffectiveAt": "2026-11-15T00:00:00.000Z"
+    },
+    {
+      "playerId": "2b18a817-55f5-45dd-b1df-eb73360d06eb",
+      "eaId": "83585",
+      "birthDate": "2009-10-08",
+      "amount": "5000000.00",
+      "contentHash": "b0cab5fd64eab97829582c4bd10ec70f74a7daf8201bd054e56811f90e7c302e",
+      "sourceUrl": "https://www.transfermarkt.com/louis-lemke/profil/spieler/1294853",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "4b6c19c8-fe17-4b32-8508-00cfbc112075",
+      "eaId": "82511",
+      "birthDate": "2007-01-15",
+      "amount": "1500000.00",
+      "contentHash": "9b0f29e7232d94e703265c4b51b19659c1bb60da17cfeed9712e5d739df84869",
+      "sourceUrl": "https://www.transfermarkt.com/shafiq-nandja/profil/spieler/1125079",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "9de111cf-c723-4a9b-9077-f761578f1bdb",
+      "eaId": "75994",
+      "birthDate": "2007-04-12",
+      "amount": "3000000.00",
+      "contentHash": "f050ae0f25ff77b11db412f5af209ee616a2dcb334fb6d2d1118fe27fad3cbda",
+      "sourceUrl": "https://www.transfermarkt.com/jan-leszczynski/profil/spieler/1118874",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "ad5ad550-4131-47cd-89d0-1180e8e9bf39",
+      "eaId": "82689",
+      "birthDate": "2009-02-27",
+      "amount": "5000000.00",
+      "contentHash": "6dfcfdf3483631b10a1a05c9b52412370306bcc530084628b371fcdba04e4f6c",
+      "sourceUrl": "https://www.transfermarkt.com/samba-konate/profil/spieler/1380977",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "f1d2dd0b-361b-4afd-b177-1871b4f54a00",
+      "eaId": "84104",
+      "birthDate": "2007-07-24",
+      "amount": "500000.00",
+      "contentHash": "5e689c21f5d00954fd36a05688d15be8e4dfbc97184c62c3113aa2e7642bc98a",
+      "sourceUrl": "https://www.transfermarkt.com/rouven-tarnutzer/profil/spieler/1159439",
+      "claimedEffectiveAt": "2026-09-16T00:00:00.000Z"
+    },
+    {
+      "playerId": "9b303968-3589-474a-a0b8-2384e8fe3680",
+      "eaId": "83558",
+      "birthDate": "2008-03-14",
+      "amount": "1000000.00",
+      "contentHash": "c75302beb5bcfd1ac0c5f4238563089721410c01e0ae9d9eb2fe17f776e84ac0",
+      "sourceUrl": "https://www.transfermarkt.com/natnael-abraha/profil/spieler/1075143",
+      "claimedEffectiveAt": "2026-10-09T00:00:00.000Z"
+    },
+    {
+      "playerId": "f44d8679-da59-4bf9-baf1-b9307f568ca7",
+      "eaId": "87033",
+      "birthDate": "2007-02-19",
+      "amount": "500000.00",
+      "contentHash": "afb7464230f5abd20875d04a04ebdb1bfe640550141baf6ba13a2efb22322d2a",
+      "sourceUrl": "https://www.transfermarkt.com/mekhi-gray/profil/spieler/1162925",
+      "claimedEffectiveAt": "2026-10-12T00:00:00.000Z"
+    },
+    {
+      "playerId": "e3fd46d0-e11c-498d-b9cb-fcc2046e09c8",
+      "eaId": "256753",
+      "birthDate": "2002-08-13",
+      "amount": "4000000.00",
+      "contentHash": "bf8815366a96881beb286dcfacec2c877ccd707e8b94765d30cffd467b158c36",
+      "sourceUrl": "https://www.transfermarkt.com/satoshi-tanaka/profil/spieler/665618",
+      "claimedEffectiveAt": "2026-10-02T00:00:00.000Z"
+    },
+    {
+      "playerId": "05f97934-ceb9-4c8e-8ae3-ce48507e8047",
+      "eaId": "82154",
+      "birthDate": "2007-05-06",
+      "amount": "800000.00",
+      "contentHash": "1d4eb320ba7774ee0984896eb908b6a01ac3a04023a4cfa2402fcfd343c056af",
+      "sourceUrl": "https://www.transfermarkt.com/luca-vozar/profil/spieler/1162413",
+      "claimedEffectiveAt": "2026-09-08T00:00:00.000Z"
+    },
+    {
+      "playerId": "93eb8ecd-0aee-449b-a22b-96e698fc6fae",
+      "eaId": "80342",
+      "birthDate": "2003-03-29",
+      "amount": "5000000.00",
+      "contentHash": "cd3b0ff7e79c39659dd5b709c641d5d8ce8e41ddacf036d6bd8cafdb403437ba",
+      "sourceUrl": "https://www.transfermarkt.com/benat-gerenabarrena/profil/spieler/709214",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "2290a537-1d22-4273-9db5-9f57ef5313ca",
+      "eaId": "271497",
+      "birthDate": "2004-06-28",
+      "amount": "2000000.00",
+      "contentHash": "0e77ac5ea8d581d13dbdff6300c6a2f4ed44646407d147750ba6182c93df228b",
+      "sourceUrl": "https://www.transfermarkt.com/johaneko-louis-jean/profil/spieler/926766",
+      "claimedEffectiveAt": "2026-09-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "f2ab107b-7c86-4086-ad1a-c38c41fb7dac",
+      "eaId": "81776",
+      "birthDate": "2002-01-27",
+      "amount": "4000000.00",
+      "contentHash": "da0a2e309301d1996a0faca2b3a30b9ea3459faa7e63f1328c4352ef3ec21fe0",
+      "sourceUrl": "https://www.transfermarkt.com/ville-koski/profil/spieler/581326",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "a3a541c0-38fd-4b0b-9663-51bbe8c4b2b5",
+      "eaId": "86106",
+      "birthDate": "2008-01-01",
+      "amount": "8000000.00",
+      "contentHash": "ac64f0fd54d5f2aa590c06731c2fc70e8e92153ad9fefd209d2226622934324d",
+      "sourceUrl": "https://www.transfermarkt.com/hamza-abdelkarim/profil/spieler/1259085",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "74efe6db-5afe-4a23-a7d6-378c13c8b798",
+      "eaId": "273849",
+      "birthDate": "2003-08-21",
+      "amount": "10000000.00",
+      "contentHash": "a46f1d1147aa43cd8c8fe3c076c71ec38ccc6a11c4d8ea2cdfc6388c00c67a04",
+      "sourceUrl": "https://www.transfermarkt.com/facundo-bernal/profil/spieler/898350",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "b9a32050-215e-4986-ac32-568d51a0772b",
+      "eaId": "86875",
+      "birthDate": "2006-10-16",
+      "amount": "4000000.00",
+      "contentHash": "5c9f6c87289ebbc659fb4f24028562ec0cc9dd4ff7b10b07b34572fe0ce7e7f8",
+      "sourceUrl": "https://www.transfermarkt.com/ryunosuke-sato/profil/spieler/948169",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "5d35682a-a5bc-49bc-9d41-e876349f7de3",
+      "eaId": "75748",
+      "birthDate": "2005-05-14",
+      "amount": "5000000.00",
+      "contentHash": "9424ea7e5ae09c1db0b2cfa71b6efb455f67f59197b12760f2413b75927d955b",
+      "sourceUrl": "https://www.transfermarkt.com/alassane-diatta/profil/spieler/1249340",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "a63e42ea-53c5-44f2-bcc0-d32362581a09",
+      "eaId": "74698",
+      "birthDate": "2005-02-23",
+      "amount": "20000000.00",
+      "contentHash": "e81182a2946eb821bf91f9254de9f8082ecf398d269db70250a7b24c824356b2",
+      "sourceUrl": "https://www.transfermarkt.com/yassir-zabiri/profil/spieler/1153105",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "ef1ec57f-4c8e-4177-af35-5d91d512b201",
+      "eaId": "82172",
+      "birthDate": "2004-09-21",
+      "amount": "5000000.00",
+      "contentHash": "0fec1785a82e24f2dd8de0da70ad8074a217c9ce109cc73daf9713fa7dfadcee",
+      "sourceUrl": "https://www.transfermarkt.com/bil-nsongo/profil/spieler/1299392",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "09448bcf-b377-4789-b28b-be36f11e6b0f",
+      "eaId": "79189",
+      "birthDate": "2003-01-17",
+      "amount": "4000000.00",
+      "contentHash": "504106f78cb5f2d77f0d43e21407907b2e39109962ac1d6d3c4d62585a80ec2d",
+      "sourceUrl": "https://www.transfermarkt.com/job-ochieng/profil/spieler/1105810",
+      "claimedEffectiveAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "playerId": "966eb465-95a1-4d3c-9872-7403c2589a1a",
+      "eaId": "77528",
+      "birthDate": "2004-06-30",
+      "amount": "2000000.00",
+      "contentHash": "5039c092f8a131dec3301c9c338c01fce1d62508772b1c26d1d067b3cdf27b48",
+      "sourceUrl": "https://www.transfermarkt.com/luken-beitia/profil/spieler/964190",
+      "claimedEffectiveAt": "2026-09-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "ba0fbde3-c635-4bc7-83f9-8571a51a5d91",
+      "eaId": "80020",
+      "birthDate": "2005-07-16",
+      "amount": "500000.00",
+      "contentHash": "7a2b4b4a3bf88437ee83dde3abd05ed741a31c970fd5a0bff38c214c0f32eb8d",
+      "sourceUrl": "https://www.transfermarkt.com/lamine-n-diaye/profil/spieler/1207432",
+      "claimedEffectiveAt": "2026-10-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "53946d7c-632f-4819-b149-76b1522c7ccc",
+      "eaId": "80647",
+      "birthDate": "2008-06-06",
+      "amount": "2000000.00",
+      "contentHash": "1fcd12e1d30b1834eb337db12c3e3729e230926e480e04386cc14facfc291a48",
+      "sourceUrl": "https://www.transfermarkt.com/elikya-legros/profil/spieler/1291928",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "acd71813-9a38-4741-bccf-9045fabe20de",
+      "eaId": "85229",
+      "birthDate": "2008-06-27",
+      "amount": "800000.00",
+      "contentHash": "f0223712df5b105628d2625e0a6ae59bec0fd13b4bdd7d51d1a564661471a44b",
+      "sourceUrl": "https://www.transfermarkt.com/bane-diatta/profil/spieler/1382453",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "bcad6eaa-6f6b-44e5-ae92-aab12f43cfec",
+      "eaId": "81663",
+      "birthDate": "2007-01-20",
+      "amount": "5000000.00",
+      "contentHash": "db328fefdd3186b396276e72d8598e145b35229af38bbd2f7e636cd2b85e26b8",
+      "sourceUrl": "https://www.transfermarkt.com/pape-cabral/profil/spieler/1075588",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "784269df-919d-4615-882e-59393c2b0e67",
+      "eaId": "83394",
+      "birthDate": "2006-11-20",
+      "amount": "2000000.00",
+      "contentHash": "f7b1a51001933895165524e5f160b9a0a99e3d8aef2c3077c8027ed0d131af94",
+      "sourceUrl": "https://www.transfermarkt.com/mamadou-kone/profil/spieler/1459673",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "02901fb6-75ec-4a73-b673-046b508e3fad",
+      "eaId": "80063",
+      "birthDate": "2008-11-18",
+      "amount": "8000000.00",
+      "contentHash": "8a3496bf7f34f079f3811f21c1649f1b22b0d0db82a2e1af7b2aad5ef822475c",
+      "sourceUrl": "https://www.transfermarkt.com/djibril-coulibaly/profil/spieler/1208968",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "ed3d990b-6c97-4cac-b084-2b2df9b128ca",
+      "eaId": "83396",
+      "birthDate": "2006-06-15",
+      "amount": "8000000.00",
+      "contentHash": "7afc11aa5540feaebe6dfa572019c606d348ea75a47717f952d8ce942d4a9229",
+      "sourceUrl": "https://www.transfermarkt.com/kail-boudache/profil/spieler/1097113",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "653454b3-5693-4e8e-9f0c-e9a00c3c9117",
+      "eaId": "83214",
+      "birthDate": "2008-02-29",
+      "amount": "8000000.00",
+      "contentHash": "fa14252f29664e1f0bfaeb8f1b907e877fe13d890eb8669e3dbb2ecc592db40a",
+      "sourceUrl": "https://www.transfermarkt.com/remi-himbert/profil/spieler/1200423",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "6664ad4e-f9e8-4b51-84bf-785fe52bfdf8",
+      "eaId": "85523",
+      "birthDate": "2006-05-16",
+      "amount": "1000000.00",
+      "contentHash": "38a7a4057c4893b6fa746597cef5f18e6fabc36adcd4c57b69aa089219c20678",
+      "sourceUrl": "https://www.transfermarkt.com/kelyann-bezahaf/profil/spieler/1183715",
+      "claimedEffectiveAt": "2026-10-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "2c5923ee-a5e3-48ca-82d6-71d168d9d79e",
+      "eaId": "82083",
+      "birthDate": "2007-03-03",
+      "amount": "1000000.00",
+      "contentHash": "669a05b1423870d58477026f57a3937c02cd07e4fcc5becc13762d3ccab75245",
+      "sourceUrl": "https://www.transfermarkt.com/tadjidine-mmadi/profil/spieler/1206824",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "d6f922ec-704f-4ebf-ad01-93c4749f4c24",
+      "eaId": "87144",
+      "birthDate": "2008-03-20",
+      "amount": "2000000.00",
+      "contentHash": "8406daf90583de5195f7f05266e6da14714db1e8200bf140c9f9e39e4c58cb2e",
+      "sourceUrl": "https://www.transfermarkt.com/emmanuel-mbemba/profil/spieler/1185941",
+      "claimedEffectiveAt": "2026-10-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "032d141e-dfff-4bdc-ae22-e1ee8e509c0c",
+      "eaId": "78549",
+      "birthDate": "2007-07-23",
+      "amount": "6000000.00",
+      "contentHash": "df9de4378c85668cab15ebd4d39e2d13174718d916862c602aed7ac3efbd9694",
+      "sourceUrl": "https://www.transfermarkt.com/quentin-ndjantou/profil/spieler/1053208",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "344c74f2-8a8b-43b3-a6e6-7e21c132f07c",
+      "eaId": "85653",
+      "birthDate": "2009-11-08",
+      "amount": "8000000.00",
+      "contentHash": "b66565e161b7c9992e8cf31b3e365472c70f08a0c151ed269151c5f8494bc5fb",
+      "sourceUrl": "https://www.transfermarkt.com/mezian-mesloub/profil/spieler/1297674",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "525a7342-4620-4b29-b253-e1957b9aca83",
+      "eaId": "77709",
+      "birthDate": "2005-05-06",
+      "amount": "3000000.00",
+      "contentHash": "65c35fd64a4761f090f3b3be68086ddf4cf6eb723dad7a4deaaeacf4fba02367",
+      "sourceUrl": "https://www.transfermarkt.com/souleymane-sagnan/profil/spieler/1160378",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "b9598a6c-c8a3-4b51-8d70-5efb776648ce",
+      "eaId": "76035",
+      "birthDate": "2006-09-01",
+      "amount": "15000000.00",
+      "contentHash": "74d9b7e9a036636d1fe4b89170023c9d7efec692199180d5c8448b72c3f1d179",
+      "sourceUrl": "https://www.transfermarkt.com/raphael-le-guen/profil/spieler/1166473",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "ddd12fce-d3d1-4237-8353-c4fdc6a0923d",
+      "eaId": "82427",
+      "birthDate": "2008-04-22",
+      "amount": "1000000.00",
+      "contentHash": "2bd09800253fa59ead59ffe026fe1a1e21d1d6524118bab6880b531fa4f1aec1",
+      "sourceUrl": "https://www.transfermarkt.com/elias-legendre-quinonez/profil/spieler/1227106",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "08f49122-9b65-4f77-8601-963442a3b984",
+      "eaId": "77757",
+      "birthDate": "2007-05-11",
+      "amount": "3000000.00",
+      "contentHash": "839e130bdaa4e312977e8290f7b501811046c64588b6b32450a3a8b412f2f311",
+      "sourceUrl": "https://www.transfermarkt.com/genesis-antwi/profil/spieler/1045121",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "eb550520-7c95-4c90-bc68-db9e2e54df12",
+      "eaId": "86231",
+      "birthDate": "2006-03-02",
+      "amount": "3500000.00",
+      "contentHash": "79e97446811c63caac79608bd6f382d5ac78a62d86b27b977efcee0b6e8e81d4",
+      "sourceUrl": "https://www.transfermarkt.com/christ-tape/profil/spieler/1270796",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "b71752d7-bdd6-4dce-a074-59958a425c57",
+      "eaId": "78379",
+      "birthDate": "2008-04-13",
+      "amount": "2000000.00",
+      "contentHash": "2899e0ddd181b009d9547993a36ce84699b57c83eccce4a8a17aaa6b5c816c2c",
+      "sourceUrl": "https://www.transfermarkt.com/ilyas-azizi/profil/spieler/1200417",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "485d3162-4f02-441a-ab27-f67a155b7d5a",
+      "eaId": "82157",
+      "birthDate": "2006-11-25",
+      "amount": "300000.00",
+      "contentHash": "0b896c95de452c8e54c4f7f6be298285abaf1be5361cdb61936a1fee6fd6f954",
+      "sourceUrl": "https://www.transfermarkt.com/noah-donkor/profil/spieler/1119840",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "1b731143-1aa8-4932-a1b9-2454905cc356",
+      "eaId": "87575",
+      "birthDate": "2009-06-03",
+      "amount": "1000000.00",
+      "contentHash": "47f5416922c5068c6dbcaa6a448eb10403c0b697781bdd9019b2a310eb00dc96",
+      "sourceUrl": "https://www.transfermarkt.com/christ-batola/profil/spieler/1337539",
+      "claimedEffectiveAt": "2026-10-23T00:00:00.000Z"
+    },
+    {
+      "playerId": "37e6fad7-0c28-44a2-99a8-fdbebc0b1b29",
+      "eaId": "83817",
+      "birthDate": "2005-03-09",
+      "amount": "3500000.00",
+      "contentHash": "5eb3d3bf1dfc961748f3f70bd000296d6c8ad34f40f8079ae25b7cc28bf841c4",
+      "sourceUrl": "https://www.transfermarkt.com/adil-bourabaa/profil/spieler/1166137",
+      "claimedEffectiveAt": "2026-09-24T00:00:00.000Z"
+    },
+    {
+      "playerId": "12a1d1c4-6471-4fc3-9658-072747f060db",
+      "eaId": "82350",
+      "birthDate": "2007-03-04",
+      "amount": "15000000.00",
+      "contentHash": "ef21087eec96d9058ecc098adacce52eab5cda0c3f1d783a47e4cbe0e874263a",
+      "sourceUrl": "https://www.transfermarkt.com/george-hemmings/profil/spieler/1023191",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "bf7b0f05-3c88-46e7-a128-46050ccb457e",
+      "eaId": "80652",
+      "birthDate": "2009-01-12",
+      "amount": "22000000.00",
+      "contentHash": "a2d6970c28121655055cb222e008e879a924636593e9921b5f79c37eabf555c0",
+      "sourceUrl": "https://www.transfermarkt.com/brian-madjo/profil/spieler/1226357",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "376a743b-dae4-477b-b6eb-f58928d1207c",
+      "eaId": "80314",
+      "birthDate": "2007-06-29",
+      "amount": "25000000.00",
+      "contentHash": "34ac44f4a11ae1f0dfceae4687d69e042ea7a0a566889bbc288babeb48e0cd4c",
+      "sourceUrl": "https://www.transfermarkt.com/zadok-yohanna/profil/spieler/1421433",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "7c0c00a2-b0d9-42be-a830-40d19f21ca46",
+      "eaId": "278124",
+      "birthDate": "2007-04-14",
+      "amount": "12000000.00",
+      "contentHash": "48c6efdb4db2ede221775003f644d8c2da70b2e83fa0b6c05631482aaeee7bd0",
+      "sourceUrl": "https://www.transfermarkt.com/shea-lacey/profil/spieler/926309",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "80cc39c5-5acc-43b3-900d-5a78b657e647",
+      "eaId": "82899",
+      "birthDate": "2007-03-19",
+      "amount": "2500000.00",
+      "contentHash": "49506c03bf1cb7c9e21f867001c133bf8d05569e9f7f64c8df021d80bbf97214",
+      "sourceUrl": "https://www.transfermarkt.com/tyler-fletcher/profil/spieler/1049911",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "bc57b74c-0779-44d9-a5c2-67be2b710a33",
+      "eaId": "89738",
+      "birthDate": "2004-04-19",
+      "amount": "30000000.00",
+      "contentHash": "df06b125be1e1e3151b5999bf7c8509dd830e5664766a60d88c771f08507bdb6",
+      "sourceUrl": "https://www.transfermarkt.com/allan/profil/spieler/1082631",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "df5cfadf-69c3-4218-9ed4-7bac4af88571",
+      "eaId": "81538",
+      "birthDate": "2008-02-12",
+      "amount": "3000000.00",
+      "contentHash": "733736d92d53cc40cbfbe8cc1592089815d3148c141a8ab131ae8e3b38b2e2da",
+      "sourceUrl": "https://www.transfermarkt.com/stephen-mfuni/profil/spieler/1049020",
+      "claimedEffectiveAt": "2026-10-07T00:00:00.000Z"
+    },
+    {
+      "playerId": "7d638630-9dce-49f6-a0f9-6697964b3dae",
+      "eaId": "76955",
+      "birthDate": "2006-04-11",
+      "amount": "1500000.00",
+      "contentHash": "f3f75e95706a5a7b0715e361bba972b46269f9c35d31221308238974023cc599",
+      "sourceUrl": "https://www.transfermarkt.com/relja-obric/profil/spieler/940553",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "f885dd52-53f4-457a-b684-739c2fd1aa54",
+      "eaId": "74813",
+      "birthDate": "2005-01-06",
+      "amount": "8500000.00",
+      "contentHash": "41fa607ca0ac59fdf332e4881236335315b3aa0ffb8f3f5ec608485c29a9d9b2",
+      "sourceUrl": "https://www.transfermarkt.com/mikel-amondarain/profil/spieler/1283311",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "bb4cebca-5a14-4b47-bdcd-2d8db06b1c61",
+      "eaId": "75741",
+      "birthDate": "2007-12-25",
+      "amount": "4500000.00",
+      "contentHash": "4d0870eaddcc9569d53124f74f40544f88a55715960554bb303406b81f273a5d",
+      "sourceUrl": "https://www.transfermarkt.com/massimo-pessina/profil/spieler/992569",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "637f5eac-66a2-4a9e-af33-f3d26cdbf136",
+      "eaId": "83827",
+      "birthDate": "2007-01-13",
+      "amount": "12000000.00",
+      "contentHash": "7c6144dc4c9fe420b5e01682da0d0d7063b502f4834f432044bceb99f7d45d2e",
+      "sourceUrl": "https://www.transfermarkt.com/paul-mendy/profil/spieler/1371793",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "dc499fdd-5c12-4fab-a91c-9f9d0cc17a4c",
+      "eaId": "76431",
+      "birthDate": "2006-06-17",
+      "amount": "15000000.00",
+      "contentHash": "5db96a3f15f41970959d1ec2b346549632f0c524204bf6a90b4069baaee5e789",
+      "sourceUrl": "https://www.transfermarkt.com/alessandro-romano/profil/spieler/911224",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "ad365da2-8484-433d-91e4-08190312fc04",
+      "eaId": "87430",
+      "birthDate": "2005-01-26",
+      "amount": "3500000.00",
+      "contentHash": "02bf7d9fed3eced269880b1f193dde70e9586c306535e2b2482c4a1f240725ce",
+      "sourceUrl": "https://www.transfermarkt.com/david-puczka/profil/spieler/715894",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "9a1d73b0-0a3c-4ec0-96e7-d0646950456a",
+      "eaId": "80606",
+      "birthDate": "2005-01-31",
+      "amount": "800000.00",
+      "contentHash": "f63cdbf59cc9960d6a2a5d1e179692a1329278485f45979d1b06d65ec6a9f313",
+      "sourceUrl": "https://www.transfermarkt.com/olaf-gorter/profil/spieler/748679",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "d6961fd2-345a-4d48-b5be-5bcfeff56bc4",
+      "eaId": "78263",
+      "birthDate": "2007-06-29",
+      "amount": "12000000.00",
+      "contentHash": "5a12e59b496647520947a2a3a9a0190a86fd31720d22bebd1bffc526380f276c",
+      "sourceUrl": "https://www.transfermarkt.com/alessio-cacciamani/profil/spieler/1188619",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "fa06036b-d62d-450a-88e1-4504bc575021",
+      "eaId": "80893",
+      "birthDate": "2006-02-06",
+      "amount": "2000000.00",
+      "contentHash": "e0e0de32091f5ddeebeb17a4f520771bc1be7d7285e786ab8930ee3de2975f5a",
+      "sourceUrl": "https://www.transfermarkt.com/adam-bakoune/profil/spieler/1010150",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    },
+    {
+      "playerId": "6f9e4dde-c325-4467-8126-6ddfb75ac841",
+      "eaId": "80840",
+      "birthDate": "2006-04-05",
+      "amount": "800000.00",
+      "contentHash": "6b468965c62eba60e7b263ca0834c87f951ca96ca8098e7aa641d2a4945a171b",
+      "sourceUrl": "https://www.transfermarkt.com/lorenzo-berardi/profil/spieler/1130743",
+      "claimedEffectiveAt": "2026-09-22T00:00:00.000Z"
+    }
+  ]
+}

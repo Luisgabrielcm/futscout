@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createElement, type ReactNode } from "react"
+import { createElement, Suspense, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { dictionaries, t } from "../../../lib/i18n"
 import { isLocale, parseLocale, preferredLocale, localizedHref, switchLanguageHref, localePreferenceCookie } from "../../../lib/i18n/config"
@@ -41,11 +41,12 @@ for (const locale of ["pt", "en"] as const) {
       "next/link": link, "./PlayerImage": empty, "./PlayerActions": empty,
       "../../utils/formatCurrency": { formatCurrency },
     })
-    const html = renderToStaticMarkup(Card({ ...player, club: "Manchester City", locale, marketValue: 12345, potential: null, form: null }))
+    const html = renderToStaticMarkup(Card({ ...player, club: "Manchester City", locale, marketValue: 12345, potential: null }))
     assert.ok(html.includes(player.name))
     assert.ok(html.includes("Manchester City"))
     assert.ok(html.includes(t(locale, "Potencial")))
-    assert.ok(html.includes(t(locale, "Forma")))
+    assert.ok(!html.includes(t(locale, "Forma")))
+    assert.ok(html.includes(locale === "pt" ? "Salário" : "Salary"))
     assert.ok(html.includes(formatCurrency(12345, locale)))
     assert.ok(html.includes('href="/' + locale + '/jogadores/' + player.slug + '"'))
   })
@@ -56,7 +57,7 @@ for (const locale of ["pt", "en"] as const) {
       "next/link": link, "next/navigation": { notFound: () => { throw new Error("missing") } },
       "../../../../services/playerService": { getPlayerBySlug: async () => ({ status: "ready", player }) },
     }
-    for (const component of ["PlayerAttributes", "PlayerHeader", "PlayerPlayStyles", "PlayerPositions", "PlayerQuickProfile", "ScoutAnalysis", "PlayerActions"]) {
+    for (const component of ["PlayerAttributes", "PlayerGoalkeeperAttributes", "GoalkeeperScoutAnalysis", "PlayerHeader", "PlayerPlayStyles", "PlayerPositions", "PlayerQuickProfile", "ScoutAnalysis", "PlayerActions"]) {
       dependencies["../../../components/" + component] = empty
     }
     const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", dependencies)
@@ -137,6 +138,8 @@ for (const locale of ["pt", "en"] as const) {
 
   test(locale + ": server root renders correct html language and metadata without hydration changes", async () => {
     const layout = loadCatalogModule<typeof import("../../../app/[locale]/layout")>("app/[locale]/layout.tsx", {
+      react: { Suspense }, "../components/GrowthMeasurement": empty,
+      "next/root-params": { locale: async () => locale },
       "../globals.css": {}, "next/server": { connection: async () => {} }, "../components/SiteNav": empty,
       "next/navigation": { redirect: () => { throw new Error("redirect") } },
     })
@@ -184,6 +187,8 @@ for (const locale of ["pt", "en"] as const) {
 test("invalid root locale redirects safely instead of using an undefined dictionary", async () => {
   const signal = new Error("redirect")
   const layout = loadCatalogModule<typeof import("../../../app/[locale]/layout")>("app/[locale]/layout.tsx", {
+    react: { Suspense }, "../components/GrowthMeasurement": empty,
+    "next/root-params": { locale: async () => "fr" },
     "../globals.css": {}, "next/server": { connection: async () => {} }, "../components/SiteNav": empty,
     "next/navigation": { redirect: (path: string) => { assert.equal(path, "/pt"); throw signal } },
   })

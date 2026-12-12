@@ -1,3 +1,6 @@
+import type { PlayerGoalkeeperAttributes } from "./goalkeeperAttributes"
+import type { AssetReference } from "../lib/assetPipeline"
+
 /* ========================================
    POSIÇÕES
 ======================================== */
@@ -10,8 +13,11 @@ export type PlayerPosition =
   | "VOL"
   | "MC"
   | "MEI"
+  | "MD"
+  | "ME"
   | "PD"
   | "PE"
+  | "SA"
   | "ATA"
 
 /* ========================================
@@ -34,6 +40,7 @@ export type PlayerPlayStyleLevel =
   | "plus"
 
 export type PlayerPlayStyle = {
+  sourceSnapshot?:import('../lib/playStyleSnapshot').PlayStyleSnapshot
   id: string
 
   name: string
@@ -46,9 +53,12 @@ export type PlayerPlayStyle = {
 ======================================== */
 
 export type PlayerClub = {
+  id?: string
+  slug?: string | null
   name: string
 
   imageUrl: string | null
+  asset?: AssetReference | null
 }
 
 /* ========================================
@@ -168,7 +178,11 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
+  fcIq?: import('../lib/fcIq').FcIqView
   id: string
+  wage?: import("../lib/wagePublication").PublishedWage
+  gameSalaryZero?: boolean
 
   slug: string
 
@@ -229,8 +243,15 @@ export type Player = {
   ====================================== */
 
   club: PlayerClub | null
+  gameRosterMembership?: 'NG_FA'
+  clubContexts?: import("../lib/clubContexts").ClubContexts
+  transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
+  transferContext?: "GAME" | "REAL"
 
   league: string | null
+  leagueSlug?: string | null
+  leagueAsset?: AssetReference | null
+  leagueLogoUrl?: string | null
 
   /* ======================================
      OVERALL
@@ -241,6 +262,10 @@ export type Player = {
   dynamicOverall: number | null
 
   potential: number | null
+  // Service projection; imported Player.potential is retained separately, never a fallback.
+  legacyPotential?: number | null
+  futscoutPotential?: import("../lib/futscoutPotential/read").FutscoutPotentialRead["futscoutPotential"]
+  potentialReadState?: import("../lib/futscoutPotential/read").FutscoutPotentialRead["potentialReadState"]
 
   /* ======================================
      FORMA
@@ -253,6 +278,9 @@ export type Player = {
   ====================================== */
 
   marketValue: number | null
+  marketCurrency?: string | null
+  economicMarketValue?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["economicMarketValue"]
+  marketValueReadState?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["marketValueReadState"]
 
   valueTrend:
     | "up"
@@ -270,5 +298,8 @@ export type Player = {
      ATRIBUTOS
   ====================================== */
 
-  attributes: PlayerAttributes
+  attributes: PlayerAttributes | null
+
+  goalkeeperAttributes?: PlayerGoalkeeperAttributes | null
+  careerEconomicCells?: import('../lib/fc27Economics').CareerEconomicCells
 }

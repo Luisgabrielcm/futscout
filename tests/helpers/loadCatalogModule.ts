@@ -1,7 +1,19 @@
+import * as realEconomicGaps from '../../lib/realEconomicGaps'
+import * as fc27PriorityPolicy from '../../lib/fc27PriorityPolicy'
+import * as eaGameTeamAssignments from "../../lib/eaGameTeamAssignments"
+import * as fcIqLanguage from "../../lib/i18n/fcIq"
+import * as similarGamePlayers from "../../lib/similarGamePlayers"
+import * as profileRating from "../../lib/profileRating"
+import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
+import * as clubContextReadGate from "../../lib/clubContextReadGate"
+import * as jointTransferContexts from "../../lib/jointTransferContexts"
+import * as realGameProjection from "../../lib/realGameProjection"
+import * as transferReadScope from "../../lib/transferReadScope"
+import * as clubContextPreviewPolicy from "../../lib/clubContextPreviewPolicy"
 import * as jsxRuntime from "react/jsx-runtime"
 import * as i18n from "../../lib/i18n"
 import * as i18nConfig from "../../lib/i18n/config"
@@ -9,10 +21,53 @@ import * as i18nMetadata from "../../lib/i18n/metadata"
 import * as i18nPresentation from "../../lib/i18n/presentation"
 import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
+import * as clubExperience from "../../lib/i18n/clubExperience"
+import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as clubRating from "../../lib/clubRating"
+import * as catalogParams from "../../lib/playerCatalogParams"
+import * as countries from "../../lib/i18n/countries"
+import * as profileText from "../../lib/i18n/playerProfile"
+import * as playStyleAssets from "../../lib/playStyleAssets"
+import * as clubPitchLayout from "../../lib/clubPitchLayout"
+import * as playerProfilePositions from "../../lib/playerProfilePositions"
+import * as visualRevision from "../../lib/i18n/visualRevision"
+import * as playerHistory from "../../lib/i18n/playerHistory"
+import * as playerExperience from "../../lib/i18n/playerExperience"
+import * as realStatistics from "../../lib/realStatistics"
+import * as nationalityDirectory from "../../lib/nationalityDirectory"
+import * as nationalitySearch from "../../lib/nationalitySearch"
+import * as careerPresentation from "../../lib/playerCareerPresentation"
+import * as wagePublication from "../../lib/wagePublication"
+import * as fc27Economics from '../../lib/fc27Economics'
+import * as fc27PublicProjection from '../../lib/fc27PublicProjection'
+import * as fc27RealPresentation from '../../lib/fc27RealPresentation'
+import * as fc27CatalogEconomics from '../../lib/fc27CatalogEconomics'
+import * as wageClassification from "../../lib/wageClassification"
+import * as researchEconomic from "../../lib/researchEconomic"
+import * as researchContractPresentation from "../../lib/researchContractPresentation"
+import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
+import * as fcIq from '../../lib/fcIq'
+import * as playStyleAvailability from '../../lib/playStyleAvailability'
+import * as realEconomicReadGate from "../../lib/realEconomicReadGate"
+import * as visualAssets from "../../lib/visualAssets"
+import * as assetPipeline from "../../lib/assetPipeline"
+import * as brandSources from "../../lib/brackBrandSource"
+import * as punjabSource from "../../lib/punjabBrandSource"
+import * as countryFlags from "../../lib/countryFlags"
+import * as React from "react"
+import * as playerDiscovery from "../../lib/i18n/playerDiscovery"
+import * as recentPlayers from "../../lib/recentPlayers"
+import * as growthAnalytics from "../../lib/growthAnalytics"
+import * as potentialRead from "../../lib/futscoutPotential/read"
+import * as economicRead from "../../lib/economicData/read"
+import * as economicCatalog from "../../lib/economicData/catalog"
+import * as estimateNotice from "../../lib/economicData/estimateNotice"
+import * as potentialCatalog from "../../lib/futscoutPotential/catalog"
+import { createElement, type ReactNode } from "react"
 
 // Compile TSX in memory using React's automatic runtime, without starting Next.
 // Every runtime dependency must be supplied explicitly: no DB/env/network imports.
-export function loadCatalogModule<T>(path: string, dependencies: Record<string, unknown>): T {
+export function loadCatalogModule<T>(path: string, dependencies: Record<string, unknown>, globals: Record<string, unknown> = {}): T {
   const fileName = resolve(path)
   const { outputText } = ts.transpileModule(readFileSync(fileName, "utf8"), {
     fileName,
@@ -26,20 +81,115 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/playStyleAvailabilityRead.server')) return { readPlayStyleAvailability: () => undefined }
+    if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }
+    if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }
+    if (name.endsWith('/publicCacheVersion.server')) return { readPublicCacheVersion: async () => null }
+    if (name === "react" && !Object.hasOwn(allowed, name)) return { ...React, cache: (fn: unknown) => fn }
+    if (name.endsWith("/clubContextReadGate")) return clubContextReadGate
+    if (name.endsWith("/jointTransferContexts") && !Object.hasOwn(allowed, name)) return jointTransferContexts
+    if (name.endsWith("/realGameProjection") && !Object.hasOwn(allowed, name)) return realGameProjection
+    if (name.endsWith("/transferReadScope") && !Object.hasOwn(allowed, name)) return transferReadScope
+    if (name.endsWith("/clubContextPreviewPolicy")) return clubContextPreviewPolicy
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
+    if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
     const presentation: Record<string, unknown> = {
+      'lib/realEconomicGaps': realEconomicGaps,
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
+      "lib/i18n/playerDiscovery": playerDiscovery,
+      "lib/recentPlayers": recentPlayers,
+      "lib/growthAnalytics": growthAnalytics,
       "lib/i18n/metadata": i18nMetadata, "lib/i18n/presentation": i18nPresentation,
       "lib/i18n/server": i18nServer,
       "lib/i18n/browser": i18nBrowser,
+      "lib/i18n/clubExperience": clubExperience,
+      "lib/connectedNavigation": connectedNavigation,
+      "lib/clubRating": clubRating,
+      "lib/playerCatalogParams": catalogParams,
+      "lib/i18n/countries": countries,
+      "lib/i18n/playerProfile": profileText,
+      "lib/playStyleAssets": playStyleAssets,
+      "lib/clubPitchLayout": clubPitchLayout,
+      "lib/playerProfilePositions": playerProfilePositions,
+      "lib/profileRating": profileRating,
+      "lib/eaGameTeamAssignments": eaGameTeamAssignments,
+      "lib/i18n/fcIq": fcIqLanguage,
+      "lib/similarGamePlayers": similarGamePlayers,
+      "lib/i18n/visualRevision": visualRevision,
+      "lib/i18n/playerHistory": playerHistory,
+      "lib/i18n/playerExperience": playerExperience,
+      "lib/realStatistics": realStatistics,
+      "lib/nationalityDirectory": nationalityDirectory,
+      "lib/nationalitySearch": nationalitySearch,
+      "lib/playerCareerPresentation": careerPresentation,
+      "lib/wagePublication": wagePublication,
+      'lib/fc27Economics': fc27Economics,
+      'lib/fcIq': fcIq,
+        'lib/playStyleAvailability': playStyleAvailability,
+      'lib/fc27PublicProjection': fc27PublicProjection,
+      'lib/fc27RealPresentation': fc27RealPresentation,
+      'lib/fc27CatalogEconomics': fc27CatalogEconomics,
+      "lib/wageClassification": wageClassification,
+      "lib/researchEconomic": researchEconomic,
+      "lib/researchContractPresentation": researchContractPresentation,
+      "lib/publicEconomicOverlay": publicEconomicOverlay,
+      "lib/realEconomicReadGate": realEconomicReadGate,
+      "./wageClassification": wageClassification,
+      "lib/visualAssets": visualAssets,
+      "lib/assetPipeline": assetPipeline,
+      "lib/brackBrandSource": brandSources,
+      "lib/punjabBrandSource": punjabSource,
+      "lib/countryFlags": countryFlags,
+      "lib/futscoutPotential/read": potentialRead,
+      "lib/economicData/read": economicRead,
+      "lib/economicData/catalog": economicCatalog,
+      "lib/economicData/estimateNotice": estimateNotice,
+      "lib/economicData/liveFootballNotice": liveFootballNotice,
+      "lib/futscoutPotential/catalog": potentialCatalog,
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
+    if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
     if (Object.hasOwn(presentation, pureName)) return presentation[pureName]
+    if (name.endsWith("/adminEconomic.server") && !Object.hasOwn(allowed, name)) return {
+      readManualEconomics: async () => new Map(), manualWage: () => undefined,
+    }
+    if (name.endsWith("/genericGameWage.server") && !Object.hasOwn(allowed, name)) return { readGenericGameWage: () => undefined }
+    if (name.endsWith("/researchEconomicRead.server") && !Object.hasOwn(allowed, name)) return {
+      readResearchEconomics: async () => new Map(),
+    }
+    if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
+    if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
+    if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
+    // Shared UI runs for real, with a strict finite list, never services.
+    const component = name.split("/").at(-1)
+    if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
+      return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
+    if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
+      return loadCatalogModule("app/components/PlayerClubContexts.tsx", {})
+    if (component === "PlayerLoanContext" && !Object.hasOwn(allowed, name))
+      return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
+    if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
+      return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
+    if (!Object.hasOwn(allowed, name) && component && ["PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+      return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
+    }
+    if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {
+      const attributes = { ...props }
+      delete attributes.prefetch
+      return createElement("a", { ...attributes, href }, children)
+    }
+    if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
+    if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
+      default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }
   runInNewContext(outputText, {
+    structuredClone,
+    URLSearchParams,
+    ...globals,
     module: compiledModule, exports: compiledModule.exports, require: requireFake,
   }, { timeout: 5000 })
   return compiledModule.exports as T

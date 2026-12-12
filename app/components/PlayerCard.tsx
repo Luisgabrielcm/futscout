@@ -1,4 +1,12 @@
-import { t, localizedHref, type Locale } from "../../lib/i18n"
+import { t, type Locale } from "../../lib/i18n"
+import { displayPosition } from "../../lib/i18n/presentation"
+import CountryFlag from "./CountryFlag"
+import { displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
+import { visualText } from "../../lib/i18n/visualRevision"
+import type { VerifiedSalary } from "../../types/playerCareer"
+import { playerProfileHref } from "../../lib/connectedNavigation"
+import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
+import { zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 
 import Link from "next/link"
 
@@ -8,15 +16,32 @@ import {
 
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
+import ClubBadge from "./ClubBadge"
+import type { AssetReference } from "../../lib/assetPipeline"
 
 type PlayerCardProps = {
+  careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
+  transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
+  clubContexts?: import("../../lib/clubContexts").ClubContexts
+  transferContext?: "GAME" | "REAL"
+  gameRosterMembership?: 'NG_FA'
+  gameSalaryZero?: boolean
   locale?: Locale
+  id?: string
+  wage?: PublishedWage
   name: string
   slug: string
+  catalogContext?: string
 
   age: number | null
 
   position: string
+  secondaryPosition?: string | null
+  secondaryPositions?: string[]
+  nationality?: string | null
+  clubImageUrl?: string | null
+  clubAsset?: AssetReference | null
+  salary?: VerifiedSalary | null
 
   club: string | null
 
@@ -24,27 +49,14 @@ type PlayerCardProps = {
 
   baseOverall: number
 
-  dynamicOverall:
-    | number
-    | null
-
   potential:
     | number
-    | null
-
-  form:
-    | string
     | null
 
   marketValue:
     | number
     | null
 
-  valueTrend:
-    | "up"
-    | "down"
-    | "stable"
-    | null
 }
 
 /* ========================================
@@ -52,12 +64,23 @@ type PlayerCardProps = {
 ======================================== */
 
 export default function PlayerCard({ locale = "pt",
+  transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero, gameRosterMembership,
+  id,
+  wage,
+  careerEconomicCells,
   name,
   slug,
+  catalogContext,
 
   age,
 
   position,
+  secondaryPosition,
+  secondaryPositions = [],
+  nationality = null,
+  clubImageUrl,
+  clubAsset,
+  salary,
 
   club,
 
@@ -65,48 +88,18 @@ export default function PlayerCard({ locale = "pt",
 
   baseOverall,
 
-  dynamicOverall,
-
   potential,
 
-  form,
-
   marketValue,
-
-  valueTrend,
 }: PlayerCardProps) {
-  /* ======================================
-     OVR DINÂMICO
-  ====================================== */
-
-  const displayedDynamicOverall =
-    dynamicOverall ??
-    baseOverall
-
-  const overallDifference =
-    dynamicOverall !== null
-      ? dynamicOverall -
-        baseOverall
-      : null
-
-  /* ======================================
-     TENDÊNCIA
-  ====================================== */
-
-  const trendSymbol =
-    valueTrend === "up"
-      ? "↑"
-      : valueTrend === "down"
-        ? "↓"
-        : "→"
-
-  const trendLabel =
-    valueTrend === "up"
-      ? t(locale, "Em alta")
-      : valueTrend === "down"
-        ? t(locale, "Em baixa")
-        : t(locale, "Estável")
-
+  const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
+  const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
+  const zeroSalary = !careerEconomicCells?.salary && zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
+  const observedSalary = zeroSalary ? null : displaySalary(salary, locale)
+  const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
+  const careerSalary = careerEconomicCells?.salary?.value
+  const salaryValue = careerSalary ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
+  const compactSalary = withoutWeeklyUnit(salaryValue)
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -117,17 +110,15 @@ export default function PlayerCard({ locale = "pt",
       : t(locale, "Idade não informada")
 
   const playerClub =
-    club ??
-    t(locale, "Sem clube")
+    (transferContext === "REAL" ? transferContexts?.real?.clubLabel : transferContexts?.game?.clubLabel) ??
+    (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
+    (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
+  const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
 
   const playerPotential =
     potential !== null
       ? potential
       : "—"
-
-  const playerForm =
-    form ??
-    "—"
 
   /* ======================================
      RENDER
@@ -137,7 +128,8 @@ export default function PlayerCard({ locale = "pt",
     <article className="playerCard">
       <PlayerActions locale={locale} slug={slug} name={name} />
       <Link
-      href={localizedHref(locale, `/jogadores/${slug}`)}
+      href={playerProfileHref(locale, slug, catalogContext)}
+      data-growth-event="profile_open"
       className="playerCardLink"
     >
         {/* ==================================
@@ -147,11 +139,13 @@ export default function PlayerCard({ locale = "pt",
         <div
           className="playerCardTop"
         >
-          <span
-            className="playerPosition"
-          >
-            {position}
-          </span>
+          <div className="cardPositions" aria-label={t(locale, "Posições do jogador")}>
+            {positions.map((value, index) => <span key={value}
+              className={`playerPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`}
+              title={t(locale, index === 0 ? "Posição principal" : "Posição secundária")}>
+              {displayPosition(value, locale)}
+            </span>)}
+          </div>
 
         </div>
 
@@ -185,151 +179,24 @@ export default function PlayerCard({ locale = "pt",
             {name}
           </h3>
 
-          <p>
-            {playerClub} •{" "}
+          <p className="cardClub">
+            {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
+            <span>{playerClub}</span> •{" "}
             {playerAge}
           </p>
+          <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
+            <CountryFlag locale={locale} country={nationality} /></div>
         </div>
 
-        {/* ==================================
-            OVERALL
-        ================================== */}
-
-        <div
-          className="overallArea"
-        >
-          <div>
-            <span
-              className="smallLabel"
-            >
-              OVR EA
-            </span>
-
-            <strong>
-              {baseOverall}
-            </strong>
+        {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}
+        {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}</p>}
+        <div className="playerCardMetrics">
+          <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
+          <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
+          <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
+            <strong className="marketValue">{marketValue !== null ? formatCurrency(marketValue, locale) : "—"}</strong>
           </div>
-
-          {dynamicOverall !== null && <>
-          <span
-            className="overallArrow"
-          >
-            →
-          </span>
-
-          <div>
-            <span
-              className="smallLabel"
-            >
-              OVR FUTSCOUT
-            </span>
-
-            <strong
-              className="dynamicOverall"
-            >
-              {
-                displayedDynamicOverall
-              }
-            </strong>
-
-            {overallDifference !==
-              null &&
-              overallDifference !==
-                0 && (
-              <span
-                className={
-                  overallDifference >
-                  0
-                    ? "overallChange positive"
-                    : "overallChange negative"
-                }
-              >
-                {overallDifference >
-                0
-                  ? "+"
-                  : ""}
-
-                {
-                  overallDifference
-                }
-              </span>
-            )}
-          </div>
-          </>}
-        </div>
-
-        {/* ==================================
-            DETALHES
-        ================================== */}
-
-        <div
-          className="playerDetails"
-        >
-          <div>
-            <span>
-              {t(locale, "Potencial")}</span>
-
-            <strong>
-              {
-                playerPotential
-              }
-            </strong>
-          </div>
-
-          <div>
-            <span>
-              {t(locale, "Forma")}</span>
-
-            <strong>
-              {playerForm}
-            </strong>
-          </div>
-        </div>
-
-        {/* ==================================
-            MERCADO
-        ================================== */}
-
-        <div
-          className="marketArea"
-        >
-          <div>
-            <span
-              className="marketLabel"
-            >
-              {t(locale, "VALOR ESTIMADO")}</span>
-
-            <strong
-              className="marketValue"
-            >
-              {marketValue !==
-              null
-                ? formatCurrency(marketValue, locale)
-                : "—"}
-            </strong>
-          </div>
-
-          {valueTrend !== null && marketValue !== null && <div
-            className={
-              valueTrend ===
-              "up"
-                ? "trendBox up"
-                : valueTrend ===
-                    "down"
-                  ? "trendBox down"
-                  : "trendBox stable"
-            }
-          >
-            <span
-              className="trendTitle"
-            >
-              {t(locale, "TENDÊNCIA")}</span>
-
-            <strong>
-              {trendLabel}{" "}
-              {trendSymbol}
-            </strong>
-          </div>}
+          <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
         </div>
       </Link>
     </article>

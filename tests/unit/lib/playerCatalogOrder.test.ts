@@ -6,19 +6,34 @@ import { PLAYER_SORTS, type PlayerSort } from "../../../lib/playerCatalogParams"
 const expectedPrimary = {
   "overall-desc": { officialOverall: "desc" },
   "overall-asc": { officialOverall: "asc" },
-  "potential-desc": { potential: "desc" },
-  "age-asc": { dateOfBirth: "desc" },
+  "potential-desc": {},
+  "potential-asc": {},
+  "age-asc": { dateOfBirth: { sort: "desc", nulls: "last" } },
   "pace-desc": { attributes: { pace: "desc" } },
   "passing-desc": { attributes: { passing: "desc" } },
   "dribbling-desc": { attributes: { dribbling: "desc" } },
-  "value-asc": { marketValue: "asc" },
-  "value-desc": { marketValue: "desc" },
+  "value-asc": {},
+  "value-desc": {},
+  "position-asc": { position: "asc" },
   "name-asc": { name: "asc" },
   "name-desc": { name: "desc" },
+  'wage-asc': {}, 'wage-desc': {}, 'contract-asc': {}, 'contract-desc': {}, 'clause-asc': {}, 'clause-desc': {},
 } satisfies Record<PlayerSort, object>
 
 for (const sort of PLAYER_SORTS) {
   test(sort + " preserves existing ordering and ends with unique ID", () => {
+    if (/^(wage|contract|clause)-/.test(sort)) {
+      assert.throws(() => getPlayerOrderBy(sort), /REQUIRES_CONTEXT_PROJECTION/)
+      return
+    }
+    if (sort.startsWith("potential-")) {
+      assert.throws(() => getPlayerOrderBy(sort), /REQUIRES_DERIVED_SQL_ORDER/)
+      return
+    }
+    if (sort.startsWith("value-")) {
+      assert.throws(() => getPlayerOrderBy(sort), /REQUIRES_CURRENT_SQL_ORDER/)
+      return
+    }
     const order = getPlayerOrderBy(sort)
     const oldOrder = [expectedPrimary[sort]]
     if (!sort.startsWith("name-")) {

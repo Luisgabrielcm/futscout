@@ -1,9 +1,11 @@
 "use client"
 
+import Image from "next/image"
 import { t, type Locale } from "../../lib/i18n"
 
 
 import {
+    type ReactNode,
     useState,
 } from "react"
 import { getVisualAssetSrc, type ImageKind } from "../../lib/visualAssets"
@@ -16,6 +18,12 @@ type PlayerImageProps = {
   fallbackClassName?: string
   kind?: ImageKind
   fallbackText?: string
+  fallbackLabel?: string
+  fallback?: ReactNode
+  width?: number
+  height?: number
+  loading?: "lazy" | "eager"
+  proxyRemote?: boolean
 }
 
 export default function PlayerImage({ locale = "pt",
@@ -25,6 +33,12 @@ export default function PlayerImage({ locale = "pt",
   fallbackClassName,
   kind = "player",
   fallbackText,
+  fallbackLabel,
+  fallback,
+  width,
+  height,
+  loading,
+  proxyRemote = false,
 }: PlayerImageProps) {
   const [
     failedSrc,
@@ -38,19 +52,31 @@ export default function PlayerImage({ locale = "pt",
     imageSrc !== null &&
     failedSrc !== imageSrc
 
+  const shouldProxyRemote = proxyRemote && imageSrc !== null && width !== undefined && height !== undefined &&
+    /^https:\/\/media\.api-sports\.io\/football\/(?:teams|leagues)\/\d+\.png$/.test(imageSrc)
+
   if (!shouldShowImage) {
     return (
       <span
         role={fallbackText === "" ? undefined : "img"}
-        aria-label={fallbackText === "" ? undefined : t(locale, "imageUnavailable", { name: alt })}
+        aria-label={fallbackText === "" ? undefined : fallbackLabel ?? t(locale, "imageUnavailable", { name: alt })}
+        title={fallbackText === "" ? undefined : fallbackLabel}
+        data-generic-crest={kind === "club" ? "true" : undefined}
         aria-hidden={fallbackText === "" ? true : undefined}
         className={
           fallbackClassName
         }
       >
-        {fallbackText ?? (alt.trim().charAt(0).toUpperCase() || "?")}
+        {fallback ?? fallbackText ?? (alt.trim().charAt(0).toUpperCase() || "?")}
       </span>
     )
+  }
+
+  if (shouldProxyRemote) {
+    return <Image src={imageSrc} alt={alt} className={className} width={width} height={height}
+      loading={loading} ref={(image) => {
+        if (image?.complete && image.naturalWidth === 0) setFailedSrc(imageSrc)
+      }} onError={() => setFailedSrc(imageSrc)} />
   }
 
   return (
@@ -60,6 +86,9 @@ export default function PlayerImage({ locale = "pt",
       src={imageSrc}
       alt={alt}
       className={className}
+      width={width}
+      height={height}
+      loading={loading}
       ref={(image) => {
         // A cached failure can occur before hydration attaches onError.
         if (image?.complete && image.naturalWidth === 0) setFailedSrc(imageSrc)

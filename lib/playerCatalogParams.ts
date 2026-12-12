@@ -1,23 +1,31 @@
 import type { PlayerPosition } from "../types/player"
+import { styles } from "./playStyleAssets"
+import { FC_IQ_CODES } from './fcIq'
 
 export const PLAYER_SORTS = [
-  "overall-desc", "overall-asc", "potential-desc", "age-asc",
+  "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc",
   "pace-desc", "passing-desc", "dribbling-desc", "value-asc",
-  "value-desc", "name-asc", "name-desc",
+  "value-desc", "name-asc", "name-desc", "position-asc",
+  'wage-asc', 'wage-desc', 'contract-asc', 'contract-desc', 'clause-asc', 'clause-desc',
 ] as const
 
 export type PlayerSort = (typeof PLAYER_SORTS)[number]
 export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
 const POSITIONS: readonly PlayerPosition[] = [
-  "GOL", "LD", "LE", "ZAG", "VOL", "MC", "MEI", "PD", "PE", "ATA",
+  "GOL", "LD", "LE", "ZAG", "VOL", "MC", "MEI", "MD", "ME", "PD", "PE", "SA", "ATA",
 ]
 
 export const NUMERIC_FILTER_LIMITS = {
   maxAge: [0, 120],
   minOverall: [0, 99],
   minPotential: [0, 99],
+  maxPotential: [0, 99],
+  minValue: [0, Number.MAX_SAFE_INTEGER],
   maxValue: [0, Number.MAX_SAFE_INTEGER],
+  minWeeklyWage: [0, Number.MAX_SAFE_INTEGER], maxWeeklyWage: [0, Number.MAX_SAFE_INTEGER],
+  minContractYear: [1900, 2200], maxContractYear: [1900, 2200],
+  minReleaseClause: [0, Number.MAX_SAFE_INTEGER], maxReleaseClause: [0, Number.MAX_SAFE_INTEGER],
   minPace: [0, 99],
   minShooting: [0, 99],
   minPassing: [0, 99],
@@ -28,12 +36,21 @@ export const NUMERIC_FILTER_LIMITS = {
 
 type NumericFilter = keyof typeof NUMERIC_FILTER_LIMITS
 export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
+  fcIq?: number
   search?: string
   position?: PlayerPosition
   league?: string
+  playStyle?: string
+  playStyleLevel?: "plus"
   page?: number
   pageSize?: number
   sort?: PlayerSort
+  membershipContext?: "GAME" | "REAL"
+  economicContext?: 'GAME' | 'REAL'
+  currentClub?: string
+  parentClub?: string
+  clubState?: "CLUB" | "FREE_AGENT" | "UNKNOWN" | "NOT_IN_SQUAD" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
+  nationalTeam?: string
 }
 
 type CatalogInput = Partial<Record<keyof GetPlayersParams, unknown>>
@@ -70,9 +87,19 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
   const sort = textValue(input.sort)
   return {
     ...numeric,
+    fcIq: textValue(input.membershipContext) !== 'REAL' && textValue(input.economicContext) !== 'REAL' && FC_IQ_CODES[Number(firstValue(input.fcIq))] ? Number(firstValue(input.fcIq)) : undefined,
     search: textValue(input.search),
     position: POSITIONS.find((item) => item === position),
     league: textValue(input.league),
+    economicContext: textValue(input.economicContext) === 'REAL' ? 'REAL' as const : textValue(input.economicContext) === 'GAME' ? 'GAME' as const : undefined,
+    membershipContext: textValue(input.membershipContext) === "REAL" ? "REAL" as const : textValue(input.membershipContext) === "GAME" ? "GAME" as const : undefined,
+    currentClub: textValue(input.currentClub), parentClub: textValue(input.parentClub),
+    clubState: (textValue(input.membershipContext) === "REAL"
+      ? ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"] as const
+      : ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD"] as const).find(s => s === textValue(input.clubState)),
+    nationalTeam: /^\d{1,12}$/.test(textValue(input.nationalTeam) ?? "") ? textValue(input.nationalTeam) : undefined,
+    playStyle: styles.find(style => style.key === textValue(input.playStyle))?.key,
+    playStyleLevel: styles.some(style => style.key === textValue(input.playStyle)) && textValue(input.playStyleLevel) === "plus" ? "plus" as const : undefined,
     page: integerValue(input.page, 1, 100_000) ?? 1,
     pageSize: integerValue(input.pageSize, 1, 100) ?? 24,
     sort: PLAYER_SORTS.find((item) => item === sort) ?? "overall-desc",

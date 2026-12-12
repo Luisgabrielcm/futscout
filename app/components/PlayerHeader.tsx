@@ -1,5 +1,5 @@
 import { t, type Locale } from "../../lib/i18n"
-import { displayFoot } from "../../lib/i18n/presentation"
+import { displayPosition } from "../../lib/i18n/presentation"
 
 import type {
   Player,
@@ -9,73 +9,48 @@ import {
   formatCurrency,
 } from "../../utils/formatCurrency"
 
-import {
-  getOverallDifference,
-} from "../../utils/getOverallDifference"
-
 import PlayerImage from "./PlayerImage"
-import CountryFlag from "./CountryFlag"
-import { getPlayerProfilePositions } from "../../lib/playerProfilePositions"
+import { profilePositionFamily } from "../../lib/profileRating"
+import { getBestProfileSecondary } from "../../lib/playerProfilePositions"
+import Link from "next/link"
+import { relatedPlayersHref } from "../../lib/connectedNavigation"
+import { clubText } from "../../lib/i18n/clubExperience"
+import { visualText } from "../../lib/i18n/visualRevision"
+import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
+import { careerEconomicCells, type CareerEconomicView } from '../../lib/fc27Economics'
+import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
+import CareerEconomicValue from './CareerEconomicValue'
+import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
   locale?: Locale
   player: Player
+  valueContext?: "market" | "career-mode"
+  wage?: PublishedWage
+  fixedSalary?: { title: string; value: string; detail: string; sourceUrl: string }
+  economicOverlay?: PublicEconomicOverlay
+  careerEconomics?: { active: boolean; view?: CareerEconomicView }
 }
 
 export default function PlayerHeader({ locale = "pt",
   player,
+  wage,
+  fixedSalary,
+  economicOverlay,
+  careerEconomics,
 }: PlayerHeaderProps) {
-  const positions = getPlayerProfilePositions(player)
-  /* ========================================
-     OVR ATUAL
-  ======================================== */
-
-  const displayedDynamicOverall =
-    player.dynamicOverall ??
-    player.baseOverall
-
-  const overallDifference =
-    player.dynamicOverall !== null
-      ? getOverallDifference(
-          player.baseOverall,
-          player.dynamicOverall
-        )
-      : null
-
-  /* ========================================
-     DADOS OPCIONAIS
-  ======================================== */
-
-  const age =
-    player.age !== null
-      ? t(locale, "ageYears", { age: player.age })
-      : t(locale, "Idade não informada")
-
-  const height =
-    player.height !== null
-      ? `${player.height} cm`
-      : t(locale, "Altura não informada")
-
-  const preferredFoot =
-    player.preferredFoot
-      ? t(locale, "footLabel", { foot: displayFoot(player.preferredFoot, locale) })
-      : t(locale, "Pé não informado")
-
-  const clubName =
-    player.club?.name ??
-    t(locale, "Sem clube")
-
-  const clubImageUrl =
-    player.club?.imageUrl ??
-    null
-
-  /* ========================================
-     RENDER
-  ======================================== */
-
+  const gameEconomicsExcluded = zeroGameFreeAgentEconomics(player, "GAME")
+  const zeroGameEconomics = !careerEconomics?.active && gameEconomicsExcluded
+  const unknownGameFields = !!careerEconomics?.active && !careerEconomics.view && gameEconomicsExcluded
+  const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
+  const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
+  const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
+  const selectedGame = careerEconomics?.active && careerEconomics.view
+  const secondary = getBestProfileSecondary(player)
+  const positions = secondary ? [player.position, secondary] : [player.position]
   return (
     <section
-      className="playerHeader"
+      className="playerHeader gameProfileHeader"
     >
       {/* ====================================
           IDENTIDADE
@@ -96,67 +71,16 @@ export default function PlayerHeader({ locale = "pt",
         <div
           className="playerHeaderInfo"
         >
+          <h1>{player.name}</h1>
           <div className="playerHeaderPositions" aria-label={t(locale, "Posições do jogador")}>
-            {positions.map((position, index) => <span key={position}
+            {positions.map((position, index) => <Link key={position} href={relatedPlayersHref(locale, { position })}
+              data-position-family={profilePositionFamily(position)}
               className={`playerHeaderPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`}
               title={index === 0 ? t(locale, "Posição principal") : t(locale, "Posição secundária")}>
-              {position}
-            </span>)}
+              {displayPosition(position, locale)}
+            </Link>)}
           </div>
 
-          <h1>
-            {player.name}
-          </h1>
-
-          <div
-            className="playerHeaderClub"
-          >
-            <PlayerImage locale={locale}
-              key={clubImageUrl}
-              src={clubImageUrl ?? undefined}
-              alt={clubName}
-              kind="club"
-              className="playerHeaderClubBadge"
-              fallbackClassName="playerHeaderClubBadge clubBadgeFallback"
-            />
-
-            <p>
-              {clubName}
-            </p>
-            {player.league && <span className="playerHeaderLeague">{player.league}</span>}
-          </div>
-
-          <div
-            className="playerHeaderMeta"
-          >
-            <CountryFlag locale={locale} country={player.nationality} />
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {age}
-            </span>
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {height}
-            </span>
-
-            <span>
-              •
-            </span>
-
-            <span>
-              {
-                preferredFoot
-              }
-            </span>
-          </div>
         </div>
       </div>
 
@@ -178,37 +102,13 @@ export default function PlayerHeader({ locale = "pt",
             OVR EA
           </span>
 
-          <strong
+          <Link href={relatedPlayersHref(locale, { minOverall: player.baseOverall })} title={clubText(locale, "minimumOverall")} aria-label={`${clubText(locale, "minimumOverall")}: ${player.baseOverall}`}><strong
             className="playerHeaderStatMain"
           >
             {
               player.baseOverall
             }
-          </strong>
-
-          {player.dynamicOverall !== null && <small>OVR FutScout: {displayedDynamicOverall}</small>}
-          {overallDifference !== null && overallDifference !== 0 && (
-            <small
-              className={
-                overallDifference >
-                0
-                  ? "positive"
-                  : overallDifference <
-                      0
-                    ? "negative"
-                    : "stable"
-              }
-            >
-              {overallDifference >
-              0
-                ? "+"
-                : ""}
-
-              {
-                overallDifference
-              }
-            </small>
-          )}
+          </strong></Link>
         </div>
 
         {/* ==================================
@@ -224,56 +124,33 @@ export default function PlayerHeader({ locale = "pt",
           <strong>
             {player.potential !==
             null
-              ? player.potential
+              ? <Link href={relatedPlayersHref(locale, { minPotential: player.potential })} title={clubText(locale, "minimumPotential")}>{player.potential}</Link>
               : "—"}
           </strong>
 
-          <small>
-            {player.potential !==
-            null
-              ? t(locale, "Potencial máximo")
-              : t(locale, "Não informado")}
-          </small>
         </div>
 
         {/* ==================================
             MERCADO
         ================================== */}
 
-        <div
-          className="playerHeaderStat"
-        >
-          <span>
-            {t(locale, "VALOR DE MERCADO")}</span>
-
-          <strong
-            className="playerHeaderMarketValue"
-          >
-            {player.marketValue !==
-            null
-              ? formatCurrency(player.marketValue, locale)
-              : "—"}
-          </strong>
-
-          {player.marketValue !== null && player.valueTrend !== null ? (
-            <small
-              className={`headerMarketTrend ${player.valueTrend}`}
-            >
-              {player.valueTrend ===
-              "up"
-                ? t(locale, "↑ Valorizando")
-                : player.valueTrend ===
-                    "down"
-                  ? t(locale, "↓ Desvalorizando")
-                  : t(locale, "→ Estável")}
-            </small>
-          ) : (
-            <small>
-              {player.marketValue === null ? t(locale, "Não informado") : t(locale, "Tendência não disponível")}
-            </small>
-          )}
-        </div>
       </div>
+        <dl className="careerFields" data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined} aria-label={visualText(locale, "economicData")} style={{ gridColumn: "1 / -1" }}>
+          <div>
+            <dt>{visualText(locale, "marketValue")}</dt>
+            <dd className="playerHeaderMarketValue">{player.marketValue !== null
+              ? formatCurrency(player.marketValue, locale)
+              : "—"}</dd>
+          </div>
+            <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
+            </dd></div>
+          {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
+          </dd></div>}
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : publicContractUntil(economicOverlay, locale)}</dd></div>
+          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}
+            {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && (economicOverlay.clause.conditions || economicOverlay.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
+          </dd></div>
+        </dl>
     </section>
   )
 }

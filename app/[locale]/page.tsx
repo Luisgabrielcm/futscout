@@ -11,12 +11,12 @@ import {
 import HomeSearch from "../components/HomeSearch"
 import PlayerCard from "../components/PlayerCard"
 
-export default async function Home({ params }: { params?: Promise<{ locale: string }> } = {}) {
+export default async function Home({ params }: { params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params)?.locale ?? "pt")
   // Catalog data is read per request, never frozen into the deployment artifact.
   await connection()
   const players =
-    await getFeaturedPlayers()
+    await getFeaturedPlayers(locale)
 
   return (
     <div className="homePage">
@@ -100,6 +100,10 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
             {players.map(
               (player) => (
                 <PlayerCard locale={locale}
+                  transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
+                  gameSalaryZero={player.gameSalaryZero}
+                  id={player.id}
+                  wage={player.wage}
                   key={player.id}
                   slug={player.slug}
                   name={player.name}
@@ -108,22 +112,19 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                     player.position
                   }
                   club={player.club?.name ?? null}
+                  clubAsset={player.club?.asset}
+                  nationality={player.nationality}
+                  secondaryPosition={player.secondaryPosition}
+                  secondaryPositions={player.secondaryPositions}
                   image={player.image}
                   baseOverall={
                     player.baseOverall
                   }
-                  dynamicOverall={
-                    player.dynamicOverall
-                  }
                   potential={
                     player.potential
                   }
-                  form={player.form}
                   marketValue={
                     player.marketValue
-                  }
-                  valueTrend={
-                    player.valueTrend
                   }
                 />
               )
@@ -135,7 +136,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
   )
 }
 
-export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> } = {}) {
+export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params)?.locale ?? "pt")
   return localizedMetadata(locale, "/", undefined, false)
 }

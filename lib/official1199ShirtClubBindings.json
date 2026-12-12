@@ -1,0 +1,1982 @@
+[
+  {
+    "playerEaId": "71553",
+    "teamEaId": "114326",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "b2ef61b85e83baffb627c37bb9719460af673a738188eda252509dc0480cd21d",
+    "clubId": "cmta7gtil016f6wuchdzbx341",
+    "slug": "rakow",
+    "league": {
+      "id": "cmt9fwhb402wv1suchlrareu6",
+      "name": "PKO BP Ekstraklasa",
+      "slug": "pko-bp-ekstraklasa"
+    },
+    "squadName": "Raków Częstochowa",
+    "registeredName": "Raków",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "71553",
+    "teamEaId": "1794",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "b2ef61b85e83baffb627c37bb9719460af673a738188eda252509dc0480cd21d",
+    "clubId": "cmt9cn51a03jiukucw5ajq8q0",
+    "slug": "sheffield-utd",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Sheffield United",
+    "registeredName": "Sheffield Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "70162",
+    "teamEaId": "127",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "274b7a248a1b5fdcd8ad3a4f115c1112d317c9f29e3947eccff045890ff76dbe",
+    "clubId": "cmtalq1bb07lyq0ucr3mmb0bg",
+    "slug": "shrewsbury",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Shrewsbury Town",
+    "registeredName": "Shrewsbury",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "70703",
+    "teamEaId": "111020",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "89d17309a2cd8fe749c065c80be2e6ac3905a1c6918b73d18c3b37f1ff441ed3",
+    "clubId": "cmt9f304w018b1suc2qi4p0rz",
+    "slug": "ind-rivadavia",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Independiente Rivadavia",
+    "registeredName": "Ind. Rivadavia",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "70703",
+    "teamEaId": "1013",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "89d17309a2cd8fe749c065c80be2e6ac3905a1c6918b73d18c3b37f1ff441ed3",
+    "clubId": "cmt9gctt703uz1sucais9tlpj",
+    "slug": "san-lorenzo",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "San Lorenzo de Almagro",
+    "registeredName": "San Lorenzo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "69986",
+    "teamEaId": "689",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "fcd334f2d3560d54714a625b95a1a931e4471b6770a901b07c67fcbe309f8b5b",
+    "clubId": "cmt9c36ob02cpukucthf36hos",
+    "slug": "red-bulls",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Red Bull New York",
+    "registeredName": "Red Bulls",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "73408",
+    "teamEaId": "459",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "8f14474c39c655ab7279893f65328d38152cfa7aa32d82568a25731c22894ff9",
+    "clubId": "cmta7aatk00sh6wuccgit4cnh",
+    "slug": "r-sporting",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "Real Sporting de Gijón",
+    "registeredName": "R. Sporting",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "74087",
+    "teamEaId": "110827",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "951b96c30a59ea016d45d09f14029455cc46f5422978e741156e8abceb45a129",
+    "clubId": "cmt9euxbb00rb1suceriap9g6",
+    "slug": "r-oviedo",
+    "league": {
+      "id": "cmt94rzm4000b5gucw3hp7cx7",
+      "name": "LALIGA EA SPORTS",
+      "slug": "laliga-ea-sports"
+    },
+    "squadName": "Real Oviedo",
+    "registeredName": "R. Oviedo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "75093",
+    "teamEaId": "15",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f3dd32dabc794e887fccec4dd8416889fdfe56951916da816fe996205b80f5d4",
+    "clubId": "cmt9gjcgy048s1suc71b59w5w",
+    "slug": "qpr",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Queens Park Rangers",
+    "registeredName": "QPR",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "73636",
+    "teamEaId": "1862",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "d4170fd2d08f18e1f4083c8464b7f298ea892add88a1b25ebfb735237dff2902",
+    "clubId": "cmtacop5d029q9gucn8a4tfrw",
+    "slug": "lausanne-sport",
+    "league": {
+      "id": "cmt9cdhm202ycukuc9eatc0la",
+      "name": "Brack Super League",
+      "slug": "brack-super-league"
+    },
+    "squadName": "FC Lausanne-Sport",
+    "registeredName": "Lausanne-Sport",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "74746",
+    "teamEaId": "459",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "bb42fce5eff2759df7b641938152e61f606749173685306f9454ce6315b42650",
+    "clubId": "cmta7aatk00sh6wuccgit4cnh",
+    "slug": "r-sporting",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "Real Sporting de Gijón",
+    "registeredName": "R. Sporting",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "74883",
+    "teamEaId": "1862",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "def3aef2c2ad4062da039db283c8c305fedf13815223d5a19da2e5c5342c774b",
+    "clubId": "cmtacop5d029q9gucn8a4tfrw",
+    "slug": "lausanne-sport",
+    "league": {
+      "id": "cmt9cdhm202ycukuc9eatc0la",
+      "name": "Brack Super League",
+      "slug": "brack-super-league"
+    },
+    "squadName": "FC Lausanne-Sport",
+    "registeredName": "Lausanne-Sport",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "74883",
+    "teamEaId": "66",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "def3aef2c2ad4062da039db283c8c305fedf13815223d5a19da2e5c5342c774b",
+    "clubId": "cmt9b8xdh00l1ukucn4ur5aex",
+    "slug": "ol",
+    "league": {
+      "id": "cmt94s5bs000m5gucea56g6vg",
+      "name": "Ligue 1 McDonald's",
+      "slug": "ligue-1-mcdonald-s"
+    },
+    "squadName": "Olympique Lyonnais",
+    "registeredName": "OL",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "76196",
+    "teamEaId": "1944",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "b6fcd900f12e2b6fd107f9b275d1c439c7e537c8593e8498bfb3b3070d0da189",
+    "clubId": "cmtank2cp0368twucv5mnxbqr",
+    "slug": "cambridge-utd",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Cambridge United",
+    "registeredName": "Cambridge Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "74703",
+    "teamEaId": "113224",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "25bbbe64d39762e85c2c8cc51a1ac75617d103205bfbb55112150a68760ad20b",
+    "clubId": "bc6fc812-5fe9-43ae-8a22-9bed0aa7e58f",
+    "slug": "al-diriyah-113224",
+    "league": {
+      "id": "cmt99f99p005gvsuclbx5elkf",
+      "name": "ROSHN Saudi League",
+      "slug": "roshn-saudi-league"
+    },
+    "squadName": "Diriyah Club",
+    "registeredName": "Al Diriyah",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "75299",
+    "teamEaId": "1938",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "4fc3628c3e4b7205398a599536dff69c7942d1ef0577b043877e5dfcab6b7c64",
+    "clubId": "cmtaloitr07iiq0uc87cokpkj",
+    "slug": "peterborough",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Peterborough United",
+    "registeredName": "Peterborough",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "75238",
+    "teamEaId": "696",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "231ce53a818204ce79027cfffcc4273bcacfe486fa3ec6aa12f8b9e7c6d54a2d",
+    "clubId": "cmt9fjjd1025l1suc2x5mn4bc",
+    "slug": "sporting-kc",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Sporting Kansas City",
+    "registeredName": "Sporting KC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "75265",
+    "teamEaId": "4",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7fb723495e4025195850cb2b8f6bf4d1c01d1d43310921abefe1b3520b45bce2",
+    "clubId": "cmtaim1b8002eq0ucdnalrpap",
+    "slug": "bolton",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Bolton Wanderers",
+    "registeredName": "Bolton",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "76756",
+    "teamEaId": "462",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "bf5fce4b2d758198e9ff5f32cc2edb856357f7ba99c6c75054401eab5959dc39",
+    "clubId": "cmt9g8avo03lo1sucm70gs09q",
+    "slug": "r-valladolid-cf",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "Real Valladolid",
+    "registeredName": "R. Valladolid CF",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "77104",
+    "teamEaId": "2017",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "44cc1b5d773c9d566d606e70be67f1efdb8be7c624468bd4478a5e85e561c059",
+    "clubId": "cmtael7qh06o59gucjdbgl9t8",
+    "slug": "tsv-hartberg",
+    "league": {
+      "id": "cmt9f4vwv01c91suc25b5ctd1",
+      "name": "Ö. Bundesliga",
+      "slug": "o-bundesliga"
+    },
+    "squadName": "Hartberg",
+    "registeredName": "TSV Hartberg",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "77638",
+    "teamEaId": "673",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "6fc86388e25e3cf6480ec3df7eb4d82b4c460749e44a3398f74860d12990a52c",
+    "clubId": "cmt9c9lml02pqukuc0gpmw98t",
+    "slug": "krc-genk",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Genk",
+    "registeredName": "KRC Genk",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79552",
+    "teamEaId": "1894",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "8ffd45b93f827298af1d1248f9f819d9d1538bb4253b7049dfd86d7ad96402ae",
+    "clubId": "cmtaeiuxv06il9gucdl9gf20a",
+    "slug": "ad-ceuta-fc",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "AD Ceuta",
+    "registeredName": "AD Ceuta FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79513",
+    "teamEaId": "230",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cf8a4e8915cc2c8f87c896fc0ce08783c8e463b458a2c9e1292e85d1fc7622aa",
+    "clubId": "cmt9cv6c1041mukucgw4krc7u",
+    "slug": "royal-antwerp-fc",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Antwerp",
+    "registeredName": "Royal Antwerp FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "76429",
+    "teamEaId": "112493",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "2d420b68a4f38c1b545c534a2173369cd2cab1e422013a40ef8247816ac66a99",
+    "clubId": "cmtac187p00rc9gucyat0n8cj",
+    "slug": "carrarese-calcio",
+    "league": {
+      "id": "cmt9c850x02nfukucwm8657h5",
+      "name": "Serie BKT",
+      "slug": "serie-bkt"
+    },
+    "squadName": "Carrarese",
+    "registeredName": "Carrarese Calcio",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "76571",
+    "teamEaId": "18",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7cb15f3e551718c46f5366a8f7cb3ac99ca08c430bf454d6ecc9e9df39212837",
+    "clubId": "cmt99n2rb003dugucvmtnlfza",
+    "slug": "spurs",
+    "league": {
+      "id": "cmt92ouaa0000hwuc3mmpqdvt",
+      "name": "Premier League",
+      "slug": "premier-league"
+    },
+    "squadName": "Tottenham Hotspur",
+    "registeredName": "Spurs",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79114",
+    "teamEaId": "110313",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7d3b6ee97c7419c6bdf63f49a8b5a0c3402f0468c5d73c9107a8a6d9ac32acad",
+    "clubId": "cmtasibf0045edcuctlcmft8x",
+    "slug": "accrington",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Accrington Stanley",
+    "registeredName": "Accrington",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79114",
+    "teamEaId": "4",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7d3b6ee97c7419c6bdf63f49a8b5a0c3402f0468c5d73c9107a8a6d9ac32acad",
+    "clubId": "cmtaim1b8002eq0ucdnalrpap",
+    "slug": "bolton",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Bolton Wanderers",
+    "registeredName": "Bolton",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "78289",
+    "teamEaId": "1792",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cb2edc322655dc7c305618f89e6ece2df751d80dfecc0cf078c4bfcf2e9a4cd1",
+    "clubId": "cmt9f8eoc01k11sucrwdk95n7",
+    "slug": "norwich",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Norwich City",
+    "registeredName": "Norwich",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79687",
+    "teamEaId": "691",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f5499b6eaf69eeefa28f833fb781e8ba4f52e5f2a915c67d208606d23713cf8f",
+    "clubId": "cmt9c2tw402bvukucfeh3zjp2",
+    "slug": "new-england",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "New England Revolution",
+    "registeredName": "New England",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79687",
+    "teamEaId": "234",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f5499b6eaf69eeefa28f833fb781e8ba4f52e5f2a915c67d208606d23713cf8f",
+    "clubId": "cmt9b1x0i006oukucxkmpid6k",
+    "slug": "sl-benfica",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Benfica",
+    "registeredName": "SL Benfica",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80486",
+    "teamEaId": "310",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "78356d32282537678ce27c48f3c1686e2915dcf0e09e7607f994b1db2bdc1922",
+    "clubId": "cmta8mc5h03t76wuc1xcckl1f",
+    "slug": "fc-rapid-1923",
+    "league": {
+      "id": "cmt9gcakd03tm1sucmbno6tuo",
+      "name": "SUPERLIGA",
+      "slug": "superliga"
+    },
+    "squadName": "FC Rapid",
+    "registeredName": "FC Rapid 1923",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80887",
+    "teamEaId": "1887",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "3262cd55543d2d1604c4c168b61440402d1898d6351bdbe39aa1337ebbac4369",
+    "clubId": "cmta77hxq00lz6wuctv3703if",
+    "slug": "vitoria-sc",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Vitória de Guimarães",
+    "registeredName": "Vitória SC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80098",
+    "teamEaId": "111710",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "af9118ff15f855c480621f53cc397d8da11c61f468cc295a8a09f7451a6d894c",
+    "clubId": "cmta7gjoa015k6wuc3lcsrf46",
+    "slug": "defensa",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Defensa y Justicia",
+    "registeredName": "Defensa",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79769",
+    "teamEaId": "462",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a589e4c3995fc42b54a055df7fc20dcf327931ec5b3b160d3277aa4f2b91bfda",
+    "clubId": "cmt9g8avo03lo1sucm70gs09q",
+    "slug": "r-valladolid-cf",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "Real Valladolid",
+    "registeredName": "R. Valladolid CF",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "82671",
+    "teamEaId": "1823",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f89c9faf51aed7b361f216906d1be312666f7dab2a14414ebb8d2dda6cc1a0a7",
+    "clubId": "cmtac7paf015z9gucxgvakvl4",
+    "slug": "as-nancy-lorraine",
+    "league": {
+      "id": "cmt9ekar7005c1suckjql1hd7",
+      "name": "Ligue 2 BKT",
+      "slug": "ligue-2-bkt"
+    },
+    "squadName": "AS Nancy",
+    "registeredName": "AS Nancy Lorraine",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "82671",
+    "teamEaId": "1738",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f89c9faf51aed7b361f216906d1be312666f7dab2a14414ebb8d2dda6cc1a0a7",
+    "clubId": "cmt9fj3x4024e1suc1sfpxnnq",
+    "slug": "havre-ac",
+    "league": {
+      "id": "cmt94s5bs000m5gucea56g6vg",
+      "name": "Ligue 1 McDonald's",
+      "slug": "ligue-1-mcdonald-s"
+    },
+    "squadName": "Le Havre AC",
+    "registeredName": "Havre AC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80185",
+    "teamEaId": "110532",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f0af2eab5694799c8de782a6a019d5e7229827accb6eecd8c264f60a271bef09",
+    "clubId": "cmtal3caj06akq0uc7tutpyuh",
+    "slug": "sv-waldhof",
+    "league": {
+      "id": "cmtad946t03lq9gucelzi806s",
+      "name": "3. Liga",
+      "slug": "3-liga"
+    },
+    "squadName": "SV Waldhof Mannheim",
+    "registeredName": "SV Waldhof",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80185",
+    "teamEaId": "160",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f0af2eab5694799c8de782a6a019d5e7229827accb6eecd8c264f60a271bef09",
+    "clubId": "cmt9emlg5009j1suc9q02xqfs",
+    "slug": "vfl-bochum-1848",
+    "league": {
+      "id": "cmt9d9yzg04znukuczx9cgidr",
+      "name": "Bundesliga 2",
+      "slug": "bundesliga-2"
+    },
+    "squadName": "VfL Bochum",
+    "registeredName": "VfL Bochum 1848",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79835",
+    "teamEaId": "48",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "087cb31bf4200e7ea25c97ab65e7dfacdc7ce0ce3e6eb941d63efc6c8c67b660",
+    "clubId": "cmt9974gg007ot4uc0dmv1sav",
+    "slug": "ssc-napoli",
+    "league": {
+      "id": "cmt987w77005exoucgs0iro0p",
+      "name": "Serie A Enilive",
+      "slug": "serie-a-enilive"
+    },
+    "squadName": "Napoli",
+    "registeredName": "SSC Napoli",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80501",
+    "teamEaId": "94",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "598d14b87000db266f52762785aecb5231d5bfe9d2c9da819329bef090556316",
+    "clubId": "cmtaj7g9101jkq0uc6eoh8qm0",
+    "slug": "ipswich",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Ipswich Town",
+    "registeredName": "Ipswich",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80422",
+    "teamEaId": "691",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "2736bb853d78d0a1a21159e39a3ad7d3ee751e8a02a85bc4322986b82c0cbd15",
+    "clubId": "cmt9c2tw402bvukucfeh3zjp2",
+    "slug": "new-england",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "New England Revolution",
+    "registeredName": "New England",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80422",
+    "teamEaId": "15",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "2736bb853d78d0a1a21159e39a3ad7d3ee751e8a02a85bc4322986b82c0cbd15",
+    "clubId": "cmt9gjcgy048s1suc71b59w5w",
+    "slug": "qpr",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Queens Park Rangers",
+    "registeredName": "QPR",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "80567",
+    "teamEaId": "89",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "736995f656a153dfa4a18d3c55cf0c908988dd80d1c1b1055edbc63b44a7ac10",
+    "clubId": "cmt9g0q40036a1sucf4huty4w",
+    "slug": "charlton-ath",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Charlton Athletic",
+    "registeredName": "Charlton Ath",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "79886",
+    "teamEaId": "696",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "11e1d88420e239a5f6c8d170cb38bf1c737657092d8cc7759ae058d4b4113732",
+    "clubId": "cmt9fjjd1025l1suc2x5mn4bc",
+    "slug": "sporting-kc",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Sporting Kansas City",
+    "registeredName": "Sporting KC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "206075",
+    "teamEaId": "110",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "6b67a09fc1488b7170c817f4bc7dfd7bc41e710f88469815d92e88064a9e7abc",
+    "clubId": "cmtaotzgi06e2twucnytsc1qw",
+    "slug": "wolves",
+    "league": {
+      "id": "cmt92ouaa0000hwuc3mmpqdvt",
+      "name": "Premier League",
+      "slug": "premier-league"
+    },
+    "squadName": "Wolverhampton Wanderers",
+    "registeredName": "Wolves",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "85704",
+    "teamEaId": "112809",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "264bf0f3f565bb3f3e14d7244d7d3efa0bdf5006ed56329d51aa10f7198e9083",
+    "clubId": "cmt9fqxa602li1sucnp2tf669",
+    "slug": "fc-famalicao",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Famalicão",
+    "registeredName": "FC Famalicão",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "194018",
+    "teamEaId": "142",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "6bc946fa490f167baf4c571a8e060c9ba17729da8879b82792a8722d50d7700a",
+    "clubId": "cmtaluo5907zaq0uclh3pw9dk",
+    "slug": "doncaster",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Doncaster Rovers",
+    "registeredName": "Doncaster",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "85291",
+    "teamEaId": "76",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cec3dc647dce89cc73dbbc4a8f24ac25cf905b38b74aff7cdfdb498e07a46c72",
+    "clubId": "cmt9cjhak03bbukucpxoihcrp",
+    "slug": "strasbourg",
+    "league": {
+      "id": "cmt94s5bs000m5gucea56g6vg",
+      "name": "Ligue 1 McDonald's",
+      "slug": "ligue-1-mcdonald-s"
+    },
+    "squadName": "RC Strasbourg",
+    "registeredName": "Strasbourg",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "87551",
+    "teamEaId": "322",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "ee44be9149fc6a360bcf939787f4f79ff702780f52cea79ac4d7ddcf700648ec",
+    "clubId": "cmta8p2os03zr6wucnik6ubs8",
+    "slug": "gc-zurich",
+    "league": {
+      "id": "cmt9cdhm202ycukuc9eatc0la",
+      "name": "Brack Super League",
+      "slug": "brack-super-league"
+    },
+    "squadName": "Grasshopper Club Zürich",
+    "registeredName": "GC Zürich",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "88084",
+    "teamEaId": "1894",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cb18a8f7db3ed6baaa91a5a825cea4c2296f9cc968872f98472b166fcf0df24e",
+    "clubId": "cmtaeiuxv06il9gucdl9gf20a",
+    "slug": "ad-ceuta-fc",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "AD Ceuta",
+    "registeredName": "AD Ceuta FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "85681",
+    "teamEaId": "113018",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e11d234db38a394ec0452b618bd2361ce19c8f3b945d5a21a85bf988ead57a7e",
+    "clubId": "cmt9cyd26048wukuc9axfsgw3",
+    "slug": "st-louis-city-sc",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "St. Louis City SC",
+    "registeredName": "St. Louis CITY SC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "222352",
+    "teamEaId": "896",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "4e6d5ba472a45039a57155284e4d0515278093915989ca33d0ac884a2e00aed5",
+    "clubId": "cmt9cdhpy02ydukuc4la6roqn",
+    "slug": "fc-basel-1893",
+    "league": {
+      "id": "cmt9cdhm202ycukuc9eatc0la",
+      "name": "Brack Super League",
+      "slug": "brack-super-league"
+    },
+    "squadName": "FC Basel",
+    "registeredName": "FC Basel 1893",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "223979",
+    "teamEaId": "113142",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "753be4a3f59a4f58e8780100c9f03172e7f88ef6984d69608a610d1f04858062",
+    "clubId": "cmt9f74xj01gq1sucrbc6wm7f",
+    "slug": "alanyaspor",
+    "league": {
+      "id": "cmt99979i00brt4uc8h2cv0d2",
+      "name": "Trendyol Süper Lig",
+      "slug": "trendyol-super-lig"
+    },
+    "squadName": "Corendon Alanyaspor",
+    "registeredName": "Alanyaspor",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "223979",
+    "teamEaId": "278",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "753be4a3f59a4f58e8780100c9f03172e7f88ef6984d69608a610d1f04858062",
+    "clubId": "cmt9cn30e03jcukucnoqup43g",
+    "slug": "aek-athens",
+    "league": {
+      "id": "cmt9blzhv01clukucvic0ft70",
+      "name": "Hellas Liga",
+      "slug": "hellas-liga"
+    },
+    "squadName": "AEK",
+    "registeredName": "AEK Athens",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "237512",
+    "teamEaId": "111710",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e576f6f0bc5167fe32e9e0b99c982b390ce14f1e081ce88b9f3c67061d7d2a20",
+    "clubId": "cmta7gjoa015k6wuc3lcsrf46",
+    "slug": "defensa",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Defensa y Justicia",
+    "registeredName": "Defensa",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "237179",
+    "teamEaId": "393",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "b9c629da0eaa8959b607271a70bdd10a2a03d20f2861459b9ee7871fa418f3f3",
+    "clubId": "cmt9ca0ti02qwukucs2griedd",
+    "slug": "paok-fc",
+    "league": {
+      "id": "cmt9blzhv01clukucvic0ft70",
+      "name": "Hellas Liga",
+      "slug": "hellas-liga"
+    },
+    "squadName": "PAOK",
+    "registeredName": "PAOK FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "228781",
+    "teamEaId": "1798",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "391241c15fbb7d4fb0cd3518a6d3eda7365aa412d81d4269aa766dac5ace1068",
+    "clubId": "cmtaimh37003mq0uc5ih7ha5d",
+    "slug": "mk-dons",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Milton Keynes Dons",
+    "registeredName": "MK Dons",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "241049",
+    "teamEaId": "448",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "38aa78fcb439ca242815bbb2f64faa93aa33bcea4e1f5b3203c40c0646b82527",
+    "clubId": "cmt99dyp8002ovsucnd49o3si",
+    "slug": "athletic-club",
+    "league": {
+      "id": "cmt94rzm4000b5gucw3hp7cx7",
+      "name": "LALIGA EA SPORTS",
+      "slug": "laliga-ea-sports"
+    },
+    "squadName": "Athletic Club de Bilbao",
+    "registeredName": "Athletic Club",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "244205",
+    "teamEaId": "111020",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a07a0f7c86df9572e12f6f01e85a4131d70b2115eeaa3ef689e286dd7dcca11b",
+    "clubId": "cmt9f304w018b1suc2qi4p0rz",
+    "slug": "ind-rivadavia",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Independiente Rivadavia",
+    "registeredName": "Ind. Rivadavia",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "241042",
+    "teamEaId": "89",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "dd1e50d594076d35a747a1b9102cd0cfd4bd09aeff477a86f69c34cb3f8aa92f",
+    "clubId": "cmt9g0q40036a1sucf4huty4w",
+    "slug": "charlton-ath",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Charlton Athletic",
+    "registeredName": "Charlton Ath",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "243530",
+    "teamEaId": "673",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "5ef52acc20154b2705600717d25745d57dd64d4dd70dbd755c82f34aac930974",
+    "clubId": "cmt9c9lml02pqukuc0gpmw98t",
+    "slug": "krc-genk",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Genk",
+    "registeredName": "KRC Genk",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "244377",
+    "teamEaId": "1887",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "c5e4344787a1a4405b0dc1e5cd1236c39fb9580d05e5a04d9572110d3053f3ca",
+    "clubId": "cmta77hxq00lz6wuctv3703if",
+    "slug": "vitoria-sc",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Vitória de Guimarães",
+    "registeredName": "Vitória SC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "241173",
+    "teamEaId": "698",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "aeac1c90ac4c865657e3f8b4eb2fe4938085dc0a1f27fff25c8351ffdead2c83",
+    "clubId": "cmta7kq3y01fo6wucip1okg09",
+    "slug": "houston-dynamo",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Houston Dynamo FC",
+    "registeredName": "Houston Dynamo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "244871",
+    "teamEaId": "4",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "0b4140b88747c4cc7a34b0277357393bc337ee39f913e5dd7e7278b76231b8eb",
+    "clubId": "cmtaim1b8002eq0ucdnalrpap",
+    "slug": "bolton",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Bolton Wanderers",
+    "registeredName": "Bolton",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "247368",
+    "teamEaId": "101085",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "55ae8d60ef773c5fb1c8777e5924faa8475a718548068bd21012c065877e24c5",
+    "clubId": "cmt9cizg903a3ukuchi92767u",
+    "slug": "racing-club",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Racing Club de Avellaneda",
+    "registeredName": "Racing Club",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "246671",
+    "teamEaId": "89",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "9ae663fd601c9ca56a714d6f25c7103ed9decc38ca191a338b82696edec5acc0",
+    "clubId": "cmt9g0q40036a1sucf4huty4w",
+    "slug": "charlton-ath",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Charlton Athletic",
+    "registeredName": "Charlton Ath",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "251851",
+    "teamEaId": "1933",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "4d4bd493bc91570396447911b77bc8a17b61f38963f3d6c6174cdeb1f2b776a8",
+    "clubId": "cmtafrcht09le9guc17h2mekz",
+    "slug": "wycombe",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Wycombe Wanderers",
+    "registeredName": "Wycombe",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "248328",
+    "teamEaId": "1933",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "8e688b242dd85da961df66ef83cb4d320a6bfd056192e178282f60bd46536098",
+    "clubId": "cmtafrcht09le9guc17h2mekz",
+    "slug": "wycombe",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Wycombe Wanderers",
+    "registeredName": "Wycombe",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "256287",
+    "teamEaId": "1013",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "8dcf5dc0312dc74d8f1f3d6b6846ec9e53ef5cfd106a9f6f3d15d5579cfcaa6c",
+    "clubId": "cmt9gctt703uz1sucais9tlpj",
+    "slug": "san-lorenzo",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "San Lorenzo de Almagro",
+    "registeredName": "San Lorenzo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "256287",
+    "teamEaId": "101083",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "8dcf5dc0312dc74d8f1f3d6b6846ec9e53ef5cfd106a9f6f3d15d5579cfcaa6c",
+    "clubId": "cmt9by8hf021jukucpa6u2ifp",
+    "slug": "estudiantes",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Estudiantes de La Plata",
+    "registeredName": "Estudiantes",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "255373",
+    "teamEaId": "112670",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "ce896e948d6e3054a708ee11beda18386494077375b3e16c271d674b15f9a8ec",
+    "clubId": "cmt9cxkce046tukucmn94dbth",
+    "slug": "talleres",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Talleres de Córdoba",
+    "registeredName": "Talleres",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "258507",
+    "teamEaId": "234",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cf596c36032ce7a35a8ad790fa3c70d30f927c3f8cca2b272240dd3deac798fd",
+    "clubId": "cmt9b1x0i006oukucxkmpid6k",
+    "slug": "sl-benfica",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Benfica",
+    "registeredName": "SL Benfica",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "262140",
+    "teamEaId": "110827",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7404c519f696af649ffa046e5fbd2ea62d4586c0f7cc914176dea1568bab82f3",
+    "clubId": "cmt9euxbb00rb1suceriap9g6",
+    "slug": "r-oviedo",
+    "league": {
+      "id": "cmt94rzm4000b5gucw3hp7cx7",
+      "name": "LALIGA EA SPORTS",
+      "slug": "laliga-ea-sports"
+    },
+    "squadName": "Real Oviedo",
+    "registeredName": "R. Oviedo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "262140",
+    "teamEaId": "450",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7404c519f696af649ffa046e5fbd2ea62d4586c0f7cc914176dea1568bab82f3",
+    "clubId": "cmt9aqc44006y2kuc1zc1ba56",
+    "slug": "celta",
+    "league": {
+      "id": "cmt94rzm4000b5gucw3hp7cx7",
+      "name": "LALIGA EA SPORTS",
+      "slug": "laliga-ea-sports"
+    },
+    "squadName": "RC Celta de Vigo",
+    "registeredName": "Celta",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "262938",
+    "teamEaId": "10020",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a8ec3065f11b30e227864f3aec70f6589273fee8635ce22e856b3290cf9e1ab7",
+    "clubId": "cmta78pzr00nn6wuc1vpix6yy",
+    "slug": "estoril-praia",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Estoril",
+    "registeredName": "Estoril Praia",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "260814",
+    "teamEaId": "1894",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7e4f953754758278221f2f8e7723ace45c9eb6fbd8ab90842b8d265cac3c238d",
+    "clubId": "cmtaeiuxv06il9gucdl9gf20a",
+    "slug": "ad-ceuta-fc",
+    "league": {
+      "id": "cmt9d4pi304mtukucja4z7u2q",
+      "name": "LALIGA HYPERMOTION",
+      "slug": "laliga-hypermotion"
+    },
+    "squadName": "AD Ceuta",
+    "registeredName": "AD Ceuta FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "261992",
+    "teamEaId": "1891",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "ee464b801c28f8e0ca9e55a9cc4e342930c3825a1ef7aff794cb25b611cf95aa",
+    "clubId": "cmt9fdbyl01ss1sucs8bsvnht",
+    "slug": "nacional",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Nacional da Madeira",
+    "registeredName": "Nacional",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "262094",
+    "teamEaId": "111138",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "3c1a636140c5fffdd28c1a69be4334eba5474f24e110bc3b0bb19b0f9c8194ed",
+    "clubId": "cmt9g27g6038q1sucj499174o",
+    "slug": "minnesota-united",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Minnesota United FC",
+    "registeredName": "Minnesota United",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "262094",
+    "teamEaId": "110745",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "3c1a636140c5fffdd28c1a69be4334eba5474f24e110bc3b0bb19b0f9c8194ed",
+    "clubId": "cmt9gg8gh041u1suckd2dev2z",
+    "slug": "jagiellonia",
+    "league": {
+      "id": "cmt9fwhb402wv1suchlrareu6",
+      "name": "PKO BP Ekstraklasa",
+      "slug": "pko-bp-ekstraklasa"
+    },
+    "squadName": "Jagiellonia Białystok",
+    "registeredName": "Jagiellonia",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "263571",
+    "teamEaId": "101014",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "3065fcb987ac14aff3ad1f50625723e3b4b1f96f96c5aecd9e77729648f6acac",
+    "clubId": "cmt9fhd2d021h1suc35rscaqk",
+    "slug": "basaksehir",
+    "league": {
+      "id": "cmt99979i00brt4uc8h2cv0d2",
+      "name": "Trendyol Süper Lig",
+      "slug": "trendyol-super-lig"
+    },
+    "squadName": "İstanbul Başakşehir FK",
+    "registeredName": "Başakşehir",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "264505",
+    "teamEaId": "1931",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "24a875a28aab3a43419b00bc4d4d1146c45c1f218f2405bc1c4e2074eca20493",
+    "clubId": "cmtaff2lj08qb9guck5hk7h0s",
+    "slug": "stockport",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Stockport County",
+    "registeredName": "Stockport",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "264514",
+    "teamEaId": "1944",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "bbe6faa3cbcbd82e3a1d65f5def20ef370e7ab98739ec3d7f24ac7c6ee2b0753",
+    "clubId": "cmtank2cp0368twucv5mnxbqr",
+    "slug": "cambridge-utd",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Cambridge United",
+    "registeredName": "Cambridge Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "264514",
+    "teamEaId": "1794",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "bbe6faa3cbcbd82e3a1d65f5def20ef370e7ab98739ec3d7f24ac7c6ee2b0753",
+    "clubId": "cmt9cn51a03jiukucw5ajq8q0",
+    "slug": "sheffield-utd",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Sheffield United",
+    "registeredName": "Sheffield Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "269420",
+    "teamEaId": "1896",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a5b5b99926c6d493a1a5715f5134bd2e24fa58adb300e74acfcc2646898265ca",
+    "clubId": "cmt9bbzuv00r0ukucrnki07u7",
+    "slug": "sc-braga",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Sporting de Braga",
+    "registeredName": "SC Braga",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "270828",
+    "teamEaId": "230",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e3e0381e004d850708511073e95e0ae0b726f2769eddb935aac2fbceb1eadac8",
+    "clubId": "cmt9cv6c1041mukucgw4krc7u",
+    "slug": "royal-antwerp-fc",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Antwerp",
+    "registeredName": "Royal Antwerp FC",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "270828",
+    "teamEaId": "896",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e3e0381e004d850708511073e95e0ae0b726f2769eddb935aac2fbceb1eadac8",
+    "clubId": "cmt9cdhpy02ydukuc4la6roqn",
+    "slug": "fc-basel-1893",
+    "league": {
+      "id": "cmt9cdhm202ycukuc9eatc0la",
+      "name": "Brack Super League",
+      "slug": "brack-super-league"
+    },
+    "squadName": "FC Basel",
+    "registeredName": "FC Basel 1893",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "268875",
+    "teamEaId": "112493",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "d9fd323f9d2a949cf72f695f50d567c494cc3da7e1c2a763de55ab1a4e0af2ee",
+    "clubId": "cmtac187p00rc9gucyat0n8cj",
+    "slug": "carrarese-calcio",
+    "league": {
+      "id": "cmt9c850x02nfukucwm8657h5",
+      "name": "Serie BKT",
+      "slug": "serie-bkt"
+    },
+    "squadName": "Carrarese",
+    "registeredName": "Carrarese Calcio",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "269156",
+    "teamEaId": "1944",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "45f77735fb38048dd6d9952e5c00e681d6f3f7af5d8dce242c2b2debbe09c58f",
+    "clubId": "cmtank2cp0368twucv5mnxbqr",
+    "slug": "cambridge-utd",
+    "league": {
+      "id": "cmtaeiyxf06iv9gucrl6c0tgf",
+      "name": "EFL League Two",
+      "slug": "efl-league-two"
+    },
+    "squadName": "Cambridge United",
+    "registeredName": "Cambridge Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "269156",
+    "teamEaId": "1931",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "45f77735fb38048dd6d9952e5c00e681d6f3f7af5d8dce242c2b2debbe09c58f",
+    "clubId": "cmtaff2lj08qb9guck5hk7h0s",
+    "slug": "stockport",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Stockport County",
+    "registeredName": "Stockport",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "270032",
+    "teamEaId": "114385",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "89574bdbb62f685494ff5688b951ec3644e76557eee7841e97cf2452d3b2b945",
+    "clubId": "cmt9gcaon03tn1sucp35nm2g3",
+    "slug": "cfr-1907-cluj",
+    "league": {
+      "id": "cmt9gcakd03tm1sucmbno6tuo",
+      "name": "SUPERLIGA",
+      "slug": "superliga"
+    },
+    "squadName": "CFR Cluj",
+    "registeredName": "CFR 1907 Cluj",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "268435",
+    "teamEaId": "1807",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "c9608500ffaebc1d61b240f0a1e497830ba8af648eff6dc1472664dbe49bea57",
+    "clubId": "cmtaj6j7401gzq0ucghuul7jw",
+    "slug": "sheffield-wed",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Sheffield Wednesday",
+    "registeredName": "Sheffield Wed",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "271645",
+    "teamEaId": "89",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "b1734f3ec80b032fb4c8edd3686fee808498d2036565cb8d17b0ff608aadfdb5",
+    "clubId": "cmt9g0q40036a1sucf4huty4w",
+    "slug": "charlton-ath",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Charlton Athletic",
+    "registeredName": "Charlton Ath",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "269500",
+    "teamEaId": "1013",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "1c7f7a475db2d0e55046b8f9785cef6f434b141e525857f45ed06dce8d9a47db",
+    "clubId": "cmt9gctt703uz1sucais9tlpj",
+    "slug": "san-lorenzo",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "San Lorenzo de Almagro",
+    "registeredName": "San Lorenzo",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "275261",
+    "teamEaId": "1938",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e8127b365b4b3986a1bb5fb9776f7e893a88ed88f3233c01e2208979ccee08f5",
+    "clubId": "cmtaloitr07iiq0uc87cokpkj",
+    "slug": "peterborough",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Peterborough United",
+    "registeredName": "Peterborough",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "273711",
+    "teamEaId": "110396",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cebef51eb8dd726e7795c0e196209e86060a4d5d9d8bf295382598a8243f72a2",
+    "clubId": "cmt9cubo703z9ukucrpx79w95",
+    "slug": "newell-s",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Newell's Old Boys",
+    "registeredName": "Newell's",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "273711",
+    "teamEaId": "101085",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cebef51eb8dd726e7795c0e196209e86060a4d5d9d8bf295382598a8243f72a2",
+    "clubId": "cmt9cizg903a3ukuchi92767u",
+    "slug": "racing-club",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Racing Club de Avellaneda",
+    "registeredName": "Racing Club",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "275207",
+    "teamEaId": "2014",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "aaab9d4a82f71500b5ded8680f98e67b8a942f258273bc1bf9d398643d549c90",
+    "clubId": "cmt9cb8ts02tyukucm5t96k7k",
+    "slug": "r-union-st-g",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Union Saint-Gilloise",
+    "registeredName": "R. Union St.-G.",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "272596",
+    "teamEaId": "673",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cb18eb899ed4dc1f4090055bd221468ad8fff71aad2a239c8adbb9d5f06548f5",
+    "clubId": "cmt9c9lml02pqukuc0gpmw98t",
+    "slug": "krc-genk",
+    "league": {
+      "id": "cmt9bm48f01cyukuceuen03tr",
+      "name": "1A Pro League",
+      "slug": "1a-pro-league"
+    },
+    "squadName": "Genk",
+    "registeredName": "KRC Genk",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "275253",
+    "teamEaId": "689",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "4ce8e580d08a0dce1905a1c9c6234536641c160996426f2e42f4eed7309879ae",
+    "clubId": "cmt9c36ob02cpukucthf36hos",
+    "slug": "red-bulls",
+    "league": {
+      "id": "cmt99do1v0025vsucfwh0wtco",
+      "name": "MLS",
+      "slug": "mls"
+    },
+    "squadName": "Red Bull New York",
+    "registeredName": "Red Bulls",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "273090",
+    "teamEaId": "111019",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "cecf2e891a5a03fd171fa985162d6d6a3368e3c13a1234d4f160b4b00c5bb970",
+    "clubId": "cmt9en37200b11suc1rkin0ry",
+    "slug": "argentinos-jrs",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Argentinos Juniors",
+    "registeredName": "Argentinos Jrs.",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "274929",
+    "teamEaId": "80",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "dc322e7102656f24a8930bdb26a2b71858373aa9ea9e2aaea0068780a7b078fd",
+    "clubId": "cmta7prxq01qn6wuc6w16t532",
+    "slug": "hearts",
+    "league": {
+      "id": "cmt9bqcur01lrukucj5mdg07t",
+      "name": "Scottish Prem",
+      "slug": "scottish-prem"
+    },
+    "squadName": "Heart of Midlothian",
+    "registeredName": "Hearts",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "276680",
+    "teamEaId": "52",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "e67a1c939ca5a86427dd328e64102a7b71a2db9776dd0d058f1751a023af2f6d",
+    "clubId": "cmt99d0zh000xvsuc626shxrs",
+    "slug": "as-roma",
+    "league": {
+      "id": "cmt987w77005exoucgs0iro0p",
+      "name": "Serie A Enilive",
+      "slug": "serie-a-enilive"
+    },
+    "squadName": "Roma",
+    "registeredName": "AS Roma",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "278105",
+    "teamEaId": "1933",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7081171c1c93944662bc28a7cf7a3db718a338b3b4f80091d9db170f5f4c21d9",
+    "clubId": "cmtafrcht09le9guc17h2mekz",
+    "slug": "wycombe",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Wycombe Wanderers",
+    "registeredName": "Wycombe",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "278105",
+    "teamEaId": "1931",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "7081171c1c93944662bc28a7cf7a3db718a338b3b4f80091d9db170f5f4c21d9",
+    "clubId": "cmtaff2lj08qb9guck5hk7h0s",
+    "slug": "stockport",
+    "league": {
+      "id": "cmta7vu7o02496wucuxpwquwr",
+      "name": "EFL League One",
+      "slug": "efl-league-one"
+    },
+    "squadName": "Stockport County",
+    "registeredName": "Stockport",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "277804",
+    "teamEaId": "1794",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "15a01feb2d2effb3dc846bf1abbcb7da374146cc46c4db3127b81e69c02cbc59",
+    "clubId": "cmt9cn51a03jiukucw5ajq8q0",
+    "slug": "sheffield-utd",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Sheffield United",
+    "registeredName": "Sheffield Utd",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "276562",
+    "teamEaId": "15",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f1c7305b19eafd1f60eb65c1fa03a76d447360382e3058a4e24e6ca87016f13b",
+    "clubId": "cmt9gjcgy048s1suc71b59w5w",
+    "slug": "qpr",
+    "league": {
+      "id": "cmt9cn4x903jhukuctl70f0n1",
+      "name": "EFL Championship",
+      "slug": "efl-championship"
+    },
+    "squadName": "Queens Park Rangers",
+    "registeredName": "QPR",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "278856",
+    "teamEaId": "1891",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "519b404dd35a69deeb9b025801c091dd2ffc4491bd4a91f2fdf5b2a0307822c9",
+    "clubId": "cmt9fdbyl01ss1sucs8bsvnht",
+    "slug": "nacional",
+    "league": {
+      "id": "cmt99o0480055ugucogcv1tys",
+      "name": "Liga Portugal",
+      "slug": "liga-portugal"
+    },
+    "squadName": "Nacional da Madeira",
+    "registeredName": "Nacional",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "279603",
+    "teamEaId": "448",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "f4c8fdd3a82b02cbf0fff5a5191c82ffa562dab200bfbb5bb1bc182fde6e9d43",
+    "clubId": "cmt99dyp8002ovsucnd49o3si",
+    "slug": "athletic-club",
+    "league": {
+      "id": "cmt94rzm4000b5gucw3hp7cx7",
+      "name": "LALIGA EA SPORTS",
+      "slug": "laliga-ea-sports"
+    },
+    "squadName": "Athletic Club de Bilbao",
+    "registeredName": "Athletic Club",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "278464",
+    "teamEaId": "101085",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a9b304dc7cd7cd9b20c228917ce70ca0029889cc0e1b747acda48259d0c7aae1",
+    "clubId": "cmt9cizg903a3ukuchi92767u",
+    "slug": "racing-club",
+    "league": {
+      "id": "cmt9b3q3i00alukuc087t3u4x",
+      "name": "LPF",
+      "slug": "lpf"
+    },
+    "squadName": "Racing Club de Avellaneda",
+    "registeredName": "Racing Club",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  },
+  {
+    "playerEaId": "278295",
+    "teamEaId": "112124",
+    "context": "GAME",
+    "snapshotHash": "1f9c086ea97c48273e78e330ff80eb0cb938cefc6edc94d2baed43f206788864",
+    "gameFrameHash": "a48ebd43f7dedab77628488c9e00d754431126b39989f8faf9ed9179d2b67211",
+    "clubId": "cmtaeqnvq070z9gucz7xxhud4",
+    "slug": "ss-juve-stabia",
+    "league": {
+      "id": "cmt9c850x02nfukucwm8657h5",
+      "name": "Serie BKT",
+      "slug": "serie-bkt"
+    },
+    "squadName": "Juve Stabia",
+    "registeredName": "SS Juve Stabia",
+    "decision": "CONFIRMED",
+    "basis": "EA_TEAM_ID_AND_EXACT_1199_TEAM_ROW_AND_UNCHANGED_REGISTRY_ID_SLUG_LEAGUE"
+  }
+]

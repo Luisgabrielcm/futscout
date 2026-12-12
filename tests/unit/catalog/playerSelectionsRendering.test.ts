@@ -24,6 +24,23 @@ const { default: Comparison } = loadCatalogModule<typeof import("../../../app/co
   },
 )
 
+test('Game FC IQ comparison labels only the player actually bound to the source', () => {
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'SPECIALIZED',roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[107]}}),selected('b')]}))
+  assert.match(html,/Ala atacante \+\+/)
+  assert.match(html,/Interpretação parcial/)
+  assert.equal((html.match(/transcrição visual do usuário/g)??[]).length,1)
+  assert.doesNotMatch(html,/Sai jogando/)
+})
+
+test('Game comparison distinguishes unavailable, no specialization and withheld conflict, without claiming no basic roles',()=>{
+  const empty=renderToStaticMarkup(createElement(Comparison,{players:[selected('a'),selected('b')]}))
+  assert.match(empty,/FC IQ · Game/);assert.equal((empty.match(/especialização tática indisponível/g)??[]).length,2)
+  const states=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'NO_SPECIALIZATION',roles:[],unresolved:[]}}),selected('b',{fcIq:{status:'WITHHELD_CONFLICT',roles:[],unresolved:[]}})]}))
+  assert.match(states,/Sem especialização/);assert.match(states,/funções básicas/);assert.match(states,/retida por conflito/)
+  const real=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{transferContext:'REAL'}),selected('b',{transferContext:'REAL'})]}))
+  assert.doesNotMatch(real,/FC IQ · Game/)
+})
+
 function comparePage(players: SelectedPlayer[]) {
   const calls: unknown[] = []
   const page = loadCatalogModule<typeof import("../../../app/[locale]/comparar/page")>("app/[locale]/comparar/page.tsx", {
@@ -54,7 +71,7 @@ test("comparison with one player renders the player and asks for the second", as
 test("comparison URL is bounded before the service; two players render a semantic table", async () => {
   const f = comparePage([selected("b"), selected("a")])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({ players: ["b,a,c", "d,e"] }) }))
-  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], 2]])
+  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], 2, "pt"]])
   assert.match(html, /<table/)
   assert.match(html, /scope="row"/)
   assert.ok(html.indexOf("Jogador b") < html.indexOf("Jogador a"))
@@ -86,9 +103,52 @@ test("a goalkeeper preserves general fields but suppresses outfield attribute co
   const html = renderToStaticMarkup(createElement(Comparison, {
     players: [selected("a", { attributes }), selected("b", { position: "GOL", attributes })],
   }))
-  assert.match(html, /Há um goleiro/)
+  assert.match(html, /Atributos de linha não são comparados/)
   assert.match(html, /OVR EA/)
   assert.doesNotMatch(html, />99<|>98<|comparisonHigher/)
+})
+
+test("two goalkeepers compare native skills without inventing missing values", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [
+    selected("a", { position: "GOL", goalkeeperAttributes: { diving: 91, handling: 83, kicking: 70, positioning: 89, reflexes: 94 } }),
+    selected("b", { position: "GOL" }),
+  ] }))
+  assert.match(html, /Elasticidade/)
+  assert.match(html, />91<\/td><td>—/)
+  assert.doesNotMatch(html, /ainda não estão disponíveis/)
+})
+
+test("comparison displays FC27 salary and annual contract, keeping a zero clause unknown", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [
+    selected("a", { careerEconomicCells: { salary: { value: "€ 123.456/semana", source: "EA SPORTS FC 27" }, contract: { value: "2029", source: "EA SPORTS FC 27" }, clause: null } }),
+    selected("b"),
+  ] }))
+  assert.match(html, /123.456\/semana/)
+  assert.match(html, /2029/)
+  assert.match(html, /EA SPORTS FC 27/)
+  assert.match(html, /Cláusula de rescisão<\/th><td>Desconhecido<\/td><td>Desconhecido/)
+  assert.doesNotMatch(html, /comparisonHigher/)
+})
+
+test("comparison distinguishes Plus and source-bound styles without declaring an empty list absent", () => {
+  const html = renderToStaticMarkup(createElement(Comparison, { players: [selected("a", { playStyles: [
+    { id: "unmapped-test", name: "Validated style", level: "plus", sourceSnapshot: { edition: "FC27", rosterVersion: "1199", rosterDate: null } },
+  ] }), selected("b")] }))
+  assert.match(html, /PlayStyle\+/)
+  assert.match(html, /Fonte: FC27 · elenco 1199/)
+  assert.match(html, /PlayStyles ainda não confirmados/)
+})
+
+test('comparison preserves confirmed visual absence separately from unknown PlayStyles',()=>{
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'UNKNOWN'}})]}))
+  assert.match(html,/ausência visual confirmada pelo usuário/);assert.match(html,/PlayStyles ainda não confirmados/)
+})
+
+test('comparison explicitly distinguishes observed absence from a baseline pattern inference',()=>{
+  const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'NONE_INFERRED',basis:'VISUAL_PATTERN_1199'}})]}))
+  assert.match(html,/ausência visual confirmada pelo usuário/)
+  assert.match(html,/ausência inferida por combinação de flags validada visualmente/)
+  assert.match(html,/jogador não conferido individualmente/)
 })
 
 function favoritesView(slugs: string[], ready = true) {
@@ -165,6 +225,44 @@ test("real local hook and actions render without window/localStorage during SSR"
   assert.match(html, /Adicionar Jogador A aos favoritos/)
 })
 
+test("selection hooks share one browser storage listener per kind", () => {
+  const active = new Set<(event: { key: string | null }) => void>()
+  const subscriptions: (() => void)[] = []
+  let attached = 0
+  let detached = 0
+  const browser = {
+    localStorage: { getItem: () => null, setItem: () => {} },
+    addEventListener: (_name: string, listener: (event: { key: string | null }) => void) => {
+      attached++
+      active.add(listener)
+    },
+    removeEventListener: (_name: string, listener: (event: { key: string | null }) => void) => {
+      detached++
+      active.delete(listener)
+    },
+  }
+  const hook = loadCatalogModule<typeof import("../../../app/components/usePlayerSelections")>("app/components/usePlayerSelections.ts", {
+    react: {
+      useMemo: (calculate: () => unknown) => calculate(),
+      useSyncExternalStore: (subscribe: (listener: () => void) => () => void, getSnapshot: () => unknown) => {
+        subscriptions.push(subscribe(() => {}))
+        return getSnapshot()
+      },
+    },
+    "../../lib/playerSelections": selections,
+  }, { window: browser })
+  for (let i = 0; i < 24; i++) {
+    hook.usePlayerSelections("favorites")
+    hook.usePlayerSelections("comparison")
+  }
+  assert.equal(attached, 2)
+  assert.equal(active.size, 2)
+  active.forEach(listener => listener({ key: selections.FAVORITES_KEY }))
+  subscriptions.forEach(unsubscribe => unsubscribe())
+  assert.equal(detached, 2)
+  assert.equal(active.size, 0)
+})
+
 function buttons(node: ReactNode): React.ReactElement<{ children?: ReactNode; onClick?: () => void }>[] {
   if (Array.isArray(node)) return node.flatMap(buttons)
   if (!React.isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return []
@@ -180,6 +278,7 @@ function actionsFixture(persist = true) {
   const stores = {
     favorites: selections.createPlayerSelectionStore(storage, selections.FAVORITES_KEY, 24),
     comparison: selections.createPlayerSelectionStore(storage, selections.COMPARISON_KEY, 2),
+    dislikes: selections.createPlayerSelectionStore(storage, "futscout:dislikes:v1", 24),
   }
   let message = ""
   const { default: Actions } = loadCatalogModule<typeof import("../../../app/components/PlayerActions")>("app/components/PlayerActions.tsx", {

@@ -1,3 +1,4 @@
+import { FC27_POLICY, fc27PublicationReady } from "../../../lib/fc27Economics"
 import { t, localizedHref, localeTags, type Locale } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
@@ -5,10 +6,15 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { getLeagues, getPlayers } from "../../../services/playerService"
 import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../lib/playerCatalogParams"
+import { fcIqEnabled } from '../../../services/fcIqRead.server'
+import FcIqFilter from '../../components/FcIqFilter'
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
+import CatalogPagination from "../../components/CatalogPagination"
+import JointTransferFilters from "../../components/JointTransferFilters"
+import RecentPlayers from "../../components/RecentPlayers"
 
-type PlayersPageProps = { params?: Promise<{ locale: string }>; locale?: Locale; searchParams: Promise<CatalogSearchParams> }
+type PlayersPageProps = { params?: Promise<{ locale: string }>; searchParams: Promise<CatalogSearchParams> }
 
 // Local Suspense is intentional: a route-level loading file would also stream
 // the player detail before its existence check, preventing an HTTP 404.
@@ -28,10 +34,10 @@ export default async function PlayersPage(props: PlayersPageProps) {
   )
 }
 
-async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps) {
+async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps & { locale?: Locale }) {
   const params = parsePlayerCatalogParams(await searchParams)
   const [result, leagues] = await Promise.all([
-    getPlayers({ ...params, pageSize: 24 }),
+    getPlayers({ ...params, pageSize: 24 }, { locale }),
     getLeagues(),
   ])
   const query = playerCatalogQuery(params)
@@ -51,17 +57,27 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps)
         <strong>{result.total.toLocaleString(localeTags[locale])}</strong>{" "}
         {result.total === 1 ? t(locale, "jogador encontrado") : t(locale, "jogadores encontrados")}
       </div>
-      <PlayersSearch locale={locale}
+      {result.jointFilterClubs && <JointTransferFilters locale={locale} params={params} clubs={result.jointFilterClubs} nations={result.jointFilterNations ?? []} />}
+      {fcIqEnabled() && params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' && <FcIqFilter params={params} locale={locale} />}
+      {params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' && <p className="mutedText">{locale === 'pt' ? 'Filtros de PlayStyles selecionam apenas estilos identificados. Informação não confirmada não é tratada como ausência de PlayStyles.' : 'PlayStyle filters select identified styles only. Unconfirmed information is not treated as absence of PlayStyles.'}</p>}
+      <PlayersSearch locale={locale} economicsEnabled={fc27PublicationReady(FC27_POLICY)}
+        initialFcIq={params.fcIq}
+        initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}
+        jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
+        catalogContext={query}
         key={query}
         players={result.players}
         leagues={leagues}
         initialSearch={params.search ?? ""}
         initialPosition={params.position ?? ""}
         initialLeague={params.league ?? ""}
+        initialPlayStyle={params.playStyle ?? ""}
+        initialPlayStyleLevel={params.playStyleLevel ?? ""}
         initialMaxAge={String(params.maxAge ?? "")}
         initialMinOverall={String(params.minOverall ?? "")}
         initialMinPotential={String(params.minPotential ?? "")}
         initialMaxValue={String(params.maxValue ?? "")}
+        initialMinValue={String(params.minValue ?? "")}
         initialMinPace={String(params.minPace ?? "")}
         initialMinShooting={String(params.minShooting ?? "")}
         initialMinPassing={String(params.minPassing ?? "")}
@@ -70,30 +86,13 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps)
         initialMinPhysical={String(params.minPhysical ?? "")}
         initialSort={params.sort}
       />
-      {result.page > result.totalPages && (
-        <p className="playersEmpty">
-          {t(locale, "Esta página não tem resultados.")}{" "}
-          <Link href={createPageHref(1)}>{t(locale, "Voltar à primeira página")}</Link>
-        </p>
-      )}
-      {result.totalPages > 1 && (
-        <nav className="playersPagination" aria-label={t(locale, "Paginação de jogadores")}>
-          {result.page > 1 ? (
-            <Link href={createPageHref(Math.min(result.page - 1, result.totalPages))} className="paginationButton">{t(locale, "← Anterior")}</Link>
-          ) : <span className="paginationButton paginationButtonDisabled">{t(locale, "← Anterior")}</span>}
-          <span className="paginationStatus">
-            {t(locale, "Página")}{" "}<strong>{result.page}</strong> {t(locale, "de")}{" "}<strong>{result.totalPages}</strong>
-          </span>
-          {result.page < result.totalPages ? (
-            <Link href={createPageHref(result.page + 1)} className="paginationButton">{t(locale, "Próxima →")}</Link>
-          ) : <span className="paginationButton paginationButtonDisabled">{t(locale, "Próxima →")}</span>}
-        </nav>
-      )}
+      <CatalogPagination locale={locale} {...result} href={createPageHref} label={t(locale, "Paginação de jogadores")} />
+      <RecentPlayers locale={locale} />
     </main>
   )
 }
 
-export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> } = {}) {
+export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params)?.locale ?? "pt")
   return localizedMetadata(locale, "/jogadores", t(locale, "Jogadores"), false)
 }

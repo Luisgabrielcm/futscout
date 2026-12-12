@@ -1,6 +1,9 @@
 "use client"
+import { ECONOMIC_FILTER_KEYS } from "../../lib/fc27CatalogEconomics"
+import CareerEconomicFilters, { economicFilterLabels, type EconomicDraft } from "./CareerEconomicFilters"
 
 import { t, localeTags, type Locale } from "../../lib/i18n"
+import { getPlayStyleVisual } from "../../lib/playStyleAssets"
 
 
 import {
@@ -35,6 +38,11 @@ type LeagueOption = {
 ======================================== */
 
 type PlayersSearchProps = {
+  initialFcIq?: number
+  economicsEnabled?: boolean
+  initialEconomicParams?: EconomicDraft
+  jointFilters?: Pick<import("../../lib/playerCatalogParams").GetPlayersParams, "membershipContext" | "currentClub" | "parentClub" | "clubState" | "nationalTeam">
+  catalogContext?: string
   locale?: Locale
   players: Player[]
 
@@ -43,11 +51,14 @@ type PlayersSearchProps = {
   initialSearch?: string
   initialPosition?: string
   initialLeague?: string
+  initialPlayStyle?: string
+  initialPlayStyleLevel?: string
 
   initialMaxAge?: string
   initialMinOverall?: string
   initialMinPotential?: string
   initialMaxValue?: string
+  initialMinValue?: string
 
   initialMinPace?: string
   initialMinShooting?: string
@@ -59,7 +70,9 @@ type PlayersSearchProps = {
   initialSort?: string
 }
 
-type FilterOverrides = {
+type FilterOverrides = EconomicDraft & {
+  playStyle?: string
+  playStyleLevel?: string
   search?: string
   position?: string
   league?: string
@@ -68,6 +81,7 @@ type FilterOverrides = {
   minOverall?: string
   minPotential?: string
   maxValue?: string
+  minValue?: string
 
   minPace?: string
   minShooting?: string
@@ -84,17 +98,24 @@ type FilterOverrides = {
 ======================================== */
 
 export default function PlayersSearch({ locale = "pt",
+  initialFcIq,
+  jointFilters = {},
+  economicsEnabled = false, initialEconomicParams = {},
+  catalogContext,
   players,
   leagues,
 
   initialSearch = "",
   initialPosition = "",
   initialLeague = "",
+  initialPlayStyle = "",
+  initialPlayStyleLevel = "",
 
   initialMaxAge = "",
   initialMinOverall = "",
   initialMinPotential = "",
   initialMaxValue = "",
+  initialMinValue = "",
 
   initialMinPace = "",
   initialMinShooting = "",
@@ -111,6 +132,7 @@ export default function PlayersSearch({ locale = "pt",
   const pathname =
     usePathname()
 
+  const [economicDraft, setEconomicDraft] = useState<EconomicDraft>(initialEconomicParams)
   const [
     isPending,
     startTransition,
@@ -172,6 +194,7 @@ export default function PlayersSearch({ locale = "pt",
     useState(
       initialMaxValue
     )
+  const [minValue, setMinValue] = useState(initialMinValue)
 
   const [
     minPace,
@@ -252,6 +275,10 @@ export default function PlayersSearch({ locale = "pt",
     overrides: FilterOverrides = {}
   ) {
     const values = {
+      fcIq: initialFcIq,
+      playStyle: initialPlayStyle,
+      ...jointFilters,
+      playStyleLevel: initialPlayStyleLevel,
       search:
         overrides.search ??
         search,
@@ -279,6 +306,7 @@ export default function PlayersSearch({ locale = "pt",
       maxValue:
         overrides.maxValue ??
         maxValue,
+      minValue: overrides.minValue ?? minValue,
 
       minPace:
         overrides.minPace ??
@@ -309,7 +337,7 @@ export default function PlayersSearch({ locale = "pt",
         sortBy,
     }
 
-    const applied = parsePlayerCatalogParams(values)
+    const applied = parsePlayerCatalogParams({ ...values, ...(economicsEnabled ? economicDraft : {}) })
     // Also reset drafts when normalization results in the current URL (no remount).
     setSearch(applied.search ?? "")
     setPosition(applied.position ?? "")
@@ -318,6 +346,7 @@ export default function PlayersSearch({ locale = "pt",
     setMinOverall(String(applied.minOverall ?? ""))
     setMinPotential(String(applied.minPotential ?? ""))
     setMaxValue(String(applied.maxValue ?? ""))
+    setMinValue(String(applied.minValue ?? ""))
     setMinPace(String(applied.minPace ?? ""))
     setMinShooting(String(applied.minShooting ?? ""))
     setMinPassing(String(applied.minPassing ?? ""))
@@ -358,6 +387,7 @@ export default function PlayersSearch({ locale = "pt",
   ======================================== */
 
   function clearFilters() {
+    setEconomicDraft({})
     setSearch("")
 
     setPosition("")
@@ -367,6 +397,7 @@ export default function PlayersSearch({ locale = "pt",
     setMinOverall("")
     setMinPotential("")
     setMaxValue("")
+    setMinValue("")
 
     setMinPace("")
     setMinShooting("")
@@ -399,6 +430,10 @@ export default function PlayersSearch({ locale = "pt",
       keyof FilterOverrides
   ) {
     const query = removePlayerCatalogFilter({
+      fcIq: initialFcIq,
+      ...jointFilters, ...(economicsEnabled ? initialEconomicParams : {}),
+      playStyle: initialPlayStyle,
+      playStyleLevel: initialPlayStyleLevel,
       search: initialSearch,
       position: initialPosition,
       league: initialLeague,
@@ -406,6 +441,7 @@ export default function PlayersSearch({ locale = "pt",
       minOverall: initialMinOverall,
       minPotential: initialMinPotential,
       maxValue: initialMaxValue,
+      minValue: initialMinValue,
       minPace: initialMinPace,
       minShooting: initialMinShooting,
       minPassing: initialMinPassing,
@@ -453,7 +489,7 @@ export default function PlayersSearch({ locale = "pt",
           disabled={
             isPending
           }
-          className="playersSearchButton"
+            className="playersSearchButton uiButton uiButtonPrimary"
         >
           {isPending
             ? t(locale, "Buscando...")
@@ -485,7 +521,7 @@ export default function PlayersSearch({ locale = "pt",
           >
             <button
               type="button"
-              className="clearFiltersButton"
+              className="clearFiltersButton uiButton uiButtonSecondary"
               onClick={
                 clearFilters
               }
@@ -497,7 +533,7 @@ export default function PlayersSearch({ locale = "pt",
 
             <button
               type="button"
-              className="applyFiltersButton"
+              className="applyFiltersButton uiButton uiButtonPrimary"
               onClick={() =>
                 applyFilters()
               }
@@ -562,11 +598,20 @@ export default function PlayersSearch({ locale = "pt",
               <option value="MEI">
                 {t(locale, "Meia ofensivo")}</option>
 
+              <option value="MD">
+                {t(locale, "Meia direito")}</option>
+
+              <option value="ME">
+                {t(locale, "Meia esquerdo")}</option>
+
               <option value="PD">
                 {t(locale, "Ponta Direito")}</option>
 
               <option value="PE">
                 {t(locale, "Ponta Esquerdo")}</option>
+
+              <option value="SA">
+                {t(locale, "Segundo atacante")}</option>
 
               <option value="ATA">
                 {t(locale, "Atacante")}</option>
@@ -675,12 +720,14 @@ export default function PlayersSearch({ locale = "pt",
               <option value="dribbling-desc">
                 {t(locale, "Maior drible")}</option>
 
+              <option value="position-asc">{t(locale, "Posição")} A–Z</option>
               <option value="name-asc">
                 {t(locale, "Nome A-Z")}</option>
 
               <option value="name-desc">
                 {t(locale, "Nome Z-A")}</option>
-            </select>
+            {economicsEnabled && [['wage', 'Salário semanal', 'Weekly salary'], ['contract', 'Ano de vencimento', 'Contract year'], ['clause', 'Cláusula', 'Release clause']].flatMap(([key, pt, en]) => ['asc', 'desc'].map(direction => <option key={key + direction} value={key + '-' + direction}>{locale === 'pt' ? pt : en} · {direction}</option>))}
+</select>
           </div>
 
           {/* IDADE */}
@@ -772,6 +819,12 @@ export default function PlayersSearch({ locale = "pt",
 
           {/* VALOR */}
 
+          <div className="filterField">
+            <label htmlFor="minValue">{t(locale, "Valor mínimo (€)")}</label>
+            <input id="minValue" type="number" min="0" value={minValue}
+              onChange={event => setMinValue(event.target.value)} />
+          </div>
+
           <div
             className="filterField"
           >
@@ -807,6 +860,7 @@ export default function PlayersSearch({ locale = "pt",
       <div
         className="activeFilters"
       >
+        {initialPlayStyle && <button type="button" onClick={() => removeFilter("playStyle")}>PlayStyle{initialPlayStyleLevel === "plus" ? "+" : ""}: {getPlayStyleVisual({ id: initialPlayStyle, name: initialPlayStyle, level: initialPlayStyleLevel === "plus" ? "plus" : "normal" }, locale).displayName} ×</button>}
         {initialSearch && (
           <button
             type="button"
@@ -891,6 +945,12 @@ export default function PlayersSearch({ locale = "pt",
           >
             {t(locale, "Potencial ≥")}{" "}
             {initialMinPotential} ×
+          </button>
+        )}
+
+        {initialMinValue && (
+          <button type="button" onClick={() => removeFilter("minValue")}>
+            {t(locale, "Valor ≥ €")} {Number(initialMinValue).toLocaleString(localeTags[locale])} ×
           </button>
         )}
 
@@ -995,6 +1055,10 @@ export default function PlayersSearch({ locale = "pt",
         )}
       </div>
 
+      {economicsEnabled && <>
+        <CareerEconomicFilters value={economicDraft} onChange={setEconomicDraft} locale={locale} />
+        <div className="activeFilters">{ECONOMIC_FILTER_KEYS.filter(key => initialEconomicParams[key] !== undefined && initialEconomicParams[key] !== "").map(key => <button key={key} type="button" onClick={() => removeFilter(key)}>{economicFilterLabels[key][locale === "pt" ? 0 : 1]}: {initialEconomicParams[key]} ×</button>)}</div>
+      </>}
       {/* ====================================
           FILTROS AVANÇADOS
       ==================================== */}
@@ -1202,7 +1266,7 @@ export default function PlayersSearch({ locale = "pt",
             >
               <button
                 type="button"
-                className="applyFiltersButton"
+                className="applyFiltersButton uiButton uiButtonPrimary"
                 disabled={
                   isPending
                 }
@@ -1239,12 +1303,19 @@ export default function PlayersSearch({ locale = "pt",
           players.map(
             (player) => (
               <PlayerCard locale={locale}
+                transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
+                gameRosterMembership={player.gameRosterMembership}
+                gameSalaryZero={player.gameSalaryZero}
+                id={player.id}
+                wage={player.wage}
+                careerEconomicCells={player.careerEconomicCells}
                 key={
                   player.id
                 }
                 slug={
                   player.slug
                 }
+                catalogContext={catalogContext}
                 name={
                   player.name
                 }
@@ -1255,26 +1326,21 @@ export default function PlayersSearch({ locale = "pt",
                   player.position
                 }
                 club={player.club?.name ?? null}
+                clubAsset={player.club?.asset}
+                nationality={player.nationality}
+                secondaryPosition={player.secondaryPosition}
+                secondaryPositions={player.secondaryPositions}
                 image={
                   player.image
                 }
                 baseOverall={
                   player.baseOverall
                 }
-                dynamicOverall={
-                  player.dynamicOverall
-                }
                 potential={
                   player.potential
                 }
-                form={
-                  player.form
-                }
                 marketValue={
                   player.marketValue
-                }
-                valueTrend={
-                  player.valueTrend
                 }
               />
             )

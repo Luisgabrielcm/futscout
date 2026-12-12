@@ -276,9 +276,12 @@ Conexão:
 
 `@prisma/adapter-pg`
 
-Variável principal:
+Conexões PostgreSQL:
 
-`DIRECT_URL`
+- `DATABASE_URL`: conexão pooled usada pelo runtime da aplicação, inclusive o runtime público;
+- `DIRECT_URL`: conexão direta reservada para Prisma CLI e operações administrativas.
+
+O runtime público deve usar `DATABASE_URL` e não deve usar `DIRECT_URL` como fallback automático.
 
 Antes de migrations:
 
@@ -644,34 +647,20 @@ Solicitar autorização antes.
 
 ## 25. Estado atual do desenvolvimento
 
-O desenvolvimento está atualmente na fase de estabilização da integração API-Football.
+O FutScout está em fase de preparação e validação da beta pública e internacional.
+A fundação de dados e o pipeline de sincronização EA já possuem implementação consolidada.
 
-Implementações recentes:
+Estado implementado:
 
-- `Club.apiFootballId`;
-- `Player.apiFootballId`;
-- matcher de clubes;
-- matcher de jogadores;
-- `ApiFootballPlayerMatchAttempt`;
-- política de retry;
-- `ApiFootballTeamRosterCache`;
-- cache memória → PostgreSQL → API;
-- sincronização de estatísticas reais;
-- transferências;
-- títulos.
+- integração API-Football com matchers de clubes e jogadores, controle de tentativas, cache persistente de elencos, tratamento de rate limit, matching direcionado, modos cache-only e fail-fast e sincronização de dados reais;
+- catálogo público de jogadores, clubes e ligas;
+- favoritos e comparação de jogadores;
+- melhorias de UX responsiva e mobile nos perfis;
+- internacionalização PT-BR/EN, SEO, sitemap e CI preparados para a beta.
 
-Ponto atual:
+O runtime público usa PostgreSQL pela conexão pooled `DATABASE_URL` e serve o catálogo com dados já persistidos. As sincronizações EA e API-Football são operações separadas do runtime público e não devem ser necessárias para atender às páginas do catálogo.
 
-o cache persistente de elencos foi implementado e conectado ao matcher.
-
-Próxima etapa:
-
-1. validar migrations recentes no PostgreSQL;
-2. testar cache persistente;
-3. uniformizar rate limit;
-4. estabilizar matcher;
-5. criar auditorias;
-6. só depois aumentar escala da sincronização.
+A integração API-Football continua evolutiva, mas não representa sozinha o estágio atual do projeto nem bloqueia automaticamente a beta.
 
 ---
 
@@ -688,3 +677,16 @@ ESCALABILIDADE
 VELOCIDADE DE IMPLEMENTAÇÃO
 
 É melhor uma feature levar mais tempo e preservar integridade do que produzir rapidamente dados incorretos.
+
+---
+
+## 27. Política permanente de acompanhamento EA FC
+
+- Nesta fase, desenvolvimento e filas prioritárias são exclusivamente de futebol masculino, priorizando atletas reais da edição atual. Futebol feminino fica adiado, preservando arquivos, snapshots e registros existentes. Atletas reais ativos fora do EA FC são enriquecidos progressivamente, sem bloquear a conclusão da edição atual.
+
+- Priorizar a cobertura dos jogadores da edição atual; a busca salarial de jogadores históricos é opcional, não um gate obrigatório da edição atual.
+- Acompanhar edições e atualizações por snapshots completos e compatíveis, com ID EA, origem, hash, edição, versão/data comprovadas e data de detecção separada.
+- Distinguir banco estático residual, ratings, Squads e população de uma carreira. Registro estático ou cache de ratings não prova disponibilidade jogável.
+- Remoção de elenco não significa aposentadoria: preservar cadastro, histórico, dados Real e todos os valores de mercado. Retornos reutilizam o mesmo cadastro.
+- Reutilizar o pipeline EA, leitores, observações e invalidação existentes. Fontes incompletas ou falhas nunca autorizam remoções.
+- A detecção e preparação locais não autorizam migrations, criação de jogadores ou ativação automática de escrita; apresentar o resultado e obter a aprovação correspondente antes da ativação.

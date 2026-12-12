@@ -5,6 +5,10 @@ function getOrderBy(
   sort: PlayerSort = "overall-desc"
 ): Prisma.PlayerOrderByWithRelationInput[] {
   switch (sort) {
+    case 'wage-asc': case 'wage-desc': case 'contract-asc': case 'contract-desc': case 'clause-asc': case 'clause-desc':
+      throw Error('FC27_ECONOMIC_REQUIRES_CONTEXT_PROJECTION')
+    case "position-asc":
+      return [{ position: "asc" }, { officialOverall: "desc" }, { name: "asc" }]
     /* ======================================
        OVERALL MENOR → MAIOR
     ====================================== */
@@ -27,22 +31,8 @@ function getOrderBy(
     ====================================== */
 
     case "potential-desc":
-      return [
-        {
-          potential:
-            "desc",
-        },
-
-        {
-          officialOverall:
-            "desc",
-        },
-
-        {
-          name:
-            "asc",
-        },
-      ]
+    case "potential-asc":
+      throw new Error("FUTSCOUT_POTENTIAL_REQUIRES_DERIVED_SQL_ORDER")
 
     /* ======================================
        MAIS JOVEM
@@ -55,7 +45,7 @@ function getOrderBy(
       return [
         {
           dateOfBirth:
-            "desc",
+            { sort: "desc", nulls: "last" },
         },
 
         {
@@ -74,44 +64,13 @@ function getOrderBy(
     ====================================== */
 
     case "value-asc":
-      return [
-        {
-          marketValue:
-            "asc",
-        },
-
-        {
-          officialOverall:
-            "desc",
-        },
-
-        {
-          name:
-            "asc",
-        },
-      ]
 
     /* ======================================
        MAIS CARO
     ====================================== */
 
     case "value-desc":
-      return [
-        {
-          marketValue:
-            "desc",
-        },
-
-        {
-          officialOverall:
-            "desc",
-        },
-
-        {
-          name:
-            "asc",
-        },
-      ]
+      throw new Error("ECONOMIC_MARKET_VALUE_REQUIRES_CURRENT_SQL_ORDER")
 
     /* ======================================
        MAIOR RITMO

@@ -7,6 +7,339 @@ datasource db {
   provider = "postgresql"
 }
 
+// Owner-only manual economic overlay. Revisions are immutable in PostgreSQL.
+model AdminEconomicRevision {
+  id String @id
+  playerId String
+  eaId String
+  section String
+  revision Int
+  requestId String @unique
+  action String
+  payload Json
+  contentHash String
+  priorId String?
+  actor String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([playerId, section, revision])
+  @@index([playerId, section, revision(sort: Desc)], map: "admin_economic_revision_history")
+}
+
+model AdminEconomicHead {
+  playerId String
+  section String
+  revisionId String
+  revision Int
+  @@id([playerId, section])
+}
+
+model AdminLoginAttempt {
+  key String @id
+  failures Int @default(0)
+  blockedUntil DateTime? @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model AdminSession {
+  tokenHash String @id
+  csrfHash String
+  ownerId String
+  expiresAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model AdminTotpStep {
+  step BigInt @id
+  usedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// Source research is separate from owner edits. Only a PUBLISH/ROLLBACK head is public.
+model ResearchEconomicRevision {
+  id String @id
+  playerId String
+  eaId String
+  clubId String?
+  field String
+  revision Int
+  requestId String @unique
+  requestHash String
+  action String
+  payload Json?
+  classification String
+  sourceUrl String
+  sourcePublishedOn String?
+  capturedOn String
+  priorId String?
+  contentHash String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([playerId, field, revision])
+  @@index([playerId, field, revision(sort: Desc)])
+}
+
+model ResearchEconomicHead {
+  playerId String
+  field String
+  revisionId String
+  revision Int
+  @@id([playerId, field])
+}
+
+model PlayerEconomicState {
+  id String @id @default(cuid())
+  playerId String
+  field String
+  provider String
+  providerPlayerId String
+  context String
+  snapshotVersion String
+  presence String
+  // Exact frozen estimates: candidate SQL must be approved/applied separately.
+  amount Decimal? @db.Decimal(38, 18)
+  currency String?
+  period String?
+  contractUntil DateTime? @db.Date
+  datePrecision String?
+  providerEffectiveAt DateTime? @db.Timestamptz(3)
+  confidence String
+  matchState String
+  status String
+  metadata Json
+  contentHash String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "economic_state_player_fk")
+  observations PlayerEconomicObservation[]
+  @@unique([playerId, provider, providerPlayerId, context, field, snapshotVersion, contentHash], name: "economicStateKey", map: "economic_state_dedup")
+  @@unique([id, playerId, field], map: "economic_state_identity")
+  @@index([playerId, field, createdAt])
+}
+
+model PlayerEconomicObservation {
+  id String @id @default(cuid())
+  stateId String
+  playerId String
+  field String
+  observedAt DateTime @db.Timestamptz(3)
+  requestId String @unique
+  player Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "economic_observation_player_fk")
+  state PlayerEconomicState @relation(fields: [stateId, playerId, field], references: [id, playerId, field], onDelete: Restrict, onUpdate: Restrict, map: "economic_observation_state_fk")
+  currents PlayerEconomicCurrent[]
+  @@unique([id, playerId, field], map: "economic_observation_identity")
+  @@index([playerId, field, observedAt])
+}
+
+model PlayerEconomicCurrent {
+  playerId String
+  field String
+  observationId String
+  revision Int
+  selectedAt DateTime @db.Timestamptz(3)
+  selectionReason String
+  policyVersion String
+  player Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "economic_current_player_fk")
+  observation PlayerEconomicObservation @relation(fields: [observationId, playerId, field], references: [id, playerId, field], onDelete: Restrict, onUpdate: Restrict, map: "economic_current_observation_fk")
+  @@id([playerId, field])
+}
+
+enum BrandAssetEntityType {
+  CLUB
+  LEAGUE
+}
+
+enum BrandAssetType {
+  CREST
+  LOGO
+}
+
+enum BrandAssetIdentityStatus {
+  VERIFIED
+  REVIEW_REQUIRED
+  BLOCKED
+}
+
+enum BrandAssetRightsStatus {
+  APPROVED
+  REMOTE_ONLY
+  CACHE_ALLOWED
+  REVIEW_REQUIRED
+  BLOCKED
+}
+
+// Product-owner authorization is deliberately separate from legal/source
+// rights evidence. It never converts REVIEW_REQUIRED into APPROVED.
+enum BrandAssetOperationalDecision {
+  NOT_AUTHORIZED
+  OWNER_AUTHORIZED_REMOTE_USE
+  REVOKED
+}
+
+// Operational rendering policy is independent from documentary rights status.
+enum BrandAssetDisplayPolicy {
+  DISPLAY_ALLOWED
+  DISPLAY_BLOCKED
+}
+
+enum BrandAssetStatus {
+  DISCOVERED
+  VALIDATED
+  ACTIVE
+  STALE
+  REMOVED
+  ERROR
+}
+
+enum EaGameVersionEvidence {
+  OFFICIAL_PAGE_CONTEXT
+  PAYLOAD
+}
+
+enum EaSemanticSyncAction {
+  CREATE
+  UPDATE
+  NO_OP
+  CONFLICT
+  INVALID
+}
+
+// One immutable source-request observation. Game version evidence explicitly
+// distinguishes official page context from metadata carried by the JSON payload.
+model EaCatalogObservation {
+  id                     String                 @id @default(cuid())
+  provider               String
+  endpoint               String
+  eaGameVersion          String?
+  gameVersionEvidence    EaGameVersionEvidence?
+  gameVersionEvidenceUrl String?
+  catalogVersion         String?
+  sourceUpdatedAt        DateTime?
+  observedAt             DateTime
+  responseDate           DateTime?
+  etag                   String?
+  lastModified           DateTime?
+  locale                 String
+  gender                 Int
+  requestOffset          Int
+  requestLimit           Int
+  totalItems             Int
+  batchHash              String
+  schemaVersion          Int                    @default(1)
+  createdAt              DateTime               @default(now())
+
+  players EaPlayerCatalogObservation[]
+  goalkeeperAttributes PlayerGoalkeeperAttributes[] @relation("GoalkeeperAttributeSource")
+
+  @@index([provider, eaGameVersion, observedAt(sort: Desc)])
+  @@index([provider, endpoint, locale, gender, requestOffset, requestLimit, observedAt(sort: Desc)])
+  @@index([observedAt])
+}
+
+// Per-player result of an observed EA catalog payload. A NO_OP row records new
+// provenance without touching Player, Club, League or their updatedAt columns.
+model EaPlayerCatalogObservation {
+  id                 String               @id @default(cuid())
+  observationId      String
+  observation        EaCatalogObservation @relation(fields: [observationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  playerId           String?
+  player             Player?              @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  externalId         String
+  clubExternalId     String?
+  leagueExternalId   String?
+  leagueName         String?
+  payloadHash        String
+  action             EaSemanticSyncAction
+  changedFields      String[]              @default([])
+  ratingSnapshotId   String?
+  ratingSnapshot     EaPlayerRatingSnapshot? @relation(fields: [ratingSnapshotId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt          DateTime              @default(now())
+
+  @@unique([observationId, externalId])
+  @@index([playerId, payloadHash])
+  @@index([externalId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([ratingSnapshotId])
+}
+
+// Immutable accepted EA rating state; observation timestamps live on the source observation.
+model EaPlayerRatingSnapshot {
+  id              String @id @default(cuid())
+  playerId        String
+  player          Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  externalId      String
+  sourceContext   String
+  dateOfBirth     DateTime?
+  primaryPosition String
+  overall         Int
+  attributes      Json
+  contentHash     String
+  snapshotVersion Int @default(1)
+  createdAt       DateTime @default(now())
+  observations    EaPlayerCatalogObservation[]
+
+  @@unique([externalId, sourceContext, snapshotVersion, contentHash], map: "ea_rating_snapshot_content_key")
+  @@index([playerId, createdAt])
+}
+
+/**
+ * Provider identity is deliberately separate from the visual asset.
+ * entityId references either Club.id or League.id according to entityType.
+ * The prepared migration enforces that polymorphic reference with a trigger
+ * without altering the existing Club or League models.
+ */
+model BrandAssetIdentity {
+  id               String                   @id @default(cuid())
+  entityType       BrandAssetEntityType
+  entityId         String
+  provider         String
+  providerEntityId String
+  status           BrandAssetIdentityStatus @default(REVIEW_REQUIRED)
+  evidence         Json?
+  version          Int                      @default(1)
+  verifiedAt       DateTime?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  assets BrandAsset[]
+
+  // SQL migration additionally enforces one non-BLOCKED identity per local/provider.
+  // Partial uniqueness is maintained in SQL, as with BrandAsset_one_active_per_identity_type_key.
+  @@index([entityType, entityId, provider])
+  @@unique([entityType, provider, providerEntityId])
+  @@index([entityType, entityId, status])
+}
+
+model BrandAsset {
+  id                      String                        @id @default(cuid())
+  identityId              String
+  identity                BrandAssetIdentity            @relation(fields: [identityId], references: [id], onDelete: Restrict)
+  assetType               BrandAssetType
+  sourceUrl               String
+  storageUrl              String?
+  contentHash             String?
+  version                 Int                           @default(1)
+  fetchedAt               DateTime
+  rightsStatus            BrandAssetRightsStatus        @default(REVIEW_REQUIRED)
+  displayPolicy           BrandAssetDisplayPolicy       @default(DISPLAY_BLOCKED)
+  operationalDecision     BrandAssetOperationalDecision @default(NOT_AUTHORIZED)
+  operationalAuthorizedAt DateTime?
+  operationalDecisionRef  String?
+  operatorRiskAccepted    Boolean                       @default(false)
+  riskAcceptedAt          DateTime?
+  riskAcceptedBy          String?
+  riskReason              String?
+  sourceTermsUrl          String?
+  revocable               Boolean                       @default(true)
+  status                  BrandAssetStatus              @default(DISCOVERED)
+  createdAt               DateTime                      @default(now())
+  updatedAt               DateTime                      @updatedAt
+
+  @@unique([identityId, assetType, version])
+  @@index([identityId, assetType, status])
+  @@index([rightsStatus, status])
+  @@index([displayPolicy, status])
+  @@index([operationalDecision, status])
+  @@index([contentHash])
+}
+
 /**
  * ========================================
  * LEAGUE
@@ -36,6 +369,7 @@ model League {
 model Club {
   id         String  @id @default(cuid())
   externalId String? @unique
+  eaImportVisibility String @default("PUBLIC")
 
   /**
    * ID DO CLUBE NA API-FOOTBALL
@@ -56,6 +390,12 @@ model Club {
   league   League @relation(fields: [leagueId], references: [id], onDelete: Restrict)
 
   players Player[]
+  eaMaleClubImportEntry EaMaleClubImportEntry?
+
+  officialLineupSnapshots ClubOfficialLineupSnapshot[]
+  currentClubStates      PlayerCurrentClubState[]
+  approvedCurrentClubs   PlayerApprovedCurrentClub[]
+  currentClubProposals   PlayerCurrentClubProposal[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -70,9 +410,34 @@ model Club {
  * ========================================
  */
 
+model ClubOfficialLineupSnapshot {
+  id                String   @id @default(cuid())
+  clubId            String
+  club              Club     @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  provider          String
+  fixtureExternalId Int
+  teamExternalId    Int
+  fixtureDate       DateTime
+  formation         String?
+  revision          Int
+  payloadVersion    Int      @default(1)
+  payload           Json
+  contentHash       String
+  fetchedAt         DateTime
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, fixtureExternalId, teamExternalId, revision], map: "official_lineup_revision_key")
+  @@index([clubId, fixtureDate(sort: Desc), fetchedAt(sort: Desc)], map: "official_lineup_club_latest_idx")
+  @@index([provider, fixtureExternalId, teamExternalId, contentHash], map: "official_lineup_hash_idx")
+}
+
 model Player {
   id         String  @id @default(cuid())
   externalId String? @unique
+  clubContextRevisions PlayerClubContextRevision[]
+  clubContextSelection PlayerClubContextSelection?
+  eaImportVisibility String @default("PUBLIC")
+  eaFreeAgentEvidence String @default("UNKNOWN")
 
   /**
    * ID DO JOGADOR NA API-FOOTBALL
@@ -148,7 +513,10 @@ model Player {
    */
 
   attributes PlayerAttributes?
+  goalkeeperAttributes PlayerGoalkeeperAttributes?
   playStyles PlayerPlayStyle[]
+  nationalTeamRosterMemberships NationalTeamRosterPlayer[]
+  eaMaleImportEntry EaMaleImportEntry?
 
   /**
    * VIDA REAL
@@ -157,6 +525,21 @@ model Player {
   realLifeStats PlayerRealLifeStat[]
   transfers     PlayerTransfer[]
   trophies      PlayerTrophy[]
+
+  // Optional relations only: no new scalar columns in legacy Player queries.
+  transferObservations PlayerTransferObservation[]
+  currentClubState     PlayerCurrentClubState?
+  approvedCurrentClub PlayerApprovedCurrentClub?
+  currentClubProposals PlayerCurrentClubProposal[]
+  eaCatalogObservations EaPlayerCatalogObservation[]
+  eaRatingSnapshots EaPlayerRatingSnapshot[]
+  economicStates PlayerEconomicState[]
+  economicObservations PlayerEconomicObservation[]
+  economicCurrents PlayerEconomicCurrent[]
+
+  // Separate estimated FutScout domain; legacy potential scalar stays untouched.
+  futscoutPotentialEstimates PlayerFutscoutPotentialEstimate[]
+  currentFutscoutPotential   PlayerFutscoutPotentialCurrent?
 
   /**
    * MATCHER API-FOOTBALL
@@ -177,6 +560,7 @@ model Player {
   @@index([officialOverall])
   @@index([potential])
   @@index([apiFootballId])
+  @@unique([id, externalId], map: "admin_economic_player_identity")
 }
 
 /**
@@ -184,6 +568,310 @@ model Player {
  * PLAYER ATTRIBUTES
  * ========================================
  */
+
+// Prepared for an additive migration. Country pages currently derive from
+// Player.nationality, so countryKey is a checked link to that directory.
+model NationalTeam {
+  id          String   @id
+  eaTeamId    String   @unique
+  name        String
+  countryKey  String?
+  countryName String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @db.Timestamptz(6)
+  rosters     NationalTeamRoster[]
+}
+
+model NationalTeamRoster {
+  id                 String   @id
+  nationalTeamId     String
+  nationalTeam       NationalTeam @relation(fields: [nationalTeamId], references: [id], onDelete: Restrict)
+  rosterHash         String
+  sourceVersion      String
+  sourceCommit       String
+  sourceBinarySha256 String
+  rosterDate         DateTime? @db.Timestamptz(6)
+  observedAt         DateTime @default(now()) @db.Timestamptz(6)
+  rightsStatus       String   @default("UNVERIFIED")
+  status             String   @default("STAGED")
+  players            NationalTeamRosterPlayer[]
+
+  @@unique([nationalTeamId, sourceBinarySha256, rosterHash])
+  @@index([status, nationalTeamId], map: "national_team_roster_status_idx")
+}
+
+model NationalTeamRosterPlayer {
+  rosterId   String
+  roster     NationalTeamRoster @relation(fields: [rosterId], references: [id], onDelete: Restrict)
+  playerEaId String
+  playerId   String?
+  player     Player? @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  sourceHash String
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([rosterId, playerEaId])
+  @@index([playerId], map: "national_team_roster_player_id_idx")
+  @@index([playerEaId], map: "national_team_roster_player_ea_idx")
+}
+
+model EaMaleClubImportEntry {
+  eaTeamId String @id
+  clubId String @unique
+  club Club @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  sourcePlanHash String
+  sourceBinaryHash String
+  leagueExternalId String
+  status String @default("STAGED")
+  createdAt DateTime @default(now())
+  publishedAt DateTime?
+  rolledBackAt DateTime?
+  events EaMaleClubImportEvent[]
+}
+
+model EaMaleClubImportEvent {
+  id String @id @default(uuid()) @db.Uuid
+  eaTeamId String
+  entry EaMaleClubImportEntry @relation(fields: [eaTeamId], references: [eaTeamId], onDelete: Restrict)
+  action String
+  sourcePlanHash String
+  createdAt DateTime @default(now())
+  @@unique([eaTeamId, action])
+}
+
+model EaMaleImportBatch {
+  batchId          String @id
+  batchHash        String
+  selectionHash    String
+  sourceBinaryHash String
+  sourceCommit     String
+  clubStatus       String
+  status           String
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  rolledBackAt     DateTime? @db.Timestamptz(6)
+  entries          EaMaleImportEntry[]
+  events           EaMaleImportEvent[]
+}
+
+model EaMaleImportEntry {
+  batchId        String
+  batch          EaMaleImportBatch @relation(fields: [batchId], references: [batchId], onDelete: Restrict)
+  externalId     String @id
+  playerId       String @unique
+  player         Player @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  contentHash    String
+  clubExternalId String?
+  clubStatus     String
+  status         String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  publishedAt    DateTime? @db.Timestamptz(6)
+  rolledBackAt   DateTime? @db.Timestamptz(6)
+  events         EaMaleImportEvent[]
+
+  @@index([batchId], map: "ea_male_import_entry_batch_idx")
+}
+
+model EaMaleImportEvent {
+  eventId     String @id @db.Uuid
+  batchId     String
+  batch       EaMaleImportBatch @relation(fields: [batchId], references: [batchId], onDelete: Restrict)
+  externalId  String
+  entry       EaMaleImportEntry @relation(fields: [externalId], references: [externalId], onDelete: Restrict)
+  action      String
+  contentHash String
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([externalId, action])
+  @@index([batchId], map: "ea_male_import_event_batch_idx")
+}
+
+// Pending additive migration. Not queried by the current public application.
+// Immutable source observations; legacy PlayerTransfer remains untouched.
+model PlayerTransferObservation {
+  id                    String   @id
+  playerId              String
+  player                Player   @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  provider              String
+  providerPlayerId      Int
+  providerPlayerNameRaw String
+  transferDate          DateTime?
+  dateRaw               String?
+  fromProviderTeamId    Int?
+  fromTeamNameRaw        String?
+  toProviderTeamId      Int?
+  toTeamNameRaw          String?
+  typeRaw               String?
+  payloadVersion        Int
+  contentHash           String
+  logicalEventKey       String
+  possibleRevisionHashes String[] @default([])
+  sourceGroup           Int
+  sourceOrder           Int
+  sourceIndex           Int
+  warnings              String[] @default([])
+  fetchedAt             DateTime
+  createdAt             DateTime @default(now())
+
+  @@unique([playerId, provider, contentHash], map: "transfer_observation_content_key")
+  @@index([playerId, transferDate(sort: Desc)], map: "transfer_observation_player_date_idx")
+  @@index([provider, providerPlayerId, logicalEventKey], map: "transfer_observation_event_idx")
+}
+
+// Derived/proposed real-life projection; NEVER the authority for Player.clubId (EA catalog).
+// Future promotion requires explicit authorization, fresh evidence and CAS; no writer is wired in Phase C.
+model PlayerCurrentClubState {
+  playerId       String   @id
+  player         Player   @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  clubId         String?
+  club           Club?    @relation(fields: [clubId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  providerTeamId Int?
+  effectiveSince DateTime?
+  decision       String
+  evidenceHash   String
+  policyVersion  String
+  evidence       Json
+  evaluatedAt    DateTime
+  status         String   @default("PROPOSED")
+
+  @@index([clubId, status], map: "current_club_state_club_idx")
+  @@index([decision, evaluatedAt], map: "current_club_state_review_idx")
+}
+
+// V2 preparation only. Legacy PlayerCurrentClubState remains untouched until an
+// independently authorized data transition. Player.clubId always remains EA.
+enum CurrentClubProposalStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  SUPERSEDED
+  REVIEW
+  CONFLICT
+}
+
+model PlayerCurrentClubProposal {
+  id                     String @id
+  playerId               String
+  player                 Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  providerPlayerId       Int
+  revision               Int
+  version                Int @default(1)
+  baseApprovedVersion    Int
+  proposedClubId         String?
+  proposedClub           Club? @relation(fields: [proposedClubId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposedProviderTeamId Int?
+  effectiveSince         DateTime?
+  decision               String
+  evidenceHash           String
+  observationHashes      String[] @default([])
+  policyVersion          String
+  replacementPolicy      String
+  evidence               Json
+  warnings               String[] @default([])
+  supportingEvidence     Json
+  contradictingEvidence  Json
+  status                 CurrentClubProposalStatus
+  statusReason           String
+  evaluatedAt            DateTime
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  supersededById         String?
+  supersededBy           PlayerCurrentClubProposal? @relation("ProposalSupersession", fields: [supersededById, playerId], references: [id, playerId], onDelete: Restrict, onUpdate: Restrict)
+  supersededProposals    PlayerCurrentClubProposal[] @relation("ProposalSupersession")
+  sourceLegacyStateId    String? @unique
+  approvedState          PlayerApprovedCurrentClub?
+
+  @@unique([id, playerId])
+  @@unique([playerId, revision])
+  @@index([playerId, status, evaluatedAt])
+}
+
+model PlayerApprovedCurrentClub {
+  playerId               String @id
+  player                 Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  approvedClubId         String?
+  approvedClub           Club? @relation(fields: [approvedClubId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  approvedProviderTeamId Int?
+  effectiveSince         DateTime?
+  evidenceHash           String
+  approvedAt             DateTime
+  source                 String
+  decision               String
+  metadata               Json
+  version                Int
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  sourceProposalId       String @unique
+  sourceProposal         PlayerCurrentClubProposal @relation(fields: [sourceProposalId, playerId], references: [id, playerId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([sourceProposalId, playerId])
+  @@index([approvedClubId])
+}
+
+// PREPARED ONLY. Immutable model registration; no model is registered by migration.
+// SQL adds nonempty/hash checks and append-only guards not expressible in Prisma.
+model FutscoutPotentialModel {
+  version              String @id
+  artifactHash         String
+  inputContractVersion String
+  createdAt            DateTime @default(now())
+
+  estimates PlayerFutscoutPotentialEstimate[]
+}
+
+enum FutscoutPotentialEstimateStatus {
+  EXPERIMENTAL
+  INVALID
+}
+
+// Immutable evaluation history, not Player.potential and not source-observed data.
+// SQL enforces result/input domains, JSON projection consistency and append-only history.
+model PlayerFutscoutPotentialEstimate {
+  id           String @id @default(cuid())
+  playerId     String
+  player       Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "futscout_potential_player_fkey")
+  modelVersion String
+  model        FutscoutPotentialModel @relation(fields: [modelVersion], references: [version], onDelete: Restrict, onUpdate: Restrict, map: "futscout_potential_model_fkey")
+
+  inputHash         String
+  inputSnapshot     Json
+  inputAge          Float?
+  inputOverall      Float?
+  inputPosition     String?
+  inputDateOfBirth   DateTime?
+  referenceAt       DateTime
+  // Source metadata is evidence per input, NOT an assertion that the estimate is EA data.
+  provenance        Json
+
+  status           FutscoutPotentialEstimateStatus
+  invalidReason    String?
+  potentialRaw     Float?
+  potentialRounded Int?
+  peakSeason       Int?
+  computedAt       DateTime
+  createdAt        DateTime @default(now())
+
+  selectedBy PlayerFutscoutPotentialCurrent?
+
+  @@unique([playerId, modelVersion, inputHash], map: "futscout_potential_input_key")
+  @@unique([id, playerId], map: "futscout_potential_identity_key")
+  @@index([playerId, computedAt(sort: Desc)], map: "futscout_potential_player_history_idx")
+  @@index([modelVersion, status, potentialRounded, playerId], map: "futscout_potential_filter_idx")
+}
+
+// One selection slot per Player across model versions; null estimateId withdraws it.
+// SQL guards EXPERIMENTAL-only targets, revision increments and no deletion/recreation.
+// Selection alone does NOT publish a value; freshness/publication gates remain future work.
+model PlayerFutscoutPotentialCurrent {
+  playerId     String @id
+  player       Player @relation(fields: [playerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "futscout_potential_current_player_fkey")
+  estimateId   String? @unique
+  estimate     PlayerFutscoutPotentialEstimate? @relation(fields: [estimateId, playerId], references: [id, playerId], onDelete: Restrict, onUpdate: Restrict, map: "futscout_potential_current_estimate_fkey")
+  version      Int @default(1)
+  selectedAt   DateTime
+  decisionRef  String
+  createdAt    DateTime @default(now())
+
+  @@unique([estimateId, playerId], map: "futscout_potential_current_identity_key")
+}
 
 model PlayerAttributes {
   id String @id @default(cuid())
@@ -258,6 +946,36 @@ model PlayerAttributes {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/**
+ * Five EA goalkeeper ratings, kept separate from outfield PlayerAttributes.
+ * The source currently exposes no independently identified goalkeeper speed.
+ */
+model PlayerGoalkeeperAttributes {
+  id       String @id @default(cuid())
+  playerId String @unique
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  diving      Int
+  handling    Int
+  kicking     Int
+  positioning Int
+  reflexes    Int
+
+  provider            String
+  sourceObservationId String?
+  sourceObservation   EaCatalogObservation? @relation("GoalkeeperAttributeSource", fields: [sourceObservationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sourceUpdatedAt     DateTime?
+  observedAt          DateTime
+  payloadHash         String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([provider, observedAt(sort: Desc)])
+  @@index([sourceObservationId])
+  @@index([payloadHash])
 }
 
 /**
@@ -864,4 +1582,38 @@ model SyncError {
   @@index([stage])
   @@index([resolved])
   @@index([provider, resolved])
+}
+// Immutable source registration; observation time is never an effective roster date.
+model EaRosterReference {
+  id String @id
+  contentHash String
+  metadata Json
+  createdAt DateTime @default(now())
+  revisions PlayerClubContextRevision[]
+}
+
+// payload follows ClubContexts: separate game and real source/date observations.
+// No mutation of Player.clubId or the existing API-Football approval models.
+model PlayerClubContextRevision {
+  id String @id
+  eaPlayerId String
+  player Player @relation(fields: [eaPlayerId], references: [externalId], onDelete: Restrict, onUpdate: Restrict)
+  rosterReferenceId String
+  rosterReference EaRosterReference @relation(fields: [rosterReferenceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  payload Json
+  contentHash String
+  createdAt DateTime @default(now())
+  selections PlayerClubContextSelection[]
+  @@unique([eaPlayerId, id])
+  @@unique([eaPlayerId, contentHash])
+}
+
+// Explicit selection. Composite FK prevents selecting another player's revision.
+model PlayerClubContextSelection {
+  eaPlayerId String @id
+  player Player @relation(fields: [eaPlayerId], references: [externalId], onDelete: Restrict, onUpdate: Restrict)
+  revisionId String
+  revision PlayerClubContextRevision @relation(fields: [eaPlayerId, revisionId], references: [eaPlayerId, id], onDelete: Restrict, onUpdate: Restrict)
+  decisionReference String
+  version Int @default(1)
 }
