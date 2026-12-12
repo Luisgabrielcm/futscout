@@ -1,3 +1,5 @@
+import { RealEconomicSummary } from "./PlayerRealMarketValue"
+import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { readRealEconomicGapReference } from '../../services/realEconomicGapReferences.server'
 import { fillRealEconomicGaps } from '../../lib/realEconomicGaps'
 import { connection } from "next/server"
@@ -14,15 +16,15 @@ import { projectFC27PublicEconomics } from '../../lib/fc27PublicProjection'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 
-export default async function PlayerPublishedEconomics({ playerId, eaId, locale, retiredConfirmed = false }: {
-  playerId: string; eaId?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean
+export default async function PlayerPublishedEconomics({ playerId, eaId, locale, retiredConfirmed = false, presentation = "section", realMarketValue }: {
+  playerId: string; eaId?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]
 }) {
   const existingAllowed = canReadRealEconomics(eaId, globalThis.process?.env ?? {})
   const game = await readFC27Economics(playerId, 'REAL')
   const retired = retiredConfirmed && fc27PublicationReady(FC27_POLICY)
   const references = readRealEconomicGapReference(playerId, eaId, locale)
   const hasReferences = Object.values(references).some(Boolean)
-  if (!existingAllowed && !game && !retired && !hasReferences) return null
+  if (!existingAllowed && !game && !retired && !hasReferences) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} /> : null
   await connection()
   const preserveExisting = existingAllowed || !!game || retired
   const [manualRows, researchRows] = await Promise.all([(preserveExisting || hasReferences) ? readManualEconomics([playerId], !!game || hasReferences) : new Map(), preserveExisting ? readResearchEconomics([playerId], undefined, !!game) : new Map()])
@@ -37,15 +39,21 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
     contract: !!manual?.contract || !!economic.contract,
     clause: !!manual?.clause || !!economic.clause && economic.clause.status !== 'UNKNOWN',
   })
+  // Both layouts render the same selected Real cells, including frozen references.
+  // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
+  const salaryValue = cells.salary ? <CareerEconomicValue compact weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
+  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />
+  const clauseValue = <>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />}
+    {economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</>
+  if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
+    salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}
+    salaryEstimated={!retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")} />
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>
     <dl className="careerFields">
-      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : (wage ? visualText(locale, "weeklySalary") : originalSalary?.title) ?? visualText(locale, "weeklySalary")}</dt><dd>{cells.salary ? <CareerEconomicValue compact weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"}
-      </dd></div>
-      <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />}</dd></div>
-      <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />}
-        {economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
-      </dd></div>
+      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : (wage ? visualText(locale, "weeklySalary") : originalSalary?.title) ?? visualText(locale, "weeklySalary")}</dt><dd>{salaryValue}</dd></div>
+      <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{contractValue}</dd></div>
+      <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{clauseValue}</dd></div>
     </dl>
   </section>
 }

@@ -5,8 +5,8 @@ import type { PlayerCareerData } from "../../types/playerCareer"
 import { historyText } from "../../lib/i18n/playerHistory"
 import type { CareerEconomicCells } from '../../lib/fc27Economics'
 
-export default function PlayerCareer({ locale, catalogClub, data, economics }: {
-  locale: Locale; catalogClub: string | null; data?: PlayerCareerData | null; economics?: CareerEconomicCells
+export default function PlayerCareer({ locale, catalogClub, data, economics, hideEconomics = false }: {
+  locale: Locale; catalogClub: string | null; data?: PlayerCareerData | null; economics?: CareerEconomicCells; hideEconomics?: boolean
 }) {
   const verified = data?.source.trim() ? data : null
   const salaryLabel = displaySalary(verified?.salary, locale)
@@ -17,9 +17,9 @@ export default function PlayerCareer({ locale, catalogClub, data, economics }: {
     [visualText(locale, "catalogClub"), catalogClub ?? "—"],
     [visualText(locale, "currentClub"), verified?.currentClub ?? "—"],
     [visualText(locale, "realLeague"), verified?.realLeague ?? "—"],
-    [visualText(locale, annualSalary ? "salary" : "weeklySalary"), (annualSalary ? salary : withoutWeeklyUnit(salary)) ?? "—"],
+    ...(!hideEconomics ? [[visualText(locale, annualSalary ? "salary" : "weeklySalary"), (annualSalary ? salary : withoutWeeklyUnit(salary)) ?? "—"],
     [visualText(locale, "contractUntil"), verified?.contractUntil ? displayCareerDate(verified.contractUntil, locale) : economics?.contract?.value ?? "—"],
-    ...(economics ? [[visualText(locale, 'releaseClause'), economics.clause?.value ?? '—']] : []),
+    ...(economics ? [[visualText(locale, 'releaseClause'), economics.clause?.value ?? '—']] : [])] : []),
     [visualText(locale, "shirt"), verified?.shirtNumber ?? "—"],
     [visualText(locale, "nationalTeam"), verified?.nationalTeam?.name ?? "—"],
     [visualText(locale, "lastTransfer"), verified?.latestTransfer ?? "—"],

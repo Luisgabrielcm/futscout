@@ -12,7 +12,6 @@ import PlayerSeasonStatistics from "../../../../components/PlayerSeasonStatistic
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
 import PlayerHistory from "../../../../components/PlayerHistory"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
-import PlayerRealMarketValue from "../../../../components/PlayerRealMarketValue"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
@@ -23,7 +22,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const player = await getPlayerRealLifeBySlug(slug)
   if (!player) notFound()
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
-  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
+  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, presentation: "header", realMarketValue: player.realMarketValue, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
   const approvedClub = player.approvedCurrentClub
   const career = approvedClub ? {
     source: "approved-current-club-v2",
@@ -37,11 +36,9 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
-    <PlayerRealLifeHeader locale={locale} player={player} />
+    <PlayerRealLifeHeader locale={locale} player={player} economics={publishedEconomics} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
-    <PlayerRealMarketValue locale={locale} value={player.realMarketValue} />
-    {publishedEconomics}
-    {!player.clubContexts && !player.transferContexts?.real && <PlayerCareer locale={locale} catalogClub={player.eaCatalogClub?.name ?? null} data={career} />}
+    {!player.clubContexts && !player.transferContexts?.real && <PlayerCareer locale={locale} catalogClub={player.eaCatalogClub?.name ?? null} data={career} hideEconomics />}
     <PlayerSeasonStatistics locale={locale} rows={player.statistics ?? []} />
     {/* A public transfer projection stays empty until revision resolution is safe. */}
     <PlayerHistory locale={locale} />
