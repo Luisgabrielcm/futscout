@@ -2,9 +2,9 @@ name: Quality gates
 
 on:
   push:
-    branches: [beta-next]
+    branches: [beta-next, master]
   pull_request:
-    branches: [beta-next]
+    branches: [beta-next, master]
   workflow_dispatch:
 
 permissions:

@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "work/production-release-20261212": false,
       "work/growth-engagement-foundation": false,
       "codex/real-context-status-publication": false,
       "codex/expired-projected-loan-852": false,
