@@ -12,6 +12,7 @@ import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
 import CatalogPagination from "../../components/CatalogPagination"
 import JointTransferFilters from "../../components/JointTransferFilters"
+import RecentPlayers from "../../components/RecentPlayers"
 
 type PlayersPageProps = { params?: Promise<{ locale: string }>; searchParams: Promise<CatalogSearchParams> }
 
@@ -86,6 +87,7 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         initialSort={params.sort}
       />
       <CatalogPagination locale={locale} {...result} href={createPageHref} label={t(locale, "Paginação de jogadores")} />
+      <RecentPlayers locale={locale} />
     </main>
   )
 }

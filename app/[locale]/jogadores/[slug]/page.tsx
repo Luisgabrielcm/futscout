@@ -17,6 +17,8 @@ import { publicClause, publicContractUntil, publicEconomicOverlay } from "../../
 import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
+import PlayerDiscovery from "../../../components/PlayerDiscovery"
+import RecentPlayers from "../../../components/RecentPlayers"
 import PlayerAttributes from "../../../components/PlayerAttributes"
 import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttributes"
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
@@ -70,6 +72,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         </dl>
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>
+      <RecentPlayers locale={locale} current={{ slug, name: profile.name }} />
     </main>
   }
 
@@ -118,6 +121,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
     <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
+    <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
+    <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
   </main>
 }
 
@@ -127,5 +132,10 @@ export async function generateMetadata({ params }: PlayerPageProps) {
   const profile = await getPlayerBySlug(slug)
   if (!profile) return localizedMetadata(locale, `/jogadores/${encodeURIComponent(slug)}`, t(locale, "Jogador não encontrado"), true)
   const name = profile.status === "incomplete" ? profile.name : profile.player.name
-  return localizedMetadata(locale, `/jogadores/${encodeURIComponent(slug)}`, t(locale, "playerDetailTitle", { name }))
+  return {
+    ...localizedMetadata(locale, `/jogadores/${encodeURIComponent(slug)}`, t(locale, "playerDetailTitle", { name })),
+    description: locale === "pt"
+      ? `Explore o perfil de ${name} no FutScout. Consulte os dados disponíveis e compare opções para seu elenco no Modo Carreira.`
+      : `Explore ${name}'s profile on FutScout. Browse available data and compare options for your Career Mode squad.`,
+  }
 }

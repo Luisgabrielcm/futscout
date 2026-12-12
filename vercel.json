@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "work/growth-engagement-foundation": false,
       "codex/real-context-status-publication": false,
       "codex/expired-projected-loan-852": false,
       "codex/compact-joint-reader-scope": false,
@@ -19,7 +20,8 @@
       "beta-next": false,
       "codex/fix-joint-catalog-parameter-budget": false,
       "codex/research-economic-null-club": false,
-      "codex/context-reader-version-transition": false
+      "codex/context-reader-version-transition": false,
+      "codex/production-reconciled-20261211": false
     }
   }
 }
