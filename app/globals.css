@@ -4413,3 +4413,34 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 @media (max-width: 720px) {
   .playerRealLifeHeader .realHeaderEconomics dd { font-size: 14px; }
 }
+
+/* Real profile tables: all horizontal overflow remains inside the table region. */
+.playerRealLifePage .profileSection { min-width: 0; }
+.realTeamGrid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.realTeamGrid h3 { font-size:13px; color:var(--muted); margin:0 0 12px; }
+.realTeamGrid .realHeaderClub { margin:0; }
+.realTeamGrid .realHeaderClubIdentity { margin-bottom:10px; }
+.realTeamGrid .realHeaderLeague { display:flex; align-items:center; gap:8px; }
+.realNationality p { margin:10px 0 0; }
+.realTeams .realHeaderLoan { margin-top:16px; padding-top:12px; border-top:1px solid #244334; }
+.realTableScroll { width:100%; max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; border:1px solid #244334; border-radius:12px; }
+.realTableScroll:focus-visible { outline:2px solid #00d775; outline-offset:3px; }
+.realDataTable { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.realDataTable th,.realDataTable td { padding:14px 16px; text-align:right; white-space:nowrap; border-bottom:1px solid #20362b; }
+.realDataTable thead th { background:#0b2014; color:#b6c7bb; font-weight:600; font-size:12px; }
+.realDataTable tbody th { text-align:left; font-weight:600; }
+.realDataTable thead th:first-child { text-align:left; }
+.realDataTable small { display:block; margin-top:5px; color:#a9bbae; font-weight:400; }
+.realDataTable tbody tr:last-child>* { border-bottom:0; }
+.realDataTable .realTackles { background:#102b1b; color:#a5f0bd; font-weight:700; }
+.realSectionHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.realSectionHeading h2 { margin:0; }
+.realSectionHeading select { margin-left:8px; padding:7px 10px; background:#102418; border:1px solid #345440; border-radius:8px; color:inherit; }
+.realStatisticDetails { margin-top:16px; }
+.realStatisticDetails summary { padding:10px 0; cursor:pointer; color:#b5e7c5; }
+.realHistorySection>h2,.realTeams>h2 { margin-bottom:16px; }
+@media(max-width:720px) { .realTeamGrid { grid-template-columns:1fr; gap:20px; } .realDataTable th,.realDataTable td { padding:12px; } .playerRealLifeHeader .playerHeaderInfo h1 { overflow-wrap:anywhere; } }
+
+.realSectionHeading h2 { font-size:24px; font-weight:700; line-height:1.3; }
+.realLeagueLabel { margin:12px 0 6px; color:#a9bbae; font-size:12px; }
+.realDataTable td[colspan] { text-align:left; white-space:normal; }
