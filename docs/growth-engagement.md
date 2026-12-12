@@ -117,3 +117,23 @@ Referências: [visualizações manuais GA4](https://developers.google.com/analyt
   repositório público para revisão foi autorizado. `vercel.json` desativa deploy
   automático especificamente desta branch. Merge e deploy continuam pendentes
   de revisão e aprovação separadas; Analytics permanece sem ID configurado.
+
+## Regressão de navegação em navegador
+
+O CI inclui `scripts/growthJourney.test.mjs`: seis cenários Chromium com os
+componentes React reais, dados sintéticos, HTTP local e recursos externos
+interceptados. A fixture adapta somente navegação/carregamento de scripts do
+Next; não cria rota no app nem consulta banco ou conta Google. React roda em
+StrictMode para detectar problemas de efeitos e assinaturas de armazenamento.
+
+- PT/EN, larguras de 390 e 1.280 px: descoberta, retomada de perfis, histórico
+  após recarregar, limpeza, favoritos, seleção para comparar e overflow horizontal.
+- Armazenamento bloqueado: histórico em memória e recusa de medição continuam
+  utilizáveis, sem requests externos.
+- Consentimento: recusar, persistir a escolha, aceitar, navegar, voltar, separar
+  ações de visualizações, omitir parâmetros privados e revogar apagando cookies.
+  A requisição da tag é atendida por um mock local; nenhum SDK Google é executado.
+
+Esses testes não substituem a homologação privada da aplicação completa com
+App Router, dados persistidos, propriedade GA4 real e inspeção visual. A fixture
+é um teste de componentes no navegador, não um Preview publicado do FutScout.
