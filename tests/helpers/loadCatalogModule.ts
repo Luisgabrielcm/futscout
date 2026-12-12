@@ -1,3 +1,5 @@
+import * as ownerEconomicCompletion from '../../lib/economicData/ownerEconomicCompletion'
+import * as fc27PriorityPolicy from '../../lib/fc27PriorityPolicy'
 import * as realEconomicGaps from '../../lib/realEconomicGaps'
 import * as eaGameTeamAssignments from "../../lib/eaGameTeamAssignments"
 import * as fcIqLanguage from "../../lib/i18n/fcIq"
@@ -92,6 +94,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
     const presentation: Record<string, unknown> = {
+      'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
+      'lib/fc27PriorityPolicy': fc27PriorityPolicy,
       'lib/realEconomicGaps': realEconomicGaps,
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
       "lib/i18n/metadata": i18nMetadata, "lib/i18n/presentation": i18nPresentation,
