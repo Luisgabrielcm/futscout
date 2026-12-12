@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createElement, type ReactNode } from "react"
+import { createElement, Suspense, type ReactNode } from "react"
 import { getSiteUrl } from "../../../lib/siteUrl"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 
@@ -45,6 +45,7 @@ test("Home waits for a request before any catalog read", async () => {
 
 test("global metadata and language are honest and fonts require no external module", async () => {
   const layout = loadCatalogModule<typeof import("../../../app/[locale]/layout")>("app/[locale]/layout.tsx", {
+    react: { Suspense }, "../components/GrowthMeasurement": () => null,
     "next/root-params": { locale: async () => "pt" },
     "../globals.css": {}, "next/server": { connection: async () => {} }, "next/navigation": { redirect: () => { throw new Error("unexpected redirect") } }, "../components/SiteNav": () => null,
   })
