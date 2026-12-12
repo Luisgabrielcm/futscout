@@ -57,10 +57,10 @@ for (const locale of ["pt", "en"] as const) {
       "next/navigation": { notFound: () => { throw new Error("NOT_FOUND") } },
       "../../../../components/PlayerPublishedEconomics": { __esModule: true, default: async () => null },
       "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => player },
-      "../../../../components/PlayerRealLifeHeader": ({ player: value }: { player: PlayerRealLifeProfile }) => createElement("p", null, `REAL_HEADER:${value.approvedCurrentClub?.name}`),
+      "../../../../components/PlayerRealLifeHeader": loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {}).default,
     })
     const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "rodri" }) }))
-    assert.match(html, /REAL_HEADER:Barcelona/)
+    assert.match(html, /Barcelona/)
     assert.match(html, /Manchester City/)
     assert.doesNotMatch(html, /similar-game-players|SIMILAR_GAME/)
     assert.match(html, /Barcelona/)
@@ -68,7 +68,10 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /id="statistics"/)
     assert.match(html, /id="history"/)
     assert.match(html, /id="real-market-title"/)
-    assert.match(html, locale === "pt" ? /Valor de mercado verificado indisponível/ : /Verified market value unavailable/)
+    assert.equal((html.match(/class="careerFields realHeaderEconomics"/g) ?? []).length, 1)
+    assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
+    assert.doesNotMatch(html, /data-real-economics="published"|class="playerMarketValue"/)
+    assert.match(html, /—/)
     assert.doesNotMatch(html, /Fonte de valor real ainda não conectada|Real-world value source is not connected yet/)
     assert.match(html, locale === "pt" ? /Estatísticas indisponíveis/ : /Statistics unavailable/)
     assert.doesNotMatch(html, /contentHash|evidenceHash|providerPlayerId/)

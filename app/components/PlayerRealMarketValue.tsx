@@ -1,10 +1,24 @@
+import type { ReactNode } from "react"
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
 import { localeTags, type Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 
-export default function PlayerRealMarketValue({ locale, value }: {
+export function RealEconomicSummary({ locale, value, salary, salaryEstimated = false, contract, clause, clauseConditional = false }: {
+  locale: Locale; value: PlayerRealLifeProfile["realMarketValue"]; salary?: ReactNode; salaryEstimated?: boolean; contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean
+}) {
+  const en = locale === "en"
+  return <dl className="careerFields realHeaderEconomics" aria-label={en ? "Real-world economic data" : "Dados econômicos da Vida real"}>
+    <div><dt id="real-market-title">{en ? "Market value" : "Valor de mercado"}</dt><dd><PlayerRealMarketValue locale={locale} value={value} compact /></dd></div>
+    <div><dt>{en ? "Weekly salary" : "Salário semanal"}</dt><dd>{salary ?? "—"}{salary && salaryEstimated && <small className="realEconomicQualifier">{en ? "Estimated" : "Estimado"}</small>}</dd></div>
+    <div><dt>{en ? "Contract until" : "Contrato até"}</dt><dd>{contract ?? "—"}</dd></div>
+    <div><dt>{en ? "Release clause" : "Cláusula de rescisão"}</dt><dd>{clause ?? "—"}{clause && clauseConditional && <small className="realEconomicQualifier">{en ? "Conditional" : "Condicional"}</small>}</dd></div>
+  </dl>
+}
+
+export default function PlayerRealMarketValue({ locale, value, compact = false }: {
   locale: Locale
   value: PlayerRealLifeProfile["realMarketValue"]
+  compact?: boolean
 }) {
   const currency = value?.marketCurrency
   const amount = value?.marketValueReadState === "READY" && typeof currency === "string" &&
@@ -13,6 +27,10 @@ export default function PlayerRealMarketValue({ locale, value }: {
   // Live Football valuations are reference estimates, not observed sale prices.
   // Do not infer the nature of other providers from HIGH identity confidence.
   const providerEstimate = source?.provider === "LIVE_FOOTBALL"
+  const formatted = amount !== null ? new Intl.NumberFormat(localeTags[locale], {
+    style: "currency", currency: currency!, currencyDisplay: "code", maximumFractionDigits: 2,
+  }).format(amount) : "—"
+  if (compact) return <>{formatted}{amount !== null && (providerEstimate || source?.provider === "FUTSCOUT_VALUE" || source?.noticeRequired) && <small className="realEconomicQualifier">{locale === "pt" ? "Estimado" : "Estimated"}</small>}</>
   return <section className="profileSection" data-domain="real" aria-labelledby="real-market-title">
     <span className="sectionEyebrow">{playerExperienceText(locale, "realContext")}</span>
     <h2 id="real-market-title">{playerExperienceText(locale, providerEstimate ? "marketValueProviderEstimate" : "marketValue")}</h2>

@@ -22,7 +22,9 @@
       "codex/fix-joint-catalog-parameter-budget": false,
       "codex/research-economic-null-club": false,
       "codex/context-reader-version-transition": false,
-      "codex/production-reconciled-20261211": false
+      "codex/production-reconciled-20261211": false,
+      "codex/production-final-20261212": false,
+      "codex/real-economic-html-gap-preserved": false
     }
   }
 }

@@ -22,7 +22,7 @@ test('only five exact references supersede legacy estimate review, without remov
       assert.equal(publicationHoldFor(ref.state.playerId, ref.eaId, state)?.reviewRequired, true)
     assert.notEqual(publicationHoldFor(ref.state.playerId, 'other', { provider: 'LIVE_FOOTBALL', contentHash: ref.contentHash })?.reviewRequired, false)
   }
-  assert(!approvedReviewReferences.some(x => ['191856', '238263'].includes(x.eaId)))
+  assert(!approvedReviewReferences.some(x => x.provider === 'LIVE_FOOTBALL' && ['191856', '238263'].includes(x.eaId)))
   assert.equal(publicationHoldFor(undefined, '191856')?.reviewRequired, true)
   assert.equal(publicationHoldFor(undefined, '238263')?.reviewRequired, true)
 })

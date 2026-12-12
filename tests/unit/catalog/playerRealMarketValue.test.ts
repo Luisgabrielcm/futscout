@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { renderToStaticMarkup } from "react-dom/server"
-import { createElement } from "react"
 import { Prisma } from "../../../app/generated/prisma/client"
 import { economicMarketValueReadSelect } from "../../../lib/economicData/read"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
@@ -30,11 +29,11 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
     "next/navigation": { notFound: (): never => { throw Error("NOT_FOUND") } },
     "../../../../components/PlayerPublishedEconomics": { __esModule: true, default: async () => null },
     "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => player },
-    "../../../../components/PlayerRealLifeHeader": () => createElement("h1", null, "Synthetic Player"),
+    "../../../../components/PlayerRealLifeHeader": loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {}).default,
   })
   const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "synthetic-player" }) }))
   assert.equal(queries, 1)
-  const section = html.match(/<section[^>]*aria-labelledby="real-market-title"[\s\S]*?<\/section>/)?.[0]
+  const section = html.match(/<dl class="careerFields realHeaderEconomics"[^>]*><div>([\s\S]*?)<\/div>/)?.[1]
   assert.ok(section)
   return { html, section, player }
 }
@@ -43,7 +42,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: persisted selected value reaches real-life page without public provenance or economic or EA mixing`, async () => {
     const { section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
-    assert.match(section, locale === "pt" ? /Estimativa de valor de mercado da fonte/ : /Provider market value estimate/)
+    assert.match(section, locale === "pt" ? /Estimado/ : /Estimated/)
     assert.match(section, locale === "pt" ? /2\.500\.000,00/ : /2,500,000\.00/)
     assert.match(section, /EUR/)
     assert.doesNotMatch(section, /€3M/)
@@ -57,8 +56,8 @@ for (const locale of ["pt", "en"] as const) {
     for (const currents of [[nullValue], []]) {
       const { section, player } = await rendered(locale, currents, { marketValue: 99000000, economicObservations: [current()] })
       assert.equal(player?.realMarketValue?.marketValue, null)
-      assert.match(section, locale === "pt" ? /Valor de mercado verificado indisponível/ : /Verified market value unavailable/)
-      assert.match(section, /playerMarketValue">—/)
+      assert.match(section, /—/)
+      assert.match(section, />—</)
       assert.doesNotMatch(section, /€|Live Football|<time/)
     }
   })
@@ -94,7 +93,7 @@ for (const locale of ["pt", "en"] as const) {
     const selected = current()
     selected.observation.state.provider = "SYNTHETIC_PROVIDER"
     const { section } = await rendered(locale, [selected])
-    assert.match(section, locale === "pt" ? /Valor de mercado verificado indisponível/ : /Verified market value unavailable/)
+    assert.match(section, /—/)
     assert.doesNotMatch(section, /Provider market value estimate|Estimativa de valor de mercado da fonte|FutScout/)
   })
 }
@@ -103,6 +102,6 @@ test("an explicitly selected zero remains unavailable under the positive-value p
   const zero = current()
   zero.observation.state.amount = new Prisma.Decimal(0)
   const { section } = await rendered("en", [zero])
-  assert.match(section, /Verified market value unavailable/)
+  assert.match(section, /—/)
   assert.doesNotMatch(section, /EUR|Live Football/)
 })
