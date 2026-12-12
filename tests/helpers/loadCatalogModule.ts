@@ -41,6 +41,9 @@ import * as brandSources from "../../lib/brackBrandSource"
 import * as punjabSource from "../../lib/punjabBrandSource"
 import * as countryFlags from "../../lib/countryFlags"
 import * as React from "react"
+import * as playerDiscovery from "../../lib/i18n/playerDiscovery"
+import * as recentPlayers from "../../lib/recentPlayers"
+import * as growthAnalytics from "../../lib/growthAnalytics"
 import * as potentialRead from "../../lib/futscoutPotential/read"
 import * as economicRead from "../../lib/economicData/read"
 import * as economicCatalog from "../../lib/economicData/catalog"
@@ -73,6 +76,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // no DB/env loading/network modules; operational dependencies remain fakes.
     const presentation: Record<string, unknown> = {
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
+      "lib/i18n/playerDiscovery": playerDiscovery,
+      "lib/recentPlayers": recentPlayers,
+      "lib/growthAnalytics": growthAnalytics,
       "lib/i18n/metadata": i18nMetadata, "lib/i18n/presentation": i18nPresentation,
       "lib/i18n/server": i18nServer,
       "lib/i18n/browser": i18nBrowser,
@@ -120,6 +126,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
+    if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
+      return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/PlayerClubContexts.tsx", {})
     if (component === "PlayerLoanContext" && !Object.hasOwn(allowed, name))

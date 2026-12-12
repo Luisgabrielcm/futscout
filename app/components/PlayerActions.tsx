@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
+import { trackGrowthAction } from "../../lib/growthAnalytics"
 
 export default function PlayerActions({ locale = "pt", slug, name }: { locale?: Locale; slug: string; name: string }) {
   const favorites = usePlayerSelections("favorites")
@@ -22,6 +23,7 @@ export default function PlayerActions({ locale = "pt", slug, name }: { locale?: 
     } else if (result.status === "invalid") {
       setMessage(t(locale, "Este identificador de jogador não pode ser selecionado."))
     } else {
+      trackGrowthAction(`${kind === "favorites" ? "favorite" : "compare"}_${result.status === "added" ? "add" : "remove"}`)
       setMessage(result.persisted ? (result.status === "added" ? t(locale, "Jogador adicionado.") : t(locale, "Jogador removido."))
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
@@ -39,7 +41,7 @@ export default function PlayerActions({ locale = "pt", slug, name }: { locale?: 
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
     </div>
-    {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))}>
+    {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))} data-growth-event="compare_open">
       {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}
     </Link>}
     <span className="playerActionFeedback" role="status">{message}</span>
