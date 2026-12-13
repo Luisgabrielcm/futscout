@@ -36,7 +36,7 @@ const report = {
   methodology: { concurrency: 1, warmSamples: samples, cold: 'Next process restarted; PostgreSQL buffer cache remains warm',
     sql: 'pg_stat_statements deltas for runtime reader role only; execution time excludes network and JS projection',
     http: 'Complete SSR response body consumed; warm samples are sequential, not a load test' },
-  http: [], benchmarks: [], browser: { status: 'not requested' }, limitations: [
+  http: [], benchmarks: [], profileBenchmarks: [], browser: { status: 'not requested' }, limitations: [
     'Synthetic data distribution and local database latency do not reproduce Production.',
     'No private FC IQ/PlayStyles/joint-reader artifacts or native FC27 economic states are fabricated.',
     'Candidate volume is the fixture size before filters; JS economic projection is included in HTTP wall time, not measured separately.',
@@ -210,7 +210,7 @@ try {
     const total = stripScripts(html).match(/class="playersResultsSummary"[^>]*>\s*<strong>([\s\S]*?)<\/strong>/)?.[1]
     assert.ok(total, `${path}: missing result count`)
     assert.equal(Number(total.replace(/[^0-9]/g, '')), expectedTotal, `${path}: filter/count mismatch`)
-    return { httpMs: ms, resultTotal: expectedTotal, sql: Object.fromEntries(Object.keys(after).map(key => [key, after[key] - before[key]])) }
+    return { httpMs: ms, resultTotal: expectedTotal, firstProfileHref: links[0], sql: Object.fromEntries(Object.keys(after).map(key => [key, after[key] - before[key]])) }
   }
   for (const [name, path, expectedTotal] of [
     ['default', '/pt/jogadores', rows],
@@ -227,6 +227,29 @@ try {
     const entry = { name, path, cold, warm,
       warmP50Ms: percentile(warm.map(s => s.httpMs), .5), warmP95Ms: percentile(warm.map(s => s.httpMs), .95) }
     report.benchmarks.push(entry)
+    console.log(`${name}: warm p50=${entry.warmP50Ms.toFixed(0)}ms p95=${entry.warmP95Ms.toFixed(0)}ms; SQL calls=${warm[0].sql.calls}`)
+  }
+  for (const catalog of report.benchmarks.filter(entry => ['real-market-filter', 'game-wage-filter'].includes(entry.name))) {
+    const target = new URL(catalog.cold.firstProfileHref, origin)
+    if (catalog.name === 'real-market-filter') target.pathname += '/vida-real'
+    const path = target.pathname + target.search
+    const name = `${catalog.name}-profile`
+    report.activeCase = { name, path }
+    const expectedName = `Fixture Player ${target.pathname.match(/fixture-player-(\d+)/)[1]}`
+    async function profileSample() {
+      const before = await statistics()
+      const { html, ms } = await request(origin, path)
+      assert.ok(stripScripts(html).includes(expectedName), `${path}: missing fixture identity`)
+      if (catalog.name === 'game-wage-filter') assert.ok(stripScripts(html).includes('data-growth-event="result_next"'), 'Game profile must finish its contextual neighbour lookup')
+      const after = await statistics()
+      return { httpMs: ms, sql: Object.fromEntries(Object.keys(after).map(key => [key, after[key] - before[key]])) }
+    }
+    await stopApp(); await startApp()
+    const cold = await profileSample(), warm = []
+    for (let i = 0; i < samples; i++) warm.push(await profileSample())
+    const entry = { name, path, cold, warm,
+      warmP50Ms: percentile(warm.map(s => s.httpMs), .5), warmP95Ms: percentile(warm.map(s => s.httpMs), .95) }
+    report.profileBenchmarks.push(entry)
     console.log(`${name}: warm p50=${entry.warmP50Ms.toFixed(0)}ms p95=${entry.warmP95Ms.toFixed(0)}ms; SQL calls=${warm[0].sql.calls}`)
   }
   delete report.activeCase

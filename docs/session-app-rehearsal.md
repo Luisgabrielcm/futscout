@@ -55,7 +55,10 @@ volume, versão do PostgreSQL, isolamento, rotas, amostras brutas e limitações
 
 São consumidas respostas SSR completas de 22 rotas PT/EN, além de quatro
 casos de catálogo: padrão, potencial com exclusão, mercado Real e salário
-Game. Para cada catálogo, o processo Next reinicia antes da primeira amostra;
+Game. Dois perfis, Game e Vida Real, são medidos carregando o contexto real
+dos dois filtros econômicos; o slug vem do primeiro card da consulta, não de
+um jogador arbitrário fora da página. Para cada catálogo/perfil, o processo
+Next reinicia antes da primeira amostra;
 o cache do PostgreSQL continua aquecido. As demais amostras são sequenciais,
 com uma requisição por vez. p95 de sete amostras é o máximo observado, não
 uma estimativa robusta da cauda em Production.
