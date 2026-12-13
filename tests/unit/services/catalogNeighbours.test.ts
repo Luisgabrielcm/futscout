@@ -6,7 +6,7 @@ import * as navigation from "../../../lib/connectedNavigation"
 
 test("neighbours preserve filters and cross only one bounded adjacent page", async () => {
   const calls: { page: number; pageSize: number; position: string }[] = []
-  const module = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
+  const loaded = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
     "services/catalogNeighbours.ts", {
       "./playerService": { getPlayers: async (params: typeof calls[number]) => {
         calls.push(params)
@@ -15,7 +15,7 @@ test("neighbours preserve filters and cross only one bounded adjacent page", asy
       "../lib/connectedNavigation": navigation,
       "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
     })
-  const result = await module.getCatalogNeighbours("current", "position=MC&page=2&sort=name-asc", "en")
+  const result = await loaded.getCatalogNeighbours("current", "position=MC&page=2&sort=name-asc", "en")
   assert.deepEqual(JSON.parse(JSON.stringify(result)), {
     previous: { slug: "previous", context: "position=MC&sort=name-asc" },
     next: { slug: "next", context: "position=MC&page=2&sort=name-asc" },
@@ -33,7 +33,7 @@ test("exclusion and catalog context reject untrusted identifiers and external or
 
 test("direct access and disappeared results never guess another player's neighbours", async () => {
   let calls = 0
-  const module = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
+  const loaded = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
     "services/catalogNeighbours.ts", {
       "./playerService": { getPlayers: async () => {
         calls++
@@ -42,8 +42,8 @@ test("direct access and disappeared results never guess another player's neighbo
       "../lib/connectedNavigation": navigation,
       "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
     })
-  assert.equal(await module.getCatalogNeighbours("missing", "", "pt"), null)
+  assert.equal(await loaded.getCatalogNeighbours("missing", "", "pt"), null)
   assert.equal(calls, 0)
-  assert.equal(await module.getCatalogNeighbours("missing", "position=MC", "pt"), null)
+  assert.equal(await loaded.getCatalogNeighbours("missing", "position=MC", "pt"), null)
   assert.equal(calls, 1)
 })
