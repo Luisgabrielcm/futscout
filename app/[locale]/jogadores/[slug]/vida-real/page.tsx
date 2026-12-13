@@ -7,10 +7,10 @@ import { localizedMetadata } from "../../../../../lib/i18n/metadata"
 import { playerExperienceText } from "../../../../../lib/i18n/playerExperience"
 import { requireLocale } from "../../../../../lib/i18n/server"
 import { getPlayerRealLifeBySlug } from "../../../../../services/playerRealLifeService"
-import PlayerCareer from "../../../../components/PlayerCareer"
+import PlayerRealTeams from "../../../../components/PlayerRealTeams"
+import PlayerRealHistory from "../../../../components/PlayerRealHistory"
 import PlayerSeasonStatistics from "../../../../components/PlayerSeasonStatistics"
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
-import PlayerHistory from "../../../../components/PlayerHistory"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 
@@ -23,12 +23,6 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   if (!player) notFound()
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, presentation: "header", realMarketValue: player.realMarketValue, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
-  const approvedClub = player.approvedCurrentClub
-  const career = approvedClub ? {
-    source: "approved-current-club-v2",
-    currentClub: approvedClub.name,
-    realLeague: approvedClub.league.name,
-  } : null
 
   return <main className="playerPage playerRealLifePage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
@@ -38,10 +32,11 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
     </nav>
     <PlayerRealLifeHeader locale={locale} player={player} economics={publishedEconomics} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
-    {!player.clubContexts && !player.transferContexts?.real && <PlayerCareer locale={locale} catalogClub={player.eaCatalogClub?.name ?? null} data={career} hideEconomics />}
+    <PlayerRealTeams locale={locale} player={player} />
+    <PlayerRealHistory locale={locale} section="summary" />
     <PlayerSeasonStatistics locale={locale} rows={player.statistics ?? []} />
-    {/* A public transfer projection stays empty until revision resolution is safe. */}
-    <PlayerHistory locale={locale} />
+    <PlayerRealHistory locale={locale} section="trophies" />
+    <PlayerRealHistory locale={locale} section="transfers" />
   </main>
 }
 

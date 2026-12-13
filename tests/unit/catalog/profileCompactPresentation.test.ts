@@ -8,15 +8,14 @@ import { jointTransferViews } from "../../../lib/jointTransferContexts"
 import type { PlayerRealLifeProfile } from "../../../types/playerRealLife"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
-const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {})
+const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerRealTeams")>("app/components/PlayerRealTeams.tsx", {})
 const base: PlayerRealLifeProfile = { id: "fixture", slug: "fixture", name: "Fixture player", imageUrl: null, nationality: null, eaCatalogClub: { slug: "game-only", name: "Game only" }, approvedCurrentClub: null }
 for (const locale of ["pt", "en"] as const) {
   test(`compact Real header preserves loan facts and excludes Game/provenance (${locale})`, () => {
     const transferContexts = jointTransferViews(jointFixture(), "2026-11-16")
     const before = JSON.stringify(transferContexts)
     const html = renderToStaticMarkup(createElement(Header, { locale, player: { ...base, transferContexts } }))
-    assert.match(html, /playerHeader gameProfileHeader playerRealLifeHeader/)
-    assert.match(html, /playerHeaderPhoto/)
+    assert.match(html, /profileSection realTeams/)
     assert.match(html, /Benfica/)
     assert.match(html, /Liga Portugal/)
     assert.match(html, /2026\/27/)
