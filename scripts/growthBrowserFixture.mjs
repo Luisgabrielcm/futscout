@@ -48,7 +48,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
           <nav aria-label="Test navigation"><Link href={'/'+locale+'/jogadores/fixture-a'}>Fixture A</Link>
             <Link href={'/'+locale+'/jogadores/fixture-b'}>Fixture B</Link></nav>
           {current&&<><Actions locale={locale} {...current}/><Discovery locale={locale} position="MC" leagueSlug="fixture-league"/></>}
-          <Recent locale={locale} current={current}/><Goals locale={locale}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
+          <Recent locale={locale} current={current}/><Goals locale={locale} fcIqAvailable={true}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })

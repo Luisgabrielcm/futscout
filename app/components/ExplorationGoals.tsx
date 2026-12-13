@@ -3,7 +3,7 @@ import { localizedHref } from "../../lib/i18n"
 import { FC_IQ_CODES } from "../../lib/fcIq"
 import { englishFcIqRole } from "../../lib/i18n/fcIq"
 
-export default function ExplorationGoals({ locale }: { locale: Locale }) {
+export default function ExplorationGoals({ locale, fcIqAvailable = false }: { locale: Locale; fcIqAvailable?: boolean }) {
   const pt = locale === "pt"
   const position = <label>{pt ? "Posição" : "Position"}<select name="position">
     {["GOL","LD","LE","ZAG","VOL","MC","MEI","MD","ME","PD","PE","SA","ATA"].map(p => <option key={p}>{p}</option>)}
@@ -26,13 +26,13 @@ export default function ExplorationGoals({ locale }: { locale: Locale }) {
         <label>{pt ? "Salário semanal até (€)" : "Weekly wage up to (€)"}<input type="number" name="maxWeeklyWage" defaultValue="25000" min="1" max="10000000" /></label>
         <button>{pt ? "Pesquisar salários" : "Search wages"}</button>
       </form>
-      <form action={localizedHref(locale, "/jogadores")} data-growth-event="goal_role">
+      {fcIqAvailable && <form action={localizedHref(locale, "/jogadores")} data-growth-event="goal_role">
         {position}<label>{pt ? "Função FC IQ" : "FC IQ role"}<select name="fcIq">
           {Object.entries(FC_IQ_CODES).map(([code, role]) => <option value={code} key={code}>
             {role.position} · {pt ? role.name : englishFcIqRole(role.name, role.position)} {role.familiarity}
           </option>)}
         </select></label><button>{pt ? "Pesquisar funções" : "Search roles"}</button>
-      </form>
+      </form>}
     </div>
   </section>
 }

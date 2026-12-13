@@ -8,6 +8,7 @@ import {
   getFeaturedPlayers,
 } from "../../services/playerService"
 
+import { fcIqEnabled } from "../../services/fcIqRead.server"
 import ExplorationGoals from "../components/ExplorationGoals"
 import HomeSearch from "../components/HomeSearch"
 import PlayerCard from "../components/PlayerCard"
@@ -54,7 +55,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
           </div>
         </section>
 
-        <ExplorationGoals locale={locale} />
+        <ExplorationGoals locale={locale} fcIqAvailable={fcIqEnabled()} />
         {/* ESTATÍSTICAS */}
 
         <section className="stats">

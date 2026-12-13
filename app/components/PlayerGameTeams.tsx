@@ -51,7 +51,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref} data-growth-event="explore_club">{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
         {clubHref && <nav className="sessionNeighbours" aria-label={pt ? "Explorar elenco Game" : "Explore Game squad"}>
-          <Link href={clubHref + "#club-roster"} data-growth-event="explore_squad">{pt ? "Ver elenco" : "View squad"}</Link>
+          <Link href={clubHref + "?tab=squad#roster-title"} data-growth-event="explore_squad">{pt ? "Ver elenco" : "View squad"}</Link>
           {'id' in (club ?? {}) && typeof (club as { id?: string })?.id === "string" && <Link href={relatedPlayersHref(locale, { membershipContext: "GAME", currentClub: (club as { id: string }).id, position: player.position, excludeSlug: player.slug })} data-growth-event="explore_squad">{pt ? "Mesma posição no clube" : "Same position at club"}</Link>}
         </nav>}
         {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}

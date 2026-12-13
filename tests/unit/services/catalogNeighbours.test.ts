@@ -30,3 +30,20 @@ test("exclusion and catalog context reject untrusted identifiers and external or
   assert.equal(navigation.playerCatalogContext("x".repeat(4001)), "")
   assert.equal(navigation.playerProfileHref("pt", "fixture-a", ""), "/pt/jogadores/fixture-a?catalog=page%3D1")
 })
+
+test("direct access and disappeared results never guess another player's neighbours", async () => {
+  let calls = 0
+  const module = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
+    "services/catalogNeighbours.ts", {
+      "./playerService": { getPlayers: async () => {
+        calls++
+        return { players: [{ slug: "different" }], totalPages: 2 }
+      } },
+      "../lib/connectedNavigation": navigation,
+      "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
+    })
+  assert.equal(await module.getCatalogNeighbours("missing", "", "pt"), null)
+  assert.equal(calls, 0)
+  assert.equal(await module.getCatalogNeighbours("missing", "position=MC", "pt"), null)
+  assert.equal(calls, 1)
+})

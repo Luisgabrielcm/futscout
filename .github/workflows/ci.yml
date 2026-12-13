@@ -34,6 +34,11 @@ jobs:
         run: PROFILE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/profile-browser/node_modules/playwright/index.mjs" node --test scripts/profileReadiness.test.mjs scripts/profileEconomicPresentation.test.mjs
       - name: Offline growth journeys in Chromium
         run: SESSION_SCREENSHOT_DIR="$RUNNER_TEMP/session-screenshots" PROFILE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/profile-browser/node_modules/playwright/index.mjs" node --test scripts/growthJourney.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: session-exploration-screenshots
+          path: ${{ runner.temp }}/session-screenshots
+          if-no-files-found: error
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
