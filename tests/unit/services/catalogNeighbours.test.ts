@@ -47,3 +47,25 @@ test("direct access and disappeared results never guess another player's neighbo
   assert.equal(await loaded.getCatalogNeighbours("missing", "position=MC", "pt"), null)
   assert.equal(calls, 1)
 })
+
+test("default catalogue keeps a valid context across page two -> one -> two", async () => {
+  const calls: number[] = []
+  const first = Array.from({ length: 24 }, (_, index) => ({ slug: `page-one-${index + 1}` }))
+  const loaded = loadCatalogModule<typeof import("../../../services/catalogNeighbours")>("services/catalogNeighbours.ts", {
+    "./playerService": { getPlayers: async (params: { page: number; pageSize: number }) => {
+      calls.push(params.page)
+      assert.equal(params.pageSize, 24)
+      return { players: params.page === 1 ? first : [{ slug: "page-two-first" }], totalPages: 2 }
+    } },
+    "../lib/connectedNavigation": navigation,
+    "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
+  })
+  const second = await loaded.getCatalogNeighbours("page-two-first", "page=2", "pt")
+  assert.equal(second?.previous?.context, "page=1")
+  assert.equal(navigation.playerProfileHref("pt", second!.previous!.slug, second!.previous!.context),
+    "/pt/jogadores/page-one-24?catalog=page%3D1")
+  const previous = await loaded.getCatalogNeighbours(second!.previous!.slug, second!.previous!.context, "pt")
+  assert.equal(previous?.next?.slug, "page-two-first")
+  assert.equal(previous?.next?.context, "page=2")
+  assert.deepEqual(calls, [2, 1, 1, 2])
+})

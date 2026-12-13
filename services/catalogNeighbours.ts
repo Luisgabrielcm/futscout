@@ -19,7 +19,7 @@ export async function getCatalogNeighbours(slug: string, context: string, locale
     if (page < 1 || page > current.totalPages) return null
     const result = await getPlayers({ ...params, page, pageSize: 24 }, { locale })
     const player = direction === -1 ? result.players.at(-1) : result.players[0]
-    return player ? { slug: player.slug, context: playerCatalogQuery({ ...params, page }) } : null
+    return player ? { slug: player.slug, context: playerCatalogQuery({ ...params, page }) || "page=1" } : null
   }
   const [previous, next] = await Promise.all([neighbour(-1), neighbour(1)])
   return { previous, next }

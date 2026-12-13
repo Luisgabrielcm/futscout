@@ -95,6 +95,42 @@ for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
   })
 }
 
+for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
+  test(`catalogue continuity ${locale} ${width}px: delayed cards, comparison and filtered return`, { timeout: 60000 }, async () => {
+    await withBrowser({ width, height: 900 }, async ({ page, context, origin, requests }) => {
+      await context.addInitScript(() => {
+        sessionStorage.setItem('futscout:catalog-return:v1', JSON.stringify({
+          query: 'position=MC&page=3', slug: 'fixture-a', y: 900, at: Date.now(),
+        }))
+      })
+      await page.goto(`${origin}/${locale}/jogadores?position=MC&page=3&measurement=off&continuity_delay=1`)
+      await page.locator('[data-catalog-loading]').waitFor()
+      await settle(page)
+      assert.equal(await page.locator('[data-last-viewed]').count(), 0)
+      await page.locator('[data-player-slug="fixture-a"][data-last-viewed="true"]').waitFor()
+      assert.equal(await page.evaluate(() => window.scrollY), 900)
+      for (const slug of ['fixture-a', 'fixture-b']) {
+        await page.locator(`[data-player-slug="${slug}"] .playerActionButtons button`).nth(1).click()
+      }
+      const dockLink = page.locator('.comparisonDock a')
+      const target = new URL(await dockLink.getAttribute('href'), origin)
+      assert.equal(target.searchParams.get('catalog'), 'position=MC&page=3')
+      await dockLink.click()
+      await page.locator('.comparisonSelection').waitFor()
+      const selectionLinks = page.locator('.comparisonSelection a')
+      assert.equal(new URL(await selectionLinks.nth(0).getAttribute('href'), origin).searchParams.get('catalog'), 'position=MC&page=3')
+      await page.locator('.comparisonSelection button').nth(0).click()
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('players') === 'fixture-b')
+      assert.equal(new URL(page.url()).searchParams.get('catalog'), 'position=MC&page=3')
+      await selectionLinks.nth(1).click()
+      await page.locator('[data-catalog-ready]').waitFor()
+      assert.equal(new URL(page.url()).searchParams.get('position'), 'MC')
+      assert.equal(new URL(page.url()).searchParams.get('page'), '3')
+      assert.deepEqual(requests, [])
+    })
+  })
+}
+
 test('browser: blocked storage keeps history usable and consent defaults closed', { timeout: 60000 }, async () => {
   await withBrowser({ width: 390, height: 900 }, async ({ page, context, origin, requests }) => {
     await context.addInitScript(() => {

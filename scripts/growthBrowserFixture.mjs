@@ -35,20 +35,30 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       builder.onLoad({ filter: /.*/, namespace: 'growth-framework' }, args => ({ contents: modules[args.path], loader: 'jsx', resolveDir: root }))
     } }],
     stdin: { resolveDir: root, loader: 'tsx', contents: `
-      import React,{StrictMode} from 'react';import{createRoot}from'react-dom/client';
-      import Link from 'next/link';import{usePathname}from'next/navigation';
+      import React,{StrictMode,useEffect,useState} from 'react';import{createRoot}from'react-dom/client';
+      import Link from 'next/link';import{usePathname,useSearchParams}from'next/navigation';
       import Discovery from './app/components/PlayerDiscovery';import Recent from './app/components/RecentPlayers';
       import Selection from './app/components/ComparisonSelection';import Dock from './app/components/ComparisonDock';import Goals from './app/components/ExplorationGoals';import Continuity from './app/components/CatalogContinuity';
       import Actions from './app/components/PlayerActions';import Measurement from './app/components/GrowthMeasurement';
+      import Card from './app/components/PlayerCard';import{playerCatalogContext}from'./lib/connectedNavigation';
       const measurementId=new URLSearchParams(location.search).get('measurement')==='off'?undefined:'G-TEST12345A';
-      function Fixture(){const path=usePathname();const locale=path.startsWith('/en/')?'en':'pt';
+      function DelayedCatalog({locale,query}){const[ready,setReady]=useState(false);
+        useEffect(()=>{const timer=setTimeout(()=>setReady(true),new URLSearchParams(query).has('continuity_delay')?750:0);return()=>clearTimeout(timer)},[query]);
+        if(!ready)return <p data-catalog-loading="true" role="status">Loading offline catalogue</p>;
+        return <section data-catalog-ready="true" style={{minHeight:2600}}><div style={{height:900}} aria-hidden="true"/>
+          {['a','b'].map(id=><Card key={id} locale={locale} slug={'fixture-'+id} name={'Fixture '+id.toUpperCase()}
+            age={20} position="MC" club={null} baseOverall={80} potential={85} marketValue={null}
+            catalogContext={playerCatalogContext(query)||'page=1'}/>)}</section>}
+      function Fixture(){const path=usePathname();const query=useSearchParams().toString();const locale=path.startsWith('/en/')?'en':'pt';
         const slug=/\\/jogadores\\/(fixture-[ab])$/.exec(path)?.[1];
         const current=slug?{slug,name:slug==='fixture-a'?'Fixture A':'Fixture B'}:undefined;
         return <><main className="growthFixture"><p>OFFLINE TEST FIXTURE</p><h1>{current?.name||'Test catalog'}</h1>
           <nav aria-label="Test navigation"><Link href={'/'+locale+'/jogadores/fixture-a'}>Fixture A</Link>
             <Link href={'/'+locale+'/jogadores/fixture-b'}>Fixture B</Link></nav>
           {current&&<><Actions locale={locale} {...current}/><Discovery locale={locale} position="MC" leagueSlug="fixture-league"/></>}
-          {path.endsWith("/comparar")&&<Selection locale={locale}/>}<Recent locale={locale} current={current}/><Goals locale={locale} fcIqAvailable={true}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
+          {path.endsWith("/comparar")&&<Selection locale={locale}/>}
+          {path.endsWith('/jogadores')&&<DelayedCatalog key={query} locale={locale} query={query}/>}
+          <Recent locale={locale} current={current}/><Goals locale={locale} fcIqAvailable={true}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })

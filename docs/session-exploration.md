@@ -11,10 +11,22 @@ interrompe essa navegação. Cada consulta reutiliza visibilidade e ordenação
 estável do catálogo. Os filtros econômicos herdam a projeção existente, cujo
 custo deve ser medido em homologação.
 
+Os 24 resultados descrevem a página devolvida, não o total processado pelo
+leitor econômico: suas projeções podem examinar até 50.001 candidatas antes da
+paginação. Não há medição de latência ou capacidade com banco nesta entrega.
+Exclusões por slug são aplicadas também no SQL de potencial/valor, antes do
+LIMIT/OFFSET, mantendo a regra usada na contagem.
+
 A rolagem e o último perfil consultado ficam em sessionStorage por até
 30 minutos. A leitura valida tamanho, slug, consulta e limites de rolagem.
 Armazenamento bloqueado usa memória. O navegador continua gerenciando seu
 histórico. A seleção comparativa existente permanece limitada a duas pessoas.
+
+Quando o catálogo chega por streaming, a restauração aguarda o card aparecer,
+com observação limitada a 30 segundos e cancelada ao sair da rota. A comparação
+preserva filtros canônicos tanto ao entrar pelo catálogo quanto pelos perfis,
+inclusive nos links internos e após remover uma seleção. A navegação entre a
+segunda e a primeira página mantém o contexto explícito `page=1`.
 
 Os eventos adicionais pertencem à allowlist de growthAnalytics e respeitam o
 consentimento. Eles levam somente a categoria da ação. Nenhum ID de medição

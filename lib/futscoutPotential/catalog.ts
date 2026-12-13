@@ -24,6 +24,7 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
 export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql) {
   const conditions = [Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
+  if (params.excludeSlug) conditions.push(Prisma.sql`p.slug<>${params.excludeSlug}`)
   if (scope?.clubId && !jointFilter) conditions.push(Prisma.sql`p."clubId"=${scope.clubId}`)
   if (scope?.nationalities) conditions.push(scope.nationalities.length
     ? Prisma.sql`p.nationality IN (${Prisma.join(scope.nationalities)})` : Prisma.sql`FALSE`)

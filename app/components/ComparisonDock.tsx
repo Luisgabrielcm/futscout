@@ -6,12 +6,14 @@ import { localizedHref, type Locale } from "../../lib/i18n"
 import { playersHref } from "../../lib/playerSelections"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
+import { playerCatalogContext, playerCatalogReturnHref } from "../../lib/connectedNavigation"
 
 export default function ComparisonDock({ locale }: { locale: Locale }) {
   const selection = usePlayerSelections("comparison")
   const pathname = usePathname()
   const search = useSearchParams()
-  const catalog = search.get("catalog")
+  const catalog = playerCatalogContext(/^\/(pt|en)\/jogadores$/.test(pathname)
+    ? search.toString() : search.get("catalog"))
   const href = playersHref("/comparar", selection.slugs) + (catalog ? "&" + new URLSearchParams({ catalog }) : "")
   if (!selection.ready || !selection.slugs.length || pathname.endsWith("/comparar")) return null
   return <aside className="comparisonDock" aria-label={locale === "pt" ? "Jogadores selecionados" : "Selected players"}>
@@ -28,6 +30,6 @@ export default function ComparisonDock({ locale }: { locale: Locale }) {
     {selection.slugs.length === 2
       ? <Link href={localizedHref(locale, href)} data-growth-event="compare_dock_open">
         {locale === "pt" ? "Comparar" : "Compare"}</Link>
-      : <Link href={localizedHref(locale, "/jogadores")}>{locale === "pt" ? "Escolher outro jogador" : "Choose another player"}</Link>}
+      : <Link href={playerCatalogReturnHref(locale, catalog)}>{locale === "pt" ? "Escolher outro jogador" : "Choose another player"}</Link>}
   </aside>
 }
