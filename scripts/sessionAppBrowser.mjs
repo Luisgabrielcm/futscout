@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+// Runs against next start + the disposable PostgreSQL fixture. No Next, router,
+// Image or navigation adapters are installed in this browser journey.
+export async function runSessionAppBrowser({ origin, modulePath, output }) {
+  const { chromium } = await import(pathToFileURL(modulePath))
+  const browser = await chromium.launch({ headless: true })
+  const journeys = []
+  try {
+    for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
+      const page = await context.newPage()
+      page.setDefaultTimeout(30000)
+      const errors = [], external = []
+      page.on('pageerror', error => errors.push(error.message))
+      await context.route('**/*', async route => {
+        const url = route.request().url()
+        if (url.startsWith(origin + '/')) return route.continue()
+        if (/^https?:/.test(url)) { external.push(url); return route.abort() }
+        return route.continue()
+      })
+      try {
+        await page.goto(`${origin}/${locale}/jogadores?position=MC&page=3`)
+        await page.locator('.playerCard').nth(23).waitFor()
+        const target = page.locator('.playerCard').nth(9)
+        const slug = await target.getAttribute('data-player-slug')
+        await target.locator('.playerCardLink').click()
+        await page.locator('h1').filter({ hasText: 'Fixture Player' }).waitFor()
+        assert.equal(new URL(page.url()).searchParams.get('catalog'), 'position=MC&page=3')
+        const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('futscout:catalog-return:v1')))
+        assert.equal(saved.slug, slug)
+        await page.locator('a.backButton').first().click()
+        await page.locator(`[data-player-slug="${slug}"][data-last-viewed="true"]`).waitFor()
+        await page.waitForFunction(y => Math.abs(scrollY - y) < 3, saved.y)
+        assert.equal(new URL(page.url()).searchParams.get('position'), 'MC')
+        assert.equal(new URL(page.url()).searchParams.get('page'), '3')
+
+        for (const index of [0, 1]) {
+          const button = page.locator('.playerCard').nth(index).locator('.playerActionButtons button').nth(1)
+          await button.click()
+          await page.waitForFunction(i => document.querySelectorAll('.playerCard')[i]?.querySelectorAll('.playerActionButtons button')[1]?.getAttribute('aria-pressed') === 'true', index)
+        }
+        await page.locator('.comparisonDock a').click()
+        await page.locator('.comparisonSelection').waitFor()
+        assert.equal(new URL(page.url()).searchParams.get('catalog'), 'position=MC&page=3')
+        await page.locator('.comparisonSelection button').first().click()
+        await page.waitForFunction(() => new URLSearchParams(location.search).get('players')?.split(',').length === 1)
+        assert.equal(new URL(page.url()).searchParams.get('catalog'), 'position=MC&page=3')
+        await page.locator('.comparisonSelection a').nth(1).click()
+        await page.locator('.playerCard').nth(23).waitFor()
+        assert.equal(new URL(page.url()).searchParams.get('position'), 'MC')
+        assert.equal(new URL(page.url()).searchParams.get('page'), '3')
+        await page.screenshot({ path: join(output, `app-${locale}-${width}.png`), fullPage: true })
+
+        // Page 2 -> last result on page 1 -> first result on page 2.
+        // The explicit page=1 sentinel must survive real App Router transitions.
+        await page.goto(`${origin}/${locale}/jogadores?page=2`)
+        await page.locator('.playerCard').nth(23).waitFor()
+        const firstHref = await page.locator('.playerCardLink').first().getAttribute('href')
+        await page.locator('.playerCardLink').first().click()
+        const previous = page.locator('[data-growth-event="result_previous"]')
+        await previous.waitFor()
+        assert.equal(new URL(await previous.getAttribute('href'), origin).searchParams.get('catalog'), 'page=1')
+        await previous.click()
+        const next = page.locator('[data-growth-event="result_next"]')
+        await next.waitFor()
+        assert.equal(await next.getAttribute('href'), firstHref)
+        await next.click()
+        await page.waitForURL(url => url.pathname === new URL(firstHref, origin).pathname && url.searchParams.get('catalog') === 'page=2')
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow')
+        assert.deepEqual(errors, [], 'Client hydration/runtime errors')
+        assert.ok(!external.some(url => /google-analytics|googletagmanager|doubleclick|api-football|api-sports/i.test(url)), 'Unexpected measurement or provider request')
+        journeys.push({ locale, width, passed: true, externalRequestsBlocked: external.length,
+          checks: ['real App Router', 'filtered profile return and scroll', 'comparison/removal/context', 'page 2/1 neighbour boundary', 'no horizontal overflow', 'no analytics/provider calls'] })
+      } finally { await context.close() }
+    }
+    return { status: 'passed', journeys }
+  } finally { await browser.close() }
+}

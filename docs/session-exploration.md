@@ -13,7 +13,9 @@ custo deve ser medido em homologação.
 
 Os 24 resultados descrevem a página devolvida, não o total processado pelo
 leitor econômico: suas projeções podem examinar até 50.001 candidatas antes da
-paginação. Não há medição de latência ou capacidade com banco nesta entrega.
+paginação. O [ensaio com PostgreSQL sintético](session-app-rehearsal.md)
+permite medir latência e consultas sem conexões de Production; seus resultados
+não demonstram capacidade de tráfego.
 Exclusões por slug são aplicadas também no SQL de potencial/valor, antes do
 LIMIT/OFFSET, mantendo a regra usada na contagem.
 
@@ -40,5 +42,7 @@ Doze a treze páginas por sessão permanece uma hipótese.
 
 As jornadas Chromium usam componentes reais com navegação adaptada, dados
 sintéticos e rede externa interceptada. Elas são testes de componentes em
-navegador. Homologação da aplicação completa exige um banco de teste separado
-e o pacote privado autorizado de runtime.
+navegador. O ensaio adicional executa a aplicação Next completa com PostgreSQL
+descartável e dados sintéticos, sem adaptações do Next no navegador. A
+homologação equivalente ao deployment exige também o pacote privado
+autorizado de runtime e dados representativos em banco separado.

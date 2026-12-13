@@ -1,0 +1,59 @@
+name: Isolated session app rehearsal
+
+on:
+  pull_request:
+    branches: [master, beta-next]
+    paths:
+      - 'app/**'
+      - 'lib/**'
+      - 'services/**'
+      - 'prisma/**'
+      - 'scripts/sessionApp*.mjs'
+      - 'scripts/sessionSyntheticFixture.sql'
+      - 'package*.json'
+      - '.github/workflows/session-app-rehearsal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: session-app-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-postgres-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Installation/generation uses an unreachable dummy URL. The harness
+      # generates its own temporary cluster/roles and accepts no external DB URL.
+      DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
+      DIRECT_URL: postgresql://unused:unused@127.0.0.1:1/unused
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install isolated PostgreSQL and browser tooling
+        run: npm install --prefix "$RUNNER_TEMP/session-tools" --ignore-scripts --package-lock=false embedded-postgres@17.12.0-beta.19 playwright@1.62.1
+      - run: node "$RUNNER_TEMP/session-tools/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Rehearse the complete app on synthetic PostgreSQL data
+        env:
+          SESSION_DB_TOOLING_ROOT: ${{ runner.temp }}/session-tools
+          SESSION_PLAYWRIGHT_MODULE: ${{ runner.temp }}/session-tools/node_modules/playwright/index.mjs
+          SESSION_FIXTURE_ROWS: '19258'
+          SESSION_BENCHMARK_SAMPLES: '7'
+        run: node scripts/sessionAppRehearsal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-session-app-evidence
+          path: audit/output/session-app-rehearsal
+          if-no-files-found: warn
