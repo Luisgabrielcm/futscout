@@ -9,6 +9,7 @@ on:
       - 'services/**'
       - 'prisma/**'
       - 'scripts/sessionApp*.mjs'
+      - 'scripts/sessionProjectionBenchmark.mjs'
       - 'scripts/sessionSyntheticFixture.sql'
       - 'package*.json'
       - '.github/workflows/session-app-rehearsal.yml'
@@ -51,6 +52,8 @@ jobs:
           SESSION_FIXTURE_ROWS: '19258'
           SESSION_BENCHMARK_SAMPLES: '7'
         run: node scripts/sessionAppRehearsal.mjs
+      - name: Record isolated JavaScript projection cost
+        run: node --import tsx scripts/sessionProjectionBenchmark.mjs > audit/output/session-app-rehearsal/projection.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

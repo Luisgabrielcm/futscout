@@ -1,5 +1,6 @@
 // Public presentation contract. No file-system, experimental or provider payload imports.
 import { isWageClassification, legacyWageClassification, type WageClassification } from "./wageClassification"
+import { formatEconomicInteger } from './economicFormatting'
 export type PublishedWage = Readonly<{
   playerId: string
   weeklyEur: number
@@ -39,7 +40,7 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
     } catch { return null }
   }
   const pt = locale === "pt"
-  const value = new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(wage.weeklyEur)
+  const value = formatEconomicInteger(wage.weeklyEur, locale)
   const composition = { BASE: pt ? "Base" : "Base", GUARANTEED: pt ? "Garantido" : "Guaranteed", TOTAL: pt ? "Total" : "Total",
     MIXED_UNCLASSIFIED: pt ? "Composição não confirmada" : "Composition unconfirmed", UNKNOWN: pt ? "Composição não confirmada" : "Composition unconfirmed" }[classification.composition]
   const weeklyTitle = titlePeriod === "week"

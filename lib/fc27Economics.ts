@@ -1,3 +1,5 @@
+import { formatEconomicCurrency } from './economicFormatting'
+
 // FC27 save references are separate from real contracts and all market values.
 export const FC27_SAVE_SHA = '6e90e8a2dcebc636f65ea90bb8d49850a23ae0617247dfadf0128933a2fc5100'
 export type FC27Gate = Readonly<{
@@ -94,7 +96,7 @@ export function careerEconomicCells(view: CareerEconomicView | undefined, locale
   const empty = { salary: null, contract: null, clause: null }
   if (!view) return empty
   const source = context === 'GAME' ? 'EA SPORTS FC 27' : locale === 'pt' ? 'EA SPORTS FC 27 · Referência do jogo — não é contrato real confirmado' : 'EA SPORTS FC 27 · Game reference — not a verified real contract'
-  const money = (n: number, currency: string) => new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+  const money = (n: number, currency: string) => formatEconomicCurrency(n, currency, locale, true)
   return { salary: view.salary ? { value: money(view.salary.amount, view.salary.currency) + (locale === 'pt' ? '/semana' : '/week'), source, method: 'FC27_EXTRACTED' } : null,
     contract: view.contractYear ? { value: String(view.contractYear), source } : null,
     clause: view.clause.status === 'YES' && view.clause.amount !== null && view.clause.currency ? { value: money(view.clause.amount, view.clause.currency), source: view.clause.reference ? locale === 'pt' ? 'Registro Game existente' : 'Existing Game record' : source } : null }

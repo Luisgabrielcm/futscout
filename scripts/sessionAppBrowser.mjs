@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -62,10 +63,14 @@ export async function runSessionAppBrowser({ origin, modulePath, output }) {
         await page.locator('.playerCardLink').first().click()
         const previous = page.locator('[data-growth-event="result_previous"]')
         await previous.waitFor()
-        assert.equal(new URL(await previous.getAttribute('href'), origin).searchParams.get('catalog'), 'page=1')
+        const previousUrl = new URL(await previous.getAttribute('href'), origin)
+        assert.equal(previousUrl.searchParams.get('catalog'), 'page=1')
         await previous.click()
+        await page.waitForURL(url => url.pathname === previousUrl.pathname && url.searchParams.get('catalog') === 'page=1')
         const next = page.locator('[data-growth-event="result_next"]')
-        await next.waitFor()
+        // App Router can retain the outgoing route while the new neighbours
+        // stream. Wait for the destination link, not the old visible element.
+        await page.waitForFunction(href => document.querySelector('[data-growth-event="result_next"]')?.getAttribute('href') === href, firstHref)
         assert.equal(await next.getAttribute('href'), firstHref)
         await next.click()
         await page.waitForURL(url => url.pathname === new URL(firstHref, origin).pathname && url.searchParams.get('catalog') === 'page=2')
@@ -74,6 +79,10 @@ export async function runSessionAppBrowser({ origin, modulePath, output }) {
         assert.ok(!external.some(url => /google-analytics|googletagmanager|doubleclick|api-football|api-sports/i.test(url)), 'Unexpected measurement or provider request')
         journeys.push({ locale, width, passed: true, externalRequestsBlocked: external.length,
           checks: ['real App Router', 'filtered profile return and scroll', 'comparison/removal/context', 'page 2/1 neighbour boundary', 'no horizontal overflow', 'no analytics/provider calls'] })
+      } catch (error) {
+        await page.screenshot({ path: join(output, `failure-${locale}-${width}.png`), fullPage: true }).catch(() => {})
+        await writeFile(join(output, `failure-${locale}-${width}.json`), JSON.stringify({ url: page.url(), errors, external, error: error.stack }, null, 2))
+        throw error
       } finally { await context.close() }
     }
     return { status: 'passed', journeys }

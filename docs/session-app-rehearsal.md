@@ -66,6 +66,24 @@ tempo não inclui rede ou projeção JavaScript. O custo da projeção aparece
 no tempo HTTP completo, mas não é isolado em uma métrica própria. O volume
 inicial da fixture não equivale ao número exato de candidatas de cada filtro.
 
+`node --import tsx scripts/sessionProjectionBenchmark.mjs` mede separadamente
+o projetor JavaScript com mil registros sintéticos em Game/Real e PT/EN.
+Inclui construção da fixture e hash do JSON; não inclui SQL, HTTP ou carga
+concorrente. Registra CPU, tempo, construções de formatadores e hash de saída.
+O workflow também preserva esse resultado em `projection.json`.
+
+A apresentação econômica reutiliza formatadores Intl por idioma, moeda e
+precisão, com cache limitado a 16 combinações de moeda. Nenhum dado ou valor
+formatado de jogador é guardado nesse cache. Isso evita construir números e
+datas repetidamente ao projetar todo o catálogo, sem alterar políticas,
+fontes, arredondamento ou conteúdo das células.
+
+O [registro local antes/depois](session-projection-benchmark-20261213.json)
+documenta uma execução por caso e hashes das fontes alteradas. As quatro
+saídas JSON mantiveram SHA-256 idêntico. O tempo observado por mil registros
+passou de 857–1.245 ms para 47–142 ms; isso descreve somente esse microensaio,
+não o tempo HTTP nem a capacidade de Production.
+
 As quatro jornadas opcionais em Chromium usam App Router e navegação Next
 reais em PT/EN, 390/1.280 px. Conferem retorno com filtros e rolagem,
 comparação/remoção, borda página 2/1, overflow e ausência de chamadas de
