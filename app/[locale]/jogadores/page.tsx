@@ -64,7 +64,7 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         initialFcIq={params.fcIq}
         initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}
         jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
-        catalogContext={query}
+        catalogContext={query || "page=1"}
         key={query}
         players={result.players}
         leagues={leagues}

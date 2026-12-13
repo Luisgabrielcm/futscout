@@ -64,7 +64,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       <div className="playersEmpty">
         <h1>{profile.name}</h1>
         <PlayerActions locale={locale} slug={slug} name={profile.name} />
-        <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
+        <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={neighbourContext} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
         <dl className="careerFields" aria-label={visualText(locale, "economicData")}>
           <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{withoutWeeklyUnit(wage?.value) ?? "—"}</dd></div>
@@ -97,7 +97,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
     <PlayerQuickProfile locale={locale} player={player} />
     <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
-    <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
+    <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={neighbourContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
     <PlayerGameTeams locale={locale} player={player} />
@@ -126,7 +126,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       {!isGoalkeeper && <ScoutAnalysis locale={locale} player={player} />}
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
-    <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
+    <SimilarGamePlayers locale={locale} player={player} catalogContext={neighbourContext} />
     <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} player={player} gameEconomics={gameEconomics} />
     <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
   </main>

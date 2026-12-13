@@ -4456,3 +4456,7 @@ body:has(.comparisonDock) .siteShell { padding-bottom:calc(8rem + env(safe-area-
 .realSectionHeading h2 { font-size:24px; font-weight:700; line-height:1.3; }
 .realLeagueLabel { margin:12px 0 6px; color:#a9bbae; font-size:12px; }
 .realDataTable td[colspan] { text-align:left; white-space:normal; }
+
+.explorationGoals input,.explorationGoals select { background:#0d1410; color:#f0e9d2; border:1px solid #4b6050; border-radius:.4rem; min-height:44px; font:inherit; }
+.explorationGoals button,.comparisonDock button { background:#18251c; color:#f0e9d2; border:1px solid #598063; border-radius:.4rem; min-height:44px; padding:.5rem .75rem; font:inherit; cursor:pointer; }
+.comparisonDock a { color:#64db91; }

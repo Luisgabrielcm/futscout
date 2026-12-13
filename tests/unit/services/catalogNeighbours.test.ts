@@ -28,7 +28,7 @@ test("exclusion and catalog context reject untrusted identifiers and external or
   assert.equal(parsePlayerCatalogParams({ excludeSlug: "https://evil.invalid" }).excludeSlug, undefined)
   assert.equal(parsePlayerCatalogParams({ excludeSlug: "fixture-a" }).excludeSlug, "fixture-a")
   assert.equal(navigation.playerCatalogContext("x".repeat(4001)), "")
-  assert.equal(navigation.playerProfileHref("pt", "fixture-a", ""), "/pt/jogadores/fixture-a?catalog=page%3D1")
+  assert.equal(navigation.playerProfileHref("pt", "fixture-a", "page=1"), "/pt/jogadores/fixture-a?catalog=page%3D1")
 })
 
 test("direct access and disappeared results never guess another player's neighbours", async () => {

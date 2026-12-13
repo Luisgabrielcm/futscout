@@ -28,7 +28,7 @@ export function playerCatalogReturnHref(locale: Locale, context?: unknown) {
 
 export function playerProfileHref(locale: Locale, slug: string, context?: unknown, view: "ea" | "real" = "ea") {
   const query = playerCatalogContext(context)
-  const suffix = context !== undefined ? `?${new URLSearchParams({ catalog: query || "page=1" })}` : ""
+  const suffix = query || context === "page=1" ? `?${new URLSearchParams({ catalog: query || "page=1" })}` : ""
   return localizedHref(locale, `/jogadores/${encodeURIComponent(slug)}${view === "real" ? "/vida-real" : ""}${suffix}`)
 }
 

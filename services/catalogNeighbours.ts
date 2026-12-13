@@ -14,7 +14,7 @@ export async function getCatalogNeighbours(slug: string, context: string, locale
   if (index < 0) return null
   async function neighbour(direction: -1 | 1) {
     const local = current.players[index + direction]
-    if (local) return { slug: local.slug, context: canonical }
+    if (local) return { slug: local.slug, context: canonical || "page=1" }
     const page = params.page + direction
     if (page < 1 || page > current.totalPages) return null
     const result = await getPlayers({ ...params, page, pageSize: 24 }, { locale })

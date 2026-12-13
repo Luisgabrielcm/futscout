@@ -96,6 +96,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
+    if (name.endsWith("/ComparisonDock") || name.endsWith("/CatalogContinuity")) return { __esModule: true, default: () => null }
+    if (name.endsWith("/usePlayerSelections")) return { usePlayerSelections: () => ({ slugs: [], ready: false, toggle: () => ({ status: "invalid" }) }) }
     if (name.endsWith("/CatalogNeighbours") && !Object.hasOwn(allowed, name)) return { __esModule: true, default: () => null }
     const presentation: Record<string, unknown> = {
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
