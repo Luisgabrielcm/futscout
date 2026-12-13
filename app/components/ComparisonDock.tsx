@@ -20,6 +20,7 @@ export default function ComparisonDock({ locale }: { locale: Locale }) {
       <button type="button" onClick={() => {
         selection.toggle(slug)
         trackGrowthAction("compare_remove")
+        requestAnimationFrame(() => (document.querySelector<HTMLElement>(".comparisonDock button, .comparisonDock a") ?? document.getElementById("main-content"))?.focus())
       }} aria-label={locale === "pt" ? `Remover ${slug}` : `Remove ${slug}`}>
         {locale === "pt" ? "Remover" : "Remove"} {index + 1}
       </button>

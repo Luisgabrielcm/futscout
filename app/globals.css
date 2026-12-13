@@ -4416,7 +4416,8 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 
 /* Session exploration keeps controls in document flow, including mobile keyboards. */
 .sessionNeighbours { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; }
-.comparisonDock { position:sticky; bottom:0; z-index:20; display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; background:#141a16; color:#f0e9d2; padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-top:1px solid #4b6050; }
+.comparisonDock { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; background:#141a16; color:#f0e9d2; padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-top:1px solid #4b6050; }
+body:has(.comparisonDock) .siteShell { padding-bottom:calc(8rem + env(safe-area-inset-bottom)); }
 .comparisonDock ul { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; margin:0; padding:0; }
 .comparisonDock button,.comparisonDock a { min-height:44px; display:inline-flex; align-items:center; padding:.5rem; }
 .explorationGoals { margin:2rem 0; }
