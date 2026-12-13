@@ -62,7 +62,7 @@ test("REAL-only cards and profiles show the real loan while GAME and national fi
   assert.match(renderToStaticMarkup(createElement(Card, props)), /Emprestado pelo/)
   const game = renderToStaticMarkup(createElement(Card, { ...props, transferContext: "GAME" }))
   assert.match(game, /Legacy club/); assert.doesNotMatch(game, /Benfica|Emprestado pelo/)
-  const { default: RealHeader } = loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {})
+  const { default: RealTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerRealTeams")>("app/components/PlayerRealTeams.tsx", {})
   const header = renderToStaticMarkup(createElement(RealTeams, { locale: "pt", player: { id: "synthetic", slug: "synthetic", name: "Synthetic loan", imageUrl: null, nationality: null,
     eaCatalogClub: null, approvedCurrentClub: null, transferContexts: views } }))
   assert.match(header, /Benfica/); assert.match(header, /Manchester City/)
