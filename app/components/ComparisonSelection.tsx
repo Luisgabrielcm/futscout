@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { parsePlayersParam, playersHref } from "../../lib/playerSelections"
+import { trackGrowthAction } from "../../lib/growthAnalytics"
 import { playerCatalogContext } from "../../lib/connectedNavigation"
 
 export default function ComparisonSelection({ locale = "pt" }: LocaleProps = {}) {
@@ -17,6 +18,7 @@ export default function ComparisonSelection({ locale = "pt" }: LocaleProps = {})
   const slugs = requested.length ? requested : selection.slugs
   const { ready, toggle } = selection
   function remove(slug: string) {
+    trackGrowthAction("compare_remove")
     const remaining = slugs.filter(candidate => candidate !== slug)
     for (const selected of selection.slugs) if (!remaining.includes(selected)) toggle(selected)
     for (const selected of remaining) if (!selection.slugs.includes(selected)) toggle(selected)
