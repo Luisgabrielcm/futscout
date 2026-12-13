@@ -69,10 +69,15 @@ function ConfiguredMeasurement({ locale, id }: { locale: Locale; id: string }) {
       const action = event.target.closest("[data-growth-event]")?.getAttribute("data-growth-event")
       if (isGrowthAction(action)) analytics.action(action)
     }
+    const onSubmit = (event: SubmitEvent) => {
+      const action = event.target instanceof HTMLFormElement ? event.target.getAttribute("data-growth-submit") : null
+      if (isGrowthAction(action)) analytics.action(action)
+    }
     const onAction = (event: Event) => analytics.action((event as CustomEvent<unknown>).detail)
     document.addEventListener("click", onClick)
+    document.addEventListener("submit", onSubmit)
     window.addEventListener(GROWTH_EVENT, onAction)
-    return () => { document.removeEventListener("click", onClick); window.removeEventListener(GROWTH_EVENT, onAction) }
+    return () => { document.removeEventListener("submit", onSubmit); document.removeEventListener("click", onClick); window.removeEventListener(GROWTH_EVENT, onAction) }
   }, [allowed, loaded, analytics])
   useEffect(() => () => analytics.stop(), [analytics])
 
