@@ -12,7 +12,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
     'next/navigation': `import {useSyncExternalStore,useMemo} from 'react';
       const subscribe = callback => {addEventListener('popstate',callback);return()=>removeEventListener('popstate',callback)};
       const snapshot = () => location.pathname+location.search;
-      export function useRouter(){return {push:href=>{history.pushState(null,"",href);dispatchEvent(new PopStateEvent("popstate"))}}}
+      export function useRouter(){return {push:href=>{history.pushState(null,"",href);dispatchEvent(new PopStateEvent("popstate"))},replace:href=>{history.replaceState(null,"",href);dispatchEvent(new PopStateEvent("popstate"))}}}
       export function usePathname(){return useSyncExternalStore(subscribe,snapshot).split('?')[0]}
       export function useSearchParams(){const value=useSyncExternalStore(subscribe,snapshot);return useMemo(()=>new URLSearchParams(value.split('?')[1]||''),[value])}`,
     'next/link': `import React from 'react';
@@ -38,7 +38,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       import React,{StrictMode} from 'react';import{createRoot}from'react-dom/client';
       import Link from 'next/link';import{usePathname}from'next/navigation';
       import Discovery from './app/components/PlayerDiscovery';import Recent from './app/components/RecentPlayers';
-      import Dock from './app/components/ComparisonDock';import Goals from './app/components/ExplorationGoals';import Continuity from './app/components/CatalogContinuity';
+      import Selection from './app/components/ComparisonSelection';import Dock from './app/components/ComparisonDock';import Goals from './app/components/ExplorationGoals';import Continuity from './app/components/CatalogContinuity';
       import Actions from './app/components/PlayerActions';import Measurement from './app/components/GrowthMeasurement';
       const measurementId=new URLSearchParams(location.search).get('measurement')==='off'?undefined:'G-TEST12345A';
       function Fixture(){const path=usePathname();const locale=path.startsWith('/en/')?'en':'pt';
@@ -48,7 +48,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
           <nav aria-label="Test navigation"><Link href={'/'+locale+'/jogadores/fixture-a'}>Fixture A</Link>
             <Link href={'/'+locale+'/jogadores/fixture-b'}>Fixture B</Link></nav>
           {current&&<><Actions locale={locale} {...current}/><Discovery locale={locale} position="MC" leagueSlug="fixture-league"/></>}
-          <Recent locale={locale} current={current}/><Goals locale={locale} fcIqAvailable={true}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
+          {path.endsWith("/comparar")&&<Selection locale={locale}/>}<Recent locale={locale} current={current}/><Goals locale={locale} fcIqAvailable={true}/></main><Dock locale={locale}/><Continuity/><Measurement locale={locale} measurementId={measurementId}/></>}
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })

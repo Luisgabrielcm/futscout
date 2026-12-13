@@ -185,7 +185,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       delete attributes.prefetch
       return createElement("a", { ...attributes, href }, children)
     }
-    if (name === "next/navigation" && !Object.hasOwn(allowed, name)) return { useRouter: () => ({ push: () => {} }) }
+    if (name === "next/navigation" && !Object.hasOwn(allowed, name)) return { useRouter: () => ({ push: () => {}, replace: () => {} }), useSearchParams: () => new URLSearchParams() }
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
