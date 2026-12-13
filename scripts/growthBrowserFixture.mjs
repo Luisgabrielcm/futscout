@@ -25,13 +25,17 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
         useEffect(()=>{const script=document.createElement('script');script.src=src;script.id=id;
           script.onload=()=>ready.current?.();document.body.append(script);return()=>script.remove();
         },[src,id]);return null}`,
+    'next/image': `import React from 'react';
+      export default function Image({src,alt,width,height,className,style,loading,onError,onLoad}){
+        return <img src={typeof src==='string'?src:src?.src} alt={alt} width={width} height={height}
+          className={className} style={style} loading={loading} onError={onError} onLoad={onLoad}/>}`,
   }
   const result = await build({
     absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', target: 'es2020', jsx: 'automatic', logLevel: 'silent',
     define: { 'process.env.NODE_ENV': '"development"' },
     plugins: [{ name: 'offline-growth-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
-      builder.onResolve({ filter: /^next\/(link|script|navigation)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
+      builder.onResolve({ filter: /^next\/(link|script|navigation|image)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
       builder.onLoad({ filter: /.*/, namespace: 'growth-framework' }, args => ({ contents: modules[args.path], loader: 'jsx', resolveDir: root }))
     } }],
     stdin: { resolveDir: root, loader: 'tsx', contents: `
