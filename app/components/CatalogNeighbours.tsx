@@ -6,7 +6,7 @@ import type { Locale } from "../../lib/i18n"
 export default async function CatalogNeighbours({ slug, context, locale }: {
   slug: string; context: string; locale: Locale
 }) {
-  const result = await getCatalogNeighbours(slug, context, locale)
+  const result = await getCatalogNeighbours(slug, context, locale).catch(() => null)
   if (!result) return null
   return <nav className="sessionNeighbours" aria-label={locale === "pt" ? "Resultados da pesquisa" : "Search results"}>
     {result.previous && <Link href={playerProfileHref(locale, result.previous.slug, result.previous.context)}

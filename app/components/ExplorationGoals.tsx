@@ -10,10 +10,10 @@ export default function ExplorationGoals({ locale, fcIqAvailable = false }: { lo
   </select></label>
   return <section className="explorationGoals" aria-labelledby="exploration-goals">
     <h2 id="exploration-goals">{pt ? "Encontre jogadores para seu plano" : "Find players for your plan"}</h2>
-    <p>{pt ? "Filtros Game · valores em EUR" : "Game filters · values in EUR"}</p>
+    <p>{pt ? "Valor de mercado Vida Real · salário Game · EUR" : "Real Life market value · Game wage · EUR"}</p>
     <div className="playerDiscoveryGrid">
       <form action={localizedHref(locale, "/jogadores")} data-growth-event="goal_value">
-        <input type="hidden" name="economicContext" value="GAME" />
+        <input type="hidden" name="economicContext" value="REAL" />
         <label>{pt ? "Valor de mercado até (€)" : "Market value up to (€)"}<input type="number" name="maxValue" defaultValue="5000000" min="1" max="1000000000" /></label>
         <button>{pt ? "Pesquisar" : "Search"}</button>
       </form>
