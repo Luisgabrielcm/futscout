@@ -4,6 +4,9 @@ import { isPlayerSlug, parsePlayersParam } from "./playerSelections"
 export const GROWTH_EVENT = "futscout:growth-action"
 export const ANALYTICS_PREFERENCE_KEY = "futscout:analytics-consent:v1"
 export const GROWTH_ACTIONS = [
+  "result_previous", "result_next", "compare_replace", "compare_dock_open",
+  "goal_value", "goal_youth", "goal_wage", "goal_role",
+  "discovery_value", "discovery_wage", "discovery_role", "explore_club", "explore_squad", "explore_league",
   "discovery_position", "discovery_youth", "discovery_league", "recent_player_open",
   "profile_open", "compare_open", "favorite_add", "favorite_remove", "compare_add", "compare_remove",
 ] as const

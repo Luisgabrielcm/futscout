@@ -4413,3 +4413,15 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 @media (max-width: 720px) {
   .playerRealLifeHeader .realHeaderEconomics dd { font-size: 14px; }
 }
+
+/* Session exploration keeps controls in document flow, including mobile keyboards. */
+.sessionNeighbours { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; }
+.comparisonDock { position:sticky; bottom:0; z-index:20; display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; background:#141a16; color:#f0e9d2; padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-top:1px solid #4b6050; }
+.comparisonDock ul { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; margin:0; padding:0; }
+.comparisonDock button,.comparisonDock a { min-height:44px; display:inline-flex; align-items:center; padding:.5rem; }
+.explorationGoals { margin:2rem 0; }
+.explorationGoals form { display:grid; gap:.75rem; padding:1rem; border:1px solid #4b6050; border-radius:.75rem; min-width:0; }
+.explorationGoals label { display:grid; gap:.4rem; }
+.explorationGoals input,.explorationGoals select { width:100%; min-width:0; max-width:100%; padding:.5rem; }
+[data-last-viewed="true"] { outline:2px solid #a4d18a; outline-offset:3px; }
+@media(max-width:640px) { body:has(input:focus,textarea:focus,select:focus) .comparisonDock { position:static; } }

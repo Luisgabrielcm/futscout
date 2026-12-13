@@ -36,6 +36,7 @@ export const NUMERIC_FILTER_LIMITS = {
 
 type NumericFilter = keyof typeof NUMERIC_FILTER_LIMITS
 export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
+  excludeSlug?: string
   fcIq?: number
   search?: string
   position?: PlayerPosition
@@ -87,6 +88,7 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
   const sort = textValue(input.sort)
   return {
     ...numeric,
+    excludeSlug: /^[a-z0-9][a-z0-9-]{0,159}$/.test(textValue(input.excludeSlug) ?? "") ? textValue(input.excludeSlug) : undefined,
     fcIq: textValue(input.membershipContext) !== 'REAL' && textValue(input.economicContext) !== 'REAL' && FC_IQ_CODES[Number(firstValue(input.fcIq))] ? Number(firstValue(input.fcIq)) : undefined,
     search: textValue(input.search),
     position: POSITIONS.find((item) => item === position),

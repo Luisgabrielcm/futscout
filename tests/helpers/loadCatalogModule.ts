@@ -96,6 +96,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
+    if (name.endsWith("/CatalogNeighbours") && !Object.hasOwn(allowed, name)) return { __esModule: true, default: () => null }
     const presentation: Record<string, unknown> = {
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
       'lib/realEconomicGaps': realEconomicGaps,
@@ -166,7 +167,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
-    if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
+    if (component && ["PlayerDiscovery", "RecentPlayers", "ExplorationGoals", "ReplaceComparison"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/PlayerClubContexts.tsx", {})
@@ -182,6 +183,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       delete attributes.prefetch
       return createElement("a", { ...attributes, href }, children)
     }
+    if (name === "next/navigation" && !Object.hasOwn(allowed, name)) return { useRouter: () => ({ push: () => {} }) }
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }

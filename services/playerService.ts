@@ -174,6 +174,7 @@ export async function getPlayers(
   const where:
     Prisma.PlayerWhereInput = {
       eaImportVisibility: "PUBLIC",
+      ...(params.excludeSlug ? { slug: { not: params.excludeSlug } } : {}),
       ...(scope?.clubId ? { clubId: scope.clubId } : {}),
       ...(scope?.nationalities ? { nationality: { in: scope.nationalities } } : {}),
     }

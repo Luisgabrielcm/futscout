@@ -17,6 +17,7 @@ import { publicClause, publicContractUntil, publicEconomicOverlay } from "../../
 import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
+import CatalogNeighbours from "../../../components/CatalogNeighbours"
 import PlayerDiscovery from "../../../components/PlayerDiscovery"
 import RecentPlayers from "../../../components/RecentPlayers"
 import PlayerAttributes from "../../../components/PlayerAttributes"
@@ -41,7 +42,9 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const locale = requireLocale(routeLocale ?? "pt")
   const profile = await getPlayerBySlug(slug)
   if (!profile) notFound()
-  const catalogContext = playerCatalogContext((await searchParams)?.catalog)
+  const rawCatalog = (await searchParams)?.catalog
+  const catalogContext = playerCatalogContext(rawCatalog)
+  const neighbourContext = catalogContext || (rawCatalog === "page=1" ? "page=1" : "")
   const returnHref = playerCatalogReturnHref(locale, catalogContext)
   const returnLabel = t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")
   const GenericEconomicSection = globalThis.process?.env.GENERIC_ECONOMICS_READ_ENABLED === "1"
@@ -82,12 +85,15 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const research = (await readResearchEconomics([player.id])).get(player.id)
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
+  const gameEconomics = await readFC27Economics(player.id, "GAME")
   return <main className="playerPage gameProfile">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
-    <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
+    <CatalogNeighbours locale={locale} slug={slug} context={neighbourContext} />
+    <a href="#player-discovery-title" className="backButton">{locale === "pt" ? "Explorar alternativas" : "Explore alternatives"}</a>
+    <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: gameEconomics }} valueContext="career-mode" wage={wage}
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
     <PlayerQuickProfile locale={locale} player={player} />
     <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
@@ -121,7 +127,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
     <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
-    <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
+    <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} player={player} gameEconomics={gameEconomics} />
     <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
   </main>
 }

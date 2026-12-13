@@ -1,0 +1,32 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
+import { localizedHref, type Locale } from "../../lib/i18n"
+import { playersHref } from "../../lib/playerSelections"
+import { usePlayerSelections } from "./usePlayerSelections"
+import { trackGrowthAction } from "../../lib/growthAnalytics"
+
+export default function ComparisonDock({ locale }: { locale: Locale }) {
+  const selection = usePlayerSelections("comparison")
+  const pathname = usePathname()
+  const search = useSearchParams()
+  const catalog = search.get("catalog")
+  const href = playersHref("/comparar", selection.slugs) + (catalog ? "&" + new URLSearchParams({ catalog }) : "")
+  if (!selection.ready || !selection.slugs.length || pathname.endsWith("/comparar")) return null
+  return <aside className="comparisonDock" aria-label={locale === "pt" ? "Jogadores selecionados" : "Selected players"}>
+    <strong aria-live="polite">{selection.slugs.length}/2</strong>
+    <ul>{selection.slugs.map((slug, index) => <li key={slug}>
+      <button type="button" onClick={() => {
+        selection.toggle(slug)
+        trackGrowthAction("compare_remove")
+      }} aria-label={locale === "pt" ? `Remover ${slug}` : `Remove ${slug}`}>
+        {locale === "pt" ? "Remover" : "Remove"} {index + 1}
+      </button>
+    </li>)}</ul>
+    {selection.slugs.length === 2
+      ? <Link href={localizedHref(locale, href)} data-growth-event="compare_dock_open">
+        {locale === "pt" ? "Comparar" : "Compare"}</Link>
+      : <Link href={localizedHref(locale, "/jogadores")}>{locale === "pt" ? "Escolher outro jogador" : "Choose another player"}</Link>}
+  </aside>
+}

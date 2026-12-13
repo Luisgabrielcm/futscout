@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -146,3 +148,31 @@ test('browser: consent, route views, action events and revocation use real React
     assert.equal(requests.length, 1)
   })
 })
+
+for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
+  test(`session exploration ${locale} ${width}px: goals and comparison dock`, { timeout: 60000 }, async () => {
+    await withBrowser({ width, height: 900 }, async ({ page, origin, requests }) => {
+      await page.goto(`${origin}/${locale}/jogadores/fixture-a?measurement=off`)
+      await page.locator('.playerActionButtons button').nth(1).click()
+      await page.locator('.comparisonDock').waitFor()
+      assert.equal(await page.locator('.comparisonDock strong').textContent(), '1/2')
+      await navigate(page, 'Fixture B')
+      await page.locator('.playerActionButtons button').nth(1).click()
+      assert.equal(await page.locator('.comparisonDock strong').textContent(), '2/2')
+      const compare = page.locator('.comparisonDock a')
+      assert.match(await compare.getAttribute('href'), /players=fixture-a,fixture-b/)
+      await page.locator('.comparisonDock button').nth(0).click()
+      assert.equal(await page.locator('.comparisonDock strong').textContent(), '1/2')
+      assert.equal(await page.locator('.explorationGoals form').count(), 4)
+      const salary = page.locator('.explorationGoals form').nth(2)
+      await salary.locator('input[name="maxWeeklyWage"]').fill('18000')
+      assert.equal(await salary.locator('input[name="economicContext"]').inputValue(), 'GAME')
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      if (process.env.SESSION_SCREENSHOT_DIR) {
+        await mkdir(process.env.SESSION_SCREENSHOT_DIR, { recursive: true })
+        await page.screenshot({ path: join(process.env.SESSION_SCREENSHOT_DIR, `session-${locale}-${width}.png`), fullPage: true })
+      }
+      assert.deepEqual(requests, [])
+    })
+  })
+}

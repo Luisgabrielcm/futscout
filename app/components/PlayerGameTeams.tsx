@@ -2,7 +2,7 @@ import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
 import { getCountryFlag } from "../../lib/countryFlags"
 import { displayPosition } from "../../lib/i18n/presentation"
-import { entityHref, nationalityHref } from "../../lib/connectedNavigation"
+import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
 import Link from "next/link"
@@ -49,10 +49,14 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
     <div className="gameProfileColumns">
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
-        {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
+        {clubHref ? <Link className="gameTeamIdentity" href={clubHref} data-growth-event="explore_club">{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
+        {clubHref && <nav className="sessionNeighbours" aria-label={pt ? "Explorar elenco Game" : "Explore Game squad"}>
+          <Link href={clubHref + "#club-roster"} data-growth-event="explore_squad">{pt ? "Ver elenco" : "View squad"}</Link>
+          {'id' in (club ?? {}) && typeof (club as { id?: string })?.id === "string" && <Link href={relatedPlayersHref(locale, { membershipContext: "GAME", currentClub: (club as { id: string }).id, position: player.position, excludeSlug: player.slug })} data-growth-event="explore_squad">{pt ? "Mesma posição no clube" : "Same position at club"}</Link>}
+        </nav>}
         {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
-          {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
+          {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref} data-growth-event="explore_league">{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
       </div>
       <div>

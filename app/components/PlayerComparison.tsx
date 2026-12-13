@@ -3,6 +3,7 @@ import EstimatedValueNote from './EstimatedValueNote'
 
 import Link from "next/link"
 import PlayerImage from "./PlayerImage"
+import ReplaceComparison from "./ReplaceComparison"
 import PlayerActions from "./PlayerActions"
 import type { SelectedPlayer } from "../../types/playerSelection"
 import { comparisonAttribute, higherValue } from "../../lib/playerComparison"
@@ -46,6 +47,7 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
         {players.map((player, index) => <th scope="col" key={player.id}>
           <PlayerImage locale={locale} src={player.image} alt={player.name} className="comparisonPhoto" fallbackClassName="comparisonPhoto directoryBadgeFallback" />
           <Link href={localizedHref(locale, `/jogadores/${encodeURIComponent(player.slug)}`)}>{player.name}</Link>
+          <ReplaceComparison locale={locale} otherSlug={players[index === 0 ? 1 : 0].slug} name={player.name} position={player.position} />
           <span className="comparisonClub">{!zeroGameEconomics[index] && player.club && <ClubBadge locale={locale} name={player.club} asset={player.clubAsset} size="small" />}{zeroGameEconomics[index] ? locale === "pt" ? "Agente livre" : "Free agent" : player.club ?? t(locale, "Sem clube")}</span><span>{player.position}</span>
         </th>)}
       </tr></thead>

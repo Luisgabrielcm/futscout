@@ -8,6 +8,7 @@ import {
   getFeaturedPlayers,
 } from "../../services/playerService"
 
+import ExplorationGoals from "../components/ExplorationGoals"
 import HomeSearch from "../components/HomeSearch"
 import PlayerCard from "../components/PlayerCard"
 
@@ -53,6 +54,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
           </div>
         </section>
 
+        <ExplorationGoals locale={locale} />
         {/* ESTATÍSTICAS */}
 
         <section className="stats">

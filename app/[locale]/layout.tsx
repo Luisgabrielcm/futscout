@@ -6,6 +6,8 @@ import SiteNav from "../components/SiteNav"
 import { t, localeTags } from "../../lib/i18n"
 import { isLocale } from "../../lib/i18n/config"
 import { Suspense } from "react"
+import ComparisonDock from "../components/ComparisonDock"
+import CatalogContinuity from "../components/CatalogContinuity"
 import GrowthMeasurement from "../components/GrowthMeasurement"
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> }
@@ -29,6 +31,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <div className="siteContent" id="main-content" tabIndex={-1}>{children}</div>
       </div>
       <Suspense fallback={null}>
+        <ComparisonDock locale={locale} />
+        <CatalogContinuity />
         <GrowthMeasurement locale={locale} measurementId={globalThis.process?.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
       </Suspense>
     </body>

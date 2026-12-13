@@ -33,7 +33,7 @@ jobs:
       - name: Focused profile readiness regression
         run: PROFILE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/profile-browser/node_modules/playwright/index.mjs" node --test scripts/profileReadiness.test.mjs scripts/profileEconomicPresentation.test.mjs
       - name: Offline growth journeys in Chromium
-        run: PROFILE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/profile-browser/node_modules/playwright/index.mjs" node --test scripts/growthJourney.test.mjs
+        run: SESSION_SCREENSHOT_DIR="$RUNNER_TEMP/session-screenshots" PROFILE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/profile-browser/node_modules/playwright/index.mjs" node --test scripts/growthJourney.test.mjs
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
