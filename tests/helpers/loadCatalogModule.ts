@@ -1,3 +1,4 @@
+import * as realCompetitionSeason from '../../lib/realCompetitionSeason'
 import * as ownerEconomicCompletion from '../../lib/economicData/ownerEconomicCompletion'
 import * as realEconomicGaps from '../../lib/realEconomicGaps'
 import * as fc27PriorityPolicy from '../../lib/fc27PriorityPolicy'
@@ -185,6 +186,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
+    if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }

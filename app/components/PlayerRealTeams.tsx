@@ -53,14 +53,17 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
         {slug && club ? <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(slug)}`)}>{club.name}</Link>
           : <strong>{club?.name ?? labels[state] ?? labels.UNKNOWN}</strong>}
       </div>
+      {/* No verified shirt assignment is supplied by the Real reader. Game 1199 is not a Real fallback. */}
+      <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
       <p className="realLeagueLabel">{en ? "League" : "Liga"}</p>
       {league?.slug ? <Link className="realHeaderLeague" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)}>
         <LeagueLogo locale={locale} name={league.name} asset={identified?.league.asset} size="small" />{league.name}
       </Link> : <span>{league?.name ?? "—"}</span>}
     </section>
 </div><div className="realNationality">
-    <h3>{en ? 'Nationality' : 'Nacionalidade'}</h3>
+    <h3>{en ? 'National team / nationality' : 'Seleção / nacionalidade'}</h3>
     <CountryFlag locale={locale} country={player.nationality} />
+    <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
     <p>{en ? 'Confederation' : 'Confederação'}: <strong>{code ? federations[code] ?? '—' : '—'}</strong></p>
     <p className="mutedText">{en ? 'National-team membership unconfirmed.' : 'Vínculo com a seleção não confirmado.'}</p>
     </div></div>
