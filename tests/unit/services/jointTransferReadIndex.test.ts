@@ -13,6 +13,7 @@ import * as scopeIds from "../../../lib/jointReadIds"
 import { encodeJointReadIds } from "../../../lib/jointReadIds"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { jointCatalogFilter } from "../../../lib/jointTransferCatalog"
+import * as compactIndex from "../../../lib/jointReadIndexSql"
 
 const date = "2026-11-17"
 function fixture(count = 361, scopeFile?: typeof import("../../../services/jointReadScopeFile.server")) {
@@ -51,10 +52,67 @@ function fixture(count = 361, scopeFile?: typeof import("../../../services/joint
   const reader = loadCatalogModule<typeof import("../../../services/jointTransferRead.server")>("services/jointTransferRead.server.ts", {
     "server-only": {}, "../lib/prisma": { prisma: db }, "../lib/clubContexts": { canonicalJson },
     "./jointReadScopeFile.server": scopeFile,
+    "../lib/jointReadIndexSql": compactIndex,
   })
   return { rows, index, env, queries, clubRows, reader, setAfterHeaders: (fn: () => void) => { afterHeaders = fn },
     db: db as unknown as NonNullable<Parameters<typeof reader.readJointTransferSelections>[1]> }
 }
+
+test("compact index authenticates unrequested pins on every cached point read, without a legacy fallback", async () => {
+  const f = fixture(5), requested = [f.rows[0].eaPlayerId]
+  let rawReads = 0
+  Object.assign(f.db, { $queryRaw: async (sql: { values: unknown[] }) => {
+    rawReads++
+    assert.deepEqual(sql.values[0], f.index.entries.map(e => e.eaId))
+    assert.deepEqual(sql.values.at(-1), requested)
+    const index: JointReadIndex = { ...f.index, entries: f.rows.map(r => ({ eaId: r.eaPlayerId,
+      selectionVersion: r.version, revisionId: r.revisionId, decisionReference: r.decisionReference,
+      payloadHash: r.revision.contentHash, snapshotId: r.revision.rosterReferenceId, snapshotHash: r.revision.rosterReference.contentHash })) }
+    return [{ root: jointHash(index), total: 5, distinctIds: 5, invalid: 0,
+      headers: index.entries.filter(e => requested.includes(e.eaId)) }]
+  } })
+  assert.equal((await f.reader.readJointTransferSelections(requested, f.db, f.env, date)).size, 1)
+  assert.equal((await f.reader.readJointTransferSelections(requested, f.db, f.env, date)).size, 1)
+  assert.equal(rawReads, 2)
+  assert.deepEqual(f.queries.map(q => q.kind), ["payloads", "clubs", "clubs"])
+  f.rows[4].version++
+  await assert.rejects(f.reader.readJointTransferSelections(requested, f.db, f.env, date), /APPROVED_INDEX_CHANGED/)
+  assert.equal(rawReads, 3)
+  assert.deepEqual(f.queries.map(q => q.kind), ["payloads", "clubs", "clubs"])
+})
+
+test("compact replies reject missing, duplicate, invalid and unknown pins before payloads", async () => {
+  const f = fixture(2), ids = f.index.entries.map(e => e.eaId), root = jointHash(f.index)
+  const reply = { root, total: 2, distinctIds: 2, invalid: 0, headers: f.index.entries.slice(0, 1) }
+  assert.equal(compactIndex.verifyCompactJointIndex([reply], ids, ids.slice(0, 1), root).size, 1)
+  for (const rows of [[], [reply, reply], [{ ...reply, total: 1 }], [{ ...reply, distinctIds: 1 }],
+    [{ ...reply, invalid: 1 }], [{ ...reply, root: "0".repeat(64) }], [{ ...reply, headers: [] }],
+    [{ ...reply, headers: [reply.headers[0], reply.headers[0]] }],
+    [{ ...reply, headers: [f.index.entries[1]] }]])
+    assert.throws(() => compactIndex.verifyCompactJointIndex(rows, ids, ids.slice(0, 1), root), /APPROVED_INDEX/)
+  Object.assign(f.db, { $queryRaw: async () => [{ ...reply, invalid: 1 }] })
+  await assert.rejects(f.reader.readJointTransferSelections(ids.slice(0, 1), f.db, f.env, date), /APPROVED_INDEX_SELECTIONS_CHANGED/)
+  assert.equal(f.queries.length, 0)
+  for (const [scope, requested] of [[[], ids], [[ids[0], ids[0]], [ids[0]]], [ids, ["999"]], [ids, []]])
+    assert.throws(() => compactIndex.compactJointIndexSql(scope, requested), /APPROVED_INDEX_SCOPE_CHANGED/)
+})
+
+test("compact authentication never replaces payload, snapshot or live-club identity validation", async () => {
+  for (const damage of ["version", "body", "snapshot", "club", "missing"] as const) {
+    const f = fixture(2), id = f.rows[0].eaPlayerId
+    Object.assign(f.db, { $queryRaw: async () => {
+      const response = [{ root: jointHash(f.index), total: 2, distinctIds: 2, invalid: 0,
+        headers: f.index.entries.slice(0, 1) }]
+      if (damage === "version") f.rows[0].version++
+      if (damage === "body") f.rows[0].revision.contentHash = "0".repeat(64)
+      if (damage === "snapshot") f.rows[0].revision.rosterReference.contentHash = "0".repeat(64)
+      if (damage === "club") f.clubRows[0].externalId = "999999"
+      if (damage === "missing") f.rows.splice(0, 1)
+      return response
+    } })
+    await assert.rejects(f.reader.readJointTransferSelections([id], f.db, f.env, date), /JOINT_/)
+  }
+})
 
 test("server scope file authenticates exact ordered IDs and existing DB pins before reading bodies", async () => {
   const ids = ["800001", "800002"], contents = Buffer.from(ids.join(","))
@@ -107,6 +165,13 @@ function transitionFixture() {
   const install = (rows: typeof f.rows) => f.rows.splice(0, f.rows.length, ...structuredClone(rows))
   return { ...f, before, after, rollback, roots, index, install }
 }
+
+test("authenticated transitions retain the existing fresh-header and race reconciliation path", async () => {
+  const f = transitionFixture()
+  Object.assign(f.db, { $queryRaw: async () => { throw Error("COMPACT_PATH_MUST_NOT_RUN_DURING_TRANSITION") } })
+  assert.equal((await f.reader.readJointTransferSelections([f.rows[0].eaPlayerId], f.db, f.env, date)).size, 1)
+  assert.deepEqual(f.queries.map(q => q.kind), ["headers", "payloads", "clubs"])
+})
 
 test("a transition requires exactly two distinct explicit additional roots in index mode", () => {
   const f = transitionFixture()

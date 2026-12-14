@@ -12,13 +12,14 @@ export type JointSelection = { payload: JointTransferPayload; views: ReturnType<
 // Process-local, bounded and partitioned by database client, approved root and UTC day.
 // Only immutable bodies/views are cached; mutable selection pins and club identities are always read again.
 const indexBodies = new WeakMap<object, Map<string, Map<string, JointSelection>>>()
+type JointDatabase = Pick<PrismaClient, "playerClubContextSelection" | "club"> & Partial<Pick<PrismaClient, "$queryRaw">>
 class ApprovedIndexReadRace extends Error {
   constructor() { super("JOINT_APPROVED_INDEX_SELECTIONS_CHANGED") }
 }
 
 // Deduplicate identical reads within one React server render only. Mutable pins
 // are authenticated again on the next request; this is not a shared data cache.
-export const readJointTransferSelections = cache(async function readJointTransferSelections(ids?: readonly (string | null)[], db: Pick<PrismaClient, "playerClubContextSelection" | "club"> = prisma,
+export const readJointTransferSelections = cache(async function readJointTransferSelections(ids?: readonly (string | null)[], db: JointDatabase = prisma,
   env: Readonly<Record<string, string | undefined>> = process.env, asOf = new Date().toISOString().slice(0, 10)): Promise<Map<string, JointSelection>> {
   const configured = jointReadConfiguration(env)
   if (!configured) return new Map()
@@ -38,15 +39,24 @@ export const readJointTransferSelections = cache(async function readJointTransfe
 })
 
 async function readAuthenticatedSelections(ids: readonly (string | null)[] | undefined,
-  db: Pick<PrismaClient, "playerClubContextSelection" | "club">, env: Readonly<Record<string, string | undefined>>,
+  db: JointDatabase, env: Readonly<Record<string, string | undefined>>,
   asOf: string, config: Exclude<JointReadConfiguration, { source: "DATABASE_INDEX_FILE" }>): Promise<Map<string, JointSelection>> {
   const configuredIds = config.source === "INLINE" ? config.manifest.entries.map(e => e.eaId) : config.eaIds
   const requested = ids ? new Set(ids) : null
   if (requested && !configuredIds.some(id => requested.has(id))) return new Map()
+  const queryIds = config.source === "DATABASE" ? configuredIds : configuredIds.filter(id => !requested || requested.has(id))
   let indexEntries: Map<string, JointReadIndexEntry> | null = null
   let cacheKey: string | null = null
   let cached: Map<string, JointSelection> | undefined
-  if (config.source === "DATABASE_INDEX") {
+  if (config.source === "DATABASE_INDEX" && !config.transitionHashes && db.$queryRaw) {
+    // A single PostgreSQL snapshot authenticates every pin, including unrequested players.
+    // Only requested metadata crosses the wire. Payload and live-club checks below are unchanged.
+    const { compactJointIndexSql, verifyCompactJointIndex } = await import("../lib/jointReadIndexSql")
+    const rows = await db.$queryRaw<import("../lib/jointReadIndexSql").CompactJointIndex[]>(compactJointIndexSql(configuredIds, queryIds))
+    indexEntries = verifyCompactJointIndex(rows, configuredIds, queryIds, config.manifestHash)
+    cacheKey = `${config.manifestHash}:${asOf}`
+    cached = indexBodies.get(db)?.get(cacheKey)
+  } else if (config.source === "DATABASE_INDEX") {
     // One bounded metadata query authenticates the entire selection set. No JSON payload column is loaded here.
     const headers = await db.playerClubContextSelection.findMany({ where: {
       eaPlayerId: { in: configuredIds }, player: { eaImportVisibility: "PUBLIC" },
@@ -72,7 +82,6 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     cached = indexBodies.get(db)?.get(cacheKey!)
   }
   // A root hash authenticates the whole ordered set, even for a single-profile request.
-  const queryIds = config.source === "DATABASE" ? configuredIds : configuredIds.filter(id => !requested || requested.has(id))
   const missingIds = cacheKey ? queryIds.filter(id => !cached?.has(id)) : queryIds
   const rows = missingIds.length ? await db.playerClubContextSelection.findMany({ where: {
     eaPlayerId: { in: missingIds }, player: { eaImportVisibility: "PUBLIC" },
