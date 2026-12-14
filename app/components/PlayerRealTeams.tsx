@@ -20,7 +20,11 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
   const identified = club && approved && ("id" in club && club.id === approved.id) ? approved : null
   const bound = real?.playingClub as BoundClub | null | undefined
   const slug = identified?.slug ?? (state === "CLUB" ? bound?.slug : null)
-  const league = identified?.league ?? (state === "CLUB" ? bound?.league : null)
+  const registry = club && "id" in club && player.realTeamAssets?.clubId === club.id ? player.realTeamAssets : null
+  const league = identified?.league ?? registry?.leagueContext ?? (state === "CLUB" ? bound?.league : null)
+  const clubAsset = registry && registry.club?.entityId === registry?.clubId ? registry?.club : identified?.asset
+  const leagueAsset = registry && league && "id" in league && registry?.leagueId === league.id && registry?.league?.entityId === league.id
+    ? registry.league : identified?.league.asset
   const loanStatus = real?.loanStatus ? (en ? {
     PENDING_VERIFICATION: "Under review", RETURN_CONFIRMED: "Return confirmed", PERMANENT_CONFIRMED: "Permanent transfer confirmed", ENDED_CONFIRMED: "Loan ended", ACTIVE: "Active loan", ACTIVE_IN_SNAPSHOT: "Active loan", UNKNOWN: "Unconfirmed",
   } : {
@@ -49,7 +53,7 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
     <section className="realHeaderClub" aria-label={en ? "Real-world club" : "Clube na vida real"}>
       <h3>{en ? "Club" : "Clube"}</h3>
       <div className="realHeaderClubIdentity">
-        <ClubLogo locale={locale} name={club?.name ?? labels[state] ?? labels.UNKNOWN} asset={identified?.asset} size="medium" />
+        <ClubLogo locale={locale} name={club?.name ?? labels[state] ?? labels.UNKNOWN} asset={clubAsset} size="medium" />
         {slug && club ? <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(slug)}`)}>{club.name}</Link>
           : <strong>{club?.name ?? labels[state] ?? labels.UNKNOWN}</strong>}
       </div>
@@ -57,8 +61,10 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
       <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
       <p className="realLeagueLabel">{en ? "League" : "Liga"}</p>
       {league?.slug ? <Link className="realHeaderLeague" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)}>
-        <LeagueLogo locale={locale} name={league.name} asset={identified?.league.asset} size="small" />{league.name}
-      </Link> : <span>{league?.name ?? "—"}</span>}
+        <LeagueLogo locale={locale} name={league.name} asset={leagueAsset} size="small" />{league.name}
+      </Link> : league ? <span className="realHeaderLeague">
+        <LeagueLogo locale={locale} name={league.name} asset={leagueAsset} size="small" />{league.name}
+      </span> : <span>—</span>}
     </section>
 </div><div className="realNationality">
     <h3>{en ? 'National team / nationality' : 'Seleção / nacionalidade'}</h3>
