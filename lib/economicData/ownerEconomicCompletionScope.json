@@ -2612,6 +2612,225 @@
         "SOURCE_CLUB_EQUALS_CURRENT_VALIDATED_CONTEXT"
       ],
       "ownerDecision": "EXACT_PUBLISHED_REAL_REFERENCE_IN_COMPATIBLE_GAME_CONTEXT"
+    },
+    {
+      "playerId": "db79789c-84bd-49d8-8175-f1b19033e0d2",
+      "eaId": "82948",
+      "birthDate": "2007-05-30",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2030,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "82948",
+        "revisionId": "joint-transfer:82948:8bf736795d0c32a5bfb56c53832993936b7b88b2a40af6b6bc26a9613d56b7b1",
+        "version": 2,
+        "revision": {
+          "contentHash": "8bf736795d0c32a5bfb56c53832993936b7b88b2a40af6b6bc26a9613d56b7b1"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "237",
+      "contractYear": 2030,
+      "context": "GAME",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "1c5d9c64d48b6b063d311879b4774dd5c5226fc52262b5bc8eafdc74511ec587"
+    },
+    {
+      "playerId": "30deff72-c1e9-4bc1-a95d-ea76684a61ef",
+      "eaId": "85894",
+      "birthDate": "2008-03-26",
+      "legacyClubId": "cmt99o0850056ugucu4ehsc23",
+      "nativeContractYear": 2031,
+      "amount": "25000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "85894",
+        "revisionId": "joint-transfer:85894:d734c360af0960294e7c66ade54b7fd53b49250704d04c6597471e9d4413ca6f",
+        "version": 2,
+        "revision": {
+          "contentHash": "d734c360af0960294e7c66ade54b7fd53b49250704d04c6597471e9d4413ca6f"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "236",
+      "contractYear": 2031,
+      "context": "GAME",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "36ae70482bb1190fb70d9ffc9ea30dcb13d819eb686e16abfec6182fec5c5535"
+    },
+    {
+      "playerId": "cmt9apd9e004z2kuczw7prn78",
+      "eaId": "229391",
+      "birthDate": "1995-07-09",
+      "legacyClubId": "cmt9b1x0i006oukucxkmpid6k",
+      "nativeContractYear": 2030,
+      "amount": "50000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "229391",
+        "revisionId": "joint-transfer:229391:0484f69bf81713e49587c6ad673261ff21176d40940ad53721f5d7efb9596d2e",
+        "version": 1,
+        "revision": {
+          "contentHash": "0484f69bf81713e49587c6ad673261ff21176d40940ad53721f5d7efb9596d2e"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "234",
+      "contractYear": 2030,
+      "context": "GAME",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "0e4ce81a9f18d934961a42883dc8445aa552deb3ba523550270c8dcf9d1a4623"
+    },
+    {
+      "playerId": "cmt9bhv8h013jukuccutut53j",
+      "eaId": "259913",
+      "birthDate": "2002-09-01",
+      "legacyClubId": "cmt9b1x0i006oukucxkmpid6k",
+      "nativeContractYear": 2030,
+      "amount": "80000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "259913",
+        "revisionId": "joint-transfer:259913:4cfae1b8ad1c49a0411e39e149f3d67c25dfa2969be1183541dcb0270520025f",
+        "version": 2,
+        "revision": {
+          "contentHash": "4cfae1b8ad1c49a0411e39e149f3d67c25dfa2969be1183541dcb0270520025f"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "234",
+      "contractYear": 2030,
+      "context": "GAME",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "3219fa6f6c7e39d00d3043e627520598fa1f979a990ea47a39746d6633f725d3"
+    },
+    {
+      "playerId": "ce2c7552-bac4-4d5f-827c-41af61cd8b5b",
+      "eaId": "279144",
+      "birthDate": "2008-03-18",
+      "legacyClubId": "cmt9b1x0i006oukucxkmpid6k",
+      "nativeContractYear": 2027,
+      "amount": "30000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "279144",
+        "revisionId": "joint-transfer:279144:2a2def8056dbd6c50d076dd0511d84374d18219582cd646196b14ff7eb4120b0",
+        "version": 2,
+        "revision": {
+          "contentHash": "2a2def8056dbd6c50d076dd0511d84374d18219582cd646196b14ff7eb4120b0"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "234",
+      "contractYear": 2027,
+      "context": "GAME",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "af2fabc050420c284c7adb6f9a6da03d18abe8981a8c4f929590a75bef767624"
+    }
+  ],
+  "realClauseReferences": [
+    {
+      "playerId": "db79789c-84bd-49d8-8175-f1b19033e0d2",
+      "eaId": "82948",
+      "birthDate": "2007-05-30",
+      "legacyClubId": "cmt99qp6f00aluguc2e0o7o84",
+      "nativeContractYear": 2030,
+      "amount": "60000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "82948",
+        "revisionId": "joint-transfer:82948:8bf736795d0c32a5bfb56c53832993936b7b88b2a40af6b6bc26a9613d56b7b1",
+        "version": 2,
+        "revision": {
+          "contentHash": "8bf736795d0c32a5bfb56c53832993936b7b88b2a40af6b6bc26a9613d56b7b1"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "237",
+      "contractYear": 2030,
+      "context": "REAL",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "33886636cea17e9bd6889eec6915a51f364d3788fa609bb4638fba51f5609dc7"
+    },
+    {
+      "playerId": "cmt9apd9e004z2kuczw7prn78",
+      "eaId": "229391",
+      "birthDate": "1995-07-09",
+      "legacyClubId": "cmt9b1x0i006oukucxkmpid6k",
+      "nativeContractYear": 2030,
+      "amount": "50000000",
+      "currency": "EUR",
+      "clubSelection": {
+        "eaPlayerId": "229391",
+        "revisionId": "joint-transfer:229391:0484f69bf81713e49587c6ad673261ff21176d40940ad53721f5d7efb9596d2e",
+        "version": 1,
+        "revision": {
+          "contentHash": "0484f69bf81713e49587c6ad673261ff21176d40940ad53721f5d7efb9596d2e"
+        }
+      },
+      "sourceContext": "GAME",
+      "verifiedRealContract": false,
+      "nativeSaveSHA256": "877e15c8cc9a98bb1f9c34357940b8e3f4a28312cf97ade1d82aed8591987ea7",
+      "sourceSave": "Economico C",
+      "squadVersion": null,
+      "versionEvidence": "SAVE_SHA256_IDENTIFIES_EXACT_SOURCE; NUMBERED_SQUAD_VERSION_NOT_PROVEN",
+      "sourceField": "players.releaseclause/pSzm",
+      "sourceTableSHA256": "a376f95ccd8397d62bc7edf125a7ae60c1cd47d56da701a6b28e9d6a00d69fd8",
+      "currencyEvidence": "USER_CONFIRMED_ECONOMICO_C_EUR; STRUCTURAL_FIELD_VALUE_NOT_INDIVIDUALLY_UI_CONFIRMED",
+      "contextClubEA": "234",
+      "contractYear": 2030,
+      "context": "REAL",
+      "eligibility": "EXACT_EA_ID_APPROVED_BIRTHDATE_SAME_CLUB_SAME_CONTRACT_YEAR_NO_LOAN_NO_EXISTING_CLAUSE",
+      "evidenceRef": "7a9b15810b6b222e5e5f6ef3d1082a48ec8e5bbe55828c498dc13aa1321496c8"
     }
   ]
 }

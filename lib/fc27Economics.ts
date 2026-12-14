@@ -37,7 +37,7 @@ export function fc27PublicationReady(gate: FC27Gate) {
 export type CareerEconomicView = Readonly<{
   salary: { amount: number; currency: string; period: 'WEEK' } | null;
   contractYear: number | null;
-  clause: { status: 'YES' | 'UNKNOWN'; amount: number | null; currency: string | null; reference?: { sourceContext: 'REAL'; verifiedRealContract: false; evidenceRef: string } };
+  clause: { status: 'YES' | 'UNKNOWN'; amount: number | null; currency: string | null; reference?: { sourceContext: 'GAME' | 'REAL'; verifiedRealContract: false; evidenceRef: string; nativeSaveSHA256?: string } };
   source: 'EA SPORTS FC 27';
 }>
 export type SaveEconomicRow = { eaId: number; wageOriginalRaw: number; contractValidUntilRaw: number;
@@ -99,7 +99,7 @@ export function careerEconomicCells(view: CareerEconomicView | undefined, locale
   const money = (n: number, currency: string) => formatEconomicCurrency(n, currency, locale, true)
   return { salary: view.salary ? { value: money(view.salary.amount, view.salary.currency) + (locale === 'pt' ? '/semana' : '/week'), source, method: 'FC27_EXTRACTED' } : null,
     contract: view.contractYear ? { value: String(view.contractYear), source } : null,
-    clause: view.clause.status === 'YES' && view.clause.amount !== null && view.clause.currency ? { value: money(view.clause.amount, view.clause.currency), source: view.clause.reference ? locale === 'pt' ? 'Registro Game existente' : 'Existing Game record' : source } : null }
+    clause: view.clause.status === 'YES' && view.clause.amount !== null && view.clause.currency ? { value: money(view.clause.amount, view.clause.currency), source: view.clause.reference?.sourceContext === 'REAL' ? locale === 'pt' ? 'Registro Game existente' : 'Existing Game record' : source } : null }
 }
 // Salary policy v2: eligible FC27 salary is the principal reference. This does
 // not change contract/clause precedence, including a confirmed explicit NO.
