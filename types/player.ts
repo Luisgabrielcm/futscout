@@ -53,6 +53,7 @@ export type PlayerPlayStyle = {
 ======================================== */
 
 export type PlayerClub = {
+  eaId?: string | null
   id?: string
   slug?: string | null
   name: string
@@ -178,6 +179,8 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  dateOfBirth?: string | null
+  nativeGameProfile?: import('../lib/nativeFc27Profile.server').NativeFc27Profile | null
   playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
   fcIq?: import('../lib/fcIq').FcIqView
   id: string
@@ -250,6 +253,7 @@ export type Player = {
 
   league: string | null
   leagueSlug?: string | null
+  leagueId?: string | null
   leagueAsset?: AssetReference | null
   leagueLogoUrl?: string | null
 

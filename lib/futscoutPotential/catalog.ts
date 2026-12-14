@@ -1,23 +1,22 @@
 import { Prisma } from "../../app/generated/prisma/client"
 import type { GetPlayersParams } from "../playerCatalogParams"
 import { marketValueSql } from "../economicData/catalog"
+import { nativePotentialIds, nativePotentialJson } from "../nativeFc27Profile.server"
 
-// Same validity and display semantics as readFutscoutPotential. Not futurePeak ordering.
-export const careerCeilingSql = Prisma.sql`CASE WHEN e."modelVersion"='potential-model-e-v1'
-  AND e.status='EXPERIMENTAL' AND e."inputOverall" BETWEEN 1 AND 99
-  AND e."potentialRaw" BETWEEN 1 AND 99
-  THEN FLOOR(GREATEST(e."inputOverall",e."potentialRaw") + 0.5)::integer END`
+// Same baseline-first semantics as the profile reader; no model E estimate.
+export const careerCeilingSql = Prisma.sql`COALESCE(nativep.potential,p.potential)`
 
 export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereInput {
-  const constraints: Prisma.PlayerFutscoutPotentialEstimateWhereInput[] = []
-  if (min !== undefined) constraints.push({ OR: [
-    { inputOverall: { gte: min - 0.5 } }, { potentialRaw: { gte: min - 0.5 } },
-  ] })
-  if (max !== undefined) constraints.push({ inputOverall: { lt: max + 0.5 }, potentialRaw: { lt: max + 0.5 } })
-  return { currentFutscoutPotential: { is: { estimate: { is: {
-    modelVersion: "potential-model-e-v1", status: "EXPERIMENTAL",
-    inputOverall: { gte: 1, lte: 99 }, potentialRaw: { gte: 1, lte: 99 }, AND: constraints,
-  } } } } }
+  if (min === undefined && max === undefined) return {}
+  const range = { ...(min === undefined ? {} : { gte: min }), ...(max === undefined ? {} : { lte: max }) }
+  // NULL IDs are outside the native population too; Prisma notIn excludes NULL.
+  return { OR: [
+    { externalId: { in: nativePotentialIds(min, max) } },
+    { AND: [
+      { OR: [{ externalId: null }, { externalId: { notIn: nativePotentialIds() } }] },
+      { potential: range },
+    ] },
+  ] }
 }
 
 // SQL pagination handles derived potential and the to-many economic current relation.
@@ -55,8 +54,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${valueOrder ? Prisma.sql`,${careerCeilingSql} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p LEFT JOIN "Club" c ON c.id=p."clubId" LEFT JOIN "League" l ON l.id=c."leagueId"
     JOIN "PlayerAttributes" a ON a."playerId"=p.id
-    LEFT JOIN "PlayerFutscoutPotentialCurrent" cur ON cur."playerId"=p.id
-    LEFT JOIN "PlayerFutscoutPotentialEstimate" e ON e.id=cur."estimateId" AND e."playerId"=p.id
+    LEFT JOIN jsonb_to_recordset(${nativePotentialJson()}::jsonb) AS nativep("eaId" text,potential int)
+      ON nativep."eaId"=p."externalId"
     WHERE ${Prisma.join(conditions, " AND ")})
     SELECT id,score FROM candidates ${bounds.length ? Prisma.sql`WHERE ${Prisma.join(bounds, " AND ")}` : Prisma.empty}
     ORDER BY score ${params.sort === "potential-asc" || params.sort === "value-asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`} NULLS LAST,

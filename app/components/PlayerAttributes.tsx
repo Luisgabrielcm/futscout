@@ -5,12 +5,14 @@ import { profileScoreTier } from "../../lib/profileRating"
 import ProfileRatingScale from "./ProfileRatingScale"
 
 type PlayerAttributesProps = {
+  title?: string
   locale?: Locale
   attributes: { [Group in keyof PlayerAttributesType]?: Partial<Record<keyof PlayerAttributesType[Group], number | null>> | null } | null
 }
 
 export default function PlayerAttributes({ locale = "pt",
   attributes,
+  title,
 }: PlayerAttributesProps) {
   const attributeGroups = [
     {
@@ -179,7 +181,7 @@ export default function PlayerAttributes({ locale = "pt",
     .filter(group => isValue(group.value) || group.subAttributes.length > 0)
   return <section className="playerAttributes gameAttributes">
     <div className="gameAttributesHeading">
-      <h2>{t(locale, "Atributos")}</h2>
+      <h2>{title ?? t(locale, "Atributos")}</h2>
       <ProfileRatingScale locale={locale} />
     </div>
     {groups.some(group => isValue(group.value)) && <dl className="gameAttributesSummary">

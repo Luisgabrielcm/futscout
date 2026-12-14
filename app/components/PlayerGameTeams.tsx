@@ -9,6 +9,10 @@ import Link from "next/link"
 import ClubBadge from "./ClubBadge"
 import CountryFlag from "./CountryFlag"
 import LeagueLogo from "./LeagueLogo"
+import { nativeShirtNumber } from '../../lib/nativeFc27Profile'
+import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
+import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
+import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
 
 // FIFA member-association affiliation. This never supplies player membership.
 const confederationNames = { CAF: "Confederação Africana de Futebol", UEFA: "União das Associações Europeias de Futebol" }
@@ -35,10 +39,14 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const leagueHref = entityHref(locale, "ligas", league?.slug ?? (sameClub ? player.leagueSlug : null))
   const isFreeAgent = game ? game.clubState === "FREE_AGENT" : context ? context.status === "NG_FA" : player.gameRosterMembership === "NG_FA"
   const clubName = club?.name ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
-  const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={sameClub ? player.club?.imageUrl : undefined} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
-  const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
+  const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
+  const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
+  const editorialLogo = editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
+  const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
   const teams = game?.nationalTeams ?? []
   const clubAssignment = gameTeamAssignment(game, "club", projected?.eaId ?? undefined)
+  const displayedClubEaId = game ? projected?.eaId : context ? context.club?.eaId : player.club?.eaId
+  const shirt = isFreeAgent ? undefined : nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? clubAssignment?.shirt
   const fields = (position?: string, shirt?: number) => <dl className="gameTeamFields">
     <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>{shirt ?? "—"}</dd></div>
     <div><dt>{pt ? "Posição" : "Position"}</dt><dd>{position ?? "—"}</dd></div>
@@ -50,7 +58,8 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
-        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, clubAssignment?.shirt)}
+        {recoveredCrest && <small className="nativePhotoCredit">{pt?'Escudo':'Crest'}: {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt?'Fonte':'Source'}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></small>}
+        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, shirt)}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
@@ -65,7 +74,8 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
           const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
             federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
           const countryHref = nationalityHref(locale, team.name)
-          const flag = <CountryFlag locale={locale} country={team.name} />
+          const verifiedCode = team.name === 'Congo' ? nativeCongoFlag(player.nativeGameProfile?.eaId, player.dateOfBirth) : undefined
+          const flag = <CountryFlag locale={locale} country={team.name} verifiedCode={verifiedCode} />
           return <div key={team.eaTeamId}>
             {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
             {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}

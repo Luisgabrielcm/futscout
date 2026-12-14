@@ -102,15 +102,18 @@ test('Xbox intersections resolve old ambiguities without slot order, including A
   assert.equal(fcIq.decodeFcIq([5,11,19,14,17,24]).roles.length,6)
   assert.deepEqual(fcIq.decodeFcIq([14,17,19]).roles.map(r=>[r.position,r.name]),[['VOL','Contenção'],['VOL','Meia pelas laterais'],['MC','Contenção']])
 })
-test('focus options are observed availability, never the assigned focus or an inferred counterpart', () => {
+test('focus options retain availability provenance, never the assigned trainer focus', () => {
   const result=fcIq.decodeFcIq([18,118,31,112])
   assert.deepEqual(result.roles[0].availableFocuses,['Equilibrado','Roubada de bola'])
   assert.deepEqual(result.roles[1].availableFocuses,['Equilibrado','Roubada de bola'])
-  assert.equal(fcIq.decodeFcIq([101]).roles[0].availableFocuses,undefined)
+  assert.deepEqual(fcIq.decodeFcIq([101]).roles[0].availableFocuses,['Defesa','Equilibrado'])
+  assert.equal(fcIq.decodeFcIq([101]).roles[0].focusEvidence,'NATIVE_ENUM_LOCALIZATION_CORROBORATED')
   assert(result.roles.every(r=>r.assignedFocus===null))
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:result.roles}))
-  assert.doesNotMatch(html,/Focos disponíveis|Foco atribuído|FC27/);assert.match(html,/gameRoleFamiliarity/)
+  assert.match(html,/Focos disponíveis: Equilibrado/)
+  assert.match(html,/não indicam o foco selecionado pelo treinador/)
+  assert.doesNotMatch(html,/Foco atribuído:/);assert.match(html,/gameRoleFamiliarity/)
 })
 
 test('previously approved exception accepts only its exact EA ID/source/canonical date pair and never changes the player',()=>{

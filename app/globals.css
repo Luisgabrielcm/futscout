@@ -4444,3 +4444,18 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .realSectionHeading h2 { font-size:24px; font-weight:700; line-height:1.3; }
 .realLeagueLabel { margin:12px 0 6px; color:#a9bbae; font-size:12px; }
 .realDataTable td[colspan] { text-align:left; white-space:normal; }
+
+/* Native Game facts reuse the established grid, colours and typography. */
+.nativeProfileSource { display:block; margin-top:10px; color:var(--muted); font-size:12px; line-height:1.5; }
+.nativePhotoCredit { display:block; color:var(--gray); font-size:12px; line-height:1.5; margin-bottom:8px; overflow-wrap:anywhere; }
+.nativePhotoCredit a { text-decoration:underline; text-underline-offset:2px; }
+img[src^="/player-portraits/commons/"] { object-position:center top; }
+.gameRoleFocuses { flex-basis:100%; color:var(--muted); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.gameRoleList li { flex-wrap:wrap; }
+.nativeKeeperGeneral { margin-top:24px; }
+.nativeKeeperGeneral>h3 { font-size:18px; margin-bottom:8px; }
+.gameProfileFacts>div { min-width:0; }
+.gameProfileFacts dt,.gameProfileFacts dd { overflow-wrap:anywhere; }
+
+.gameProfileFacts>div { flex-direction:column; align-items:flex-start; }
+@media (max-width: 600px) { .gameProfileFacts>div:last-child:nth-child(8) { grid-column:span 2; } }

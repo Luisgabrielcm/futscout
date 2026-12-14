@@ -13,14 +13,17 @@ import PlayerSeasonStatistics from "../../../../components/PlayerSeasonStatistic
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
+import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
 export default async function PlayerRealLifePage({ params, searchParams }: RealLifePageProps) {
   const { slug, locale: routeLocale } = await params
   const locale = requireLocale(routeLocale ?? "pt")
-  const player = await getPlayerRealLifeBySlug(slug)
-  if (!player) notFound()
+  const originalPlayer = await getPlayerRealLifeBySlug(slug)
+  if (!originalPlayer) notFound()
+  const portrait = recoveredRealPortrait(originalPlayer)
+  const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, presentation: "header", realMarketValue: player.realMarketValue, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
 
@@ -31,6 +34,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     <PlayerRealLifeHeader locale={locale} player={player} economics={publishedEconomics} />
+    {portrait && <small className="nativePhotoCredit">{locale === 'pt' ? 'Foto' : 'Photo'}: {portrait.author} · <a href={portrait.sourceUrl}>{locale === 'pt' ? 'Fonte' : 'Source'}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a></small>}
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <PlayerRealTeams locale={locale} player={player} />
     <PlayerRealHistory locale={locale} section="summary" />
