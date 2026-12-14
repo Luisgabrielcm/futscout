@@ -4178,6 +4178,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 }
 .playerCardMetrics span { margin: 0; color: var(--gray); font-size: 10px; }
 .playerCardMetrics strong { font: 700 18px/1.2 var(--font-sans); }
+.playerCardMetrics .cardSalary strong { font-size: 15px; white-space: nowrap; }
 
 .similarPlayersStrip {
   display: grid;

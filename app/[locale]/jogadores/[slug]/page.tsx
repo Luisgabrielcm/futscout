@@ -1,6 +1,7 @@
 import { readFC27Economics } from "../../../../services/fc27EconomicRead.server"
 import { FC27_POLICY, fc27PublicationReady } from "../../../../lib/fc27Economics"
 import Link from "next/link"
+import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { t } from "../../../../lib/i18n"
@@ -91,7 +92,9 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
-    <CatalogNeighbours locale={locale} slug={slug} context={neighbourContext} />
+    <Suspense fallback={null}>
+      <CatalogNeighbours locale={locale} slug={slug} context={neighbourContext} />
+    </Suspense>
     <a href="#player-discovery-title" className="backButton">{locale === "pt" ? "Explorar alternativas" : "Explore alternatives"}</a>
     <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: gameEconomics }} valueContext="career-mode" wage={wage}
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
