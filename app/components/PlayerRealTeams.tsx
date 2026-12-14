@@ -65,7 +65,6 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
     <CountryFlag locale={locale} country={player.nationality} />
     <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
     <p>{en ? 'Confederation' : 'Confederação'}: <strong>{code ? federations[code] ?? '—' : '—'}</strong></p>
-    <p className="mutedText">{en ? 'National-team membership unconfirmed.' : 'Vínculo com a seleção não confirmado.'}</p>
     </div></div>
     {real && (loan || real.loanStatus === "UNKNOWN" || real.activity) && <div className="realHeaderLoan">
       {real.loanBadge && real.parentClub && <span>{en ? "On loan from" : "Emprestado pelo"} {real.parentClub.name}</span>}
