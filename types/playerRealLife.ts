@@ -19,6 +19,13 @@ export type PlayerRealLifeProfile = {
   eaId?: string | null
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
+  realTeamAssets?: {
+    clubId: string
+    leagueId: string | null
+    leagueContext: import("../lib/jointTransferContexts").BoundClub["league"]
+    club: AssetReference | null
+    league: AssetReference | null
+  }
   realMarketValue?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>
   statistics?: RealStatisticView[]
   id: string

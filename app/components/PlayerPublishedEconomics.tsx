@@ -43,8 +43,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const salaryValue = cells.salary ? <CareerEconomicValue compact weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />
-  const clauseValue = <>{economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />}
-    {economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</>
+  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
     salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}
     salaryEstimated={!retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")} />
