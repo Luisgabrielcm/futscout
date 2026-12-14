@@ -24,7 +24,7 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
   if (!fc27PublicationReady(gate) || !playerIds.length) return result
   if (playerIds.length > 5000) throw Error('FC27_READ_BATCH_LIMIT')
   const players = await tx.player.findMany({ where: { id: { in: [...playerIds] } }, select: { id: true, externalId: true, dateOfBirth: true, clubId: true } })
-  const scopedPlayers = context === 'GAME' ? players.filter(p => hasCompletionClause(p.id)) : []
+  const scopedPlayers = players.filter(p => hasCompletionClause(p.id, context))
   const completionPins = scopedPlayers.length ? await tx.playerClubContextSelection.findMany({ where: { eaPlayerId: { in: scopedPlayers.map(p => p.externalId!).filter(Boolean) } }, select: { eaPlayerId: true, revisionId: true, version: true, revision: { select: { contentHash: true } } } }) : []
   // Avoid the btree multi-ANY omission observed on PostgreSQL 17.2; 17.3 documents
   // the matching fix: https://www.postgresql.org/docs/release/17.3/ . Keep the
@@ -83,7 +83,7 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
       const view = careerView({ eaId: Number(p.externalId), wageOriginalRaw: Number(wage.amount?.toString()),
         contractValidUntilRaw: contract.contractUntil.getUTCFullYear(), releaseClauseRaw: Number(clause.amount?.toString() ?? 0),
         birthDate: null, fictionalEvidence: null }, gate)
-      if (view) { const ref = context === 'GAME' && view.clause.status === 'UNKNOWN' ? readCompletionClause(p,view.contractYear,completionPins.find(pin => pin.eaPlayerId === p.externalId)) : undefined; result.set(p.id,ref ? { ...view, clause: ref } : view); break }
+      if (view) { const ref = view.clause.status === 'UNKNOWN' ? readCompletionClause(p,view.contractYear,completionPins.find(pin => pin.eaPlayerId === p.externalId),context) : undefined; result.set(p.id,ref ? { ...view, clause: ref } : view); break }
     }
   }
   return result

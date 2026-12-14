@@ -74,7 +74,7 @@ export default function PlayerPlayStyles({ locale = "pt",
                     >
                       <strong>
                         {
-                          known ? <Link href={relatedPlayersHref(locale, { playStyle: playStyle.id, ...(playStyle.level === "plus" ? { playStyleLevel: "plus" as const } : {}) })}>{displayName}</Link> : displayName
+                          known ? <Link prefetch={false} href={relatedPlayersHref(locale, { playStyle: playStyle.id, ...(playStyle.level === "plus" ? { playStyleLevel: "plus" as const } : {}) })}>{displayName}</Link> : displayName
                         }
                       </strong>
 

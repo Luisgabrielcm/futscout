@@ -1,0 +1,136 @@
+{
+  "synthetic": true,
+  "date": "2026-12-13",
+  "baselineSourceSha": "db7e7950cf315453dac4f8f50880d0ebf370c784",
+  "method": "Local sequential microbenchmark of actual JS projector, 1000 synthetic records per Game/Real PT/EN case; includes fixture construction and JSON hashing, excludes module initialization, SQL and HTTP. Single execution per case; not a Production forecast or capacity test.",
+  "fixture": "scripts/sessionProjectionBenchmark.mjs",
+  "allFourOutputHashesUnchanged": true,
+  "afterSourceFilesSha256": {
+    "lib/economicFormatting.ts": "1da88f41046256fe579b626ee4a56d546ff50da16b867849632bfe5f0004cdd9",
+    "lib/fc27Economics.ts": "cfb089826a86b28194a00464799a608c2d4cca0c694f74da99e72f684de501c6",
+    "lib/fc27RealPresentation.ts": "94cda799b5aa23435ae875523f888521bf3a0c08953c838609647c8e8bb79f9a",
+    "lib/wagePublication.ts": "51fbe10302b25659c1f6494d979b58bd3ed06b9d56f60e712c36342bb2f5c133",
+    "lib/publicEconomicOverlay.ts": "092abe9682c7f9b2a5da5d0e382d2742adf13f812fc9558180841f576b738e90",
+    "lib/researchContractPresentation.ts": "b589e9e50f693824684c0fe7aa393a7d42ecacf2e2b39623a789ade139335806"
+  },
+  "before": [
+    {
+      "context": "GAME",
+      "locale": "pt",
+      "rows": 1000,
+      "wallMs": 1245.2824070000001,
+      "cpu": {
+        "user": 771861,
+        "system": 506837
+      },
+      "constructors": {
+        "number": 4000,
+        "date": 2000
+      },
+      "hash": "605c7967835e6f7dbcabc7d8c70e3992d9ac16cbdcdd5da981f31f4c5f2c0187"
+    },
+    {
+      "context": "GAME",
+      "locale": "en",
+      "rows": 1000,
+      "wallMs": 901.0845000000004,
+      "cpu": {
+        "user": 500210,
+        "system": 412541
+      },
+      "constructors": {
+        "number": 4000,
+        "date": 2000
+      },
+      "hash": "3bd251c154c82e6d5226ecf59664096d5b1cdfd6633eea15bd73e985ae476b7b"
+    },
+    {
+      "context": "REAL",
+      "locale": "pt",
+      "rows": 1000,
+      "wallMs": 858.418083,
+      "cpu": {
+        "user": 527549,
+        "system": 341707
+      },
+      "constructors": {
+        "number": 4000,
+        "date": 2000
+      },
+      "hash": "12bf3c03e9f4934e66005c19c25d9dbc2b4525b1c2bb23514b363b766bff3178"
+    },
+    {
+      "context": "REAL",
+      "locale": "en",
+      "rows": 1000,
+      "wallMs": 856.6591050000002,
+      "cpu": {
+        "user": 567232,
+        "system": 306469
+      },
+      "constructors": {
+        "number": 4000,
+        "date": 2000
+      },
+      "hash": "b44a6a5901fed61e3a8f7cfbf38ce0da506a2720add593eff559ff985c8df31d"
+    }
+  ],
+  "after": {
+    "synthetic": true,
+    "method": "In-process projector plus synthetic fixture construction and JSON hashing; no SQL, HTTP or load simulation",
+    "initializationConstructors": {
+      "number": 2,
+      "date": 2
+    },
+    "cases": [
+      {
+        "context": "GAME",
+        "locale": "pt",
+        "rows": 1000,
+        "wallMs": 142.194295,
+        "cpuMs": 177.331,
+        "constructors": {
+          "number": 1,
+          "date": 0
+        },
+        "outputSha256": "605c7967835e6f7dbcabc7d8c70e3992d9ac16cbdcdd5da981f31f4c5f2c0187"
+      },
+      {
+        "context": "GAME",
+        "locale": "en",
+        "rows": 1000,
+        "wallMs": 51.57753899999989,
+        "cpuMs": 55.562,
+        "constructors": {
+          "number": 1,
+          "date": 0
+        },
+        "outputSha256": "3bd251c154c82e6d5226ecf59664096d5b1cdfd6633eea15bd73e985ae476b7b"
+      },
+      {
+        "context": "REAL",
+        "locale": "pt",
+        "rows": 1000,
+        "wallMs": 62.80774199999996,
+        "cpuMs": 66.284,
+        "constructors": {
+          "number": 0,
+          "date": 0
+        },
+        "outputSha256": "12bf3c03e9f4934e66005c19c25d9dbc2b4525b1c2bb23514b363b766bff3178"
+      },
+      {
+        "context": "REAL",
+        "locale": "en",
+        "rows": 1000,
+        "wallMs": 47.22723199999996,
+        "cpuMs": 49.235,
+        "constructors": {
+          "number": 0,
+          "date": 0
+        },
+        "outputSha256": "b44a6a5901fed61e3a8f7cfbf38ce0da506a2720add593eff559ff985c8df31d"
+      }
+    ]
+  }
+}

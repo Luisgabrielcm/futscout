@@ -65,6 +65,19 @@ test("malformed compressed bytes, excessive output, wrong schema, duplicate iden
     assert.equal(api.readGenericGameWageRelease({ ...env, GENERIC_GAME_WAGE_BROTLI_BASE64: encoded }), undefined)
 })
 
+test("validated shared release cannot be mutated and changed manifests still fail closed", () => {
+  const api = reader(), { env, players } = fixture()
+  const release = api.readGenericGameWageRelease(env)!
+  assert(Object.isFrozen(release))
+  assert(Object.isFrozen(release.rows))
+  assert(Object.isFrozen(release.rows[0]))
+  assert.equal(Reflect.set(release.rows[0], "weeklyEur", 999999), false)
+  assert.equal(Reflect.set(release, "scope", "REAL"), false)
+  assert.equal(api.readGenericGameWage(players[0], "GAME", env)?.weeklyEur, 1000)
+  assert.equal(api.readGenericGameWageRelease({ ...env, GENERIC_GAME_WAGE_BATCH_SHA256: "a".repeat(64) }), undefined)
+  assert.equal(api.readGenericGameWageRelease(env), release)
+})
+
 test("identity, source attributes, birth calendar day and club changes fail closed; REAL never receives simulated wage", () => {
   const { players, release } = fixture(), player = players[0]
   assert(policy.genericGameWage(player, "GAME", release))

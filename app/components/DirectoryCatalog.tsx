@@ -15,7 +15,7 @@ export { default as DirectoryPagination } from "./CatalogPagination"
 
 export function DirectoryNav({ locale = "pt" }: LocaleProps = {}) {
   return <nav className="directoryNav" aria-label={t(locale, "Catálogo FutScout")}>
-    <Link href={localizedHref(locale, "/")}>{t(locale, "← Início")}</Link>
+    <Link prefetch={false} href={localizedHref(locale, "/")}>{t(locale, "← Início")}</Link>
   </nav>
 }
 
@@ -38,7 +38,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
       {CLUB_SORTS.map(value => <option key={value} value={value}>{clubText(locale, value)}</option>)}
     </select></label>}
     <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
-    <Link href={action} className="uiButton uiButtonSecondary">{t(locale, "Limpar filtros")}</Link>
+    <Link prefetch={false} href={action} className="uiButton uiButtonSecondary">{t(locale, "Limpar filtros")}</Link>
   </form>
 }
 
@@ -51,7 +51,7 @@ export function ClubCard({ locale = "pt", club }: { locale?: Locale; club: {
   league: { name: string; asset?: AssetReference | null }; _count: { players: number }
   rating?: ClubRating
 } }) {
-  return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)} className="directoryCard">
+  return <Link prefetch={false} href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)} className="directoryCard">
     <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
     <h3>{club.name}</h3>
     <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></p>
@@ -66,7 +66,7 @@ export function LeagueCard({ locale = "pt", league }: { locale?: Locale; league:
   name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
 } }) {
   const country = displayCountry(league.country)
-  return <Link href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)} className="directoryCard">
+  return <Link prefetch={false} href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)} className="directoryCard">
     <LeagueLogo locale={locale} name={league.name} asset={league.asset} size="medium" />
     <h3>{league.name}</h3>
     {country && <p>{displayNationality(country, locale)}</p>}

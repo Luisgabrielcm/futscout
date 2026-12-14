@@ -8,7 +8,7 @@ import Link from "next/link"
 export default function CatalogError({ retry }: { retry: () => void }) {
   const locale = localeFromPath(usePathname())
   return (
-    <main className="playersPage">
+    <main className="playersPage" data-runtime-error="true">
       <div className="playersEmpty" role="alert">
         <h1>{t(locale, "Não foi possível carregar o catálogo")}</h1>
         <p>{t(locale, "Tente novamente em instantes. Seus dados não foram alterados.")}</p>

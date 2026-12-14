@@ -125,9 +125,9 @@ export default function PlayerCard({ locale = "pt",
   ====================================== */
 
   return (
-    <article className="playerCard">
+    <article className="playerCard" data-player-slug={slug}>
       <PlayerActions locale={locale} slug={slug} name={name} />
-      <Link
+      <Link prefetch={false}
       href={playerProfileHref(locale, slug, catalogContext)}
       data-growth-event="profile_open"
       className="playerCardLink"

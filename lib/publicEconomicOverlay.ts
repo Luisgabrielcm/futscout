@@ -5,6 +5,7 @@ import type { ResearchContract } from "./researchEconomic"
 import { formatResearchContract } from "./researchContractPresentation"
 import type { ClubContexts } from "./clubContexts"
 import type { JointTransferViews } from "./jointTransferContexts"
+import { formatEconomicCurrency } from './economicFormatting'
 
 export type PublicEconomicOverlay = { contract?: ResearchContract; clause?: ClausePayload }
 
@@ -48,6 +49,6 @@ export function publicContractUntil(overlay: PublicEconomicOverlay | undefined, 
 export function publicClause(overlay: PublicEconomicOverlay | undefined, locale: "pt" | "en") {
   const clause = overlay?.clause
   if (clause?.status === "YES" && clause.amount && clause.currency)
-    return new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-GB", { style: "currency", currency: clause.currency }).format(Number(clause.amount))
+    return formatEconomicCurrency(Number(clause.amount), clause.currency, locale)
   return clause?.status === "NO" ? locale === "pt" ? "Sem cláusula" : "No clause" : "—"
 }

@@ -73,7 +73,7 @@ export default function PlayerHeader({ locale = "pt",
         >
           <h1>{player.name}</h1>
           <div className="playerHeaderPositions" aria-label={t(locale, "Posições do jogador")}>
-            {positions.map((position, index) => <Link key={position} href={relatedPlayersHref(locale, { position })}
+            {positions.map((position, index) => <Link prefetch={false} key={position} href={relatedPlayersHref(locale, { position })}
               data-position-family={profilePositionFamily(position)}
               className={`playerHeaderPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`}
               title={index === 0 ? t(locale, "Posição principal") : t(locale, "Posição secundária")}>
@@ -102,7 +102,7 @@ export default function PlayerHeader({ locale = "pt",
             OVR EA
           </span>
 
-          <Link href={relatedPlayersHref(locale, { minOverall: player.baseOverall })} title={clubText(locale, "minimumOverall")} aria-label={`${clubText(locale, "minimumOverall")}: ${player.baseOverall}`}><strong
+          <Link prefetch={false} href={relatedPlayersHref(locale, { minOverall: player.baseOverall })} title={clubText(locale, "minimumOverall")} aria-label={`${clubText(locale, "minimumOverall")}: ${player.baseOverall}`}><strong
             className="playerHeaderStatMain"
           >
             {
@@ -124,7 +124,7 @@ export default function PlayerHeader({ locale = "pt",
           <strong>
             {player.potential !==
             null
-              ? <Link href={relatedPlayersHref(locale, { minPotential: player.potential })} title={clubText(locale, "minimumPotential")}>{player.potential}</Link>
+              ? <Link prefetch={false} href={relatedPlayersHref(locale, { minPotential: player.potential })} title={clubText(locale, "minimumPotential")}>{player.potential}</Link>
               : "—"}
           </strong>
 

@@ -40,23 +40,37 @@ export function readOnlyPgAdapter(factory: SqlDriverAdapterFactory, schema?: "sq
           throw error
         }
         let closed = false
+        let pending = Promise.resolve()
+        let finishing: Promise<void> | undefined
         const check = (query: SqlQuery, allowReadOnlyAssertion = false) => {
           if (closed) throw Error("PREVIEW_READ_ONLY_TRANSACTION_CLOSED")
           if (allowReadOnlyAssertion && readOnlyAssertion(query)) return
           applicationQuery(query)
         }
-        async function finish(commit: boolean) {
-          if (closed) return
+        function run<T>(query: SqlQuery, action: () => Promise<T>, allowReadOnlyAssertion = false): Promise<T> {
+          check(query, allowReadOnlyAssertion)
+          // Prisma may dispatch relation reads concurrently on this one socket.
+          // pg's implicit queue is deprecated; never overlap SQL or transaction
+          // cleanup, including when a connection/read fails.
+          const result = pending.then(action)
+          pending = result.then(() => {}, () => {})
+          return result
+        }
+        function finish(commit: boolean): Promise<void> {
+          if (finishing) return finishing
           closed = true
-          try { await tx.executeRaw(control(commit ? "COMMIT" : "ROLLBACK")) }
-          finally { await (commit ? tx.commit() : tx.rollback()) }
+          finishing = pending.then(async () => {
+            try { await tx.executeRaw(control(commit ? "COMMIT" : "ROLLBACK")) }
+            finally { await (commit ? tx.commit() : tx.rollback()) }
+          })
+          return finishing
         }
         return {
           provider: tx.provider, adapterName: tx.adapterName,
           // We own SQL commit/rollback; Prisma calls only these lifecycle hooks.
           options: { usePhantomQuery: true },
-          queryRaw: query => { check(query); return tx.queryRaw(query) },
-          executeRaw: query => { check(query, true); return tx.executeRaw(query) },
+          queryRaw: query => run(query, () => tx.queryRaw(query)),
+          executeRaw: query => run(query, () => tx.executeRaw(query), true),
           commit: () => finish(true), rollback: () => finish(false),
         }
       }

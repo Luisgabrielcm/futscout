@@ -1,3 +1,4 @@
+import * as realCompetitionSeason from '../../lib/realCompetitionSeason'
 import * as ownerEconomicCompletion from '../../lib/economicData/ownerEconomicCompletion'
 import * as realEconomicGaps from '../../lib/realEconomicGaps'
 import * as fc27PriorityPolicy from '../../lib/fc27PriorityPolicy'
@@ -96,6 +97,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
+    if (name.endsWith("/ComparisonDock") || name.endsWith("/CatalogContinuity")) return { __esModule: true, default: () => null }
+    if (name.endsWith("/usePlayerSelections")) return { usePlayerSelections: () => ({ slugs: [], ready: false, toggle: () => ({ status: "invalid" }) }) }
+    if (name.endsWith("/CatalogNeighbours") && !Object.hasOwn(allowed, name)) return { __esModule: true, default: () => null }
     const presentation: Record<string, unknown> = {
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
       'lib/realEconomicGaps': realEconomicGaps,
@@ -166,7 +170,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
-    if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
+    if (component && ["PlayerDiscovery", "RecentPlayers", "ExplorationGoals", "ReplaceComparison"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/PlayerClubContexts.tsx", {})
@@ -174,7 +178,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (!Object.hasOwn(allowed, name) && component && ["PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {
@@ -182,9 +186,11 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       delete attributes.prefetch
       return createElement("a", { ...attributes, href }, children)
     }
+    if (name === "next/navigation" && !Object.hasOwn(allowed, name)) return { useRouter: () => ({ push: () => {}, replace: () => {} }), useSearchParams: () => new URLSearchParams() }
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
+    if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }

@@ -24,7 +24,7 @@ export default function RecentPlayers({ locale, current }: { locale: Locale; cur
     </div>
     <p>{discoveryText(locale, "recentHint")}</p>
     <ul>{players.map((player) => <li key={player.slug}>
-      <Link href={playerProfileHref(locale, player.slug)} data-growth-event="recent_player_open">{player.name}</Link>
+      <Link prefetch={false} href={playerProfileHref(locale, player.slug)} data-growth-event="recent_player_open">{player.name}</Link>
     </li>)}</ul>
   </section>
 }

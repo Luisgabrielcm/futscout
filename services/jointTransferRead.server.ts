@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { prisma } from "../lib/prisma"
 import { canonicalJson } from "../lib/clubContexts"
 import { jointHash, jointReadConfiguration, jointReadManifest, jointTransferViews, validateJointTransferPayload, verifyJointReadIndex,
@@ -11,11 +12,14 @@ export type JointSelection = { payload: JointTransferPayload; views: ReturnType<
 // Process-local, bounded and partitioned by database client, approved root and UTC day.
 // Only immutable bodies/views are cached; mutable selection pins and club identities are always read again.
 const indexBodies = new WeakMap<object, Map<string, Map<string, JointSelection>>>()
+type JointDatabase = Pick<PrismaClient, "playerClubContextSelection" | "club"> & Partial<Pick<PrismaClient, "$queryRaw">>
 class ApprovedIndexReadRace extends Error {
   constructor() { super("JOINT_APPROVED_INDEX_SELECTIONS_CHANGED") }
 }
 
-export async function readJointTransferSelections(ids?: readonly (string | null)[], db: Pick<PrismaClient, "playerClubContextSelection" | "club"> = prisma,
+// Deduplicate identical reads within one React server render only. Mutable pins
+// are authenticated again on the next request; this is not a shared data cache.
+export const readJointTransferSelections = cache(async function readJointTransferSelections(ids?: readonly (string | null)[], db: JointDatabase = prisma,
   env: Readonly<Record<string, string | undefined>> = process.env, asOf = new Date().toISOString().slice(0, 10)): Promise<Map<string, JointSelection>> {
   const configured = jointReadConfiguration(env)
   if (!configured) return new Map()
@@ -32,18 +36,27 @@ export async function readJointTransferSelections(ids?: readonly (string | null)
     if (config.source !== "DATABASE_INDEX" || !config.transitionHashes || !(error instanceof ApprovedIndexReadRace)) throw error
     return readAuthenticatedSelections(ids, db, env, asOf, config)
   }
-}
+})
 
 async function readAuthenticatedSelections(ids: readonly (string | null)[] | undefined,
-  db: Pick<PrismaClient, "playerClubContextSelection" | "club">, env: Readonly<Record<string, string | undefined>>,
+  db: JointDatabase, env: Readonly<Record<string, string | undefined>>,
   asOf: string, config: Exclude<JointReadConfiguration, { source: "DATABASE_INDEX_FILE" }>): Promise<Map<string, JointSelection>> {
   const configuredIds = config.source === "INLINE" ? config.manifest.entries.map(e => e.eaId) : config.eaIds
   const requested = ids ? new Set(ids) : null
   if (requested && !configuredIds.some(id => requested.has(id))) return new Map()
+  const queryIds = config.source === "DATABASE" ? configuredIds : configuredIds.filter(id => !requested || requested.has(id))
   let indexEntries: Map<string, JointReadIndexEntry> | null = null
   let cacheKey: string | null = null
   let cached: Map<string, JointSelection> | undefined
-  if (config.source === "DATABASE_INDEX") {
+  if (config.source === "DATABASE_INDEX" && !config.transitionHashes && db.$queryRaw) {
+    // A single PostgreSQL snapshot authenticates every pin, including unrequested players.
+    // Only requested metadata crosses the wire. Payload and live-club checks below are unchanged.
+    const { compactJointIndexSql, verifyCompactJointIndex } = await import("../lib/jointReadIndexSql")
+    const rows = await db.$queryRaw<import("../lib/jointReadIndexSql").CompactJointIndex[]>(compactJointIndexSql(configuredIds, queryIds))
+    indexEntries = verifyCompactJointIndex(rows, configuredIds, queryIds, config.manifestHash)
+    cacheKey = `${config.manifestHash}:${asOf}`
+    cached = indexBodies.get(db)?.get(cacheKey)
+  } else if (config.source === "DATABASE_INDEX") {
     // One bounded metadata query authenticates the entire selection set. No JSON payload column is loaded here.
     const headers = await db.playerClubContextSelection.findMany({ where: {
       eaPlayerId: { in: configuredIds }, player: { eaImportVisibility: "PUBLIC" },
@@ -69,7 +82,6 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     cached = indexBodies.get(db)?.get(cacheKey!)
   }
   // A root hash authenticates the whole ordered set, even for a single-profile request.
-  const queryIds = config.source === "DATABASE" ? configuredIds : configuredIds.filter(id => !requested || requested.has(id))
   const missingIds = cacheKey ? queryIds.filter(id => !cached?.has(id)) : queryIds
   const rows = missingIds.length ? await db.playerClubContextSelection.findMany({ where: {
     eaPlayerId: { in: missingIds }, player: { eaImportVisibility: "PUBLIC" },
@@ -100,13 +112,17 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     if (!verified || jointHash(verified) !== config.manifestHash) throw new Error("JOINT_APPROVED_MANIFEST_CHANGED")
     manifest = verified
   } else manifest = config.manifest
-  const allowed = manifest.entries.filter(e => config.source === "DATABASE" || !ids || ids.includes(e.eaId))
+  const requestedIds = ids ? new Set(ids) : null
+  const allowed = manifest.entries.filter(e => config.source === "DATABASE" || !requestedIds || requestedIds.has(e.eaId))
   const result = new Map<string, JointSelection>()
+  const borrowedIds = new Set<string>()
   const verifiedBodies = new Map<string, JointSelection>()
   const clubIds = new Set<string>()
   for (const approved of allowed) {
     const hit = cached?.get(approved.eaId)
-    if (hit) { result.set(approved.eaId, structuredClone(hit)); continue }
+    // Internal only: every returned payload and view is detached below. Cloning
+    // the full cached body here as well doubles catalogue-sized allocations.
+    if (hit) { result.set(approved.eaId, hit); borrowedIds.add(approved.eaId); continue }
     const selected = rowsById.get(approved.eaId)
     if (!selected) throw new Error("JOINT_APPROVED_SELECTION_MISSING")
     const revision = selected.revision, payload = revision.payload as unknown as JointTransferPayload
@@ -139,6 +155,8 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   // Metadata enrichment is a join by validated identity, not a change to the immutable source payload/hash.
   for (const [id, selected] of result) {
     const payload = structuredClone(selected.payload)
+    // Fresh views belong to this read; only borrowed cache views need detaching.
+    const views = borrowedIds.has(id) ? structuredClone(selected.views) : selected.views
     for (const m of readMemberships({ ...selected, payload })) if (m) for (const key of ["club", "parentClub"] as const) {
       const c = m[key]
       if (!c) continue
@@ -147,7 +165,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
       m[key] = { ...c, slug: live.slug, league: live.league }
     }
     const projected = payload.jointTransfer.futscoutProjection?.membership
-    result.set(id, { payload, views: { ...selected.views, game: projectedGameClubView(selected.views.game, [projected?.club ?? null, projected?.parentClub ?? null]) } })
+    result.set(id, { payload, views: { ...views, game: projectedGameClubView(views.game, [projected?.club ?? null, projected?.parentClub ?? null]) } })
   }
   if (cacheKey && verifiedBodies.size) {
     const versions = indexBodies.get(db) ?? new Map<string, Map<string, JointSelection>>()
@@ -157,7 +175,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     while (versions.size > 2) versions.delete(versions.keys().next().value!)
     indexBodies.set(db, versions)
   }
-  return ids ? new Map([...result].filter(([id]) => ids.includes(id))) : result
+  return requestedIds ? new Map([...result].filter(([id]) => requestedIds.has(id))) : result
 }
 
 /** Only presentation fields are projected. The database Player and economic inputs are never patched. */

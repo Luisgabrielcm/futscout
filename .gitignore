@@ -61,3 +61,6 @@ next-env.d.ts
 /docs/generic-economic-activation-decision.json
 /private/generic-economics/
 /private/joint-reader-scope/
+
+# Approved runtime packages are supplied locally; never commit their contents.
+/private/

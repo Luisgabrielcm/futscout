@@ -8,6 +8,8 @@ import {
   getFeaturedPlayers,
 } from "../../services/playerService"
 
+import { fcIqEnabled } from "../../services/fcIqRead.server"
+import ExplorationGoals from "../components/ExplorationGoals"
 import HomeSearch from "../components/HomeSearch"
 import PlayerCard from "../components/PlayerCard"
 
@@ -53,6 +55,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
           </div>
         </section>
 
+        <ExplorationGoals locale={locale} fcIqAvailable={fcIqEnabled()} />
         {/* ESTATÍSTICAS */}
 
         <section className="stats">
@@ -91,7 +94,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                 {t(locale, "Jogadores em destaque")}</h2>
             </div>
 
-            <Link href={localizedHref(locale, "/jogadores")}>
+            <Link prefetch={false} href={localizedHref(locale, "/jogadores")}>
               {t(locale, "Ver todos →")}</Link>
           </div>
 

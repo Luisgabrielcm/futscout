@@ -1,4 +1,5 @@
 import "server-only"
+import type { BoundClub } from "../lib/jointTransferContexts"
 import{verifyRealStatisticEvidence}from'../lib/realStatisticDigest.server'
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
@@ -64,13 +65,25 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
   const joint = jointReadConfiguration(globalThis.process?.env) ? (await (await import("./jointTransferRead.server")).readJointTransferSelections([player.externalId])).get(player.externalId ?? "") : undefined
   const clubContexts = canReadClubContexts(player.externalId, globalThis.process?.env) ?
     await (await import("./playerClubContexts")).readPlayerClubContexts(player.externalId) : undefined
+  // Registry identities follow the authenticated Real membership, never a name
+  // match or the Game club. Keep these presentation assets outside signed data.
+  const realMembership = joint?.payload.jointTransfer.real?.club
+  const activeRealClub = (joint?.views.real?.clubState === "CLUB" && realMembership?.id === joint.views.real.playingClub?.id
+    ? realMembership : null) as BoundClub | null
   const assets = await getBrandAssetsForEntities({
-    clubIds: [player.club?.id, realClub?.id].filter((id): id is string => Boolean(id)),
-    leagueIds: [player.club?.league?.id, realClub?.league.id].filter((id): id is string => Boolean(id)),
+    clubIds: [player.club?.id, realClub?.id, activeRealClub?.id].filter((id): id is string => Boolean(id)),
+    leagueIds: [player.club?.league?.id, realClub?.league.id, activeRealClub?.league?.id].filter((id): id is string => Boolean(id)),
   })
 
   return {
     ...(joint ? { transferContexts: joint.views } : {}),
+    ...(activeRealClub ? { realTeamAssets: {
+      clubId: activeRealClub.id,
+      leagueId: activeRealClub.league?.id ?? null,
+      leagueContext: activeRealClub.league,
+      club: assets.clubs.get(activeRealClub.id) ?? null,
+      league: activeRealClub.league ? assets.leagues.get(activeRealClub.league.id) ?? null : null,
+    } } : {}),
     ...(clubContexts ? { clubContexts } : {}),
     id: player.id,
     eaId: player.externalId,

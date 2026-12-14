@@ -68,10 +68,12 @@ test("excluded profiles perform no economic queries", async () => {
 })
 
 test("REAL reuses published salary, contract and conditional clause; manual contract wins", async () => {
+  const clause = { status: "YES", amount: "65000000", currency: "EUR", conditions: "Somente a partir do verão de 2027", validUntil: null }
+  const originalClause = JSON.stringify(clause)
   const c = component(true, { contract: { until: "2030", precision: "YEAR" } }, {
     salary: { value: { weeklyAmount: "1000", weeklyEur: "1000", currency: "EUR", taxType: "GROSS", composition: "BASE", season: "2026-2027", fx: null }, sourceUrl: "https://example.com/evidence", classification: "ESTIMATED", sourcePublishedOn: null },
     contract: { until: "2028", precision: "YEAR" },
-    clause: { status: "YES", amount: "65000000", currency: "EUR", conditions: "Somente a partir do verão de 2027", validUntil: null },
+    clause,
   })
   const markup = renderToStaticMarkup(await c.render({ playerId: "p", eaId: "12", locale: "pt" }))
   assert.match(markup, /Salário semanal/)
@@ -79,7 +81,9 @@ test("REAL reuses published salary, contract and conditional clause; manual cont
   assert.match(markup, /2030/)
   assert.doesNotMatch(markup, /2028/)
   assert.match(markup, /65\.000\.000/)
-  assert.match(markup, /65\.000\.000[^<]*\(condicional\)/)
+  // Production hides the conditional footnote, not the amount or source data.
+  assert.doesNotMatch(markup, /condicional|Somente a partir do verão de 2027/)
+  assert.equal(JSON.stringify(clause), originalClause)
   assert.deepEqual(c.calls, ["connection", "manual", "research"])
 })
 

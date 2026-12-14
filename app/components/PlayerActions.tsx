@@ -55,7 +55,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
-    {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))} data-growth-event="compare_open">
+    {comparison.slugs.length > 0 && <Link prefetch={false} href={localizedHref(locale, playersHref("/comparar", comparison.slugs))} data-growth-event="compare_open">
       {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}
     </Link>}
     <span className="playerActionFeedback" role="status">{message}</span>

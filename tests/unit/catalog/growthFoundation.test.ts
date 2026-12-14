@@ -5,6 +5,25 @@ import { createElement } from "react"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { createRecentPlayersStore, parseRecentPlayers, RECENT_PLAYERS_LIMIT } from "../../../lib/recentPlayers"
 import { ANALYTICS_PREFERENCE_KEY, createAnalyticsPreferenceStore, createGrowthAnalytics, gaMeasurementId, growthPage } from "../../../lib/growthAnalytics"
+import type { Player } from "../../../types/player"
+
+test("economic discovery uses explicit comparable contexts and omits unknown references", () => {
+  const { default: Discovery } = loadCatalogModule<typeof import("../../../app/components/PlayerDiscovery")>("app/components/PlayerDiscovery.tsx", {})
+  const player = { slug: "fixture-a", marketValue: 5000000, marketCurrency: "EUR",
+    economicMarketValue: { provider: "TEST" }, fcIq: { status: "WITHHELD_CONFLICT", roles: [] } } as unknown as Player
+  const salary = { salary: { amount: 10000, currency: "EUR", period: "WEEK" as const },
+    contractYear: null, clause: { status: "UNKNOWN" as const, amount: null, currency: null }, source: "EA SPORTS FC 27" as const }
+  const html = renderToStaticMarkup(createElement(Discovery, { locale: "en", position: "MC", player, gameEconomics: salary }))
+  assert.match(html, /maxWeeklyWage=9999/)
+  assert.match(html, /economicContext=GAME/)
+  assert.match(html, /economicContext=REAL/)
+  assert.match(html, /maxValue=4999999/)
+  assert.match(html, /excludeSlug=fixture-a/)
+  assert.doesNotMatch(html, /discovery_role/)
+  const unavailable = renderToStaticMarkup(createElement(Discovery, { locale: "en", position: "MC",
+    player: { ...player, marketCurrency: "USD" }, gameEconomics: { ...salary, salary: { ...salary.salary, currency: "USD" } } }))
+  assert.doesNotMatch(unavailable, /discovery_value|discovery_wage/)
+})
 
 test("discovery opens real filtered catalogs including goalkeeper and English routes", () => {
   const { default: Discovery } = loadCatalogModule<typeof import("../../../app/components/PlayerDiscovery")>("app/components/PlayerDiscovery.tsx", {})

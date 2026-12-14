@@ -22,7 +22,7 @@ export default function FavoritesView({ locale = "pt", requested, players }: { l
   if (!ready || !inSync) return <p className="playersEmpty" role="status">{t(locale, "Carregando seus favoritos locais…")}</p>
   if (!slugs.length) return <div className="playersEmpty">
     <h2>{t(locale, "Nenhum favorito ainda")}</h2><p>{t(locale, "Use ☆ Favoritar nos cards para salvar jogadores neste navegador.")}</p>
-    <Link href={localizedHref(locale, "/jogadores")} className="backButton">{t(locale, "Explorar jogadores")}</Link>
+    <Link prefetch={false} href={localizedHref(locale, "/jogadores")} className="backButton">{t(locale, "Explorar jogadores")}</Link>
   </div>
   const missing = slugs.filter((slug) => !players.some((player) => player.slug === slug))
   return <>

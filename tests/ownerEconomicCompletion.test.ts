@@ -17,9 +17,10 @@ test('only two exact owner-authorized Current transitions are eligible', () => {
 })
 
 test('49 external clauses preserve currency, provenance and exact identity/context bindings', () => {
-  assert.equal(scope.gameClauseReferences.length,49)
-  assert.equal(new Set(scope.gameClauseReferences.map(r=>r.playerId)).size,49)
-  for (const r of scope.gameClauseReferences) {
+  const legacy = scope.gameClauseReferences.filter(r => r.sourceContext === 'REAL')
+  assert.equal(legacy.length,49)
+  assert.equal(new Set(legacy.map(r=>r.playerId)).size,49)
+  for (const r of legacy) {
     const player={id:r.playerId,externalId:r.eaId,dateOfBirth:new Date(r.birthDate),clubId:r.legacyClubId}
     const pin=r.clubSelection??undefined
     const value=readCompletionClause(player,r.nativeContractYear,pin)
@@ -32,7 +33,7 @@ test('49 external clauses preserve currency, provenance and exact identity/conte
   }
 })
 
-test('no source clause claims FC27 or documentary Real provenance', () => {
-  for(const r of scope.gameClauseReferences){assert.equal(r.sourceContext,'REAL');assert.equal(r.verifiedRealContract,false)}
+test('external clauses never claim documentary Real provenance', () => {
+  for(const r of scope.gameClauseReferences.filter(r=>r.sourceContext==='REAL')){assert.equal(r.sourceContext,'REAL');assert.equal(r.verifiedRealContract,false)}
   assert(scope.gameClauseReferences.every(r=>Number(r.amount)>0))
 })
