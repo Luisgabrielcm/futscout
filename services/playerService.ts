@@ -162,6 +162,20 @@ export async function getPlayers(
   input: GetPlayersParams = {},
   scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
+  return readPlayersPage(input, scope)
+}
+
+/** Same selection/filter pipeline as cards, without loading their presentation. */
+export async function getPlayerNavigationPage(input: GetPlayersParams, locale: "pt" | "en") {
+  const page = await readPlayersPage(input, { locale }, true)
+  return { slugs: page.navigationSlugs ?? [], totalPages: page.totalPages }
+}
+
+async function readPlayersPage(
+  input: GetPlayersParams = {},
+  scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
+  navigationOnly = false,
+): Promise<PlayersPage & { navigationSlugs?: string[] }> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map<string, JointSelection>()
@@ -446,13 +460,36 @@ export async function getPlayers(
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
       if (economicSort(params.sort)) matches.sort((a, b) => compareCatalogEconomics(values.get(a.id), values.get(b.id), params.sort))
       const ids = matches.slice(skip, skip + pageSize).map(p => p.id)
+      if (navigationOnly) {
+        const rows = await tx.player.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true } })
+        const slugs = new Map(rows.map(row => [row.id, row.slug]))
+        return { total: matches.length, rows: [], values,
+          navigationSlugs: ids.flatMap(id => slugs.has(id) ? [slugs.get(id)!] : []) }
+      }
       const rows = await tx.player.findMany({ where: { id: { in: ids } }, include: playerInclude })
       const byId = new Map(rows.map(r => [r.id, r]))
-      return { total: matches.length, rows: ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []), values }
+      return { total: matches.length, rows: ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []), values, navigationSlugs: undefined }
     })
+    if (navigationOnly) return { players: [], navigationSlugs: selected.navigationSlugs, total: selected.total,
+      page, pageSize, totalPages: Math.max(1, Math.ceil(selected.total / pageSize)) }
     const mapped = await mapPlayersWithBrandAssets(selected.rows, false, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale)
     return { players: mapped.map(p => ({ ...p, careerEconomicCells: selected.values.get(p.id)?.cells })),
       total: selected.total, page, pageSize, totalPages: Math.max(1, Math.ceil(selected.total / pageSize)) }
+  }
+
+  if (navigationOnly) {
+    const [total, rows] = await Promise.all([
+      prisma.player.count({ where }),
+      params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
+        const ids = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql(params, scope,
+          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql))
+        const selected = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids.map(row => row.id) } }, select: { id: true, slug: true } })
+        const byId = new Map(selected.map(row => [row.id, row]))
+        return ids.flatMap(row => byId.has(row.id) ? [byId.get(row.id)!] : [])
+      })() : prisma.player.findMany({ where, select: { id: true, slug: true }, orderBy: getPlayerOrderBy(params.sort), skip, take: pageSize }),
+    ])
+    return { players: [], navigationSlugs: rows.map(row => row.slug), total, page, pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)) }
   }
 
   const [

@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { prisma } from "../lib/prisma"
 import { canonicalJson } from "../lib/clubContexts"
 import { jointHash, jointReadConfiguration, jointReadManifest, jointTransferViews, validateJointTransferPayload, verifyJointReadIndex,
@@ -15,7 +16,9 @@ class ApprovedIndexReadRace extends Error {
   constructor() { super("JOINT_APPROVED_INDEX_SELECTIONS_CHANGED") }
 }
 
-export async function readJointTransferSelections(ids?: readonly (string | null)[], db: Pick<PrismaClient, "playerClubContextSelection" | "club"> = prisma,
+// Deduplicate identical reads within one React server render only. Mutable pins
+// are authenticated again on the next request; this is not a shared data cache.
+export const readJointTransferSelections = cache(async function readJointTransferSelections(ids?: readonly (string | null)[], db: Pick<PrismaClient, "playerClubContextSelection" | "club"> = prisma,
   env: Readonly<Record<string, string | undefined>> = process.env, asOf = new Date().toISOString().slice(0, 10)): Promise<Map<string, JointSelection>> {
   const configured = jointReadConfiguration(env)
   if (!configured) return new Map()
@@ -32,7 +35,7 @@ export async function readJointTransferSelections(ids?: readonly (string | null)
     if (config.source !== "DATABASE_INDEX" || !config.transitionHashes || !(error instanceof ApprovedIndexReadRace)) throw error
     return readAuthenticatedSelections(ids, db, env, asOf, config)
   }
-}
+})
 
 async function readAuthenticatedSelections(ids: readonly (string | null)[] | undefined,
   db: Pick<PrismaClient, "playerClubContextSelection" | "club">, env: Readonly<Record<string, string | undefined>>,

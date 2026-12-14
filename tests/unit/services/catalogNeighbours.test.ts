@@ -8,9 +8,9 @@ test("neighbours preserve filters and cross only one bounded adjacent page", asy
   const calls: { page: number; pageSize: number; position: string }[] = []
   const loaded = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
     "services/catalogNeighbours.ts", {
-      "./playerService": { getPlayers: async (params: typeof calls[number]) => {
+      "./playerService": { getPlayerNavigationPage: async (params: typeof calls[number]) => {
         calls.push(params)
-        return { players: params.page === 2 ? [{ slug: "current" }, { slug: "next" }] : [{ slug: "previous" }], totalPages: 3 }
+        return { slugs: params.page === 2 ? ["current", "next"] : ["previous"], totalPages: 3 }
       } },
       "../lib/connectedNavigation": navigation,
       "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
@@ -35,9 +35,9 @@ test("direct access and disappeared results never guess another player's neighbo
   let calls = 0
   const loaded = loadCatalogModule<{ getCatalogNeighbours: (slug: string, context: string, locale: string) => Promise<unknown> }>(
     "services/catalogNeighbours.ts", {
-      "./playerService": { getPlayers: async () => {
+      "./playerService": { getPlayerNavigationPage: async () => {
         calls++
-        return { players: [{ slug: "different" }], totalPages: 2 }
+        return { slugs: ["different"], totalPages: 2 }
       } },
       "../lib/connectedNavigation": navigation,
       "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
@@ -52,10 +52,10 @@ test("default catalogue keeps a valid context across page two -> one -> two", as
   const calls: number[] = []
   const first = Array.from({ length: 24 }, (_, index) => ({ slug: `page-one-${index + 1}` }))
   const loaded = loadCatalogModule<typeof import("../../../services/catalogNeighbours")>("services/catalogNeighbours.ts", {
-    "./playerService": { getPlayers: async (params: { page: number; pageSize: number }) => {
+    "./playerService": { getPlayerNavigationPage: async (params: { page: number; pageSize: number }) => {
       calls.push(params.page)
       assert.equal(params.pageSize, 24)
-      return { players: params.page === 1 ? first : [{ slug: "page-two-first" }], totalPages: 2 }
+      return { slugs: params.page === 1 ? first.map(player => player.slug) : ["page-two-first"], totalPages: 2 }
     } },
     "../lib/connectedNavigation": navigation,
     "../lib/playerCatalogParams": { parsePlayerCatalogParams, playerCatalogQuery },
