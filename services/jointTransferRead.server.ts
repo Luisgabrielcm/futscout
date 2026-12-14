@@ -114,13 +114,14 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   } else manifest = config.manifest
   const allowed = manifest.entries.filter(e => config.source === "DATABASE" || !ids || ids.includes(e.eaId))
   const result = new Map<string, JointSelection>()
+  const borrowedIds = new Set<string>()
   const verifiedBodies = new Map<string, JointSelection>()
   const clubIds = new Set<string>()
   for (const approved of allowed) {
     const hit = cached?.get(approved.eaId)
     // Internal only: every returned payload and view is detached below. Cloning
     // the full cached body here as well doubles catalogue-sized allocations.
-    if (hit) { result.set(approved.eaId, hit); continue }
+    if (hit) { result.set(approved.eaId, hit); borrowedIds.add(approved.eaId); continue }
     const selected = rowsById.get(approved.eaId)
     if (!selected) throw new Error("JOINT_APPROVED_SELECTION_MISSING")
     const revision = selected.revision, payload = revision.payload as unknown as JointTransferPayload
@@ -153,7 +154,8 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   // Metadata enrichment is a join by validated identity, not a change to the immutable source payload/hash.
   for (const [id, selected] of result) {
     const payload = structuredClone(selected.payload)
-    const views = structuredClone(selected.views)
+    // Fresh views belong to this read; only borrowed cache views need detaching.
+    const views = borrowedIds.has(id) ? structuredClone(selected.views) : selected.views
     for (const m of readMemberships({ ...selected, payload })) if (m) for (const key of ["club", "parentClub"] as const) {
       const c = m[key]
       if (!c) continue
