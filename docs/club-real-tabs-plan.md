@@ -57,3 +57,13 @@ o orçamento da assinatura e não repetir a coleta por visitante.
 
 Referências oficiais: <https://www.api-football.com/documentation-v3> e
 <https://www.api-football.com/news/post/how-to-get-all-data-from-a-league-with-api-football>.
+
+## Etapa de leitura preparada (sem publicação)
+
+Os modelos aditivos `LeagueStandingsSnapshot` e `ClubFixtureSnapshot` e o leitor
+das abas Classificação e Calendário estão preparados. Apenas snapshots com
+`publishedAt` definido são lidos. O payload é recusado se liga, temporada,
+clube/equipe ou IDs de partidas forem incompatíveis. A interface exibe a
+temporada da fonte e um estado indisponível sem snapshot. A migration ainda
+não foi aplicada; não há coletor, vínculo de liga autenticado ou snapshots
+publicados. Portanto, essas abas ainda não exibem dados reais em Production.

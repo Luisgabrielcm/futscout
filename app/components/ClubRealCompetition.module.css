@@ -1,0 +1,6 @@
+.scroll { overflow-x: auto; max-width: 100%; margin-top: 16px; border: 1px solid #2a3932; border-radius: 12px; }
+.table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+.table th, .table td { padding: 12px; border-bottom: 1px solid #23362d; white-space: nowrap; }
+.table thead { background: #10291c; }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.current { background: #173b27; font-weight: 700; }

@@ -12,6 +12,8 @@ import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../compo
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
 import LeagueLogo from "../../../components/LeagueLogo"
+import { getClubFixtures, getClubStandings } from "../../../../services/clubCompetitionRead.server"
+import { ClubFixtures, ClubStandings } from "../../../components/ClubRealCompetition"
 
 type Props = { params: Promise<{ slug: string; locale?: string }>; searchParams: Promise<CatalogSearchParams> }
 
@@ -36,6 +38,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
   const officialLineup = overview ? await getLatestOfficialClubLineup(club.id) : null
+  const standings = tab === "standings" ? await getClubStandings(club.league.id, club.apiFootballId) : null
+  const fixtures = tab === "fixtures" ? await getClubFixtures(club.id, club.apiFootballId) : null
   return <main className="playersPage directoryPage clubProfilePage">
     <DirectoryNav locale={locale} />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={localizedHref(locale, "/clubes")} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
@@ -64,6 +68,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <SquadList locale={locale} players={roster.players} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
-    {!overview && !roster && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
+    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubStandings locale={locale} data={standings} teamId={club.apiFootballId} /></section>}
+    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubFixtures locale={locale} data={fixtures} /></section>}
+    {!overview && !roster && tab !== "standings" && tab !== "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
   </main>
 }

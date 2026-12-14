@@ -114,7 +114,7 @@ export const getClubBySlug = cache(async (slug: string) => {
   }
 
   const assets = await getBrandAssetsForEntities({ clubIds: [club.id], leagueIds: [club.league.id] })
-  return { id: club.id, name: club.name, slug: club.slug, imageUrl: club.imageUrl,
+  return { id: club.id, name: club.name, slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
     _count: club._count, asset: assets.clubs.get(club.id) ?? null,
     league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }
 })
