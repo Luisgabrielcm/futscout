@@ -65,5 +65,23 @@ das abas Classificação e Calendário estão preparados. Apenas snapshots com
 `publishedAt` definido são lidos. O payload é recusado se liga, temporada,
 clube/equipe ou IDs de partidas forem incompatíveis. A interface exibe a
 temporada da fonte e um estado indisponível sem snapshot. A migration ainda
-não foi aplicada; não há coletor, vínculo de liga autenticado ou snapshots
-publicados. Portanto, essas abas ainda não exibem dados reais em Production.
+não foi aplicada e não há snapshots publicados. Portanto, essas abas ainda não
+exibem dados reais em Production.
+
+## Auditoria da fonte preparada (somente leitura)
+
+`scripts/auditClubCompetitionSource.ts --league <slug> --season <ano da fonte>`
+consulta o vínculo de liga verificado e os clubes públicos em transação SQL
+somente leitura. Com `DATABASE_URL` e `API_FOOTBALL_KEY` configurados no
+ambiente de execução, faz no máximo quatro chamadas: liga/temporada, equipes,
+classificação e partidas. Não faz retry; para ao receber 429. Exige envelope
+completo, paginação única, liga do tipo campeonato, temporada, país e IDs de
+equipes coerentes. Registra contagens e hashes no stdout, sem incluir a chave.
+
+`lib/clubCompetitionImport.ts` prepara os payloads de classificação e partidas
+por clube de forma determinística. Uma equipe local só entra se o ID da fonte
+constar na lista de participantes; qualquer conflito de identidade ou partida
+invalida a coleta. Esse comando **não grava** os snapshots nem seleciona dados
+para publicação. Antes da próxima etapa, conferir a cobertura e o formato de
+ligas com grupos e temporadas de ano civil, aplicar a migration em banco
+isolado e implementar a revisão e promoção atômica dos snapshots.
