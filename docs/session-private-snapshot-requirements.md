@@ -36,3 +36,15 @@ Não foi localizado snapshot relacional recente e compatível nem banco independ
 Isso impede comprovar correspondência código/banco/artefatos, jornadas com dados privados representativos e medições HTTP/SQL/JavaScript equivalentes ao runtime aprovado. O ensaio sintético permanece complementar. Seguir docs/session-app-rehearsal.md com sete amostras quentes, reinício Next distinguido de cache PostgreSQL, contagem de candidatas e pg_stat_statements do usuário runtime. Não converter sequência em teste de carga.
 
 Nenhuma consulta, exportação ou escrita no banco de Production foi realizada nesta conferência.
+
+## Contratos adicionais extraídos dos leitores reconciliados
+
+Views obrigatórias: AdminEconomicPublic (definição 20261106000000_manual_economic_admin) e ResearchEconomicPublic (20261124003000_research_economic_optional_club). Usar as definições do HEAD, sem executar os scripts administrativos de implantação. Quando os respectivos leitores estiverem habilitados, incluir PlayerWagePublication e WageReferenceObservation, além das tabelas-base acima, pois mesmo a inspeção genérica verifica sua existência.
+
+Os estados FC27 devem ter providerPlayerId EA_<externalId> e metadata.source FC27_ECONOMICO_A, sourceVersion igual a FC27_SAVE_SHA, evidenceRef igual ao artifactHash aprovado e fc27PolicyVersion igual a FC27_SALARY_POLICY_VERSION. Preservar fc27IdentityClass, fc27BirthDate, fc27SourceBirthDate, fc27BirthExceptionRef e fc27RealIdentityRef. As políticas FC27_RELEASE_BINDING, FC27_PRIORITY_POLICY, FC27_BIRTH_REFERENCE_POLICY e FC27_EA_IDENTITY_POLICY do HEAD determinam as exceções autorizadas, sem promover identidade.
+
+Contextos joint exigem JOINT_TRANSFER_READ_ENABLED, JOINT_TRANSFER_READ_MANIFEST_SOURCE, JOINT_TRANSFER_READ_MANIFEST_SHA256, JOINT_TRANSFER_READ_EA_IDS e, conforme o modo, JOINT_TRANSFER_READ_SELECTION_VERSION. Projeções pareadas exigem JOINT_REAL_GAME_PROJECTION_READ_ENABLED e JOINT_REAL_GAME_POLICY_SHA256. Transições exigem seus roots/arquivos e SHA-256 aprovados em JOINT_TRANSFER_READ_TRANSITION_*.
+
+O modo local isolado deve satisfazer o ramo de homologação dos gates (VERCEL_ENV=preview e CLUB_CONTEXTS_PREVIEW_READ_ONLY=1 quando aplicável), sem usar essas flags para contornar hashes ou seleção. Um banco isolado com dados incompatíveis continua inválido. O leitor genérico exige GENERIC_ECONOMICS_READ_ENABLED e somente uma representação aprovada da release, BROTLI ou GZIP, com o SHA-256 correspondente. Os valores dessas variáveis são privados e não pertencem ao relatório público.
+
+As restrições compostas de PlayerClubContextSelection vinculam eaPlayerId e revisionId. As observações/correntes econômicas devem apontar para estados do mesmo playerId, com políticas e hashes originais. A integridade das chaves estrangeiras, das seleções e dos pins precisa ser verificada no ambiente independente antes de iniciar o servidor.
