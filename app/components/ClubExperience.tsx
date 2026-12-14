@@ -61,7 +61,7 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
   if (officialLineup) return <section className="clubOverview">
     <OfficialLineupPanel locale={locale} lineup={officialLineup} />
     <aside className="clubOverviewAside"><div><SquadPositionPanel locale={locale} players={players} selectedIds={new Set()} official />
-      {squadHref && <Link className="fullSquadLink" href={squadHref}>{clubText(locale, "allSquad")} <span aria-hidden="true">↗</span></Link>}
+      {squadHref && <Link prefetch={false} className="fullSquadLink" href={squadHref}>{clubText(locale, "allSquad")} <span aria-hidden="true">↗</span></Link>}
     </div>{information}</aside>
   </section>
   const xi = organizeClubPitch(players)
@@ -80,7 +80,7 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
     </div>
     <aside className="clubOverviewAside">
       <div><SquadPositionPanel locale={locale} players={players} selectedIds={selectedIds} />
-        {squadHref && <Link className="fullSquadLink" href={squadHref}>{clubText(locale, "allSquad")} <span aria-hidden="true">↗</span></Link>}
+        {squadHref && <Link prefetch={false} className="fullSquadLink" href={squadHref}>{clubText(locale, "allSquad")} <span aria-hidden="true">↗</span></Link>}
       </div>
       {information}
     </aside>
@@ -107,9 +107,9 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
         <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}</strong><span className="cardDestination" aria-hidden="true">↗</span>
       </Link>
       <div className="clubSquadContext">
-        {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
-        {countryHref && <Link href={countryHref}><CountryFlag locale={locale} country={player.nationality} /></Link>}
-        <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position })}>{displayPosition(position, locale)}</Link>)}</span>
+        {clubHref ? <Link prefetch={false} href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
+        {countryHref && <Link prefetch={false} href={countryHref}><CountryFlag locale={locale} country={player.nationality} /></Link>}
+        <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link prefetch={false} key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position })}>{displayPosition(position, locale)}</Link>)}</span>
       </div>
       <dl>
         <div><dt>OVR EA</dt><dd>{player.baseOverall}</dd></div>

@@ -31,7 +31,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
     }
   }}>
     <div className="siteNavTop">
-      <Link className="siteBrand" href={localizedHref(locale, "/")} onClick={() => setOpenedPath(null)} aria-label={t(locale, "FutScout — início")}>
+      <Link prefetch={false} className="siteBrand" href={localizedHref(locale, "/")} onClick={() => setOpenedPath(null)} aria-label={t(locale, "FutScout — início")}>
         <span className="logoF" aria-hidden="true">F</span><span>FUT<span className="green">SCOUT</span></span>
       </Link>
       <nav className="languageSwitch" aria-label={t(locale, "selectLanguage")}>
@@ -50,14 +50,14 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
       {links.map(([path, label]) => {
         const href = localizedHref(locale, path)
         const active = path === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
-        return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+        return <Link prefetch={false} key={href} href={href} aria-current={active ? "page" : undefined}
           onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
       })}
       <span className="siteNavUnavailable">{t(locale, "Scout IA")} <small>{t(locale, "Em breve")}</small></span>
-      <Link href={localizedHref(locale, "/selecoes")}
+      <Link prefetch={false} href={localizedHref(locale, "/selecoes")}
         aria-current={pathname === localizedHref(locale, "/selecoes") || pathname.startsWith(`${localizedHref(locale, "/selecoes")}/`) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{clubText(locale, "countries")}</Link>
-      {nationalTeamsEnabled && <Link href={localizedHref(locale, "/selecoes-nacionais")}
+      {nationalTeamsEnabled && <Link prefetch={false} href={localizedHref(locale, "/selecoes-nacionais")}
         aria-current={pathname.startsWith(localizedHref(locale, "/selecoes-nacionais")) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "pt" ? "Seleções" : "National teams"}</Link>}
       <span className="siteNavUnavailable">{t(locale, "Elencos")} <small>{t(locale, "Em breve")}</small></span>

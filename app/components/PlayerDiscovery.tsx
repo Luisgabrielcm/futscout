@@ -45,7 +45,7 @@ export default function PlayerDiscovery({ locale, position, leagueSlug, player, 
     <h2 id="player-discovery-title">{discoveryText(locale, "title")}</h2>
     <p>{discoveryText(locale, "intro")}</p>
     <div className="playerDiscoveryGrid">
-      {paths.map(({ key, filters, label, hint }) => <Link key={key} href={relatedPlayersHref(locale, { ...filters, excludeSlug: player?.slug })}
+      {paths.map(({ key, filters, label, hint }) => <Link prefetch={false} key={key} href={relatedPlayersHref(locale, { ...filters, excludeSlug: player?.slug })}
         className="playerDiscoveryCard" data-growth-event={`discovery_${key}`}>
         <strong>{label}</strong>
         <span>{hint}</span>

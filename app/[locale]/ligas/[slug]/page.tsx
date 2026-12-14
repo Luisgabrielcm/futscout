@@ -39,7 +39,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
   }
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
-    <Link href={localizedHref(locale, "/ligas")} className="backButton">{t(locale, "← Todas as ligas")}</Link>
+    <Link prefetch={false} href={localizedHref(locale, "/ligas")} className="backButton">{t(locale, "← Todas as ligas")}</Link>
     <header className="playersPageHeader directoryHeader">
       <LeagueLogo locale={locale} name={league.name} asset={league.asset} size="large" />
       <div><h1>{league.name}</h1>{country && <p>{displayNationality(country, locale)}</p>}

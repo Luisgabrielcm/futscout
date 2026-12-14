@@ -59,7 +59,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     const fixedSalary = !manual?.salary && !researchWage(profile.id, research) ? researchFixedSalary(research, locale) : undefined
     return <main className="playerPage">
       <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-        <Link href={returnHref} className="backButton">{returnLabel}</Link>
+        <Link prefetch={false} href={returnHref} className="backButton">{returnLabel}</Link>
         <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
       </nav>
       <div className="playersEmpty">
@@ -89,7 +89,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const gameEconomics = await readFC27Economics(player.id, "GAME")
   return <main className="playerPage gameProfile">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-      <Link href={returnHref} className="backButton">{returnLabel}</Link>
+      <Link prefetch={false} href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
     <Suspense fallback={null}>

@@ -94,7 +94,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                 {t(locale, "Jogadores em destaque")}</h2>
             </div>
 
-            <Link href={localizedHref(locale, "/jogadores")}>
+            <Link prefetch={false} href={localizedHref(locale, "/jogadores")}>
               {t(locale, "Ver todos →")}</Link>
           </div>
 

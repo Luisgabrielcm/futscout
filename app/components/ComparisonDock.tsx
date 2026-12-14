@@ -28,8 +28,8 @@ export default function ComparisonDock({ locale }: { locale: Locale }) {
       </button>
     </li>)}</ul>
     {selection.slugs.length === 2
-      ? <Link href={localizedHref(locale, href)} data-growth-event="compare_dock_open">
+      ? <Link prefetch={false} href={localizedHref(locale, href)} data-growth-event="compare_dock_open">
         {locale === "pt" ? "Comparar" : "Compare"}</Link>
-      : <Link href={playerCatalogReturnHref(locale, catalog)}>{locale === "pt" ? "Escolher outro jogador" : "Choose another player"}</Link>}
+      : <Link prefetch={false} href={playerCatalogReturnHref(locale, catalog)}>{locale === "pt" ? "Escolher outro jogador" : "Choose another player"}</Link>}
   </aside>
 }

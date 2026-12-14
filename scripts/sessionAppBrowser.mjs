@@ -14,8 +14,15 @@ export async function runSessionAppBrowser({ origin, modulePath, output }) {
       const context = await browser.newContext({ viewport: { width, height: 900 } })
       const page = await context.newPage()
       page.setDefaultTimeout(30000)
-      const errors = [], external = []
+      const errors = [], external = [], speculativeDataRequests = []
       page.on('pageerror', error => errors.push(error.message))
+      page.on('request', request => {
+        const url = new URL(request.url()), headers = request.headers()
+        const speculative = headers['next-router-prefetch'] === '1' ||
+          'next-router-segment-prefetch' in headers || /prefetch/.test(headers.purpose ?? headers['sec-purpose'] ?? '')
+        if (url.origin === origin && speculative && /^\/(pt|en)\/jogadores(?:\/|$)/.test(url.pathname))
+          speculativeDataRequests.push(url.pathname)
+      })
       await context.route('**/*', async route => {
         const url = route.request().url()
         if (url.startsWith(origin + '/')) return route.continue()
@@ -76,8 +83,9 @@ export async function runSessionAppBrowser({ origin, modulePath, output }) {
         await page.waitForURL(url => url.pathname === new URL(firstHref, origin).pathname && url.searchParams.get('catalog') === 'page=2')
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow')
         assert.deepEqual(errors, [], 'Client hydration/runtime errors')
+        assert.deepEqual(speculativeDataRequests, [], 'Data-heavy catalog/profile routes must wait for navigation intent')
         assert.ok(!external.some(url => /google-analytics|googletagmanager|doubleclick|api-football|api-sports/i.test(url)), 'Unexpected measurement or provider request')
-        journeys.push({ locale, width, passed: true, externalRequestsBlocked: external.length,
+        journeys.push({ locale, width, passed: true, externalRequestsBlocked: external.length, speculativeDataRequests: speculativeDataRequests.length,
           checks: ['real App Router', 'filtered profile return and scroll', 'comparison/removal/context', 'page 2/1 neighbour boundary', 'no horizontal overflow', 'no analytics/provider calls'] })
       } catch (error) {
         await page.screenshot({ path: join(output, `failure-${locale}-${width}.png`), fullPage: true }).catch(() => {})

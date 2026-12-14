@@ -26,8 +26,8 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
 
   return <main className="playerPage playerRealLifePage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-      <Link href={playerCatalogReturnHref(locale, catalogContext)}>{t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")}</Link><span aria-hidden="true">›</span>
-      <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
+      <Link prefetch={false} href={playerCatalogReturnHref(locale, catalogContext)}>{t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")}</Link><span aria-hidden="true">›</span>
+      <Link prefetch={false} href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     <PlayerRealLifeHeader locale={locale} player={player} economics={publishedEconomics} />

@@ -34,7 +34,7 @@ export default function ComparisonSelection({ locale = "pt" }: LocaleProps = {})
     <strong>{t(locale, "Seleção local (")}{slugs.length}/2)</strong>
     {slugs.map((slug, index) => <button type="button" key={slug} onClick={() => remove(slug)}
       aria-label={t(locale, "removeSelection", { name: slug })} title={slug}>{t(locale, "Remover jogador")}{" "}{index + 1}</button>)}
-    <Link href={compareHref(slugs)}>{slugs.length === 2 ? t(locale, "Comparar agora") : t(locale, "Ver seleção")}</Link>
-    <Link href={playerCatalogReturnHref(locale, catalog)}>{t(locale, "Escolher jogadores")}</Link>
+    <Link prefetch={false} href={compareHref(slugs)}>{slugs.length === 2 ? t(locale, "Comparar agora") : t(locale, "Ver seleção")}</Link>
+    <Link prefetch={false} href={playerCatalogReturnHref(locale, catalog)}>{t(locale, "Escolher jogadores")}</Link>
   </aside>
 }
