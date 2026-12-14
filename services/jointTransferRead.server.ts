@@ -112,7 +112,8 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     if (!verified || jointHash(verified) !== config.manifestHash) throw new Error("JOINT_APPROVED_MANIFEST_CHANGED")
     manifest = verified
   } else manifest = config.manifest
-  const allowed = manifest.entries.filter(e => config.source === "DATABASE" || !ids || ids.includes(e.eaId))
+  const requestedIds = ids ? new Set(ids) : null
+  const allowed = manifest.entries.filter(e => config.source === "DATABASE" || !requestedIds || requestedIds.has(e.eaId))
   const result = new Map<string, JointSelection>()
   const borrowedIds = new Set<string>()
   const verifiedBodies = new Map<string, JointSelection>()
@@ -174,7 +175,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     while (versions.size > 2) versions.delete(versions.keys().next().value!)
     indexBodies.set(db, versions)
   }
-  return ids ? new Map([...result].filter(([id]) => ids.includes(id))) : result
+  return requestedIds ? new Map([...result].filter(([id]) => requestedIds.has(id))) : result
 }
 
 /** Only presentation fields are projected. The database Player and economic inputs are never patched. */

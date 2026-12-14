@@ -3,7 +3,7 @@ import type { CareerEconomicCells, CareerEconomicView } from './fc27Economics'
 import { careerEconomicCells, preferExistingReal } from './fc27Economics'
 import type { ManualEconomic } from '../services/adminEconomic.server'
 import { existingRealEconomicCells } from './fc27RealPresentation'
-import { wagePresentation, type PublishedWage } from './wagePublication'
+import { validatedWageClassification, type PublishedWage } from './wagePublication'
 
 export const ECONOMIC_FILTER_KEYS = ['minWeeklyWage', 'maxWeeklyWage', 'minContractYear', 'maxContractYear', 'minReleaseClause', 'maxReleaseClause'] as const
 export const economicSort = (sort?: string) => /^(wage|contract|clause)-(asc|desc)$/.test(sort ?? '')
@@ -21,18 +21,23 @@ export type CatalogEconomics = { weeklyEur: number | null; contractYear: number 
 // without an amount is not replaced with the game's EUR amount for sorting.
 export function catalogEconomics(context: 'GAME' | 'REAL', game: CareerEconomicView | undefined,
   manual: ManualEconomic | undefined, wage: PublishedWage | undefined, id: string, locale: 'pt' | 'en' = 'pt'): CatalogEconomics {
-  const fallback = careerEconomicCells(game, locale, context)
-  const real = existingRealEconomicCells(manual, wage, id, locale)
-  const validWage = wagePresentation(wage, id, locale)
+  let cells: CareerEconomicCells | undefined
+  const presentation = () => {
+    if (cells) return cells
+    const fallback = careerEconomicCells(game, locale, context)
+    const real = existingRealEconomicCells(manual, wage, id, locale)
+    return cells = context === 'GAME' ? { ...fallback, salary: fallback.salary ?? real.salary } : preferExistingReal(real, fallback)
+  }
+  const validWage = validatedWageClassification(wage, id)
   if (context === 'GAME') return { weeklyEur: game?.salary?.currency === 'EUR' ? game.salary.amount : validWage && wage ? wage.weeklyEur : null,
     contractYear: game?.contractYear ?? null, clauseEur: game?.clause.currency === 'EUR' ? game.clause.amount : null,
-    cells: { ...fallback, salary: fallback.salary ?? real.salary } }
+    get cells() { return presentation() } }
   return { weeklyEur: game?.salary?.currency === 'EUR' ? game.salary.amount : validWage && wage ? wage.weeklyEur : null,
     contractYear: manual?.contract?.until ? Number(manual.contract.until.slice(0, 4)) : game?.contractYear ?? null,
     clauseEur: manual?.clause && manual.clause.status !== 'UNKNOWN'
       ? manual.clause.status === 'YES' && manual.clause.currency === 'EUR' && manual.clause.amount ? Number(manual.clause.amount) : null
       : game?.clause.currency === 'EUR' ? game.clause.amount : null,
-    cells: preferExistingReal(real, fallback) }
+    get cells() { return presentation() } }
 }
 export function matchesCatalogEconomics(value: CatalogEconomics | undefined, p: GetPlayersParams) {
   for (const [field, min, max] of [['weeklyEur', 'minWeeklyWage', 'maxWeeklyWage'],

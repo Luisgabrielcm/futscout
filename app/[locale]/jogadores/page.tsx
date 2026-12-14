@@ -46,7 +46,7 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
   }
 
   return (
-    <main className="playersPage">
+    <main className="playersPage" data-catalog-state="ready">
       <Link href={localizedHref(locale, "/")} className="backButton">{t(locale, "← Voltar")}</Link>
       <header className="playersPageHeader">
         <span>DATABASE</span>

@@ -26,6 +26,7 @@ for (const name of ['.env', '.env.local', '.env.production', '.env.production.lo
 }
 const output = join(root, 'audit/output/session-app-rehearsal')
 await mkdir(output, { recursive: true })
+await writeFile(join(output,'runtime-metrics.ndjson'),'')
 const report = {
   schemaVersion: 1, startedAt: new Date().toISOString(),
   sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
@@ -35,7 +36,7 @@ const report = {
     approvedPrivateRuntimeArtifacts: false, schema: 'Prisma plus reviewed public views and manual-economic identity/reference FKs; not all migration constraints/triggers' },
   methodology: { concurrency: 1, warmSamples: samples, cold: 'Next process restarted; PostgreSQL buffer cache remains warm',
     sql: 'pg_stat_statements deltas for runtime reader role only; execution time excludes network and JS projection',
-    http: 'Complete SSR response body consumed; warm samples are sequential, not a load test' },
+    http: 'Complete SSR response body and required content checked; warm samples sequential, not load; observer CPU includes overlapping work if any' },
   http: [], benchmarks: [], profileBenchmarks: [], browser: { status: 'not requested' }, limitations: [
     'Synthetic data distribution and local database latency do not reproduce Production.',
     'No private FC IQ/PlayStyles/joint-reader artifacts or native FC27 economic states are fabricated.',
@@ -94,6 +95,7 @@ async function request(origin, path, expected = 200) {
   const html = await response.text()
   assert.equal(response.status, expected, `${path}: HTTP ${response.status}`)
   assert.ok(!html.includes('id="__next_error__"'), `${path}: Next error document`)
+  assert.ok(!/\$RX\("/.test(html) && !html.includes('data-runtime-error="true"'), `${path}: streamed runtime error is not a successful HTTP 200`)
   const markup = stripScripts(html)
   assert.match(markup, /<h1\b/, `${path}: missing server-rendered heading`)
   assert.doesNotMatch(markup, /NEXT_PUBLIC_GA_MEASUREMENT_ID|googletagmanager\.com\/gtag\/js/)
@@ -114,7 +116,7 @@ try {
   await postgres.initialise(); await postgres.start(); started = true
   await postgres.createDatabase('session_fixture')
   admin = postgres.getPgClient('session_fixture'); await admin.connect()
-  assert.equal((await admin.query('SHOW data_directory')).rows[0].data_directory, join(temporary, 'cluster'))
+  assert.equal(resolve((await admin.query('SHOW data_directory')).rows[0].data_directory), resolve(temporary, 'cluster'))
   assert.equal((await admin.query('SELECT current_database() AS name')).rows[0].name, 'session_fixture')
   await admin.query(`COMMENT ON DATABASE session_fixture IS '${marker}'`)
   assert.equal((await admin.query("SELECT shobj_description(oid,'pg_database') AS marker FROM pg_database WHERE datname=current_database()")).rows[0].marker, marker)
@@ -180,7 +182,10 @@ try {
   report.build = process.argv.includes('--reuse-build') ? 'reused local build; build-time environment not revalidated' : 'fresh next build --webpack with isolated runtime environment'
   if (!process.argv.includes('--reuse-build')) await run(['node_modules/next/dist/bin/next', 'build', '--webpack'], env, 600000)
   async function startApp() {
-    app = launch(['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(appPort)], env)
+    app = launch(['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(appPort)], {
+      ...env, SESSION_RUNTIME_METRICS: join(output,'runtime-metrics.ndjson'),
+      NODE_OPTIONS: '--import ./scripts/sessionRuntimeMetrics.mjs',
+    })
     for (let attempt = 0; attempt < 300; attempt++) {
       if (app.exitCode !== null) throw Error('Next exited before readiness')
       // TCP readiness avoids warming a page before the process-cold sample.
@@ -212,12 +217,14 @@ try {
     assert.equal(Number(total.replace(/[^0-9]/g, '')), expectedTotal, `${path}: filter/count mismatch`)
     return { httpMs: ms, resultTotal: expectedTotal, firstProfileHref: links[0], sql: Object.fromEntries(Object.keys(after).map(key => [key, after[key] - before[key]])) }
   }
-  for (const [name, path, expectedTotal] of [
+  const journeysOnly=process.argv.includes('--journeys-only')
+  if(journeysOnly){report.benchmarkSkipped='Explicit journey-only rerun; previous measurements preserved separately';await startApp()}
+  for (const [name, path, expectedTotal] of (journeysOnly?[]:[
     ['default', '/pt/jogadores', rows],
     ['potential-excludes-origin', '/pt/jogadores?sort=potential-desc&excludeSlug=fixture-player-00001', rows - 1],
     ['real-market-filter', '/pt/jogadores?economicContext=REAL&minValue=1000000&sort=value-asc&excludeSlug=fixture-player-00001', rows - 1],
     ['game-wage-filter', '/pt/jogadores?economicContext=GAME&maxWeeklyWage=10000&sort=wage-asc', Math.floor(rows / 100) * 20 + Math.min(rows % 100, 20)],
-  ]) {
+  ])) {
     report.activeCase = { name, path }
     await stopApp(); await startApp()
     const cold = await sample(path, expectedTotal)
@@ -272,6 +279,32 @@ try {
     report.browser = { status: 'running' }
     const { runSessionAppBrowser } = await import('./sessionAppBrowser.mjs')
     report.browser = await runSessionAppBrowser({ origin, modulePath: process.env.SESSION_PLAYWRIGHT_MODULE, output })
+  }
+  if (process.env.SESSION_CONNECTION_FAULTS === '1') {
+    // Kill only idle connections of the disposable runtime role; no request is
+    // replayed. The next independent request must acquire a healthy connection.
+    const idle=(await admin.query("SELECT pid FROM pg_stat_activity WHERE usename='session_reader' AND state='idle'")).rows
+    for(const {pid} of idle) await admin.query('SELECT pg_terminate_backend($1)',[pid])
+    await sample('/pt/jogadores',rows)
+    report.idlePoolRecovery={terminated:idle.length,nextRequestComplete:true,retries:0}
+    if(process.env.SESSION_PLAYWRIGHT_MODULE){
+      const {chromium}=await import(pathToFileURL(process.env.SESSION_PLAYWRIGHT_MODULE))
+      const browser=await chromium.launch({headless:true,...(process.env.SESSION_CHROMIUM_EXECUTABLE?{executablePath:process.env.SESSION_CHROMIUM_EXECUTABLE}:{})})
+      const page=await browser.newPage()
+      try{
+       try{
+        await admin.query('REVOKE SELECT ON "Player" FROM session_reader')
+        const response=await page.goto(origin+'/pt/jogadores',{waitUntil:'domcontentloaded'})
+        await page.locator('[data-runtime-error="true"]').waitFor({timeout:30000})
+        assert.equal(await page.locator('.playerCard').count(),0)
+        report.streamFailure={httpStatus:response.status(),visibleError:true,incompleteCardsRejected:true}
+       }finally{await admin.query('GRANT SELECT ON "Player" TO session_reader')}
+      await page.getByRole('button',{name:'Tentar novamente',exact:true}).click()
+      await page.locator('[data-catalog-state="ready"] .playerCard').nth(23).waitFor({timeout:30000})
+      assert.equal(await page.locator('[data-runtime-error="true"]').count(),0)
+      report.streamFailure.manualRecovery=true
+      }finally{await browser.close()}
+    }
   }
   report.querySummary = (await admin.query(`SELECT calls,total_exec_time AS "executionMs",rows,left(query,240) AS query
     FROM pg_stat_statements WHERE userid=(SELECT oid FROM pg_roles WHERE rolname='session_reader')

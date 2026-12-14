@@ -29,7 +29,8 @@ export const prisma =
     adapter,
   })
 
-if (process.env.NODE_ENV !== "production") {
-  if (readOnly) globalForPrisma.prismaReadOnly = prisma
-  else globalForPrisma.prisma = prisma
-}
+// Next can load this module through more than one server entry point. Keep one
+// client/pool per process and access mode in production as well as development.
+// Never disconnect it per request, or reuse the unrestricted client in Preview.
+if (readOnly) globalForPrisma.prismaReadOnly = prisma
+else globalForPrisma.prisma = prisma

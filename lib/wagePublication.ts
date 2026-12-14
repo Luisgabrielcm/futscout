@@ -15,7 +15,8 @@ export type PublishedWage = Readonly<{
   simulationOnly?: true
 }>
 
-export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en", titlePeriod?: "week") {
+/** Same validation for numeric filtering and presentation, without formatting. */
+export function validatedWageClassification(wage: PublishedWage | undefined, playerId: string): WageClassification | null {
   if (!wage || wage.playerId !== playerId || !Number.isFinite(wage.weeklyEur) || wage.weeklyEur <= 0 ||
       wage.weeklyEur > Number.MAX_SAFE_INTEGER || wage.confidence !== "LOW" || wage.contractVerified !== false ||
       !["ESTIMATE", "HISTORICAL_REFERENCE", "MANUAL", "RESEARCHED"].includes(wage.kind)) return null
@@ -39,6 +40,17 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
       if (url.protocol !== "https:" || url.username || url.password) return null
     } catch { return null }
   }
+  return classification
+}
+
+export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en", titlePeriod?: "week") {
+  const classification = validatedWageClassification(wage, playerId)
+  if (!classification || !wage) return null
+  const official = classification.method === "OFFICIAL_REFERENCE"
+  const external = wage.source === "External" && classification.method === "HISTORICAL_REFERENCE"
+  const manual = wage.kind === "MANUAL" && classification.method === "MANUAL_ENTRY" && wage.source === "FutScout"
+  const researched = wage.kind === "RESEARCHED" && classification.method === "RESEARCHED_REFERENCE" && wage.source === "External"
+  const reference = ["OFFICIAL_REFERENCE", "HISTORICAL_REFERENCE"].includes(classification.method)
   const pt = locale === "pt"
   const value = formatEconomicInteger(wage.weeklyEur, locale)
   const composition = { BASE: pt ? "Base" : "Base", GUARANTEED: pt ? "Garantido" : "Guaranteed", TOTAL: pt ? "Total" : "Total",

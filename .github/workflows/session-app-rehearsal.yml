@@ -9,6 +9,9 @@ on:
       - 'services/**'
       - 'prisma/**'
       - 'scripts/sessionApp*.mjs'
+      - 'scripts/sessionConnection*'
+      - 'scripts/sessionRuntimeMetrics.mjs'
+      - 'scripts/sessionPairedControl.mjs'
       - 'scripts/sessionProjectionBenchmark.mjs'
       - 'scripts/sessionSyntheticFixture.sql'
       - 'package*.json'
@@ -45,12 +48,27 @@ jobs:
       - name: Install isolated PostgreSQL and browser tooling
         run: npm install --prefix "$RUNNER_TEMP/session-tools" --ignore-scripts --package-lock=false embedded-postgres@17.12.0-beta.19 playwright@1.62.1
       - run: node "$RUNNER_TEMP/session-tools/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Reproduce closed connections and expired transactions locally
+        env:
+          SESSION_DB_TOOLING_ROOT: ${{ runner.temp }}/session-tools
+        run: node scripts/sessionConnectionRehearsal.mjs
+      - name: Baseline on the same runner and 24,612-row fixture
+        if: github.event.pull_request.number == 75 || github.event_name == 'workflow_dispatch'
+        env:
+          SESSION_DB_TOOLING_ROOT: ${{ runner.temp }}/session-tools
+          SESSION_FIXTURE_ROWS: '24612'
+          SESSION_BENCHMARK_SAMPLES: '7'
+        run: |
+          git fetch --no-tags --depth=1 origin 468d99463cfab3dfdfcae2ee682d393b77ed765c
+          node scripts/sessionPairedControl.mjs
       - name: Rehearse the complete app on synthetic PostgreSQL data
         env:
           SESSION_DB_TOOLING_ROOT: ${{ runner.temp }}/session-tools
           SESSION_PLAYWRIGHT_MODULE: ${{ runner.temp }}/session-tools/node_modules/playwright/index.mjs
-          SESSION_FIXTURE_ROWS: '19258'
+          SESSION_FIXTURE_ROWS: '24612'
           SESSION_BENCHMARK_SAMPLES: '7'
+          SESSION_LONG_JOURNEYS: '1'
+          SESSION_CONNECTION_FAULTS: '1'
         run: node scripts/sessionAppRehearsal.mjs
       - name: Record isolated JavaScript projection cost
         run: node --import tsx scripts/sessionProjectionBenchmark.mjs > audit/output/session-app-rehearsal/projection.json
@@ -58,5 +76,8 @@ jobs:
         if: always()
         with:
           name: isolated-session-app-evidence
-          path: audit/output/session-app-rehearsal
+          path: |
+            audit/output/session-app-rehearsal
+            audit/output/session-connection-rehearsal
+            audit/output/session-paired-control
           if-no-files-found: warn

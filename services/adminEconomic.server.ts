@@ -32,7 +32,10 @@ export async function readManualEconomics(playerIds: readonly string[], strict =
     }
   } catch (error) {
     if (strict) throw error
-    /* Before migration, existing public values remain available. */
+    // Only an uninstalled additive view permits the legacy path. A failed
+    // connection/read is not evidence that a higher-priority value is absent.
+    const code = (error as { code?: string; meta?: { code?: string } }).meta?.code ?? (error as { code?: string }).code
+    if (code !== "42P01" && code !== "P2021") throw error
   }
   return result
 }

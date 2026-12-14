@@ -8,7 +8,7 @@ import * as previewPolicy from "../../../lib/clubContextPreviewPolicy"
 import * as readOnlyAdapter from "../../../lib/readOnlyPgAdapter"
 
 // Evaluate the real configuration in isolation: no real env, driver, client or network.
-function loadConfiguration(path: string, env: Record<string, string | undefined>, events: unknown[]) {
+function loadConfiguration(path: string, env: Record<string, string | undefined>, events: unknown[], sharedGlobal?: object) {
   const fileName = resolve(path)
   const { outputText } = ts.transpileModule(readFileSync(fileName, "utf8"), {
     fileName,
@@ -35,6 +35,7 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
   runInNewContext(outputText, {
     module: compiledModule, exports: compiledModule.exports, Error,
     process: { env: { ...env } },
+    ...(sharedGlobal ? { globalThis: sharedGlobal } : {}),
     require: (name: string) => {
       if (!Object.hasOwn(dependencies, name)) throw new Error("Unmocked dependency: " + name)
       return dependencies[name]
@@ -42,6 +43,23 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
   }, { timeout: 5000 })
   return compiledModule.exports
 }
+
+test("production server entry points share one client, with read-only and normal pools isolated", () => {
+  const shared = {}, events: unknown[] = []
+  const normal = { NODE_ENV: "production", DATABASE_URL: "pooled-runtime-sentinel" }
+  const first = loadConfiguration("lib/prisma.ts", normal, events)
+  const second = loadConfiguration("lib/prisma.ts", normal, events, shared)
+  const third = loadConfiguration("lib/prisma.ts", normal, events, shared)
+  assert.equal(second.prisma, third.prisma)
+  assert.notEqual(first.prisma, second.prisma)
+  const preview = { ...normal, VERCEL_ENV: "preview", CLUB_CONTEXTS_PREVIEW_READ_ONLY: "1",
+    DATABASE_URL: "postgresql://test:test@pooled.db.prisma.io/postgres" }
+  const protectedFirst = loadConfiguration("lib/prisma.ts", preview, events, shared)
+  const protectedSecond = loadConfiguration("lib/prisma.ts", preview, events, shared)
+  assert.equal(protectedFirst.prisma, protectedSecond.prisma)
+  assert.notEqual(protectedFirst.prisma, second.prisma)
+  assert.equal(events.filter(x => x === "client").length, 3)
+})
 
 test("public Prisma adapter uses DATABASE_URL, never the available DIRECT_URL", () => {
   const events: unknown[] = []

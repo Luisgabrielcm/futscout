@@ -73,3 +73,25 @@ test("cleanup failure does not hide the original setup error", async () => {
   await assert.rejects(db.queryRaw(sql("SELECT 1")), /SETUP_FAILED/)
   assert.equal(f.events.filter(event => event.includes("release-")).length, 1)
 })
+
+test("one transaction serializes concurrent relation SQL and finishes only after pending reads", async () => {
+  const f=fixture();let active=0,maxActive=0
+  const factory:SqlDriverAdapterFactory={...f.factory,connect:async()=>{
+    const base=await f.factory.connect()
+    return {...base,startTransaction:async()=>{
+      const tx=await base.startTransaction()
+      return {...tx,queryRaw:async query=>{
+        active++;maxActive=Math.max(maxActive,active)
+        await new Promise<void>(resolve=>setImmediate(resolve))
+        try{return await tx.queryRaw(query)}finally{active--}
+      }}
+    }}
+  }}
+  const db=await readOnlyPgAdapter(factory).connect(),tx=await db.startTransaction()
+  const one=tx.queryRaw(sql('SELECT 1')),two=tx.queryRaw(sql('SELECT 2'))
+  const finishing=tx.commit()
+  await Promise.all([one,two,finishing,tx.commit()])
+  assert.equal(maxActive,1)
+  assert.deepEqual(f.events,['1:BEGIN','1:SET TRANSACTION READ ONLY','1:SELECT 1','1:SELECT 2','1:COMMIT','1:release-commit'])
+  await assert.rejects(async()=>tx.queryRaw(sql('SELECT 3')),/TRANSACTION_CLOSED/)
+})
