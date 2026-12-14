@@ -28,9 +28,10 @@ export async function runSessionAppBrowser({ origin, modulePath, output }) {
           return href && new URL(href,location.origin).pathname===location.pathname
         })
         assert.equal(await page.locator('[data-runtime-error="true"]').count(),0)
-        await page.waitForFunction(()=>Array.from(document.images).filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete))
+        await page.waitForFunction(()=>Array.from(document.images).filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete&&i.naturalWidth>0))
       }
       page.on('pageerror', error => errors.push(error.message))
+      page.on('console', message => { if(message.type()==='error') errors.push(message.text()) })
       page.on('request', request => {
         const url = new URL(request.url()), headers = request.headers()
         const speculative = headers['next-router-prefetch'] === '1' ||

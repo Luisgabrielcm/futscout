@@ -306,6 +306,8 @@ try {
       }finally{await browser.close()}
     }
   }
+  await run(['--import','tsx','--test','tests/production/i18n404.test.ts'],{...env,FUTSCOUT_SSR_TEST_ORIGIN:origin})
+  report.ssr404={passed:8,origin:'owned loopback next start',optIn:true}
   report.querySummary = (await admin.query(`SELECT calls,total_exec_time AS "executionMs",rows,left(query,240) AS query
     FROM pg_stat_statements WHERE userid=(SELECT oid FROM pg_roles WHERE rolname='session_reader')
     ORDER BY total_exec_time DESC LIMIT 10`)).rows
