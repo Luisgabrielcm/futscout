@@ -26,7 +26,7 @@ const proxy = net.createServer(downstream => {
 })
 await new Promise<void>(r => proxy.listen(0, '127.0.0.1', r))
 const port = (proxy.address() as net.AddressInfo).port
-const pool = new Pool({ ...config, port, user: 'fault_reader', max: 1, connectionTimeoutMillis: 2000 })
+const pool = new Pool({ ...config, port, user: 'fault_reader', max: 1, connectionTimeoutMillis: 5000 })
 let connections = 0, idleErrors = 0
 pool.on('connect', () => connections++); pool.on('error', () => idleErrors++)
 const db = new PrismaClient({ adapter: readOnlyPgAdapter(new PrismaPg(pool)) })
@@ -113,6 +113,16 @@ try {
   }, { timeout: 50 }), error => (error as { code?: string }).code === 'P2028')
   assert.ok(await pid())
   cases.push({ name: 'CPU expires managed transaction (P2028), subsequent request survives', passed: true, code: 'P2028', connections })
+
+  const held=await pool.connect(),waitStart=performance.now(),beforeWait=accepted
+  try{
+    await assert.rejects(db.player.count(),error=>error instanceof Error&&/timeout exceeded when trying to connect/.test(error.message))
+    const elapsed=performance.now()-waitStart
+    assert.ok(elapsed>=4900&&elapsed<7000,'pool acquisition must fail within the configured five-second budget')
+    assert.equal(accepted,beforeWait,'waiting for a leased pool slot must not spawn/retry sockets')
+  }finally{held.release()}
+  assert.equal(await db.player.count(),0)
+  cases.push({name:'saturated one-slot pool fails before BEGIN within five seconds; next request recovers',passed:true,connections})
 
   for (let i=0;i<40;i++) {
     const rows = await db.$queryRaw<{ n: number }[]>`SELECT n FROM "FaultMarker"`

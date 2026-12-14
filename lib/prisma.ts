@@ -14,7 +14,10 @@ if (!connectionString) {
 const readOnly = clubContextPreviewReadOnly(process.env)
 const previewSchema = process.env.FUTSCOUT_PREVIEW_SCHEMA
 if (previewSchema && (!readOnly || previewSchema !== "squad1199_release_20261211")) throw Error("PREVIEW_SCHEMA_REQUIRES_ISOLATED_READ_ONLY_CONTEXT")
-const officialAdapter = new PrismaPg({ connectionString: readOnly ? previewPooledConnectionString(connectionString) : connectionString }, previewSchema ? { schema: previewSchema } : undefined)
+// Bound connection establishment/pool acquisition before BEGIN. Managed
+// transaction timeouts do not bound an adapter-owned root read waiting here.
+const officialAdapter = new PrismaPg({ connectionString: readOnly ? previewPooledConnectionString(connectionString) : connectionString,
+  connectionTimeoutMillis: 5000 }, previewSchema ? { schema: previewSchema } : undefined)
 const adapter = readOnly ? readOnlyPgAdapter(officialAdapter, previewSchema as "squad1199_release_20261211" | undefined) : officialAdapter
 
 const globalForPrisma =

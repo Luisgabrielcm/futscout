@@ -28,6 +28,10 @@ eles não removem o limite de duração nem corrigem transporte.
 - PrismaClient compartilhado por processo também em produção, separado por
   modo de acesso. Entradas de servidor repetidas não criam clientes/pools novos
   desnecessariamente; o cliente não é desconectado ao final de cada requisição.
+  Aquisição/estabelecimento da conexão tem limite de cinco segundos antes de
+  BEGIN, em vez do default sem limite do pool. Não aumenta o timeout gerenciado
+  de 60 segundos nem adiciona retries. Requisições abandonadas de longa duração
+  motivaram esse limite defensivo; o recibo não prova sua causa histórica.
 - O adapter de Preview serializa SQL concorrente no mesmo socket e aguarda a
   fila antes do encerramento idempotente. SET/SHOW e todas as rejeições de
   escrita/controles permanecem. Não há ping/retry automático, nem remoção dos

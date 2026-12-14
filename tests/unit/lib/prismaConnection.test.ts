@@ -68,6 +68,7 @@ test("public Prisma adapter uses DATABASE_URL, never the available DIRECT_URL", 
   }, events)
   assert.deepEqual(events, ["pooled-runtime-sentinel", "client"])
   assert.ok(result.prisma)
+  assert.equal((result.prisma as {options:{adapter:{options:{connectionTimeoutMillis:number}}}}).options.adapter.options.connectionTimeoutMillis,5000)
 })
 
 test("public Prisma runtime does not require DIRECT_URL", () => {
