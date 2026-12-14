@@ -16,7 +16,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       export function usePathname(){return useSyncExternalStore(subscribe,snapshot).split('?')[0]}
       export function useSearchParams(){const value=useSyncExternalStore(subscribe,snapshot);return useMemo(()=>new URLSearchParams(value.split('?')[1]||''),[value])}`,
     'next/link': `import React from 'react';
-      export default function Link({href,children,...props}){return <a {...props} href={href} onClick={event=>{
+      export default function Link({href,children,...props}){delete props.prefetch;return <a {...props} href={href} onClick={event=>{
         if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
         event.preventDefault();history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'));
       }}>{children}</a>}`,

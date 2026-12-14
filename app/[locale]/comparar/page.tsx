@@ -24,13 +24,13 @@ export default async function ComparePage({ searchParams, params: routeParams }:
     <header className="playersPageHeader"><span>CAREER MODE</span><h1>{t(locale, "Comparar jogadores")}</h1>
       <p>{t(locale, "Compare exatamente dois jogadores. A URL usa os dois primeiros slugs válidos e distintos, na ordem informada.")}</p>
     </header>
-    <Link href={playerCatalogReturnHref(locale, catalog)}>{locale === "pt" ? "Voltar à pesquisa" : "Return to search"}</Link>
+    <Link prefetch={false} href={playerCatalogReturnHref(locale, catalog)}>{locale === "pt" ? "Voltar à pesquisa" : "Return to search"}</Link>
     <ComparisonSelection locale={locale} />
     {missing.length > 0 && <p className="playersEmpty" role="status">{t(locale, "Jogador não encontrado:")}{" "}{missing.join(", ")}.</p>}
     {players.length === 2 ? <PlayerComparison locale={locale} players={[players[0], players[1]]} /> : <>
       <div className="playersEmpty"><h2>{players.length ? t(locale, "Falta um jogador") : t(locale, "Escolha dois jogadores")}</h2>
         <p>{t(locale, "Use Comparar nos cards. Para substituir uma seleção cheia, remova um jogador da seleção local.")}</p>
-        <Link href={localizedHref(locale, "/jogadores")} className="backButton">{t(locale, "Escolher jogadores")}</Link>
+        <Link prefetch={false} href={localizedHref(locale, "/jogadores")} className="backButton">{t(locale, "Escolher jogadores")}</Link>
       </div>
       {players.length === 1 && <div className="comparisonSingle"><PlayerCard locale={locale} {...players[0]} /></div>}
     </>}
