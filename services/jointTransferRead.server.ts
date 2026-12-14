@@ -118,7 +118,9 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   const clubIds = new Set<string>()
   for (const approved of allowed) {
     const hit = cached?.get(approved.eaId)
-    if (hit) { result.set(approved.eaId, structuredClone(hit)); continue }
+    // Internal only: every returned payload and view is detached below. Cloning
+    // the full cached body here as well doubles catalogue-sized allocations.
+    if (hit) { result.set(approved.eaId, hit); continue }
     const selected = rowsById.get(approved.eaId)
     if (!selected) throw new Error("JOINT_APPROVED_SELECTION_MISSING")
     const revision = selected.revision, payload = revision.payload as unknown as JointTransferPayload
@@ -151,6 +153,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   // Metadata enrichment is a join by validated identity, not a change to the immutable source payload/hash.
   for (const [id, selected] of result) {
     const payload = structuredClone(selected.payload)
+    const views = structuredClone(selected.views)
     for (const m of readMemberships({ ...selected, payload })) if (m) for (const key of ["club", "parentClub"] as const) {
       const c = m[key]
       if (!c) continue
@@ -159,7 +162,7 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
       m[key] = { ...c, slug: live.slug, league: live.league }
     }
     const projected = payload.jointTransfer.futscoutProjection?.membership
-    result.set(id, { payload, views: { ...selected.views, game: projectedGameClubView(selected.views.game, [projected?.club ?? null, projected?.parentClub ?? null]) } })
+    result.set(id, { payload, views: { ...views, game: projectedGameClubView(views.game, [projected?.club ?? null, projected?.parentClub ?? null]) } })
   }
   if (cacheKey && verifiedBodies.size) {
     const versions = indexBodies.get(db) ?? new Map<string, Map<string, JointSelection>>()

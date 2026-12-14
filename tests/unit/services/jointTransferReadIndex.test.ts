@@ -424,6 +424,11 @@ test("warm index reads reuse immutable bodies but recheck all versions and club 
   assert.deepEqual(f.queries.map(q => q.kind), ["headers", "clubs"])
   assert.notEqual(warm.get("800001")!.payload.real!.observedAt, "caller mutation")
   assert.notEqual(warm.get("800001")!.views.real!.clubLabel, "caller mutation")
+  warm.get("800001")!.payload.real!.observedAt = "warm caller mutation"
+  warm.get("800001")!.views.real!.clubLabel = "warm caller mutation"
+  const again = await f.reader.readJointTransferSelections(["800001"], f.db, f.env, date)
+  assert.notEqual(again.get("800001")!.payload.real!.observedAt, "warm caller mutation")
+  assert.notEqual(again.get("800001")!.views.real!.clubLabel, "warm caller mutation")
   f.rows[0].version++
   await assert.rejects(f.reader.readJointTransferSelections(["800002"], f.db, f.env, date), /INDEX_CHANGED/)
   f.rows[0].version--; f.clubRows[0].externalId = "changed"
