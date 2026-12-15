@@ -28,9 +28,9 @@ export function ClubStandings({ locale, data, teamId }: { locale: Locale; data: 
   return <div className={styles.root} data-domain="real"><SourceLine locale={locale} data={data} />
     {data.groups.map((group, index) => <div className={styles.scroll} key={index} tabIndex={0} role="region" aria-label={`${c.group} ${group.label ?? index + 1}`}><table className={styles.table}>
       {(group.label || data.groups.length > 1) && <caption>{group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
-      <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th><th scope="col">{c.points}</th>
+      <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.points}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th>
     </tr></thead><tbody>{group.rows.map(row => <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""}>
-      <td>{row.rank}</td><th scope="row">{row.team}</th><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td><td>{row.points}</td>
+      <td>{row.rank}</td><th scope="row">{row.team}</th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
     </tr>)}</tbody></table></div>)}
   </div>
 }

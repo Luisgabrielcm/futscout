@@ -1,3 +1,4 @@
+import { assertLaLiga2026Calendar } from "./clubCompetitionCalendar"
 import { approvedCompetitionIdentity, assertCompetitionIdentity } from "./clubCompetitionIdentity"
 import { competitionHash } from "./clubCompetitionIntegrity"
 import { readFixtureSnapshot, readStandingsSnapshot } from "./clubCompetitionSnapshot"
@@ -26,6 +27,9 @@ export function prepareCompetitionPublication(input: {
   const day = input.fetchedAt.toISOString().slice(0, 10)
   if (!season || season.current !== true || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
       season.start > day || season.end < day || season.coverage?.standings !== true) throw Error("CURRENT_SEASON_COVERAGE_UNVERIFIED")
+  const standingGroups = (prepared.standings.payload as {league:{standings:{all:{played:number}}[][]}}).league.standings
+  const sourceFixtures = (input.fixtures as {response:{teams:{home:{id:number};away:{id:number}};fixture:{status:{short:string}}}[]}).response
+  assertLaLiga2026Calendar(binding?.id, {groupSizes:standingGroups.map(group=>group.length),matches:sourceFixtures.map(row=>({homeId:row.teams.home.id,awayId:row.teams.away.id})),standingsPlayed:standingGroups.flat().reduce((sum,row)=>sum+row.all.played,0),completed:sourceFixtures.filter(row=>["FT","AET","PEN"].includes(row.fixture.status.short)).length})
   const standingsHash = competitionHash(prepared.standings.payload)
   const standingsId = `cs-${competitionHash([input.leagueId, input.providerLeagueId, input.season, standingsHash])}`
   const fixtures = prepared.fixtures.map(row => {

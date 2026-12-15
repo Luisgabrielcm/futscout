@@ -1,7 +1,9 @@
+import { approvedCompetitionIdentity } from "../lib/clubCompetitionIdentity"
+import { prepareCompetitionPublication } from "../lib/clubCompetitionPublication"
 import "./operationalEnv"
 import { PrismaClient } from "../app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
-import { prepareClubCompetition, clubSourceResponse } from "../lib/clubCompetitionImport"
+import { clubSourceResponse } from "../lib/clubCompetitionImport"
 
 const origin = "https://v3.football.api-sports.io"
 
@@ -44,21 +46,22 @@ async function main() {
     const local = await db.$transaction(async tx => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`
       const league = await tx.league.findUnique({ where: { slug }, select: { id: true, slug: true, country: true,
-        clubs: { where: { eaImportVisibility: "PUBLIC" }, select: { id: true, slug: true, apiFootballId: true } } } })
+        clubs: { where: { eaImportVisibility: "PUBLIC" }, select: { id: true, slug: true, externalId: true, leagueId: true, apiFootballId: true } } } })
       if (!league) throw new Error("LEAGUE_NOT_FOUND")
       const identities = await tx.brandAssetIdentity.findMany({ where: { entityType: "LEAGUE", entityId: league.id,
         provider: "api-football", status: "VERIFIED" }, select: { providerEntityId: true } })
       if (identities.length !== 1 || !/^[1-9]\d*$/.test(identities[0].providerEntityId)) throw new Error("LEAGUE_PROVIDER_ID_UNVERIFIED")
-      return { ...league, providerLeagueId: Number(identities[0].providerEntityId) }
+      const providerLeagueId = Number(identities[0].providerEntityId)
+      const binding = approvedCompetitionIdentity(league.id,providerLeagueId,season)
+      const clubs = binding ? await tx.club.findMany({where:{id:{in:binding.members.map(row=>row.clubId)},eaImportVisibility:"PUBLIC"},select:{id:true,slug:true,externalId:true,leagueId:true,apiFootballId:true}}) : league.clubs
+      return { ...league, clubs, providerLeagueId }
     }, { isolationLevel: "RepeatableRead", maxWait: 5000, timeout: 30000 })
     const source = await fetchClubCompetitionSource(process.env.API_FOOTBALL_KEY, local.providerLeagueId, season)
-    const leagueResponse = (source.league as { response?: { country?: { name?: string } }[] }).response?.[0]
-    if (leagueResponse?.country?.name?.trim().toLowerCase() !== local.country.trim().toLowerCase()) throw new Error("LEAGUE_COUNTRY_MISMATCH")
-    const prepared = prepareClubCompetition({ providerLeagueId: local.providerLeagueId, season, ...source, clubs: local.clubs })
+    const prepared = prepareCompetitionPublication({leagueId:local.id,leagueCountry:local.country,providerLeagueId:local.providerLeagueId,season,fetchedAt:new Date(),...source,clubs:local.clubs})
     console.log(JSON.stringify({ kind: "club-competition-source-audit", leagueId: local.id, slug, season,
-      providerLeagueId: local.providerLeagueId, teamCount: prepared.teamCount, eligibleCount: prepared.eligibleCount,
-      excludedCount: prepared.excludedCount, standingsHash: prepared.standings.contentHash,
-      fixtureCounts: prepared.fixtures.map(row => ({ clubId: row.clubId, slug: row.slug, count: row.payload.length, hash: row.contentHash })) }))
+      providerLeagueId: local.providerLeagueId, teamCount: prepared.plan.clubs.length, eligibleCount: prepared.plan.clubs.length,
+      excludedCount: 0, identityBinding:prepared.plan.identityBinding, standingsHash: prepared.plan.standingsHash,
+      fixtureCounts: prepared.fixtures.map(row => ({ clubId: row.clubId, slug: row.slug, count: row.payload.length, hash: row.fixtureHash })) }))
   } finally { await db.$disconnect() }
 }
 

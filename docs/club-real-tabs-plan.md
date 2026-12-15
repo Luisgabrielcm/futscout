@@ -93,3 +93,11 @@ PostgreSQL e gates restantes. O acesso atual da API-Football é Free; a coleta
 2026 foi recusada pelo preflight de envelope. Não há snapshots reais novos
 publicados. O próximo passo depende de fonte autorizada para a temporada
 atual e de reconciliação seletiva com a Production que avançou para `dcba145`.
+
+## LaLiga 2026/27 — continuação Pro
+
+A identidade Real da edição foi associada por versão, sem alterar país ou liga
+global dos clubes. Os 20 participantes e o pacote real passaram no banco local.
+Ver `docs/club-real-laliga-2026.md` para cobertura, evidências, controles e
+recuperação. Nada desta continuação foi publicado em Production; o relato Free
+acima é histórico da primeira etapa, não o estado atual da chave Pro.

@@ -14,12 +14,15 @@ async function main(){
   if(process.argv.slice(2).join(" ")!=="--run"||process.env.FUTSCOUT_CLUB_COMPETITION_JOB_ENABLED!=="1")throw Error("COMPETITION_JOB_DISABLED")
   if(!process.env.DIRECT_URL||!process.env.API_FOOTBALL_KEY||!process.env.FUTSCOUT_CLUB_JOB_CLUSTER_ID||!process.env.FUTSCOUT_CLUB_JOB_DATABASE_OID)throw Error("COMPETITION_JOB_PREFLIGHT_REQUIRED")
   const dir="audit/output/club-competition-sync"
-  const files=await fs.readdir(dir).catch((error:NodeJS.ErrnoException)=>{if(error.code==="ENOENT")return [];throw error})
+  const files: string[]=await fs.readdir(dir).catch((error:NodeJS.ErrnoException)=>{if(error.code==="ENOENT")return [];throw error})
   if(files.some(file=>file.endsWith(".intent.json")&&!files.includes(file.replace(".intent.json",".receipt.json"))))throw Error("COMPETITION_PENDING_INTENT_RECONCILIATION_REQUIRED")
   const binding=approvedCompetitionIdentity("cmt94rzm4000b5gucw3hp7cx7",140,2026)!
   const db=new Client({connectionString:process.env.DIRECT_URL,connectionTimeoutMillis:10000})
   try{
-    await db.connect();await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+    await db.connect()
+    const lock=await db.query("SELECT pg_try_advisory_lock(hashtextextended($1,0)) locked",[`club-competition-job:${binding.leagueId}`])
+    if(!lock.rows[0].locked)throw Error("COMPETITION_JOB_ALREADY_RUNNING")
+    await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
     const physical=await db.query('SELECT (pg_control_system()).system_identifier::text cluster,(SELECT oid::text FROM pg_database WHERE datname=current_database()) oid')
     if(physical.rows[0].cluster!==process.env.FUTSCOUT_CLUB_JOB_CLUSTER_ID||physical.rows[0].oid!==process.env.FUTSCOUT_CLUB_JOB_DATABASE_OID)throw Error("DATABASE_IDENTITY_MISMATCH")
     const league=(await db.query('SELECT id,country FROM "League" WHERE id=$1',[binding.leagueId])).rows[0]
