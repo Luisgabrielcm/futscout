@@ -15,3 +15,5 @@ test('correct existing Vietnam and Sudan flags remain in PT and EN while native 
   const real=renderToStaticMarkup(createElement(CountryFlag,{country,locale,game:false}));assert(real.includes(original));assert(!real.includes('/ea-fc27/flags/'+id+'.png'))
  }
 })
+
+test('Chinese Taipei sporting representation is exact and Game-only in PT and EN',()=>{for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(CountryFlag,{country:'Chinese Taipei',locale,game:true}));assert(game.includes('/game-flags/chinese-taipei-sporting.svg'));const real=renderToStaticMarkup(createElement(CountryFlag,{country:'Chinese Taipei',locale,game:false}));assert(!real.includes('/game-flags/chinese-taipei-sporting.svg'));}for(const name of ['Taipei Chinesa','Taipé Chinesa'])assert.equal(flags.officialGameFlag(name),'/game-flags/chinese-taipei-sporting.svg');for(const name of ['China','Taiwan'])assert.notEqual(flags.officialGameFlag(name),'/game-flags/chinese-taipei-sporting.svg');})

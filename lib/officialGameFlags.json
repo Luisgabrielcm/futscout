@@ -109,6 +109,23 @@
         "Puerto Rico",
         "Porto Rico"
       ]
+    },
+    {
+      "eaId": "213",
+      "name": "Chinese Taipei",
+      "src": "/game-flags/chinese-taipei-sporting.svg",
+      "sha256": "306f1f59251d937410e8f982a3f84a9cfe15f84bd8d99404a38f3b1cce7e6010",
+      "width": 900,
+      "height": 600,
+      "origin": "AUTHORIZED_EXTERNAL_SPORTING_REPRESENTATION",
+      "aliases": [
+        "Chinese Taipei",
+        "Taipei Chinesa",
+        "Taipé Chinesa"
+      ],
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Chinese_Taipei_for_Olympic_Games.svg",
+      "authorization": "OWNER_ATTESTED_SUPPLIER_AUTHORIZATION_20261215",
+      "licenseUrl": "/brand-assets/licenses/authorized-sporting-20261215.txt"
     }
   ],
   "nationalTeams": {
