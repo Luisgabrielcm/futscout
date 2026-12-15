@@ -120,6 +120,41 @@
       "hasAlpha": true,
       "origin": "OFFICIAL_LEAGUE_MARK_ALTERNATIVE_NOT_ASSERTED_NATIVE_FC27",
       "trademarkNotice": true
+    },
+    {
+      "leagueId": "bccb7d42-853a-429e-befc-c6eaa668167f",
+      "name": "Liga AUF Uruguaya",
+      "country": "Uruguay",
+      "src": "/brand-assets/auf/liga-auf-white.png",
+      "sourceUrl": "https://www.auf.org.uy/identidad-auf-manuales-de-marca-y-nombres-oficiales-de-los-torneos/",
+      "sourceDate": "2026-02-12",
+      "license": "Official AUF media distribution; competition identification under brand manual",
+      "attribution": "Liga AUF Uruguaya / Asociación Uruguaya de Fútbol",
+      "licenseUrl": "https://www.auf.org.uy/identidad-auf-manuales-de-marca-y-nombres-oficiales-de-los-torneos/",
+      "scope": "INFORMATIONAL_COMPETITION_IDENTIFICATION_ONLY",
+      "lightBackground": false,
+      "sha256": "58e21d216c3017f74fd78a5932c126220eeef0cd415527aac46862b93be813a4",
+      "origin": "OFFICIAL_AUF_MEDIA_KIT_NOT_EA",
+      "trademarkNotice": true,
+      "unalteredOriginal": true,
+      "manualVersion": "2025"
+    },
+    {
+      "leagueId": "ddc54870-6a9e-4dad-826b-28bb29e42cf3",
+      "name": "Copa de Primera",
+      "country": "Paraguay",
+      "src": "/brand-assets/league-alternatives/copa-de-primera.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo-division-de-honor.png",
+      "sourceDate": "2022-06-30",
+      "license": "CC BY-SA 4.0",
+      "attribution": "Jul9717 / Wikimedia Commons",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Resized from original PNG; aspect ratio preserved",
+      "lightBackground": true,
+      "sha256": "862d199922b8dd7b91e9d78af48fcd9ee1fdcbbaf654251cb42b17bc7de4161f",
+      "origin": "ALTERNATIVE_LEAGUE_MARK_NOT_ASSERTED_NATIVE_FC27",
+      "sourceSha1": "4dcb21bfc03ae6c81f1068c57eefc6efabd1c658",
+      "trademarkNotice": true
     }
   ]
 }

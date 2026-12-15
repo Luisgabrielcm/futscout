@@ -1,3 +1,4 @@
+import * as accelerate1199 from '../../lib/accelerate1199'
 import * as gameLeagueAlternatives from '../../lib/gameLeagueAlternatives'
 import * as bodyTypes1199 from '../../lib/bodyTypes1199'
 import * as realCompetitionSeason from '../../lib/realCompetitionSeason'
@@ -95,6 +96,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const requireFake = (name: string): unknown => {
     if (name.endsWith('/gameLeagueAlternatives')) return gameLeagueAlternatives
     if (name.endsWith('/bodyTypes1199')) return bodyTypes1199
+    if (name.endsWith('/accelerate1199')) return accelerate1199
     if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
     if (name.endsWith('/nativeNationalShirts1199')) return nativeNationalShirts
