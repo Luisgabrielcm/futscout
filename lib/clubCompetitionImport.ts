@@ -6,7 +6,7 @@ const obj = (value: unknown): Dict | null => value !== null && typeof value === 
 const numberId = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0
 
 export type SourceEnvelope = { errors: unknown; results: unknown; paging?: unknown; response: unknown }
-export type LocalClub = { id: string; slug: string; apiFootballId: number | null }
+export type LocalClub = { id: string; slug: string; apiFootballId: number | null; leagueId?: string; externalId?: string | null }
 
 export function clubSourceResponse(envelope: unknown): unknown[] {
   const value = obj(envelope)

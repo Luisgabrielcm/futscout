@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "./operationalEnv"
 import { PrismaClient } from "../app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { prepareClubCompetition, clubSourceResponse } from "../lib/clubCompetitionImport"

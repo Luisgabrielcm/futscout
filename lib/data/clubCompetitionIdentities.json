@@ -1,0 +1,187 @@
+[
+  {
+    "version": 1,
+    "id": "api-football-140-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmt94rzm4000b5gucw3hp7cx7",
+    "providerLeagueId": 140,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Spain",
+      "code": "ES"
+    },
+    "seasonStart": "2026-08-15",
+    "seasonEnd": "2027-05-30",
+    "observedAt": "2026-12-15T01:20:42.563Z",
+    "evidence": {
+      "leagueHash": "cb424dd4e1d98b2c161781d95e91835a0863a8825b561c47e3cc2eafa9b0eb70",
+      "teamsHash": "38a36611fd8a98fd5b199596367efae99b5d2f6771823335f14c5a6ce6860606",
+      "sourceHash": "014a8cd2b6dd78856db8cf651a454e6af6ecdc929ab017f8d47fb7e9ab6d32f2",
+      "officialStandings": "https://www.laliga.com/en-GB/laliga-easports/standing",
+      "officialCalendar": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-17"
+    },
+    "members": [
+      {
+        "clubId": "cmt94sq79001l5guc4g4zj7y3",
+        "slug": "fc-barcelona",
+        "eaClubId": "241",
+        "providerTeamId": 529,
+        "providerName": "Barcelona",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt988fv1006gxoucfvhe5ixq",
+        "slug": "atletico-de-madrid",
+        "eaClubId": "240",
+        "providerTeamId": 530,
+        "providerName": "Atletico Madrid",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt99dyp8002ovsucnd49o3si",
+        "slug": "athletic-club",
+        "eaClubId": "448",
+        "providerTeamId": 531,
+        "providerName": "Athletic Club",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9bao2d00nqukuc037v4hcu",
+        "slug": "valencia-cf",
+        "eaClubId": "461",
+        "providerTeamId": 532,
+        "providerName": "Valencia",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt99r4g200b9uguc1264koey",
+        "slug": "villarreal-cf",
+        "eaClubId": "483",
+        "providerTeamId": 533,
+        "providerName": "Villarreal",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9g6uam03i51sucz15erw00",
+        "slug": "malaga-cf",
+        "eaClubId": "573",
+        "providerTeamId": 535,
+        "providerName": "Malaga",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9cgnfo035bukuc1v68clvy",
+        "slug": "sevilla-fc",
+        "eaClubId": "481",
+        "providerTeamId": 536,
+        "providerName": "Sevilla",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9aqc44006y2kuc1zc1ba56",
+        "slug": "celta",
+        "eaClubId": "450",
+        "providerTeamId": 538,
+        "providerName": "Celta Vigo",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9fhokq02251sucn2s6wcag",
+        "slug": "levante-ud",
+        "eaClubId": "1853",
+        "providerTeamId": 539,
+        "providerName": "Levante",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9bxiyb01zmukucgqjmuoi1",
+        "slug": "rcd-espanyol",
+        "eaClubId": "452",
+        "providerTeamId": 540,
+        "providerName": "Espanyol",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt7hnsah0004z0ucqy6yoeqz",
+        "slug": "real-madrid",
+        "eaClubId": "243",
+        "providerTeamId": 541,
+        "providerName": "Real Madrid",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9cllx203fdukucv6lwoemo",
+        "slug": "d-alaves",
+        "eaClubId": "463",
+        "providerTeamId": 542,
+        "providerName": "Alaves",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt99otvt006xuguc9ob97r6d",
+        "slug": "real-betis",
+        "eaClubId": "449",
+        "providerTeamId": 543,
+        "providerName": "Real Betis",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9eusm000qz1suc2p799l7d",
+        "slug": "rc-deportivo",
+        "eaClubId": "242",
+        "providerTeamId": 544,
+        "providerName": "Deportivo La Coruna",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9bb97700p5ukucvf2zetd7",
+        "slug": "getafe-cf",
+        "eaClubId": "1860",
+        "providerTeamId": 546,
+        "providerName": "Getafe",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9an48l000q2kuc53xadjt6",
+        "slug": "real-sociedad",
+        "eaClubId": "457",
+        "providerTeamId": 548,
+        "providerName": "Real Sociedad",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9b79po00h0ukucgt6c7vmw",
+        "slug": "ca-osasuna",
+        "eaClubId": "479",
+        "providerTeamId": 727,
+        "providerName": "Osasuna",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9bcu1h00t1ukucl7791hsv",
+        "slug": "rayo-vallecano",
+        "eaClubId": "480",
+        "providerTeamId": 728,
+        "providerName": "Rayo Vallecano",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9eli4i00821sucftm7ofvk",
+        "slug": "elche-cf",
+        "eaClubId": "468",
+        "providerTeamId": 797,
+        "providerName": "Elche",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9fbyv801pb1suclq6egkkw",
+        "slug": "r-racing-club",
+        "eaClubId": "456",
+        "providerTeamId": 4665,
+        "providerName": "Racing Santander",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      }
+    ]
+  }
+]

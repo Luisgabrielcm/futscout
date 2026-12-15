@@ -4,12 +4,12 @@ import { realSeasonLabel } from "../../lib/realCompetitionSeason"
 import styles from "./ClubRealCompetition.module.css"
 
 const copy = {
-  pt: { season: "Temporada", updated: "Observado em", unavailable: "Dados atuais desta competição ainda não disponíveis.",
+  pt: { season: "Temporada", updated: "Última atualização", unavailable: "Dados atuais desta competição ainda não disponíveis.",
     club: "Clube", played: "J", wins: "V", draws: "E", losses: "D", goals: "Gols", diff: "Saldo", points: "Pts",
-    date: "Data", match: "Partida", score: "Placar", status: "Status", group: "Grupo / fase", empty: "Nenhuma partida informada para esta competição e temporada.", real: "Dados do futebol real" },
-  en: { season: "Season", updated: "Observed on", unavailable: "Current data for this competition is not available yet.",
+    round: "Rodada", venue: "Mando", home: "Casa", away: "Fora", date: "Data", match: "Adversário", score: "Placar", status: "Status", group: "Grupo / fase", empty: "Nenhuma partida informada para esta competição e temporada.", real: "Dados do futebol real" },
+  en: { season: "Season", updated: "Last updated", unavailable: "Current data for this competition is not available yet.",
     club: "Club", played: "P", wins: "W", draws: "D", losses: "L", goals: "Goals", diff: "GD", points: "Pts",
-    date: "Date", match: "Match", score: "Score", status: "Status", group: "Group / stage", empty: "No fixtures reported for this competition and season.", real: "Real football data" },
+    round: "Matchday", venue: "Venue", home: "Home", away: "Away", date: "Date", match: "Opponent", score: "Score", status: "Status", group: "Group / stage", empty: "No fixtures reported for this competition and season.", real: "Real football data" },
 }
 const statuses: Record<string, [string, string]> = {
   TBD: ["A confirmar", "To be defined"], NS: ["Agendada", "Scheduled"], "1H": ["1º tempo", "First half"], HT: ["Intervalo", "Half-time"], "2H": ["2º tempo", "Second half"],
@@ -20,7 +20,7 @@ const statuses: Record<string, [string, string]> = {
 type Source = { season: number; providerLeagueId: number; fetchedAt: Date }
 function SourceLine({ locale, data }: { locale: Locale; data: Source }) {
   const c = copy[locale]
-  return <p className={styles.source}>{c.real} · {c.season}: {realSeasonLabel(data.season, data.providerLeagueId)} · {c.updated}: {data.fetchedAt.toLocaleDateString(locale === "pt" ? "pt-BR" : "en-US", { timeZone: "UTC" })}</p>
+  return <p className={styles.source}>{c.real} · {c.season}: {realSeasonLabel(data.season, data.providerLeagueId)} · {c.updated}: {data.fetchedAt.toLocaleString(locale === "pt" ? "pt-BR" : "en-US", {timeZone:"UTC",dateStyle:"short",timeStyle:"short"})} UTC</p>
 }
 export function ClubStandings({ locale, data, teamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null }) {
   const c = copy[locale]
@@ -38,8 +38,8 @@ export function ClubFixtures({ locale, data }: { locale: Locale; data: (Source &
   const c = copy[locale]
   if (!data) return <p className="playersEmpty">{c.unavailable}</p>
   return <div className={styles.root} data-domain="real"><SourceLine locale={locale} data={data} />
-    {!data.fixtures.length ? <p className="playersEmpty">{c.empty}</p> : <div className={styles.scroll} tabIndex={0} role="region" aria-label={c.match}><table className={styles.table}><thead><tr><th scope="col">{c.date}</th><th scope="col">{c.match}</th><th scope="col">{c.score}</th><th scope="col">{c.status}</th></tr></thead>
-      <tbody>{data.fixtures.map(row => <tr key={row.id}><td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === "pt" ? "pt-BR" : "en-US", { timeZone: "UTC", dateStyle: "short", timeStyle: "short" })} UTC</time></td>
-        <th scope="row">{row.home} × {row.away}</th><td>{["PST", "CANC", "ABD", "TBD", "NS"].includes(row.status) || row.homeGoals === null || row.awayGoals === null ? "—" : `${row.homeGoals}–${row.awayGoals}`}</td><td>{statuses[row.status]?.[locale === "pt" ? 0 : 1] ?? "—"}</td></tr>)}</tbody></table></div>}
+    {!data.fixtures.length ? <p className="playersEmpty">{c.empty}</p> : <div className={styles.scroll} tabIndex={0} role="region" aria-label={c.match}><table className={styles.table}><thead><tr><th scope="col">{c.round}</th><th scope="col">{c.date}</th><th scope="col">{c.match}</th><th scope="col">{c.venue}</th><th scope="col">{c.score}</th><th scope="col">{c.status}</th></tr></thead>
+      <tbody>{data.fixtures.map(row => <tr key={row.id}><td>{row.round?.match(/^Regular Season - (\d+)$/)?.[1] ?? row.round ?? "—"}</td><td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === "pt" ? "pt-BR" : "en-US", { timeZone: "UTC", dateStyle: "short", timeStyle: "short" })} UTC</time></td>
+        <th scope="row">{row.opponent}</th><td>{row.isHome ? c.home : c.away}</td><td>{["PST", "CANC", "ABD", "TBD", "NS"].includes(row.status) || row.homeGoals === null || row.awayGoals === null ? "—" : row.isHome ? `${row.homeGoals}–${row.awayGoals}` : `${row.awayGoals}–${row.homeGoals}`}</td><td>{statuses[row.status]?.[locale === "pt" ? 0 : 1] ?? "—"}</td></tr>)}</tbody></table></div>}
   </div>
 }

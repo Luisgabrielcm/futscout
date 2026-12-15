@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "./operationalEnv"
 import fs from "node:fs/promises"
 import { Client } from "pg"
 import type { PoolClient } from "pg"

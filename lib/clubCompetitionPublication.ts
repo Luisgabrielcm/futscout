@@ -1,3 +1,4 @@
+import { approvedCompetitionIdentity, assertCompetitionIdentity } from "./clubCompetitionIdentity"
 import { competitionHash } from "./clubCompetitionIntegrity"
 import { readFixtureSnapshot, readStandingsSnapshot } from "./clubCompetitionSnapshot"
 import { prepareClubCompetition, type LocalClub } from "./clubCompetitionImport"
@@ -5,16 +6,22 @@ import { prepareClubCompetition, type LocalClub } from "./clubCompetitionImport"
 export type CompetitionPlan = {
   version: 1; leagueId: string; leagueCountry: string; providerLeagueId: number; season: number;
   seasonStart: string; seasonEnd: string; fetchedAt: string; sourceHash: string;
-  clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string }[];
+  clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string; catalogLeagueId?: string; eaClubId?: string | null }[];
   standingsId: string; standingsHash: string; contentHash: string;
+  identityBinding?: { id: string; hash: string };
 }
 export function prepareCompetitionPublication(input: {
   leagueId: string; leagueCountry: string; providerLeagueId: number; season: number; fetchedAt: Date;
   league: unknown; teams: unknown; standings: unknown; fixtures: unknown; clubs: readonly LocalClub[];
 }) {
   const prepared = prepareClubCompetition(input)
-  const leagueResponse = (input.league as { response: { country: { name: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
-  if (leagueResponse.country?.name !== input.leagueCountry) throw Error("LEAGUE_COUNTRY_UNVERIFIED")
+  const leagueResponse = (input.league as { response: { country: { name: string; code?: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
+  const binding = approvedCompetitionIdentity(input.leagueId, input.providerLeagueId, input.season)
+  if (binding && (input.teams as {response:{team:{national?:boolean;country?:string}}[]}).response.some(row => row.team.national !== false || row.team.country !== binding.country.name)) throw Error("COMPETITION_TEAM_CONTEXT_CHANGED")
+  const identityBinding = binding ? assertCompetitionIdentity(binding, { localCountry: input.leagueCountry,
+    sourceCountry: leagueResponse.country?.name, sourceCountryCode: leagueResponse.country?.code ?? null,
+    teamIds: (input.teams as {response:{team:{id:number}}[]}).response.map(row => row.team.id), clubs: input.clubs }) : undefined
+  if (!binding && leagueResponse.country?.name !== input.leagueCountry) throw Error("LEAGUE_COUNTRY_UNVERIFIED")
   const season = leagueResponse.seasons.find(row => row.year === input.season)
   const day = input.fetchedAt.toISOString().slice(0, 10)
   if (!season || season.current !== true || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
@@ -25,10 +32,10 @@ export function prepareCompetitionPublication(input: {
     const fixtureHash = competitionHash(row.payload)
     return { ...row, fixtureHash, fixturesId: `cf-${competitionHash([row.clubId, input.providerLeagueId, input.season, row.providerTeamId, fixtureHash])}` }
   })
-  const base = { version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
+  const base = { ...(identityBinding ? { identityBinding } : {}), version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
     providerLeagueId: input.providerLeagueId, season: input.season, seasonStart: season.start, seasonEnd: season.end,
     fetchedAt: input.fetchedAt.toISOString(), sourceHash: competitionHash([input.league, input.teams, input.standings, input.fixtures]),
-    clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash })).sort((a, b) => a.id.localeCompare(b.id)),
+    clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash, ...(binding ? {catalogLeagueId: binding.members.find(member => member.clubId === row.clubId)!.expectedCatalogLeagueId, eaClubId: binding.members.find(member => member.clubId === row.clubId)!.eaClubId} : {}) })).sort((a, b) => a.id.localeCompare(b.id)),
     standingsId, standingsHash }
   return { plan: { ...base, contentHash: competitionHash(base) } satisfies CompetitionPlan, standings: prepared.standings.payload, fixtures, sourceEvidence: { league: input.league, teams: input.teams, standings: input.standings, fixtures: input.fixtures } }
 }
@@ -36,7 +43,7 @@ export type CompetitionBundle = ReturnType<typeof prepareCompetitionPublication>
 export function validateCompetitionBundle(bundle: CompetitionBundle) {
   const { contentHash, ...base } = bundle.plan
   const source = bundle.sourceEvidence
-  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs, ...source })
+  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs.map(club => ({...club, leagueId: club.catalogLeagueId, externalId: club.eaClubId})), ...source })
   if (competitionHash(rebuilt.plan) !== competitionHash(bundle.plan)) throw Error("COMPETITION_PLAN_MISMATCH")
   if (competitionHash([source.league, source.teams, source.standings, source.fixtures]) !== bundle.plan.sourceHash) throw Error("COMPETITION_SOURCE_DIGEST_MISMATCH")
   if (new Set(bundle.plan.clubs.map(c => c.id)).size !== bundle.plan.clubs.length || new Set(bundle.plan.clubs.map(c => c.apiFootballId)).size !== bundle.plan.clubs.length) throw Error("COMPETITION_DUPLICATE_MEMBER")

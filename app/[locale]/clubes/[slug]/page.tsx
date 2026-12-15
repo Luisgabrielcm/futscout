@@ -39,13 +39,14 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
   const officialLineup = overview ? await getLatestOfficialClubLineup(club.id) : null
   const competition = tab === "standings" || tab === "fixtures" ? await getClubCompetition(club.league.id, club.id, club.apiFootballId) : null
+  const displayedLeague = competition?.league ?? club.league
   return <main className="playersPage directoryPage clubProfilePage">
     <DirectoryNav locale={locale} />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={localizedHref(locale, "/clubes")} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p><Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(club.league.slug)}`)}><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></Link></p>
+        <p><Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></Link></p>
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>

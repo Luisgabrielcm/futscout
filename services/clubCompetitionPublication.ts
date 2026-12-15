@@ -1,3 +1,4 @@
+import { competitionIdentityByRef, sameCompetitionClub } from "../lib/clubCompetitionIdentity"
 import type { PoolClient } from "pg"
 import { competitionFresh } from "../lib/clubCompetitionIntegrity"
 import { validateCompetitionBundle, type CompetitionBundle } from "../lib/clubCompetitionPublication"
@@ -7,6 +8,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
   validateCompetitionBundle(bundle)
   if (!competitionFresh(new Date(bundle.plan.fetchedAt), now)) throw Error("COMPETITION_SOURCE_EXPIRED")
   const p = bundle.plan, id = `cp-${p.contentHash}`
+  const binding = competitionIdentityByRef(p.identityBinding)
   await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
   try {
     await db.query("SET LOCAL statement_timeout = '8s'")
@@ -14,8 +16,8 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     const league = await db.query('SELECT id,country FROM "League" WHERE id=$1 FOR SHARE', [p.leagueId])
     const identity = await db.query('SELECT "providerEntityId" FROM "BrandAssetIdentity" WHERE "entityType"=\'LEAGUE\' AND "entityId"=$1 AND provider=\'api-football\' AND status=\'VERIFIED\' FOR SHARE', [p.leagueId])
     if (league.rows[0]?.country !== p.leagueCountry || identity.rowCount !== 1 || identity.rows[0].providerEntityId !== String(p.providerLeagueId)) throw Error("COMPETITION_LEAGUE_BINDING_CHANGED")
-    const clubs = await db.query('SELECT id,slug,"apiFootballId","leagueId","eaImportVisibility" FROM "Club" WHERE id=ANY($1::text[]) ORDER BY id FOR SHARE', [p.clubs.map(c => c.id)])
-    if (clubs.rowCount !== p.clubs.length || p.clubs.some(c => !clubs.rows.some(r => r.id === c.id && r.slug === c.slug && r.apiFootballId === c.apiFootballId && r.leagueId === p.leagueId && r.eaImportVisibility === "PUBLIC"))) throw Error("COMPETITION_CLUB_BINDING_CHANGED")
+    const clubs = await db.query('SELECT id,slug,"externalId","apiFootballId","leagueId","eaImportVisibility" FROM "Club" WHERE id=ANY($1::text[]) ORDER BY id FOR SHARE', [p.clubs.map(c => c.id)])
+    if (clubs.rowCount !== p.clubs.length || p.clubs.some(c => !clubs.rows.some(r => r.id === c.id && r.slug === c.slug && r.apiFootballId === c.apiFootballId && (binding ? sameCompetitionClub(binding, r) : r.leagueId === p.leagueId) && r.eaImportVisibility === "PUBLIC"))) throw Error("COMPETITION_CLUB_BINDING_CHANGED")
     const head = await db.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE', [p.leagueId])
     const current = head.rows[0]?.publicationId ?? null
     // Reconciliation is read-only when already current; never repeat inserts.
