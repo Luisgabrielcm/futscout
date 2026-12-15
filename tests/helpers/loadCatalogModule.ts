@@ -1,3 +1,5 @@
+import * as gameLeagueAlternatives from '../../lib/gameLeagueAlternatives'
+import * as bodyTypes1199 from '../../lib/bodyTypes1199'
 import * as realCompetitionSeason from '../../lib/realCompetitionSeason'
 import * as ownerEconomicCompletion from '../../lib/economicData/ownerEconomicCompletion'
 import * as realEconomicGaps from '../../lib/realEconomicGaps'
@@ -91,6 +93,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name.endsWith('/gameLeagueAlternatives')) return gameLeagueAlternatives
+    if (name.endsWith('/bodyTypes1199')) return bodyTypes1199
     if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
     if (name.endsWith('/nativeNationalShirts1199')) return nativeNationalShirts

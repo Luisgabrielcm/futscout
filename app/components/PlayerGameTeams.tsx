@@ -12,6 +12,7 @@ import LeagueLogo from "./LeagueLogo"
 import { nativeShirtNumber } from '../../lib/nativeFc27Profile'
 import { nativeNationalTeams1199, nativeNationalShirt1199 } from '../../lib/nativeNationalShirts1199'
 import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
+import { gameLeagueAlternative } from '../../lib/gameLeagueAlternatives'
 import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
 import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
 
@@ -42,7 +43,8 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const clubName = club?.name ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
   const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
-  const editorialLogo = editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
+  const leagueAlternative = gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(sameClub && player.leagueAsset))
+  const editorialLogo = leagueAlternative?.src ?? editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
   const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
   const baselineTeams = nativeNationalTeams1199(player.nativeGameProfile, game)
   const teams = game?.nationalTeams ?? baselineTeams

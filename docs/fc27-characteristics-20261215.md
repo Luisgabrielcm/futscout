@@ -1,0 +1,9 @@
+# Game characteristics and alternative league marks
+
+Body codes 1,2,3,4,5,6,8,9 are interpreted from native roster1199 values. The generic dictionary is corroborated by the native CreatePlayerBodyType labels, FIFA16–20 editing dictionaries and FC27 reference players (Adeyemi/Yamal1, Bellingham2, Mbeumo3, Isak4, Rodri5, Bremer6, Barella8, Valera9). The mapping describes the model archetype; it does not infer body from measured height/weight. Code7 is withheld after a Diaby cross-source conflict. Other112-code values are not collapsed into Unique.
+
+References: https://soccergaming.com/forums/threads/db-editing-tutorials-tips-and-tricks.6459905/page-3 and https://soccergaming.com/forums/threads/db-conversion-fifa-23-to-fifa-07.6471100/page-2 . FC27 source examples: https://www.fifacm.com/player/252371/jude-bellingham , https://www.fifacm.com/player/231866/rodri , https://www.fifacm.com/player/239580/bremer , https://www.fifplay.com/fc-27/players/243014/bryan-mbeumo/ , https://www.fifplay.com/fc-27/players/224232/nicolo-barella/ and https://www.fifplay.com/fc-27/players/233731/alexander-isak/ . Native labels and the population are already validated local artifacts, not newly imported provider records.
+
+The lookup is keyed by native EA ID plus native birth reference and is displayed only alongside native Game data. Existing native profile, economic, FC IQ and PlayStyle files remain unchanged. Real profiles do not receive this row. AcceleRATE and Running Style are not inferred from body codes.
+
+Six alternative league marks have exact internal league IDs and public-domain source records at /brand-assets/league-alternatives/sources.json. They are not asserted to be FC27 exports. Existing assets win. Marks are used for competition identification; no endorsement is implied. No domestic league replaces a CONMEBOL or Rest-of-World identity. Only the Game team component selects these alternatives.
