@@ -12,7 +12,7 @@ import {nativeProfile} from '../../../lib/nativeFc27Profile.server'
 import Quick from '../../../app/components/PlayerQuickProfile'
 import type {Player} from '../../../types/player'
 test('all body rows bind uniquely to the validated native identity; code7 is corroborated and unmapped codes abstain',()=>{
- assert.equal(bodies.players.length,19251);assert.equal(new Set(bodies.players.map(x=>x[0])).size,19251)
+ assert.equal(bodies.players.length,19252);assert.equal(new Set(bodies.players.map(x=>x[0])).size,19252)
  for(const row of bodies.players){const p=nativeProfile(String(row[0]));assert(p);assert.equal(bodyType1199(p,'en')?.code,Number(row[2]));assert.equal(bodyType1199({...p,dateOfBirth:'1900-01-01'},'en'),null)}
  assert.equal(bodyType1199(nativeProfile('241852'),'pt')?.code,7)
  assert.equal(bodyType1199(nativeProfile('231747'),'pt')?.label,'Personalizado')
@@ -23,7 +23,7 @@ test('Game shows interpreted body with provenance in PT/EN; Real preserves its e
  for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'Tipo físico':'Body type'));assert(game.includes('dicionário')||game.includes('dictionary'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!real.includes('1199'))}
 })
 test('league alternatives use exact IDs and never replace existing or different competition references',()=>{
- assert.equal(logos.length,8)
+ assert.equal(logos.length,10)
  for(const row of logos){assert.equal(gameLeagueAlternative(row.leagueId)?.src,row.src);assert.equal(gameLeagueAlternative(row.leagueId,true),undefined);const bytes=fs.readFileSync('public'+row.src);assert.equal(bytes.subarray(1,4).toString(),'PNG')}
  assert.equal(gameLeagueAlternative('1003'),undefined);assert.equal(gameLeagueAlternative('76'),undefined);assert.equal(gameLeagueAlternative('Liga MX'),undefined);assert.equal(gameLeagueAlternative(null),undefined)
 })
@@ -42,7 +42,9 @@ test('protected native profile input stays byte identical',()=>{
  for(const id of ['237383','239778','243686','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
  })
 
- test('five final body approvals preserve original identity and abstain on seven unresolved cases',()=>{
+ test('five final body approvals preserve original identity and abstain on six unresolved cases',()=>{
  for(const id of ['204963','198176','238616','201153','240833']){const p=nativeProfile(id);assert.equal(bodyType1199(p,'en')?.label,'Unique');assert.equal(bodyType1199({...p!,dateOfBirth:'1900-01-01'},'en'),null);}
- for(const id of ['237383','243686','239778','208135','232278','239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
+ for(const id of ['237383','243686','239778','232278','239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
  })
+
+test('Doucoure native code369 is corroborated per identity without propagating historical codes',()=>{const p=nativeProfile('208135');assert.equal(bodyType1199(p,'en')?.label,'Unique');assert.equal(bodyType1199(p,'pt')?.code,369);assert.equal(bodyType1199({...p!,dateOfBirth:'1993-01-02'},'en'),null);for(const id of ['239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);})

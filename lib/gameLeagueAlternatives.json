@@ -80,5 +80,34 @@
     "changes": "Resized from original PNG; aspect ratio preserved",
     "lightBackground": true,
     "sha256": "862d199922b8dd7b91e9d78af48fcd9ee1fdcbbaf654251cb42b17bc7de4161f"
+  },
+  {
+    "leagueId": "28e82018-a40c-4548-9a3b-58b2c0e82802",
+    "name": "Thai League 1",
+    "country": "Thailand",
+    "src": "/brand-assets/league-alternatives/thai-league1-202627.png",
+    "sourceUrl": "https://www.fathailand.org/tournaments/1?language=en",
+    "sourceDate": "2026/27",
+    "license": "Supplier authorization reported by FutScout owner",
+    "attribution": "FA Thailand / Thai League",
+    "licenseUrl": "/brand-assets/licenses/authorized-sporting-20261215.txt",
+    "scope": "INFORMATIONAL_COMPETITION_IDENTIFICATION_ONLY",
+    "lightBackground": true,
+    "sha256": "bfc7f7c23ef5c80898e62fe40147696b5b16ac206f60e29f914a9d657f53e9fc"
+  },
+  {
+    "leagueId": "fe4988ea-4bd5-4880-881b-01b1f4c45742",
+    "name": "Liga FUTVE",
+    "country": "Venezuela",
+    "src": "/brand-assets/league-alternatives/liga-futve-2026.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo-futve-2026.png",
+    "sourceDate": "2026-04-12",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Liga FUTVE / Wikimedia Commons (uploaded by CaracasFan4213)",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Original PNG, unmodified",
+    "scope": "INFORMATIONAL_COMPETITION_IDENTIFICATION_ONLY; no endorsement or trademark license asserted",
+    "lightBackground": true,
+    "sha256": "ae2c3cff0a89aa8113b495c5dfcad6d9de108b6d2ea1baec7fbf52109d2bf469"
   }
 ]

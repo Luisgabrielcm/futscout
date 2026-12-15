@@ -42,10 +42,10 @@ import {officialGameFlag} from '../../../lib/officialGameFlags'
 import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
-test('new native flags bind exact aliases, load intact, abstain on generic Chinese Taipei and stay out of Real',()=>{
+test('new native flags bind exact aliases, load intact, use authorized sporting Chinese Taipei and stay out of Real',()=>{
  const Flag=loadCatalogModule<typeof import('../../../app/components/CountryFlag')>('app/components/CountryFlag.tsx',{}).default
  for(const [id,name] of [['135','São Tomé e Príncipe'],['215','New Caledonia'],['88','Puerto Rico']]){const row=flags.flags.find(x=>x.eaId===id);assert(row);assert.equal(officialGameFlag(name),row.src);assert.equal(createHash('sha256').update(fs.readFileSync('public'+row.src)).digest('hex'),row.sha256);for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Flag,{locale,country:name,game:true}));assert(game.includes(row.src));const real=renderToStaticMarkup(createElement(Flag,{locale,country:name,game:false}));assert(!real.includes(row.src));}}
- assert.equal(officialGameFlag('Chinese Taipei'),undefined);
+ assert.equal(officialGameFlag('Chinese Taipei'),'/game-flags/chinese-taipei-sporting.svg');
 })
 
  test('the 709 added rows are controlled; the 16,404 previous results remain unchanged',()=>{
