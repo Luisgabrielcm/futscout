@@ -50,3 +50,10 @@ test('664 incremental EA portraits fill only missing Game photos with the exact 
   const existing=make();existing.image='/existing-correct.jpg';applyOfficialGameVisuals(existing,'GAME');assert.equal(existing.image,'/existing-correct.jpg')
  }
 })
+
+test('projected Game clubs lacking an EA field use only the validated internal entity crosswalk',()=>{
+ const projected=fixture();delete projected.club!.eaId;applyOfficialGameVisuals(projected,'GAME');assert(projected.club!.asset?.storageUrl)
+ const unknown=fixture();delete unknown.club!.eaId;unknown.club!.id='unknown';applyOfficialGameVisuals(unknown,'GAME');assert.equal(unknown.club!.asset,null)
+ const conflicting=fixture();conflicting.club!.eaId='conflicting';applyOfficialGameVisuals(conflicting,'GAME');assert.equal(conflicting.club!.asset,null)
+ const real=fixture();delete real.club!.eaId;const before=structuredClone(real);applyOfficialGameVisuals(real,'REAL');assert.deepEqual(real,before)
+})
