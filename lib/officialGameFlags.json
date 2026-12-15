@@ -40,6 +40,34 @@
         "Turks and Caicos",
         "Turcas e Caicos"
       ]
+    },
+    {
+      "eaId": "192",
+      "name": "Vietnam",
+      "src": "/ea-fc27/flags/192.png",
+      "sha256": "a946bd5363303574b218a740efba11d83065c122cd87047e7950d9077ba46429",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "Vietnam",
+        "Viet Nam",
+        "Vietnã",
+        "Vietname"
+      ]
+    },
+    {
+      "eaId": "141",
+      "name": "Sudan",
+      "src": "/ea-fc27/flags/141.png",
+      "sha256": "74219ad869c51dae213e3f916d862c995c0cf4baebf305b1beedeb3e74700806",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "Sudan",
+        "Sudão"
+      ]
     }
   ],
   "nationalTeams": {

@@ -1,3 +1,4 @@
+import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
 import "server-only"
 import { readFcIq } from './fcIqRead.server'
 import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
@@ -69,9 +70,9 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),
       nationality: row.nationality,
-      clubAsset: joint.get(row.externalId ?? "")?.views.game ? null : row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
+      clubAsset: joint.get(row.externalId ?? "")?.views.game?.playingClub ? officialGameClubAsset(joint.get(row.externalId ?? "")!.views.game!.playingClub!) : row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
       secondaryPosition: row.secondaryPosition, secondaryPositions: row.secondaryPositions,
-      image: row.imageUrl ?? undefined, baseOverall: row.officialOverall,
+      image: row.imageUrl ?? officialGamePortrait(row.externalId??undefined,row.dateOfBirth?.toISOString().slice(0,10))?.src ?? undefined, baseOverall: row.officialOverall,
       dynamicOverall: row.dynamicOverall, ...readFutscoutPotential(row),
       ...readEconomicMarketValue(row),
       form: row.form, valueTrend: null, attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes,
