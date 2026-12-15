@@ -10,6 +10,7 @@ import ClubBadge from "./ClubBadge"
 import GameNationalIdentity from "./GameNationalIdentity"
 import LeagueLogo from "./LeagueLogo"
 import { nativeShirtNumber } from '../../lib/nativeFc27Profile'
+import { nativeNationalTeams1199, nativeNationalShirt1199 } from '../../lib/nativeNationalShirts1199'
 import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
 import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
 import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
@@ -43,7 +44,8 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
   const editorialLogo = editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
   const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
-  const teams = game?.nationalTeams ?? []
+  const baselineTeams = nativeNationalTeams1199(player.nativeGameProfile, game)
+  const teams = game?.nationalTeams ?? baselineTeams
   const clubAssignment = gameTeamAssignment(game, "club", projected?.eaId ?? undefined)
   const displayedClubEaId = game ? projected?.eaId : context ? context.club?.eaId : player.club?.eaId
   const shirt = isFreeAgent ? undefined : nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? clubAssignment?.shirt
@@ -78,10 +80,12 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
           const flag = <GameNationalIdentity locale={locale} name={team.name} eaTeamId={team.eaTeamId} verifiedCode={verifiedCode} />
           return <div key={team.eaTeamId}>
             {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
-            {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
+            {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined,
+              assignment?.shirt ?? nativeNationalShirt1199(player.nativeGameProfile, team.eaTeamId, game))}
             <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
           </div>
         })}
+        {teams.some(t => nativeNationalShirt1199(player.nativeGameProfile, t.eaTeamId, game) !== undefined) && <small className="nativeProfileSource">FC27 · {pt ? 'elenco 1199 · camisa da seleção, não do clube' : 'roster 1199 · national-team shirt, not club shirt'}</small>}
       </div>
     </div>
   </section>

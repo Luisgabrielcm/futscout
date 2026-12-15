@@ -62,6 +62,8 @@ import * as recentPlayers from "../../lib/recentPlayers"
 import * as growthAnalytics from "../../lib/growthAnalytics"
 import * as potentialRead from "../../lib/futscoutPotential/read"
 import * as nativeProfile from '../../lib/nativeFc27Profile'
+import * as nativeNationalShirts from '../../lib/nativeNationalShirts1199'
+import * as officialGameFlags from '../../lib/officialGameFlags'
 import * as nativeNationalityFlag from '../../lib/nativeNationalityFlag'
 import * as gamePortraitRecovery from '../../lib/gamePortraitRecovery'
 import * as editorialLeaguePreview from '../../lib/officialEditorialLeaguePreview'
@@ -91,6 +93,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const requireFake = (name: string): unknown => {
     if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
+    if (name.endsWith('/nativeNationalShirts1199')) return nativeNationalShirts
+    if (name.endsWith('/officialGameFlags')) return officialGameFlags
     if (name.endsWith('/nativeNationalityFlag')) return nativeNationalityFlag
     if (name.endsWith('/gamePortraitRecovery')) return gamePortraitRecovery
     if (name.endsWith('/officialEditorialLeaguePreview')) return editorialLeaguePreview
@@ -176,7 +180,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }
     if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
-    if (['PlayerFcIq','FcIqFilter'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
+    if (['PlayerFcIq','FcIqFilter','GameNationalIdentity'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
     if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
