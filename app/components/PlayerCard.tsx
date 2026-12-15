@@ -185,7 +185,7 @@ export default function PlayerCard({ locale = "pt",
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
-            <CountryFlag locale={locale} country={nationality} /></div>
+            <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} /></div>
         </div>
 
         {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}

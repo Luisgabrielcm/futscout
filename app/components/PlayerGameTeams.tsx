@@ -7,7 +7,7 @@ import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
 import Link from "next/link"
 import ClubBadge from "./ClubBadge"
-import CountryFlag from "./CountryFlag"
+import GameNationalIdentity from "./GameNationalIdentity"
 import LeagueLogo from "./LeagueLogo"
 import { nativeShirtNumber } from '../../lib/nativeFc27Profile'
 import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
@@ -75,7 +75,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
             federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
           const countryHref = nationalityHref(locale, team.name)
           const verifiedCode = team.name === 'Congo' ? nativeCongoFlag(player.nativeGameProfile?.eaId, player.dateOfBirth) : undefined
-          const flag = <CountryFlag locale={locale} country={team.name} verifiedCode={verifiedCode} />
+          const flag = <GameNationalIdentity locale={locale} name={team.name} eaTeamId={team.eaTeamId} verifiedCode={verifiedCode} />
           return <div key={team.eaTeamId}>
             {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
             {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined, assignment?.shirt)}
