@@ -6,9 +6,19 @@ function normalizeCountry(value: string): string {
 
 // ISO 3166-1 alpha-2, plus GB constituent-country codes and XK (user-assigned).
 // Only explicit aliases: never guess a country from a partial name.
-// Congo, Northern Ireland and Chinese Taipei intentionally retain text-only fallback.
+// Ambiguous Congo and Chinese Taipei retain text fallback; GB-NIR is a sporting flag.
 // Artwork provenance/license and the read-only coverage audit: public/flags/README.md.
 const countries: { code: string; names: string[] }[] = [
+  {"code":"ER","names":["Eritrea","Eritreia"]},
+  {"code":"KZ","names":["Kazakhstan","Cazaquistão"]},
+  {"code":"MU","names":["Mauritius","Maurício"]},
+  {"code":"OM","names":["Oman","Omã"]},
+  {"code":"SD","names":["Sudan","Sudão"]},
+  {"code":"QA","names":["Qatar","Catar"]},
+  {"code":"VN","names":["Vietnam","Vietnã"]},
+  {"code":"YE","names":["Yemen","Iêmen"]},
+  {"code":"GB-NIR","names":["Northern Ireland","Irlanda do Norte"]},
+  { code: "CG", names: ["Republic of the Congo", "Republic of Congo", "República do Congo"] },
   { code: "GB-ENG", names: ["England","Inglaterra"] },
   { code: "DE", names: ["Germany","Alemanha"] },
   { code: "AR", names: ["Argentina"] },
@@ -17,6 +27,7 @@ const countries: { code: string; names: string[] }[] = [
   { code: "IT", names: ["Italy","Itália"] },
   { code: "NL", names: ["Holland","Netherlands","Holanda","Países Baixos"] },
   { code: "KR", names: ["Korea Republic","South Korea"] },
+  { code: "KP", names: ["Korea DPR","North Korea","Coreia do Norte"] },
   { code: "US", names: ["United States","United States of America","Estados Unidos"] },
   { code: "NO", names: ["Norway","Noruega"] },
   { code: "SE", names: ["Sweden"] },

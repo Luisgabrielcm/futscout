@@ -61,6 +61,12 @@ import * as playerDiscovery from "../../lib/i18n/playerDiscovery"
 import * as recentPlayers from "../../lib/recentPlayers"
 import * as growthAnalytics from "../../lib/growthAnalytics"
 import * as potentialRead from "../../lib/futscoutPotential/read"
+import * as nativeProfile from '../../lib/nativeFc27Profile'
+import * as nativeNationalityFlag from '../../lib/nativeNationalityFlag'
+import * as gamePortraitRecovery from '../../lib/gamePortraitRecovery'
+import * as editorialLeaguePreview from '../../lib/officialEditorialLeaguePreview'
+import * as recoveredClubCrests from '../../lib/recoveredClubCrests'
+import * as nativeProfileServer from '../../lib/nativeFc27Profile.server'
 import * as economicRead from "../../lib/economicData/read"
 import * as economicCatalog from "../../lib/economicData/catalog"
 import * as estimateNotice from "../../lib/economicData/estimateNotice"
@@ -83,6 +89,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
+    if (name.endsWith('/nativeFc27Profile')) return nativeProfile
+    if (name.endsWith('/nativeNationalityFlag')) return nativeNationalityFlag
+    if (name.endsWith('/gamePortraitRecovery')) return gamePortraitRecovery
+    if (name.endsWith('/officialEditorialLeaguePreview')) return editorialLeaguePreview
+    if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (Object.hasOwn(allowed, name)) return allowed[name]
     if (name.endsWith('/playStyleAvailabilityRead.server')) return { readPlayStyleAvailability: () => undefined }
     if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }

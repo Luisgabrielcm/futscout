@@ -1,4 +1,4 @@
-export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL'; rosterVersion: '1199' }
+export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; focusEvidence?: 'NATIVE_ENUM_LOCALIZATION_CORROBORATED'; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL'; rosterVersion: '1199' }
 export type FcIqView = { status: 'SPECIALIZED' | 'NO_SPECIALIZATION' | 'UNAVAILABLE' | 'WITHHELD_CONFLICT'; roles: FcIqRole[]; unresolved: number[] }
 export function fcIqView(codes: readonly number[]): FcIqView {
   const decoded = decodeFcIq(codes)
@@ -15,7 +15,7 @@ export function fcIqStatusText(status: FcIqView['status'], locale: 'pt' | 'en') 
 }
 // Exact observed raw codes only. Xbox/PC correspondence is USER_CONFIRMED; unused counterparts remain unresolved.
 // 99-photo evidence and order-independent intersection proof: docs/fc27-fciq-xbox99-20261207.md.
-export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[] }>> = {
+export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; focusEvidence?: 'NATIVE_ENUM_LOCALIZATION_CORROBORATED' }>> = {
   "1": {
     "position": "GOL",
     "name": "Goleiro",
@@ -363,7 +363,9 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
   "38": {
     "position": "PE",
     "name": "Ala",
-    "familiarity": "+"
+    "familiarity": "+",
+    "availableFocuses": ["Equilibrado","Ataque","Versátil"],
+    "focusEvidence": "NATIVE_ENUM_LOCALIZATION_CORROBORATED"
   },
   "39": {
     "position": "PE",
@@ -470,7 +472,9 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
   "101": {
     "position": "GOL",
     "name": "Goleiro",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": ["Defesa","Equilibrado"],
+    "focusEvidence": "NATIVE_ENUM_LOCALIZATION_CORROBORATED"
   },
   "102": {
     "position": "GOL",
@@ -707,7 +711,9 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
   "132": {
     "position": "MEI",
     "name": "Atacante sombra",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": ["Ataque"],
+    "focusEvidence": "NATIVE_ENUM_LOCALIZATION_CORROBORATED"
   },
   "134": {
     "position": "MEI",
@@ -780,7 +786,9 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
   "141": {
     "position": "ATA",
     "name": "Centroavante",
-    "familiarity": "++"
+    "familiarity": "++",
+    "availableFocuses": ["Ataque","Apoio","Versátil"],
+    "focusEvidence": "NATIVE_ENUM_LOCALIZATION_CORROBORATED"
   },
   "142": {
     "position": "ATA",

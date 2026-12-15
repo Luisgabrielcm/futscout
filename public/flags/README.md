@@ -180,3 +180,8 @@ and a licensed local asset; missing/broken files retain the readable name.
 | Chad | 1 | TD |
 | Afghanistan | 1 | AF |
 | Liechtenstein | 1 | LI |
+
+## Candidate recovery 2026-12-14
+Nine additional explicit nationality aliases plus CG artwork from flag-icons v7.5.0, MIT; original LICENSE.flag-icons retained. GB-NIR represents the sporting Northern Ireland team, not a civic flag claim. Generic Congo remains ambiguous; native Game ID107 can use CG only with a verified EA ID and birth date. Chinese Taipei remains withheld. Existing153 files unchanged.
+
+14/12/2026 continuation: kp.svg recovered unchanged from flag-icons v7.5.0 (MIT). Explicit Korea DPR / North Korea / Coreia do Norte aliases; Korea Republic remains KR. No citizenship inferred.

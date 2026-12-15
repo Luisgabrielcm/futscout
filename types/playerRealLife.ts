@@ -16,6 +16,7 @@ export type RealLifeClub = {
 }
 
 export type PlayerRealLifeProfile = {
+  dateOfBirth?: string | null
   eaId?: string | null
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews

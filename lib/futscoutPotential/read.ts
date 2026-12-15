@@ -1,4 +1,5 @@
 import type { Prisma } from "../../app/generated/prisma/client"
+import { nativeProfile } from "../nativeFc27Profile.server"
 
 // Compact, batched relation selection. No calculation of E, clock or DB effects.
 export const futscoutPotentialReadSelect = {
@@ -17,23 +18,14 @@ export type FutscoutPotentialRead = {
 }
 
 export function readFutscoutPotential(player: {
+  externalId?: string | null
   potential: number | null
   currentFutscoutPotential?: CurrentRead | null
 }): FutscoutPotentialRead {
-  const estimate = player.currentFutscoutPotential?.estimate
-  const metadata = estimate ? {
-    futurePeak: estimate.potentialRaw, modelVersion: estimate.modelVersion, status: estimate.status,
-  } : null
-  const base = { legacyPotential: player.potential, futscoutPotential: metadata }
-  if (!estimate) return { ...base, potential: null, potentialReadState: "MISSING_CURRENT" }
-  if (estimate.modelVersion !== "potential-model-e-v1") {
-    return { ...base, potential: null, potentialReadState: "UNSUPPORTED_MODEL" }
+  const native = player.externalId ? nativeProfile(player.externalId) : null
+  const potential = native?.eaPotential ?? player.potential
+  return {
+    potential, legacyPotential: player.potential, futscoutPotential: null,
+    potentialReadState: potential === null ? "MISSING_CURRENT" : "READY",
   }
-  const { inputOverall, potentialRaw } = estimate
-  if (estimate.status !== "EXPERIMENTAL" || inputOverall === null || potentialRaw === null ||
-      !Number.isFinite(inputOverall) || !Number.isFinite(potentialRaw) ||
-      inputOverall < 1 || inputOverall > 99 || potentialRaw < 1 || potentialRaw > 99) {
-    return { ...base, potential: null, potentialReadState: "INVALID_CURRENT" }
-  }
-  return { ...base, potential: Math.round(Math.max(inputOverall, potentialRaw)), potentialReadState: "READY" }
 }

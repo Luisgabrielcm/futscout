@@ -22,6 +22,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
       slug: true,
       name: true,
       imageUrl: true,
+      dateOfBirth: true,
       nationality: true,
       economicCurrents: economicMarketValueReadSelect,
       realLifeStats: {
@@ -90,6 +91,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     slug: player.slug,
     name: player.name,
     imageUrl: player.imageUrl,
+    dateOfBirth: player.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     nationality: player.nationality,
     realMarketValue: readEconomicMarketValue(player, "SOURCE"),
     statistics: projectRealStatistics((player.realLifeStats ?? []).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)}))),

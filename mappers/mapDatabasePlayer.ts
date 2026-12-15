@@ -6,6 +6,7 @@ import type {
 } from "../types/player"
 import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
 import{readPlayStyleSnapshot}from'../lib/playStyleSnapshot'
+import { nativeProfile } from '../lib/nativeFc27Profile.server'
 
 /* ========================================
    DATABASE PLAYER
@@ -82,6 +83,7 @@ export type DatabasePlayer = {
     | null
 
   club: {
+    externalId?: string | null
     id?: string
     slug?: string
     name: string
@@ -428,6 +430,9 @@ export function mapDatabasePlayer(
   return {
     id:
       databasePlayer.id,
+    dateOfBirth: databasePlayer.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+    nativeGameProfile: nativeProfile(databasePlayer.externalId),
+    leagueId: databasePlayer.club?.league.id ?? null,
     ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 
     slug:
@@ -500,6 +505,7 @@ export function mapDatabasePlayer(
       databasePlayer.club
         ? {
             id: databasePlayer.club.id,
+            eaId: databasePlayer.club.externalId ?? null,
             slug: databasePlayer.club.slug ?? null,
             name:
               databasePlayer

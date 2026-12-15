@@ -303,7 +303,8 @@ export async function getPlayers(
   if (
     params.minPotential !== undefined || params.maxPotential !== undefined
   ) {
-    Object.assign(where, potentialWhere(params.minPotential, params.maxPotential))
+    const existing = where.AND === undefined ? [] : Array.isArray(where.AND) ? where.AND : [where.AND]
+    where.AND = [...existing, potentialWhere(params.minPotential, params.maxPotential)]
   }
 
   /* ========================================
@@ -575,14 +576,14 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
       officialOverall: { gte: Math.max(1, player.baseOverall - 7), lte: player.baseOverall + 7 },
     },
     select: {
-      id: true, slug: true, name: true, imageUrl: true, officialOverall: true, potential: true,
+      id: true, externalId: true, slug: true, name: true, imageUrl: true, officialOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
       position: true, secondaryPosition: true, secondaryPositions: true,
     },
   })
   return selectSimilarGamePlayers({ ...player, officialOverall: player.baseOverall }, candidates)
     .map(({ currentFutscoutPotential, ...candidate }) => ({ ...candidate,
-      potential: readFutscoutPotential({ potential: candidate.potential, currentFutscoutPotential }).potential,
+      potential: readFutscoutPotential({ externalId: candidate.externalId, potential: candidate.potential, currentFutscoutPotential }).potential,
     }))
 }
 

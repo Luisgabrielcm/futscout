@@ -21,6 +21,7 @@ import PlayerDiscovery from "../../../components/PlayerDiscovery"
 import RecentPlayers from "../../../components/RecentPlayers"
 import PlayerAttributes from "../../../components/PlayerAttributes"
 import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttributes"
+import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
@@ -31,6 +32,7 @@ import ProfileAdSlot from "../../../components/ProfileAdSlot"
 import ProfileRatingScale from "../../../components/ProfileRatingScale"
 import PlayerGameTeams from "../../../components/PlayerGameTeams"
 import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
+import { recoveredGamePortrait } from '../../../../lib/gamePortraitRecovery'
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
@@ -76,7 +78,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     </main>
   }
 
-  const player = profile.player
+  const portrait = recoveredGamePortrait(profile.player)
+  const player = portrait ? { ...profile.player, image: portrait.src } : profile.player
   const isGoalkeeper = player.position === "GOL"
   const manual = (await readManualEconomics([player.id])).get(player.id)
   const research = (await readResearchEconomics([player.id])).get(player.id)
@@ -90,6 +93,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
       fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
     <PlayerQuickProfile locale={locale} player={player} />
+    {portrait && <small className="nativePhotoCredit">{locale === 'pt' ? 'Foto' : 'Photo'}: {portrait.author} · <a href={portrait.sourceUrl}>{locale === 'pt' ? 'Fonte' : 'Source'}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a></small>}
     <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
@@ -112,7 +116,10 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     <section id="attributes" className="profileSection" data-domain="ea" aria-label={visualText(locale, "attributes")}>
       <span className="sectionEyebrow">EA SPORTS FC</span>
       {isGoalkeeper
-        ? <PlayerGoalkeeperAttributes locale={locale} attributes={player.goalkeeperAttributes ?? null} />
+        ? <><PlayerGoalkeeperAttributes locale={locale} attributes={player.goalkeeperAttributes ?? null} />
+          {player.nativeGameProfile?.goalkeeperGeneralAttributes && <div className="nativeKeeperGeneral">
+            <small className="nativeProfileSource">FC27 · {locale === 'pt' ? 'elenco 1199 · atributos individuais, sem notas agregadas' : 'roster 1199 · individual attributes, no aggregate ratings'}</small>
+            <PlayerAttributes locale={locale} title={locale === 'pt' ? 'Atributos gerais do goleiro' : 'Goalkeeper general attributes'} attributes={nativeGoalkeeperGroups(player.nativeGameProfile.goalkeeperGeneralAttributes)} /></div>}</>
         : <PlayerAttributes locale={locale} attributes={player.attributes} />}
     </section>
     <div id="playstyles" className="profileSection gameProfileColumns" data-domain="ea">
