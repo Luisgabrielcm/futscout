@@ -12,10 +12,17 @@ export function applyOfficialGameVisuals(player:Player,context:'GAME'|'REAL'){
  if(context!=='GAME')return player
  const portrait=officialGamePortrait(player.nativeGameProfile?.eaId,player.dateOfBirth)
  if(!player.image?.trim()&&portrait)player.image=portrait.src
- const club=player.club,r=club?.eaId?registry.clubs[club.eaId]:(club?.id?clubsByEntity.get(club.id):undefined)
- if(club&&r&&club.id===r.entityId&&!resolveAssetSource(club.asset??club.imageUrl,'club')){
-  const asset:AssetReference={identity:{entityType:'club',provider:'ea-ratings',providerEntityId:r.eaId,assetType:'CREST'},entityId:r.entityId,sourceUrl:r.sourceUrl,storageUrl:r.src,contentHash:r.sha256,version:1,fetchedAt:registry.validatedAt,rightsStatus:'APPROVED',displayPolicy:'DISPLAY_ALLOWED',status:'ACTIVE'}
-  const approved=normalizeAssetReference(asset);if(approved)club.asset=approved
- }
+ const club=player.club
+ if(club){const asset=officialGameClubAsset(club);if(asset)club.asset=asset}
  return player
+}
+
+
+/** Reuse the same validated ID crosswalk in profiles, cards and Game comparisons. */
+export function officialGameClubAsset(club:{id?:string;eaId?:string|null;imageUrl?:string|null;asset?:AssetReference|null}):AssetReference|null{
+ if(!club.id)return null
+ const r=club.eaId?registry.clubs[club.eaId]:clubsByEntity.get(club.id)
+ if(!r||club.id!==r.entityId||resolveAssetSource(club.asset??club.imageUrl,'club'))return null
+ const asset:AssetReference={identity:{entityType:'club',provider:'ea-ratings',providerEntityId:r.eaId,assetType:'CREST'},entityId:r.entityId,sourceUrl:r.sourceUrl,storageUrl:r.src,contentHash:r.sha256,version:1,fetchedAt:registry.validatedAt,rightsStatus:'APPROVED',displayPolicy:'DISPLAY_ALLOWED',status:'ACTIVE'}
+ return normalizeAssetReference(asset)
 }
