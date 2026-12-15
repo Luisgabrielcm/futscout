@@ -39,7 +39,7 @@ export function clubSchedule(teamId: number, competitions: readonly ClubCompetit
         competitionType: competition.type })
     }
   }
-  return matches.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+  return matches.sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.id - b.id)
 }
 
 /** A known tie is a schedule fact, not proof that the club has qualified. */

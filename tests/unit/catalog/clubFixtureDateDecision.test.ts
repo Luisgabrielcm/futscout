@@ -10,7 +10,7 @@ const row: FixtureRow = { id: 1598253, date: sourceDate, homeId: 548, awayId: 54
   status: "NS", round: "Semi-finals", isHome: true, opponent: "Real Madrid" }
 const context = { providerLeagueId: 999, season: 2026 }
 const decision: OfficialFixtureDateDecision = { fixtureId: 1598253, ...context,
-  homeId: 548, awayId: 541, expectedApiDate: sourceDate, officialDate: "2027-02-03T19:00:00Z",
+  homeId: 548, awayId: 541, expectedApiTimestamp: Date.parse(sourceDate)/1000, expectedApiDate: sourceDate, officialDate: "2027-02-03T19:00:00Z",
   officialSourceUrl: "https://rfef.es/es/noticias/la-rfef-presenta-en-estambul-la-supercopa-de-espana-2027" }
 
 test("uses official date for presentation and preserves the original provider value", () => {

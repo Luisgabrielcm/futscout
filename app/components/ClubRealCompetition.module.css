@@ -8,3 +8,8 @@
 .table thead { background: #10291c; }
 .table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
 .current { background: #173b27; font-weight: 700; }
+.selector { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0; min-width:0; max-width:100%; }
+.selector select { min-width:0; max-width:100%; flex:1 1 220px; border:1px solid #486052; border-radius:8px; padding:10px; background:#0c1c13; color:#e6ebda; }
+.selector button { padding:10px 16px; border:1px solid #37ce74; border-radius:8px; color:#e6ebda; background:#12351e; }
+.selector :focus-visible { outline:2px solid #46ee83; outline-offset:3px; }
+.stage { border:1px solid #2a3932; border-radius:12px; padding:16px; margin-top:16px; }

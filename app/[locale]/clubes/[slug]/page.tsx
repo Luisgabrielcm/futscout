@@ -12,8 +12,8 @@ import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../compo
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
 import LeagueLogo from "../../../components/LeagueLogo"
-import { getClubCompetition } from "../../../../services/clubCompetitionRead.server"
-import { ClubFixtures, ClubStandings } from "../../../components/ClubRealCompetition"
+import { getClubRealCompetitions } from "../../../../services/clubRealSeasonRead.server"
+import { ClubCompetitionSelector, ClubSelectedCompetition, ClubAggregateCalendar } from "../../../components/ClubMultiCompetition"
 
 type Props = { params: Promise<{ slug: string; locale?: string }>; searchParams: Promise<CatalogSearchParams> }
 
@@ -38,7 +38,10 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
   const officialLineup = overview ? await getLatestOfficialClubLineup(club.id) : null
-  const competition = tab === "standings" || tab === "fixtures" ? await getClubCompetition(club.league.id, club.id, club.apiFootballId) : null
+  const real = tab === "standings" || tab === "fixtures" ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId) : {primary:null,competitions:[]}
+  const competition=real.primary
+  const rawCompetition=Array.isArray(query.competition)?query.competition[0]:query.competition
+  const selected=rawCompetition===undefined?real.competitions[0]:real.competitions.find(c=>String(c.providerLeagueId)===rawCompetition)
   const displayedLeague = competition?.league ?? club.league
   return <main className="playersPage directoryPage clubProfilePage">
     <DirectoryNav locale={locale} />
@@ -68,8 +71,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <SquadList locale={locale} players={roster.players} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
-    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubStandings locale={locale} data={competition} teamId={club.apiFootballId} /></section>}
-    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubFixtures locale={locale} data={competition} /></section>}
+    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/><ClubSelectedCompetition locale={locale} competition={selected} teamId={club.apiFootballId??0}/></section>}
+    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={club.apiFootballId??0}/></section>}
     {!overview && !roster && tab !== "standings" && tab !== "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
   </main>
 }
