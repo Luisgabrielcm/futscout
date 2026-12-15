@@ -38,7 +38,7 @@ test("source audit limits calls and stops on rate limit", async () => {
   assert.deepEqual(parseAuditArgs(["--league", "premier-league", "--season", "2026"]), { slug: "premier-league", season: 2026 })
   assert.throws(() => parseAuditArgs(["--league", "x", "--season", "2026", "--publish"]))
   const urls: string[] = []
-  const transport = async (url: string) => { urls.push(url); return { status: urls.length === 2 ? 429 : 200, json: async () => ({}) } as Response }
+  const transport = async (url: string) => { urls.push(url); return { status: urls.length === 2 ? 429 : 200, json: async () => envelope([]) } as Response }
   await assert.rejects(fetchClubCompetitionSource("test", 39, 2026, transport as typeof fetch), /API_FOOTBALL_RATE_LIMIT/)
   assert.equal(urls.length, 2)
   assert.match(urls[0], /\/leagues\?id=39&season=2026/)

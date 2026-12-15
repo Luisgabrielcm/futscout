@@ -1,0 +1,53 @@
+import type { PoolClient } from "pg"
+import { competitionFresh } from "../lib/clubCompetitionIntegrity"
+import { validateCompetitionBundle, type CompetitionBundle } from "../lib/clubCompetitionPublication"
+
+/** Explicit offline job only. Caller owns a dedicated connection; no runtime API calls or retries. */
+export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date()) {
+  validateCompetitionBundle(bundle)
+  if (!competitionFresh(new Date(bundle.plan.fetchedAt), now)) throw Error("COMPETITION_SOURCE_EXPIRED")
+  const p = bundle.plan, id = `cp-${p.contentHash}`
+  await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
+  try {
+    await db.query("SET LOCAL statement_timeout = '8s'")
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`club-competition:${p.leagueId}`])
+    const league = await db.query('SELECT id,country FROM "League" WHERE id=$1 FOR SHARE', [p.leagueId])
+    const identity = await db.query('SELECT "providerEntityId" FROM "BrandAssetIdentity" WHERE "entityType"=\'LEAGUE\' AND "entityId"=$1 AND provider=\'api-football\' AND status=\'VERIFIED\' FOR SHARE', [p.leagueId])
+    if (league.rows[0]?.country !== p.leagueCountry || identity.rowCount !== 1 || identity.rows[0].providerEntityId !== String(p.providerLeagueId)) throw Error("COMPETITION_LEAGUE_BINDING_CHANGED")
+    const clubs = await db.query('SELECT id,slug,"apiFootballId","leagueId","eaImportVisibility" FROM "Club" WHERE id=ANY($1::text[]) ORDER BY id FOR SHARE', [p.clubs.map(c => c.id)])
+    if (clubs.rowCount !== p.clubs.length || p.clubs.some(c => !clubs.rows.some(r => r.id === c.id && r.slug === c.slug && r.apiFootballId === c.apiFootballId && r.leagueId === p.leagueId && r.eaImportVisibility === "PUBLIC"))) throw Error("COMPETITION_CLUB_BINDING_CHANGED")
+    const head = await db.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE', [p.leagueId])
+    const current = head.rows[0]?.publicationId ?? null
+    // Reconciliation is read-only when already current; never repeat inserts.
+    if (current === id) { await db.query("ROLLBACK"); return { id, status: "ALREADY_CURRENT", revision: head.rows[0].revision } }
+    if (current !== expectedPublication || (head.rows[0]?.revision ?? 0) !== expectedRevision) throw Error("COMPETITION_REVISION_CHANGED")
+    await db.query('INSERT INTO "LeagueStandingsSnapshot" (id,"leagueId",provider,"providerLeagueId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,\'API_FOOTBALL\',$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [p.standingsId,p.leagueId,p.providerLeagueId,p.season,JSON.stringify(bundle.standings),p.standingsHash,p.fetchedAt,now])
+    for (const club of p.clubs) {
+      const fixture = bundle.fixtures.find(f => f.clubId === club.id)!
+      await db.query('INSERT INTO "ClubFixtureSnapshot" (id,"clubId",provider,"providerLeagueId","providerTeamId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,\'API_FOOTBALL\',$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING', [club.fixturesId,club.id,p.providerLeagueId,club.apiFootballId,p.season,JSON.stringify(fixture.payload),club.fixtureHash,p.fetchedAt,now])
+    }
+    const existing = await db.query('SELECT manifest FROM "ClubCompetitionPublication" WHERE id=$1', [id])
+    if (existing.rowCount) throw Error("COMPETITION_ALREADY_RECORDED_RECONCILE")
+    await db.query('INSERT INTO "ClubCompetitionPublication" (id,"leagueId",manifest,"sourceEvidence","previousPublicationId","publishedAt") VALUES($1,$2,$3,$4,$5,$6)', [id,p.leagueId,JSON.stringify(p),JSON.stringify(bundle.sourceEvidence),current,now])
+    const revision = (head.rows[0]?.revision ?? 0) + 1
+    await db.query('INSERT INTO "ClubCompetitionCurrent" ("leagueId","publicationId",revision) VALUES($1,$2,$3) ON CONFLICT ("leagueId") DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [p.leagueId,id,revision])
+    await db.query("COMMIT")
+    return { id, status: "PUBLISHED", previous: current, revision, clubs: p.clubs.length, sourceHash: p.sourceHash }
+  } catch (error) { await db.query("ROLLBACK").catch(() => {}); throw error }
+}
+
+/** CAS rollback retains snapshots and receipts. Same uncertainty/reconciliation rule as publication. */
+export async function revertClubCompetition(db: PoolClient, leagueId: string, expected: string, expectedRevision: number) {
+  await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
+  try {
+    await db.query("SET LOCAL statement_timeout='8s'")
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`club-competition:${leagueId}`])
+    const head = await db.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE', [leagueId])
+    if (head.rows[0]?.publicationId !== expected || head.rows[0]?.revision !== expectedRevision) throw Error("COMPETITION_REVISION_CHANGED")
+    const receipt = await db.query('SELECT "previousPublicationId" FROM "ClubCompetitionPublication" WHERE id=$1 AND "leagueId"=$2', [expected,leagueId])
+    if (receipt.rowCount !== 1) throw Error("COMPETITION_RECEIPT_MISSING")
+    await db.query('UPDATE "ClubCompetitionCurrent" SET "publicationId"=$2,revision=revision+1 WHERE "leagueId"=$1', [leagueId,receipt.rows[0].previousPublicationId])
+    await db.query("COMMIT")
+    return { previous: receipt.rows[0].previousPublicationId, revision: expectedRevision + 1 }
+  } catch (error) { await db.query("ROLLBACK").catch(() => {}); throw error }
+}

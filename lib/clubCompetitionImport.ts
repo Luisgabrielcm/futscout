@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"
+import { competitionHash } from "./clubCompetitionIntegrity"
 import { readFixtureSnapshot, readStandingsSnapshot } from "./clubCompetitionSnapshot"
 
 type Dict = Record<string, unknown>
@@ -8,7 +8,7 @@ const numberId = (value: unknown): value is number => Number.isSafeInteger(value
 export type SourceEnvelope = { errors: unknown; results: unknown; paging?: unknown; response: unknown }
 export type LocalClub = { id: string; slug: string; apiFootballId: number | null }
 
-function response(envelope: unknown): unknown[] {
+export function clubSourceResponse(envelope: unknown): unknown[] {
   const value = obj(envelope)
   if (!value || !Array.isArray(value.response) || value.results !== value.response.length ||
       !value.errors || (Array.isArray(value.errors) ? value.errors.length !== 0 : Object.keys(obj(value.errors) ?? { invalid: true }).length !== 0))
@@ -29,12 +29,12 @@ export function prepareClubCompetition(input: {
 }) {
   const { providerLeagueId, season } = input
   if (!numberId(providerLeagueId) || !Number.isSafeInteger(season) || season < 2000 || season > 2100) throw new Error("INVALID_LEAGUE_SEASON")
-  const sourceLeague = response(input.league)
+  const sourceLeague = clubSourceResponse(input.league)
   if (sourceLeague.length !== 1 || obj(obj(sourceLeague[0])?.league)?.id !== providerLeagueId ||
       obj(obj(sourceLeague[0])?.league)?.type !== "League" ||
       !Array.isArray(obj(sourceLeague[0])?.seasons) ||
       !(obj(sourceLeague[0])?.seasons as unknown[]).some(row => obj(row)?.year === season)) throw new Error("LEAGUE_SEASON_NOT_CONFIRMED")
-  const sourceTeams = response(input.teams)
+  const sourceTeams = clubSourceResponse(input.teams)
   if (!sourceTeams.length) throw new Error("TEAM_LIST_EMPTY")
   const teamIds = new Set<number>()
   for (const row of sourceTeams) {
@@ -51,12 +51,14 @@ export function prepareClubCompetition(input: {
     eligible.push({ id: club.id, slug: club.slug, apiFootballId: club.apiFootballId })
   }
   if (!eligible.length) throw new Error("NO_MATCHED_CLUBS")
-  const standings = response(input.standings)
+  const standings = clubSourceResponse(input.standings)
   if (standings.length !== 1) throw new Error("STANDINGS_NOT_UNIQUE")
+  const groupRows = (obj(standings[0])?.league as { standings?: unknown[][] })?.standings
+  if (!Array.isArray(groupRows) || groupRows.flat().some(row => !teamIds.has(Number(obj(obj(row)?.team)?.id)))) throw Error("STANDINGS_NON_PARTICIPANT")
   for (const club of eligible) {
     if (!readStandingsSnapshot(standings[0], providerLeagueId, season, club.apiFootballId)) throw new Error("STANDINGS_IDENTITY_MISMATCH")
   }
-  const fixtures = response(input.fixtures)
+  const fixtures = clubSourceResponse(input.fixtures)
   const fixtureIds = new Set<number>()
   for (const row of fixtures) {
     const item = obj(row), fixture = obj(item?.fixture), league = obj(item?.league), teams = obj(item?.teams)
@@ -73,10 +75,10 @@ export function prepareClubCompetition(input: {
     })
     if (!readFixtureSnapshot(own, providerLeagueId, season, club.apiFootballId)) throw new Error("CLUB_FIXTURES_INVALID")
     return { clubId: club.id, slug: club.slug, providerTeamId: club.apiFootballId,
-      payload: own, contentHash: createHash("sha256").update(JSON.stringify(own)).digest("hex") }
+      payload: own, contentHash: competitionHash(own) }
   })
   return { providerLeagueId, season, teamCount: teamIds.size, eligibleCount: eligible.length,
     excludedCount: input.clubs.length - eligible.length,
-    standings: { payload: standings[0], contentHash: createHash("sha256").update(JSON.stringify(standings[0])).digest("hex") },
+    standings: { payload: standings[0], contentHash: competitionHash(standings[0]) },
     fixtures: byClub }
 }

@@ -85,3 +85,11 @@ invalida a coleta. Esse comando **não grava** os snapshots nem seleciona dados
 para publicação. Antes da próxima etapa, conferir a cobertura e o formato de
 ligas com grupos e temporadas de ano civil, aplicar a migration em banco
 isolado e implementar a revisão e promoção atômica dos snapshots.
+
+## Continuação local da Etapa 1
+
+Ver `docs/club-real-tabs-stage1.md` para a publicação atômica, reversão, ensaio
+PostgreSQL e gates restantes. O acesso atual da API-Football é Free; a coleta
+2026 foi recusada pelo preflight de envelope. Não há snapshots reais novos
+publicados. O próximo passo depende de fonte autorizada para a temporada
+atual e de reconciliação seletiva com a Production que avançou para `dcba145`.

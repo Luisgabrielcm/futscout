@@ -1,29 +1,14 @@
 import "server-only"
 import { prisma } from "../lib/prisma"
-import { readFixtureSnapshot, readStandingsSnapshot } from "../lib/clubCompetitionSnapshot"
+import { readPublishedClubCompetition } from "./clubCompetitionProjection"
 
-export async function getClubStandings(leagueId: string, providerTeamId: number | null) {
-  if (!Number.isSafeInteger(providerTeamId) || providerTeamId === null || providerTeamId <= 0) return null
-  const snapshots = await prisma.leagueStandingsSnapshot.findMany({
-      where: { leagueId, provider: "API_FOOTBALL", publishedAt: { not: null } },
-      orderBy: [{ season: "desc" }, { fetchedAt: "desc" }, { id: "desc" }], take: 5,
-  })
-  for (const snapshot of snapshots) {
-    const groups = readStandingsSnapshot(snapshot.payload, snapshot.providerLeagueId, snapshot.season, providerTeamId)
-    if (groups) return { season: snapshot.season, fetchedAt: snapshot.fetchedAt, groups }
+export async function getClubCompetition(leagueId: string, clubId: string, providerTeamId: number | null) {
+  if (providerTeamId === null || !Number.isSafeInteger(providerTeamId) || providerTeamId <= 0) return null
+  try {
+    return await prisma.$transaction(tx => readPublishedClubCompetition(tx, leagueId, clubId, providerTeamId), { isolationLevel: "RepeatableRead", maxWait: 5000, timeout: 8000 })
+  } catch (error) {
+    // Additive tables are not installed yet: public page remains available, with an unavailable state.
+    if (error && typeof error === "object" && "code" in error && error.code === "P2021") return null
+    throw error
   }
-  return null
-}
-
-export async function getClubFixtures(clubId: string, providerTeamId: number | null) {
-  if (!Number.isSafeInteger(providerTeamId) || providerTeamId === null || providerTeamId <= 0) return null
-  const snapshots = await prisma.clubFixtureSnapshot.findMany({
-    where: { clubId, provider: "API_FOOTBALL", providerTeamId, publishedAt: { not: null } },
-    orderBy: [{ season: "desc" }, { fetchedAt: "desc" }, { id: "desc" }], take: 5,
-  })
-  for (const snapshot of snapshots) {
-    const fixtures = readFixtureSnapshot(snapshot.payload, snapshot.providerLeagueId, snapshot.season, providerTeamId)
-    if (fixtures) return { season: snapshot.season, fetchedAt: snapshot.fetchedAt, fixtures }
-  }
-  return null
 }

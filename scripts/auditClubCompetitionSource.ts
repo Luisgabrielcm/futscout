@@ -1,7 +1,7 @@
 import "dotenv/config"
 import { PrismaClient } from "../app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
-import { prepareClubCompetition } from "../lib/clubCompetitionImport"
+import { prepareClubCompetition, clubSourceResponse } from "../lib/clubCompetitionImport"
 
 const origin = "https://v3.football.api-sports.io"
 
@@ -22,7 +22,9 @@ export async function fetchClubCompetitionSource(key: string, providerLeagueId: 
       headers: { "x-apisports-key": key } })
     if (response.status === 429) throw new Error("API_FOOTBALL_RATE_LIMIT")
     if (response.status !== 200) throw new Error(`API_FOOTBALL_HTTP_${response.status}`)
-    return response.json() as Promise<unknown>
+    const payload: unknown = await response.json()
+    clubSourceResponse(payload)
+    return payload
   }
   const filters = { league: String(providerLeagueId), season: String(season) }
   // Four calls maximum. Fail-stop: never retry or continue after 429.

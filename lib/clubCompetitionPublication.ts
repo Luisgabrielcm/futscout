@@ -1,0 +1,51 @@
+import { competitionHash } from "./clubCompetitionIntegrity"
+import { readFixtureSnapshot, readStandingsSnapshot } from "./clubCompetitionSnapshot"
+import { prepareClubCompetition, type LocalClub } from "./clubCompetitionImport"
+
+export type CompetitionPlan = {
+  version: 1; leagueId: string; leagueCountry: string; providerLeagueId: number; season: number;
+  seasonStart: string; seasonEnd: string; fetchedAt: string; sourceHash: string;
+  clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string }[];
+  standingsId: string; standingsHash: string; contentHash: string;
+}
+export function prepareCompetitionPublication(input: {
+  leagueId: string; leagueCountry: string; providerLeagueId: number; season: number; fetchedAt: Date;
+  league: unknown; teams: unknown; standings: unknown; fixtures: unknown; clubs: readonly LocalClub[];
+}) {
+  const prepared = prepareClubCompetition(input)
+  const leagueResponse = (input.league as { response: { country: { name: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
+  if (leagueResponse.country?.name !== input.leagueCountry) throw Error("LEAGUE_COUNTRY_UNVERIFIED")
+  const season = leagueResponse.seasons.find(row => row.year === input.season)
+  const day = input.fetchedAt.toISOString().slice(0, 10)
+  if (!season || season.current !== true || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
+      season.start > day || season.end < day || season.coverage?.standings !== true) throw Error("CURRENT_SEASON_COVERAGE_UNVERIFIED")
+  const standingsHash = competitionHash(prepared.standings.payload)
+  const standingsId = `cs-${competitionHash([input.leagueId, input.providerLeagueId, input.season, standingsHash])}`
+  const fixtures = prepared.fixtures.map(row => {
+    const fixtureHash = competitionHash(row.payload)
+    return { ...row, fixtureHash, fixturesId: `cf-${competitionHash([row.clubId, input.providerLeagueId, input.season, row.providerTeamId, fixtureHash])}` }
+  })
+  const base = { version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
+    providerLeagueId: input.providerLeagueId, season: input.season, seasonStart: season.start, seasonEnd: season.end,
+    fetchedAt: input.fetchedAt.toISOString(), sourceHash: competitionHash([input.league, input.teams, input.standings, input.fixtures]),
+    clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash })).sort((a, b) => a.id.localeCompare(b.id)),
+    standingsId, standingsHash }
+  return { plan: { ...base, contentHash: competitionHash(base) } satisfies CompetitionPlan, standings: prepared.standings.payload, fixtures, sourceEvidence: { league: input.league, teams: input.teams, standings: input.standings, fixtures: input.fixtures } }
+}
+export type CompetitionBundle = ReturnType<typeof prepareCompetitionPublication>
+export function validateCompetitionBundle(bundle: CompetitionBundle) {
+  const { contentHash, ...base } = bundle.plan
+  const source = bundle.sourceEvidence
+  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs, ...source })
+  if (competitionHash(rebuilt.plan) !== competitionHash(bundle.plan)) throw Error("COMPETITION_PLAN_MISMATCH")
+  if (competitionHash([source.league, source.teams, source.standings, source.fixtures]) !== bundle.plan.sourceHash) throw Error("COMPETITION_SOURCE_DIGEST_MISMATCH")
+  if (new Set(bundle.plan.clubs.map(c => c.id)).size !== bundle.plan.clubs.length || new Set(bundle.plan.clubs.map(c => c.apiFootballId)).size !== bundle.plan.clubs.length) throw Error("COMPETITION_DUPLICATE_MEMBER")
+  if (competitionHash(base) !== contentHash || competitionHash(bundle.standings) !== bundle.plan.standingsHash || !bundle.plan.clubs.length) throw Error("COMPETITION_DIGEST_MISMATCH")
+  for (const club of bundle.plan.clubs) {
+    const fixture = bundle.fixtures.find(row => row.clubId === club.id)
+    if (!fixture || competitionHash(fixture.payload) !== club.fixtureHash || fixture.fixturesId !== club.fixturesId ||
+        !readFixtureSnapshot(fixture.payload, bundle.plan.providerLeagueId, bundle.plan.season, club.apiFootballId) ||
+        !readStandingsSnapshot(bundle.standings, bundle.plan.providerLeagueId, bundle.plan.season, club.apiFootballId)) throw Error("COMPETITION_BINDING_MISMATCH")
+  }
+  if (bundle.fixtures.length !== bundle.plan.clubs.length) throw Error("COMPETITION_EXTRA_FIXTURES")
+}

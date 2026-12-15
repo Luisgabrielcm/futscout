@@ -356,6 +356,8 @@ model League {
 
   clubs Club[]
   standingsSnapshots LeagueStandingsSnapshot[]
+  competitionPublications ClubCompetitionPublication[]
+  competitionCurrent ClubCompetitionCurrent?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -420,8 +422,8 @@ model LeagueStandingsSnapshot {
   fetchedAt DateTime @db.Timestamptz(3)
   publishedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  @@unique([leagueId, provider, providerLeagueId, season, contentHash])
-  @@index([leagueId, season(sort: Desc), fetchedAt(sort: Desc)])
+  @@unique([leagueId, provider, providerLeagueId, season, contentHash], map: "LeagueStandingsSnapshot_identity")
+  @@index([leagueId, season(sort: Desc), fetchedAt(sort: Desc)], map: "LeagueStandingsSnapshot_latest")
 }
 
 model ClubFixtureSnapshot {
@@ -437,8 +439,8 @@ model ClubFixtureSnapshot {
   fetchedAt DateTime @db.Timestamptz(3)
   publishedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  @@unique([clubId, provider, providerLeagueId, providerTeamId, season, contentHash])
-  @@index([clubId, season(sort: Desc), fetchedAt(sort: Desc)])
+  @@unique([clubId, provider, providerLeagueId, providerTeamId, season, contentHash], map: "ClubFixtureSnapshot_identity")
+  @@index([clubId, season(sort: Desc), fetchedAt(sort: Desc)], map: "ClubFixtureSnapshot_latest")
 }
 
 /**
@@ -1653,4 +1655,26 @@ model PlayerClubContextSelection {
   revision PlayerClubContextRevision @relation(fields: [eaPlayerId, revisionId], references: [eaPlayerId, id], onDelete: Restrict, onUpdate: Restrict)
   decisionReference String
   version Int @default(1)
+}
+
+model ClubCompetitionPublication {
+  id String @id
+  leagueId String
+  league League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  manifest Json
+  sourceEvidence Json
+  previousPublicationId String?
+  previousPublication ClubCompetitionPublication? @relation("CompetitionPrevious", fields: [previousPublicationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  successors ClubCompetitionPublication[] @relation("CompetitionPrevious")
+  current ClubCompetitionCurrent?
+  publishedAt DateTime @db.Timestamptz(3)
+  @@index([leagueId])
+}
+
+model ClubCompetitionCurrent {
+  leagueId String @id
+  league League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  publicationId String? @unique
+  publication ClubCompetitionPublication? @relation(fields: [publicationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revision Int
 }
