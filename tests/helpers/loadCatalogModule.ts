@@ -1,3 +1,4 @@
+import * as nativeClubAbsence from '../../lib/nativeClubAbsence1199'
 import * as accelerate1199 from '../../lib/accelerate1199'
 import * as gameLeagueAlternatives from '../../lib/gameLeagueAlternatives'
 import * as bodyTypes1199 from '../../lib/bodyTypes1199'
@@ -99,6 +100,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/accelerate1199')) return accelerate1199
     if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
+    if (name.endsWith('/nativeClubAbsence1199')) return nativeClubAbsence
     if (name.endsWith('/nativeNationalShirts1199')) return nativeNationalShirts
     if (name.endsWith('/officialGameFlags')) return officialGameFlags
     if (name.endsWith('/nativeNationalityFlag')) return nativeNationalityFlag

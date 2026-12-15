@@ -1,0 +1,88 @@
+# FC27 individual body mappings and contextual club shirts
+
+Baseline1199.80 additional body rows are individually corroborated in a current Career reference and a basic-item reference with compatible EA ID. Only the broad label Unique/Personalizado is used. Existing19,150 rows remain identical; no code-wide propagation.28 remain held, including contradictory current descriptions for Bastoni237383 and Moder239778. No special-card attributes are imported.
+
+- EA 202126 / Harry Kane / native code368: https://fifaindex.com/players/202126-harry-kane/fc27 ; https://www.futwiz.com/fc27/player/harry-kane/22
+- EA 231443 / Ousmane Dembélé / native code261: https://fifaindex.com/players/231443-ousmane-dembele/fc27 ; https://futzip.com/fc27/player/231443/ousmane-dembele
+- EA 212198 / Bruno Miguel Borges Fernandes / native code400: https://fifaindex.com/players/212198-bruno-fernandes/fc27 ; https://futzip.com/fc27/player/212198/bruno-miguel-borges-fernandes
+- EA 230621 / Gianluigi Donnarumma / native code333: https://fifaindex.com/players/230621-gianluigi-donnarumma/fc27 ; https://www.futwiz.com/fc27/player/gianluigi-donnarumma/15
+- EA 200389 / Jan Oblak / native code259: https://www.fifacm.com/player/200389?vid=466 ; https://www.futwiz.com/fc27/player/jan-oblak/8
+- EA 203376 / Virgil van Dijk / native code314: https://fifaindex.com/players/203376-virgil-van-dijk/fc27 ; https://futzip.com/fc27/player/203376/virgil-van-dijk
+- EA 212831 / Alisson Ramses Becker / native code312: https://www.fifacm.com/player/212831/alisson ; https://www.fut.gg/players/212831-alisson/27-212831/
+- EA 192985 / Kevin De Bruyne / native code321: https://fifaindex.com/players/192985-kevin-de-bruyne/fc27 ; https://www.futwiz.com/fc27/player/kevin-de-bruyne/159
+- EA 211110 / Paulo Dybala / native code342: https://fifaindex.com/players/211110-paulo-dybala/fc27 ; https://www.futwiz.com/fc27/player/paulo-dybala/157
+- EA 212218 / Aymeric Laporte / native code319: https://fifaindex.com/players/212218-aymeric-laporte/fc27 ; https://www.fut.gg/players/212218-aymeric-laporte/27-212218/
+- EA 20801 / C. Ronaldo dos Santos Aveiro / native code16: https://www.fifacm.com/player/20801/c.-ronaldo-dos-santos-aveiro ; https://www.futwiz.com/fc27/player/cristiano-ronaldo/232
+- EA 240130 / Éder Gabriel Militão / native code349: https://www.fifacm.com/player/240130/eder-militao ; https://www.futwiz.com/fc27/player/eder-militao/287
+- EA 237692 / Phil Foden / native code405: https://fifaindex.com/players/237692-phil-foden/fc27 ; https://www.futwiz.com/fc27/player/phil-foden/357
+- EA 188545 / Robert Lewandowski / native code276: https://www.fifacm.com/player/188545?vid=462 ; https://www.futwiz.com/fc27/player/robert-lewandowski/330
+- EA 231281 / Trent Alexander-Arnold / native code316: https://fifaindex.com/players/231281-trent-alexander-arnold/fc27 ; https://www.fut.gg/players/231281-trent-alexander-arnold/27-231281/
+- EA 200145 / Carlos Henrique Venancio Casimiro / native code358: https://www.fifacm.com/player/200145?vid=462 ; https://www.futwiz.com/fc27/player/casemiro/328
+- EA 193080 / David De Gea Quintana / native code329: https://www.fifacm.com/player/193080?vid=466 ; https://www.futwiz.com/fc27/player/david-de-gea/143
+- EA 242444 / João Félix Sequeira / native code390: https://fifaindex.com/players/242444-joao-felix/fc27 ; https://futzip.com/fc27/player/242444/joao-felix
+- EA 210514 / João Pedro Cavaco Cancelo / native code318: https://fifaindex.com/players/210514-joao-cancelo/fc27 ; https://www.futwiz.com/fc27/player/joao-cancelo/403
+- EA 213345 / Kingsley Coman / native code274: https://fifaindex.com/players/213345-kingsley-coman/fc27 ; https://www.futwiz.com/fc27/player/kingsley-coman/225
+- EA 229237 / Manuel Akanji / native code280: https://fifaindex.com/players/229237-manuel-akanji/fc27 ; https://www.futwiz.com/fc27/player/manuel-akanji/147
+- EA 215914 / N'Golo Kanté / native code283: https://www.fifacm.com/compare/215914 ; https://www.fut.gg/players/215914-ngolo-kante/27-215914/
+- EA 206113 / Serge Gnabry / native code272: https://fifaindex.com/players/206113-serge-gnabry/fc27 ; https://www.fut.gg/players/206113-serge-gnabry/27-206113/
+- EA 234396 / Alphonso Davies / native code380: https://fifaindex.com/players/234396-alphonso-davies/fc27 ; https://www.fut.gg/players/234396-alphonso-davies/27-234396/
+- EA 210257 / Ederson Santana de Moraes / native code325: https://fifaindex.com/players/210257-ederson/fc27 ; https://www.fut.gg/players/210257-ederson/27-210257/
+- EA 209499 / Fábio Henrique Tavares / native code311: https://fifaindex.com/players/209499-fabinho/fc27 ; https://www.futwiz.com/fc27/player/fabinho/20741
+- EA 235790 / Kai Havertz / native code270: https://fifaindex.com/players/235790-kai-havertz/fc27 ; https://www.futwiz.com/fc27/player/kai-havertz/536
+- EA 201024 / Kalidou Koulibaly / native code336: https://www.fifacm.com/player/201024?vid=462 ; https://www.fut.gg/players/201024-kalidou-koulibaly/27-201024/
+- EA 192448 / Marc-André ter Stegen / native code262: https://fifaindex.com/players/192448-marc-andre-ter-stegen/fc27 ; https://futzip.com/fc27/player/192448/marc-andre-ter-stegen
+- EA 231677 / Marcus Rashford / native code327: https://fifaindex.com/players/231677-marcus-rashford/fc27 ; https://www.fut.gg/players/231677-marcus-rashford/27-231677/
+- EA 208722 / Sadio Mané / native code313: https://fifaindex.com/players/208722-sadio-mane/fc27 ; https://www.futwiz.com/fc27/player/sadio-mane/218
+- EA 232656 / Theo Hernández / native code332: https://fifaindex.com/players/232656-theo-hernandez/fc27 ; https://www.futwiz.com/fc27/player/theo-hernandez/219
+- EA 183898 / Ángel Di María / native code345: https://fifaindex.com/players/183898-angel-di-maria/fc27 ; https://www.futwiz.com/fc27/player/angel-di-maria/484
+- EA 200104 / Heung Min Son / native code366: https://fifaindex.com/players/200104-son-heung-min/fc27 ; https://www.futwiz.com/fc27/player/heung-min-son/326
+- EA 220814 / Lucas Hernández / native code271: https://fifaindex.com/players/220814-lucas-hernandez/fc27 ; https://www.fut.gg/players/220814-lucas-hernandez/27-220814/
+- EA 226110 / Nicolas Pépé / native code255: https://fifaindex.com/players/226110-nicolas-pepe/fc27 ; https://www.futwiz.com/fc27/player/nicolas-pepe/593
+- EA 192505 / Romelu Lukaku / native code301: https://fifaindex.com/players/192505-romelu-lukaku/fc27 ; https://www.fut.gg/players/192505-romelu-lukaku/27-192505/
+- EA 216267 / Andrew Robertson / native code310: https://www.fifacm.com/player/216267?vid=462 ; https://www.futwiz.com/fc27/player/andrew-robertson/677
+- EA 242434 / Curtis Jones / native code390: https://fifaindex.com/players/242434-curtis-jones/fc27 ; https://futzip.com/fc27/player/242434/curtis-jones
+- EA 220793 / Davinson Sánchez / native code362: https://www.fifacm.com/27/compare/220793 ; https://www.futwiz.com/fc27/player/davinson-sanchez/773
+- EA 167495 / Manuel Neuer / native code273: https://fifaindex.com/players/167495-manuel-neuer/fc27 ; https://www.fut.gg/players/167495-manuel-neuer/27-167495/
+- EA 232363 / Milan Škriniar / native code303: https://fifaindex.com/players/232363-milan-skriniar/fc27 ; https://www.fut.gg/players/232363-milan-skriniar/27-232363/
+- EA 221479 / Dominic Calvert-Lewin / native code392: https://www.fifacm.com/player/221479?vid=466 ; https://www.futwiz.com/fc27/player/dominic-calvert-lewin/851
+- EA 235805 / Federico Chiesa / native code404: https://fifaindex.com/players/235805-federico-chiesa/fc27 ; https://www.fut.gg/players/235805-federico-chiesa/27-235805/
+- EA 228618 / Ferland Mendy / native code350: https://fifaindex.com/players/228618-ferland-mendy/fc27 ; https://www.futwiz.com/fc27/player/ferland-mendy/279
+- EA 225100 / Joe Gomez / native code309: https://www.fifacm.com/player/225100?vid=462 ; https://www.futwiz.com/fc27/player/joe-gomez/854
+- EA 222492 / Leroy Sané / native code323: https://fifaindex.com/players/222492-leroy-sane/fc27 ; https://www.futwiz.com/fc27/player/leroy-sane/774
+- EA 200458 / Lucas Digne / native code285: https://fifaindex.com/players/200458-lucas-digne/fc27 ; https://www.fut.gg/players/200458-lucas-digne/27-200458/
+- EA 229880 / Aaron Wan-Bissaka / native code331: https://www.fifacm.com/27/player/229880 ; https://www.futwiz.com/fc27/player/aaron-wan-bissaka/1112
+- EA 199434 / Dušan Tadić / native code252: https://fifaindex.com/players/199434-dusan-tadic/fc27 ; https://www.fut.gg/players/199434-dusan-tadic/27-199434/
+- EA 234906 / Houssem Aouar / native code395: https://fifaindex.com/players/234906-houssem-aouar/fc27 ; https://www.futwiz.com/fc27/player/aouar/1250
+- EA 176580 / Luis Suárez / native code374: https://fifaindex.com/players/176580-luis-suarez/fc27 ; https://www.futwiz.com/fc27/player/luis-suarez/320
+- EA 188350 / Marco Reus / native code279: https://fifaindex.com/players/188350-marco-reus/fc27 ; https://www.futwiz.com/fc27/player/marco-reus/319
+- EA 237043 / Roberto Alvarado / native code23: https://www.fifacm.com/player/237043/roberto-alvarado ; https://www.futwiz.com/fc27/player/roberto-alvarado/1310
+- EA 220440 / Clément Lenglet / native code263: https://fifaindex.com/players/220440-clement-lenglet/fc27 ; https://www.futwiz.com/fc27/player/clement-lenglet/1613
+- EA 227928 / Nélson Cabral Semedo / native code260: https://www.fifacm.com/27/compare/227928 ; https://www.fut.gg/players/227928-nelson-semedo/27-227928/
+- EA 257075 / Paul Nebel / native code386: https://fifaindex.com/players/257075-paul-nebel/fc27 ; https://www.futwiz.com/fc27/player/nebel/1513
+- EA 252794 / Adrián Bernabé García / native code402: https://www.fifacm.com/player/252794/adrian-bernabe ; https://www.futwiz.com/fc27/player/adrian-bernabe/1919
+- EA 193301 / Alexandre Lacazette / native code254: https://fifaindex.com/players/193301-alexandre-lacazette/fc27 ; https://www.futwiz.com/fc27/player/alexandre-lacazette/2037
+- EA 177413 / Axel Witsel / native code278: https://fifaindex.com/players/177413-axel-witsel/fc27 ; https://www.futwiz.com/fc27/player/axel-witsel/20764
+- EA 167948 / Hugo Lloris / native code365: https://www.fifacm.com/player/167948?vid=466 ; https://www.futwiz.com/fc27/player/hugo-lloris/2372
+- EA 188377 / Kyle Walker / native code317: https://fifaindex.com/players/188377-kyle-walker/fc27 ; https://www.futwiz.com/fc27/player/kyle-walker/1810
+- EA 238067 / Nicolò Zaniolo / native code359: https://fifaindex.com/players/238067-nicolo-zaniolo/fc27 ; https://www.futwiz.com/fc27/player/nicolo-zaniolo/1907
+- EA 212188 / Timo Werner / native code348: https://fifaindex.com/players/212188-timo-werner/fc27 ; https://www.futwiz.com/fc27/player/timo-werner/1938
+- EA 184941 / Alexis Sánchez / native code302: https://fifaindex.com/players/184941-alexis-sanchez/fc27 ; https://www.futwiz.com/fc27/player/alexis-sanchez/20770
+- EA 193105 / Alphonse Areola / native code354: https://fifaindex.com/players/193105-alphonse-areola/fc27 ; https://www.futwiz.com/fc27/player/alphonse-areola/2226
+- EA 221363 / Donny van de Beek / native code251: https://fifaindex.com/players/221363-donny-van-de-beek/fc27 ; https://www.futwiz.com/fc27/player/donny-van-de-beek/2930
+- EA 198219 / Lorenzo Insigne / native code338: https://fifaindex.com/players/198219-lorenzo-insigne/fc27 ; https://futzip.com/fc27/player/198219/lorenzo-insigne?h=1
+- EA 256781 / Luca Netz / native code383: https://fifaindex.com/players/256781-luca-netz/fc27 ; https://www.futwiz.com/fc27/player/luca-netz/3274
+- EA 239138 / Woo Yeong Jeong / native code83: https://fifaindex.com/players/239138-jeong-woo-yeong/fc27 ; https://www.futwiz.com/fc27/player/jeong-woo-yeong/3391
+- EA 234875 / Lucas Höler / native code395: https://fifaindex.com/players/234875-lucas-holer/fc27 ; https://www.futwiz.com/fc27/player/lucas-holer/4068
+- EA 230613 / Amadou Diawara / native code399: https://fifaindex.com/players/230613-amadou-diawara/fc27 ; https://www.futwiz.com/fc27/player/amadou-diawara/5051
+- EA 233047 / Joel Latibeaudiere / native code388: https://fifaindex.com/players/233047-joel-latibeaudiere/fc27 ; https://www.futwiz.com/fc27/player/latibeaudiere/4746
+- EA 228614 / Gerrit Holtmann / native code350: https://fifaindex.com/players/228614-gerrit-holtmann/fc27 ; https://www.futwiz.com/fc27/player/gerrit-holtmann/5761
+- EA 235172 / Rúben Nascimento Vinagre / native code398: https://fifaindex.com/players/235172-ruben-vinagre/fc27 ; https://www.futwiz.com/fc27/player/ruben-vinagre/7085
+- EA 183394 / Moussa Sissoko / native code361: https://fifaindex.com/players/183394-moussa-sissoko/fc27 ; https://www.futwiz.com/fc27/player/moussa-sissoko/6007
+- EA 257190 / Dickson Abiama / native code387: https://www.fifacm.com/27/player/257190 ; https://www.futwiz.com/fc27/player/dickson-abiama/11222
+- EA 234457 / Oghenekaro Etebo / native code82: https://www.fifacm.com/27/compare/234457 ; https://www.futwiz.com/fc27/player/oghenekaro-etebo/10782
+- EA 228682 / Raimundo Rebolledo / native code264: https://fifaindex.com/players/228682-raimundo-rebolledo/fc27 ; https://www.futwiz.com/fc27/player/raimundo-rebolledo/16472
+- EA 232626 / Jae Suk Oh / native code332: https://fifaindex.com/players/232626-oh-jae-suk/fc27 ; https://www.futwiz.com/fc27/player/oh-jae-suk/19445
+
+All192 previously missing club shirts have exactly a national team in league78 and the technical NG-FA team111592 in league382 in the complete1199 evidence. No ordinary club link is present. That proves no club context in this game baseline, not Real free agency, retirement or licensing cause.191 were unresolved and Coleman180216 was already known. The public club shirt is labelled not applicable only when identity and context agree and no current displayed club or differing snapshot overrides it. The national numbers remain independent. Never display the placeholder99 from NG-FA as a club shirt.
+
+No economic, FC IQ, PlayStyles, attributes, potential, photographs or Real changes; no database writes, migrations or paid calls. Existing17,113 AcceleRATE calculations remain byte-identical. All709 height-boundary cases have valid inputs, height183/184cm, and meet neither Explosive(height<=182) nor Lengthy(height>=185) under the documented calculation. Controlled is the complement of those explicit rules, not a consequence of disagreement or missing inputs. GK applicability remains unconfirmed.

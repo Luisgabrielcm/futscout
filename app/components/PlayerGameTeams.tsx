@@ -9,6 +9,7 @@ import Link from "next/link"
 import ClubBadge from "./ClubBadge"
 import GameNationalIdentity from "./GameNationalIdentity"
 import LeagueLogo from "./LeagueLogo"
+import { nativeClubAbsence1199 } from '../../lib/nativeClubAbsence1199'
 import { nativeShirtNumber } from '../../lib/nativeFc27Profile'
 import { nativeNationalTeams1199, nativeNationalShirt1199 } from '../../lib/nativeNationalShirts1199'
 import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
@@ -51,8 +52,9 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const clubAssignment = gameTeamAssignment(game, "club", projected?.eaId ?? undefined)
   const displayedClubEaId = game ? projected?.eaId : context ? context.club?.eaId : player.club?.eaId
   const shirt = isFreeAgent ? undefined : nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? clubAssignment?.shirt
-  const fields = (position?: string, shirt?: number) => <dl className="gameTeamFields">
-    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>{shirt ?? "—"}</dd></div>
+  const noBaselineClub = !club && nativeClubAbsence1199(player.nativeGameProfile, displayedClubEaId, game)
+  const fields = (position?: string, shirt?: number, noClub = false) => <dl className="gameTeamFields">
+    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>{shirt ?? (noClub ? (pt ? "Não se aplica · sem clube no elenco 1199" : "Not applicable · no club in roster 1199") : "—")}</dd></div>
     <div><dt>{pt ? "Posição" : "Position"}</dt><dd>{position ?? "—"}</dd></div>
   </dl>
 
@@ -63,7 +65,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
         {recoveredCrest && <small className="nativePhotoCredit">{pt?'Escudo':'Crest'}: {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt?'Fonte':'Source'}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></small>}
-        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, shirt)}
+        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, shirt, noBaselineClub)}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
