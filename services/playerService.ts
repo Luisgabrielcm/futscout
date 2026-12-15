@@ -1,3 +1,4 @@
+import { readPublicPlayerBySlug } from './publicPlayerRead'
 import { applyOfficialGameVisuals } from '../lib/officialGameVisuals'
 import { gameComparisonPositions, selectSimilarGamePlayers } from "../lib/similarGamePlayers"
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
@@ -591,21 +592,7 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
 export const getPlayerBySlug = cache(async function getPlayerBySlug(
   slug: string
 ): Promise<PlayerProfile | null> {
-  const visibility = await prisma.player.findUnique({
-    where: { slug },
-    select: { eaImportVisibility: true },
-  })
-  if (visibility?.eaImportVisibility !== "PUBLIC") return null
-
-  const databasePlayer =
-    await prisma.player.findUnique({
-      where: {
-        slug,
-      },
-
-      include:
-        playerInclude,
-    })
+  const databasePlayer = await readPublicPlayerBySlug(prisma, slug, playerInclude)
 
   if (
     !databasePlayer || databasePlayer.eaImportVisibility !== "PUBLIC"
