@@ -152,7 +152,7 @@ test("broken flag disappears without removing the country's readable name", () =
   assert.match(html, /França<\/span>/)
 })
 
-test("PlayStyle cards use local FutScout art, canonical names and explicit Plus text", () => {
+test("PlayStyle cards use authorized original EA art, canonical names and explicit Plus text", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   player.playStyles = [
     { id: "powerShot", name: "Power Shot", level: "normal" },
@@ -163,7 +163,7 @@ test("PlayStyle cards use local FutScout art, canonical names and explicit Plus 
   assert.match(html, /data-playstyle="power-shot"/)
   assert.match(html, /playStylePlus/)
   assert.match(html, /PlayStyle\+/)
-  assert.match(html, /src="\/playstyles\/finishing\.svg"/)
+  assert.match(html, /src="\/playstyles\/ea-fc27\/power-shot\.png"/)
   assert.match(html, /Unknown/)
   assert.match(html, /Arte do PlayStyle indisponível/)
   assert.doesNotMatch(html, /★|◆/)

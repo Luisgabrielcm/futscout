@@ -119,11 +119,11 @@ test("PlayStyle asset mapping is explicit and separates normal from plus artwork
   assert.equal(getPlayStyleIcon("unknown", false, fixture), null)
   assert.equal(getPlayStyleIcon("rapid", true, { rapid: { normal: "/playstyles/rapid.svg" } }), null)
   assert.equal(getPlayStyleIcon("rapid", false, { rapid: { normal: "javascript:bad" } }), null)
-  assert.equal(getPlayStyleVisual({ id: "rapid", name: "Rapid", level: "normal" }).iconSrc, "/playstyles/speed.svg")
-  assert.equal(getPlayStyleVisual({ id: "rapid", name: "Rapid", level: "plus" }).iconSrc, "/playstyles/speed.svg")
+  assert.equal(getPlayStyleVisual({ id: "rapid", name: "Rapid", level: "normal" }).iconSrc, "/playstyles/ea-fc27/rapid.png")
+  assert.equal(getPlayStyleVisual({ id: "rapid", name: "Rapid", level: "plus" }).iconSrc, "/playstyles/ea-fc27/rapid-plus.png")
 })
 
-test("known PlayStyle art renders a local FutScout icon and Plus marker", () => {
+test("known PlayStyle art renders an authorized original EA icon and Plus marker", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   player.playStyles = [{ id: "rapid", name: "Rapid", level: "plus" }]
   for (const locale of ["pt", "en"] as const) {
@@ -132,7 +132,7 @@ test("known PlayStyle art renders a local FutScout icon and Plus marker", () => 
     assert.match(html, /PlayStyle\+/)
     assert.ok(html.includes(locale === "pt" ? "Veloz" : "Rapid"))
     assert.match(html, /class="playStyleIcon"/)
-    assert.match(html, /src="\/playstyles\/speed.svg"/)
+    assert.match(html, /src="\/playstyles\/ea-fc27\/rapid-plus\.png"/)
     assert.doesNotMatch(html, /Arte do PlayStyle indisponível/)
   }
 })

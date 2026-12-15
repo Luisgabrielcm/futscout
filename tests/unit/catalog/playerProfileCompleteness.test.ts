@@ -47,7 +47,7 @@ test("every allowed PlayStyle has presentation text, with canonical key and Plus
     const pt = getPlayStyleVisual(input, "pt"), en = getPlayStyleVisual(input, "en")
     assert.equal(pt.playStyleKey, en.playStyleKey)
     assert.equal(pt.isPlus, true)
-    assert.match(pt.iconSrc ?? "", /^\/playstyles\/.+\.svg$/)
+    assert.match(pt.iconSrc ?? "", /^\/playstyles\/ea-fc27\/.+\.png$/)
     assert.ok(existsSync(`public${pt.iconSrc}`))
     assert.equal(pt.iconSrc, en.iconSrc)
     assert.equal(en.displayName, style.name)
