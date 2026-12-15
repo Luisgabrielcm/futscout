@@ -1,9 +1,10 @@
+import {requirePublicationRootGuard, rollbackPreservingPrimary, type FrozenRootGuard} from './clubRootBaseline';
 import type { PoolClient } from "pg";
 import { competitionHash, competitionFresh } from "../lib/clubCompetitionIntegrity";
 import { validateClubSeasonPlan, type ClubSeasonPlan } from "../lib/clubRealSeason";
 export const clubSeasonManifest = (plan: ClubSeasonPlan) => ({ ...plan, snapshots: plan.snapshots.map(s => ({ id: s.id, clubId: s.clubId, providerLeagueId: s.providerLeagueId, season: s.season, contentHash: s.contentHash })) });
 /** Explicit administrative writer. One club/season is atomic; never retries an uncertain commit. */
-export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan, expected: string | null, expectedRevision: number) {
+export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan, expected: string | null, expectedRevision: number, guard: FrozenRootGuard) {
     validateClubSeasonPlan(plan);
     if (plan.snapshots.some(s => s.providerLeagueId === 140))
         throw Error('PRIMARY_LEAGUE_SNAPSHOT_IS_READ_ONLY');
@@ -11,6 +12,8 @@ export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan
     await db.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
     try {
         await db.query("SET LOCAL statement_timeout='8s'");
+        // Acquire source table locks before the first SELECT fixes the SERIALIZABLE snapshot.
+        const rootBaseline = await requirePublicationRootGuard(db, guard);
         await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [`club-real-season:${plan.club.id}:${plan.season}`]);
         const club = (await db.query('SELECT id,slug,"externalId","apiFootballId","leagueId","eaImportVisibility" FROM "Club" WHERE id=$1 FOR SHARE', [plan.club.id])).rows[0];
         if (!club || club.eaImportVisibility !== 'PUBLIC' || Object.entries(plan.club).some(([k, v]) => club[k] !== v))
@@ -49,15 +52,16 @@ export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan
         const revision = expectedRevision + 1;
         await db.query('INSERT INTO "ClubRealSeasonCurrent"("clubId",season,"publicationId",revision)VALUES($1,$2,$3,$4)ON CONFLICT("clubId",season)DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [club.id, plan.season, id, revision]);
         await db.query('COMMIT');
-        return { id, status: 'PUBLISHED', revision, previous: expected, clubId: club.id, contentHash: plan.contentHash };
+        return { id, status: 'PUBLISHED', revision, previous: expected, clubId: club.id, contentHash: plan.contentHash, rootBaseline };
     }
     catch (e) {
-        await db.query('ROLLBACK').catch(() => { });
+        await rollbackPreservingPrimary(db, e);
         throw e;
     }
 }
-export async function revertClubRealSeason(db: PoolClient, clubId: string, season: number, expected: string, revision: number) { await db.query('BEGIN ISOLATION LEVEL SERIALIZABLE'); try {
+export async function revertClubRealSeason(db: PoolClient, clubId: string, season: number, expected: string, revision: number, guard: FrozenRootGuard) { await db.query('BEGIN ISOLATION LEVEL SERIALIZABLE'); try {
     await db.query("SET LOCAL statement_timeout='8s'");
+    const rootBaseline = await requirePublicationRootGuard(db, guard);
     await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [`club-real-season:${clubId}:${season}`]);
     const head = (await db.query('SELECT "publicationId",revision FROM "ClubRealSeasonCurrent" WHERE "clubId"=$1 AND season=$2 FOR UPDATE', [clubId, season])).rows[0];
     if (head?.publicationId !== expected || head.revision !== revision)
@@ -67,9 +71,9 @@ export async function revertClubRealSeason(db: PoolClient, clubId: string, seaso
         throw Error('REAL_SEASON_RECEIPT_MISSING');
     await db.query('UPDATE "ClubRealSeasonCurrent" SET "publicationId"=$3,revision=revision+1 WHERE "clubId"=$1 AND season=$2', [clubId, season, previous.previousPublicationId]);
     await db.query('COMMIT');
-    return { publicationId: previous.previousPublicationId, revision: revision + 1 };
+    return { publicationId: previous.previousPublicationId, revision: revision + 1, rootBaseline };
 }
 catch (e) {
-    await db.query('ROLLBACK').catch(() => { });
+    await rollbackPreservingPrimary(db, e);
     throw e;
 } }
