@@ -67,6 +67,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
+        {leagueAlternative?.attribution && <small className="nativePhotoCredit">{leagueAlternative.attribution} · <a href={leagueAlternative.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueAlternative.licenseUrl}>{leagueAlternative.license}</a></small>}
       </div>
       <div>
         <h3>{pt ? "Seleção" : "National team"}</h3>
