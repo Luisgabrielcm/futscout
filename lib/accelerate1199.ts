@@ -8,7 +8,6 @@ export function calculateAccelerateConsensus(a: AccelerateInputs): AccelerateKin
   const explosive=a.height<=182 && a.agility>=65 && a.agility-a.strength>=10 && a.acceleration>=80
   const lengthyOther=a.strength>=65 && a.strength-a.agility>=4 && a.acceleration>=40
   if(explosive) return 'Explosive'
-  if(lengthyOther && a.height>=183 && a.height<185) return null
   return lengthyOther && a.height>=185 ? 'Lengthy' : 'Controlled'
 }
 const rows = new Map(data.players.map(row=>[String(row[0]),row]))

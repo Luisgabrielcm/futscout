@@ -12,7 +12,7 @@ import {nativeProfile} from '../../../lib/nativeFc27Profile.server'
 import Quick from '../../../app/components/PlayerQuickProfile'
 import type {Player} from '../../../types/player'
 test('all body rows bind uniquely to the validated native identity; code7 is corroborated and unmapped codes abstain',()=>{
- assert.equal(bodies.players.length,19143);assert.equal(new Set(bodies.players.map(x=>x[0])).size,19143)
+ assert.equal(bodies.players.length,19150);assert.equal(new Set(bodies.players.map(x=>x[0])).size,19150)
  for(const row of bodies.players){const p=nativeProfile(String(row[0]));assert(p);assert.equal(bodyType1199(p,'en')?.code,Number(row[2]));assert.equal(bodyType1199({...p,dateOfBirth:'1900-01-01'},'en'),null)}
  assert.equal(bodyType1199(nativeProfile('241852'),'pt')?.code,7)
  assert.equal(bodyType1199(nativeProfile('231747'),'pt')?.label,'Personalizado')
@@ -30,3 +30,8 @@ test('league alternatives use exact IDs and never replace existing or different 
 test('protected native profile input stays byte identical',()=>{
  assert.equal(createHash('sha256').update(fs.readFileSync('private/native-profile/1199.json')).digest('hex'),'3e554708ba217c8d7c06a695e3f0795f75baf2b2a6eda66ba78a266c98836015')
 })
+
+ test('custom bodies are approved per identity, never by propagating a shared code',()=>{
+ for(const id of ['237386','232284','231478','231447','241096','241084','228702'])assert.equal(bodyType1199(nativeProfile(id),'en')?.label,'Unique');
+ for(const id of ['243686','232278','228682'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
+ })
