@@ -64,9 +64,9 @@ export async function captureFrozenRootBaseline(db: PoolClient, approval: RootSc
     await db.query("SET LOCAL statement_timeout='15s'");
     const physical = (await db.query('SELECT (pg_control_system()).system_identifier::text cluster,(SELECT oid::text FROM pg_database WHERE datname=current_database()) oid')).rows[0];
     if (physical.cluster !== approval.databaseClusterId || physical.oid !== approval.databaseOid) throw Error('REAL_ROOT_BASELINE_DATABASE_CHANGED');
-    let cursor = '';
+    let cursor: string | null = null;
     for (;;) {
-      const page = (await db.query(`WITH page AS MATERIALIZED (SELECT * FROM "PlayerClubContextSelection" WHERE "eaPlayerId">$1 ORDER BY "eaPlayerId" LIMIT 1000) ${allPointerMetadataSql.replace('FROM "PlayerClubContextSelection" s', 'FROM page s')} ORDER BY s."eaPlayerId"`, [cursor])).rows as Pointer[];
+      const page = (await db.query(`WITH page AS MATERIALIZED (SELECT * FROM "PlayerClubContextSelection" WHERE ($1::text IS NULL OR "eaPlayerId">$1) ORDER BY "eaPlayerId" LIMIT 1000) ${allPointerMetadataSql.replace('FROM "PlayerClubContextSelection" s', 'FROM page s')} ORDER BY s."eaPlayerId"`, [cursor])).rows as Pointer[];
       rows.push(...page);
       if (performance.now() - start > 15000 || rows.length > 200000) throw Error('REAL_ROOT_BASELINE_CAPTURE_BUDGET_EXCEEDED');
       if (page.length < 1000) break;

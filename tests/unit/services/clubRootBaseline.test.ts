@@ -70,12 +70,12 @@ test('exact tuple proof rejects outside edits, insertions, removals and visibili
   }
 });
 test('read-only capture uses bounded keyset pages and preserves every external tuple', async () => {
-  const actual = [row, ...Array.from({ length: 1000 }, (_, i) => pointer(String(200 + i), 'STAGING'))].sort((a, b) => a.eaId < b.eaId ? -1 : a.eaId > b.eaId ? 1 : 0);
+  const actual = [pointer('', 'STAGING'), row, ...Array.from({ length: 1000 }, (_, i) => pointer(String(200 + i), 'STAGING'))].sort((a, b) => a.eaId < b.eaId ? -1 : a.eaId > b.eaId ? 1 : 0);
   const calls: string[] = []; let pages = 0;
   const db = { query: async (sql: string, args?: unknown[]) => {
     calls.push(sql);
     if (sql.includes('pg_control_system')) return { rows: [{ cluster: 'isolated', oid: '1' }] };
-    if (sql.startsWith('WITH page')) { const offset = pages++ * 1000; assert.equal(args?.[0], offset ? actual[offset - 1].eaId : ''); return { rows: actual.slice(offset, offset + 1000) }; }
+    if (sql.startsWith('WITH page')) { const offset = pages++ * 1000; assert.equal(args?.[0], offset ? actual[offset - 1].eaId : null); return { rows: actual.slice(offset, offset + 1000) }; }
     return { rows: [] };
   } } as unknown as PoolClient;
   const captured = await captureFrozenRootBaseline(db, request);
