@@ -29,6 +29,26 @@ incorreta do clube.
 
 ## Sequência de implementação
 
+### Ampliação aprovada após a publicação da LaLiga 2026/27
+
+O Calendário do clube deve reunir jogos de **todas as competições reais comprovadas**.
+Os 38 jogos da liga já conhecidos permanecem; jogos de copa e torneios europeus
+entram à medida que a fonte publica os confrontos. Ausência de partida futura
+em copa não significa eliminação. Cada linha deve identificar competição, edição,
+rodada/fase e horário; o ID da partida evita duplicação entre coletas.
+
+Na aba Classificação, o visitante seleciona a competição. Mostrar a tabela
+somente quando houver snapshot de classificação dessa edição (inclusive fases
+de liga europeias). Para copas eliminatórias sem tabela, mostrar a fase do
+último jogo relatado, do jogo em andamento ou do próximo confronto informado,
+com o estado explícito. Nunca inferir avanço de fase por vitória ou completar
+chaves futuras. Cada competição exige identidade, temporada, participantes e
+snapshot independentes; a leitura pública não consulta a API.
+
+O código publicado ainda lê apenas a liga Real 2026/27. A ampliação requer
+auditoria de competições por clube, persistência e atualização incremental por
+competição, interface e ensaio isolado antes de qualquer publicação.
+
 1. **Identidades e cobertura.** Reconciliar cada `League` com o ID, país, tipo
    e temporadas da API-Football; guardar evidência e conflitos. Conferir
    `Club.apiFootballId` na temporada, sem juntar por nome. Medir quantos clubes
