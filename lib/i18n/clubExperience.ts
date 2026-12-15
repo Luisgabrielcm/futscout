@@ -18,7 +18,7 @@ const messages = {
   allSquad: ["Explorar elenco completo", "Explore full squad"], methodology: ["Como o rating é calculado", "How the rating is calculated"],
   registeredFrom: ["Jogadores cadastrados: {country}", "Registered players from {country}"],
   previewLabel: ["VISÃO DO ELENCO", "SQUAD VIEW"],
-  overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], statistics: ["Estatísticas", "Statistics"],
+  overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], standings: ["Classificação", "Standings"], statistics: ["Estatísticas", "Statistics"],
   fixtures: ["Calendário", "Fixtures"], transfers: ["Transferências", "Transfers"], trophies: ["Troféus", "Trophies"], history: ["História", "History"],
   soon: ["Em breve — dados ainda não disponíveis.", "Coming soon — data not yet available."],
   rating: ["Rating FutScout", "FutScout rating"], goalkeeper: ["Goleiros · média EA", "Goalkeepers · EA average"],
@@ -41,5 +41,5 @@ const messages = {
 } as const
 export type ClubMessage = keyof typeof messages
 export function clubText(locale: Locale, key: ClubMessage) { return messages[key][locale === "pt" ? 0 : 1] }
-export const CLUB_TABS = ["overview", "squad", "statistics", "fixtures", "transfers", "trophies", "history"] as const
+export const CLUB_TABS = ["overview", "squad", "standings", "statistics", "fixtures", "transfers", "trophies", "history"] as const
 export const SQUAD_SORTS = ["overall-desc", "potential-desc", "age-asc", "name-asc", "position-asc", "value-desc"] as const

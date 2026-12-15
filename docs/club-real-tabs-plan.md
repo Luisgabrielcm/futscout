@@ -1,0 +1,103 @@
+# Abas dos clubes: dados reais por temporada
+
+Estado conferido no commit de Production `bfbc521` (14/12/2026). Esta frente é
+separada da auditoria dos perfis de jogadores e não altera o contexto Game.
+
+## Estado atual
+
+`app/[locale]/clubes/[slug]/page.tsx` implementa Visão geral e Elenco. As abas
+Estatísticas, Calendário, Transferências, Troféus e História retornam o mesmo
+placeholder `soon`. A Classificação real ainda não existe. A página da liga
+também não contém tabela de classificação.
+
+`Club.apiFootballId` existe; `League` não tem vínculo persistido com a liga da
+API-Football. `ClubOfficialLineupSnapshot` registra algumas escalações de jogos,
+mas não substitui o calendário ou a tabela. `PlayerTransfer` e `PlayerTrophy`
+pertencem a jogadores; agregá-los pelo elenco atual produziria uma história
+incorreta do clube.
+
+## Contrato de dados antes da apresentação
+
+| Aba | Fonte e chave | Dados exibíveis | Limite |
+| --- | --- | --- | --- |
+| Classificação | `/standings`, liga da fonte + temporada; clube por `Club.apiFootballId` | posição, J/V/E/D, gols, saldo, pontos e grupo/fase quando houver | não inferir classificação de liga sem cobertura ou de outra temporada |
+| Calendário | `/fixtures`, equipe da fonte + temporada, com ID único da partida | data/fuso, competição, adversário, casa/fora, placar e status | partida adiada/cancelada não conta como resultado |
+| Estatísticas | `/teams/statistics`, equipe + liga + temporada | partidas, resultados, gols e demais campos presentes | não somar estatísticas dos jogadores do elenco atual |
+| Transferências | `/transfers?team=`, equipe verificada | entradas e saídas por data e ID, tipo/valor bruto da fonte | não tratar taxa de transferência como valor de mercado |
+| Troféus | fonte institucional por competição e temporada, com clube vencedor verificado | competição, edição, colocação e evidência | `/trophies` da API-Football documenta jogadores/técnicos, não títulos do clube |
+| História | registros institucionais documentados, por clube | fundação, estádio e marcos com fonte e precisão temporal | sem narrativa ou datas geradas a partir do nome do clube |
+
+## Sequência de implementação
+
+1. **Identidades e cobertura.** Reconciliar cada `League` com o ID, país, tipo
+   e temporadas da API-Football; guardar evidência e conflitos. Conferir
+   `Club.apiFootballId` na temporada, sem juntar por nome. Medir quantos clubes
+   e ligas podem receber cada aba antes de qualquer escrita.
+2. **Classificação e calendário.** Criar snapshots imutáveis, por fonte,
+   temporada e identidade, com payload/hash, `observedAt` e seleção atual
+   versionada. Sincronização explícita fora do request público, idempotente,
+   retomável e com orçamento de API/429. O leitor público usa apenas snapshots
+   publicados. Validar grupos, playoffs, ano civil e temporadas cruzadas.
+3. **Estatísticas e transferências.** Usar o mesmo vínculo comprovado e conservar
+   o tipo bruto de cada transferência. Mostrar temporada, competição e estado
+   de atualização. Não publicar totais quando a cobertura for parcial.
+4. **Troféus e história.** Preparar registros próprios com fonte, identidade,
+   período e revisão. Publicar só fatos comprovados; ausência de evidência
+   continua como indisponível.
+5. **Validação e lançamento.** Ensaiar migrações e sincronização em banco
+   isolado; comparar a leitura antes/depois; testar PT/EN, 390/1365 px,
+   clubes com e sem dados, calendário e tabela em ligas de formatos diferentes.
+   Conferir catálogo e perfis Game/Real antes de promover.
+
+Não fazer chamadas à API-Football durante a renderização das páginas. Uma
+resposta HTTP 200 ou `coverage=true` não garante dados para toda partida:
+validar `errors`, `results`, paginação e conteúdo. Mostrar estado indisponível
+quando não houver snapshot publicado. Atualização automática deve respeitar
+o orçamento da assinatura e não repetir a coleta por visitante.
+
+Referências oficiais: <https://www.api-football.com/documentation-v3> e
+<https://www.api-football.com/news/post/how-to-get-all-data-from-a-league-with-api-football>.
+
+## Etapa de leitura preparada (sem publicação)
+
+Os modelos aditivos `LeagueStandingsSnapshot` e `ClubFixtureSnapshot` e o leitor
+das abas Classificação e Calendário estão preparados. Apenas snapshots com
+`publishedAt` definido são lidos. O payload é recusado se liga, temporada,
+clube/equipe ou IDs de partidas forem incompatíveis. A interface exibe a
+temporada da fonte e um estado indisponível sem snapshot. A migration ainda
+não foi aplicada e não há snapshots publicados. Portanto, essas abas ainda não
+exibem dados reais em Production.
+
+## Auditoria da fonte preparada (somente leitura)
+
+`scripts/auditClubCompetitionSource.ts --league <slug> --season <ano da fonte>`
+consulta o vínculo de liga verificado e os clubes públicos em transação SQL
+somente leitura. Com `DATABASE_URL` e `API_FOOTBALL_KEY` configurados no
+ambiente de execução, faz no máximo quatro chamadas: liga/temporada, equipes,
+classificação e partidas. Não faz retry; para ao receber 429. Exige envelope
+completo, paginação única, liga do tipo campeonato, temporada, país e IDs de
+equipes coerentes. Registra contagens e hashes no stdout, sem incluir a chave.
+
+`lib/clubCompetitionImport.ts` prepara os payloads de classificação e partidas
+por clube de forma determinística. Uma equipe local só entra se o ID da fonte
+constar na lista de participantes; qualquer conflito de identidade ou partida
+invalida a coleta. Esse comando **não grava** os snapshots nem seleciona dados
+para publicação. Antes da próxima etapa, conferir a cobertura e o formato de
+ligas com grupos e temporadas de ano civil, aplicar a migration em banco
+isolado e implementar a revisão e promoção atômica dos snapshots.
+
+## Continuação local da Etapa 1
+
+Ver `docs/club-real-tabs-stage1.md` para a publicação atômica, reversão, ensaio
+PostgreSQL e gates restantes. O acesso atual da API-Football é Free; a coleta
+2026 foi recusada pelo preflight de envelope. Não há snapshots reais novos
+publicados. O próximo passo depende de fonte autorizada para a temporada
+atual e de reconciliação seletiva com a Production que avançou para `dcba145`.
+
+## LaLiga 2026/27 — continuação Pro
+
+A identidade Real da edição foi associada por versão, sem alterar país ou liga
+global dos clubes. Os 20 participantes e o pacote real passaram no banco local.
+Ver `docs/club-real-laliga-2026.md` para cobertura, evidências, controles e
+recuperação. Nada desta continuação foi publicado em Production; o relato Free
+acima é histórico da primeira etapa, não o estado atual da chave Pro.
