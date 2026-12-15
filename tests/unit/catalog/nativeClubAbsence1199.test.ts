@@ -26,3 +26,11 @@ import {catalogPlayer} from '../../fixtures/catalogPlayer'
  const p=mapDatabasePlayer(catalogPlayer({externalId:'225645'}));p.club=null;p.gameRosterMembership='NG_FA';
  for(const locale of ['pt','en'] as const){const html=renderToStaticMarkup(createElement(Teams,{locale,player:p}));const split=html.indexOf(locale==='pt'?'<h3>Seleção</h3>':'<h3>National team</h3>');assert(split>0);assert(html.slice(0,split).includes(locale==='pt'?'Não se aplica · sem clube no elenco 1199':'Not applicable · no club in roster 1199'));assert(!html.slice(0,split).includes('<dd>10</dd>'));assert(html.slice(split).includes('<dd>10</dd>'));}
  })
+
+ test('the known legacy snapshot only corroborates absence for the exact national membership',()=>{
+ const p=nativeProfile('225645');const game={displayContext:'GAME',clubState:'FREE_AGENT',playingClub:null,nationalTeams:[{eaTeamId:'1377',name:'Uruguay'}],evidence:{snapshot:{version:evidence.legacyContext.version,contentHash:evidence.legacyContext.contentHash,effectiveAt:null}}} as unknown as NonNullable<JointTransferViews['game']>;
+ assert(nativeClubAbsence1199(p,null,game));
+ assert(!nativeClubAbsence1199(p,null,{...game,nationalTeams:[{eaTeamId:'111592',name:'NG - FA'}]}));
+ assert(!nativeClubAbsence1199(p,null,{...game,evidence:{...game.evidence!,snapshot:{...game.evidence!.snapshot!,version:'1200'}}}));
+ assert(!nativeClubAbsence1199(p,null,{...game,evidence:{...game.evidence!,snapshot:{...game.evidence!.snapshot!,contentHash:'0'.repeat(64)}}}));
+ })

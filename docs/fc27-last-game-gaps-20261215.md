@@ -106,3 +106,5 @@ Club shirts: all192 source records contain exactly one national team in league78
 All709 boundary AcceleRATE records were rechecked without changing data:392 at183cm and317 at184cm. Valid inputs satisfy neither height<=182 Explosive nor height>=185 Lengthy in the documented calculation, so Controlled follows from explicit rules, not missing data or disagreement. No recovered native FC27 engine formula is claimed. All17,113 calculated rows remain byte-identical; GK applicability remains unknown.
 
 No economic, FC IQ, PlayStyles, potential, attribute, photograph or Real changes. No database writes, migrations or paid calls.
+
+A known older template context also confirms no ordinary club for an identity only when its exact content hash, descriptive version, original birth and sole national-team ID match the recorded1199 evidence, and its current club state is free-agent with no playing club. This corroborates club absence only; it does not claim the template date/version equals1199, and does not override another club, a projected context, a conflicting number proof or a newer snapshot.
