@@ -36,7 +36,7 @@ test('root computation finishes after preparation COMMIT; writer uses exact full
   const transactionCalls = calls.slice(transactionStart);
   assert(transactionCalls.findIndex(sql => sql.startsWith('LOCK TABLE')) < transactionCalls.findIndex(sql => sql.startsWith('SELECT')));
   assert(calls.some(sql => sql.startsWith('LOCK TABLE') && sql.includes('IN SHARE MODE')));
-  assert(calls.some(sql => sql.includes('FULL OUTER JOIN') && sql.includes('IS DISTINCT FROM') && sql.includes('COLLATE "C"')));
+  assert(calls.some(sql => sql.includes('WITH actual AS MATERIALIZED (') && sql.includes('FULL OUTER JOIN') && sql.includes('IS DISTINCT FROM') && sql.includes('COLLATE "C"')));
   state.witness = true;
   await assert.rejects(() => assertFrozenRootGuard(db, guard), e => (e as Error).message === 'REAL_GAME_POINTER_BASELINE_CHANGED' && (e as { conflictEaId?: string }).conflictEaId === '20');
 });

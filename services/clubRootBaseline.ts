@@ -134,7 +134,7 @@ export async function assertFrozenRootGuard(db: PoolClient, guard: FrozenRootGua
   const session = (await db.query('SELECT pg_backend_pid() backend,to_regclass($1)::oid::text oid', [lease.table])).rows[0];
   if (session.backend !== lease.backend || session.oid !== lease.tableOid || await sourceContext(db) !== lease.context) throw Error('REAL_ROOT_BASELINE_SESSION_CHANGED');
   const actualTuple = columns.map(c => `a."${c}"${c === 'selectionVersion' ? '' : ' COLLATE "C"'}`).join(','), frozenTuple = columns.map(c => `f."${c}"${c === 'selectionVersion' ? '' : ' COLLATE "C"'}`).join(',');
-  const witness = (await db.query(`WITH actual AS (${allPointerMetadataSql}) SELECT COALESCE(a."eaId",f."eaId") AS "eaId" FROM actual a FULL OUTER JOIN ${lease.table} f ON a."eaId" COLLATE "C"=f."eaId" COLLATE "C" WHERE a."eaId" IS NULL OR f."eaId" IS NULL OR ROW(${actualTuple}) IS DISTINCT FROM ROW(${frozenTuple}) LIMIT 1`)).rows[0];
+  const witness = (await db.query(`WITH actual AS MATERIALIZED (${allPointerMetadataSql}) SELECT COALESCE(a."eaId",f."eaId") AS "eaId" FROM actual a FULL OUTER JOIN ${lease.table} f ON a."eaId" COLLATE "C"=f."eaId" COLLATE "C" WHERE a."eaId" IS NULL OR f."eaId" IS NULL OR ROW(${actualTuple}) IS DISTINCT FROM ROW(${frozenTuple}) LIMIT 1`)).rows[0];
   if (witness) throw Object.assign(Error('REAL_GAME_POINTER_BASELINE_CHANGED'), { conflictEaId: witness.eaId });
   return { root: guard.root, allTuplesHash: guard.allTuplesHash, totalTuples: guard.totalTuples, compareMs: performance.now() - start };
 }
