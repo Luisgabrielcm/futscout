@@ -36,3 +36,14 @@ test('Game explicitly labels the result as calculated in PT/EN and leaves Real u
  const p={name:'Jude',transferContext:'GAME',nativeGameProfile:nativeProfile('252371')} as Player
  for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'AcceleRATE (calculado)':'AcceleRATE (calculated)'));assert(game.includes(locale==='pt'?'não é uma leitura nativa':'not a native game reading'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes('AcceleRATE'))}
 })
+
+import flags from '../../../lib/officialGameFlags.json'
+import {officialGameFlag} from '../../../lib/officialGameFlags'
+import {loadCatalogModule} from '../../helpers/loadCatalogModule'
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+test('new native flags bind exact aliases, load intact, abstain on generic Chinese Taipei and stay out of Real',()=>{
+ const Flag=loadCatalogModule<typeof import('../../../app/components/CountryFlag')>('app/components/CountryFlag.tsx',{}).default
+ for(const [id,name] of [['135','São Tomé e Príncipe'],['215','New Caledonia'],['88','Puerto Rico']]){const row=flags.flags.find(x=>x.eaId===id);assert(row);assert.equal(officialGameFlag(name),row.src);assert.equal(createHash('sha256').update(fs.readFileSync('public'+row.src)).digest('hex'),row.sha256);for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Flag,{locale,country:name,game:true}));assert(game.includes(row.src));const real=renderToStaticMarkup(createElement(Flag,{locale,country:name,game:false}));assert(!real.includes(row.src));}}
+ assert.equal(officialGameFlag('Chinese Taipei'),undefined);
+})
