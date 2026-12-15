@@ -49,6 +49,13 @@ O código publicado ainda lê apenas a liga Real 2026/27. A ampliação requer
 auditoria de competições por clube, persistência e atualização incremental por
 competição, interface e ensaio isolado antes de qualquer publicação.
 
+O preparador local de `/fixtures?team=...&season=...` agora separa a resposta por
+ID de competição. Somente IDs com nome, tipo e temporada revisados saem como
+candidatos; os outros são listados para revisão. Resposta paginada/incompleta,
+partida duplicada, temporada divergente e jogo de outro clube bloqueiam o lote.
+Um torneio ainda sem confrontos na resposta não gera snapshot vazio nem apaga
+uma agenda anterior. O preparador não faz chamadas à API nem escreve no banco.
+
 1. **Identidades e cobertura.** Reconciliar cada `League` com o ID, país, tipo
    e temporadas da API-Football; guardar evidência e conflitos. Conferir
    `Club.apiFootballId` na temporada, sem juntar por nome. Medir quantos clubes
