@@ -29,6 +29,48 @@ incorreta do clube.
 
 ## Sequência de implementação
 
+### Ampliação aprovada após a publicação da LaLiga 2026/27
+
+O Calendário do clube deve reunir jogos de **todas as competições reais comprovadas**.
+Os 38 jogos da liga já conhecidos permanecem; jogos de copa e torneios europeus
+entram à medida que a fonte publica os confrontos. Ausência de partida futura
+em copa não significa eliminação. Cada linha deve identificar competição, edição,
+rodada/fase e horário; o ID da partida evita duplicação entre coletas.
+
+Na aba Classificação, o visitante seleciona a competição. Mostrar a tabela
+somente quando houver snapshot de classificação dessa edição (inclusive fases
+de liga europeias). Para copas eliminatórias sem tabela, mostrar a fase do
+último jogo relatado, do jogo em andamento ou do próximo confronto informado,
+com o estado explícito. Nunca inferir avanço de fase por vitória ou completar
+chaves futuras. Cada competição exige identidade, temporada, participantes e
+snapshot independentes; a leitura pública não consulta a API.
+
+O código publicado ainda lê apenas a liga Real 2026/27. A ampliação requer
+auditoria de competições por clube, persistência e atualização incremental por
+competição, interface e ensaio isolado antes de qualquer publicação.
+
+O preparador local de `/fixtures?team=...&season=...` agora separa a resposta por
+ID de competição. Somente IDs com nome, tipo e temporada revisados saem como
+candidatos; os outros são listados para revisão. Resposta paginada/incompleta,
+partida duplicada, temporada divergente e jogo de outro clube bloqueiam o lote.
+Um torneio ainda sem confrontos na resposta não gera snapshot vazio nem apaga
+uma agenda anterior. O preparador não faz chamadas à API nem escreve no banco.
+
+### Decisão de data: Supercopa 2027
+
+A RFEF informa Real Sociedad–Real Madrid, semifinal 2, em 03/02/2027 às 20h
+na Espanha, 22h em Istambul (19h UTC). A auditoria da API-Football identificou
+o jogo 1598253 em 02/02/2027. É uma divergência real, não um ajuste de fuso.
+Fonte oficial: <https://rfef.es/es/noticias/la-rfef-presenta-en-estambul-la-supercopa-de-espana-2027>.
+
+O usuário escolheu a data da RFEF para exibição. Preservar a linha bruta da API
+e registrar decisão versionada com o ID da competição, temporada, IDs dos dois
+clubes e timestamp bruto **exato** do envelope congelado. Se qualquer campo
+divergir, a correção não se aplica e o jogo volta à revisão. O módulo
+`clubFixtureDateDecision.ts` implementa essa comparação; o timestamp do teste
+é sintético. Ainda não há decisão preenchida com o timestamp real, nem
+publicação da Supercopa. Não tratar a final sem participantes como jogo do clube.
+
 1. **Identidades e cobertura.** Reconciliar cada `League` com o ID, país, tipo
    e temporadas da API-Football; guardar evidência e conflitos. Conferir
    `Club.apiFootballId` na temporada, sem juntar por nome. Medir quantos clubes
