@@ -1,0 +1,56 @@
+[
+  {
+    "leagueId": "9a5f5c60-0149-4be6-b9e5-f6e5f71da97e",
+    "name": "Liga BetPlay",
+    "country": "Colombia",
+    "src": "/brand-assets/league-alternatives/liga-betplay.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BetPlay-Dimayor_logo.svg",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2020-01-26"
+  },
+  {
+    "leagueId": "8558709d-e8de-4a96-8263-8060537c767d",
+    "name": "First League",
+    "country": "Bulgaria",
+    "src": "/brand-assets/league-alternatives/first-league-bulgaria.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Efbet_league_logo.png",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2019-08-20"
+  },
+  {
+    "leagueId": "3f3a4324-450b-4bc6-9732-b1692e1ca9b8",
+    "name": "Liga MX",
+    "country": "Mexico",
+    "src": "/brand-assets/league-alternatives/liga-mx.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liga_MX_logo.svg",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2012"
+  },
+  {
+    "leagueId": "bef821e7-8272-46b8-a292-401b372ceb92",
+    "name": "LigaPro Serie A",
+    "country": "Ecuador",
+    "src": "/brand-assets/league-alternatives/ligapro-ecuador.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Football_of_Ecuador_-_Liga_Pro_logo_(normal).svg",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2020-02-01"
+  },
+  {
+    "leagueId": "c9c0bb94-d3b0-441a-9fbf-88684a4f1bfc",
+    "name": "Brasileirão Série A",
+    "country": "Brazil",
+    "src": "/brand-assets/league-alternatives/brasileirao-serie-a.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_A_logo_(2024%E2%80%932026).svg",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2024"
+  },
+  {
+    "leagueId": "7b2dc63b-21fb-43dd-b617-2fe105c7491f",
+    "name": "Liga 1",
+    "country": "Peru",
+    "src": "/brand-assets/league-alternatives/liga-1-peru.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liga_1_(Peru)_logo.svg",
+    "license": "Public domain (PD-textlogo)",
+    "sourceDate": "2019"
+  }
+]
