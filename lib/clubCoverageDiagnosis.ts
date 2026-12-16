@@ -27,3 +27,11 @@ export function clubCoverageDiagnosis(row: CoverageEvidence, now: Date): string 
   }
   return row.readable ? "READABLE" : "READER_REJECTED_REVIEW"
 }
+
+/** Private batches accept the catalog's versioned Real IDs as well as CUIDs. */
+export function parseClubDiagnosisIds(value: unknown): string[] {
+  if (!Array.isArray(value) || !value.length || value.length > 100 ||
+      value.some(id => typeof id !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) ||
+      new Set(value).size !== value.length) throw Error("CLUB_DIAGNOSIS_IDS_INVALID")
+  return value as string[]
+}

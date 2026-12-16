@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { PrismaClient } from "../app/generated/prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { realCompetitionLeagueForClub, competitionIdentityByRef } from "../lib/clubCompetitionIdentity"
-import { clubCoverageDiagnosis } from "../lib/clubCoverageDiagnosis"
+import { clubCoverageDiagnosis, parseClubDiagnosisIds } from "../lib/clubCoverageDiagnosis"
 import { readPublishedClubCompetition } from "../services/clubCompetitionProjection"
 import "./operationalEnv"
 
@@ -13,11 +13,7 @@ async function main() {
   const args = process.argv.slice(2)
   if (args.length !== 2 || args[0] !== "--ids-file" || !process.env.DATABASE_URL) throw Error("Usage: --ids-file <private JSON array>; DATABASE_URL required")
   const parsed: unknown = JSON.parse(readFileSync(args[1], "utf8"))
-  if (!Array.isArray(parsed) || !parsed.length || parsed.length > 100 ||
-      parsed.some(id => typeof id !== "string" || !/^[a-z0-9]{1,64}$/.test(id)) || new Set(parsed).size !== parsed.length) {
-    throw Error("CLUB_DIAGNOSIS_IDS_INVALID")
-  }
-  const ids = parsed as string[]
+  const ids = parseClubDiagnosisIds(parsed)
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) })
   const now = new Date()
   try {

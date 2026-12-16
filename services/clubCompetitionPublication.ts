@@ -1,10 +1,13 @@
 import { competitionIdentityByRef, sameCompetitionClub } from "../lib/clubCompetitionIdentity"
 import type { PoolClient } from "pg"
+import { assertIndependentCompetitionRefresh } from "./clubCompetitionRefreshGuard"
+import { registerNewRealCompetitionIdentity } from "./clubCompetitionIdentityRegistration"
+import { requirePublicationRootGuard, type FrozenRootGuard } from "./clubRootBaseline"
 import { competitionFresh } from "../lib/clubCompetitionIntegrity"
 import { validateCompetitionBundle, type CompetitionBundle } from "../lib/clubCompetitionPublication"
 
 /** Explicit offline job only. Caller owns a dedicated connection; no runtime API calls or retries. */
-export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date()) {
+export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date(), options: { incremental?: boolean; registerNewRealIdentity?: boolean; rootGuard?: FrozenRootGuard } = {}) {
   validateCompetitionBundle(bundle)
   if (!competitionFresh(new Date(bundle.plan.fetchedAt), now)) throw Error("COMPETITION_SOURCE_EXPIRED")
   const p = bundle.plan, id = `cp-${p.contentHash}`
@@ -12,7 +15,11 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
   await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
   try {
     await db.query("SET LOCAL statement_timeout = '8s'")
+    if (options.registerNewRealIdentity || options.rootGuard) await requirePublicationRootGuard(db, options.rootGuard)
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`club-competition:${p.leagueId}`])
+    if (options.registerNewRealIdentity) {
+      await registerNewRealCompetitionIdentity(db, p)
+    }
     const league = await db.query('SELECT id,country FROM "League" WHERE id=$1 FOR SHARE', [p.leagueId])
     const identity = await db.query('SELECT "providerEntityId" FROM "BrandAssetIdentity" WHERE "entityType"=\'LEAGUE\' AND "entityId"=$1 AND provider=\'api-football\' AND status=\'VERIFIED\' FOR SHARE', [p.leagueId])
     if (league.rows[0]?.country !== p.leagueCountry || identity.rowCount !== 1 || identity.rows[0].providerEntityId !== String(p.providerLeagueId)) throw Error("COMPETITION_LEAGUE_BINDING_CHANGED")
@@ -23,6 +30,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     // Reconciliation is read-only when already current; never repeat inserts.
     if (current === id) { await db.query("ROLLBACK"); return { id, status: "ALREADY_CURRENT", revision: head.rows[0].revision } }
     if (current !== expectedPublication || (head.rows[0]?.revision ?? 0) !== expectedRevision) throw Error("COMPETITION_REVISION_CHANGED")
+    if (options.incremental) await assertIndependentCompetitionRefresh(db, current)
     await db.query('INSERT INTO "LeagueStandingsSnapshot" (id,"leagueId",provider,"providerLeagueId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,\'API_FOOTBALL\',$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [p.standingsId,p.leagueId,p.providerLeagueId,p.season,JSON.stringify(bundle.standings),p.standingsHash,p.fetchedAt,now])
     for (const club of p.clubs) {
       const fixture = bundle.fixtures.find(f => f.clubId === club.id)!
@@ -39,13 +47,14 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
 }
 
 /** CAS rollback retains snapshots and receipts. Same uncertainty/reconciliation rule as publication. */
-export async function revertClubCompetition(db: PoolClient, leagueId: string, expected: string, expectedRevision: number) {
+export async function revertClubCompetition(db: PoolClient, leagueId: string, expected: string, expectedRevision: number, options: { incremental?: boolean; registerNewRealIdentity?: boolean; rootGuard?: FrozenRootGuard } = {}) {
   await db.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
   try {
     await db.query("SET LOCAL statement_timeout='8s'")
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`club-competition:${leagueId}`])
     const head = await db.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE', [leagueId])
     if (head.rows[0]?.publicationId !== expected || head.rows[0]?.revision !== expectedRevision) throw Error("COMPETITION_REVISION_CHANGED")
+    if (options.incremental) await assertIndependentCompetitionRefresh(db, expected)
     const receipt = await db.query('SELECT "previousPublicationId" FROM "ClubCompetitionPublication" WHERE id=$1 AND "leagueId"=$2', [expected,leagueId])
     if (receipt.rowCount !== 1) throw Error("COMPETITION_RECEIPT_MISSING")
     await db.query('UPDATE "ClubCompetitionCurrent" SET "publicationId"=$2,revision=revision+1 WHERE "leagueId"=$1', [leagueId,receipt.rows[0].previousPublicationId])

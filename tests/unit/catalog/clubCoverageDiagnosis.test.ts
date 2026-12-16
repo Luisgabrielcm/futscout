@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { clubCoverageDiagnosis, type CoverageEvidence } from "../../../lib/clubCoverageDiagnosis"
+import { clubCoverageDiagnosis, parseClubDiagnosisIds, type CoverageEvidence } from "../../../lib/clubCoverageDiagnosis"
 
 const now = new Date("2026-12-16T15:00:00Z")
 const valid: CoverageEvidence = { teamId: 541, verifiedLeagueId: 140, publicationId: "pub", memberTeamId: 541,
@@ -24,4 +24,11 @@ test("a past edition cannot appear current without its explicit reviewed excepti
   const ended = { ...valid, seasonEnd: "2026-12-15" }
   assert.equal(clubCoverageDiagnosis(ended, now), "EDITION_NOT_CURRENT")
   assert.equal(clubCoverageDiagnosis({ ...ended, editionState: "SOURCE_CURRENT_AFTER_SCHEDULED_END", allowAfterSeasonEnd: true }, now), "READABLE")
+})
+
+test("diagnostic accepts exact Real catalog IDs but rejects unsafe, duplicate or oversized batches", () => {
+  assert.deepEqual(parseClubDiagnosisIds(["real-club-review-4cb781e667aea32c6038455d", "cmt9club"]), ["real-club-review-4cb781e667aea32c6038455d", "cmt9club"])
+  for (const invalid of [[], ["club", "club"], ["club' OR 1=1"], ["../club"], ["-club"], ["x".repeat(65)], Array.from({length:101},(_,i)=>"club"+i), null]) {
+    assert.throws(()=>parseClubDiagnosisIds(invalid), /CLUB_DIAGNOSIS_IDS_INVALID/)
+  }
 })
