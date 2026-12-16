@@ -16,7 +16,7 @@ test('all body rows bind uniquely to the validated native identity; code7 is cor
  for(const row of bodies.players){const p=nativeProfile(String(row[0]));assert(p);assert.equal(bodyType1199(p,'en')?.code,Number(row[2]));assert.equal(bodyType1199({...p,dateOfBirth:'1900-01-01'},'en'),null)}
  assert.equal(bodyType1199(nativeProfile('241852'),'pt')?.code,7)
  assert.equal(bodyType1199(nativeProfile('231747'),'pt')?.label,'Personalizado')
- assert.equal(bodyType1199(nativeProfile('239015'),'pt'),null)
+ assert.equal(bodyType1199(nativeProfile('239015'),'pt')?.provenance,'EXTERNAL_PROVISIONAL')
 })
 test('Game shows interpreted body with provenance in PT/EN; Real preserves its existing fields',()=>{
  const p={name:'Jude Bellingham',transferContext:'GAME',nativeGameProfile:nativeProfile('252371')} as Player
@@ -34,18 +34,18 @@ test('protected native profile input stays byte identical',()=>{
 
  test('custom bodies are approved per identity, never by propagating a shared code',()=>{
  for(const id of ['237386','232284','231478','231447','241096','241084','228702'])assert.equal(bodyType1199(nativeProfile(id),'en')?.label,'Unique');
- for(const id of ['243686','232278','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
+ for(const id of ['243686','232278','261390'])assert.equal(bodyType1199(nativeProfile(id),'en')?.provenance,'EXTERNAL_PROVISIONAL');
  })
 
  test('new custom mappings are individually corroborated and preserve held shared-code identities',()=>{
  const added=["202126","231443","212198","230621","200389","203376","212831","239053","209331","192985","211110","194765","212218","20801","240130","237692","188545","231281","200145","193080","242444","210514","213345","229237","215914","206113","234396","210257","209499","206517","235790","201024","192448","231677","235243","208722","232656","183898","200104","209658","220814","226110","192505","216267","242434","220793","167495","232363","221479","235805","228618","230666","181291","225100","222492","200458","188567","229880","199434","234906","176580","188350","237043","253004","220440","227928","257075","252794","193301","177413","227927","193348","167948","188377","238067","212188","213956","184941","193105","221363","208830","198219","256781","239138","234875","230613","235526","233047","228614","235172","232381","183394","257190","234457","228682","232626"];
  for(const id of added) assert.equal(bodyType1199(nativeProfile(id),'en')?.label,'Unique');
- for(const id of ['237383','239778','243686','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
+ for(const id of ['237383','239778','243686','261390'])assert.equal(bodyType1199(nativeProfile(id),'en')?.provenance,'EXTERNAL_PROVISIONAL');
  })
 
  test('five final body approvals preserve original identity and abstain on six unresolved cases',()=>{
  for(const id of ['204963','198176','238616','201153','240833']){const p=nativeProfile(id);assert.equal(bodyType1199(p,'en')?.label,'Unique');assert.equal(bodyType1199({...p!,dateOfBirth:'1900-01-01'},'en'),null);}
- for(const id of ['237383','243686','239778','232278','239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);
+ for(const id of ['237383','243686','239778','232278','239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en')?.provenance,'EXTERNAL_PROVISIONAL');
  })
 
-test('Doucoure native code369 is corroborated per identity without propagating historical codes',()=>{const p=nativeProfile('208135');assert.equal(bodyType1199(p,'en')?.label,'Unique');assert.equal(bodyType1199(p,'pt')?.code,369);assert.equal(bodyType1199({...p!,dateOfBirth:'1993-01-02'},'en'),null);for(const id of ['239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en'),null);})
+test('Doucoure native code369 is corroborated per identity without propagating historical codes',()=>{const p=nativeProfile('208135');assert.equal(bodyType1199(p,'en')?.label,'Unique');assert.equal(bodyType1199(p,'pt')?.code,369);assert.equal(bodyType1199({...p!,dateOfBirth:'1993-01-02'},'en'),null);for(const id of ['239015','261390'])assert.equal(bodyType1199(nativeProfile(id),'en')?.provenance,'EXTERNAL_PROVISIONAL');})

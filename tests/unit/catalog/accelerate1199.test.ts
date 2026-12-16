@@ -20,16 +20,16 @@ test('lengthy uses the corroborated 185cm male limit with inclusive operators',(
  for(const b of [{strength:64},{agility:62},{acceleration:39}]) assert.equal(calculate({...a,...b}),'Controlled')
  assert.equal(calculate({...a,height:184,strength:64}),'Controlled')
 })
-test('goalkeepers and invalid or absent input never receive a class',()=>{
+test('goalkeepers use the authorized calculation; invalid input never receives a class',()=>{
  const a={height:185,agility:61,strength:65,acceleration:40}
- assert.equal(calculate({...a,goalkeeper:true}),null)
+ assert.equal(calculate({...a,goalkeeper:true}),'Lengthy')
  for(const b of [{height:NaN},{height:0},{agility:0},{strength:100},{acceleration:undefined as unknown as number}])assert.equal(calculate({...a,...b}),null)
 })
 test('every released baseline row is identity-bound and unique',()=>{
  assert.equal(data.players.length,17113);assert.equal(new Set(data.players.map(r=>r[0])).size,17113)
  for(const r of data.players){const p=nativeProfile(String(r[0]));assert(p);assert.equal(r[1],p.dateOfBirth.slice(0,10));assert(accelerate1199(p));assert.equal(accelerate1199({...p,dateOfBirth:'1900-01-01'}),null)}
  assert.equal(accelerate1199(nativeProfile('207865'))?.kind,'Controlled')
- assert.equal(accelerate1199(nativeProfile('192119')),null)
+ assert.equal(accelerate1199(nativeProfile('192119'))?.kind,'Lengthy')
  assert.equal(accelerate1199(null),null)
 })
 test('Game explicitly labels the result as calculated in PT/EN and leaves Real unchanged',()=>{

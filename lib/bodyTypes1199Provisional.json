@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "rosterVersion": 1199,
+  "players": [
+    {
+      "eaId": "232278",
+      "dateOfBirth": "1995-02-07",
+      "nativeCode": 81,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "LOW",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://www.fifacm.com/player/232278/santiago-mosquera"
+      ],
+      "observed": "FIFACM Career FC27: Unique; histórico CMTracker FC26: Unique, sem bodytypecode comparável. Referências antigas têm altura/peso diferentes.",
+      "unresolvedDivergence": "Referência histórica não comprova classificação do baseline1199. O compartilhamento do código81 com Chiquinho não é prova individual.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    },
+    {
+      "eaId": "237383",
+      "dateOfBirth": "1999-04-13",
+      "nativeCode": 83,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "MODERATE",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://fifaindex.com/players/237383-alessandro-bastoni/fc27",
+        "https://www.futwiz.com/fc27/player/alessandro-bastoni/162",
+        "https://www.fifplay.com/fc-27/players/237383/alessandro-bastoni/"
+      ],
+      "observed": "Career e carta base FC27: Unique; FIFPlay: Average Tall; FUT.GG: nome do jogador.",
+      "unresolvedDivergence": "Discordância de taxonomia entre fornecedores da mesma edição; sem revisão nativa de bodytypecode vinculada às datas, não é possível escolher entre diferença de nomenclatura, fallback ou mudança de modelo.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    },
+    {
+      "eaId": "239015",
+      "dateOfBirth": "1997-11-15",
+      "nativeCode": 277,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "MODERATE",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://fifaindex.com/players/239015-emmanuel-dennis/fc27",
+        "https://www.fut.gg/players/239015-emmanuel-dennis/27-239015/",
+        "https://www.fifplay.com/fc-27/players/239015/emmanuel-dennis/"
+      ],
+      "observed": "Career e FUT.GG FC27: Unique/nome; FIFPlay: Average Medium. Dicionário FIFA23 associa277 a Haaland.",
+      "unresolvedDivergence": "O código histórico não comprova a identidade do mesh atual: pode haver reutilização de código, modelo compartilhado ou taxonomia incorreta. Nenhuma dessas causas foi demonstrada.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    },
+    {
+      "eaId": "239778",
+      "dateOfBirth": "1999-04-07",
+      "nativeCode": 82,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "MODERATE",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://fifaindex.com/players/239778-jakub-moder/fc27",
+        "https://fafifa.com/player/jakub-piotr-moder",
+        "https://www.futwiz.com/fc27/player/jakub-moder/2662",
+        "https://futzip.com/fc27/player/239778/jakub-moder",
+        "https://www.fifplay.com/fc-27/players/239778/jakub-moder/"
+      ],
+      "observed": "Career, FUTWIZ base e nova referência FAFIFA FC27: Unique; FIFPlay: Lean Tall.",
+      "unresolvedDivergence": "Rótulos diferentes na mesma edição; a nova fonte acrescenta concordância, mas não prova equivalência entre corpo magro/alto e modelo personalizado.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    },
+    {
+      "eaId": "243686",
+      "dateOfBirth": "1995-07-19",
+      "nativeCode": 81,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "MODERATE",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://fafifa.com/player/francisco-leonel-lima-silva-machado",
+        "https://www.futwiz.com/fc27/player/chiquinho/1302",
+        "https://www.fifplay.com/fc-27/players/243686/chiquinho/"
+      ],
+      "observed": "FUTWIZ base243686 e FUT.GG: Unique/nome; FIFPlay243686: Average Medium. Pesquisas por nome também retornam outro Chiquinho, EA262416.",
+      "unresolvedDivergence": "A busca nominal tem contaminação por homônimo comprovada; isso não explica a discordância restante do ID243686.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    },
+    {
+      "eaId": "261390",
+      "dateOfBirth": "2004-01-31",
+      "nativeCode": 391,
+      "label": "Unique",
+      "provenance": "EXTERNAL_PROVISIONAL",
+      "confidence": "MODERATE",
+      "edition": "FC27",
+      "sourceRosterMatches1199": false,
+      "sources": [
+        "https://fifaindex.com/players/261390-charlie-webster/fc27",
+        "https://www.futwiz.com/fc27/player/charlie-webster/11962",
+        "https://futzip.com/fc27/player/261390/charlie-webster"
+      ],
+      "observed": "Career/FUTWIZ base/FUT.GG: Unique/nome; FUTZIP: Average Medium. Dicionário FIFA23 associa391 a Beckham.",
+      "unresolvedDivergence": "Mesma limitação estrutural de Dennis; diferença histórica de código não prova por si só troca de mesh ou equivalência atual.",
+      "ownerAuthorization": "Explicit approval of six provisional external classifications; 2026-12-16"
+    }
+  ]
+}
