@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto'
 import {runWeeklyRosterCheck,type WeeklyConfig} from '../services/eaWeeklyRosterWorker'
 import type {NativeTable} from '../lib/eaWeeklyCatalog'
 import {unwrapOfficialSquad} from './readOfficialSquad.mjs'
-type Config=WeeklyConfig&{readerModule:string;readerModuleSha256:string;metadataFile:string;metadataSha256:string;playerNamesFile:string}
+import {prepareNativeLifecycle} from '../services/catalogLifecyclePreparation'
+type Config=WeeklyConfig&{readerModule:string;readerModuleSha256:string;metadataFile:string;metadataSha256:string;playerNamesFile:string;lifecycleStorageDir?:string}
 type Parsed={metadataComplete:boolean;warnings:unknown[];databases:{tables:{name:string;metadataComplete:boolean;validRecords:number;records:Record<string,string|number|null>[]}[]}[]}
 const digest=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex')
 async function main(){
@@ -26,6 +27,11 @@ async function main(){
   result.push({name:'playernames',records:JSON.parse(await fs.readFile(config.playerNamesFile,'utf8'))})
   return{version:ref.version,schemaHash:ref.schemaHash,expectedPlayers:players.validRecords,complete:true,tables:result}
  }
- console.log(JSON.stringify(await runWeeklyRosterCheck(config,decode,{manual:mode==='--manual'})))
+ const result=await runWeeklyRosterCheck(config,decode,{manual:mode==='--manual'})
+ // Opt-in local durable lifecycle: no database writes or activation of existing jobs.
+ const lifecycle=config.lifecycleStorageDir&&'version'in result?await prepareNativeLifecycle(
+  path.resolve(path.dirname(path.resolve(file)),config.lifecycleStorageDir),config.baselineFile,
+  path.join(config.storageDir,String(result.version),'input.json'),config.catalogueFile,new Date().toISOString()):null
+ console.log(JSON.stringify({...result,lifecycle}))
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:'EA_WEEKLY_PREPARATION_FAILED');process.exitCode=1})
