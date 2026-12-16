@@ -1,0 +1,907 @@
+{
+  "source": {
+    "edition": "FC27",
+    "exportedAt": "2026-12-16",
+    "gameSquadVersion": null,
+    "identityRosterVersion": 1199,
+    "path": "Fifa/Attribulator/Gameplay/groups/gp_locomotion/gp_locomotion_runstyle_runtime",
+    "partition": "daece244-a034-0a3c-a113-f54e5e885af3",
+    "instance": "daece244-a034-0a3c-a113-f54e5e885af3",
+    "sha256": "7e190b163a979b42cc20911e2b0625fd51761fe6c07ebd37e1733c088398879a",
+    "classification": "EXPLICIT_NATIVE_LIST_MEMBERSHIP",
+    "effectiveSelectionConfirmed": false,
+    "ptNaming": "FUTSCOUT_TRANSLATION_NATIVE_ENGLISH_PRESERVED",
+    "fallback": "UNKNOWN_NOT_IN_LIST_DOES_NOT_MEAN_DEFAULT"
+  },
+  "styles": {
+    "PlayersWithHeadDownRunStyle": {
+      "pt": "Cabeça baixa",
+      "en": "Head Down",
+      "nativeKey": "HeadDown"
+    },
+    "PlayersWithTheNorseRunStyle": {
+      "pt": "O nórdico",
+      "en": "The Norse",
+      "nativeKey": "TheNorse"
+    },
+    "PlayersWithElbowsOutRunStyle": {
+      "pt": "Cotovelos abertos",
+      "en": "Elbows Out",
+      "nativeKey": "ElbowsOut"
+    },
+    "PlayersWithTRexRunStyle": {
+      "pt": "T-Rex",
+      "en": "T-Rex",
+      "nativeKey": "TRex"
+    },
+    "PlayersWithTheGeneralRunStyle": {
+      "pt": "O general",
+      "en": "The General",
+      "nativeKey": "TheGeneral"
+    },
+    "PlayersWithTheBuzzRunStyle": {
+      "pt": "O zumbido",
+      "en": "The Buzz",
+      "nativeKey": "TheBuzz"
+    },
+    "PlayersWithGotGameRunStyle": {
+      "pt": "Got Game",
+      "en": "Got Game",
+      "nativeKey": "GotGame"
+    },
+    "PlayersWithArchedBackRunStyle": {
+      "pt": "Costas arqueadas",
+      "en": "Arched Back",
+      "nativeKey": "ArchedBack"
+    },
+    "PlayersWithTheRisingStarRunStyle": {
+      "pt": "Estrela em ascensão",
+      "en": "The Rising Star",
+      "nativeKey": "TheRisingStar"
+    },
+    "PlayersWithTheDasherRunStyle": {
+      "pt": "O velocista",
+      "en": "The Dasher",
+      "nativeKey": "TheDasher"
+    },
+    "PlayersWithTheTankRunStyle": {
+      "pt": "O tanque",
+      "en": "The Tank",
+      "nativeKey": "TheTank"
+    },
+    "PlayersWithMorningSunshineRunStyle": {
+      "pt": "Sol da manhã",
+      "en": "Morning Sunshine",
+      "nativeKey": "MorningSunshine"
+    },
+    "PlayersWithTheCaptainRunStyle": {
+      "pt": "O capitão",
+      "en": "The Captain",
+      "nativeKey": "TheCaptain"
+    },
+    "PlayersWithTheElPatoRunStyle": {
+      "pt": "El Pato",
+      "en": "The El Pato",
+      "nativeKey": "TheElPato"
+    },
+    "PlayersWithTheTurtleRunStyle": {
+      "pt": "A tartaruga",
+      "en": "The Turtle",
+      "nativeKey": "TheTurtle"
+    },
+    "PlayersWithTheMatildaRunStyle": {
+      "pt": "Matilda",
+      "en": "The Matilda",
+      "nativeKey": "TheMatilda"
+    },
+    "PlayersWithTheLionessRunStyle": {
+      "pt": "A leoa",
+      "en": "The Lioness",
+      "nativeKey": "TheLioness"
+    },
+    "PlayersWithThePhonzRunStyle": {
+      "pt": "Phonz",
+      "en": "The Phonz",
+      "nativeKey": "ThePhonz"
+    },
+    "PlayersWithPeacockRunStyle": {
+      "pt": "Pavão",
+      "en": "Peacock",
+      "nativeKey": "Peacock"
+    },
+    "PlayersWithStraightArmRunStyle": {
+      "pt": "Braço estendido",
+      "en": "Straight Arm",
+      "nativeKey": "StraightArm"
+    },
+    "PlayersWithDartingStrikerRunStyle": {
+      "pt": "Atacante de arrancada",
+      "en": "Darting Striker",
+      "nativeKey": "DartingStriker"
+    },
+    "PlayersWithFreightTrainRunStyle": {
+      "pt": "Trem de carga",
+      "en": "Freight Train",
+      "nativeKey": "FreightTrain"
+    },
+    "PlayersWithTheOlympianRunStyle": {
+      "pt": "O olímpico",
+      "en": "The Olympian",
+      "nativeKey": "TheOlympian"
+    }
+  },
+  "cadenceScales": {
+    "StarPlayerSlowCadence": 0.9,
+    "StarPlayerFastCadence": 1.1
+  },
+  "players": [
+    [
+      "177003",
+      "1985-09-09",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "183512",
+      "1990-02-10",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "186345",
+      "1990-09-19",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "192638",
+      "1990-12-28",
+      "PlayersWithTRexRunStyle",
+      null
+    ],
+    [
+      "193301",
+      "1991-05-28",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "193747",
+      "1992-01-08",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "197445",
+      "1992-06-24",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "200145",
+      "1992-02-23",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "200458",
+      "1993-07-20",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "201303",
+      "1992-01-15",
+      "PlayersWithTheRisingStarRunStyle",
+      null
+    ],
+    [
+      "202126",
+      "1993-07-28",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "203747",
+      "1995-03-19",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "205070",
+      "1992-05-21",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "205452",
+      "1993-03-03",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "205632",
+      "1994-07-11",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "205678",
+      "1990-02-17",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "205988",
+      "1995-07-12",
+      "PlayersWithArchedBackRunStyle",
+      null
+    ],
+    [
+      "206085",
+      "1995-02-24",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "206104",
+      "1991-10-19",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "207807",
+      "1994-02-24",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "208418",
+      "1993-09-04",
+      "PlayersWithHeadDownRunStyle",
+      null
+    ],
+    [
+      "208722",
+      "1992-04-10",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "208830",
+      "1987-01-11",
+      "PlayersWithTheRisingStarRunStyle",
+      null
+    ],
+    [
+      "209658",
+      "1995-02-06",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "209846",
+      "1993-02-28",
+      "PlayersWithTheNorseRunStyle",
+      null
+    ],
+    [
+      "209989",
+      "1993-06-13",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "211022",
+      "1993-07-14",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "211241",
+      "1991-07-18",
+      "PlayersWithTheRisingStarRunStyle",
+      null
+    ],
+    [
+      "212188",
+      "1996-03-06",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "212194",
+      "1996-05-02",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "212228",
+      "1996-03-16",
+      "PlayersWithTheTankRunStyle",
+      null
+    ],
+    [
+      "212616",
+      "1994-05-24",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "213648",
+      "1995-08-05",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "213871",
+      "1994-03-05",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "214997",
+      "1995-03-09",
+      "PlayersWithHeadDownRunStyle",
+      null
+    ],
+    [
+      "215259",
+      "1993-02-04",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "215590",
+      "1993-07-29",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "215639",
+      "1996-02-08",
+      "PlayersWithMorningSunshineRunStyle",
+      null
+    ],
+    [
+      "215798",
+      "1996-09-27",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "216201",
+      "1994-06-15",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "216475",
+      "1987-07-23",
+      "PlayersWithTheTankRunStyle",
+      null
+    ],
+    [
+      "216594",
+      "1993-07-18",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "219693",
+      "1993-03-15",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "220834",
+      "1996-01-21",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "221342",
+      "1997-07-12",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "221479",
+      "1997-03-16",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "221639",
+      "1993-08-01",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "221697",
+      "1995-12-30",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "222665",
+      "1998-12-17",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "224179",
+      "1993-01-17",
+      "PlayersWithTheNorseRunStyle",
+      null
+    ],
+    [
+      "224371",
+      "1996-12-20",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "224411",
+      "1996-11-29",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "224718",
+      "1995-01-08",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "225953",
+      "1997-10-08",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "226129",
+      "1996-01-14",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "226491",
+      "1997-06-05",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "227174",
+      "1997-08-07",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "227884",
+      "1997-12-31",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "227927",
+      "1997-04-13",
+      "PlayersWithMorningSunshineRunStyle",
+      null
+    ],
+    [
+      "228618",
+      "1995-06-08",
+      "PlayersWithArchedBackRunStyle",
+      null
+    ],
+    [
+      "228702",
+      "1997-05-12",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "229906",
+      "1997-08-09",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "230142",
+      "1997-04-21",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "230899",
+      "1997-10-20",
+      "PlayersWithElbowsOutRunStyle",
+      null
+    ],
+    [
+      "231281",
+      "1998-10-07",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "231443",
+      "1997-05-15",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "231640",
+      "1997-09-09",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "231677",
+      "1997-10-31",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "231747",
+      "1998-12-20",
+      null,
+      "StarPlayerSlowCadence"
+    ],
+    [
+      "231856",
+      "1996-07-20",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "232656",
+      "1997-10-06",
+      null,
+      "StarPlayerFastCadence"
+    ],
+    [
+      "233301",
+      "1997-07-11",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "233419",
+      "1996-12-14",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "233731",
+      "1999-09-21",
+      "PlayersWithTheNorseRunStyle",
+      null
+    ],
+    [
+      "233960",
+      "1997-01-27",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "234426",
+      "1996-06-05",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "234574",
+      "1999-03-18",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "234640",
+      "1998-06-06",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "235152",
+      "1999-10-07",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "235194",
+      "1998-10-15",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "235410",
+      "1997-06-01",
+      "PlayersWithTheTankRunStyle",
+      null
+    ],
+    [
+      "236276",
+      "1997-01-31",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "236703",
+      "1998-04-22",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "238216",
+      "2000-02-06",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "239085",
+      "2000-07-21",
+      null,
+      "StarPlayerSlowCadence"
+    ],
+    [
+      "239231",
+      "1998-07-22",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "239892",
+      "2000-07-07",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "240243",
+      "1999-05-27",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "240273",
+      "2000-07-28",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "241486",
+      "1998-11-12",
+      "PlayersWithTRexRunStyle",
+      null
+    ],
+    [
+      "241536",
+      "1996-08-26",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "242418",
+      "2000-09-30",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "242530",
+      "2000-05-24",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "242816",
+      "1999-08-13",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "242964",
+      "2001-02-24",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "243016",
+      "1999-03-09",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "243282",
+      "1999-11-22",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "243812",
+      "2001-01-09",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "245058",
+      "1996-03-26",
+      "PlayersWithArchedBackRunStyle",
+      null
+    ],
+    [
+      "245158",
+      "1997-12-02",
+      "PlayersWithFreightTrainRunStyle",
+      null
+    ],
+    [
+      "246669",
+      "2001-09-05",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "246885",
+      "1998-09-14",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "247361",
+      "2000-10-22",
+      "PlayersWithArchedBackRunStyle",
+      null
+    ],
+    [
+      "247819",
+      "1999-12-01",
+      "PlayersWithGotGameRunStyle",
+      null
+    ],
+    [
+      "251566",
+      "2001-06-18",
+      "PlayersWithTheNorseRunStyle",
+      null
+    ],
+    [
+      "251804",
+      "2000-11-03",
+      "PlayersWithTheGeneralRunStyle",
+      null
+    ],
+    [
+      "251852",
+      "2002-01-18",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "251873",
+      "2003-06-02",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "253004",
+      "2002-10-31",
+      "PlayersWithPeacockRunStyle",
+      null
+    ],
+    [
+      "255700",
+      "2001-01-19",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "256268",
+      "2001-09-10",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "256545",
+      "1995-08-22",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "256548",
+      "1998-07-06",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "256942",
+      "2002-04-29",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "257470",
+      "2002-04-27",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "257876",
+      "2001-05-04",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "258371",
+      "1998-04-10",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "258505",
+      "2002-03-27",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ],
+    [
+      "258580",
+      "1998-10-21",
+      "PlayersWithTheRisingStarRunStyle",
+      null
+    ],
+    [
+      "259399",
+      "2003-02-04",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "259675",
+      "1998-01-25",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "260236",
+      "2002-12-23",
+      "PlayersWithArchedBackRunStyle",
+      null
+    ],
+    [
+      "260264",
+      "2003-01-16",
+      "PlayersWithTheBuzzRunStyle",
+      null
+    ],
+    [
+      "260592",
+      "2003-05-31",
+      "PlayersWithDartingStrikerRunStyle",
+      null
+    ],
+    [
+      "260876",
+      "2003-06-26",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "264240",
+      "2004-08-05",
+      "PlayersWithTheCaptainRunStyle",
+      null
+    ],
+    [
+      "265800",
+      "1999-02-01",
+      "PlayersWithTheDasherRunStyle",
+      null
+    ],
+    [
+      "268411",
+      "2004-02-23",
+      "PlayersWithTheElPatoRunStyle",
+      null
+    ]
+  ]
+}
