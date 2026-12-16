@@ -109,5 +109,21 @@
     "scope": "INFORMATIONAL_COMPETITION_IDENTIFICATION_ONLY; no endorsement or trademark license asserted",
     "lightBackground": true,
     "sha256": "ae2c3cff0a89aa8113b495c5dfcad6d9de108b6d2ea1baec7fbf52109d2bf469"
+  },
+  {
+    "leagueId": "1d38344f-6be3-4e93-81c1-074ea2d90738",
+    "name": "División Profesional",
+    "country": "Bolivia",
+    "src": "/brand-assets/league-alternatives/division-profesional-bolivia-2026.png",
+    "sourceUrl": "https://bol.1xbet.tv/",
+    "assetUrl": "https://bol.1xbet.tv/assets/media/league-provided-218.webp",
+    "sourceDate": "2026",
+    "license": "Supplier authorization reported by FutScout owner",
+    "attribution": "Federación Boliviana de Fútbol / Liga 1XBET.TV",
+    "licenseUrl": "/brand-assets/licenses/bolivia-league-20261216.txt",
+    "scope": "INFORMATIONAL_COMPETITION_IDENTIFICATION_ONLY; no endorsement asserted",
+    "changes": "Lossless format conversion WebP to PNG; decoded RGBA pixels unchanged; no crop or resize",
+    "lightBackground": true,
+    "sha256": "85061ea08c0b1ee59fe135d6cead0074853fd19568eda67d8858e0be77d3c04a"
   }
 ]

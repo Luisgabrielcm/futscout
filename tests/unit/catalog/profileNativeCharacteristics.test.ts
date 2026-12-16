@@ -6,7 +6,7 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {bodyType1199} from '../../../lib/bodyTypes1199'
 import bodies from '../../../lib/bodyTypes1199.json'
-import {gameLeagueAlternative} from '../../../lib/gameLeagueAlternatives'
+import {gameLeagueAlternative, catalogLeagueAlternative} from '../../../lib/gameLeagueAlternatives'
 import logos from '../../../lib/gameLeagueAlternatives.json'
 import {nativeProfile} from '../../../lib/nativeFc27Profile.server'
 import Quick from '../../../app/components/PlayerQuickProfile'
@@ -23,7 +23,8 @@ test('Game shows interpreted body with provenance in PT/EN; Real preserves its e
  for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'Tipo físico':'Body type'));assert(game.includes('dicionário')||game.includes('dictionary'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!real.includes('1199'))}
 })
 test('league alternatives use exact IDs and never replace existing or different competition references',()=>{
- assert.equal(logos.length,10)
+ assert.equal(logos.length,11)
+ assert.equal(catalogLeagueAlternative("1d38344f-6be3-4e93-81c1-074ea2d90738")?.country,"Bolivia");assert.equal(catalogLeagueAlternative("1d38344f-6be3-4e93-81c1-074ea2d90738",true),undefined);assert.equal(catalogLeagueAlternative("3f3a4324-450b-4bc6-9732-b1692e1ca9b8"),undefined);assert.equal(catalogLeagueAlternative(null),undefined)
  for(const row of logos){assert.equal(gameLeagueAlternative(row.leagueId)?.src,row.src);assert.equal(gameLeagueAlternative(row.leagueId,true),undefined);const bytes=fs.readFileSync('public'+row.src);assert.equal(bytes.subarray(1,4).toString(),'PNG')}
  assert.equal(gameLeagueAlternative('1003'),undefined);assert.equal(gameLeagueAlternative('76'),undefined);assert.equal(gameLeagueAlternative('Liga MX'),undefined);assert.equal(gameLeagueAlternative(null),undefined)
 })

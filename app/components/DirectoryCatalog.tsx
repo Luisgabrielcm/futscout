@@ -1,3 +1,4 @@
+import { catalogLeagueAlternative } from "../../lib/gameLeagueAlternatives"
 import { t, localizedHref, localeTags, type Locale, type LocaleProps } from "../../lib/i18n"
 
 import Link from "next/link"
@@ -63,11 +64,11 @@ export function ClubCard({ locale = "pt", club }: { locale?: Locale; club: {
 }
 
 export function LeagueCard({ locale = "pt", league }: { locale?: Locale; league: {
-  name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
+  id?: string; name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
 } }) {
   const country = displayCountry(league.country)
   return <Link href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)} className="directoryCard">
-    <LeagueLogo locale={locale} name={league.name} asset={league.asset} size="medium" />
+    <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src} asset={league.asset} size="medium" />
     <h3>{league.name}</h3>
     {country && <p>{displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>
