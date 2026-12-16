@@ -13,6 +13,8 @@ function fixture(existing?:string,birth='1991-04-23',game=true){
   'server-only':{},'../lib/officialGameVisuals':official,'../lib/prisma':{prisma:{player:{findMany:async(args:unknown)=>{calls.push(args);return[row]}}}},
   '../mappers/mapDatabasePlayer':{calculateAge:()=>35,mapPlayStyles:()=>[]},'../lib/playerSelections':{normalizePlayerSlugs,FAVORITES_LIMIT},
   './fcIqRead.server':{readFcIq:()=>undefined},'./playStyleAvailabilityRead.server':{readPlayStyleAvailability:()=>undefined},
+  '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null},
+  './selectedEaPlayerRead':{selectedAvailability:()=>undefined,selectedClubBindings:async()=>new Map()},
   './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map(),leagues:new Map()})},
   '../lib/futscoutPotential/read':{futscoutPotentialReadSelect:{},readFutscoutPotential:()=>({potential:75})},
   '../lib/economicData/read':{economicMarketValueReadSelect:{},readEconomicMarketValue:()=>({marketValue:1000000})},
