@@ -12,6 +12,7 @@ import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../compo
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
 import LeagueLogo from "../../../components/LeagueLogo"
+import { ClubLeagueLabel } from "../../../components/ClubLeagueLabel"
 import { getClubRealCompetitions } from "../../../../services/clubRealSeasonRead.server"
 import { ClubCompetitionSelector, ClubSelectedCompetition, ClubAggregateCalendar } from "../../../components/ClubMultiCompetition"
 
@@ -49,7 +50,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></Link>}</p>
+        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>

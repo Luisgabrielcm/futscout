@@ -37,5 +37,5 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
   const groups = readStandingsSnapshot(standing.payload, plan.providerLeagueId, plan.season, providerTeamId)
   const fixtures = readFixtureSnapshot(fixture.payload, plan.providerLeagueId, plan.season, providerTeamId)
   if (!groups || !fixtures) return null
-  return { league, edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season, providerLeagueId: plan.providerLeagueId, fetchedAt: new Date(plan.fetchedAt), groups, fixtures }
+  return { league, hasCatalogLeague: !(binding && "newLocalLeague" in binding), edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season, providerLeagueId: plan.providerLeagueId, fetchedAt: new Date(plan.fetchedAt), groups, fixtures }
 }
