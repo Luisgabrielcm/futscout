@@ -83,17 +83,19 @@ export async function getClubRoster(clubId: string) {
   const incoming = club?.externalId && selection ? Object.values(selection.players).filter(row => row.available && row.club?.eaId === club.externalId).map(row => row.playerId) : []
   const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", ...(selection ? { OR: [{ clubId }, { id: { in: incoming } }] } : { clubId }) }, select: {
     id: true, externalId: true, slug: true, name: true, imageUrl: true, position: true, officialOverall: true,
-    dateOfBirth: true, clubId: true,
+    ...(selection ? { dateOfBirth: true, clubId: true } as const : {}),
     secondaryPosition: true, secondaryPositions: true, potential: true,
     economicCurrents: economicMarketValueReadSelect,
     currentFutscoutPotential: futscoutPotentialReadSelect,
   }, orderBy: [{ officialOverall: "desc" }, { name: "asc" }, { id: "asc" }] })
   const roster = rows.flatMap(row => {
     const selected = selectedEaPlayer(row)
-    if (selected?.available === false || (selected?.club ? selected.club.eaId !== club?.externalId : row.clubId !== clubId)) return []
-    const { currentFutscoutPotential: _current, economicCurrents: _economic, ...fields } = row
+    if (selection && (selected?.available === false || (selected?.club ? selected.club.eaId !== club?.externalId : row.clubId !== clubId))) return []
+    const { currentFutscoutPotential: _current, economicCurrents: _economic, dateOfBirth: _birth, clubId: _club, ...fields } = row
     void _current
     void _economic
+    void _birth
+    void _club
     return [{ ...fields, ...readFutscoutPotential(row), ...readEconomicMarketValue(row), ...(selected ? {
       officialOverall: selected.overall ?? row.officialOverall, position: selected.position ?? row.position,
       secondaryPosition: selected.position ? selected.positions[0] ?? null : row.secondaryPosition,

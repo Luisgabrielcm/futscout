@@ -86,7 +86,7 @@ async function main() {
         aliases.has(normalizeName(identity.name)) && (birth === identity.birthDate || birth === currentPlayer.birthDate)) {
       identityExceptions.push({ eaId, canonicalBirthDate: identity.birthDate, sourceBirthDate: currentPlayer.birthDate, evidenceRef: source.hash })
     }
-    if (birth === currentPlayer.birthDate && !previousPlayer) {
+    if (birth === currentPlayer.birthDate && !identity) {
       const portrait = row.avatarUrl && new RegExp('^https://ratings-images-prod\\.pulse\\.ea\\.com/FC\\d{2}/full/player-portraits/p' + eaId + '\\.png(?:\\?padding=0\\.7)?$').test(row.avatarUrl) ? row.avatarUrl : null
       corroborations.set(eaId, { url: source.url, hash: source.hash, portrait, nationality: row.nationality?.label ?? null })
     }
@@ -192,7 +192,7 @@ async function main() {
     }
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
-      if (!oldRows[eaId] && row.available) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
+      if (row.available && (!oldRows[eaId] || corroborations.has(eaId))) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
         photo: officialGamePortrait(eaId, row.birthDate)?.src ?? recoveredRealPortrait({ eaId, dateOfBirth: row.birthDate })?.src ?? null })
     } else selected.players[eaId] = row
   }

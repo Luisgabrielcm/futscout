@@ -77,6 +77,9 @@ import * as economicRead from "../../lib/economicData/read"
 import * as economicCatalog from "../../lib/economicData/catalog"
 import * as estimateNotice from "../../lib/economicData/estimateNotice"
 import * as potentialCatalog from "../../lib/futscoutPotential/catalog"
+import * as officialGameVisuals from "../../lib/officialGameVisuals"
+import * as nativeRunStyles from "../../lib/nativeRunStyles1199"
+import * as publicPlayerRead from "../../services/publicPlayerRead"
 import { createElement, type ReactNode } from "react"
 
 // Compile TSX in memory using React's automatic runtime, without starting Next.
@@ -108,6 +111,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/officialEditorialLeaguePreview')) return editorialLeaguePreview
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/officialGameVisuals')) return officialGameVisuals
+    if (name.endsWith('/nativeRunStyles1199')) return nativeRunStyles
+    if (name.endsWith('/publicPlayerRead')) return publicPlayerRead
     if (name.endsWith('/selectedEaCatalog.server')) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
     if (name.endsWith('/selectedEaPlayerRead')) return { selectedAvailability: () => undefined, selectedClubBindings: async () => new Map(),
       selectedDatabasePlayer: (player: unknown) => player, selectedKeeper: () => null }
