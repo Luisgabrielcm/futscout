@@ -23,7 +23,7 @@ test('Game shows interpreted body with provenance in PT/EN; Real preserves its e
  for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'Tipo físico':'Body type'));assert(game.includes('dicionário')||game.includes('dictionary'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!real.includes('1199'))}
 })
 test('league alternatives use exact IDs and never replace existing or different competition references',()=>{
- assert.equal(logos.length,10)
+ assert.equal(logos.length,11)
  for(const row of logos){assert.equal(gameLeagueAlternative(row.leagueId)?.src,row.src);assert.equal(gameLeagueAlternative(row.leagueId,true),undefined);const bytes=fs.readFileSync('public'+row.src);assert.equal(bytes.subarray(1,4).toString(),'PNG')}
  assert.equal(gameLeagueAlternative('1003'),undefined);assert.equal(gameLeagueAlternative('76'),undefined);assert.equal(gameLeagueAlternative('Liga MX'),undefined);assert.equal(gameLeagueAlternative(null),undefined)
 })
