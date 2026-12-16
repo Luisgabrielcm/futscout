@@ -1,9 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { selectedEaCatalog, selectedEaPlayer } from './selectedEaCatalog.server'
 
 export type NativeFc27Profile = {
   eaId: string; dateOfBirth: string; eaPotential: number; weightKg: number; internationalReputation: number
+  rosterVersion?: string
+  bodyCode?: number | null
+  calculatedAccelerate?: 'Controlled' | 'Explosive' | 'Lengthy' | null
   gameClub: { eaTeamId: string; name: string } | null
   gameClubShirtNumber: number | null; shirtNumberStatus: string
   goalkeeperGeneralAttributes: Record<string, number> | null
@@ -13,7 +17,14 @@ const expected = '3e554708ba217c8d7c06a695e3f0795f75baf2b2a6eda66ba78a266c988360
 let loaded: Data | undefined
 function data(): Data {
   if (loaded) return loaded
-  const bytes = fs.readFileSync(path.join(process.cwd(), 'private/native-profile/1199.json'))
+  let bytes: Buffer
+  try { bytes = fs.readFileSync(path.join(process.cwd(), 'private/native-profile/1199.json')) }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT' && selectedEaCatalog()) {
+      return { schemaVersion: 1, source: { edition: 'FC27', version: 1199 }, players: {} }
+    }
+    throw error
+  }
   if (createHash('sha256').update(bytes).digest('hex') !== expected) throw Error('NATIVE_PROFILE_INTEGRITY_FAILED')
   const parsed = JSON.parse(bytes.toString('utf8')) as Data
   if (parsed.schemaVersion !== 1 || parsed.source.edition !== 'FC27' || parsed.source.version !== 1199 || Object.keys(parsed.players).length !== 19258) throw Error('NATIVE_PROFILE_SCOPE_FAILED')
@@ -23,7 +34,17 @@ function data(): Data {
   loaded = parsed
   return parsed
 }
-export function nativeProfile(eaId?: string | null): NativeFc27Profile | null {
+export function nativeProfile(eaId?: string | null, identity?: { id?: string; dateOfBirth?: Date | null }): NativeFc27Profile | null {
+  if (eaId && identity) {
+    const row = selectedEaPlayer({ ...identity, externalId: eaId })
+    if (row && row.potential !== null && row.weight !== null && row.reputation !== null) return {
+      eaId, dateOfBirth: row.birthDate, eaPotential: row.potential, weightKg: row.weight,
+      internationalReputation: row.reputation, rosterVersion: row.lastVersion, bodyCode: row.bodyCode,
+      calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
+      gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',
+      goalkeeperGeneralAttributes: row.goalkeeperGeneralAttributes ?? null
+    }
+  }
   return eaId ? data().players[eaId] ?? null : null
 }
 export function nativePotentialIds(min?: number, max?: number): string[] {
@@ -31,5 +52,9 @@ export function nativePotentialIds(min?: number, max?: number): string[] {
 }
 let potentialJSON: string | undefined
 export function nativePotentialJson(): string {
-  return potentialJSON ??= JSON.stringify(Object.values(data().players).map(p => ({ eaId: p.eaId, potential: p.eaPotential })))
+  if (potentialJSON !== undefined) return potentialJSON
+  const registry = data()
+  const json = JSON.stringify(Object.values(registry.players).map(p => ({ eaId: p.eaId, potential: p.eaPotential })))
+  if (loaded) potentialJSON = json
+  return json
 }

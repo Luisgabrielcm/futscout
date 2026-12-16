@@ -1,5 +1,6 @@
 import { t, localizedHref, type Locale } from "../../lib/i18n"
 import EstimatedValueNote from './EstimatedValueNote'
+import EaAvailability from './EaAvailability'
 
 import Link from "next/link"
 import PlayerImage from "./PlayerImage"
@@ -47,6 +48,7 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
         {players.map((player, index) => <th scope="col" key={player.id}>
           <PlayerImage locale={locale} src={player.image} alt={player.name} className="comparisonPhoto" fallbackClassName="comparisonPhoto directoryBadgeFallback" />
           <Link href={localizedHref(locale, `/jogadores/${encodeURIComponent(player.slug)}`)}>{player.name}</Link>
+          <EaAvailability availability={player.eaAvailability} locale={locale} />
           <span className="comparisonClub">{!zeroGameEconomics[index] && player.club && <ClubBadge locale={locale} name={player.club} asset={player.clubAsset} size="small" />}{zeroGameEconomics[index] ? locale === "pt" ? "Agente livre" : "Free agent" : player.club ?? t(locale, "Sem clube")}</span><span>{player.position}</span>
         </th>)}
       </tr></thead>
@@ -64,7 +66,7 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
       </tr>}
       {(["contract", "clause"] as const).map(field => <tr key={field}><th scope="row">{field === "contract" ? locale === "pt" ? "Contrato · precisão da fonte" : "Contract · source precision" : locale === "pt" ? "Cláusula de rescisão" : "Release clause"}</th>{players.map(player => { const cell = player.careerEconomicCells?.[field]; return <td key={player.id}>{cell ? <><strong>{cell.value}</strong><br /><small>{cell.source}</small></> : locale === "pt" ? "Desconhecido" : "Unknown"}</td> })}</tr>)}
       <tr><th scope="row">PlayStyles</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ? player.playStyles.map(style => <div key={style.id}><strong>{getPlayStyleVisual(style, locale).displayName}{style.level === "plus" ? " · PlayStyle+" : ""}</strong>{style.sourceSnapshot && <small style={{ display: "block" }}>{locale === "pt" ? "Fonte: FC27 · elenco 1199; data não comprovada" : "Source: FC27 · roster 1199; date unverified"}</small>}</div>) : player.transferContext === 'REAL' ? locale === "pt" ? "Sem informação cadastrada" : "No registered information" : playStylePresentation(false,player.playStyleAvailability,locale).text}</td>)}</tr>
-      {players.every(player => player.transferContext !== 'REAL') && <tr><th scope="row">FC IQ · Game</th>{players.map(player => <td key={player.id}>{player.fcIq?.roles.length ? player.fcIq.roles.map(role => <div key={role.code}>{role.position} · {locale === "en" ? englishFcIqRole(role.name, role.position) : role.name} {role.familiarity}{role.availableFocuses && <small style={{display:'block'}}>{locale === 'pt' ? 'Focos disponíveis: ' : 'Available focuses: '}{role.availableFocuses.map(focus => locale === 'en' ? englishFcIqFocus(focus) : focus).join(' · ')}; {locale === 'pt' ? 'atribuído: não informado' : 'assigned: unspecified'}</small>}</div>) : fcIqStatusText(player.fcIq?.status ?? 'UNAVAILABLE',locale)}{!!player.fcIq?.unresolved.length && <small>{locale === 'pt' ? ' · Interpretação parcial' : ' · Partial interpretation'}</small>}{player.fcIq && <small style={{display:'block'}}>FC27 · 1199 · {locale === 'pt' ? 'transcrição visual do usuário' : 'user-transcribed visual evidence'}</small>}</td>)}</tr>}
+      {players.every(player => player.transferContext !== 'REAL') && <tr><th scope="row">FC IQ · Game</th>{players.map(player => <td key={player.id}>{player.fcIq?.roles.length ? player.fcIq.roles.map(role => <div key={role.code}>{role.position} · {locale === "en" ? englishFcIqRole(role.name, role.position) : role.name} {role.familiarity}{role.availableFocuses && <small style={{display:'block'}}>{locale === 'pt' ? 'Focos disponíveis: ' : 'Available focuses: '}{role.availableFocuses.map(focus => locale === 'en' ? englishFcIqFocus(focus) : focus).join(' · ')}; {locale === 'pt' ? 'atribuído: não informado' : 'assigned: unspecified'}</small>}</div>) : fcIqStatusText(player.fcIq?.status ?? 'UNAVAILABLE',locale)}{!!player.fcIq?.unresolved.length && <small>{locale === 'pt' ? ' · Interpretação parcial' : ' · Partial interpretation'}</small>}{player.fcIq?.roles[0] && <small style={{display:'block'}}>FC27 · {player.fcIq.roles[0].rosterVersion} · {player.fcIq.roles[0].evidence === 'NATIVE_ROSTER_CODE' ? (locale === 'pt' ? 'códigos nativos do elenco' : 'native roster codes') : (locale === 'pt' ? 'transcrição visual do usuário' : 'user-transcribed visual evidence')}</small>}</td>)}</tr>}
       </tbody>
     </table>
     {wages.some(Boolean) && <p className="comparisonNotice">{wages.find(Boolean)?.comparisonNotice}</p>}

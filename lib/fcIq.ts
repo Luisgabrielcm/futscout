@@ -1,4 +1,4 @@
-export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; focusEvidence?: 'NATIVE_ENUM_LOCALIZATION_CORROBORATED'; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL'; rosterVersion: '1199' }
+export type FcIqRole = { code: number; position: string; name: string; familiarity: '+' | '++'; availableFocuses?: readonly string[]; focusEvidence?: 'NATIVE_ENUM_LOCALIZATION_CORROBORATED'; assignedFocus: null; evidence: 'USER_TRANSCRIBED_VISUAL' | 'NATIVE_ROSTER_CODE'; rosterVersion: string }
 export type FcIqView = { status: 'SPECIALIZED' | 'NO_SPECIALIZATION' | 'UNAVAILABLE' | 'WITHHELD_CONFLICT'; roles: FcIqRole[]; unresolved: number[] }
 export function fcIqView(codes: readonly number[]): FcIqView {
   const decoded = decodeFcIq(codes)

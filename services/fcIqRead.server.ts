@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { decodeFcIq, fcIqView, type FcIqView } from '../lib/fcIq'
+import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 type Entry = { eaId: string; birthDate: string; codes: number[]; identityException?: { canonicalBirthDate: string; sourceBirthDate: string; evidenceRef: string } }
 let cached: { key: string; rows: Map<string, Entry> } | undefined
 export function fcIqEnabled() {
@@ -36,10 +37,16 @@ function availableEntries() {
     throw error
   }
 }
-export function readFcIq(player: { externalId?: string | null; dateOfBirth?: Date | null }, context: 'GAME' | 'REAL' = 'GAME'): FcIqView | undefined {
+export function readFcIq(player: { id?: string; externalId?: string | null; dateOfBirth?: Date | null }, context: 'GAME' | 'REAL' = 'GAME'): FcIqView | undefined {
   if (context !== 'GAME') return undefined
   const unavailable: FcIqView = { status: 'UNAVAILABLE', roles: [], unresolved: [] }
   if (!fcIqEnabled() || !player.externalId || !player.dateOfBirth || !Number.isFinite(player.dateOfBirth.getTime())) return unavailable
+  const selection = selectedEaPlayer(player)
+  if (selection) {
+    if (!selection.roles) return unavailable
+    const view = fcIqView(selection.roles)
+    return { ...view, roles: view.roles.map(role => ({ ...role, rosterVersion: selection.lastVersion, evidence: 'NATIVE_ROSTER_CODE' })) }
+  }
   const row = availableEntries().get(player.externalId)
   if (!row) return unavailable
   const birth = player.dateOfBirth.toISOString().slice(0,10)
@@ -48,5 +55,7 @@ export function readFcIq(player: { externalId?: string | null; dateOfBirth?: Dat
 }
 export function fcIqFilterIds(code: number, context: 'GAME' | 'REAL') {
   if (context !== 'GAME' || !fcIqEnabled()) return []
-  return [...availableEntries().values()].filter(row => decodeFcIq(row.codes).roles.some(role => role.code === code)).map(row => row.eaId)
+  const selection = selectedEaCatalog()
+  const previous = [...availableEntries().values()].filter(row => !selection?.players[row.eaId] && decodeFcIq(row.codes).roles.some(role => role.code === code)).map(row => row.eaId)
+  return previous.concat(Object.entries(selection?.players ?? {}).filter(([, row]) => row.available && row.roles?.includes(code)).map(([eaId]) => eaId))
 }

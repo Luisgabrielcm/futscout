@@ -1,0 +1,77 @@
+name: EA weekly catalogue
+
+on:
+  schedule:
+    - cron: '0 9 * * 3'
+      timezone: 'America/Cuiaba'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ea-weekly-catalog
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: vars.FUTSCOUT_EA_WEEKLY_ENABLED == '1' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EA_SEED_RUN: ${{ vars.FUTSCOUT_EA_WEEKLY_SEED_RUN }}
+      EA_SEED_SHA256: ${{ vars.FUTSCOUT_EA_WEEKLY_SEED_SHA256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Restore verified seed and last successful checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EA_SEED_RUN" =~ ^[0-9]+$ && "$EA_SEED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/ea-seed"
+          gh run download "$EA_SEED_RUN" --name ea-catalog-seed --dir "$RUNNER_TEMP/ea-seed"
+          printf '%s  %s\n' "$EA_SEED_SHA256" "$RUNNER_TEMP/ea-seed/seed.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/ea-seed/seed.tar.gz" -C "$RUNNER_TEMP/ea-seed"
+          last="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name=ea-catalog-checkpoint |
+            jq -r --arg branch "$GITHUB_REF_NAME" '.artifacts | map(select(.expired == false and .workflow_run.head_branch == $branch)) | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [[ -n "$last" ]]; then
+            gh run download "$last" --name ea-catalog-checkpoint --dir "$RUNNER_TEMP/ea-seed"
+          fi
+      - name: Check official roster and prepare changed records
+        id: stage
+        run: |
+          set -euo pipefail
+          node --max-old-space-size=4096 --import tsx scripts/runEaWeeklyCatalog.mts "$RUNNER_TEMP/ea-seed/weekly.config.json" --manual > "$RUNNER_TEMP/ea-seed/receipt.json"
+          jq 'del(.planFile, .lifecycle.identityReview)' "$RUNNER_TEMP/ea-seed/receipt.json"
+          version="$(jq -r 'select(.status == "PREPARED_NOT_PUBLISHED") | .version' "$RUNNER_TEMP/ea-seed/receipt.json")"
+          if [[ -z "$version" ]]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$version" =~ ^[1-9][0-9]*$ ]]
+          cd "$GITHUB_WORKSPACE"
+          cp "$RUNNER_TEMP/ea-seed/worker/$version/input.json" "$RUNNER_TEMP/ea-seed/current-input.private.json"
+          proof_sha="$(jq -r '.identityExceptionsSha256' "$RUNNER_TEMP/ea-seed/weekly.config.json")"
+          node --max-old-space-size=4096 --import tsx scripts/prepareEaCatalogRelease.mts "$RUNNER_TEMP/ea-seed" "$RUNNER_TEMP/ea-seed/candidate" \
+            "$RUNNER_TEMP/ea-seed/identity-exceptions.json" "$proof_sha" "$RUNNER_TEMP/ea-seed/official-catalog-pages" --incremental
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: steps.stage.outputs.changed == 'true'
+        with:
+          name: ea-catalog-checkpoint
+          path: |
+            ${{ runner.temp }}/ea-seed/worker
+            ${{ runner.temp }}/ea-seed/lifecycle
+            ${{ runner.temp }}/ea-seed/candidate
+            ${{ runner.temp }}/ea-seed/receipt.json
+          if-no-files-found: error
+          retention-days: 60

@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import type { PlayStyleAvailability } from '../lib/playStyleAvailability'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 type Entry = { eaId: string; birthDate: string; basis: 'ZERO_FLAGS_1199' | 'USER_CONFIRMED_VISUAL' | 'VISUAL_PATTERN_1199' | 'UNKNOWN' }
 let cached: { key: string; rows: Map<string,Entry> } | undefined
 function rows() {
@@ -17,9 +18,12 @@ function rows() {
   for(const row of d.rows){if(!/^[1-9]\d*$/.test(row.eaId)||!/^\d{4}-\d\d-\d\d$/.test(row.birthDate)||map.has(row.eaId)||!['ZERO_FLAGS_1199','USER_CONFIRMED_VISUAL','VISUAL_PATTERN_1199','UNKNOWN'].includes(row.basis))throw Error('PLAYSTYLE_STATE_ROW');map.set(row.eaId,row)}
   cached={key,rows:map};return map
 }
-export function readPlayStyleAvailability(player:{externalId?:string|null;dateOfBirth?:Date|null},context:'GAME'|'REAL'='GAME'):PlayStyleAvailability|undefined {
+export function readPlayStyleAvailability(player:{id?:string;externalId?:string|null;dateOfBirth?:Date|null},context:'GAME'|'REAL'='GAME'):PlayStyleAvailability|undefined {
   if(context==='REAL')return undefined
   const unknown:PlayStyleAvailability={status:'UNKNOWN'}
+  const selected = selectedEaPlayer(player)
+  if (selected?.playStyles === 'ZERO') return { status: 'NONE_CONFIRMED', basis: 'ZERO_FLAGS_SELECTED', rosterVersion: selected.lastVersion }
+  if (selected?.playStyles === 'UNKNOWN') return unknown
   if(process.env.FUTSCOUT_PLAYSTYLE_STATE_ENABLED!=='1'||!player.externalId||!player.dateOfBirth||!Number.isFinite(player.dateOfBirth.getTime()))return unknown
   try { const row=rows().get(player.externalId);if(!row||row.birthDate!==player.dateOfBirth.toISOString().slice(0,10)||row.basis==='UNKNOWN')return unknown
     return{status:row.basis==='VISUAL_PATTERN_1199'?'NONE_INFERRED':'NONE_CONFIRMED',basis:row.basis}

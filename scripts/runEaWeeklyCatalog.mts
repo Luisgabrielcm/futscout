@@ -29,7 +29,7 @@ async function main(){
  }
  const result=await runWeeklyRosterCheck(config,decode,{manual:mode==='--manual'})
  // Opt-in local durable lifecycle: no database writes or activation of existing jobs.
- const lifecycle=config.lifecycleStorageDir&&'version'in result?await prepareNativeLifecycle(
+ const lifecycle=config.lifecycleStorageDir&&result.status==='PREPARED_NOT_PUBLISHED'&&'version'in result?await prepareNativeLifecycle(
   path.resolve(path.dirname(path.resolve(file)),config.lifecycleStorageDir),config.baselineFile,
   path.join(config.storageDir,String(result.version),'input.json'),config.catalogueFile,new Date().toISOString()):null
  console.log(JSON.stringify({...result,lifecycle}))

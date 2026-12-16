@@ -389,7 +389,7 @@ export function mapPlayStyles(
 
 export type PlayerProfile =
   | { status: "ready"; player: Player }
-  | { status: "incomplete"; id: string; name: string }
+  | { status: "incomplete"; id: string; name: string; eaAvailability?: Player["eaAvailability"] }
 
 function mapGoalkeeperAttributes(
   attributes: DatabasePlayer["goalkeeperAttributes"],
@@ -431,7 +431,7 @@ export function mapDatabasePlayer(
     id:
       databasePlayer.id,
     dateOfBirth: databasePlayer.dateOfBirth?.toISOString().slice(0, 10) ?? null,
-    nativeGameProfile: nativeProfile(databasePlayer.externalId),
+    nativeGameProfile: nativeProfile(databasePlayer.externalId, databasePlayer),
     leagueId: databasePlayer.club?.league.id ?? null,
     ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 

@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import type { PlayerPosition } from '../types/player'
+
+export type SelectedEaRow = {
+  playerId: string
+  birthDate: string
+  available: boolean
+  lastVersion: string
+  observedAt: string
+  overall: number | null
+  potential: number | null
+  position: PlayerPosition | null
+  positions: PlayerPosition[]
+  attributes: Record<string, number>
+  goalkeeperGeneralAttributes?: Record<string, number>
+  roles: number[] | null
+  playStyles: 'UNCHANGED' | 'ZERO' | 'UNKNOWN'
+  height: number | null
+  weight: number | null
+  skillMoves: number | null
+  weakFoot: number | null
+  foot: number | null
+  reputation: number | null
+  bodyCode: number | null
+  accelerate: 'Controlled' | 'Explosive' | 'Lengthy' | null
+  club: { eaId: string; name: string; shirt: number | null } | null
+}
+
+export type SelectedEaCatalog = {
+  schemaVersion: 1
+  edition: string
+  version: string
+  snapshotId: string
+  sourceSha256: string
+  players: Record<string, SelectedEaRow>
+}
+
+let cached: { binding: string; data: SelectedEaCatalog } | undefined
+
+export function selectedEaCatalog() {
+  const file = process.env.FUTSCOUT_EA_CATALOG_FILE
+  const hash = process.env.FUTSCOUT_EA_CATALOG_SHA256
+  if (!file && !hash) return null
+  if (!file || !hash || !/^[a-f0-9]{64}$/.test(hash)) throw Error('EA_CATALOG_BINDING_REQUIRED')
+  const binding = file + ':' + hash
+  if (cached?.binding === binding) return cached.data
+  const bytes = fs.readFileSync(file)
+  if (bytes.length > 32 * 1024 * 1024 || createHash('sha256').update(bytes).digest('hex') !== hash) throw Error('EA_CATALOG_INTEGRITY')
+  const data = JSON.parse(bytes.toString('utf8')) as SelectedEaCatalog
+  if (data.schemaVersion !== 1 || !/^FC\d{2}$/.test(data.edition) || !/^[1-9]\d*$/.test(data.version) ||
+      ![data.sourceSha256, data.snapshotId].every(value => /^[a-f0-9]{64}$/.test(value)) ||
+      !data.players || !Object.keys(data.players).length) throw Error('EA_CATALOG_FORMAT')
+  const owners = new Set<string>()
+  for (const [id, row] of Object.entries(data.players)) {
+    if (!/^[1-9]\d*$/.test(id) || !row.playerId || row.playerId.startsWith('draft-') || owners.has(row.playerId) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
+        !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
+        !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
+    owners.add(row.playerId)
+  }
+  cached = { binding, data }
+  return data
+}
+
+export function selectedEaPlayer(player: { id?: string; externalId?: string | null; dateOfBirth?: Date | null }) {
+  const selection = selectedEaCatalog()
+  const row = player.externalId && selection?.players[player.externalId]
+  if (!row || row.playerId !== player.id || row.birthDate !== player.dateOfBirth?.toISOString().slice(0, 10)) return null
+  return row
+}

@@ -21,4 +21,24 @@ test('all seven positions and every native role/trait slot retained',()=>{const 
 test('native physique-only updates are queued without reopening photographs of existing players',()=>{const p=prepareWeeklyCatalog(input('1199',[{...player(1),weight:70}]),input('1202',[{...player(1),weight:72}]),[]);assert.equal(p.coreCounts.UPDATED,0);assert.equal(p.diff.counts.UPDATED,1);assert(p.plan[0].nativeChangedFields.includes('weight'));assert.equal(p.plan[0].rawNative?.weight,72);assert.equal(p.plan[0].queues.length,0)})
 test('official manifest cannot redirect acquisition to other origin or edition',()=>{assert.equal(officialSquadReference(xml(),base).version,'1202');assert.throws(()=>officialSquadReference(xml().replace('fc/fclive/','https://other.test/'),base),/PATH/);assert.throws(()=>officialSquadReference(xml(),'https://other.test/'),/ORIGIN/);assert.throws(()=>officialSquadReference('<!DOCTYPE x>'+xml(),base),/ENTITY/)})
 test('429 stops immediately and oversized body is rejected',async()=>{let calls=0;const denied=(async()=>{calls++;return new Response('',{status:429})}) as typeof fetch;await assert.rejects(()=>boundedOfficialRead(base,100,denied),/RATE_LIMIT/);assert.equal(calls,1);await assert.rejects(()=>boundedOfficialRead(base,2,(async()=>new Response('large')) as typeof fetch),/DOWNLOAD_LIMIT/)})
+
+test('a future revision compares with the latest accepted snapshot', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'futscout-incremental-'))
+  try {
+    const baselineFile = path.join(root, 'baseline.json'), catalogueFile = path.join(root, 'catalogue.json')
+    await fs.writeFile(baselineFile, JSON.stringify(input('1199', [player(1)])))
+    await fs.writeFile(catalogueFile, '[]')
+    const config: WeeklyConfig = { schemaVersion: 1, autoWrite: false, storageDir: path.join(root, 'state'),
+      manifestUrl: base + 'rosterupdate.xml', assetBaseUrl: base, baselineFile, catalogueFile, expectedSchemaHash: schema }
+    let version = '1202'
+    const fetcher = (async (url: URL | string) => new Response(String(url).endsWith('.xml') ? xml(version) : 'bytes-' + version)) as typeof fetch
+    const decode = async () => input(version, [player(1), player(2)])
+    const first = await runWeeklyRosterCheck(config, decode, { manual: true, fetcher })
+    assert.equal(first.counts?.ADDED, 1)
+    version = '1203'
+    const next = await runWeeklyRosterCheck(config, decode, { manual: true, fetcher })
+    assert.equal(next.counts?.ADDED, 0)
+    assert.equal(next.counts?.UNCHANGED, 2)
+  } finally { await fs.rm(root, { recursive: true, force: true }) }
+})
 test('real worker idempotency, no download/decode on unchanged manifest reference',async()=>{const root=await fs.mkdtemp(path.join(os.tmpdir(),'futscout-weekly-'));try{const previous=input('1199',[player(1)]);await fs.writeFile(path.join(root,'base.json'),JSON.stringify(previous));await fs.writeFile(path.join(root,'catalogue.json'),'[]');const config:WeeklyConfig={schemaVersion:1,autoWrite:false,storageDir:path.join(root,'state'),manifestUrl:base+'rosterupdate.xml',assetBaseUrl:base,baselineFile:path.join(root,'base.json'),catalogueFile:path.join(root,'catalogue.json'),expectedSchemaHash:schema};let downloads=0,decodes=0;const fetcher=(async(u:URL|string)=>{if(String(u).endsWith('.xml'))return new Response(xml());downloads++;return new Response('asset')}) as typeof fetch;const decode=async()=>{decodes++;return input('1202',[player(1),player(2)])};const first=await runWeeklyRosterCheck(config,decode,{manual:true,fetcher});assert.equal(first.status,'PREPARED_NOT_PUBLISHED');assert.equal(first.databaseWrites,0);const second=await runWeeklyRosterCheck(config,decode,{manual:true,fetcher});assert.equal(second.status,'UNCHANGED_NO_CATALOGUE_WRITES');assert.equal(downloads,1);assert.equal(decodes,1);const skip=await runWeeklyRosterCheck(config,decode,{fetcher});assert.equal(skip.requests,0)}finally{await fs.rm(root,{recursive:true,force:true})}})

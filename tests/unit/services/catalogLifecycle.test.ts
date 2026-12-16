@@ -66,6 +66,18 @@ test('idempotency, raw physique-only changes, bootstrap, known profiles never re
   assert.equal(Object.values(result.tasks).filter(t => t.kind === 'NEW_PORTRAIT').length, 0)
 })
 
+test('identity exceptions retain the canonical birth date and apply only to the exact proven roster date', () => {
+  const known = [{ eaId: '1', playerId: 'known', birthDate: '2000-01-02' }]
+  const exception = { eaId: '1', canonicalBirthDate: '2000-01-02', sourceBirthDate: '2000-01-01', evidenceRef: 'a'.repeat(64) }
+  const first = stageLifecycleSnapshot(emptyLifecycle(), snapshot('1199', [player('1')]), known, now, { identityExceptions: [exception] })
+  assert.equal(first.state.players['1'].birthDate, '2000-01-02')
+  const next = stageLifecycleSnapshot(first.state, snapshot('1202', [player('1', 70)]), known, now)
+  assert.deepEqual(next.review, [])
+  const conflict = stageLifecycleSnapshot(next.state, snapshot('1203', [{ ...player('1'), birthDate: '2000-01-03' }]), known, now)
+  assert.deepEqual(conflict.review, ['1'])
+  assert.equal(conflict.state.players['1'].playerId, 'known')
+})
+
 test('Real transfer, loan, retirement and reactivation require dated evidence; older/empty/conflicting data do not erase valid facts', () => {
   let state = stageLifecycleSnapshot(emptyLifecycle(), snapshot('1199', [player('1')]), [], now).state
   state = stageRealFacts(state, '1', '2000-01-01', { club: fact('Club A'), status: fact('ACTIVE') }, now).state

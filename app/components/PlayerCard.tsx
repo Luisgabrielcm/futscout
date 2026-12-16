@@ -17,9 +17,11 @@ import {
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
 import ClubBadge from "./ClubBadge"
+import EaAvailability from './EaAvailability'
 import type { AssetReference } from "../../lib/assetPipeline"
 
 type PlayerCardProps = {
+  eaAvailability?: import('../../types/player').Player['eaAvailability']
   careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
@@ -64,6 +66,7 @@ type PlayerCardProps = {
 ======================================== */
 
 export default function PlayerCard({ locale = "pt",
+  eaAvailability,
   transferContexts, clubContexts, transferContext = "GAME", gameSalaryZero, gameRosterMembership,
   id,
   wage,
@@ -110,7 +113,7 @@ export default function PlayerCard({ locale = "pt",
       : t(locale, "Idade não informada")
 
   const playerClub =
-    (transferContext === "REAL" ? transferContexts?.real?.clubLabel : transferContexts?.game?.clubLabel) ??
+    (transferContext === "REAL" ? transferContexts?.real?.clubLabel : eaAvailability ? club : transferContexts?.game?.clubLabel) ??
     (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
     (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
@@ -188,6 +191,7 @@ export default function PlayerCard({ locale = "pt",
             <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} /></div>
         </div>
 
+        {transferContext === "GAME" && <EaAvailability availability={eaAvailability} locale={locale} />}
         {transferContext === "GAME" && transferContexts?.projectedRealLoanRoute && <p className="mutedText">{locale === "en" ? "Documented real loan:" : "Empréstimo real documentado:"} {transferContexts.projectedRealLoanRoute.parentClub.name} → {transferContexts.projectedRealLoanRoute.playingClub.name}</p>}
         {loan?.loanBadge && <p className="playerLoanBadge" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{locale === "en" ? "On loan from" : "Emprestado pelo"} {loan.parentClub!.name}</p>}
         <div className="playerCardMetrics">

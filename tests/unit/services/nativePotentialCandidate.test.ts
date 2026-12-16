@@ -22,6 +22,8 @@ function load<T>(file: string): T {
   const compiledModule = { exports: {} }
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
     if (name.endsWith("/nativeFc27Profile.server")) return native
+    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null }
+    if (name.endsWith("/nationalitySearch")) return { nationalitySearchAliases: () => [] }
     if (name.endsWith("/prisma/client")) return { Prisma }
     if (name.endsWith("/economicData/catalog")) return { marketValueSql: Prisma.sql`market_value` }
     throw new Error(`Unexpected dependency ${name}`)

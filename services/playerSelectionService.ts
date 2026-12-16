@@ -1,4 +1,6 @@
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedAvailability, selectedKeeper, selectedClubBindings } from './selectedEaPlayerRead'
 import "server-only"
 import { readFcIq } from './fcIqRead.server'
 import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
@@ -51,9 +53,12 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     fc27 = await withPrismaReadOnly(prisma, tx => readFC27EconomicBatch(tx, rows.map(row => row.id), "GAME"))
   }
   const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(r => r.externalId)) : new Map()
+  const selectedClubs = await selectedClubBindings(rows)
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)
     if (!row) return []
+    const game = selectedEaPlayer(row)
+    const selectedClub = game?.club && selectedClubs.get(game.club.eaId)
     const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
     const gameSalaryZero = zeroGameSalary({ transferContexts: joint.get(row.externalId ?? "")?.views,
       clubContexts: native.get(row.externalId ?? "") }, "GAME")
@@ -77,6 +82,17 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       ...readEconomicMarketValue(row),
       form: row.form, valueTrend: null, attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes,
       playStyles: mapPlayStyles(row.playStyles ?? []),
+      ...(game ? {
+        eaAvailability: selectedAvailability(game), baseOverall: game.overall ?? row.officialOverall,
+        potential: game.potential ?? readFutscoutPotential(row).potential,
+        position: game.position ?? row.position, secondaryPosition: game.position ? game.positions[0] ?? null : row.secondaryPosition,
+        secondaryPositions: game.position ? game.positions : row.secondaryPositions,
+        attributes: game.position === 'GOL' ? null : row.attributes ? { ...row.attributes, ...game.attributes } : row.attributes,
+        goalkeeperAttributes: selectedKeeper(game) ?? row.goalkeeperAttributes,
+        playStyles: game.playStyles === 'UNCHANGED' ? mapPlayStyles(row.playStyles ?? []) : [],
+        ...(game.club ? { club: selectedClub ? selectedClub.name : game.club.name,
+          clubAsset: selectedClub ? officialGameClubAsset(selectedClub) : null } : {})
+      } : {}),
     }]
   })
 }

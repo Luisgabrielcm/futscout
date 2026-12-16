@@ -179,6 +179,7 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  eaAvailability?: { available: boolean; edition: string; version: string }
   dateOfBirth?: string | null
   nativeGameProfile?: import('../lib/nativeFc27Profile.server').NativeFc27Profile | null
   playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability

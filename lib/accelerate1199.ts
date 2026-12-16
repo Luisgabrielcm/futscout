@@ -15,6 +15,10 @@ const rows = new Map(data.players.map(row=>[String(row[0]),row]))
 const goalkeeperRows = new Map(goalkeepers.players.map(row=>[String(row[0]),row]))
 export function accelerate1199(profile: NativeFc27Profile | null | undefined) {
   if(!profile) return null
+  if (profile.rosterVersion && profile.rosterVersion !== '1199') return profile.calculatedAccelerate ? {
+    kind: profile.calculatedAccelerate, provenance: 'FUTSCOUT_CALCULATED_NOT_NATIVE' as const,
+    rosterVersion: Number(profile.rosterVersion), goalkeeper: goalkeeperRows.has(profile.eaId), nativeCareerApplicability: 'UNKNOWN' as const
+  } : null
   const goalkeeper=goalkeeperRows.has(profile.eaId)
   const row=rows.get(profile.eaId) ?? goalkeeperRows.get(profile.eaId)
   if(!row || row[1]!==profile.dateOfBirth.slice(0,10)) return null

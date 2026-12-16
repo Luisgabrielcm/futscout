@@ -108,6 +108,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/officialEditorialLeaguePreview')) return editorialLeaguePreview
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/selectedEaCatalog.server')) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
+    if (name.endsWith('/selectedEaPlayerRead')) return { selectedAvailability: () => undefined, selectedClubBindings: async () => new Map(),
+      selectedDatabasePlayer: (player: unknown) => player, selectedKeeper: () => null }
+    if (name.endsWith('/EaAvailability')) return loadCatalogModule('app/components/EaAvailability.tsx', {})
     if (name.endsWith('/playStyleAvailabilityRead.server')) return { readPlayStyleAvailability: () => undefined }
     if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }
     if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }

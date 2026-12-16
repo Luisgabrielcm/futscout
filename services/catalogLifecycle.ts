@@ -10,6 +10,7 @@ export type LifecyclePlayer = {
 }
 export type GameRecord = { available: boolean; lastDataSnapshot: string; lastDataVersion: string | null; fields: Fields; nativeHash?: string; native?: Record<string, string | number | null> }
 export type EnrichmentKind = 'IDENTITY' | 'NATIVE_PROFILE' | 'REAL' | 'ECONOMICS' | 'ASSETS' | 'NEW_PORTRAIT'
+export type RosterIdentityException = { eaId: string; sourceBirthDate: string; canonicalBirthDate: string; evidenceRef: string }
 export type LifecycleTask = {
   id: string; eaId: string; scope: string; revision: string; kind: EnrichmentKind; priority: number
   status: 'READY' | 'RUNNING' | 'DONE' | 'RETRY' | 'REVIEW'; attempts: number; nextAt: string
@@ -22,6 +23,7 @@ export type LifecycleState = {
   tasks: Record<string, LifecycleTask>
   events: { id: string; eaId: string; scope: string; revision: string; action: string; at: string; fields: string[] }[]
   budget: { limit: number; reserved: number }
+  identityExceptions?: RosterIdentityException[]
 }
 export const emptyLifecycle = (): LifecycleState => ({ schemaVersion: 1, revision: 0, players: {}, streams: {}, tasks: {}, events: [], budget: { limit: 0, reserved: 0 } })
 const validTime = (s: string) => Number.isFinite(Date.parse(s)) && new Date(s).toISOString() === s
@@ -48,17 +50,27 @@ function enqueue(state: LifecycleState, eaId: string, scope: string, revision: s
 /** Pure local staging reducer. No database, network, migrations, deletion or public publication. */
 export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterSnapshot,
   identities: { eaId: string; playerId: string; birthDate: string | null; slug?: string }[], now: string,
-  options: { bootstrap?: boolean; nativeRows?: Record<string, Record<string, string | number | null>> } = {}) {
+  options: { bootstrap?: boolean; nativeRows?: Record<string, Record<string, string | number | null>>; identityExceptions?: readonly RosterIdentityException[] } = {}) {
   if (!validTime(now) || makeRosterSnapshot(snapshot).id !== snapshot.id || snapshot.scope.kind !== 'SQUADS' || snapshot.scope.population !== 'MEN' || !/^[1-9]\d{0,9}$/.test(snapshot.rosterVersion ?? '') || snapshot.players.some(p => p.gender !== '0')) throw Error('LIFECYCLE_COMPLETE_NATIVE_MALE_SNAPSHOT_REQUIRED')
   const scope = trackingScopeKey(snapshot.scope), previous = before.streams[scope]
   if (options.bootstrap && previous) throw Error('LIFECYCLE_BOOTSTRAP_ALREADY_INITIALIZED')
-  const anchors = Object.fromEntries(Object.values(before.players).map(p => [p.eaId, { birthDate: p.birthDate, gender: '0' }]))
+  const exceptions = new Map([...(before.identityExceptions ?? []), ...(options.identityExceptions ?? [])].map(e => [e.eaId, e]))
+  const equivalent = (id: string, source: string | null, canonical: string | null) => {
+    const proof = exceptions.get(id)
+    return source === canonical || !!proof && /^[a-f0-9]{64}$/.test(proof.evidenceRef) && source === proof.sourceBirthDate && canonical === proof.canonicalBirthDate
+  }
+  const previousById = new Map(previous?.head.players.map(p => [p.eaId, p]))
+  const anchors = Object.fromEntries(Object.values(before.players).map(p => {
+    const prior = previousById.get(p.eaId)?.birthDate
+    return [p.eaId, { birthDate: prior && equivalent(p.eaId, prior, p.birthDate) ? prior : p.birthDate, gender: '0' }]
+  }))
   const comparison = compareRosterSnapshots(previous?.head ?? null, snapshot, { everSeen: Object.keys(previous?.game ?? {}), anchors })
   if (!comparison.accepted) throw Error('LIFECYCLE_SOURCE_REJECTED:' + comparison.reason)
   if (previous && previous.head.players.length >= 100 && comparison.counts.REMOVED > previous.head.players.length * 0.05) throw Error('LIFECYCLE_ABNORMAL_REMOVALS_REVIEW_REQUIRED')
   if (previous && previous.head.id !== snapshot.id && (!/^\d+$/.test(snapshot.rosterVersion ?? '') || !/^\d+$/.test(previous.head.rosterVersion ?? '') || Number(snapshot.rosterVersion) <= Number(previous.head.rosterVersion))) throw Error('LIFECYCLE_VERSION_ORDER_REQUIRED')
   if (previous?.head.id === snapshot.id) return { state: before, changed: false, review: [] as string[], counts: comparison.counts }
   const state = structuredClone(before), game = state.streams[scope]?.game ?? {}, byId = new Map(snapshot.players.map(p => [p.eaId, p]))
+  if (exceptions.size) state.identityExceptions = [...exceptions.values()]
   const owners = new Map<string, typeof identities>()
   const internalOwners = new Map<string, Set<string>>()
   for (const identity of [...Object.values(before.players), ...identities]) {
@@ -68,7 +80,7 @@ export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterS
   const review: string[] = []
   for (const change of comparison.changes) {
     const current = byId.get(change.eaId), matches = owners.get(change.eaId) ?? [], existing = state.players[change.eaId]
-    if (change.action === 'CONFLICT' || matches.length > 1 || matches.some(p => internalOwners.get(p.playerId)!.size !== 1 || existing && existing.playerId !== p.playerId || current?.birthDate && p.birthDate && current.birthDate !== p.birthDate)) {
+    if (change.action === 'CONFLICT' || matches.length > 1 || matches.some(p => internalOwners.get(p.playerId)!.size !== 1 || existing && existing.playerId !== p.playerId || current?.birthDate && p.birthDate && !equivalent(change.eaId, current.birthDate, p.birthDate))) {
       review.push(change.eaId); continue
     }
     const raw = options.nativeRows?.[change.eaId]
@@ -79,7 +91,7 @@ export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterS
     if (!existing) {
       if (!current?.birthDate || !current.fields.name) { review.push(change.eaId); continue }
       // IDs for draft-only new records never pretend to be Production IDs.
-      state.players[change.eaId] = { eaId: change.eaId, playerId: matches[0]?.playerId ?? 'draft-' + randomUUID(), slug: matches[0] ? matches[0].slug ?? null : 'ea-' + change.eaId, birthDate: current.birthDate, real: {} }
+      state.players[change.eaId] = { eaId: change.eaId, playerId: matches[0]?.playerId ?? 'draft-' + randomUUID(), slug: matches[0] ? matches[0].slug ?? null : 'ea-' + change.eaId, birthDate: matches[0]?.birthDate ?? current.birthDate, real: {} }
     }
     const prior = game[change.eaId]
     if (current) {

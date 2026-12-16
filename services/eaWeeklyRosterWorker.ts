@@ -46,13 +46,15 @@ export async function runWeeklyRosterCheck(config:WeeklyConfig,decode:(bytes:Buf
   const manifest=await boundedOfficialRead(config.manifestUrl,512*1024,options.fetcher),manifestHash=hash(manifest)
   const ref=officialSquadReference(manifest.toString('utf8'),config.assetBaseUrl)
   if(ref.schemaHash!==config.expectedSchemaHash)throw Error('EA_WEEKLY_SCHEMA_CHANGED_REVIEW_REQUIRED')
-  const baseline=await read<NativeInput>(config.baselineFile)
-  if(Number(ref.version)<Number(state?.version??baseline.version))throw Error('EA_WEEKLY_VERSION_REGRESSION')
+  const seed=await read<NativeInput>(config.baselineFile)
+  if(Number(ref.version)<Number(state?.version??seed.version))throw Error('EA_WEEKLY_VERSION_REGRESSION')
   if(ref.version===state?.version&&state.assetUrl!==ref.url)throw Error('EA_WEEKLY_SAME_VERSION_DIFFERENT_ASSET_REVIEW')
-  if(ref.version===state?.version&&state.plannerVersion===2&&state.baselineHash===baseline.sha256){
+  if(ref.version===state?.version&&state.plannerVersion===2){
    await atomic(path.join(root,'weekly-state.json'),JSON.stringify({...state,lastSuccess:now.toISOString(),manifestHash}))
    return{status:'UNCHANGED_NO_CATALOGUE_WRITES',version:ref.version,databaseWrites:0,requests:1}
   }
+  const baseline=state ? await read<NativeInput>(path.join(root,state.version,'input.json')) : seed
+  if(state && (baseline.sha256!==state.assetHash || baseline.version!==state.version))throw Error('EA_WEEKLY_BASELINE_CHECKPOINT_MISMATCH')
   const versionRoot=path.join(root,ref.version);await fs.mkdir(versionRoot,{recursive:true})
   const assetFile=path.join(versionRoot,'squads.original.bin'),receiptFile=path.join(versionRoot,'source.json')
   let bytes:Buffer,cached=false

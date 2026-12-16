@@ -31,8 +31,9 @@ const confederations: Record<string, string> = {
 
 export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
   const pt = locale === "pt"
-  const game = player.transferContexts?.game
-  const context = player.clubContexts?.game
+  const selectedClub = player.eaAvailability && player.nativeGameProfile?.gameClub
+  const game = selectedClub ? undefined : player.transferContexts?.game
+  const context = selectedClub ? undefined : player.clubContexts?.game
   const club = game ? game.playingClub : context ? context.club : player.club
   const projected = game?.playingClub as BoundClub | null | undefined
   const sameClub = club != null && player.club != null && (club === player.club || ("id" in club && club.id != null && club.id === player.club.id))

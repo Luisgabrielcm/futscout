@@ -18,11 +18,13 @@ export type FutscoutPotentialRead = {
 }
 
 export function readFutscoutPotential(player: {
+  id?: string
+  dateOfBirth?: Date | null
   externalId?: string | null
   potential: number | null
   currentFutscoutPotential?: CurrentRead | null
-}): FutscoutPotentialRead {
-  const native = player.externalId ? nativeProfile(player.externalId) : null
+}, context: 'GAME' | 'REAL' = 'GAME'): FutscoutPotentialRead {
+  const native = player.externalId ? nativeProfile(player.externalId, context === 'GAME' ? player : undefined) : null
   const potential = native?.eaPotential ?? player.potential
   return {
     potential, legacyPotential: player.potential, futscoutPotential: null,

@@ -9,6 +9,7 @@ import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { BAYER_LEVERKUSEN_LEGACY_ALIAS, isVerifiedLegacyClubAlias } from "./clubIdentityAliases"
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
+import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
@@ -77,18 +78,29 @@ export async function getClubRatings(clubs: { id: string; total: number }[]) {
 
 // Overview loads only one club's compact roster. No stats/PlayStyle/attribute joins.
 export async function getClubRoster(clubId: string) {
-  const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", clubId }, select: {
+  const selection = selectedEaCatalog()
+  const club = selection ? await prisma.club.findUnique({ where: { id: clubId }, select: { externalId: true } }) : null
+  const incoming = club?.externalId && selection ? Object.values(selection.players).filter(row => row.available && row.club?.eaId === club.externalId).map(row => row.playerId) : []
+  const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", ...(selection ? { OR: [{ clubId }, { id: { in: incoming } }] } : { clubId }) }, select: {
     id: true, externalId: true, slug: true, name: true, imageUrl: true, position: true, officialOverall: true,
+    dateOfBirth: true, clubId: true,
     secondaryPosition: true, secondaryPositions: true, potential: true,
     economicCurrents: economicMarketValueReadSelect,
     currentFutscoutPotential: futscoutPotentialReadSelect,
   }, orderBy: [{ officialOverall: "desc" }, { name: "asc" }, { id: "asc" }] })
-  return rows.map(row => {
+  const roster = rows.flatMap(row => {
+    const selected = selectedEaPlayer(row)
+    if (selected?.available === false || (selected?.club ? selected.club.eaId !== club?.externalId : row.clubId !== clubId)) return []
     const { currentFutscoutPotential: _current, economicCurrents: _economic, ...fields } = row
     void _current
     void _economic
-    return { ...fields, ...readFutscoutPotential(row), ...readEconomicMarketValue(row) }
+    return [{ ...fields, ...readFutscoutPotential(row), ...readEconomicMarketValue(row), ...(selected ? {
+      officialOverall: selected.overall ?? row.officialOverall, position: selected.position ?? row.position,
+      secondaryPosition: selected.position ? selected.positions[0] ?? null : row.secondaryPosition,
+      secondaryPositions: selected.position ? selected.positions : row.secondaryPositions
+    } : {}) }]
   })
+  return selection ? roster.sort((a, b) => b.officialOverall - a.officialOverall || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) : roster
 }
 
 // Request-local memoization shares the detail lookup with generateMetadata.

@@ -43,9 +43,16 @@ import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
 import { readGenericGameWage } from "../lib/genericGameWage.server"
 import { zeroGameSalary, zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
+import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
+  const baseById = new Map(databasePlayers.map(player => [player.id, player]))
+  if (context === 'GAME' && selectedEaCatalog()) {
+    const clubs = await selectedClubBindings(databasePlayers)
+    databasePlayers = databasePlayers.map(player => selectedDatabasePlayer(player, clubs))
+  }
   const joint = existingSelections ?? (jointReadConfiguration(globalThis.process?.env) ?
     await (await import("./jointTransferRead.server")).readJointTransferSelections(databasePlayers.map(p => p.externalId ?? null)) : new Map<string, JointSelection>())
   const nativeIds = databasePlayers.map(p => p.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
@@ -65,13 +72,14 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   }
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
-    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer), ...readEconomicMarketValue(databasePlayer), transferContext:context,
-      ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context), playStyleAvailability: readPlayStyleAvailability(databasePlayer, context) } : {}),
+    const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null
+    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+      ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context), playStyleAvailability: readPlayStyleAvailability(databasePlayer, context), eaAvailability: selectedAvailability(selected) } : {}),
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null
     const wage = manualWage(player.id, manual.get(player.id)) ?? researchWage(player.id, research.get(player.id))
-      ?? (withWage ? readGenericGameWage(databasePlayer, context) : undefined)
+      ?? (withWage ? readGenericGameWage(baseById.get(databasePlayer.id)!, context) : undefined)
     if (wage) player.wage = wage
     const selection = joint.get(databasePlayer.externalId ?? "")
     if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts }, context)) player.gameSalaryZero = true
@@ -86,6 +94,14 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     if (shown.club?.id) shown.club.asset = assets.clubs.get(shown.club.id) ?? null
     const membership = context === "GAME" ? selection && displayedGameMembership(selection.payload, selection.views.game) : selection?.payload.jointTransfer.real
     if (membership?.club?.league) shown.leagueAsset = assets.leagues.get(membership.club.league.id) ?? null
+    if (selected?.club) {
+      shown.club = player.club
+      shown.league = player.league
+      shown.leagueId = player.leagueId
+      shown.leagueSlug = player.leagueSlug
+      shown.leagueAsset = player.leagueAsset
+      shown.leagueLogoUrl = player.leagueLogoUrl
+    }
     return decorate(shown)
   })
 }
@@ -166,6 +182,7 @@ export async function getPlayers(
 ): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
+  const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map<string, JointSelection>()
   const { page, pageSize } = params
 
@@ -184,11 +201,11 @@ export async function getPlayers(
   if (params.fcIq !== undefined) {
     const ids = fcIqFilterIds(params.fcIq, params.membershipContext === 'REAL' || params.economicContext === 'REAL' ? 'REAL' : 'GAME')
     const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')
-    const candidates = ids.length ? await withPrismaReadOnly(prisma, tx => tx.player.findMany({ where: { externalId: { in: ids }, eaImportVisibility: 'PUBLIC' }, select: { externalId: true, dateOfBirth: true } })) : []
+    const candidates = ids.length ? await withPrismaReadOnly(prisma, tx => tx.player.findMany({ where: { externalId: { in: ids }, eaImportVisibility: 'PUBLIC' }, select: { id: true, externalId: true, dateOfBirth: true } })) : []
     fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => role.code === params.fcIq)).map(p => p.externalId!)
     where.externalId = { in: fcIqIds }
   }
-  if (!joint.size && !nativeNgfa && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
+  if (!joint.size && !nativeNgfa && !selection && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
     where.playStyles = { some: { playStyle: { code: params.playStyle }, ...(params.playStyleLevel ? { level: params.playStyleLevel } : {}) } }
@@ -302,9 +319,7 @@ export async function getPlayers(
      POTENTIAL
   ======================================== */
 
-  if (
-    params.minPotential !== undefined || params.maxPotential !== undefined
-  ) {
+  if (!selection && (params.minPotential !== undefined || params.maxPotential !== undefined)) {
     const existing = where.AND === undefined ? [] : Array.isArray(where.AND) ? where.AND : [where.AND]
     where.AND = [...existing, potentialWhere(params.minPotential, params.maxPotential)]
   }
@@ -418,6 +433,10 @@ export async function getPlayers(
     const { Prisma: FcIqSql } = await import('../app/generated/prisma/client')
     fcIqFilterSql = FcIqSql.sql`p."externalId"=ANY(${fcIqIds}::text[])`
   }
+  const selectionQuery = (catalogParams: GetPlayersParams, count = false) => potentialPageSql(catalogParams, scope,
+    params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
+  if (selection && !jointFilter && (params.parentClub || params.nationalTeam || params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
+    return { players: [], total: 0, page, pageSize, totalPages: 1 }
 
   if (economicsEnabled && hasEconomicFilters(params)) {
     const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')
@@ -429,9 +448,8 @@ export async function getPlayers(
       const derived = params.sort.startsWith('potential-') || params.sort.startsWith('value-')
       const select = { id: true, externalId: true, name: true, position: true, dateOfBirth: true, officialOverall: true, club: { select: { id: true } } } as const
       let candidates
-      if (derived) {
-        const ids = await tx.$queryRaw<{ id: string }[]>(potentialPageSql({ ...params, page: 1, pageSize: limit + 1 }, scope,
-          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql))
+      if (derived || selection) {
+        const ids = await tx.$queryRaw<{ id: string }[]>(selectionQuery({ ...params, page: 1, pageSize: limit + 1 }))
         const rows = await tx.player.findMany({ where: { id: { in: ids.map(r => r.id) } }, select })
         const byId = new Map(rows.map(r => [r.id, r]))
         candidates = ids.flatMap(r => byId.has(r.id) ? [byId.get(r.id)!] : [])
@@ -462,13 +480,12 @@ export async function getPlayers(
     databasePlayers,
   ] =
     await Promise.all([
-      prisma.player.count({
+      selection ? prisma.$queryRaw<{ total: number }[]>(selectionQuery(params, true)).then(rows => rows[0]?.total ?? 0) : prisma.player.count({
         where,
       }),
 
-      params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
-        const ids = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql(params, scope,
-          params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql))
+      selection || params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
+        const ids = await prisma.$queryRaw<{ id: string }[]>(selectionQuery(params))
         const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids.map(row => row.id) } }, include: playerInclude })
         const byId = new Map(rows.map(row => [row.id, row]))
         return ids.map(row => byId.get(row.id)!).filter(Boolean)
@@ -600,13 +617,14 @@ export const getPlayerBySlug = cache(async function getPlayerBySlug(
     return null
   }
 
-  const profile = mapDatabasePlayerProfile(databasePlayer)
-  if (profile.status === "incomplete") return profile
+  const clubs = await selectedClubBindings([databasePlayer])
+  const profile = mapDatabasePlayerProfile(selectedDatabasePlayer(databasePlayer, clubs))
+  if (profile.status === "incomplete") return { ...profile, eaAvailability: selectedAvailability(selectedEaPlayer(databasePlayer)) }
   // Reuse the same bounded native/joint reads as cards; do not query the pilot twice.
   const [player] = await mapPlayersWithBrandAssets([databasePlayer], false)
   const gameWage = readGenericGameWage(databasePlayer)
   if (gameWage) player.wage = gameWage
-  if (player.transferContexts?.game) return { status: "ready", player }
+  if (player.eaAvailability || player.transferContexts?.game) return { status: "ready", player }
   return { status: "ready", player: player.clubContexts ? { ...player,
     // Legacy league belongs to the legacy club projection, not this selected snapshot.
     league: null, leagueSlug: null, leagueAsset: null, leagueLogoUrl: null } : player }
