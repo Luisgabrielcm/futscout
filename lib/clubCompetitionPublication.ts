@@ -1,5 +1,6 @@
+import { clubCompetitionEdition } from "./clubCompetitionEdition"
 import { assertLaLiga2026Calendar } from "./clubCompetitionCalendar"
-import { approvedCompetitionIdentity, assertCompetitionIdentity } from "./clubCompetitionIdentity"
+import { approvedCompetitionIdentity, assertCompetitionIdentity, assertCompetitionTeamContexts } from "./clubCompetitionIdentity"
 import { competitionHash } from "./clubCompetitionIntegrity"
 import { readFixtureSnapshot, readStandingsSnapshot } from "./clubCompetitionSnapshot"
 import { prepareClubCompetition, type LocalClub } from "./clubCompetitionImport"
@@ -10,6 +11,7 @@ export type CompetitionPlan = {
   clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string; catalogLeagueId?: string; eaClubId?: string | null }[];
   standingsId: string; standingsHash: string; contentHash: string;
   identityBinding?: { id: string; hash: string };
+  editionState?: "SOURCE_CURRENT_AFTER_SCHEDULED_END";
 }
 export function prepareCompetitionPublication(input: {
   leagueId: string; leagueCountry: string; providerLeagueId: number; season: number; fetchedAt: Date;
@@ -18,7 +20,7 @@ export function prepareCompetitionPublication(input: {
   const prepared = prepareClubCompetition(input)
   const leagueResponse = (input.league as { response: { country: { name: string; code?: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
   const binding = approvedCompetitionIdentity(input.leagueId, input.providerLeagueId, input.season)
-  if (binding && (input.teams as {response:{team:{national?:boolean;country?:string}}[]}).response.some(row => row.team.national !== false || row.team.country !== binding.country.name)) throw Error("COMPETITION_TEAM_CONTEXT_CHANGED")
+  if (binding) assertCompetitionTeamContexts(binding, (input.teams as {response:{team:{id:number;national?:boolean;country?:string}}[]}).response)
   const identityBinding = binding ? assertCompetitionIdentity(binding, { localCountry: input.leagueCountry,
     sourceCountry: leagueResponse.country?.name, sourceCountryCode: leagueResponse.country?.code ?? null,
     teamIds: (input.teams as {response:{team:{id:number}}[]}).response.map(row => row.team.id), clubs: input.clubs }) : undefined
@@ -26,7 +28,8 @@ export function prepareCompetitionPublication(input: {
   const season = leagueResponse.seasons.find(row => row.year === input.season)
   const day = input.fetchedAt.toISOString().slice(0, 10)
   if (!season || season.current !== true || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
-      season.start > day || season.end < day || season.coverage?.standings !== true) throw Error("CURRENT_SEASON_COVERAGE_UNVERIFIED")
+      season.start > day || (season.end < day && binding?.allowCurrentAfterSeasonEnd !== true) || season.coverage?.standings !== true) throw Error("CURRENT_SEASON_COVERAGE_UNVERIFIED")
+  clubCompetitionEdition(input.season, season.start, season.end)
   const standingGroups = (prepared.standings.payload as {league:{standings:{all:{played:number}}[][]}}).league.standings
   const sourceFixtures = (input.fixtures as {response:{teams:{home:{id:number};away:{id:number}};fixture:{status:{short:string}}}[]}).response
   assertLaLiga2026Calendar(binding?.id, {groupSizes:standingGroups.map(group=>group.length),matches:sourceFixtures.map(row=>({homeId:row.teams.home.id,awayId:row.teams.away.id})),standingsPlayed:standingGroups.flat().reduce((sum,row)=>sum+row.all.played,0),completed:sourceFixtures.filter(row=>["FT","AET","PEN"].includes(row.fixture.status.short)).length})
@@ -36,7 +39,7 @@ export function prepareCompetitionPublication(input: {
     const fixtureHash = competitionHash(row.payload)
     return { ...row, fixtureHash, fixturesId: `cf-${competitionHash([row.clubId, input.providerLeagueId, input.season, row.providerTeamId, fixtureHash])}` }
   })
-  const base = { ...(identityBinding ? { identityBinding } : {}), version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
+  const base = { ...(identityBinding ? { identityBinding } : {}), ...(season.end < day ? {editionState: "SOURCE_CURRENT_AFTER_SCHEDULED_END" as const} : {}), version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
     providerLeagueId: input.providerLeagueId, season: input.season, seasonStart: season.start, seasonEnd: season.end,
     fetchedAt: input.fetchedAt.toISOString(), sourceHash: competitionHash([input.league, input.teams, input.standings, input.fixtures]),
     clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash, ...(binding ? {catalogLeagueId: binding.members.find(member => member.clubId === row.clubId)!.expectedCatalogLeagueId, eaClubId: binding.members.find(member => member.clubId === row.clubId)!.eaClubId} : {}) })).sort((a, b) => a.id.localeCompare(b.id)),

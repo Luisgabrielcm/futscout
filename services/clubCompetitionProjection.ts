@@ -1,3 +1,4 @@
+import { clubCompetitionEdition } from "../lib/clubCompetitionEdition"
 import { competitionIdentityByRef, sameCompetitionClub } from "../lib/clubCompetitionIdentity"
 import type { Prisma } from "../app/generated/prisma/client"
 import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
@@ -16,7 +17,7 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
   const binding = competitionIdentityByRef(plan.identityBinding)
   const day = now.toISOString().slice(0, 10)
   if (plan.leagueId !== leagueId || publication.id !== `cp-${contentHash}` || competitionHash(base) !== contentHash ||
-      !competitionFresh(new Date(plan.fetchedAt), now) || day < plan.seasonStart || day > plan.seasonEnd) return null
+      !competitionFresh(new Date(plan.fetchedAt), now) || day < plan.seasonStart || (day > plan.seasonEnd && (plan.editionState !== "SOURCE_CURRENT_AFTER_SCHEDULED_END" || binding?.allowCurrentAfterSeasonEnd !== true))) return null
   const identities = await tx.brandAssetIdentity.findMany({ where: { entityType: "LEAGUE", entityId: leagueId, provider: "api-football", status: "VERIFIED" }, select: { providerEntityId: true } })
   const club = await tx.club.findUnique({ where: { id: clubId }, select: { id: true, slug: true, externalId: true, leagueId: true, apiFootballId: true, eaImportVisibility: true } })
   const member = plan.clubs.find(row => row.id === clubId && row.apiFootballId === providerTeamId)
@@ -36,5 +37,5 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
   const groups = readStandingsSnapshot(standing.payload, plan.providerLeagueId, plan.season, providerTeamId)
   const fixtures = readFixtureSnapshot(fixture.payload, plan.providerLeagueId, plan.season, providerTeamId)
   if (!groups || !fixtures) return null
-  return { league, season: plan.season, providerLeagueId: plan.providerLeagueId, fetchedAt: new Date(plan.fetchedAt), groups, fixtures }
+  return { league, edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season, providerLeagueId: plan.providerLeagueId, fetchedAt: new Date(plan.fetchedAt), groups, fixtures }
 }

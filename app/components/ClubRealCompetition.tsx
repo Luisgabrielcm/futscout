@@ -17,10 +17,10 @@ const statuses: Record<string, [string, string]> = {
   FT: ["Encerrada", "Finished"], AET: ["Encerrada após prorrogação", "Finished after extra time"], PEN: ["Encerrada nos pênaltis", "Finished on penalties"],
   PST: ["Adiada", "Postponed"], CANC: ["Cancelada", "Cancelled"], ABD: ["Abandonada", "Abandoned"], AWD: ["Resultado administrativo", "Awarded"], WO: ["W.O.", "Walkover"], LIVE: ["Ao vivo", "Live"],
 }
-type Source = { season: number; providerLeagueId: number; fetchedAt: Date }
+type Source = { season: number; providerLeagueId: number; fetchedAt: Date; edition?: string }
 function SourceLine({ locale, data }: { locale: Locale; data: Source }) {
   const c = copy[locale]
-  return <p className={styles.source}>{c.real} · {c.season}: {realSeasonLabel(data.season, data.providerLeagueId)} · {c.updated}: {data.fetchedAt.toLocaleString(locale === "pt" ? "pt-BR" : "en-US", {timeZone:"UTC",dateStyle:"short",timeStyle:"short"})} UTC</p>
+  return <p className={styles.source}>{c.real} · {c.season}: {data.edition ?? realSeasonLabel(data.season, data.providerLeagueId)} · {c.updated}: {data.fetchedAt.toLocaleString(locale === "pt" ? "pt-BR" : "en-US", {timeZone:"UTC",dateStyle:"short",timeStyle:"short"})} UTC</p>
 }
 export function ClubStandings({ locale, data, teamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null }) {
   const c = copy[locale]

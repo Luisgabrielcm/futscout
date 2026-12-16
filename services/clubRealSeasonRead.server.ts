@@ -17,7 +17,7 @@ export async function getClubRealCompetitions(leagueId: string, clubId: string, 
             const head = await tx.clubCompetitionCurrent.findUnique({ where: { leagueId: realLeagueId } });
             if (!head?.publicationId)
                 return { primary: null, competitions: [] as VerifiedClubCompetition[] };
-            const primary: VerifiedClubCompetition = { providerLeagueId: base.providerLeagueId, season: base.season, name: base.league.name, type: 'League', fetchedAt: base.fetchedAt, fixtures: base.fixtures, standings: base.groups, edition: `${base.season}/${String(base.season + 1).slice(-2)}`, snapshotId: 'legacy:' + head.publicationId, withheld: 0 };
+            const primary: VerifiedClubCompetition = { providerLeagueId: base.providerLeagueId, season: base.season, name: base.league.name, type: 'League', fetchedAt: base.fetchedAt, fixtures: base.fixtures, standings: base.groups, edition: base.edition, snapshotId: 'legacy:' + head.publicationId, withheld: 0 };
             let extras: VerifiedClubCompetition[] = [];
             const schema = process.env.FUTSCOUT_PREVIEW_SCHEMA === 'squad1199_release_20261211' ? 'squad1199_release_20261211' : 'public', ref = `"${schema}"."ClubRealSeasonCurrent"`, present = await tx.$queryRaw<{
                 table: string | null;
