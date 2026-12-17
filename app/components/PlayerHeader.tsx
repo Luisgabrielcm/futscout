@@ -21,7 +21,7 @@ import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { careerEconomicCells, squadGameContractCell, type CareerEconomicView } from '../../lib/fc27Economics'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
-import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
+import { confirmedEconomicFreeAgent, freeAgentContractLabel, publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
   locale?: Locale
@@ -41,10 +41,11 @@ export default function PlayerHeader({ locale = "pt",
   careerEconomics,
 }: PlayerHeaderProps) {
   const gameEconomicsExcluded = zeroGameFreeAgentEconomics(player, "GAME")
-  const zeroGameEconomics = !careerEconomics?.active && gameEconomicsExcluded
-  const selectedGame = careerEconomics?.active && !careerEconomics.view?.squadContractYear ? careerEconomics.view : undefined
+  const freeAgent = confirmedEconomicFreeAgent(player, 'GAME')
+  const zeroGameEconomics = freeAgent || !careerEconomics?.active && gameEconomicsExcluded
+  const selectedGame = !freeAgent && careerEconomics?.active && !careerEconomics.view?.squadContractYear ? careerEconomics.view : undefined
   const unknownGameFields = !!careerEconomics?.active && !selectedGame && gameEconomicsExcluded
-  const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
+  const zeroSalary = freeAgent || !careerEconomics?.active && zeroGameSalary(player, "GAME")
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
   const squadContract = careerEconomics?.active && !economicOverlay?.contract && !gameEconomicsExcluded
@@ -163,7 +164,7 @@ export default function PlayerHeader({ locale = "pt",
         <dl className="careerFields" data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined} aria-label={visualText(locale, "economicData")} style={{ gridColumn: "1 / -1" }}>
           <div>
             <dt>{visualText(locale, "marketValue")}</dt>
-            <dd className="playerHeaderMarketValue">{player.marketValue !== null
+            <dd className="playerHeaderMarketValue">{freeAgent ? formatCurrency(0, locale) : player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
               : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}</dd>
           </div>
@@ -177,7 +178,7 @@ export default function PlayerHeader({ locale = "pt",
             </dd></div>
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
           </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? freeAgentContractLabel(locale) : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}
             {differentRosterYear !== null && <small className="careerEconomicSource">
               {locale === 'pt' ? 'Ano no elenco oficial' : 'Year in the official squad'} {native?.contractRosterVersion ?? native?.rosterVersion} <span data-squad-contract-year={differentRosterYear}>{differentRosterYear}</span>
             </small>}

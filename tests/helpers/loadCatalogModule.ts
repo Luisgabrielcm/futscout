@@ -115,7 +115,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/officialGameVisuals')) return officialGameVisuals
     if (name.endsWith('/nativeRunStyles1199')) return nativeRunStyles
     if (name.endsWith('/publicPlayerRead')) return publicPlayerRead
-    if (name.endsWith('/selectedEaCatalog.server')) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
+    if (name.endsWith('/selectedEaCatalog.server')) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null, selectedRosterMembership: () => undefined }
     if (name.endsWith('/selectedEaPlayerRead')) return { selectedAvailability: () => undefined, selectedClubBindings: async () => new Map(),
       selectedDatabasePlayer: (player: unknown) => player, selectedKeeper: () => null }
     if (name.endsWith('/EaAvailability')) return loadCatalogModule('app/components/EaAvailability.tsx', {})

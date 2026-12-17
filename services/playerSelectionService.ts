@@ -1,5 +1,5 @@
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
-import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedKeeper, selectedClubBindings } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
 import "server-only"
@@ -59,35 +59,35 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const row = bySlug.get(slug)
     if (!row) return []
     const game = selectedEaPlayer(row)
+    const gameRosterMembership = selectedRosterMembership(game)
     const selectedClub = game?.club && selectedClubs.get(game.club.eaId)
     const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
     const gameSalaryZero = zeroGameSalary({ transferContexts: joint.get(row.externalId ?? "")?.views,
-      clubContexts: native.get(row.externalId ?? "") }, "GAME")
+      clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")
     return [{
-      id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: row.position,
+      id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: game?.position ?? row.position,
       fcIq: readFcIq(row, 'GAME'),
       playStyleAvailability: readPlayStyleAvailability(row, 'GAME'),
       ...(native.has(row.externalId ?? "") ? { clubContexts: native.get(row.externalId!) } : {}),
       ...(wage ? { wage } : {}),
+      ...(gameRosterMembership ? { gameRosterMembership } : {}),
       ...(gameSalaryZero ? { gameSalaryZero: true } : {}),
       ...(fc27PublicationReady(FC27_POLICY) ? { careerEconomicCells: projectFC27PublicEconomics("GAME", fc27.get(row.id), manual.get(row.id), research.get(row.id), wage, row.id, locale, false,
-        zeroGameFreeAgentEconomics({ transferContexts: joint.get(row.externalId ?? "")?.views, clubContexts: native.get(row.externalId ?? "") }, "GAME")).cells } : {}),
+        zeroGameFreeAgentEconomics({ transferContexts: joint.get(row.externalId ?? "")?.views, clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")).cells } : {}),
       club: row.club?.name ?? null, age: calculateAge(game?.gameBirthDate ? new Date(game.gameBirthDate) : row.dateOfBirth),
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),
       nationality: game?.gameNationality ?? row.nationality,
       clubAsset: joint.get(row.externalId ?? "")?.views.game?.playingClub ? officialGameClubAsset(joint.get(row.externalId ?? "")!.views.game!.playingClub!) : row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
-      secondaryPosition: row.secondaryPosition, secondaryPositions: row.secondaryPositions,
-      image: row.imageUrl ?? officialGamePortrait(row.externalId??undefined,row.dateOfBirth?.toISOString().slice(0,10))?.src ?? undefined, baseOverall: row.officialOverall,
+      secondaryPosition: game?.position ? game.positions[0] ?? null : row.secondaryPosition,
+      secondaryPositions: game?.position ? game.positions : row.secondaryPositions,
+      image: row.imageUrl ?? officialGamePortrait(row.externalId??undefined,row.dateOfBirth?.toISOString().slice(0,10))?.src ?? undefined, baseOverall: game?.overall ?? row.officialOverall,
       dynamicOverall: row.dynamicOverall, ...readFutscoutPotential(row),
       ...readEconomicMarketValue(row),
-      form: row.form, valueTrend: null, attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes,
-      playStyles: mapPlayStyles(row.playStyles ?? []),
+      form: row.form, valueTrend: null,
       ...(game ? {
-        eaAvailability: selectedAvailability(game), baseOverall: game.overall ?? row.officialOverall,
+        eaAvailability: selectedAvailability(game),
         potential: game.potential ?? readFutscoutPotential(row).potential,
-        position: game.position ?? row.position, secondaryPosition: game.position ? game.positions[0] ?? null : row.secondaryPosition,
-        secondaryPositions: game.position ? game.positions : row.secondaryPositions,
         attributes: game.position === 'GOL' ? null : game.gameAttributesAuthoritative ? {
           pace: game.attributes.pace ?? null, shooting: game.attributes.shooting ?? null, passing: game.attributes.passing ?? null,
           dribbling: game.attributes.dribbling ?? null, defending: game.attributes.defending ?? null, physical: game.attributes.physical ?? null,
@@ -95,8 +95,8 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
         goalkeeperAttributes: selectedKeeper(game) ?? (game.gameAttributesAuthoritative ? null : row.goalkeeperAttributes),
         playStyles: selectedGameStyles(game) ?? (game.playStyles === 'UNCHANGED' ? mapPlayStyles(row.playStyles ?? []) : []),
         ...(game.club ? { club: selectedClub ? selectedClub.name : game.club.name,
-          clubAsset: selectedClub ? officialGameClubAsset(selectedClub) : null } : {})
-      } : {}),
+          clubAsset: selectedClub ? officialGameClubAsset(selectedClub) : null } : game.gameFreeAgent ? { club: null, clubAsset: null } : {})
+      } : { attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes, playStyles: mapPlayStyles(row.playStyles ?? []) }),
     }]
   })
 }

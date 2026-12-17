@@ -13,6 +13,7 @@ export type SelectedPlayer = {
   id: string; slug: string; name: string; position: string
   wage?: import("../lib/wagePublication").PublishedWage
   gameSalaryZero?: boolean
+  gameRosterMembership?: 'NG_FA' | 'CLUB'
   careerEconomicCells?: import("../lib/fc27Economics").CareerEconomicCells
   playStyles?: import("./player").PlayerPlayStyle[]
   goalkeeperAttributes?: import("../types/goalkeeperAttributes").GoalkeeperAttributeValues | null

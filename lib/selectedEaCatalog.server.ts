@@ -14,6 +14,7 @@ export type SelectedEaRow = {
   gameShirtName?: string
   gameNationalTeams?: NativeNationalTeam[]
   gameLoan?: NativeGameLoan | null
+  gameFreeAgent?: true
   available: boolean
   lastVersion: string
   observedAt: string
@@ -84,6 +85,10 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
         !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
         !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
         !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
+    if (row.gameFreeAgent !== undefined && (row.gameFreeAgent !== true || !row.available ||
+        row.lastVersion !== data.version || row.club !== null || row.gameLoan !== null ||
+        row.contractUntilYear !== undefined || row.careerMoney !== undefined || row.squadWeeklyWageEur !== undefined))
+      throw Error('EA_CATALOG_FREE_AGENT_EVIDENCE')
     if (row.gameTraitFlags !== undefined && (!Array.isArray(row.gameTraitFlags) || row.gameTraitFlags.length !== 4 ||
         row.gameTraitFlags.some(flag => !Number.isInteger(flag) || flag < -2147483648 || flag > 4294967295))) throw Error('EA_CATALOG_GAME_TRAITS')
     if (row.gameBirthDate !== undefined && !validGameBirthDate(row.gameBirthDate)) throw Error('EA_CATALOG_GAME_BIRTH_DATE')
@@ -116,6 +121,11 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
   }
   cached = { binding, data }
   return data
+}
+
+export function selectedRosterMembership(row: SelectedEaRow | null): 'NG_FA' | 'CLUB' | undefined {
+  if (!row?.available) return undefined
+  return row.gameFreeAgent ? 'NG_FA' : row.club ? 'CLUB' : undefined
 }
 
 export function selectedEaPlayer(player: { id?: string; externalId?: string | null; dateOfBirth?: Date | null }) {

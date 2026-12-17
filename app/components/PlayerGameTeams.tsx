@@ -1,3 +1,4 @@
+import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
 import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
 import { getCountryFlag } from "../../lib/countryFlags"
@@ -32,8 +33,10 @@ const confederations: Record<string, string> = {
 export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
   const pt = locale === "pt"
   const selectedClub = player.eaAvailability && player.nativeGameProfile?.gameClub
-  const game = selectedClub ? undefined : player.transferContexts?.game
-  const context = selectedClub ? undefined : player.clubContexts?.game
+  const isFreeAgent = confirmedEconomicFreeAgent(player, "GAME")
+  const selectedMembership = selectedClub || player.gameRosterMembership === "NG_FA"
+  const game = selectedMembership ? undefined : player.transferContexts?.game
+  const context = selectedMembership ? undefined : player.clubContexts?.game
   const club = game ? game.playingClub : context ? context.club : player.club
   const projected = game?.playingClub as BoundClub | null | undefined
   const sameClub = club != null && player.club != null && (club === player.club || ("id" in club && club.id != null && club.id === player.club.id))
@@ -41,7 +44,6 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const leagueName = league?.name ?? (sameClub ? player.league : null)
   const clubHref = entityHref(locale, "clubes", projected?.slug ?? (sameClub ? player.club?.slug : null))
   const leagueHref = entityHref(locale, "ligas", league?.slug ?? (sameClub ? player.leagueSlug : null))
-  const isFreeAgent = game ? game.clubState === "FREE_AGENT" : context ? context.status === "NG_FA" : player.gameRosterMembership === "NG_FA"
   const clubName = club?.name ?? (selectedClub ? selectedClub.name : undefined) ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
   const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>

@@ -3,13 +3,20 @@ import { catalogEconomics } from './fc27CatalogEconomics'
 import type { ManualEconomic } from '../services/adminEconomic.server'
 import type { ResearchEconomic } from '../services/researchEconomicRead.server'
 import type { PublishedWage } from './wagePublication'
-import { publicEconomicOverlay, publicClause, publicContractUntil } from './publicEconomicOverlay'
+import { formatCurrency } from '../utils/formatCurrency'
+import { freeAgentContractLabel, publicEconomicOverlay, publicClause, publicContractUntil } from './publicEconomicOverlay'
 
 // Retirement must come from an already validated Real membership projection,
 // never from save absence, an empty club, licensing or the salary amount.
 export function projectFC27PublicEconomics(context: 'GAME' | 'REAL', game: CareerEconomicView | undefined,
   manual: ManualEconomic | undefined, research: ResearchEconomic | undefined, wage: PublishedWage | undefined,
-  id: string, locale: 'pt' | 'en', retiredConfirmed = false, gameEconomicsExcluded = false) {
+  id: string, locale: 'pt' | 'en', retiredConfirmed = false, gameEconomicsExcluded = false, freeAgentConfirmed = false) {
+  if (freeAgentConfirmed) {
+    const source = locale === 'pt' ? 'Agente livre confirmado' : 'Confirmed free agent'
+    const zero = formatCurrency(0, locale)
+    return { weeklyEur: 0, contractYear: null, clauseEur: 0,
+      cells: { salary: { value: zero, source }, contract: { value: freeAgentContractLabel(locale), source }, clause: { value: zero, source } } }
+  }
   const result = catalogEconomics(context, game, manual, wage, id, locale)
   // When the save has no eligible row, the Game profile already retains this
   // published overlay unless its existing Game binding excludes these fields.

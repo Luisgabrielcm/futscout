@@ -43,7 +43,7 @@ export function selectedDatabasePlayer<T extends DatabasePlayer>(base: T, clubs:
   const row = selectedEaPlayer(base)
   if (!row) return base
   const keeper = selectedKeeper(row)
-  const club = row.club ? clubs.get(row.club.eaId) ?? (base.club?.externalId === row.club.eaId ? base.club : null) : base.club
+  const club = row.club ? clubs.get(row.club.eaId) ?? (base.club?.externalId === row.club.eaId ? base.club : null) : row.gameFreeAgent ? null : base.club
   return {
     ...base, officialOverall: row.overall ?? base.officialOverall, potential: row.potential ?? base.potential,
     position: row.position ?? base.position, secondaryPosition: row.position ? row.positions[0] ?? null : base.secondaryPosition,

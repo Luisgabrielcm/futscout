@@ -6,7 +6,7 @@ import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
-import { zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
+import { confirmedEconomicFreeAgent, zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 
 import Link from "next/link"
 
@@ -26,7 +26,7 @@ type PlayerCardProps = {
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
   transferContext?: "GAME" | "REAL"
-  gameRosterMembership?: 'NG_FA'
+  gameRosterMembership?: 'NG_FA' | 'CLUB'
   gameSalaryZero?: boolean
   locale?: Locale
   id?: string
@@ -96,11 +96,13 @@ export default function PlayerCard({ locale = "pt",
   marketValue,
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
-  const zeroGameEconomics = zeroGameFreeAgentEconomics({ transferContexts, clubContexts }, transferContext)
-  const zeroSalary = !careerEconomicCells?.salary && zeroGameSalary({ transferContexts, clubContexts, gameSalaryZero }, transferContext)
+  const membership = { transferContexts, clubContexts, gameRosterMembership }
+  const freeAgent = confirmedEconomicFreeAgent(membership, transferContext)
+  const zeroGameEconomics = freeAgent || zeroGameFreeAgentEconomics(membership, transferContext)
+  const zeroSalary = freeAgent || !careerEconomicCells?.salary && zeroGameSalary({ ...membership, gameSalaryZero }, transferContext)
   const observedSalary = zeroSalary ? null : displaySalary(salary, locale)
   const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
-  const careerSalary = careerEconomicCells?.salary?.value
+  const careerSalary = freeAgent ? undefined : careerEconomicCells?.salary?.value
   const salaryValue = careerSalary ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
   const compactSalary = withoutWeeklyUnit(salaryValue)
   /* ======================================
@@ -113,7 +115,7 @@ export default function PlayerCard({ locale = "pt",
       : t(locale, "Idade não informada")
 
   const playerClub =
-    (transferContext === "REAL" ? transferContexts?.real?.clubLabel : eaAvailability ? club : transferContexts?.game?.clubLabel) ??
+    (freeAgent ? (locale === 'pt' ? 'Agente livre' : 'Free agent') : transferContext === "REAL" ? transferContexts?.real?.clubLabel : eaAvailability ? club : transferContexts?.game?.clubLabel) ??
     (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
     (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
@@ -198,7 +200,7 @@ export default function PlayerCard({ locale = "pt",
           <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
           <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
           <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
-            <strong className="marketValue">{marketValue !== null ? formatCurrency(marketValue, locale) : "—"}</strong>
+            <strong className="marketValue">{freeAgent ? formatCurrency(0, locale) : marketValue !== null ? formatCurrency(marketValue, locale) : "—"}</strong>
           </div>
           <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
         </div>

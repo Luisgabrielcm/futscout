@@ -43,8 +43,8 @@ import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
 import { readGenericGameWage } from "../lib/genericGameWage.server"
-import { zeroGameSalary, zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
-import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { confirmedEconomicFreeAgent, zeroGameSalary, zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
+import { selectedEaCatalog, selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
 
@@ -78,17 +78,19 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
       ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context), playStyleAvailability: readPlayStyleAvailability(databasePlayer, context), eaAvailability: selectedAvailability(selected) } : {}),
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
+    const membershipEvidence = selectedRosterMembership(selected)
+    if (membershipEvidence) player.gameRosterMembership = membershipEvidence
     if (player.club && databasePlayer.club?.id) player.club.asset = assets.clubs.get(databasePlayer.club.id) ?? null
     if (databasePlayer.club?.league.id) player.leagueAsset = assets.leagues.get(databasePlayer.club.league.id) ?? null
     const wage = manualWage(player.id, manual.get(player.id)) ?? researchWage(player.id, research.get(player.id))
       ?? (withWage ? readGenericGameWage(baseById.get(databasePlayer.id)!, context) : undefined)
     if (wage) player.wage = wage
     const selection = joint.get(databasePlayer.externalId ?? "")
-    if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts }, context)) player.gameSalaryZero = true
+    if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts, gameRosterMembership: player.gameRosterMembership }, context)) player.gameSalaryZero = true
     const decorate = (shown: Player) => {
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
-        zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts }, "GAME")).cells
+        zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts, gameRosterMembership: shown.gameRosterMembership }, "GAME"), confirmedEconomicFreeAgent(shown, context)).cells
       const knownStyles = selectedGameStyles(selected)
       const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
       if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual
@@ -102,7 +104,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     if (shown.club?.id) shown.club.asset = assets.clubs.get(shown.club.id) ?? null
     const membership = context === "GAME" ? selection && displayedGameMembership(selection.payload, selection.views.game) : selection?.payload.jointTransfer.real
     if (membership?.club?.league) shown.leagueAsset = assets.leagues.get(membership.club.league.id) ?? null
-    if (selected?.club) {
+    if (selected?.club || selected?.gameFreeAgent) {
       shown.club = player.club
       shown.league = player.league
       shown.leagueId = player.leagueId
@@ -443,7 +445,7 @@ export async function getPlayers(
   }
   const selectionQuery = (catalogParams: GetPlayersParams, count = false) => potentialPageSql(catalogParams, scope,
     params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
-  if (selection && !jointFilter && (params.parentClub || params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
+  if (selection && !jointFilter && (params.parentClub || !nativeNgfa && params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
     return { players: [], total: 0, page, pageSize, totalPages: 1 }
 
   if (economicsEnabled && hasEconomicFilters(params)) {
@@ -469,7 +471,9 @@ export async function getPlayers(
         ? await (await import('./playerClubContexts')).readPlayerClubContextsBatch(economicNativeIds, tx) : new Map()
       const values = await readCatalogEconomics(tx, candidates.map(p => ({ ...p,
         retiredConfirmed: joint.get(p.externalId ?? "")?.views.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
-        gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? "") }, "GAME"),
+        gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
+        freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: joint.get(p.externalId ?? "")?.views,
+          clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, params.economicContext ?? 'GAME'),
       })), params.economicContext ?? 'GAME', scope?.locale)
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
       if (economicSort(params.sort)) matches.sort((a, b) => compareCatalogEconomics(values.get(a.id), values.get(b.id), params.sort))

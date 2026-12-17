@@ -21,10 +21,18 @@ export function projectNativeGameContext(input: NativeInput) {
     row.isinternationalleague === 1 && row.iswomencompetition === 0).map(row => row.leagueid))
   const internationalTeams = new Set(nativeTable(input, 'leagueteamlinks').filter(row =>
     internationalLeagues.has(row.leagueid)).map(row => String(row.teamid)))
+  const freeAgentTeam = '111592'
+  const freeAgentLeague = 382
+  const freeAgentScope = teams.has(freeAgentTeam) && nativeTable(input, 'leagueteamlinks').some(row =>
+    String(row.teamid) === freeAgentTeam && row.leagueid === freeAgentLeague)
+  const freeAgentLinks = new Map<string, number>()
+  const conflictingMembership = new Set<string>()
   const national = new Map<string, Map<string, NativeNationalTeam>>()
   const ambiguousNational = new Set<string>()
   for (const row of nativeTable(input, 'teamplayerlinks')) {
     const id = String(row.playerid), teamId = String(row.teamid)
+    if (teamId === freeAgentTeam) freeAgentLinks.set(id, (freeAgentLinks.get(id) ?? 0) + 1)
+    else if (!internationalTeams.has(teamId)) conflictingMembership.add(id)
     if (!internationalTeams.has(teamId)) continue
     const team = teams.get(teamId)
     const memberships = national.get(id) ?? new Map<string, NativeNationalTeam>()
@@ -57,6 +65,8 @@ export function projectNativeGameContext(input: NativeInput) {
       gameShirtName: validLabel(names.get(row.playerjerseynameid)),
       gameNationalTeams: ambiguousNational.has(eaId) ? undefined : [...(national.get(eaId)?.values() ?? [])],
       gameLoan: loans.has(eaId) ? loans.get(eaId) : null,
+      gameFreeAgent: freeAgentScope && freeAgentLinks.get(eaId) === 1 &&
+        !conflictingMembership.has(eaId) && !loans.has(eaId) ? true as const : undefined,
     }
   }
 }

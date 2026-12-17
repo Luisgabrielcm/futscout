@@ -12,6 +12,7 @@ import PlayerRealHistory from "../../../../components/PlayerRealHistory"
 import PlayerSeasonStatistics from "../../../../components/PlayerSeasonStatistics"
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
+import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
 
@@ -25,7 +26,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const portrait = recoveredRealPortrait(originalPlayer)
   const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
-  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, presentation: "header", realMarketValue: player.realMarketValue, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
+  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
 
   return <main className="playerPage playerRealLifePage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>

@@ -16,9 +16,10 @@ import { projectFC27PublicEconomics } from '../../lib/fc27PublicProjection'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 
-export default async function PlayerPublishedEconomics({ playerId, eaId, locale, retiredConfirmed = false, presentation = "section", realMarketValue }: {
-  playerId: string; eaId?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]
+export default async function PlayerPublishedEconomics({ playerId, eaId, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue }: {
+  playerId: string; eaId?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; freeAgentConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]
 }) {
+  if (freeAgentConfirmed && presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue} freeAgent />
   const existingAllowed = canReadRealEconomics(eaId, globalThis.process?.env ?? {})
   const game = await readFC27Economics(playerId, 'REAL')
   const retired = retiredConfirmed && fc27PublicationReady(FC27_POLICY)

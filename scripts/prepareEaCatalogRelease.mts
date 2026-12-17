@@ -223,7 +223,7 @@ async function main() {
     preserveNativeEconomics(previousSelection?.players[eaId], row)
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
-      const officialAvailable = !!row.club || (game.fields.club as { eaTeamId: number }[]).some(membership => membership.eaTeamId === 111592)
+      const officialAvailable = !!row.club || row.gameFreeAgent === true
       if (row.available && officialAvailable && row.gameName && row.position && row.overall && row.potential) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
         photo: officialGamePortrait(eaId, row.birthDate)?.src ?? recoveredRealPortrait({ eaId, dateOfBirth: row.birthDate })?.src ?? null })
     } else selected.players[eaId] = row

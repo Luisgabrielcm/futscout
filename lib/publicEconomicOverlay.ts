@@ -8,30 +8,45 @@ import type { JointTransferViews } from "./jointTransferContexts"
 
 export type PublicEconomicOverlay = { contract?: ResearchContract; clause?: ClausePayload }
 
-/** Salary-only display policy. REAL remuneration and all persisted economics remain untouched. */
-export function zeroGameSalary(player: Parameters<typeof zeroGameFreeAgentEconomics>[0] & { gameSalaryZero?: boolean },
-  context = player.transferContext ?? "GAME"): boolean {
-  if (context !== "GAME") return false
-  if (player.gameSalaryZero === true) return true
-  const views = player.transferContexts
-  if (views?.real && ["FREE_AGENT", "RETIRED"].includes(views.real.clubState)) return true
-  if (player.clubContexts?.real && ["FREE_AGENT", "RETIRED"].includes(player.clubContexts.real.status)) return true
-  if (views?.game && ["FREE_AGENT", "NOT_IN_SQUAD", "RETIRED"].includes(views.game.clubState)) return true
-  if (player.clubContexts?.game.status === "NG_FA") return true
-  return zeroGameFreeAgentEconomics(player, context)
+type MembershipEvidence = {
+  transferContexts?: JointTransferViews
+  clubContexts?: ClubContexts
+  transferContext?: "GAME" | "REAL"
+  gameRosterMembership?: "NG_FA" | "CLUB"
 }
 
-/** Display-only GAME rule. Never overwrite the REAL economic record or infer free agency from a missing club. */
-export function zeroGameFreeAgentEconomics(player: {
-  transferContexts?: JointTransferViews; clubContexts?: ClubContexts; transferContext?: "GAME" | "REAL"
-}, context = player.transferContext ?? "GAME"): boolean {
+export function confirmedEconomicFreeAgent(player: MembershipEvidence, context = player.transferContext ?? "GAME"): boolean {
+  if (context === "REAL") {
+    const real = player.transferContexts?.real
+    if (real) return real.clubState === "FREE_AGENT" && real.playingClub === null
+    return player.clubContexts?.real?.status === "FREE_AGENT" && player.clubContexts.real.club === null
+  }
+  if (player.gameRosterMembership) return player.gameRosterMembership === "NG_FA"
+  const game = player.transferContexts?.game
+  if (game) return game.clubState === "FREE_AGENT" && game.playingClub === null
+  return player.clubContexts?.game.status === "NG_FA" && player.clubContexts.game.club === null
+}
+
+export function freeAgentContractLabel(locale: "pt" | "en"): string {
+  return locale === "pt" ? "Sem contrato de clube" : "No club contract"
+}
+
+/** Display policy only. A REAL free agent can still have a GAME club. */
+export function zeroGameSalary(player: MembershipEvidence & { gameSalaryZero?: boolean }, context = player.transferContext ?? "GAME"): boolean {
   if (context !== "GAME") return false
+  if (player.gameRosterMembership === "CLUB") return false
+  if (player.gameSalaryZero === true || zeroGameFreeAgentEconomics(player, context)) return true
+  const views = player.transferContexts
+  if (views?.game && ["NOT_IN_SQUAD", "RETIRED"].includes(views.game.clubState)) return true
+  return views?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED"
+}
+
+export function zeroGameFreeAgentEconomics(player: MembershipEvidence, context = player.transferContext ?? "GAME"): boolean {
+  if (context !== "GAME" || player.gameRosterMembership === "CLUB") return false
+  if (confirmedEconomicFreeAgent(player, context)) return true
   const views = player.transferContexts
   if (typeof views?.gameEconomicsZero === "boolean") return views.gameEconomicsZero
-  if (views?.game?.displayContext === "FUTSCOUT_PROJECTED" && views.game.clubState === "NOT_IN_SQUAD" && views.game.playingClub === null) return true
-  if (views?.game) return views.game.clubState === "FREE_AGENT" && views.game.playingClub === null &&
-    views.real?.clubState === "CLUB" && views.real.playingClub !== null
-  return player.clubContexts?.game.status === "NG_FA" && player.clubContexts.real?.status === "CLUB" && player.clubContexts.real.club !== null
+  return views?.game?.displayContext === "FUTSCOUT_PROJECTED" && views.game.clubState === "NOT_IN_SQUAD" && views.game.playingClub === null
 }
 
 export function publicEconomicOverlay(manual: ManualEconomic | undefined, research: ResearchEconomic | undefined): PublicEconomicOverlay {

@@ -1,17 +1,19 @@
+import { formatCurrency } from "../../utils/formatCurrency"
+import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
 import type { ReactNode } from "react"
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
 import { localeTags, type Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 
-export function RealEconomicSummary({ locale, value, salary, salaryEstimated = false, contract, clause }: {
-  locale: Locale; value: PlayerRealLifeProfile["realMarketValue"]; salary?: ReactNode; salaryEstimated?: boolean; contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean
+export function RealEconomicSummary({ locale, value, salary, salaryEstimated = false, contract, clause, freeAgent = false }: {
+  locale: Locale; value: PlayerRealLifeProfile["realMarketValue"]; salary?: ReactNode; salaryEstimated?: boolean; contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean; freeAgent?: boolean
 }) {
   const en = locale === "en"
-  return <dl className="careerFields realHeaderEconomics" aria-label={en ? "Real-world economic data" : "Dados econômicos da Vida real"}>
-    <div><dt id="real-market-title">{en ? "Market value" : "Valor de mercado"}</dt><dd><PlayerRealMarketValue locale={locale} value={value} compact /></dd></div>
-    <div><dt>{en ? "Weekly salary" : "Salário semanal"}</dt><dd>{salary ?? "—"}{salary && salaryEstimated && <small className="realEconomicQualifier">{en ? "Estimated" : "Estimado"}</small>}</dd></div>
-    <div><dt>{en ? "Contract until" : "Contrato até"}</dt><dd>{contract ?? "—"}</dd></div>
-    <div><dt>{en ? "Release clause" : "Cláusula de rescisão"}</dt><dd>{clause ?? "—"}</dd></div>
+  return <dl className="careerFields realHeaderEconomics" data-real-economics={freeAgent ? "free-agent-zeroed" : undefined} aria-label={en ? "Real-world economic data" : "Dados econômicos da Vida real"}>
+    <div><dt id="real-market-title">{en ? "Market value" : "Valor de mercado"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : <PlayerRealMarketValue locale={locale} value={value} compact />}</dd></div>
+    <div><dt>{en ? "Weekly salary" : "Salário semanal"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : salary ?? "—"}{!freeAgent && salary && salaryEstimated && <small className="realEconomicQualifier">{en ? "Estimated" : "Estimado"}</small>}</dd></div>
+    <div><dt>{en ? "Contract until" : "Contrato até"}</dt><dd>{freeAgent ? freeAgentContractLabel(locale) : contract ?? "—"}</dd></div>
+    <div><dt>{en ? "Release clause" : "Cláusula de rescisão"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : clause ?? "—"}</dd></div>
   </dl>
 }
 
