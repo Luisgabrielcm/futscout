@@ -17,6 +17,7 @@ import { publishRedStarReceipt } from '../services/redStarReceipt'
 import { gameTraitFlags } from '../lib/gameTraitFlags'
 import { isNativeRepresentativeTeam, projectNativeGameContext } from '../lib/eaNativeGameContext'
 import { compareNativeTables } from '../lib/eaNativeStructuralDiff.mjs'
+import { applyReviewedPreliminaryBatch, type ReviewedPreliminaryBatch } from '../lib/preliminaryMarket'
 
 const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
 const read = async <T,>(file: string): Promise<T> => JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, ''))
@@ -221,12 +222,28 @@ async function main() {
     }
     applyReviewedEconomics?.(eaId, rawRow, row)
     preserveNativeEconomics(previousSelection?.players[eaId], row, bounded(rawRow.contractvaliduntil, 2000, 2120) ?? undefined)
+    const prior = previousSelection?.players[eaId]
+    if (previousSelection?.sourceSha256 === current.sha256 && prior?.preliminaryMarket && row.available &&
+        !row.gameFreeAgent && row.playerId === prior.playerId && row.club?.eaId === prior.preliminaryMarket.eaClubId &&
+        (row.gameBirthDate ?? row.birthDate) === (prior.gameBirthDate ?? prior.birthDate) &&
+        !row.careerMoney?.MARKET_VALUE && !row.careerScouting?.displayedXvt) {
+      row.preliminaryMarket = prior.preliminaryMarket
+    }
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
       const officialAvailable = !!row.club || row.gameFreeAgent === true
       if (row.available && officialAvailable && row.gameName && row.position && row.overall && row.potential) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
         photo: officialGamePortrait(eaId, row.birthDate)?.src ?? recoveredRealPortrait({ eaId, dateOfBirth: row.birthDate })?.src ?? null })
     } else selected.players[eaId] = row
+  }
+
+  const preliminaryFile = process.env.EA_REVIEWED_PRELIMINARY_FILE
+  const preliminaryHash = process.env.EA_REVIEWED_PRELIMINARY_SHA256
+  if (preliminaryFile || preliminaryHash) {
+    if (!preliminaryFile || !/^[a-f0-9]{64}$/.test(preliminaryHash ?? '')) throw Error('EA_RELEASE_PRELIMINARY_BINDING')
+    const payload = await fs.readFile(preliminaryFile)
+    if (sha256(payload) !== preliminaryHash) throw Error('EA_RELEASE_PRELIMINARY_HASH')
+    applyReviewedPreliminaryBatch(selected, JSON.parse(payload.toString()) as ReviewedPreliminaryBatch)
   }
 
   const queue = Object.values(staged.state.tasks).filter(task => task.revision === snapshot.id && task.status === 'READY').map(task => {
