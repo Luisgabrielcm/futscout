@@ -82,5 +82,21 @@
       "identitySource": "https://www.legab.it/seriebkt/squadra/juve-stabia",
       "club": "SS Juve Stabia"
     }
+  },
+  {
+    "eaId": "80520",
+    "playerId": "22aca982-3f8c-47c9-9292-186cdf32bf94",
+    "birthDate": "2008-06-26",
+    "contract": {
+      "expiresYear": 2027,
+      "expiresMonth": 12,
+      "precision": "MONTH",
+      "context": "REAL",
+      "club": "Club Atlético Lanús",
+      "source": "https://clublanus.com/renovacion-contractual-de-thomas-de-martis/",
+      "sourceDate": "2025-04-18",
+      "identitySource": "https://www.parmacalcio1913.com/en/main-news/thomas-de-martis-joins-parma-calcio/",
+      "loanLender": true
+    }
   }
 ]

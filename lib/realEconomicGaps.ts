@@ -1,18 +1,24 @@
 import type { CareerEconomicCells, EconomicCell } from './fc27Economics'
+import { formatResearchContract } from './researchContractPresentation'
 
 export type VerifiedClubContract = Readonly<{
   playerId: string
   eaId: string
-  contract: Readonly<{ expiresYear: number; context: string; precision: string; club: string; source: string }>
+  contract: Readonly<{ expiresYear: number; expiresMonth?: number; loanLender?: boolean; context: string; precision: string; club: string; source: string }>
 }>
 
 export function verifiedClubContractCell(entry: VerifiedClubContract | undefined, playerId: string,
   eaId: string | null | undefined, locale: 'pt' | 'en'): EconomicCell | null {
   if (!entry || entry.playerId !== playerId || entry.eaId !== eaId) return null
-  const { context, precision, club, source, expiresYear } = entry.contract
-  if (context !== 'REAL' || precision !== 'YEAR' || !Number.isInteger(expiresYear) ||
+  const { context, precision, club, source, expiresYear, expiresMonth, loanLender } = entry.contract
+  if (context !== 'REAL' || !Number.isInteger(expiresYear) ||
       expiresYear < 1900 || expiresYear > 2200 || !club.trim() || !source.startsWith('https://')) return null
-  return { value: String(expiresYear), source: locale === 'pt' ? 'Comunicado oficial · ' + club : 'Official announcement · ' + club, sourceUrl: source }
+  if (precision !== 'YEAR' && (precision !== 'MONTH' || expiresMonth === undefined ||
+      !Number.isInteger(expiresMonth) || expiresMonth < 1 || expiresMonth > 12)) return null
+  const until = precision === 'MONTH' ? expiresYear + '-' + String(expiresMonth).padStart(2, '0') : String(expiresYear)
+  const label = loanLender ? (locale === 'pt' ? 'Contrato principal · ' : 'Parent club contract · ')
+    : (locale === 'pt' ? 'Comunicado oficial · ' : 'Official announcement · ')
+  return { value: formatResearchContract({ until, precision }, locale), source: label + club, sourceUrl: source }
 }
 
 export type RealGapField = keyof CareerEconomicCells

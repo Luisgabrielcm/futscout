@@ -90,3 +90,16 @@ test('official Real contract preserves the year and rejects a mismatched identit
   assert.equal(verifiedClubContractCell(contract, 'profile-1', '124', 'en'), null)
   assert.equal(verifiedClubContractCell({...contract, contract:{...contract.contract,context:'GAME'}}, 'profile-1', '123', 'en'), null)
 })
+
+test('the documented parent club contract keeps month precision and remains a Real gap fill', async () => {
+  const { verifiedClubContractCell, fillRealEconomicGaps } = await import('../lib/realEconomicGaps')
+  const record = { playerId:'test', eaId:'80520', contract:{ expiresYear:2027, expiresMonth:12,
+    precision:'MONTH', context:'REAL', club:'Club Atlético Lanús', source:'https://clublanus.com/example/', loanLender:true } }
+  const pt = verifiedClubContractCell(record,'test','80520','pt')
+  assert.equal(pt?.value,'12/2027')
+  assert.equal(pt?.source,'Contrato principal · Club Atlético Lanús')
+  assert.equal(verifiedClubContractCell(record,'test','80520','en')?.value,'2027-12')
+  assert.equal(verifiedClubContractCell({...record, contract:{...record.contract, expiresMonth:undefined}},'test','80520','en'),null)
+  const current={salary:null,clause:null,contract:{value:'2028',source:'Existing contract'}}
+  assert.equal(fillRealEconomicGaps(current,{salary:null,clause:null,contract:pt}).contract?.value,'2028')
+})
