@@ -150,7 +150,7 @@ export default function PlayerHeader({ locale = "pt",
             </dd></div>
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
           </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue compact cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}</dd></div>
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}</dd></div>
           <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}
             {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && (economicOverlay.clause.conditions || economicOverlay.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
           </dd></div>
