@@ -1,4 +1,4 @@
-import type { CareerEconomicView } from './fc27Economics'
+import { squadGameContractCell, type CareerEconomicView } from './fc27Economics'
 import { catalogEconomics } from './fc27CatalogEconomics'
 import type { ManualEconomic } from '../services/adminEconomic.server'
 import type { ResearchEconomic } from '../services/researchEconomicRead.server'
@@ -14,12 +14,17 @@ export function projectFC27PublicEconomics(context: 'GAME' | 'REAL', game: Caree
   // When the save has no eligible row, the Game profile already retains this
   // published overlay unless its existing Game binding excludes these fields.
   // Use that same distinction for catalogue filters and ordering.
-  if (context === 'GAME' && !game && !gameEconomicsExcluded) {
+  if (context === 'GAME' && (!game || game.squadContractYear) && !gameEconomicsExcluded) {
     const overlay = publicEconomicOverlay(manual, research)
     const source = locale === 'pt' ? 'Registro Game existente' : 'Existing Game record'
     if (overlay.contract) {
       result.contractYear = Number(overlay.contract.until.slice(0, 4))
       result.cells.contract = { value: publicContractUntil(overlay, locale), source }
+    }
+    const squadContract = squadGameContractCell(game, locale)
+    if (!result.cells.contract && squadContract && game?.squadContractYear) {
+      result.contractYear = game.squadContractYear
+      result.cells.contract = squadContract
     }
     if (overlay.clause && overlay.clause.status !== 'UNKNOWN') {
       result.clauseEur = overlay.clause.status === 'YES' && overlay.clause.currency === 'EUR' && overlay.clause.amount

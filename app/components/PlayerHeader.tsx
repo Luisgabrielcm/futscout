@@ -18,7 +18,7 @@ import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { clubText } from "../../lib/i18n/clubExperience"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
-import { careerEconomicCells, type CareerEconomicView } from '../../lib/fc27Economics'
+import { careerEconomicCells, squadGameContractCell, type CareerEconomicView } from '../../lib/fc27Economics'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 import { publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
@@ -42,11 +42,13 @@ export default function PlayerHeader({ locale = "pt",
 }: PlayerHeaderProps) {
   const gameEconomicsExcluded = zeroGameFreeAgentEconomics(player, "GAME")
   const zeroGameEconomics = !careerEconomics?.active && gameEconomicsExcluded
-  const unknownGameFields = !!careerEconomics?.active && !careerEconomics.view && gameEconomicsExcluded
+  const selectedGame = careerEconomics?.active && careerEconomics.view && !careerEconomics.view.squadContractYear
+  const unknownGameFields = !!careerEconomics?.active && !selectedGame && gameEconomicsExcluded
   const zeroSalary = !careerEconomics?.active && zeroGameSalary(player, "GAME")
   const publishedWage = zeroSalary ? null : wagePresentation(wage, player.id, locale)
   const gameCells = careerEconomicCells(careerEconomics?.view, locale, 'GAME')
-  const selectedGame = careerEconomics?.active && careerEconomics.view
+  const squadContract = careerEconomics?.active && !economicOverlay?.contract && !gameEconomicsExcluded
+    ? squadGameContractCell(careerEconomics.view, locale) : null
   const secondary = getBestProfileSecondary(player)
   const positions = secondary ? [player.position, secondary] : [player.position]
   return (
@@ -148,7 +150,7 @@ export default function PlayerHeader({ locale = "pt",
             </dd></div>
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
           </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : publicContractUntil(economicOverlay, locale)}</dd></div>
+          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue compact cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}</dd></div>
           <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}
             {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && (economicOverlay.clause.conditions || economicOverlay.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
           </dd></div>

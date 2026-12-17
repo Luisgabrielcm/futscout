@@ -25,6 +25,7 @@ export type SelectedEaRow = {
   bodyCode: number | null
   accelerate: 'Controlled' | 'Explosive' | 'Lengthy' | null
   club: { eaId: string; name: string; shirt: number | null } | null
+  contractUntilYear?: number
 }
 
 export type SelectedEaCatalog = {
@@ -57,6 +58,9 @@ export function selectedEaCatalog() {
         !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
         !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
         !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
+    if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
+        !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))
+      throw Error('EA_CATALOG_CONTRACT_YEAR')
     owners.add(row.playerId)
   }
   cached = { binding, data }

@@ -4,6 +4,7 @@ import { catalogEconomics, effectiveEconomicParams, matchesCatalogEconomics, com
 import { parsePlayerCatalogParams, playerCatalogQuery } from '../../../lib/playerCatalogParams'
 import { type CareerEconomicView } from '../../../lib/fc27Economics'
 import * as policy from '../../../lib/fc27Economics'
+import { projectFC27PublicEconomics } from '../../../lib/fc27PublicProjection'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 import * as mapper from '../../../mappers/mapDatabasePlayer'
 import { catalogPlayer } from '../../fixtures/catalogPlayer'
@@ -14,6 +15,24 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const game: CareerEconomicView = { source: 'EA SPORTS FC 27', salary: { amount: 120, currency: 'EUR', period: 'WEEK' },
   contractYear: 2030, clause: { status: 'UNKNOWN', amount: null, currency: null } }
 const cells = catalogEconomics('GAME', game, undefined, undefined, 'p')
+
+test('official squad contract is a year-only Game fallback with no changes to other economic cells', () => {
+  const squad: CareerEconomicView = {
+    source: 'EA SPORTS FC 27', salary: null, contractYear: null, squadContractYear: 2028,
+    clause: { status: 'UNKNOWN', amount: null, currency: null },
+  }
+  const clause = { status: 'YES' as const, amount: '500', currency: 'EUR', conditions: null, validUntil: null }
+  const old = { revisions: {}, clause }
+  const pt = projectFC27PublicEconomics('GAME', squad, old, undefined, undefined, 'id', 'pt')
+  assert.deepEqual(pt.cells.contract, { value: '2028', source: 'EA SPORTS FC 27 · Elenco oficial' })
+  assert.equal(pt.contractYear, 2028)
+  assert.equal(pt.clauseEur, 500)
+  assert.equal(pt.cells.salary, null)
+  const existing = { ...old, contract: { start: null, until: '2027-06-30', renewed: null } }
+  assert.equal(projectFC27PublicEconomics('GAME', squad, existing, undefined, undefined, 'id', 'en').contractYear, 2027)
+  assert.equal(projectFC27PublicEconomics('GAME', squad, old, undefined, undefined, 'id', 'en', false, true).contractYear, null)
+  assert.equal(projectFC27PublicEconomics('REAL', squad, old, undefined, undefined, 'id', 'en').contractYear, null)
+})
 
 test('economic URL parsing is bounded, preserves market filters and rejects malformed inputs', () => {
   const parsed = parsePlayerCatalogParams({ minWeeklyWage: '120', maxContractYear: '2030', minReleaseClause: '0', maxValue: '500', economicContext: 'REAL', sort: 'wage-desc' })

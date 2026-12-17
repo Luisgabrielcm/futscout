@@ -7,6 +7,7 @@ import { careerView, FC27_POLICY, FC27_SAVE_SHA, FC27_SALARY_POLICY_VERSION, fc2
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import type { Prisma } from '../app/generated/prisma/client'
 import type { CareerEconomicView, FC27Gate } from '../lib/fc27Economics'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 
 // Disabled policy returns before opening any database connection. No filesystem
 // datasets, source paths or proprietary raw exports enter a browser bundle.
@@ -84,6 +85,13 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
         contractValidUntilRaw: contract.contractUntil.getUTCFullYear(), releaseClauseRaw: Number(clause.amount?.toString() ?? 0),
         birthDate: null, fictionalEvidence: null }, gate)
       if (view) { const ref = view.clause.status === 'UNKNOWN' ? readCompletionClause(p,view.contractYear,completionPins.find(pin => pin.eaPlayerId === p.externalId),context) : undefined; result.set(p.id,ref ? { ...view, clause: ref } : view); break }
+    }
+    if (context === 'GAME' && !result.has(p.id)) {
+      const selected = selectedEaPlayer(p)
+      if (selected?.contractUntilYear) result.set(p.id, {
+        source: 'EA SPORTS FC 27', salary: null, contractYear: null,
+        squadContractYear: selected.contractUntilYear, clause: { status: 'UNKNOWN', amount: null, currency: null },
+      })
     }
   }
   return result

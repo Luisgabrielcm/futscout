@@ -35,6 +35,7 @@ export function fc27PublicationReady(gate: FC27Gate) {
 export type CareerEconomicView = Readonly<{
   salary: { amount: number; currency: string; period: 'WEEK' } | null;
   contractYear: number | null;
+  squadContractYear?: number;
   clause: { status: 'YES' | 'UNKNOWN'; amount: number | null; currency: string | null; reference?: { sourceContext: 'GAME' | 'REAL'; verifiedRealContract: false; evidenceRef: string; nativeSaveSHA256?: string } };
   source: 'EA SPORTS FC 27';
 }>
@@ -90,6 +91,10 @@ export function careerView(row: SaveEconomicRow, gate: FC27Gate): CareerEconomic
 }
 export type EconomicCell = { value: string; source: string; method?: 'FC27_EXTRACTED' }
 export type CareerEconomicCells = { salary: EconomicCell | null; contract: EconomicCell | null; clause: EconomicCell | null }
+export function squadGameContractCell(view: CareerEconomicView | undefined, locale: 'pt' | 'en'): EconomicCell | null {
+  return view?.squadContractYear ? { value: String(view.squadContractYear),
+    source: locale === 'pt' ? 'EA SPORTS FC 27 · Elenco oficial' : 'EA SPORTS FC 27 · Official squad' } : null
+}
 export function careerEconomicCells(view: CareerEconomicView | undefined, locale: 'pt' | 'en', context: 'GAME' | 'REAL'): CareerEconomicCells {
   const empty = { salary: null, contract: null, clause: null }
   if (!view) return empty
