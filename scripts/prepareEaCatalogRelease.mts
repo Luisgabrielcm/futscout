@@ -15,7 +15,7 @@ import { preserveNativeEconomics, reviewedCareerMoney } from '../lib/eaNativeEco
 import type { PlayerPosition } from '../types/player'
 import { publishRedStarReceipt } from '../services/redStarReceipt'
 import { gameTraitFlags } from '../lib/gameTraitFlags'
-import { projectNativeGameContext } from '../lib/eaNativeGameContext'
+import { isNativeRepresentativeTeam, projectNativeGameContext } from '../lib/eaNativeGameContext'
 import { compareNativeTables } from '../lib/eaNativeStructuralDiff.mjs'
 
 const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
@@ -129,7 +129,7 @@ async function main() {
     const leagues = new Set(nativeTable(input, 'leagues').filter(r => r.isinternationalleague === 0 && r.iswomencompetition === 0 &&
       !excluded.has(Number(r.leagueid))).map(r => r.leagueid))
     return new Set(nativeTable(input, 'leagueteamlinks').filter(r => leagues.has(r.leagueid) &&
-      ![111592, 131368, 132727, 132728, 132729, 132730].includes(Number(r.teamid))).map(r => Number(r.teamid)))
+      !isNativeRepresentativeTeam(r.teamid) && ![111592, 131368, 132727, 132728, 132729, 132730].includes(Number(r.teamid))).map(r => Number(r.teamid)))
   }
   const oldClubs = ordinaryClubs(before), currentClubs = ordinaryClubs(current)
   const projectContext = projectNativeGameContext(current)

@@ -6,6 +6,9 @@ type Club = { eaTeamId: string; name: string }
 export type NativeNationalTeam = Club & { shirt: number | null }
 export type NativeGameLoan = { parent: Club; until: string; purchaseFlag: boolean; futureOptionRaw: number }
 
+// EA team 111596 is a representative selection listed among clubs in league 76.
+export const isNativeRepresentativeTeam = (teamId: string | number | null) => Number(teamId) === 111596
+
 const nationalityLabels: Record<string, string> = labels
 const validLabel = (value: unknown) => typeof value === 'string' && value.trim() && value.length <= 120 ? value : undefined
 const shirtNumber = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 99 ? value : null
