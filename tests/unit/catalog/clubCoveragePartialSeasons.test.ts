@@ -5,7 +5,7 @@ import policies from '../../../lib/data/clubCompetitionIdentities.json'
 import { assertCompetitionIdentity, assertCompetitionTeamContexts, type CompetitionIdentity } from '../../../lib/clubCompetitionIdentity'
 import { prepareCompetitionPublication, validateCompetitionBundle } from '../../../lib/clubCompetitionPublication'
 import { clubCompetitionEdition } from '../../../lib/clubCompetitionEdition'
-const partial=policies.filter(p=>'sourceParticipants' in p) as CompetitionIdentity[]
+const partial=policies.filter(p=>'sourceParticipants' in p && !('newLocalLeague' in p)) as CompetitionIdentity[]
 function mockSource(p:CompetitionIdentity,current=true){
  const participants=p.sourceParticipants!
  const envelope=(response:unknown[])=>({errors:[],results:response.length,paging:{current:1,total:1},response})

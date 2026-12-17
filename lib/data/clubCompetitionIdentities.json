@@ -7687,5 +7687,1363 @@
         "expectedCatalogLeagueId": "cmtakrz8k05hlq0ucue6rdb9a"
       }
     ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-188-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-188",
+    "providerLeagueId": 188,
+    "season": 2026,
+    "expectedLocalCountry": "Australia",
+    "country": {
+      "name": "Australia",
+      "code": "AU"
+    },
+    "seasonStart": "2026-10-16",
+    "seasonEnd": "2027-05-09",
+    "observedAt": "2026-12-16T17:04:05.455Z",
+    "evidence": {
+      "leagueHash": "35a2ccae65e357d5602e8062c939bd6c41d49fc3b93998d004e072c318b9cae7",
+      "teamsHash": "8aa7ae4b3ede3ac0af7596e8f1bc2a29a3c8ae360eec231c7e930280b8db46dd",
+      "sourceHash": "a983bf1277dc4e8178deedaebfb0fca14223e93a716abf5b490ca6323092d20f",
+      "sourceParticipantsHash": "4f9b459d275b9b2ca41d6fd86190beb22f4208e471c870e34e88f1ef35b6ee61",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=188&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=188&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 939,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 940,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 941,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 942,
+        "country": "New-Zealand",
+        "national": false
+      },
+      {
+        "providerTeamId": 943,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 944,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 945,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 946,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 947,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 948,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 15550,
+        "country": "Australia",
+        "national": false
+      },
+      {
+        "providerTeamId": 24608,
+        "country": "New-Zealand",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9i85860056q4ucwhcjsucg",
+        "slug": "adelaide-united",
+        "providerTeamId": 948,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111393"
+      },
+      {
+        "clubId": "cmta7d6ak00xz6wucriz517zk",
+        "slug": "sydney-fc",
+        "providerTeamId": 943,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111400"
+      },
+      {
+        "clubId": "cmtacwzvb02u99guc3d1hbqxc",
+        "slug": "melbourne-city",
+        "providerTeamId": 945,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "112224"
+      },
+      {
+        "clubId": "cmtad668v03er9guc535y3fie",
+        "slug": "auckland-fc",
+        "providerTeamId": 24608,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "131739"
+      },
+      {
+        "clubId": "cmtad6p2703g79guc056ughlz",
+        "slug": "ws-wanderers",
+        "providerTeamId": 939,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "112427"
+      },
+      {
+        "clubId": "cmtaefavh06af9guc87vf4cbt",
+        "slug": "macarthur-fc",
+        "providerTeamId": 15550,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "114604"
+      },
+      {
+        "clubId": "cmtaeripr073p9gucjip5czpb",
+        "slug": "perth-glory",
+        "providerTeamId": 940,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111399"
+      },
+      {
+        "clubId": "cmtaf9cgk08bt9gucxprslta1",
+        "slug": "newcastle-jets",
+        "providerTeamId": 946,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111398"
+      },
+      {
+        "clubId": "cmtailtq4001uq0ucjpdiuksz",
+        "slug": "brisbane-roar",
+        "providerTeamId": 947,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111395"
+      },
+      {
+        "clubId": "cmtak2mwt03qjq0ucxumww8rp",
+        "slug": "well-phoenix",
+        "providerTeamId": 942,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111766"
+      },
+      {
+        "clubId": "cmtakijdb04u6q0ucjczur7os",
+        "slug": "melb-victory",
+        "providerTeamId": 944,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111397"
+      },
+      {
+        "clubId": "cmtakuew205n6q0ucfkjqrmms",
+        "slug": "central-coast",
+        "providerTeamId": 941,
+        "expectedCatalogLeagueId": "cmt9i85450055q4ucarbpij51",
+        "eaClubId": "111396"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-188",
+      "slug": "api-football-188-real",
+      "name": "A-League",
+      "country": "Australia"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-207-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-207",
+    "providerLeagueId": 207,
+    "season": 2026,
+    "expectedLocalCountry": "Switzerland",
+    "country": {
+      "name": "Switzerland",
+      "code": "CH"
+    },
+    "seasonStart": "2026-07-25",
+    "seasonEnd": "2027-02-07",
+    "observedAt": "2026-12-16T17:04:12.691Z",
+    "evidence": {
+      "leagueHash": "448661eea3e837d442668cfea44a5efd6d35771fb342afc557c5dac0977ddb50",
+      "teamsHash": "7b7f691cce44ad62b21d241138dc4c1b18b44a9d2e7982009880423c0d276d8e",
+      "sourceHash": "537c02cbb949691b67271e885909203d6905fcbe5ea0e4709ced1f534e7679df",
+      "sourceParticipantsHash": "be55c82ae939599080d0352a964ba36e23971dd72435b447dc7bfc867b4c47d9",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=207&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=207&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 551,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 565,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 606,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 630,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 644,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 660,
+        "country": "Liechtenstein",
+        "national": false
+      },
+      {
+        "providerTeamId": 783,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1011,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1012,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1013,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1014,
+        "country": "Switzerland",
+        "national": false
+      },
+      {
+        "providerTeamId": 2184,
+        "country": "Switzerland",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9cdhpy02ydukuc4la6roqn",
+        "slug": "fc-basel-1893",
+        "providerTeamId": 551,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "896"
+      },
+      {
+        "clubId": "cmt9f4irl01bg1sucmh34k9nh",
+        "slug": "fc-lugano",
+        "providerTeamId": 606,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "10032"
+      },
+      {
+        "clubId": "cmt9fc8a101q01suc1ryaianx",
+        "slug": "servette-fc",
+        "providerTeamId": 2184,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "324"
+      },
+      {
+        "clubId": "cmt9fr8gm02m91sucfj3fdqt3",
+        "slug": "fc-zurich",
+        "providerTeamId": 783,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "894"
+      },
+      {
+        "clubId": "cmt9g08pr03501suczp5u8bla",
+        "slug": "bsc-young-boys",
+        "providerTeamId": 565,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "900"
+      },
+      {
+        "clubId": "cmta7iwov01b06wucyawockxj",
+        "slug": "fc-st-gallen",
+        "providerTeamId": 1011,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "898"
+      },
+      {
+        "clubId": "cmta8eyrw03cl6wucv0112wi2",
+        "slug": "fc-luzern",
+        "providerTeamId": 644,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "897"
+      },
+      {
+        "clubId": "cmta8p2os03zr6wucnik6ubs8",
+        "slug": "gc-zurich",
+        "providerTeamId": 1013,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "322"
+      },
+      {
+        "clubId": "cmtacop5d029q9gucn8a4tfrw",
+        "slug": "lausanne-sport",
+        "providerTeamId": 1014,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "1862"
+      },
+      {
+        "clubId": "cmtad1zmn034g9guco9me6agx",
+        "slug": "fc-sion",
+        "providerTeamId": 630,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "110770"
+      },
+      {
+        "clubId": "cmtaegk9q06dm9guco49mq172",
+        "slug": "fc-thun",
+        "providerTeamId": 1012,
+        "expectedCatalogLeagueId": "cmt9cdhm202ycukuc9eatc0la",
+        "eaClubId": "1715"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-207",
+      "slug": "api-football-207-real",
+      "name": "Super League",
+      "country": "Switzerland"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-323-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-323",
+    "providerLeagueId": 323,
+    "season": 2026,
+    "expectedLocalCountry": "India",
+    "country": {
+      "name": "India",
+      "code": "IN"
+    },
+    "seasonStart": "2026-10-10",
+    "seasonEnd": "2027-04-18",
+    "observedAt": "2026-12-16T17:05:01.864Z",
+    "evidence": {
+      "leagueHash": "186a9aabd67aa2273d798907605d2c922d432f01bda4caa7cfecebeafa1a27e4",
+      "teamsHash": "7e7cdd401bf6c56bf40714d405f53de5af5e7489db1f68e5f4a877094aed934e",
+      "sourceHash": "77a0d68f33fe5e510624603cc17bfc76af75eaf67d2ad5f480dfa89aadf64c7e",
+      "sourceParticipantsHash": "f4199e2f6d8605ccf167ab84332fe424a1a6d982d694de1d9f9d5f5da41c303e",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=323&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=323&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 3462,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3466,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3472,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3473,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3475,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3477,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3478,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3479,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 7177,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15516,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 21137,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 22595,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 26963,
+        "country": "India",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtacvyx002r69gucvb2s04lf",
+        "slug": "mohun-bagan-sg",
+        "providerTeamId": 15516,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113146"
+      },
+      {
+        "clubId": "cmtadx0r7056x9guc9ksl857a",
+        "slug": "northeast-united",
+        "providerTeamId": 3479,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113040"
+      },
+      {
+        "clubId": "cmtaellgh06pb9gucy1lpdj6k",
+        "slug": "bengaluru-fc",
+        "providerTeamId": 3472,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113302"
+      },
+      {
+        "clubId": "cmtaeqqm507169gucj4t3uz7c",
+        "slug": "fc-goa",
+        "providerTeamId": 3475,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113298"
+      },
+      {
+        "clubId": "cmtaj7s9501kpq0ucenrlswot",
+        "slug": "kerala-blasters",
+        "providerTeamId": 3477,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113299"
+      },
+      {
+        "clubId": "cmtajv0g3038eq0ucjj68fixe",
+        "slug": "mumbai-city-fc",
+        "providerTeamId": 3478,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113300"
+      },
+      {
+        "clubId": "cmtantmat03w1twucsi5qnfg2",
+        "slug": "chennaiyin-fc",
+        "providerTeamId": 3473,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113297"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-323",
+      "slug": "api-football-323-real",
+      "name": "Indian Super League",
+      "country": "India"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-239-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-239",
+    "providerLeagueId": 239,
+    "season": 2026,
+    "expectedLocalCountry": "Colombia",
+    "country": {
+      "name": "Colombia",
+      "code": "CO"
+    },
+    "seasonStart": "2026-01-16",
+    "seasonEnd": "2026-12-16",
+    "observedAt": "2026-12-16T17:04:21.877Z",
+    "evidence": {
+      "leagueHash": "1d633583d88b157b0e87237d949d7e781a41f02d2537b0c2932da7eeccc18b4b",
+      "teamsHash": "e210879ef889b0fe826d23a225819614c2174f8b5c24326f6d2e1078568c3a0c",
+      "sourceHash": "99331ed0827bc1f153affb2da14ee75beb3c5c39d573530655871613768dd85f",
+      "sourceParticipantsHash": "cc1089e13b8042385789e8cd97f0aa2e5aa4bc1ec2fbf479e55dfba8c6c163da",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=239&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=239&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 1125,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1126,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1127,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1128,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1131,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1132,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1133,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1134,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1135,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1136,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1137,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1138,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1139,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1141,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1142,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1144,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1147,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1462,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1464,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1470,
+        "country": "Colombia",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9d64k404qrukuciefnks2l",
+        "slug": "atl-nacional",
+        "providerTeamId": 1137,
+        "expectedCatalogLeagueId": "cmt9c3i3502dgukuc28vz7prp",
+        "eaClubId": "101100"
+      },
+      {
+        "clubId": "cmtdbi3x001l7u4uckr58dfxo",
+        "slug": "america-de-cali",
+        "providerTeamId": 1138,
+        "expectedCatalogLeagueId": "cmtdae90p04wlogucj7s3c2in",
+        "eaClubId": "101099"
+      },
+      {
+        "clubId": "cmtdbjbje01ocu4uc30lcuwl3",
+        "slug": "bucaramanga",
+        "providerTeamId": 1131,
+        "expectedCatalogLeagueId": "cmt9c3i3502dgukuc28vz7prp",
+        "eaClubId": "112992"
+      },
+      {
+        "clubId": "cmtdbu5bw02lsu4ucqlfi5rra",
+        "slug": "once-caldas",
+        "providerTeamId": 1136,
+        "expectedCatalogLeagueId": "cmtdae90p04wlogucj7s3c2in",
+        "eaClubId": "101106"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-239",
+      "slug": "api-football-239-real",
+      "name": "Primera A",
+      "country": "Colombia"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-344-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-344",
+    "providerLeagueId": 344,
+    "season": 2026,
+    "expectedLocalCountry": "Bolivia",
+    "country": {
+      "name": "Bolivia",
+      "code": "BO"
+    },
+    "seasonStart": "2026-04-03",
+    "seasonEnd": "2026-12-20",
+    "observedAt": "2026-12-16T17:05:05.772Z",
+    "evidence": {
+      "leagueHash": "5e9b8a63dcb9e27c8d338a1d8fdd0f30e74ccc3ddf08d3977c128f49fd9fc8d5",
+      "teamsHash": "40f9cccf12dccd94dd28b9b4aafffd5c28010f67b0dd065e602f506ac0067ead",
+      "sourceHash": "7e6cb593d8eabf1a38c4ebdcf6b67bbc2449ec91ce098c4561ebe97c0fe82305",
+      "sourceParticipantsHash": "3fa3d8e06363b00c40527d0ce77bd2625bc1a04ad4dab471d2a914f6c5b534f8",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=344&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=344&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 3637,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3700,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3701,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3702,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3704,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3706,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3707,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3708,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 3711,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 15702,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 15708,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 17743,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 17760,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 17762,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 20252,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 22266,
+        "country": "Bolivia",
+        "national": false
+      },
+      {
+        "providerTeamId": 28293,
+        "country": "Bolivia",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtdb4eei00biu4uc6wxicp84",
+        "slug": "bolivar",
+        "providerTeamId": 3702,
+        "expectedCatalogLeagueId": "cmt9c3i3502dgukuc28vz7prp",
+        "eaClubId": "110968"
+      },
+      {
+        "clubId": "cmtde2dld03h1g4ucw79u2b95",
+        "slug": "san-antonio",
+        "providerTeamId": 17760,
+        "expectedCatalogLeagueId": "cmt9c3i3502dgukuc28vz7prp",
+        "eaClubId": "131795"
+      },
+      {
+        "clubId": "cmtdetf4700xpo4ucd8dfbv5l",
+        "slug": "gv-san-jose",
+        "providerTeamId": 22266,
+        "expectedCatalogLeagueId": "cmtdae90p04wlogucj7s3c2in",
+        "eaClubId": "132375"
+      },
+      {
+        "clubId": "cmtdevhs0013go4ucxmmkd60h",
+        "slug": "nacional-potosi",
+        "providerTeamId": 3706,
+        "expectedCatalogLeagueId": "cmtdae90p04wlogucj7s3c2in",
+        "eaClubId": "112667"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-344",
+      "slug": "api-football-344-real",
+      "name": "Primera División",
+      "country": "Bolivia"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-318-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-318",
+    "providerLeagueId": 318,
+    "season": 2026,
+    "expectedLocalCountry": "Cyprus",
+    "country": {
+      "name": "Cyprus",
+      "code": "CY"
+    },
+    "seasonStart": "2026-08-28",
+    "seasonEnd": "2027-03-06",
+    "observedAt": "2026-12-16T17:04:58.137Z",
+    "evidence": {
+      "leagueHash": "e436c74d4e437b87a01b77b49abaaeddafe2c6d51c8bb75841630eef926c7f5d",
+      "teamsHash": "7765f3739e76ccc768e66ed824979b2fe77fb0133a78efeb7e002aebe616dd52",
+      "sourceHash": "521882ad95f0972e2f97b78a0bf9e2f1eea3eb4a4686b6704e2c6b19cefa2fea",
+      "sourceParticipantsHash": "b46f91b2bb15f4e6831bac17cd7e17ad5963c4153a1a3cd3eebcc56748c9ddd7",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=318&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=318&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 602,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 614,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 2247,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 2269,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3396,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3401,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3402,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3403,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3408,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3413,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3415,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3416,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 3424,
+        "country": "Cyprus",
+        "national": false
+      },
+      {
+        "providerTeamId": 14126,
+        "country": "Cyprus",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9gj2j404811suc2ug3rreg",
+        "slug": "apoel-fc",
+        "providerTeamId": 2247,
+        "expectedCatalogLeagueId": "cmt9gj2es04801sucqqr7lpq7",
+        "eaClubId": "100135"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-318",
+      "slug": "api-football-318-real",
+      "name": "1. Division",
+      "country": "Cyprus"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-219-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-219",
+    "providerLeagueId": 219,
+    "season": 2026,
+    "expectedLocalCountry": "Austria",
+    "country": {
+      "name": "Austria",
+      "code": "AT"
+    },
+    "seasonStart": "2026-07-31",
+    "seasonEnd": "2027-05-23",
+    "observedAt": "2026-12-16T17:04:17.978Z",
+    "evidence": {
+      "leagueHash": "6d9b76f70455bf53906af45471f7e43baf60cc8a642c36be2b6ac755f84a7e05",
+      "teamsHash": "5e8f14afcdd0b590fcc1c6b59bafe2ad6d4a493191b42184f1f0102a5ed3eea6",
+      "sourceHash": "930317abed696e6225e986b0a2f41ed71b63eb2b19fc32a26fbd6e96c7effce7",
+      "sourceParticipantsHash": "7413ab1ecd16258eff7df0ee83896d726cd351f17d6cfecc2733d286c4e0823a",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=219&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=219&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 1023,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1027,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1073,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1394,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1395,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1400,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1401,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1404,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 2860,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 4990,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 5000,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 8247,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 8251,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 8259,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 8332,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 22213,
+        "country": "Austria",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtaavh8v00dlggucz57ag7qk",
+        "slug": "blau-weiss-linz",
+        "providerTeamId": 1394,
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1",
+        "eaClubId": "110720"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-219",
+      "slug": "api-football-219-real",
+      "name": "2. Liga",
+      "country": "Austria"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-307-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-307",
+    "providerLeagueId": 307,
+    "season": 2026,
+    "expectedLocalCountry": "Saudi-Arabia",
+    "country": {
+      "name": "Saudi-Arabia",
+      "code": "SA"
+    },
+    "seasonStart": "2026-08-13",
+    "seasonEnd": "2027-05-29",
+    "observedAt": "2026-12-16T17:04:55.879Z",
+    "evidence": {
+      "leagueHash": "92347d5c14bd9bafc31f6b3b2f018c6b4c982107b5c7acfdc295bd2cae2aa699",
+      "teamsHash": "69d2e6025f0097d41c531ad41440c096a3d1af6e1479c6b045b6d731bb4e8e36",
+      "sourceHash": "30a00f2255642f915e00b309f4a9d7f24c8ae038b1ab1da677684430b12fbdbf",
+      "sourceParticipantsHash": "8ceb3e0e4122a2b7acfbf1a4b0ad23210ded7354cf6a94375935ffc7e5cd42f5",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=307&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=307&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 2928,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2929,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2930,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2931,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2932,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2933,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2934,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2936,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2938,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2939,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2940,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2944,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2945,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2951,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10509,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10511,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10513,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 26738,
+        "country": "Saudi-Arabia",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt99f9dq005hvsucqle83b8e",
+        "slug": "al-ittihad",
+        "providerTeamId": 2938,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "607"
+      },
+      {
+        "clubId": "cmt99gv4g008uvsucw9u6v6hs",
+        "slug": "al-nassr",
+        "providerTeamId": 2939,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112139"
+      },
+      {
+        "clubId": "cmt99ho3e00aivsuchz4fddri",
+        "slug": "al-hilal",
+        "providerTeamId": 2932,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "605"
+      },
+      {
+        "clubId": "cmt99pcss0081ugucjtiubogy",
+        "slug": "al-ahli",
+        "providerTeamId": 2929,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112387"
+      },
+      {
+        "clubId": "cmt9argto00852kuc9swyyo6x",
+        "slug": "al-qadsiah",
+        "providerTeamId": 2933,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112391"
+      },
+      {
+        "clubId": "cmt9b9m7b00l9ukucxxbqpido",
+        "slug": "al-shabab",
+        "providerTeamId": 2940,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "111674"
+      },
+      {
+        "clubId": "cmt9bmhg601duukucz3f2n9mp",
+        "slug": "al-khaleej",
+        "providerTeamId": 2928,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112883"
+      },
+      {
+        "clubId": "cmt9bq38n01leukucgv6yeof7",
+        "slug": "al-fayha",
+        "providerTeamId": 2944,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113057"
+      },
+      {
+        "clubId": "cmt9c03by0265ukuccdam2vem",
+        "slug": "neom",
+        "providerTeamId": 10513,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "131798"
+      },
+      {
+        "clubId": "cmt9c5hpn02h3ukucu99bhbxk",
+        "slug": "al-ettifaq",
+        "providerTeamId": 2934,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112096"
+      },
+      {
+        "clubId": "cmt9cb3kh02tkukucoauzq3ze",
+        "slug": "al-riyadh",
+        "providerTeamId": 10511,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113037"
+      },
+      {
+        "clubId": "cmt9ceuqx031fukucr1ciwv4v",
+        "slug": "al-taawoun",
+        "providerTeamId": 2936,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112393"
+      },
+      {
+        "clubId": "cmt9cnytl03liukuc008pm5f3",
+        "slug": "al-fateh",
+        "providerTeamId": 2931,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112390"
+      },
+      {
+        "clubId": "cmt9g6s4v03hz1suc6hyhymy7",
+        "slug": "al-hazem",
+        "providerTeamId": 2945,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113222"
+      },
+      {
+        "clubId": "cmt9ggcup04231sucummnbkm2",
+        "slug": "al-kholood",
+        "providerTeamId": 10509,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "131735"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-307",
+      "slug": "api-football-307-real",
+      "name": "Pro League",
+      "country": "Saudi-Arabia"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-180-2026-real-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-180",
+    "providerLeagueId": 180,
+    "season": 2026,
+    "expectedLocalCountry": "Scotland",
+    "country": {
+      "name": "Scotland",
+      "code": "GB-SCT"
+    },
+    "seasonStart": "2026-08-01",
+    "seasonEnd": "2027-04-30",
+    "observedAt": "2026-12-16T17:03:58.417Z",
+    "evidence": {
+      "leagueHash": "59b04de57fff8167c38e011f9e278db6e3ff0652ec044297246d01e2fbe1315e",
+      "teamsHash": "9fb442f4e89b636407363c98dcd000cf2cf945fac29bd76745ef5a11a972c65b",
+      "sourceHash": "0811789c9561f75bd11a6d47091aaf02f8374bf532d939efd26426b9e0570de3",
+      "sourceParticipantsHash": "933309fa7e2a673f8fc84a4296c091881b3e4a41b657f2d69539cc89eeaab1c6",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=180&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=180&season=2026"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 255,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 901,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 903,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1383,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1385,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1387,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1388,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 4249,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 6778,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 6784,
+        "country": "Scotland",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtafqru109jj9guc7jq86lfx",
+        "slug": "livingston",
+        "providerTeamId": 255,
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t",
+        "eaClubId": "621"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-180",
+      "slug": "api-football-180-real",
+      "name": "Championship",
+      "country": "Scotland"
+    }
   }
 ]
