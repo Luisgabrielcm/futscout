@@ -71,11 +71,26 @@ async function plan() {
   for (const [id,row] of historical) assert.deepEqual(row.fields, first.state.streams[scope].game[id]?.fields)
   const replay = stageLifecycleSnapshot(staged.state, result.snapshot, [], detectedAt)
   assert.equal(replay.state, staged.state, 'EA_CLOUD_REPLAY_CHANGED_STATE')
-  const taskCounts: Record<string, number> = {}
-  for (const t of Object.values(staged.state.tasks)) taskCounts[t.kind] = (taskCounts[t.kind] ?? 0) + 1
+  const excludedTeamNames = new Map([[132727, 'Marketing Team 1'], [132728, 'Marketing Team 2'],
+    [132888, 'Placeholder Custom Team Chapter']])
+  const excludedTeams = new Set(nativeTable(after, 'teams').flatMap(row =>
+    excludedTeamNames.get(Number(row.teamid)) === row.teamname ? [Number(row.teamid)] : []))
+  const memberships = new Map<string, number[]>()
+  for (const row of nativeTable(after, 'teamplayerlinks')) {
+    const id = String(row.playerid)
+    const teams = memberships.get(id) ?? []
+    teams.push(Number(row.teamid))
+    memberships.set(id, teams)
+  }
+  const taskCounts: Record<string, number> = {}, nonCareerTasks: Record<string, number> = {}
+  for (const task of Object.values(staged.state.tasks)) {
+    const teams = memberships.get(task.eaId) ?? []
+    const counts = teams.length > 0 && teams.every(team => excludedTeams.has(team)) ? nonCareerTasks : taskCounts
+    counts[task.kind] = (counts[task.kind] ?? 0) + 1
+  }
   console.log(JSON.stringify({ status: 'STAGED_FOR_RELEASE_VALIDATION', previous: published.version, version: reference.version,
     sourceSha256: after.sha256, planSha256: trackingHash(result.plan.map(p => [p.eaId,p.action,p.identityStatus,p.fields,p.nativeChangedFields])),
-    counts: result.diff.counts, historicalPreserved: historical.length, held: staged.review.length, taskCounts,
+    counts: result.diff.counts, historicalPreserved: historical.length, held: staged.review.length, taskCounts, nonCareerTasks,
     providerCredits: 0, productionWrites: 0, productionIdentityReconciliation: 'REQUIRED' }))
 }
 
