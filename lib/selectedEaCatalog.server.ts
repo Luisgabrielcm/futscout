@@ -5,6 +5,8 @@ import type { PlayerPosition } from '../types/player'
 export type SelectedEaRow = {
   playerId: string
   birthDate: string
+  gameBirthDate?: string
+  gameName?: string
   available: boolean
   lastVersion: string
   observedAt: string
@@ -37,6 +39,11 @@ export type SelectedEaCatalog = {
   players: Record<string, SelectedEaRow>
 }
 
+export function validGameBirthDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+}
+
 let cached: { binding: string; data: SelectedEaCatalog } | undefined
 
 export function selectedEaCatalog() {
@@ -58,6 +65,8 @@ export function selectedEaCatalog() {
         !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
         !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
         !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
+    if (row.gameBirthDate !== undefined && !validGameBirthDate(row.gameBirthDate)) throw Error('EA_CATALOG_GAME_BIRTH_DATE')
+    if (row.gameName !== undefined && (typeof row.gameName !== 'string' || row.gameName.length > 200 || !row.gameName.trim())) throw Error('EA_CATALOG_GAME_NAME')
     if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
         !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))
       throw Error('EA_CATALOG_CONTRACT_YEAR')

@@ -21,6 +21,7 @@ import type { GetPlayersParams } from "../lib/playerCatalogParams"
 export type { GetPlayersParams, PlayerSort } from "../lib/playerCatalogParams"
 
 import {
+  calculateAge,
   mapDatabasePlayer,
   mapDatabasePlayerProfile,
   type PlayerProfile,
@@ -87,7 +88,11 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
         zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts }, "GAME")).cells
-      return applyOfficialGameVisuals(shown,context)
+      const visual = applyOfficialGameVisuals(shown, context)
+      if (!selected || (!selected.gameName && !selected.gameBirthDate)) return visual
+      return { ...visual, name: selected.gameName ?? visual.name,
+        ...(selected.gameBirthDate ? { dateOfBirth: selected.gameBirthDate,
+          age: calculateAge(new Date(selected.gameBirthDate)) } : {}) }
     }
     if (!apply || !(context === "GAME" ? selection?.views.game : selection?.views.real)) return decorate(player)
     const shown = apply(player, joint.get(databasePlayer.externalId ?? ""), context) as Player

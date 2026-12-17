@@ -170,8 +170,12 @@ async function main() {
     const club = clubs.length === 1 && clubs[0].name ? { eaId: String(clubs[0].eaTeamId), name: clubs[0].name, shirt: bounded(clubs[0].jerseyNumber, 1, 99) } : null
     const primaryPosition = positionCodes[Number(rawRow.preferredposition1)] ?? null
     const positions = [...new Set((game.fields.positions as number[] ?? []).flatMap(i => positionCodes[i] && positionCodes[i] !== primaryPosition ? [positionCodes[i]] : []))]
+    const nativeIdentity = game.available ? newPlayers.get(eaId) : oldPlayers.get(eaId)
+    const nativeName = game.fields.name
     const row: SelectedEaRow = {
       playerId: person.playerId, birthDate: person.birthDate, available: game.available,
+      ...(nativeIdentity?.birthDate && nativeIdentity.birthDate !== person.birthDate ? { gameBirthDate: nativeIdentity.birthDate } : {}),
+      ...(typeof nativeName === 'string' && nativeName.trim() && nativeName.length <= 200 ? { gameName: nativeName } : {}),
       lastVersion: game.available ? current.version : game.lastDataVersion ?? before.version,
       observedAt: game.available ? current.detectedAt : historical?.detectedAt ?? before.detectedAt,
       overall: bounded(rawRow.overallrating, 1, 99), potential: bounded(rawRow.potential, 1, 99),

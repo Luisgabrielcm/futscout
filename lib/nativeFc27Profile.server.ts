@@ -38,7 +38,7 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
   if (eaId && identity) {
     const row = selectedEaPlayer({ ...identity, externalId: eaId })
     if (row && row.potential !== null && row.weight !== null && row.reputation !== null) return {
-      eaId, dateOfBirth: row.birthDate, eaPotential: row.potential, weightKg: row.weight,
+      eaId, dateOfBirth: row.gameBirthDate ?? row.birthDate, eaPotential: row.potential, weightKg: row.weight,
       internationalReputation: row.reputation, rosterVersion: row.lastVersion, bodyCode: row.bodyCode,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
       gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',
