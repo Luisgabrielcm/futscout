@@ -9,6 +9,8 @@ import Link from "next/link"
 import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { styles } from "../../lib/playStyleAssets"
 import { playStylePresentation } from '../../lib/playStyleAvailability'
+import { careerTraits } from '../../lib/fc27CareerTraits'
+import PlayerImage from './PlayerImage'
 
 type PlayerPlayStylesProps = {
   locale?: Locale
@@ -18,6 +20,9 @@ type PlayerPlayStylesProps = {
 export default function PlayerPlayStyles({ locale = "pt",
   player,
 }: PlayerPlayStylesProps) {
+  const activeCareerTraits = player.transferContext === 'REAL' ? [] : careerTraits.filter(trait =>
+    player.nativeGameProfile?.careerTraits?.includes(trait.key))
+  const careerHeading = locale === 'pt' ? 'Traços do Modo Carreira' : 'Career Mode traits'
   return (
     <section
       className="playerPlayStyles"
@@ -104,6 +109,21 @@ export default function PlayerPlayStyles({ locale = "pt",
             {playStylePresentation(false,player.playStyleAvailability,locale).text}</p>
         </div>
       )}
+      {activeCareerTraits.length > 0 && <div aria-label={careerHeading}>
+        <h3>{careerHeading}</h3>
+        <div className="playerPlayStylesGrid">
+          {activeCareerTraits.map(trait => <div key={trait.key} className="playStyleCard" data-career-trait={trait.key}>
+            <div className="playStyleIcon">
+              <PlayerImage locale={locale} src={'/game-career-traits/' + trait.key + '.svg'} alt="" kind="asset"
+                width={32} height={32} loading="lazy" fallbackText="" />
+            </div>
+            <div className="playStyleContent">
+              <div className="playStyleTitle"><strong>{trait[locale].label}</strong></div>
+              <small>{trait[locale].description}</small>
+            </div>
+          </div>)}
+        </div>
+      </div>}
     </section>
   )
 }

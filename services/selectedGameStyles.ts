@@ -2,6 +2,7 @@ import { decodeFC27PlayStyles, explicitPlayStyle } from '../lib/fc27PlayStyleSem
 import dictionary from '../lib/fc27OfficialPlayStyleMasks.json'
 import type { SelectedEaRow } from '../lib/selectedEaCatalog.server'
 import type { PlayerPlayStyle } from '../types/player'
+import { careerTraitMask } from '../lib/fc27CareerTraits'
 
 const official = dictionary.map(explicitPlayStyle)
 type TraitState = ReturnType<typeof decodeFC27PlayStyles>
@@ -12,7 +13,7 @@ export function selectedTraitState(row: SelectedEaRow | null): TraitState | null
   const saved = cache.get(row)
   if (saved) return saved
   const [trait1, trait2, icontrait1, icontrait2] = row.gameTraitFlags
-  const decoded = decodeFC27PlayStyles({ trait1, trait2, icontrait1, icontrait2 }, official)
+  const decoded = decodeFC27PlayStyles({ trait1, trait2: (trait2 & ~careerTraitMask) >>> 0, icontrait1, icontrait2 }, official)
   cache.set(row, decoded)
   return decoded
 }

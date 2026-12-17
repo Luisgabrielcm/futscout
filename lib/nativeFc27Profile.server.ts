@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { selectedEaCatalog, selectedEaPlayer } from './selectedEaCatalog.server'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
 import type { MoneyField } from './eaNativeEconomicContinuity'
+import { gameCareerTraits, type CareerTraitKey } from './fc27CareerTraits'
 
 export type NativeFc27Profile = {
   eaId: string; dateOfBirth: string; eaPotential: number; weightKg: number; internationalReputation: number
@@ -13,6 +14,7 @@ export type NativeFc27Profile = {
   rosterWeeklyWageEur?: number
   squadWageRosterVersion?: string
   careerMoney?: Partial<Record<MoneyField, { amount: number; rosterVersion: string }>>
+  careerTraits?: CareerTraitKey[]
   gameShirtName?: string
   gameNationalTeams?: NativeNationalTeam[]
   gameLoan?: NativeGameLoan | null
@@ -54,6 +56,7 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
       squadWageRosterVersion: row.squadWageRosterVersion,
       careerMoney: row.careerMoney && Object.fromEntries(Object.entries(row.careerMoney).map(([field, { amount, rosterVersion }]) =>
         [field, { amount, rosterVersion }])),
+      careerTraits: row.gameTraitFlags && gameCareerTraits(row.gameTraitFlags[1]),
       gameShirtName: row.gameShirtName, gameNationalTeams: row.gameNationalTeams, gameLoan: row.gameLoan,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
       gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',
