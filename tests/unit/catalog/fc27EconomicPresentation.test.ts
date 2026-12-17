@@ -74,3 +74,24 @@ test('a corroborated weekly roster wage leaves the principal Game wage and Real 
   assert.doesNotMatch(render({ ...player, nativeGameProfile: { ...player.nativeGameProfile, rosterWeeklyWageEur: 1234 } }), /data-squad-weekly-wage/)
   assert.doesNotMatch(render({ ...player, transferContext: 'REAL' }), /data-squad-weekly-wage/)
 })
+
+test('a verified Career market observation appears in Game alongside the published market value', () => {
+  const player = {
+    ...mapDatabasePlayer(catalogPlayer()), transferContext: 'GAME' as 'GAME' | 'REAL', marketValue: 8800000,
+    nativeGameProfile: {
+      eaId: '1', dateOfBirth: '2000-01-01', eaPotential: 80, weightKg: 72, internationalReputation: 2,
+      rosterVersion: '1202', careerMoney: { MARKET_VALUE: { amount: 3200000, rosterVersion: '1202' } },
+      gameClub: null, gameClubShirtNumber: null, shirtNumberStatus: 'UNKNOWN', goalkeeperGeneralAttributes: null,
+    },
+  }
+  for (const locale of ['pt', 'en'] as const) {
+    const render = (transferContext: 'GAME' | 'REAL') =>
+      renderToStaticMarkup(React.createElement(Header, { locale, player: { ...player, transferContext } }))
+    const game = render('GAME')
+    assert(game.includes(formatCurrency(8800000, locale)))
+    assert.match(game, /data-game-career-money="MARKET_VALUE" data-career-observed-amount="3200000"/)
+    assert.match(game, /3[.,]200[.,]000/)
+    assert.match(game, locale === 'pt' ? /data não confirmada/ : /date unverified/)
+    assert.doesNotMatch(render('REAL'), /data-game-career-money/)
+  }
+})

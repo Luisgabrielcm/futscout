@@ -60,9 +60,9 @@ export default function PlayerHeader({ locale = "pt",
   const nativeMoney = (field: keyof NonNullable<typeof careerMoney>, displayed: number | null | undefined) => {
     const reference = careerMoney?.[field]
     if (!reference || reference.amount === displayed) return null
-    return <small className="careerEconomicSource" data-game-career-money={field}>
-      {locale === 'pt' ? 'Referência Career' : 'Career reference'} {reference.rosterVersion}{' '}
-      {formatCurrency(reference.amount, locale)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
+    return <small className="careerEconomicSource" data-game-career-money={field} data-career-observed-amount={reference.amount}>
+      {locale === 'pt' ? 'Observado em save do Modo Carreira · data não confirmada' : 'Observed in a Career Mode save · date unverified'}{' '}
+      {new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(reference.amount)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
     </small>
   }
   const secondary = getBestProfileSecondary(player)
