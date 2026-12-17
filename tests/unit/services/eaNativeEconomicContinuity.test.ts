@@ -35,6 +35,23 @@ test('loan is carried only for inconclusive source, not an explicit removal', ()
   assert.equal(removed.gameLoan, null)
 })
 
+test('scouting observations carry only with the same explicit loan', () => {
+  const gameLoan = { parent: { eaTeamId: '10', name: 'Parent' }, until: '2027-06-30', purchaseFlag: true, futureOptionRaw: 0 }
+  const careerScouting = { currency: 'USD' as const, weeklyWage: 3000, displayedXvt: 750000, xvtDisplayStep: 100,
+    borrower: '7', lender: '10', loanUntil: gameLoan.until, careerSaveSha256: hash, photoSha256: hash }
+  const previous = make({ gameLoan, careerScouting })
+  const same = make({ gameLoan })
+  preserveNativeEconomics(previous, same)
+  assert.deepEqual(same.careerScouting, careerScouting)
+  assert.equal(same.contractUntilYear, undefined)
+  assert.equal(same.careerMoney, undefined)
+  for (const next of [make({ gameLoan: null }), make({ gameLoan: undefined }),
+    make({ gameLoan, gameFreeAgent: true }), make({ gameLoan: { ...gameLoan, until: '2028-06-30' } })]) {
+    preserveNativeEconomics(previous, next)
+    assert.equal(next.careerScouting, undefined)
+  }
+})
+
 test('monetary approval binds to Squad version, context, player and contract', () => {
   const record = {
     eaId: '50', field: 'MARKET_VALUE', action: 'UPSERT_REFERENCE', context: 'GAME',

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import type { PlayerPosition } from '../types/player'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
-import { validCareerMoney, type CareerMoney } from './eaNativeEconomicContinuity'
+import { validCareerMoney, validCareerScouting, type CareerMoney, type CareerScoutingObservation } from './eaNativeEconomicContinuity'
 
 export type SelectedEaRow = {
   playerId: string
@@ -43,6 +43,7 @@ export type SelectedEaRow = {
   squadWeeklyWageEur?: number
   squadWageRosterVersion?: string
   careerMoney?: CareerMoney
+  careerScouting?: CareerScoutingObservation
 }
 
 export type SelectedEaCatalog = {
@@ -117,6 +118,8 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
     if (row.careerMoney !== undefined && (!row.available || !row.club || row.gameLoan !== null ||
         !row.contractUntilYear || row.lastVersion !== data.version || !validCareerMoney(row.careerMoney, row.lastVersion)))
       throw Error('EA_CATALOG_CAREER_ECONOMICS')
+    if (row.careerScouting !== undefined && !validCareerScouting(row, row.careerScouting))
+      throw Error('EA_CATALOG_CAREER_SCOUTING')
     owners.add(row.playerId)
   }
   cached = { binding, data }

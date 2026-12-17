@@ -8,6 +8,9 @@ export function preserveNativeEconomics(previous: SelectedEaRow | undefined, cur
       (previous.gameBirthDate ?? previous.birthDate) !== (current.gameBirthDate ?? current.birthDate) ||
       !current.club || previous.club?.eaId !== current.club.eaId) return
 
+  if (previous.careerScouting && validCareerScouting(current, previous.careerScouting)) {
+    current.careerScouting ??= previous.careerScouting
+  }
   // A complete table with no loan row returns null and supersedes an earlier loan.
   if (current.gameLoan === undefined && previous.gameLoan) current.gameLoan = previous.gameLoan
   if (current.gameLoan !== null || previous.gameLoan !== null || !previous.contractUntilYear) return
@@ -32,6 +35,27 @@ export type CareerObservation = {
 }
 export type CareerMoney = Partial<Record<MoneyField, CareerObservation>>
 const digest = /^[a-f0-9]{64}$/
+export type CareerScoutingObservation = {
+  currency: 'USD'
+  weeklyWage: number
+  displayedXvt: number
+  xvtDisplayStep: number
+  borrower: string
+  lender: string
+  loanUntil: string
+  careerSaveSha256: string
+  photoSha256: string
+}
+
+export function validCareerScouting(row: SelectedEaRow, value: CareerScoutingObservation) {
+  return !!value && row.available && !row.gameFreeAgent && !!row.gameLoan && !!row.club &&
+    value.borrower === row.club.eaId && value.lender === row.gameLoan.parent.eaTeamId &&
+    value.loanUntil === row.gameLoan.until && value.currency === 'USD' &&
+    Number.isSafeInteger(value.weeklyWage) && value.weeklyWage > 0 &&
+    Number.isSafeInteger(value.displayedXvt) && value.displayedXvt > 0 &&
+    [100, 100000].includes(value.xvtDisplayStep) && value.displayedXvt % value.xvtDisplayStep === 0 &&
+    digest.test(value.careerSaveSha256) && digest.test(value.photoSha256)
+}
 const isMoneyField = (key: string): key is MoneyField => Object.hasOwn(periods, key)
 
 export function validCareerMoney(money: CareerMoney, version: string) {

@@ -59,6 +59,20 @@ export default function PlayerHeader({ locale = "pt",
     native?.rosterWeeklyWageEur !== undefined && native.rosterWeeklyWageEur !== selectedGame.salary.amount
     ? native.rosterWeeklyWageEur : null
   const careerMoney = !gameEconomicsExcluded ? native?.careerMoney : undefined
+  const scouting = !zeroGameEconomics && !gameEconomicsExcluded ? native?.careerScouting : undefined
+  const scoutingMoney = (field: 'WAGE_WEEKLY' | 'MARKET_VALUE') => {
+    if (!scouting) return null
+    const wage = field === 'WAGE_WEEKLY'
+    const amount = wage ? scouting.weeklyWage : scouting.displayedXvt
+    const label = wage ? (locale === 'pt' ? 'Modo Carreira · salário semanal exibido' : 'Career Mode · displayed weekly wage')
+      : (locale === 'pt' ? 'Modo Carreira · xVT aproximado' : 'Career Mode · approximate xVT')
+    const money = new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', {
+      style: 'currency', currency: scouting.currency, currencyDisplay: 'code', maximumFractionDigits: 0,
+    }).format(amount)
+    return <small className="careerEconomicSource" data-career-scouting-field={field} data-career-scouting-amount={amount} data-career-currency={scouting.currency}>
+      {label} · {money}
+    </small>
+  }
   const nativeMoney = (field: keyof NonNullable<typeof careerMoney>, displayed: number | null | undefined) => {
     const reference = careerMoney?.[field]
     if (!reference) return null
@@ -167,12 +181,14 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{freeAgent ? formatCurrency(0, locale) : player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
-              : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}
+              : scouting ? null : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}
+              {scoutingMoney('MARKET_VALUE')}
               {!freeAgent && <IndieMarketSource source={player.economicMarketValue} value={player.marketValue} locale={locale} />}
             </dd>
           </div>
             <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
             {nativeMoney('WAGE_WEEKLY', selectedGame?.salary?.amount)}
+            {scoutingMoney('WAGE_WEEKLY')}
             {rosterWeeklyWage !== null && <small className="careerEconomicSource">
               {locale === "pt" ? "Elenco oficial" : "Official squad"} {native?.squadWageRosterVersion ?? native?.rosterVersion} <span data-squad-weekly-wage={rosterWeeklyWage}>
                 {formatCurrency(rosterWeeklyWage, locale)}{locale === "pt" ? " por semana" : " per week"}
