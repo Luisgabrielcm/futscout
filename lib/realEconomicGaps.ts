@@ -1,5 +1,20 @@
 import type { CareerEconomicCells, EconomicCell } from './fc27Economics'
 
+export type VerifiedClubContract = Readonly<{
+  playerId: string
+  eaId: string
+  contract: Readonly<{ expiresYear: number; context: string; precision: string; club: string; source: string }>
+}>
+
+export function verifiedClubContractCell(entry: VerifiedClubContract | undefined, playerId: string,
+  eaId: string | null | undefined, locale: 'pt' | 'en'): EconomicCell | null {
+  if (!entry || entry.playerId !== playerId || entry.eaId !== eaId) return null
+  const { context, precision, club, source, expiresYear } = entry.contract
+  if (context !== 'REAL' || precision !== 'YEAR' || !Number.isInteger(expiresYear) ||
+      expiresYear < 1900 || expiresYear > 2200 || !club.trim() || !source.startsWith('https://')) return null
+  return { value: String(expiresYear), source: locale === 'pt' ? 'Comunicado oficial · ' + club : 'Official announcement · ' + club, sourceUrl: source }
+}
+
 export type RealGapField = keyof CareerEconomicCells
 export type PublishedGameGap = Readonly<{
   values: Readonly<{ pt: string; en: string }>

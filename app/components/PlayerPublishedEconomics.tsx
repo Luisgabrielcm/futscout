@@ -27,7 +27,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
   if (!existingAllowed && !game && !retired && !hasReferences) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} /> : null
   await connection()
   const preserveExisting = existingAllowed || !!game || retired
-  const [manualRows, researchRows] = await Promise.all([(preserveExisting || hasReferences) ? readManualEconomics([playerId], !!game || hasReferences) : new Map(), preserveExisting ? readResearchEconomics([playerId], undefined, !!game) : new Map()])
+  const [manualRows, researchRows] = await Promise.all([(preserveExisting || hasReferences) ? readManualEconomics([playerId], !!game || hasReferences) : new Map(), (preserveExisting || hasReferences) ? readResearchEconomics([playerId], undefined, !!game) : new Map()])
   const manual = manualRows.get(playerId), research = researchRows.get(playerId)
   const economic = publicEconomicOverlay(manual, research)
   const selectedWage = manualWage(playerId, manual) ?? researchWage(playerId, research)
@@ -42,7 +42,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, locale,
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const salaryValue = cells.salary ? <CareerEconomicValue compact weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
-  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact cell={cells.contract} />
+  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact={!cells.contract?.sourceUrl} cell={cells.contract} />
   const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
     salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}

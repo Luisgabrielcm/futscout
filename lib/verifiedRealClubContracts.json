@@ -1,0 +1,72 @@
+[
+  {
+    "eaId": "264002",
+    "playerId": "b1a62d3b-cdde-4303-8636-2071f39076ce",
+    "birthDate": "2001-09-29",
+    "contract": {
+      "expiresYear": 2029,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.botafogo.com.br/noticias/bem-vindo-lucas-monzon",
+      "sourceDate": "2026-07-20",
+      "identitySource": "https://www.botafogo.com.br/elenco/futebol/lucas-monzon",
+      "club": "Botafogo de Futebol e Regatas"
+    }
+  },
+  {
+    "eaId": "255578",
+    "playerId": "4eb2269c-3910-4d4d-a9cd-273fa6b73602",
+    "birthDate": "1994-10-11",
+    "contract": {
+      "expiresYear": 2028,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://atletico.com.br/junior-santos-e-do-galo/",
+      "sourceDate": "2025-01-24",
+      "identitySource": "https://atletico.com.br/junior-santos-e-do-galo/",
+      "club": "Clube Atlético Mineiro"
+    }
+  },
+  {
+    "eaId": "225720",
+    "playerId": "cmtaeo34306uy9guc1sg7v5g9",
+    "birthDate": "1995-07-13",
+    "contract": {
+      "expiresYear": 2027,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://excelsiorrotterdam.nl/2026/12/excelsior-rotterdam-versterkt-zich-met-glenn-bijl/",
+      "sourceDate": "2026-12-04",
+      "identitySource": "https://eredivisie.tv/en/player/glenn-bijl",
+      "club": "Excelsior Rotterdam"
+    }
+  },
+  {
+    "eaId": "251431",
+    "playerId": "cmtadlx5704f29guczy3jsn23",
+    "birthDate": "2000-08-17",
+    "contract": {
+      "expiresYear": 2030,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.mnufc.com/news/minnesota-united-signs-forward-maurice-malone",
+      "sourceDate": null,
+      "identitySource": "https://www.mnufc.com/players/maurice-malone/",
+      "club": "Minnesota United FC"
+    }
+  },
+  {
+    "eaId": "257892",
+    "playerId": "cmtbplp6f0136pkuc6fpg9u5a",
+    "birthDate": "2002-07-30",
+    "contract": {
+      "expiresYear": 2027,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://macarthurfc.com.au/news/adam-pavlesic-joins-the-bulls-ranks/",
+      "sourceDate": "2026-12-09",
+      "identitySource": "https://www.australiafootball.com/players/adam-pavlesic/",
+      "club": "Macarthur FC"
+    }
+  }
+]

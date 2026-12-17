@@ -89,7 +89,7 @@ export function careerView(row: SaveEconomicRow, gate: FC27Gate): CareerEconomic
     clause: row.releaseClauseRaw > 0 ? { status: 'YES', amount: row.releaseClauseRaw, currency: gate.currency } :
       { status: 'UNKNOWN', amount: null, currency: null }, source: 'EA SPORTS FC 27' }
 }
-export type EconomicCell = { value: string; source: string; method?: 'FC27_EXTRACTED' }
+export type EconomicCell = { value: string; source: string; method?: 'FC27_EXTRACTED'; sourceUrl?: string }
 export type CareerEconomicCells = { salary: EconomicCell | null; contract: EconomicCell | null; clause: EconomicCell | null }
 export function squadGameContractCell(view: CareerEconomicView | undefined, locale: 'pt' | 'en'): EconomicCell | null {
   return view?.squadContractYear ? { value: String(view.squadContractYear),

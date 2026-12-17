@@ -1,7 +1,10 @@
 import 'server-only'
 import release from '../lib/realEconomicGapRelease.json'
 import htmlRelease from '../lib/realEconomicHtmlGapRelease.json'
-import { gameGapCells, type PublishedGameGapEntry } from '../lib/realEconomicGaps'
+import contracts from '../lib/verifiedRealClubContracts.json'
+import { gameGapCells, verifiedClubContractCell, type PublishedGameGapEntry } from '../lib/realEconomicGaps'
+
+const confirmedContracts = new Map(contracts.map(row => [row.playerId, row]))
 
 // A later copy can never replace an earlier player's frozen references.
 const entries = new Map<string, PublishedGameGapEntry>()
@@ -12,5 +15,7 @@ for (const entry of [...release.entries, ...htmlRelease.entries] as PublishedGam
   eaIds.add(entry.eaId)
 }
 export function readRealEconomicGapReference(playerId: string, eaId: string | null | undefined, locale: 'pt' | 'en') {
-  return gameGapCells(entries.get(playerId), playerId, eaId, locale)
+  const prior = gameGapCells(entries.get(playerId), playerId, eaId, locale)
+  const confirmed = verifiedClubContractCell(confirmedContracts.get(playerId), playerId, eaId, locale)
+  return { ...prior, contract: confirmed ?? prior.contract }
 }

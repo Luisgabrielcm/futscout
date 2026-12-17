@@ -79,3 +79,14 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: an owner update win
   assert.match(withReferences,locale==='pt'?/Sem cláusula/:/No clause/)
   assert.doesNotMatch(withReferences,/95[.,]000|2029/)
 })
+
+test('official Real contract preserves the year and rejects a mismatched identity', async () => {
+  const { verifiedClubContractCell } = await import('../lib/realEconomicGaps')
+  const contract = { playerId: 'profile-1', eaId: '123', contract: {
+    context: 'REAL', precision: 'YEAR', club: 'Verified Club', expiresYear: 2029, source: 'https://example.org/contract',
+  } }
+  const cell = verifiedClubContractCell(contract, 'profile-1', '123', 'pt')
+  assert.deepEqual(cell, {value:'2029',source:'Comunicado oficial · Verified Club',sourceUrl:'https://example.org/contract'})
+  assert.equal(verifiedClubContractCell(contract, 'profile-1', '124', 'en'), null)
+  assert.equal(verifiedClubContractCell({...contract, contract:{...contract.contract,context:'GAME'}}, 'profile-1', '123', 'en'), null)
+})
