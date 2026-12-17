@@ -10,7 +10,8 @@ import { calculateAccelerateConsensus } from '../lib/accelerate1199'
 import { officialGameClubAsset, officialGamePortrait, officialGameFlag } from '../lib/officialGameVisuals'
 import { recoveredRealPortrait } from '../lib/gamePortraitRecovery'
 import bodyTypes from '../lib/bodyTypes1199.json'
-import type { SelectedEaCatalog, SelectedEaRow } from '../lib/selectedEaCatalog.server'
+import { readSelectedEaCatalog, type SelectedEaCatalog, type SelectedEaRow } from '../lib/selectedEaCatalog.server'
+import { preserveNativeEconomics, reviewedCareerMoney } from '../lib/eaNativeEconomicContinuity'
 import type { PlayerPosition } from '../types/player'
 import { publishRedStarReceipt } from '../services/redStarReceipt'
 import { gameTraitFlags } from '../lib/gameTraitFlags'
@@ -134,6 +135,20 @@ async function main() {
   const projectContext = projectNativeGameContext(current)
   const selected: SelectedEaCatalog = { schemaVersion: 1, edition: snapshot.scope.edition, version: current.version,
     snapshotId: snapshot.id, sourceSha256: current.sha256, players: {} }
+  const previousSelection = process.env.EA_PREVIOUS_SELECTION_FILE || process.env.EA_PREVIOUS_SELECTION_SHA256
+    ? readSelectedEaCatalog(process.env.EA_PREVIOUS_SELECTION_FILE, process.env.EA_PREVIOUS_SELECTION_SHA256) : null
+  if (previousSelection && (previousSelection.edition !== selected.edition || Number(previousSelection.version) > Number(current.version) ||
+      previousSelection.version === current.version && previousSelection.sourceSha256 !== current.sha256))
+    throw Error('EA_RELEASE_PREVIOUS_SELECTION_SCOPE')
+  if (previousSelection?.squadWageEvidence) selected.squadWageEvidence = previousSelection.squadWageEvidence
+  const economyPath = process.env.EA_NATIVE_ECONOMICS_FILE
+  const economyHash = process.env.EA_NATIVE_ECONOMICS_SHA256
+  const applyReviewedEconomics = economyPath || economyHash ? await (async () => {
+    if (!economyPath || !economyHash) throw Error('EA_RELEASE_ECONOMICS_RECEIPT_BINDING')
+    const bytes = await fs.readFile(economyPath)
+    if (sha256(bytes) !== economyHash) throw Error('EA_RELEASE_ECONOMICS_RECEIPT_BINDING')
+    return reviewedCareerMoney(JSON.parse(bytes.toString('utf8')), current)
+  })() : null
   const candidates: { eaId: string; name: unknown; row: SelectedEaRow; photo: string | null; corroboration: typeof corroborations extends Map<string, infer Evidence> ? Evidence | null : never }[] = []
   const projected = new Map<string, SelectedEaRow>()
   const olderRows = new Map<string, { row: typeof newRows[string]; detectedAt: string }>()
@@ -204,6 +219,8 @@ async function main() {
       reputation: bounded(rawRow.internationalrep, 1, 5), bodyCode: bounded(rawRow.bodytypecode, 0, 10000),
       accelerate: calculateAccelerateConsensus({ height: Number(rawRow.height), agility: Number(rawRow.agility), strength: Number(rawRow.strength), acceleration: Number(rawRow.acceleration) }), club
     }
+    applyReviewedEconomics?.(eaId, rawRow, row)
+    preserveNativeEconomics(previousSelection?.players[eaId], row)
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
       const officialAvailable = !!row.club || (game.fields.club as { eaTeamId: number }[]).some(membership => membership.eaTeamId === 111592)

@@ -3,12 +3,16 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { selectedEaCatalog, selectedEaPlayer } from './selectedEaCatalog.server'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
+import type { MoneyField } from './eaNativeEconomicContinuity'
 
 export type NativeFc27Profile = {
   eaId: string; dateOfBirth: string; eaPotential: number; weightKg: number; internationalReputation: number
   rosterVersion?: string
   rosterContractYear?: number
+  contractRosterVersion?: string
   rosterWeeklyWageEur?: number
+  squadWageRosterVersion?: string
+  careerMoney?: Partial<Record<MoneyField, { amount: number; rosterVersion: string }>>
   gameShirtName?: string
   gameNationalTeams?: NativeNationalTeam[]
   gameLoan?: NativeGameLoan | null
@@ -46,7 +50,10 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
     if (row && row.potential !== null && row.weight !== null && row.reputation !== null) return {
       eaId, dateOfBirth: row.gameBirthDate ?? row.birthDate, eaPotential: row.potential, weightKg: row.weight,
       internationalReputation: row.reputation, rosterVersion: row.lastVersion, bodyCode: row.bodyCode,
-      rosterContractYear: row.contractUntilYear, rosterWeeklyWageEur: row.squadWeeklyWageEur,
+      rosterContractYear: row.contractUntilYear, contractRosterVersion: row.contractRosterVersion, rosterWeeklyWageEur: row.squadWeeklyWageEur,
+      squadWageRosterVersion: row.squadWageRosterVersion,
+      careerMoney: row.careerMoney && Object.fromEntries(Object.entries(row.careerMoney).map(([field, { amount, rosterVersion }]) =>
+        [field, { amount, rosterVersion }])),
       gameShirtName: row.gameShirtName, gameNationalTeams: row.gameNationalTeams, gameLoan: row.gameLoan,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
       gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',

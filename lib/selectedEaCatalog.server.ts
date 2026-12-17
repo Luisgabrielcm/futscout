@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import type { PlayerPosition } from '../types/player'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
+import { validCareerMoney, type CareerMoney } from './eaNativeEconomicContinuity'
 
 export type SelectedEaRow = {
   playerId: string
@@ -37,7 +38,10 @@ export type SelectedEaRow = {
   accelerate: 'Controlled' | 'Explosive' | 'Lengthy' | null
   club: { eaId: string; name: string; shirt: number | null } | null
   contractUntilYear?: number
+  contractRosterVersion?: string
   squadWeeklyWageEur?: number
+  squadWageRosterVersion?: string
+  careerMoney?: CareerMoney
 }
 
 export type SelectedEaCatalog = {
@@ -61,6 +65,10 @@ export function selectedEaCatalog() {
   const file = process.env.FUTSCOUT_EA_CATALOG_FILE
   const hash = process.env.FUTSCOUT_EA_CATALOG_SHA256
   if (!file && !hash) return null
+  return readSelectedEaCatalog(file, hash)
+}
+
+export function readSelectedEaCatalog(file?: string, hash?: string) {
   if (!file || !hash || !/^[a-f0-9]{64}$/.test(hash)) throw Error('EA_CATALOG_BINDING_REQUIRED')
   const binding = file + ':' + hash
   if (cached?.binding === binding) return cached.data
@@ -87,6 +95,12 @@ export function selectedEaCatalog() {
     if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
         !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))
       throw Error('EA_CATALOG_CONTRACT_YEAR')
+    if (row.contractRosterVersion !== undefined && (row.contractUntilYear === undefined ||
+        !/^[1-9]\d*$/.test(row.contractRosterVersion) || Number(row.contractRosterVersion) > Number(row.lastVersion)))
+      throw Error('EA_CATALOG_CONTRACT_VERSION')
+    if (row.squadWageRosterVersion !== undefined && (row.squadWeeklyWageEur === undefined ||
+        !/^[1-9]\d*$/.test(row.squadWageRosterVersion) || Number(row.squadWageRosterVersion) > Number(row.lastVersion)))
+      throw Error('EA_CATALOG_SQUAD_WAGE_VERSION')
     if (row.squadWeeklyWageEur !== undefined) {
       if (!data.squadWageEvidence || !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.careerSaveSha256) ||
         !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.evidenceSha256) || !row.available || row.lastVersion !== data.version ||
@@ -95,6 +109,9 @@ export function selectedEaCatalog() {
         throw Error('EA_CATALOG_SQUAD_WAGE_EVIDENCE')
       }
     }
+    if (row.careerMoney !== undefined && (!row.available || !row.club || row.gameLoan !== null ||
+        !row.contractUntilYear || row.lastVersion !== data.version || !validCareerMoney(row.careerMoney, row.lastVersion)))
+      throw Error('EA_CATALOG_CAREER_ECONOMICS')
     owners.add(row.playerId)
   }
   cached = { binding, data }

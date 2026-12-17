@@ -56,6 +56,15 @@ export default function PlayerHeader({ locale = "pt",
   const rosterWeeklyWage = selectedGame?.salary?.currency === 'EUR' && !gameEconomicsExcluded &&
     native?.rosterWeeklyWageEur !== undefined && native.rosterWeeklyWageEur !== selectedGame.salary.amount
     ? native.rosterWeeklyWageEur : null
+  const careerMoney = !gameEconomicsExcluded ? native?.careerMoney : undefined
+  const nativeMoney = (field: keyof NonNullable<typeof careerMoney>, displayed: number | null | undefined) => {
+    const reference = careerMoney?.[field]
+    if (!reference || reference.amount === displayed) return null
+    return <small className="careerEconomicSource" data-game-career-money={field}>
+      {locale === 'pt' ? 'Referência Career' : 'Career reference'} {reference.rosterVersion}{' '}
+      {formatCurrency(reference.amount, locale)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
+    </small>
+  }
   const secondary = getBestProfileSecondary(player)
   const positions = secondary ? [player.position, secondary] : [player.position]
   return (
@@ -151,11 +160,12 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
-              : "—"}</dd>
+              : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}</dd>
           </div>
             <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
+            {nativeMoney('WAGE_WEEKLY', selectedGame?.salary?.amount)}
             {rosterWeeklyWage !== null && <small className="careerEconomicSource">
-              {locale === "pt" ? "Elenco oficial" : "Official squad"} {native?.rosterVersion} <span data-squad-weekly-wage={rosterWeeklyWage}>
+              {locale === "pt" ? "Elenco oficial" : "Official squad"} {native?.squadWageRosterVersion ?? native?.rosterVersion} <span data-squad-weekly-wage={rosterWeeklyWage}>
                 {formatCurrency(rosterWeeklyWage, locale)}{locale === "pt" ? " por semana" : " per week"}
               </span>
             </small>}
@@ -164,10 +174,11 @@ export default function PlayerHeader({ locale = "pt",
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? "0" : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}
             {differentRosterYear !== null && <small className="careerEconomicSource">
-              {locale === 'pt' ? 'Ano no elenco oficial' : 'Year in the official squad'} {native?.rosterVersion} <span data-squad-contract-year={differentRosterYear}>{differentRosterYear}</span>
+              {locale === 'pt' ? 'Ano no elenco oficial' : 'Year in the official squad'} {native?.contractRosterVersion ?? native?.rosterVersion} <span data-squad-contract-year={differentRosterYear}>{differentRosterYear}</span>
             </small>}
           </dd></div>
           <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.clause} /> : zeroGameEconomics ? formatCurrency(0, locale) : unknownGameFields ? "—" : publicClause(economicOverlay, locale)}
+            {nativeMoney('RELEASE_CLAUSE', selectedGame?.clause?.amount)}
             {!selectedGame && !zeroGameEconomics && !unknownGameFields && economicOverlay?.clause?.status === "YES" && (economicOverlay.clause.conditions || economicOverlay.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}
           </dd></div>
         </dl>

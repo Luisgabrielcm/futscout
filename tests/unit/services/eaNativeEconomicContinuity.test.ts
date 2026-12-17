@@ -1,0 +1,54 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { preserveNativeEconomics, reviewedCareerMoney } from '../../../lib/eaNativeEconomicContinuity'
+import type { SelectedEaRow } from '../../../lib/selectedEaCatalog.server'
+
+const hash = 'a'.repeat(64)
+const make = (change: Partial<SelectedEaRow> = {}) => ({
+  playerId: 'registered', birthDate: '2000-01-02', available: true, lastVersion: '1203',
+  club: { eaId: '7', name: 'A', shirt: 10 }, gameLoan: null, ...change,
+}) as SelectedEaRow
+
+test('economic continuity preserves a verified wage with its original version', () => {
+  const previous = make({ lastVersion: '1202', contractUntilYear: 2028, squadWeeklyWageEur: 9500 })
+  const current = make()
+  preserveNativeEconomics(previous, current)
+  assert.equal(current.squadWeeklyWageEur, 9500)
+  assert.equal(current.squadWageRosterVersion, '1202')
+  assert.equal(current.contractUntilYear, 2028)
+  const changed = make({ contractUntilYear: 2029 })
+  preserveNativeEconomics(previous, changed)
+  assert.equal(changed.squadWeeklyWageEur, undefined)
+  const transferred = make({ club: { eaId: '9', name: 'B', shirt: 11 } })
+  preserveNativeEconomics(previous, transferred)
+  assert.equal(transferred.contractUntilYear, undefined)
+})
+
+test('loan is carried only for inconclusive source, not an explicit removal', () => {
+  const loan = { parent: { eaTeamId: '10', name: 'Parent' }, until: '2027-06-30', purchaseFlag: true, futureOptionRaw: 0 }
+  const previous = make({ gameLoan: loan })
+  const unknown = make({ gameLoan: undefined })
+  preserveNativeEconomics(previous, unknown)
+  assert.deepEqual(unknown.gameLoan, loan)
+  const removed = make({ gameLoan: null })
+  preserveNativeEconomics(previous, removed)
+  assert.equal(removed.gameLoan, null)
+})
+
+test('monetary approval binds to Squad version, context, player and contract', () => {
+  const record = {
+    eaId: '50', field: 'MARKET_VALUE', action: 'UPSERT_REFERENCE', context: 'GAME',
+    value: 500000, currency: 'EUR', period: 'VALUATION', birthRaw: 150000, club: '7', contractYear: 2028,
+    squadSha256: hash, squadVersion: '1203', careerSaveSha256: hash, evidenceSha256: hash,
+  }
+  const sources = { sourceVersion: '1203', sourceSha256: hash, productionWrites: 0 }
+  const snapshot = { version: '1203', sha256: hash }
+  const apply = reviewedCareerMoney({ ...sources, candidates: [record] }, snapshot)
+  const row = make({ contractUntilYear: 2028 })
+  apply('50', { birthdate: 150000 }, row)
+  assert.equal(row.careerMoney?.MARKET_VALUE?.amount, 500000)
+  assert.throws(() => apply('50', { birthdate: 150001 }, make({ contractUntilYear: 2028 })), /PLAYER_CONTEXT/)
+  assert.throws(() => reviewedCareerMoney({ ...sources, candidates: [{ ...record, value: 0 }] }, snapshot), /REFERENCE/)
+  assert.throws(() => reviewedCareerMoney({ ...sources, candidates: [{ ...record, context: 'REAL' }] }, snapshot), /REFERENCE/)
+  assert.throws(() => reviewedCareerMoney({ ...sources, candidates: [record] }, { ...snapshot, version: '1204' }), /SCOPE/)
+})
