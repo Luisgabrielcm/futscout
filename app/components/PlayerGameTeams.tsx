@@ -44,7 +44,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const leagueName = league?.name ?? (sameClub ? player.league : null)
   const clubHref = entityHref(locale, "clubes", projected?.slug ?? (sameClub ? player.club?.slug : null))
   const leagueHref = entityHref(locale, "ligas", league?.slug ?? (sameClub ? player.leagueSlug : null))
-  const clubName = club?.name ?? (selectedClub ? selectedClub.name : undefined) ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
+  const clubName = (selectedClub ? selectedClub.name : undefined) ?? club?.name ?? (isFreeAgent ? (pt ? "Agente livre" : "Free agent") : "—")
   const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
   const leagueAlternative = gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(sameClub && player.leagueAsset))

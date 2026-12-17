@@ -1,0 +1,101 @@
+[
+  {
+    "playerId": "91eceae2-b88c-428c-8eba-84b6ee281db2",
+    "eaId": "281077",
+    "birthDate": "2009-09-30",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "940036.00",
+    "contentHash": "4fbdc2676c303bf41bca75261a4437022cdd480744a5df1fba2982370723f51a",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "b427317b-7b2e-41bb-912e-b980e69e5101",
+    "eaId": "228052",
+    "birthDate": "1997-12-20",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "215862.00",
+    "contentHash": "d6937437bda45d7dc1b7c96823272f9564730763b42636b449edfe841177f5e1",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "1d0356f8-f674-4e95-bc4a-bcca07a3a215",
+    "eaId": "88419",
+    "birthDate": "2009-11-25",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "608862.00",
+    "contentHash": "fd832b8395fcc3dc3f67edb7d3cfe1591c08dc889654fa99350f4b8743da030b",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "ba214d0b-9b45-46c1-814b-6d9bd6c07f19",
+    "eaId": "81969",
+    "birthDate": "2009-11-23",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "14275679.00",
+    "contentHash": "f5005be7e84595b49f4499e51b181bfa89d69e101391b0f85b6028065a52b625",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "d41cbebf-8392-4f63-bc1f-86d353ecb7ca",
+    "eaId": "281247",
+    "birthDate": "2005-06-25",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "282512.00",
+    "contentHash": "8e7e620e0769eec453c34133b35271c8029dfd14fbfd188c992197265c66e76c",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "e909a9e8-1511-40e5-85fc-1db86d160a53",
+    "eaId": "225908",
+    "birthDate": "1998-12-16",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "329148.00",
+    "contentHash": "3bec1788f16cb222ba543a11ca86dc414cc969c27c3310d7f0bf42800833f520",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "d5fb7d84-7563-4502-9427-f35350fd0b6a",
+    "eaId": "281123",
+    "birthDate": "2005-12-22",
+    "provider": "INDIEAPIS_TRANSFERMARKT_DATED",
+    "amount": "150000.00",
+    "contentHash": "718a84ce71ef7c6b7bd73e39897666c2f45fbd5205899d9e9cab8bd98ef7cc01",
+    "date": "2026-11-23",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "f879ba55-4b78-434c-9cf1-ed71b05deff2",
+    "eaId": "276752",
+    "birthDate": "1989-07-25",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "50000.00",
+    "contentHash": "ba336a92f5624677a726bd565a35b3b78f76178d9c376132315e40cf5212e603",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  },
+  {
+    "playerId": "2f7c602b-21a1-4939-bfc6-2f0544c73fb7",
+    "eaId": "205659",
+    "birthDate": "1994-06-28",
+    "provider": "INDIEAPIS_FOTMOB_DATED",
+    "amount": "154970.00",
+    "contentHash": "ce61664c19533ca9216fa4662729de608ada0b4e97ad937f429972b305d43596",
+    "date": "2026-12-04",
+    "period": null,
+    "sourceUrl": "https://indieapis.com/apis/global-football-data"
+  }
+]

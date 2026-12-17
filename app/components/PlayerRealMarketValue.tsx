@@ -1,3 +1,4 @@
+import IndieMarketSource from "./IndieMarketSource"
 import { formatCurrency } from "../../utils/formatCurrency"
 import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
 import type { ReactNode } from "react"
@@ -10,7 +11,7 @@ export function RealEconomicSummary({ locale, value, salary, salaryEstimated = f
 }) {
   const en = locale === "en"
   return <dl className="careerFields realHeaderEconomics" data-real-economics={freeAgent ? "free-agent-zeroed" : undefined} aria-label={en ? "Real-world economic data" : "Dados econômicos da Vida real"}>
-    <div><dt id="real-market-title">{en ? "Market value" : "Valor de mercado"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : <PlayerRealMarketValue locale={locale} value={value} compact />}</dd></div>
+    <div><dt id="real-market-title">{en ? "Market value" : "Valor de mercado"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : <><PlayerRealMarketValue locale={locale} value={value} compact /><IndieMarketSource source={value?.economicMarketValue} value={value?.marketValue ?? null} locale={locale} /></>}</dd></div>
     <div><dt>{en ? "Weekly salary" : "Salário semanal"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : salary ?? "—"}{!freeAgent && salary && salaryEstimated && <small className="realEconomicQualifier">{en ? "Estimated" : "Estimado"}</small>}</dd></div>
     <div><dt>{en ? "Contract until" : "Contrato até"}</dt><dd>{freeAgent ? freeAgentContractLabel(locale) : contract ?? "—"}</dd></div>
     <div><dt>{en ? "Release clause" : "Cláusula de rescisão"}</dt><dd>{freeAgent ? formatCurrency(0, locale) : clause ?? "—"}</dd></div>

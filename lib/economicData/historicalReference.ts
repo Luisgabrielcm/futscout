@@ -4,7 +4,8 @@ import indie from './dated528Scope.json'
 import starter from './dated857Scope.json'
 import complement from './dated250Scope.json'
 import recovered from './dated96Scope.json'
-const scope = [...historical, ...dated, ...indie, ...starter, ...complement, ...recovered]
+import catalog1202 from './datedCatalog1202Scope.json'
+const scope = [...historical, ...dated, ...indie, ...starter, ...complement, ...recovered, ...catalog1202]
 
 export const historicalPolicy = 'owner-historical-reference-20261209'
 export const historicalProviders = [...new Set(scope.map(r => r.provider))]
