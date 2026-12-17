@@ -127,6 +127,7 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
         row.lastVersion !== data.version || row.club.eaId !== preliminary.eaClubId ||
         row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt ||
         preliminary.snapshotSha256 !== data.sourceSha256 || !/^[a-f0-9]{64}$/.test(preliminary.inputSha256) ||
+        (preliminary.originSnapshotSha256 !== undefined && !/^[a-f0-9]{64}$/.test(preliminary.originSnapshotSha256)) ||
         preliminary.currency !== 'EUR' || preliminary.policyVersion !== 'futscout-preliminary-market-v1' ||
         !Number.isSafeInteger(preliminary.amount) || preliminary.amount <= 0))
       throw Error('EA_CATALOG_PRELIMINARY_MARKET')

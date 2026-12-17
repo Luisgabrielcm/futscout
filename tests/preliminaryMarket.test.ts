@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { applyReviewedPreliminaryBatch, gamePreliminaryMarketAmount } from '../lib/preliminaryMarket'
+import { applyReviewedPreliminaryBatch, gamePreliminaryMarketAmount, samePreliminaryPricingInputs } from '../lib/preliminaryMarket'
 import type { SelectedEaRow } from '../lib/selectedEaCatalog.server'
 
 test('the preliminary value appears only in a verified Game market gap', () => {
@@ -25,4 +25,12 @@ test('reviewed proposals bind to the snapshot, exact identity and club', () => {
   assert.throws(()=>applyReviewedPreliminaryBatch(catalog,{...batch,observations:[{...batch.observations[0],eaClubId:'9'}]}),/IDENTITY/)
   applyReviewedPreliminaryBatch(catalog,batch)
   assert.equal(row.preliminaryMarket?.amount,62000)
+})
+
+test('a prior estimate can survive a new roster only with the same verified pricing inputs', () => {
+  const raw = { overallrating:63, potential:72, shortpassing:64, preferredposition1:14 }
+  assert(samePreliminaryPricingInputs(raw,{...raw,jerseynumber:21},'tier+league+team','tier+league+team'))
+  assert(!samePreliminaryPricingInputs(raw,{...raw,potential:73},'tier+league+team','tier+league+team'))
+  assert(!samePreliminaryPricingInputs(raw,{...raw},'tier+league+team','changed-team'))
+  assert(!samePreliminaryPricingInputs(raw,{...raw},undefined,undefined))
 })

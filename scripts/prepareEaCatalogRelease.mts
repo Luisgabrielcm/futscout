@@ -17,7 +17,7 @@ import { publishRedStarReceipt } from '../services/redStarReceipt'
 import { gameTraitFlags } from '../lib/gameTraitFlags'
 import { isNativeRepresentativeTeam, projectNativeGameContext } from '../lib/eaNativeGameContext'
 import { compareNativeTables } from '../lib/eaNativeStructuralDiff.mjs'
-import { applyReviewedPreliminaryBatch, type ReviewedPreliminaryBatch } from '../lib/preliminaryMarket'
+import { applyReviewedPreliminaryBatch, samePreliminaryPricingInputs, type ReviewedPreliminaryBatch } from '../lib/preliminaryMarket'
 
 const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
 const read = async <T,>(file: string): Promise<T> => JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, ''))
@@ -133,6 +133,39 @@ async function main() {
       !isNativeRepresentativeTeam(r.teamid) && ![111592, 131368, 132727, 132728, 132729, 132730].includes(Number(r.teamid))).map(r => Number(r.teamid)))
   }
   const oldClubs = ordinaryClubs(before), currentClubs = ordinaryClubs(current)
+  const clubPricing = (input: NativeInput, ordinary: Set<number>, roster: typeof snapshot) => {
+    const ratings = new Map<number, number[]>()
+    const leagues = new Map(nativeTable(input, 'leagues').filter(r => r.isinternationalleague === 0 &&
+      r.iswomencompetition === 0 && ![111,382,383,2000,2028,2092,2240,2255,2260,2261,2262,2263].includes(Number(r.leagueid)))
+      .map(r => [Number(r.leagueid), r.level]))
+    const links = new Map<number, Set<number>>()
+    for (const {teamid,leagueid} of nativeTable(input,'leagueteamlinks')) {
+      if (!ordinary.has(Number(teamid)) || !leagues.has(Number(leagueid))) continue
+      const club = Number(teamid)
+      if (!links.has(club)) links.set(club,new Set())
+      links.get(club)?.add(Number(leagueid))
+    }
+    for (const player of roster.players) {
+      const memberships = player.fields.club as {eaTeamId:number}[] ?? []
+      const clubs = new Set(memberships.map(row => row.eaTeamId).filter(id => ordinary.has(id)))
+      if (clubs.size !== 1 || memberships.some(row => row.eaTeamId === 111592) || typeof player.fields.overall !== 'number') continue
+      const [club] = clubs
+      if (!ratings.has(club)) ratings.set(club,[])
+      ratings.get(club)?.push(player.fields.overall)
+    }
+    return new Map([...links].flatMap(([club, competition]) => {
+      if (competition.size !== 1) return []
+      const [league] = competition
+      const values = (ratings.get(club) ?? []).sort((left, right) => left - right)
+      const strength = values.length < 5 ? null : [.5,.8].map(q => {
+        const index = (values.length - 1) * q, lower = Math.floor(index), upper = Math.ceil(index)
+        return values[lower] + (values[upper] - values[lower]) * (index - lower)
+      })
+      return [[String(club),JSON.stringify([league,leagues.get(league),strength])]]
+    }))
+  }
+  const oldPricing = before.sha256 === current.sha256 ? null : clubPricing(before,oldClubs,baseline)
+  const currentPricing = oldPricing ? clubPricing(current,currentClubs,snapshot) : null
   const projectContext = projectNativeGameContext(current)
   const selected: SelectedEaCatalog = { schemaVersion: 1, edition: snapshot.scope.edition, version: current.version,
     snapshotId: snapshot.id, sourceSha256: current.sha256, players: {} }
@@ -223,11 +256,17 @@ async function main() {
     applyReviewedEconomics?.(eaId, rawRow, row)
     preserveNativeEconomics(previousSelection?.players[eaId], row, bounded(rawRow.contractvaliduntil, 2000, 2120) ?? undefined)
     const prior = previousSelection?.players[eaId]
-    if (previousSelection?.sourceSha256 === current.sha256 && prior?.preliminaryMarket && row.available &&
+    if (prior?.preliminaryMarket && row.available &&
         !row.gameFreeAgent && row.playerId === prior.playerId && row.club?.eaId === prior.preliminaryMarket.eaClubId &&
         (row.gameBirthDate ?? row.birthDate) === (prior.gameBirthDate ?? prior.birthDate) &&
         !row.careerMoney?.MARKET_VALUE && !row.careerScouting?.displayedXvt) {
-      row.preliminaryMarket = prior.preliminaryMarket
+      if (previousSelection?.sourceSha256 === current.sha256) {
+        row.preliminaryMarket = prior.preliminaryMarket
+      } else if (row.club && previousSelection?.sourceSha256 === before.sha256 &&
+          samePreliminaryPricingInputs(oldRows[eaId],rawRow,oldPricing?.get(row.club.eaId),currentPricing?.get(row.club.eaId))) {
+        row.preliminaryMarket = {...prior.preliminaryMarket, snapshotSha256:current.sha256,
+          originSnapshotSha256:prior.preliminaryMarket.originSnapshotSha256 ?? prior.preliminaryMarket.snapshotSha256}
+      }
     }
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
