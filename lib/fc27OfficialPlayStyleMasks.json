@@ -224,6 +224,13 @@
     }
   },
   {
+    "id": "icontrait2_2",
+    "label": "Footwork+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
     "id": "icontrait2_32",
     "label": "Deflector+",
     "type": {

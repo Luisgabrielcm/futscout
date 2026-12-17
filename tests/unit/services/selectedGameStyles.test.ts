@@ -21,3 +21,11 @@ test('native Plus takes precedence and unknown bits remain visible to validation
   assert.equal(plus?.[0].level,'plus')
   assert.equal(selectedTraitState(native([1, 256, 1, 0]))?.status,'PARTIAL_OR_UNKNOWN')
 })
+
+test('FC27 1202 Falcone has Footwork Plus and the independent high trait remains unknown', () => {
+  const player = native([0, 4096, 0, 2])
+  assert.deepEqual(selectedGameStyles(player), [{ id: 'footwork', name: 'Footwork', level: 'plus' }])
+  assert.deepEqual(selectedTraitState(player)?.unknown, [{ field: 'trait2', mask: 4096 }])
+  assert.equal(selectedTraitState(player)?.status, 'PARTIAL_OR_UNKNOWN')
+  assert.equal(selectedGameStyles(native([0, 2, 0, 0]))?.[0].level, 'normal')
+})
