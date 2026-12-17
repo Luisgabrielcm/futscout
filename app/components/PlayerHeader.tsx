@@ -198,6 +198,10 @@ export default function PlayerHeader({ locale = "pt",
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{selectedGame ? <CareerEconomicValue compact cell={gameCells.contract} /> : zeroGameEconomics ? freeAgentContractLabel(locale) : unknownGameFields ? "—" : squadContract ? <CareerEconomicValue cell={squadContract} /> : publicContractUntil(economicOverlay, locale)}
+            {scouting?.contractYear && scouting.careerDate && <small className="careerEconomicSource" data-career-contract-year={scouting.contractYear} data-career-date={scouting.careerDate}>
+              {locale === 'pt' ? 'Ano registrado no Modo Carreira' : 'Year recorded in Career Mode'} · {scouting.contractYear}
+              {' · '}{locale === 'pt' ? 'Clube do contrato não confirmado' : 'Contract club unverified'}
+            </small>}
             {differentRosterYear !== null && <small className="careerEconomicSource">
               {locale === 'pt' ? 'Ano no elenco oficial' : 'Year in the official squad'} {native?.contractRosterVersion ?? native?.rosterVersion} <span data-squad-contract-year={differentRosterYear}>{differentRosterYear}</span>
             </small>}

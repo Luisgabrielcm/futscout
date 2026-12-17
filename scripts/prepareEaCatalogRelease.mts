@@ -220,7 +220,7 @@ async function main() {
       accelerate: calculateAccelerateConsensus({ height: Number(rawRow.height), agility: Number(rawRow.agility), strength: Number(rawRow.strength), acceleration: Number(rawRow.acceleration) }), club
     }
     applyReviewedEconomics?.(eaId, rawRow, row)
-    preserveNativeEconomics(previousSelection?.players[eaId], row)
+    preserveNativeEconomics(previousSelection?.players[eaId], row, bounded(rawRow.contractvaliduntil, 2000, 2120) ?? undefined)
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
       const officialAvailable = !!row.club || row.gameFreeAgent === true

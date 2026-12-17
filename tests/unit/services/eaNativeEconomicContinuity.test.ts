@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { preserveNativeEconomics, reviewedCareerMoney } from '../../../lib/eaNativeEconomicContinuity'
+import { preserveNativeEconomics, reviewedCareerMoney, validCareerScouting } from '../../../lib/eaNativeEconomicContinuity'
 import type { SelectedEaRow } from '../../../lib/selectedEaCatalog.server'
 
 const hash = 'a'.repeat(64)
@@ -38,13 +38,20 @@ test('loan is carried only for inconclusive source, not an explicit removal', ()
 test('scouting observations carry only with the same explicit loan', () => {
   const gameLoan = { parent: { eaTeamId: '10', name: 'Parent' }, until: '2027-06-30', purchaseFlag: true, futureOptionRaw: 0 }
   const careerScouting = { currency: 'USD' as const, weeklyWage: 3000, displayedXvt: 750000, xvtDisplayStep: 100,
-    borrower: '7', lender: '10', loanUntil: gameLoan.until, careerSaveSha256: hash, photoSha256: hash }
+    borrower: '7', lender: '10', loanUntil: gameLoan.until, careerSaveSha256: hash, photoSha256: hash,
+    contractYear: 2029, careerDate: '2026-07-16' }
   const previous = make({ gameLoan, careerScouting })
   const same = make({ gameLoan })
   preserveNativeEconomics(previous, same)
   assert.deepEqual(same.careerScouting, careerScouting)
   assert.equal(same.contractUntilYear, undefined)
   assert.equal(same.careerMoney, undefined)
+  assert.equal(validCareerScouting(same, { ...careerScouting, careerDate: '2026-02-30' }), false)
+  assert.equal(validCareerScouting(same, { ...careerScouting, contractYear: undefined }), false)
+  const renewed = make({ gameLoan })
+  preserveNativeEconomics(previous, renewed, 2030)
+  assert.equal(renewed.careerScouting?.contractYear, undefined)
+  assert.equal(renewed.careerScouting?.weeklyWage, 3000)
   for (const next of [make({ gameLoan: null }), make({ gameLoan: undefined }),
     make({ gameLoan, gameFreeAgent: true }), make({ gameLoan: { ...gameLoan, until: '2028-06-30' } })]) {
     preserveNativeEconomics(previous, next)

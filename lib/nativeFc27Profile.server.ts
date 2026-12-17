@@ -14,7 +14,7 @@ export type NativeFc27Profile = {
   rosterWeeklyWageEur?: number
   squadWageRosterVersion?: string
   careerMoney?: Partial<Record<MoneyField, Pick<CareerObservation, 'amount' | 'rosterVersion' | 'currency' | 'releaseClauseAbsent'>>>
-  careerScouting?: { currency: 'USD'; weeklyWage: number; displayedXvt: number }
+  careerScouting?: { currency: 'USD'; weeklyWage: number; displayedXvt: number; contractYear?: number; careerDate?: string }
   careerTraits?: CareerTraitKey[]
   gameShirtName?: string
   gameNationalTeams?: NativeNationalTeam[]
@@ -59,7 +59,8 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
         [field, { amount, rosterVersion, currency, releaseClauseAbsent }])),
       careerTraits: row.gameTraitFlags && gameCareerTraits(row.gameTraitFlags[1]),
       careerScouting: row.careerScouting && { currency: row.careerScouting.currency,
-        weeklyWage: row.careerScouting.weeklyWage, displayedXvt: row.careerScouting.displayedXvt },
+        weeklyWage: row.careerScouting.weeklyWage, displayedXvt: row.careerScouting.displayedXvt,
+        contractYear: row.careerScouting.contractYear, careerDate: row.careerScouting.careerDate },
       gameShirtName: row.gameShirtName, gameNationalTeams: row.gameNationalTeams, gameLoan: row.gameLoan,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
       gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',

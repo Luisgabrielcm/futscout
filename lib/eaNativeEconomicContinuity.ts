@@ -2,14 +2,17 @@ import type { NativeInput, NativeRow } from './eaWeeklyCatalog'
 import type { SelectedEaRow } from './selectedEaCatalog.server'
 
 /** Carry the latest verified observation only across the same Game player and club. */
-export function preserveNativeEconomics(previous: SelectedEaRow | undefined, current: SelectedEaRow) {
+export function preserveNativeEconomics(previous: SelectedEaRow | undefined, current: SelectedEaRow, nativeContractYear?: number) {
   if (!previous?.available || !current.available || previous.playerId !== current.playerId ||
       previous.birthDate !== current.birthDate ||
       (previous.gameBirthDate ?? previous.birthDate) !== (current.gameBirthDate ?? current.birthDate) ||
       !current.club || previous.club?.eaId !== current.club.eaId) return
 
-  if (previous.careerScouting && validCareerScouting(current, previous.careerScouting)) {
-    current.careerScouting ??= previous.careerScouting
+  const scouting = previous.careerScouting
+  if (scouting && validCareerScouting(current, scouting)) {
+    const changedYear = scouting.contractYear !== undefined && nativeContractYear !== undefined &&
+      nativeContractYear !== scouting.contractYear
+    current.careerScouting ??= changedYear ? { ...scouting, contractYear: undefined, careerDate: undefined } : scouting
   }
   // A complete table with no loan row returns null and supersedes an earlier loan.
   if (current.gameLoan === undefined && previous.gameLoan) current.gameLoan = previous.gameLoan
@@ -43,6 +46,8 @@ export type CareerScoutingObservation = {
   borrower: string
   lender: string
   loanUntil: string
+  contractYear?: number
+  careerDate?: string
   careerSaveSha256: string
   photoSha256: string
 }
@@ -54,6 +59,10 @@ export function validCareerScouting(row: SelectedEaRow, value: CareerScoutingObs
     Number.isSafeInteger(value.weeklyWage) && value.weeklyWage > 0 &&
     Number.isSafeInteger(value.displayedXvt) && value.displayedXvt > 0 &&
     [100, 100000].includes(value.xvtDisplayStep) && value.displayedXvt % value.xvtDisplayStep === 0 &&
+    (value.contractYear === undefined && value.careerDate === undefined ||
+      typeof value.contractYear === 'number' && Number.isInteger(value.contractYear) && value.contractYear >= 2000 && value.contractYear <= 2120 &&
+      typeof value.careerDate === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value.careerDate) &&
+      !Number.isNaN(Date.parse(value.careerDate)) && new Date(value.careerDate).toISOString().slice(0, 10) === value.careerDate) &&
     digest.test(value.careerSaveSha256) && digest.test(value.photoSha256)
 }
 const isMoneyField = (key: string): key is MoneyField => Object.hasOwn(periods, key)
