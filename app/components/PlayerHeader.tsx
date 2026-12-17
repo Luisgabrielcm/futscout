@@ -53,6 +53,9 @@ export default function PlayerHeader({ locale = "pt",
   const differentRosterYear = selectedGame && !gameEconomicsExcluded && native?.rosterContractYear !== undefined &&
     selectedGame.contractYear !== null && native.rosterContractYear !== selectedGame.contractYear
     ? native.rosterContractYear : null
+  const rosterWeeklyWage = selectedGame?.salary?.currency === 'EUR' && !gameEconomicsExcluded &&
+    native?.rosterWeeklyWageEur !== undefined && native.rosterWeeklyWageEur !== selectedGame.salary.amount
+    ? native.rosterWeeklyWageEur : null
   const secondary = getBestProfileSecondary(player)
   const positions = secondary ? [player.position, secondary] : [player.position]
   return (
@@ -151,6 +154,11 @@ export default function PlayerHeader({ locale = "pt",
               : "—"}</dd>
           </div>
             <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : withoutWeeklyUnit(publishedWage?.value) ?? "—"}
+            {rosterWeeklyWage !== null && <small className="careerEconomicSource">
+              {locale === "pt" ? "Elenco oficial" : "Official squad"} {native?.rosterVersion} <span data-squad-weekly-wage={rosterWeeklyWage}>
+                {formatCurrency(rosterWeeklyWage, locale)}{locale === "pt" ? " por semana" : " per week"}
+              </span>
+            </small>}
             </dd></div>
           {!selectedGame && !zeroSalary && fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
           </dd></div>}

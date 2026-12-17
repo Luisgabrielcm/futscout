@@ -37,6 +37,7 @@ export type SelectedEaRow = {
   accelerate: 'Controlled' | 'Explosive' | 'Lengthy' | null
   club: { eaId: string; name: string; shirt: number | null } | null
   contractUntilYear?: number
+  squadWeeklyWageEur?: number
 }
 
 export type SelectedEaCatalog = {
@@ -45,6 +46,7 @@ export type SelectedEaCatalog = {
   version: string
   snapshotId: string
   sourceSha256: string
+  squadWageEvidence?: { careerSaveSha256: string; evidenceSha256: string }
   players: Record<string, SelectedEaRow>
 }
 
@@ -85,6 +87,14 @@ export function selectedEaCatalog() {
     if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
         !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))
       throw Error('EA_CATALOG_CONTRACT_YEAR')
+    if (row.squadWeeklyWageEur !== undefined) {
+      if (!data.squadWageEvidence || !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.careerSaveSha256) ||
+        !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.evidenceSha256) || !row.available || row.lastVersion !== data.version ||
+        !row.club || row.gameLoan !== null || !row.contractUntilYear ||
+        !Number.isSafeInteger(row.squadWeeklyWageEur) || row.squadWeeklyWageEur <= 0 || row.squadWeeklyWageEur > 100000000) {
+        throw Error('EA_CATALOG_SQUAD_WAGE_EVIDENCE')
+      }
+    }
     owners.add(row.playerId)
   }
   cached = { binding, data }
