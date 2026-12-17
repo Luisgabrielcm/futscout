@@ -64,3 +64,5 @@ O perfil Game, o catálogo e a comparação usam a mesma seleção versionada, c
 O processamento semanal e manual prepara a atualização sob o mesmo protocolo de publicação e recuperação. Lacunas externas e complementares seguem na fila de enriquecimento. A seleção mantém perfis históricos, URLs, favoritos e Vida Real independentes. Um retorno reutiliza o cadastro existente.
 
 A EA confirma `icontrait2_2` como Footwork+. No Squads 1202, o único portador masculino na seleção pública é Wladimiro Falcone (EA 210676). O leitor aplica a máscara ao dado nativo do atleta e mantém `trait2_4096` sem nome até haver evidência semântica. [Catálogo oficial da EA](https://www.ea.com/games/ea-sports-fc/ratings/abilities-ratings/footwork/play-style-plus/icontrait2_2)
+
+O ano de contrato do Squads tem precisão anual. Quando houver um ano diferente na observação Career, o perfil Game mostra também o ano do elenco e sua versão. Salários e cláusulas brutos exigem evidência de unidade monetária e de contexto. Zero nos campos brutos continua inconclusivo, e o valor de mercado observado em Career tem origem própria.

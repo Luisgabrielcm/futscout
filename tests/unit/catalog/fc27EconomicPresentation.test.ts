@@ -40,3 +40,20 @@ test('existing Game wage is preserved when the player is absent from the save', 
   const html = renderToStaticMarkup(React.createElement(Header, { player, wage, careerEconomics: { active: true } }))
   assert.match(html, /1\.234/); assert.doesNotMatch(html, /FutScout|\/semana/)
 })
+
+test('Game keeps the Career contract and exposes a different official squad year separately', () => {
+  const player = {
+    ...mapDatabasePlayer(catalogPlayer()), transferContext: 'GAME' as const,
+    nativeGameProfile: {
+      eaId: '1', dateOfBirth: '2000-01-01', eaPotential: 80, weightKg: 72, internationalReputation: 2,
+      rosterVersion: '1202', rosterContractYear: 2031, gameClub: null,
+      gameClubShirtNumber: null, shirtNumberStatus: 'UNKNOWN', goalkeeperGeneralAttributes: null,
+    }
+  }
+  const render = (p: typeof player | (Omit<typeof player, 'transferContext'> & { transferContext: 'REAL' })) =>
+    renderToStaticMarkup(React.createElement(Header, { player: p, careerEconomics: { active: true, view } }))
+  assert.match(render(player), /2029/)
+  assert.match(render(player), /Ano no elenco oficial 1202 <span data-squad-contract-year="2031">2031/)
+  assert.doesNotMatch(render({ ...player, nativeGameProfile: { ...player.nativeGameProfile, rosterContractYear: 2029 } }), /data-squad-contract-year/)
+  assert.doesNotMatch(render({ ...player, transferContext: 'REAL' }), /data-squad-contract-year/)
+})
