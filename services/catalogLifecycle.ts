@@ -27,21 +27,9 @@ export type LifecycleState = {
 }
 export const emptyLifecycle = (): LifecycleState => ({ schemaVersion: 1, revision: 0, players: {}, streams: {}, tasks: {}, events: [], budget: { limit: 0, reserved: 0 } })
 const validTime = (s: string) => Number.isFinite(Date.parse(s)) && new Date(s).toISOString() === s
-const safeKey = (s: string) => !['__proto__', 'constructor', 'prototype'].includes(s)
+
 const nativeProfileFields = new Set(['height', 'weight', 'nationality', 'preferredfoot', 'skillmoves', 'weakfootabilitytypecode', 'internationalrep', 'bodytypecode'])
 
-/** Missing values never clear known fields; explicit zero remains an observation, not an absence claim. */
-function mergeKnown(old: Fields, incoming: Fields): Fields {
-  const out = structuredClone(old)
-  for (const [key, value] of Object.entries(incoming)) {
-    if (!safeKey(key)) throw Error('LIFECYCLE_UNSAFE_FIELD')
-    if (value === null || value === '') { if (!(key in out) && value === null) out[key] = null; continue }
-    const prior = out[key]
-    out[key] = value && typeof value === 'object' && !Array.isArray(value)
-      ? mergeKnown(prior && typeof prior === 'object' && !Array.isArray(prior) ? prior : {}, value) : value
-  }
-  return out
-}
 function enqueue(state: LifecycleState, eaId: string, scope: string, revision: string, kind: EnrichmentKind, now: string, priority = 50) {
   const id = trackingHash({ eaId, scope, revision, kind })
   state.tasks[id] ??= { id, eaId, scope, revision, kind, priority, status: 'READY', attempts: 0, nextAt: now, reservedCredits: 0, error: null, resultHash: null }
@@ -50,7 +38,7 @@ function enqueue(state: LifecycleState, eaId: string, scope: string, revision: s
 /** Pure local staging reducer. No database, network, migrations, deletion or public publication. */
 export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterSnapshot,
   identities: { eaId: string; playerId: string; birthDate: string | null; slug?: string }[], now: string,
-  options: { bootstrap?: boolean; nativeRows?: Record<string, Record<string, string | number | null>>; identityExceptions?: readonly RosterIdentityException[] } = {}) {
+  options: { bootstrap?: boolean; nativeRows?: Record<string, Record<string, string | number | null>>; identityExceptions?: readonly RosterIdentityException[]; nativeFieldChanges?: ReadonlyMap<string, readonly string[] | ReadonlySet<string>> } = {}) {
   if (!validTime(now) || makeRosterSnapshot(snapshot).id !== snapshot.id || snapshot.scope.kind !== 'SQUADS' || snapshot.scope.population !== 'MEN' || !/^[1-9]\d{0,9}$/.test(snapshot.rosterVersion ?? '') || snapshot.players.some(p => p.gender !== '0')) throw Error('LIFECYCLE_COMPLETE_NATIVE_MALE_SNAPSHOT_REQUIRED')
   const scope = trackingScopeKey(snapshot.scope), previous = before.streams[scope]
   if (options.bootstrap && previous) throw Error('LIFECYCLE_BOOTSTRAP_ALREADY_INITIALIZED')
@@ -85,7 +73,8 @@ export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterS
     }
     const raw = options.nativeRows?.[change.eaId]
     const rawHash = raw ? trackingHash(raw) : undefined
-    const rawChanged = !!rawHash && rawHash !== game[change.eaId]?.nativeHash
+    const nativeFields = options.nativeFieldChanges?.get(change.eaId) ?? []
+    const rawChanged = [...nativeFields].length > 0 || !!rawHash && rawHash !== game[change.eaId]?.nativeHash
     if (change.action === 'UNCHANGED' && !rawChanged) continue
     if (!existing && !current) continue
     if (!existing) {
@@ -96,7 +85,7 @@ export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterS
     const prior = game[change.eaId]
     if (current) {
       const native = raw ? Object.fromEntries(Object.entries(raw).filter(([k]) => nativeProfileFields.has(k))) : prior?.native
-      game[change.eaId] = { available: true, lastDataSnapshot: snapshot.id, lastDataVersion: snapshot.rosterVersion, fields: mergeKnown(prior?.fields ?? {}, current.fields), ...(native ? { native, nativeHash: (rawHash ?? prior?.nativeHash)! } : {}) }
+      game[change.eaId] = { available: true, lastDataSnapshot: snapshot.id, lastDataVersion: snapshot.rosterVersion, fields: structuredClone(current.fields), ...(native ? { native, nativeHash: (rawHash ?? prior?.nativeHash)! } : {}) }
       // Native core updates and compatibility checks do not wait for external enrichment.
       if (!options.bootstrap) enqueue(state, change.eaId, scope, snapshot.id, 'NATIVE_PROFILE', now, 10)
       if (!options.bootstrap && (!prior || !prior.available)) {
@@ -106,7 +95,7 @@ export function stageLifecycleSnapshot(before: LifecycleState, snapshot: RosterS
       }
     } else if (prior) game[change.eaId] = { ...prior, available: false }
     const action = current && prior?.available === false ? 'RETURNED' : change.action === 'UNCHANGED' && rawChanged ? 'UPDATED' : change.action
-    state.events.push({ id: trackingHash([scope, snapshot.id, change.eaId]), eaId: change.eaId, scope, revision: snapshot.id, action, at: now, fields: change.fields.map(f => f.field) })
+    state.events.push({ id: trackingHash([scope, snapshot.id, change.eaId]), eaId: change.eaId, scope, revision: snapshot.id, action, at: now, fields: [...new Set([...change.fields.map(f => f.field), ...nativeFields])].sort() })
   }
   state.streams[scope] = { head: snapshot, game }; state.revision++
   return { state, changed: true, review, counts: comparison.counts }

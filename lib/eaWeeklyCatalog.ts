@@ -1,4 +1,5 @@
-import { compareRosterSnapshots, makeRosterSnapshot, trackingHash, type RosterSnapshot } from './eaRosterTracking'
+import { compareRosterSnapshots, makeRosterSnapshot, type RosterSnapshot } from './eaRosterTracking'
+import { compareNativeTables } from './eaNativeStructuralDiff.mjs'
 import { trackCareerReaderPlayers } from '../services/eaRosterTrackingAdapters'
 
 export const EA_CHECK_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
@@ -56,10 +57,11 @@ export function prepareWeeklyCatalog(previous: NativeInput, current: NativeInput
   for (const p of catalogue) cat.set(p.eaId, [...(cat.get(p.eaId) ?? []), p])
   const players = new Map(snapshot.players.map(p => [p.eaId, p]))
   const fieldCounts: Record<string, number> = {}, rawChanges: {eaId:string;fields:string[]}[] = []
+  const structural = compareNativeTables(previous,current)
   for (const [id, now] of afterRows) {
     const old = beforeRows.get(id)
     if (now.gender !== 0 || !old) continue
-    const fields = Object.keys(now).filter(k => trackingHash(now[k]) !== trackingHash(old[k] ?? null))
+    const fields = [...(structural.changedPlayers.get(id) ?? [])].sort()
     if (fields.length) rawChanges.push({eaId:id,fields})
     for (const k of fields) fieldCounts[k] = (fieldCounts[k] ?? 0) + 1
   }
@@ -83,6 +85,7 @@ export function prepareWeeklyCatalog(previous: NativeInput, current: NativeInput
       databaseWriteAllowed:false, deleteAllowed:false, economicOverwriteAllowed:false, realOverwriteAllowed:false }
   })
   return { snapshot, previousSnapshot, diff, coreCounts, plan, rawChanges, fieldCounts,
+    nativeStructural: {changedTables:structural.changedTables,schemaDifferences:structural.schemaDifferences,tables:structural.tables},
     rollback: { expectedCurrentSnapshotId:snapshot.id, previousSnapshotId:previousSnapshot.id, strategy:'RESTORE_GAME_SELECTION_KEEP_HISTORY_AND_REAL', databaseWrites:0 },
     exactSourceCounts:{before:previous.expectedPlayers,after:current.expectedPlayers},
     returnClassification:earlierOfficialIds.length?'PROVIDED_OFFICIAL_HISTORY':'FIRST_ADDITION_VS_RETURN_NOT_FULLY_PROVEN_WITH_ONLY_TWO_SNAPSHOTS',

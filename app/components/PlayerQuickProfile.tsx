@@ -24,6 +24,7 @@ export default function PlayerQuickProfile({ locale = "pt", player }: { locale?:
       [locale === 'pt' ? 'Corrida · lista nativa' : 'Run style · native list', running?.style?.label ?? (locale === 'pt' ? 'Não confirmado' : 'Unconfirmed')],
       ...(running?.cadence ? [[locale === 'pt' ? 'Cadência · escala nativa' : 'Cadence · native scale', running.cadence.scale.toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US') + '×']] : []),
       [locale === 'pt' ? 'AcceleRATE (calculado)' : 'AcceleRATE (calculated)', accelerate?.kind ?? '—'],
+      ...(native.gameShirtName ? [[locale === 'pt' ? 'Nome na camisa' : 'Shirt name', native.gameShirtName]] : []),
       [locale === 'pt' ? 'Peso' : 'Weight', `${native.weightKg} kg`],
       [locale === 'pt' ? 'Reputação internacional' : 'International reputation', `${native.internationalReputation}/5`],
     ] : []),

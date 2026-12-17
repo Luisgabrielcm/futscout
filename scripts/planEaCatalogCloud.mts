@@ -23,7 +23,7 @@ type Parsed = {
 type Reader = {
   loadTemplateMetadata(version: 'FC 27'): Promise<unknown>
   readTemplateDatabase(options: { version: 'FC 27'; tables: string[] }): Promise<Parsed>
-  parseEaFile(bytes: Buffer, options: { metadata: unknown; tables: string[] }): Parsed
+  parseEaFile(bytes: Buffer, options: { metadata: unknown }): Parsed
 }
 
 async function plan() {
@@ -49,11 +49,11 @@ async function plan() {
   assert(names?.metadataComplete && names.records.length === 43066, 'EA_CLOUD_NAMES_INCOMPLETE')
   const detectedAt = new Date().toISOString()
   const decode = (bytes: Buffer, version: string): NativeInput => {
-    const result = reader.parseEaFile(unwrapOfficialSquad(bytes), { metadata, tables })
+    const result = reader.parseEaFile(unwrapOfficialSquad(bytes), { metadata })
     const decoded = result.databases.flatMap(db => db.tables)
     assert(result.metadataComplete && !result.warnings.length &&
       decoded.every(t => t.metadataComplete && t.validRecords === t.records.length), 'EA_CLOUD_INCOMPLETE_ROSTER')
-    assert.deepEqual(decoded.map(t => t.name).sort(), [...tables].sort(), 'EA_CLOUD_REQUIRED_TABLES_MISSING')
+    assert(tables.every(name => decoded.some(table => table.name === name)), 'EA_CLOUD_REQUIRED_TABLES_MISSING')
     return { version, sha256: sha256(bytes), schemaHash: reference.schemaHash, detectedAt,
       expectedPlayers: decoded.find(t => t.name === 'players')!.validRecords, complete: true,
       tables: [...decoded, names].map(t => ({ name: t.name, records: t.records })) }
@@ -65,7 +65,7 @@ async function plan() {
   const previous = nativeWeeklySnapshot(before), result = prepareWeeklyCatalog(before, after, [])
   const rows = (input: NativeInput) => Object.fromEntries(nativeTable(input, 'players').map(row => [String(row.playerid), row]))
   const first = stageLifecycleSnapshot(emptyLifecycle(), previous, [], detectedAt, { bootstrap: true, nativeRows: rows(before) })
-  const staged = stageLifecycleSnapshot(first.state, result.snapshot, [], detectedAt, { nativeRows: rows(after) })
+  const staged = stageLifecycleSnapshot(first.state, result.snapshot, [], detectedAt, { nativeRows: rows(after), nativeFieldChanges: new Map(result.rawChanges.map(change => [change.eaId, change.fields])) })
   const scope = trackingScopeKey(result.snapshot.scope)
   const historical = Object.entries(staged.state.streams[scope].game).filter(([, row]) => !row.available)
   for (const [id,row] of historical) assert.deepEqual(row.fields, first.state.streams[scope].game[id]?.fields)

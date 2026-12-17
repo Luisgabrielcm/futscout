@@ -2,10 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { selectedEaCatalog, selectedEaPlayer } from './selectedEaCatalog.server'
+import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
 
 export type NativeFc27Profile = {
   eaId: string; dateOfBirth: string; eaPotential: number; weightKg: number; internationalReputation: number
   rosterVersion?: string
+  gameShirtName?: string
+  gameNationalTeams?: NativeNationalTeam[]
+  gameLoan?: NativeGameLoan | null
   bodyCode?: number | null
   calculatedAccelerate?: 'Controlled' | 'Explosive' | 'Lengthy' | null
   gameClub: { eaTeamId: string; name: string } | null
@@ -40,6 +44,7 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
     if (row && row.potential !== null && row.weight !== null && row.reputation !== null) return {
       eaId, dateOfBirth: row.gameBirthDate ?? row.birthDate, eaPotential: row.potential, weightKg: row.weight,
       internationalReputation: row.reputation, rosterVersion: row.lastVersion, bodyCode: row.bodyCode,
+      gameShirtName: row.gameShirtName, gameNationalTeams: row.gameNationalTeams, gameLoan: row.gameLoan,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,
       gameClubShirtNumber: row.club?.shirt ?? null, shirtNumberStatus: row.club?.shirt == null ? 'UNKNOWN' : 'CONFIRMED',
       goalkeeperGeneralAttributes: row.goalkeeperGeneralAttributes ?? null

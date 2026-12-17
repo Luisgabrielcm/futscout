@@ -19,9 +19,9 @@ export function selectedKeeper(row: SelectedEaRow) {
 
 export function selectedOutfield(row: SelectedEaRow, legacy: DatabasePlayer['attributes']): DatabasePlayer['attributes'] {
   if (row.position === 'GOL') return null
-  const values = { ...legacy, ...row.attributes }
+  const values = row.gameAttributesAuthoritative ? row.attributes : { ...legacy, ...row.attributes }
   return Object.keys(EA_OUTFIELD_ATTRIBUTE_FIELDS).every(key => key.startsWith('gk') || Number.isInteger(values[key as keyof typeof values]))
-    ? values as NonNullable<DatabasePlayer['attributes']> : legacy
+    ? values as NonNullable<DatabasePlayer['attributes']> : row.gameAttributesAuthoritative ? null : legacy
 }
 
 export async function selectedClubBindings(rows: Identity[]) {
@@ -48,10 +48,10 @@ export function selectedDatabasePlayer<T extends DatabasePlayer>(base: T, clubs:
     ...base, officialOverall: row.overall ?? base.officialOverall, potential: row.potential ?? base.potential,
     position: row.position ?? base.position, secondaryPosition: row.position ? row.positions[0] ?? null : base.secondaryPosition,
     secondaryPositions: row.position ? row.positions : base.secondaryPositions,
-    height: row.height ?? base.height, skillMoves: row.skillMoves ?? base.skillMoves,
+    height: row.height ?? base.height, skillMoves: row.gameAttributesAuthoritative ? row.skillMoves : row.skillMoves ?? base.skillMoves,
     weakFootAbility: row.weakFoot ?? base.weakFootAbility, preferredFoot: row.foot === 1 ? 'Direito' : row.foot === 2 ? 'Esquerdo' : base.preferredFoot,
     attributes: selectedOutfield(row, base.attributes),
-    goalkeeperAttributes: keeper ? { ...keeper, provider: 'EA_SQUADS', observedAt: new Date(row.observedAt) } : base.goalkeeperAttributes,
+    goalkeeperAttributes: keeper ? { ...keeper, provider: 'EA_SQUADS', observedAt: new Date(row.observedAt) } : row.gameAttributesAuthoritative ? null : base.goalkeeperAttributes,
     playStyles: row.playStyles === 'UNCHANGED' ? base.playStyles : [], club
   }
 }

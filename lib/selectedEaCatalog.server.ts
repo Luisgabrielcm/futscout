@@ -1,12 +1,18 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import type { PlayerPosition } from '../types/player'
+import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
 
 export type SelectedEaRow = {
   playerId: string
   birthDate: string
   gameBirthDate?: string
   gameName?: string
+  gameNationality?: string
+  gameNationalityEaId?: number
+  gameShirtName?: string
+  gameNationalTeams?: NativeNationalTeam[]
+  gameLoan?: NativeGameLoan | null
   available: boolean
   lastVersion: string
   observedAt: string
@@ -15,9 +21,12 @@ export type SelectedEaRow = {
   position: PlayerPosition | null
   positions: PlayerPosition[]
   attributes: Record<string, number>
+  gameAttributesAuthoritative?: true
   goalkeeperGeneralAttributes?: Record<string, number>
   roles: number[] | null
   playStyles: 'UNCHANGED' | 'ZERO' | 'UNKNOWN'
+  /** Authoritative FC27 flags. An absent tuple is a legacy selection with no raw evidence. */
+  gameTraitFlags?: [number, number, number, number]
   height: number | null
   weight: number | null
   skillMoves: number | null
@@ -65,7 +74,13 @@ export function selectedEaCatalog() {
         !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
         !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
         !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
+    if (row.gameTraitFlags !== undefined && (!Array.isArray(row.gameTraitFlags) || row.gameTraitFlags.length !== 4 ||
+        row.gameTraitFlags.some(flag => !Number.isInteger(flag) || flag < -2147483648 || flag > 4294967295))) throw Error('EA_CATALOG_GAME_TRAITS')
     if (row.gameBirthDate !== undefined && !validGameBirthDate(row.gameBirthDate)) throw Error('EA_CATALOG_GAME_BIRTH_DATE')
+    if (row.gameNationalityEaId !== undefined && (!Number.isSafeInteger(row.gameNationalityEaId) || row.gameNationalityEaId <= 0)) throw Error('EA_CATALOG_NATIONALITY_ID')
+    for (const value of [row.gameShirtName, row.gameNationality]) {
+      if (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 120)) throw Error('EA_CATALOG_NATIVE_LABEL')
+    }
     if (row.gameName !== undefined && (typeof row.gameName !== 'string' || row.gameName.length > 200 || !row.gameName.trim())) throw Error('EA_CATALOG_GAME_NAME')
     if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
         !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))

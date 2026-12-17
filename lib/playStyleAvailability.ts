@@ -1,5 +1,6 @@
-export type PlayStyleAvailability = { status: 'NONE_CONFIRMED' | 'NONE_INFERRED' | 'UNKNOWN'; basis?: 'ZERO_FLAGS_1199' | 'ZERO_FLAGS_SELECTED' | 'USER_CONFIRMED_VISUAL' | 'VISUAL_PATTERN_1199'; rosterVersion?: string }
+export type PlayStyleAvailability = { status: 'NONE_CONFIRMED' | 'NONE_INFERRED' | 'UNKNOWN'; basis?: 'ZERO_FLAGS_1199' | 'ZERO_FLAGS_SELECTED' | 'USER_CONFIRMED_VISUAL' | 'VISUAL_PATTERN_1199'; rosterVersion?: string; unresolvedNativeFlags?: boolean }
 export function playStylePresentation(hasIdentifiedStyles: boolean, availability?: PlayStyleAvailability, locale: 'pt' | 'en' = 'pt') {
+  if (hasIdentifiedStyles && availability?.unresolvedNativeFlags) return { status: 'IDENTIFIED' as const, text: locale === 'pt' ? 'PlayStyles identificados. Há códigos nativos ainda sem interpretação confirmada.' : 'Identified PlayStyles. Some native codes remain unverified.' }
   if (hasIdentifiedStyles) return { status: 'IDENTIFIED' as const, text: locale === 'pt' ? 'PlayStyles identificados' : 'Identified PlayStyles' }
   if (availability?.basis === 'ZERO_FLAGS_SELECTED') return { status: 'NONE_CONFIRMED' as const, text: locale === 'pt'
     ? `Sem PlayStyles registrados no elenco ${availability.rosterVersion}.` : `No PlayStyles recorded in roster ${availability.rosterVersion}.` }

@@ -26,7 +26,7 @@ type ParsedRoster = {
 type Reader = {
   loadTemplateMetadata(version: 'FC 27'): Promise<unknown>
   readTemplateDatabase(options: { version: 'FC 27'; tables: string[] }): Promise<ParsedRoster>
-  parseEaFile(bytes: Buffer, options: { metadata: unknown; tables: string[] }): ParsedRoster
+  parseEaFile(bytes: Buffer, options: { metadata: unknown }): ParsedRoster
 }
 
 async function prepare() {
@@ -55,11 +55,11 @@ async function prepare() {
   assert(names?.metadataComplete && names.validRecords === 43066, 'REMOTE_REHEARSAL_NAMES_INCOMPLETE')
   const detectedAt = new Date().toISOString()
   const decode = (bytes: Buffer, version: string, hash: string, expectedPlayers: number): NativeInput => {
-    const result = reader.parseEaFile(unwrapOfficialSquad(bytes), { metadata, tables: requiredTables })
+    const result = reader.parseEaFile(unwrapOfficialSquad(bytes), { metadata })
     const tables = result.databases.flatMap(db => db.tables)
     assert(result.metadataComplete && result.warnings.length === 0 &&
       tables.every(table => table.metadataComplete && table.validRecords === table.records.length), 'REMOTE_REHEARSAL_PARSE_INCOMPLETE')
-    assert.deepEqual(tables.map(table => table.name).sort(), [...requiredTables].sort())
+    assert(requiredTables.every(name => tables.some(table => table.name === name)))
     assert.equal(tables.find(table => table.name === 'players')?.validRecords, expectedPlayers)
     return { version, sha256: hash, schemaHash, detectedAt, expectedPlayers, complete: true,
       tables: [...tables, names].map(table => ({ name: table.name, records: table.records })) }
@@ -74,14 +74,14 @@ async function prepare() {
   const nativeRows = Object.fromEntries(nativeTable(after, 'players').map(row => [String(row.playerid), row]))
   const baselineRows = Object.fromEntries(nativeTable(before, 'players').map(row => [String(row.playerid), row]))
   const first = stageLifecycleSnapshot(emptyLifecycle(), baseline, identities, detectedAt, { bootstrap: true, nativeRows: baselineRows })
-  const staged = stageLifecycleSnapshot(first.state, prepared.snapshot, identities, detectedAt, { nativeRows })
+  const staged = stageLifecycleSnapshot(first.state, prepared.snapshot, identities, detectedAt, { nativeRows, nativeFieldChanges: new Map(prepared.rawChanges.map(change => [change.eaId, change.fields])) })
   const scope = trackingScopeKey(prepared.snapshot.scope)
   const historical = Object.entries(staged.state.streams[scope].game).filter(([, row]) => !row.available)
   for (const [id, row] of historical) {
     assert.equal(staged.state.players[id].playerId, first.state.players[id].playerId)
     assert.deepEqual(row.fields, first.state.streams[scope].game[id].fields)
   }
-  const replay = stageLifecycleSnapshot(staged.state, prepared.snapshot, identities, detectedAt, { nativeRows })
+  const replay = stageLifecycleSnapshot(staged.state, prepared.snapshot, identities, detectedAt, { nativeRows, nativeFieldChanges: new Map(prepared.rawChanges.map(change => [change.eaId, change.fields])) })
   assert(!replay.changed && replay.state === staged.state, 'REMOTE_REHEARSAL_NOT_IDEMPOTENT')
   assert.equal(staged.state.budget.limit, 0)
 

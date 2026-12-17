@@ -46,6 +46,7 @@ import { readGenericGameWage } from "../lib/genericGameWage.server"
 import { zeroGameSalary, zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
 import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
+import { selectedGameStyles } from './selectedGameStyles'
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
@@ -88,9 +89,11 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
         zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts }, "GAME")).cells
-      const visual = applyOfficialGameVisuals(shown, context)
-      if (!selected || (!selected.gameName && !selected.gameBirthDate)) return visual
+      const knownStyles = selectedGameStyles(selected)
+      const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
+      if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual
       return { ...visual, name: selected.gameName ?? visual.name,
+        nationality: selected.gameNationality ?? visual.nationality,
         ...(selected.gameBirthDate ? { dateOfBirth: selected.gameBirthDate,
           age: calculateAge(new Date(selected.gameBirthDate)) } : {}) }
     }
@@ -440,7 +443,7 @@ export async function getPlayers(
   }
   const selectionQuery = (catalogParams: GetPlayersParams, count = false) => potentialPageSql(catalogParams, scope,
     params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
-  if (selection && !jointFilter && (params.parentClub || params.nationalTeam || params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
+  if (selection && !jointFilter && (params.parentClub || params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
     return { players: [], total: 0, page, pageSize, totalPages: 1 }
 
   if (economicsEnabled && hasEconomicFilters(params)) {

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import type { PlayStyleAvailability } from '../lib/playStyleAvailability'
 import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedTraitState } from './selectedGameStyles'
 type Entry = { eaId: string; birthDate: string; basis: 'ZERO_FLAGS_1199' | 'USER_CONFIRMED_VISUAL' | 'VISUAL_PATTERN_1199' | 'UNKNOWN' }
 let cached: { key: string; rows: Map<string,Entry> } | undefined
 function rows() {
@@ -22,7 +23,10 @@ export function readPlayStyleAvailability(player:{id?:string;externalId?:string|
   if(context==='REAL')return undefined
   const unknown:PlayStyleAvailability={status:'UNKNOWN'}
   const selected = selectedEaPlayer(player)
-  if (selected?.playStyles === 'ZERO') return { status: 'NONE_CONFIRMED', basis: 'ZERO_FLAGS_SELECTED', rosterVersion: selected.lastVersion }
+  const native = selectedTraitState(selected)
+  if (native?.status === 'PARTIAL_OR_UNKNOWN') return { ...unknown, unresolvedNativeFlags: true, rosterVersion: selected?.lastVersion }
+  if (native?.status === 'CONFIRMED_ABSENT' || (native === null && selected?.playStyles === 'ZERO')) return { status: 'NONE_CONFIRMED', basis: 'ZERO_FLAGS_SELECTED', rosterVersion: selected?.lastVersion }
+  if (native?.status === 'IDENTIFIED') return undefined
   if (selected?.playStyles === 'UNKNOWN') return unknown
   if(process.env.FUTSCOUT_PLAYSTYLE_STATE_ENABLED!=='1'||!player.externalId||!player.dateOfBirth||!Number.isFinite(player.dateOfBirth.getTime()))return unknown
   try { const row=rows().get(player.externalId);if(!row||row.birthDate!==player.dateOfBirth.toISOString().slice(0,10)||row.basis==='UNKNOWN')return unknown

@@ -54,3 +54,11 @@ Rollback preparado: selecionar o snapshot Game anterior com versão esperada, pr
 Pacote oficial1202 obtido do manifesto autorizado; arquivo contém20261215 no nome, sem presumir data individual/publicação. Hash970513498cafc50334ca33ac6932bb045812c9f0406b01b942ed5c9f82e4fdc1;22246 registros, metadados completos, nenhum warning.
 
 Preparação real e recibos ficam em `audit/output/fc27-weekly-catalog-20261216/` do workspace principal. O primeiro worker real retornou PREPARED_NOT_PUBLISHED usando o pacote já armazenado e apenas uma leitura do manifesto. Uma repetição manual retornou UNCHANGED_NO_CATALOGUE_WRITES e o modo agendado retornou NOT_DUE com zero chamadas. Não confundir essa prova com publicação ou ativação de escrita.
+
+## Fidelidade ao elenco oficial
+
+O elenco oficial masculino do EA FC é a fonte de verdade de Game. A comparação verifica todas as tabelas e campos nativos decodificados, incluindo adições, remoções, zeros explícitos e novos tipos. O recibo inventaria mudanças de esquema. Um CRC desconhecido exige metadados de leitura compatíveis e o significado dos campos precisa de evidência antes de chegar à projeção pública.
+
+O perfil Game, o catálogo e a comparação usam a mesma seleção versionada, com vínculo por ID EA, ID interno e nascimento canônico. A publicação aplica posições, atributos, familiaridades FC IQ e PlayStyles de maneira autoritativa. Códigos nativos com interpretação pendente ficam identificados no recibo. Informações derivadas são recalculadas com as regras aprovadas e continuam rotuladas como cálculos. Running Style permanece suspenso.
+
+O processamento semanal e manual prepara a atualização sob o mesmo protocolo de publicação e recuperação. Lacunas externas e complementares seguem na fila de enriquecimento. A seleção mantém perfis históricos, URLs, favoritos e Vida Real independentes. Um retorno reutiliza o cadastro existente.

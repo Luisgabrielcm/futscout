@@ -54,6 +54,7 @@ import * as researchContractPresentation from "../../lib/researchContractPresent
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
 import * as fcIq from '../../lib/fcIq'
 import * as playStyleAvailability from '../../lib/playStyleAvailability'
+import * as selectedGameStyles from '../../services/selectedGameStyles'
 import * as realEconomicReadGate from "../../lib/realEconomicReadGate"
 import * as visualAssets from "../../lib/visualAssets"
 import * as assetPipeline from "../../lib/assetPipeline"
@@ -118,6 +119,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/selectedEaPlayerRead')) return { selectedAvailability: () => undefined, selectedClubBindings: async () => new Map(),
       selectedDatabasePlayer: (player: unknown) => player, selectedKeeper: () => null }
     if (name.endsWith('/EaAvailability')) return loadCatalogModule('app/components/EaAvailability.tsx', {})
+    if (name.endsWith('/selectedGameStyles')) return selectedGameStyles
     if (name.endsWith('/playStyleAvailabilityRead.server')) return { readPlayStyleAvailability: () => undefined }
     if (name.endsWith('/fcIqRead.server')) return { readFcIq: () => undefined, fcIqEnabled: () => false, fcIqFilterIds: () => [] }
     if (name === 'next/cache') return { unstable_cache: (fn: unknown) => fn }

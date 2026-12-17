@@ -13,6 +13,9 @@ import bodyTypes from '../lib/bodyTypes1199.json'
 import type { SelectedEaCatalog, SelectedEaRow } from '../lib/selectedEaCatalog.server'
 import type { PlayerPosition } from '../types/player'
 import { publishRedStarReceipt } from '../services/redStarReceipt'
+import { gameTraitFlags } from '../lib/gameTraitFlags'
+import { projectNativeGameContext } from '../lib/eaNativeGameContext'
+import { compareNativeTables } from '../lib/eaNativeStructuralDiff.mjs'
 
 const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
 const read = async <T,>(file: string): Promise<T> => JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, ''))
@@ -69,6 +72,7 @@ async function main() {
   const identityExceptions = receipt.rows.flatMap(r => r.identityException ? [{ eaId: r.eaId, ...r.identityException }] : [])
   const raw = (input: NativeInput) => Object.fromEntries(nativeTable(input, 'players').filter(r => r.gender === 0).map(r => [String(r.playerid), r]))
   const oldRows = raw(before), newRows = raw(current), baseline = nativeWeeklySnapshot(before), snapshot = nativeWeeklySnapshot(current)
+  const nativeFieldChanges = compareNativeTables(before, current).changedPlayers
   const byIdentity = new Map(identities.map(row => [row.eaId, row]))
   const oldPlayers = new Map(baseline.players.map(row => [row.eaId, row]))
   const newPlayers = new Map(snapshot.players.map(row => [row.eaId, row]))
@@ -102,7 +106,7 @@ async function main() {
     return { state: local, review: worker.lifecycle.identityReview, baselineReview: [] }
   })() : (() => {
     const first = stageLifecycleSnapshot(emptyLifecycle(), baseline, identities, now, { bootstrap: true, nativeRows: oldRows, identityExceptions })
-    const result = stageLifecycleSnapshot(first.state, snapshot, identities, now, { nativeRows: newRows, identityExceptions })
+    const result = stageLifecycleSnapshot(first.state, snapshot, identities, now, { nativeRows: newRows, identityExceptions, nativeFieldChanges })
     return { state: result.state, review: result.review, baselineReview: first.review }
   })()
   const stream = staged.state.streams[scope]
@@ -127,6 +131,7 @@ async function main() {
       ![111592, 131368, 132727, 132728, 132729, 132730].includes(Number(r.teamid))).map(r => Number(r.teamid)))
   }
   const oldClubs = ordinaryClubs(before), currentClubs = ordinaryClubs(current)
+  const projectContext = projectNativeGameContext(current)
   const selected: SelectedEaCatalog = { schemaVersion: 1, edition: snapshot.scope.edition, version: current.version,
     snapshotId: snapshot.id, sourceSha256: current.sha256, players: {} }
   const candidates: { eaId: string; name: unknown; row: SelectedEaRow; photo: string | null; corroboration: typeof corroborations extends Map<string, infer Evidence> ? Evidence | null : never }[] = []
@@ -172,14 +177,18 @@ async function main() {
     const positions = [...new Set((game.fields.positions as number[] ?? []).flatMap(i => positionCodes[i] && positionCodes[i] !== primaryPosition ? [positionCodes[i]] : []))]
     const nativeIdentity = game.available ? newPlayers.get(eaId) : oldPlayers.get(eaId)
     const nativeName = game.fields.name
+    const nativeContext = game.available ? projectContext(eaId, rawRow) : null
+    const contractYear = game.available && club && nativeContext?.gameLoan === null ? bounded(rawRow.contractvaliduntil, 1900, 2200) : null
     const row: SelectedEaRow = {
       playerId: person.playerId, birthDate: person.birthDate, available: game.available,
+      ...nativeContext,
+      ...(contractYear !== null ? { contractUntilYear: contractYear } : {}),
       ...(nativeIdentity?.birthDate && nativeIdentity.birthDate !== person.birthDate ? { gameBirthDate: nativeIdentity.birthDate } : {}),
       ...(typeof nativeName === 'string' && nativeName.trim() && nativeName.length <= 200 ? { gameName: nativeName } : {}),
       lastVersion: game.available ? current.version : game.lastDataVersion ?? before.version,
       observedAt: game.available ? current.detectedAt : historical?.detectedAt ?? before.detectedAt,
       overall: bounded(rawRow.overallrating, 1, 99), potential: bounded(rawRow.potential, 1, 99),
-      position: primaryPosition, positions, attributes,
+      position: primaryPosition, positions, attributes, gameAttributesAuthoritative: true,
       ...(primaryPosition === 'GOL' ? { goalkeeperGeneralAttributes: Object.fromEntries(
         Object.entries(EA_OUTFIELD_ATTRIBUTE_FIELDS).flatMap(([target, source]) => {
           const value = bounded(rawRow[source], 0, 99)
@@ -189,6 +198,7 @@ async function main() {
       ) } : {}),
       roles: roleSlots.every(v => typeof v === 'number' && Number.isInteger(v) && (v >= 0 && v <= 49 || v >= 101 && v <= 149)) ? roleSlots as number[] : null,
       playStyles: unchanged ? 'UNCHANGED' : allZero ? 'ZERO' : 'UNKNOWN',
+      gameTraitFlags: gameTraitFlags(rawRow),
       height: bounded(rawRow.height, 100, 250), weight: bounded(rawRow.weight, 30, 200), skillMoves: bounded(rawRow.skillmoves, 1, 5),
       weakFoot: bounded(rawRow.weakfootabilitytypecode, 1, 5), foot: bounded(rawRow.preferredfoot, 1, 2),
       reputation: bounded(rawRow.internationalrep, 1, 5), bodyCode: bounded(rawRow.bodytypecode, 0, 10000),
@@ -196,7 +206,8 @@ async function main() {
     }
     projected.set(eaId, row)
     if (person.playerId.startsWith('draft-')) {
-      if (row.available && (!oldRows[eaId] || corroborations.has(eaId))) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
+      const officialAvailable = !!row.club || (game.fields.club as { eaTeamId: number }[]).some(membership => membership.eaTeamId === 111592)
+      if (row.available && officialAvailable && row.gameName && row.position && row.overall && row.potential) candidates.push({ eaId, name: game.fields.name, row, corroboration: corroborations.get(eaId) ?? null,
         photo: officialGamePortrait(eaId, row.birthDate)?.src ?? recoveredRealPortrait({ eaId, dateOfBirth: row.birthDate })?.src ?? null })
     } else selected.players[eaId] = row
   }
