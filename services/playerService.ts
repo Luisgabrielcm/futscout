@@ -76,6 +76,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   return databasePlayers.map(databasePlayer => {
     const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null
     const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+      ...(selected?.preliminaryMarket ? { gamePreliminaryMarket: { amount: selected.preliminaryMarket.amount } } : {}),
       ...(context === 'GAME' ? { fcIq: readFcIq(databasePlayer, context), playStyleAvailability: readPlayStyleAvailability(databasePlayer, context), eaAvailability: selectedAvailability(selected) } : {}),
       ...(native.has(databasePlayer.externalId ?? "") ? { clubContexts: native.get(databasePlayer.externalId!), transferContext: context } : {}) }
     const membershipEvidence = selectedRosterMembership(selected)

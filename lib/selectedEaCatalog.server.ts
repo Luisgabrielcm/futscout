@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import type { PlayerPosition } from '../types/player'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
 import { validCareerMoney, validCareerScouting, type CareerMoney, type CareerScoutingObservation } from './eaNativeEconomicContinuity'
+import type { PreliminaryMarket } from './preliminaryMarket'
 
 export type SelectedEaRow = {
   playerId: string
@@ -44,6 +45,7 @@ export type SelectedEaRow = {
   squadWageRosterVersion?: string
   careerMoney?: CareerMoney
   careerScouting?: CareerScoutingObservation
+  preliminaryMarket?: PreliminaryMarket
 }
 
 export type SelectedEaCatalog = {
@@ -120,6 +122,14 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       throw Error('EA_CATALOG_CAREER_ECONOMICS')
     if (row.careerScouting !== undefined && !validCareerScouting(row, row.careerScouting))
       throw Error('EA_CATALOG_CAREER_SCOUTING')
+    const preliminary = row.preliminaryMarket
+    if (preliminary !== undefined && (!preliminary || !row.available || row.gameFreeAgent || !row.club ||
+        row.lastVersion !== data.version || row.club.eaId !== preliminary.eaClubId ||
+        row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt ||
+        preliminary.snapshotSha256 !== data.sourceSha256 || !/^[a-f0-9]{64}$/.test(preliminary.inputSha256) ||
+        preliminary.currency !== 'EUR' || preliminary.policyVersion !== 'futscout-preliminary-market-v1' ||
+        !Number.isSafeInteger(preliminary.amount) || preliminary.amount <= 0))
+      throw Error('EA_CATALOG_PRELIMINARY_MARKET')
     owners.add(row.playerId)
   }
   cached = { binding, data }

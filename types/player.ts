@@ -251,6 +251,7 @@ export type Player = {
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
   transferContext?: "GAME" | "REAL"
+  gamePreliminaryMarket?: { amount: number }
 
   league: string | null
   leagueSlug?: string | null

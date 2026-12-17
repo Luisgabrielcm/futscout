@@ -10,6 +10,14 @@ Ao reconciliar uma transferência Game, use o clube e o empréstimo do novo elen
 
 Priorize valores observados em saves Career compatíveis. As avaliações externas autorizadas mantêm fonte, data, moeda e natureza de referência. As estimativas FutScout usam modelos e escopos aprovados e conservam a identificação de estimativa. Nunca promova uma referência ou estimativa como observação nativa.
 
+## Estimativa preliminar FutScout
+
+A política `futscout-preliminary-market-v1` autoriza a exibição suplementar na aba Game para identidades EA disponíveis, com clube regular e dados nativos suficientes. A lacuna de mercado precisa estar confirmada no mesmo contexto. Exibir o rótulo “Estimativa preliminar FutScout · baixa confiança” com valor aproximado em EUR. Esta categoria é uma indicação econômica experimental, independente do xVT oficial, dos valores confirmados e das estimativas estatisticamente aprovadas.
+
+Use o ponto da variante monotônica sem ponderação do modelo de quantis, com pelo menos oito comparáveis de três clubes e pelo menos três referências publicadas. A razão entre o ponto e a variante ponderada deve ser de até 1,5. A razão entre o ponto e o centro dos comparáveis deve ser de até 2, inclusive após o arredondamento para aproximadamente dois algarismos significativos, em passos de pelo menos €1.000. Preserve os limites de erro, viés, cobertura e amplitude da categoria de confiança superior.
+
+Uma referência oficial, externa autorizada ou estimativa já aprovada toma precedência imediatamente. Mantenha a preliminar fora dos registros Current e da Vida Real. Mudanças relevantes de identidade, clube, liga, posição ou atributos requerem reconciliação e novo cálculo. Se uma versão posterior do elenco ainda não tiver uma observação preliminar reconciliada, aguarde a próxima avaliação. Agentes livres continuam com a economia zerada.
+
 Referências operacionais
 
 - [Projeção Game e Vida Real](real-game-mirroring-policy.md)
