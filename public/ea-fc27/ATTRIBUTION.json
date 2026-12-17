@@ -12379,6 +12379,18 @@
         "Sudan",
         "Sudão"
       ]
+    },
+    {
+      "eaId": "264002",
+      "name": "Lucas Monzón",
+      "src": "/ea-fc27/portraits/264002.png",
+      "sourceUrl": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p264002.png?padding=0.7",
+      "sha256": "8fb974b9a6c8e6a79037611666a2f392fcb680ffc7abcd53e84767f2fd0a82b3",
+      "width": 512,
+      "height": 512,
+      "origin": "EA_RATINGS",
+      "kind": "portrait",
+      "classification": "INDIVIDUAL_EA_PORTRAIT_PHOTOGRAPH_OR_DIGITAL"
     }
   ]
 }
