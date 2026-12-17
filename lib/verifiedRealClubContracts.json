@@ -68,5 +68,19 @@
       "identitySource": "https://www.australiafootball.com/players/adam-pavlesic/",
       "club": "Macarthur FC"
     }
+  },
+  {
+    "eaId": "87864",
+    "playerId": "3483f106-9b38-4ea9-9b27-3ef4ed3000ed",
+    "birthDate": "2007-10-22",
+    "contract": {
+      "expiresYear": 2028,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.ssjuvestabia.it/daniel-perin-in-gialloblu-fino-al-30-giugno-2028/",
+      "sourceDate": null,
+      "identitySource": "https://www.legab.it/seriebkt/squadra/juve-stabia",
+      "club": "SS Juve Stabia"
+    }
   }
 ]
