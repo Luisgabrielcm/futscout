@@ -52,6 +52,7 @@ import * as wageClassification from "../../lib/wageClassification"
 import * as researchEconomic from "../../lib/researchEconomic"
 import * as researchContractPresentation from "../../lib/researchContractPresentation"
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
+import { formatCurrency } from "../../utils/formatCurrency"
 import * as fcIq from '../../lib/fcIq'
 import * as playStyleAvailability from '../../lib/playStyleAvailability'
 import * as selectedGameStyles from '../../services/selectedGameStyles'
@@ -190,6 +191,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
     if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
+    if (pureName === "utils/formatCurrency" && !Object.hasOwn(allowed, name)) return { formatCurrency }
     if (Object.hasOwn(presentation, pureName)) return presentation[pureName]
     if (name.endsWith("/adminEconomic.server") && !Object.hasOwn(allowed, name)) return {
       readManualEconomics: async () => new Map(), manualWage: () => undefined,
