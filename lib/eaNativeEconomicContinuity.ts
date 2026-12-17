@@ -17,23 +17,29 @@ export function preserveNativeEconomics(previous: SelectedEaRow | undefined, cur
   }
   if (current.contractUntilYear !== previous.contractUntilYear) return
   if (previous.careerMoney) current.careerMoney = { ...previous.careerMoney, ...current.careerMoney }
-  if (current.careerMoney?.WAGE_WEEKLY || current.squadWeeklyWageEur !== undefined || previous.squadWeeklyWageEur === undefined) return
+  const observedWage = current.careerMoney?.WAGE_WEEKLY
+  if ((observedWage && observedWage.currency !== 'USD') || current.squadWeeklyWageEur !== undefined || previous.squadWeeklyWageEur === undefined) return
   current.squadWeeklyWageEur = previous.squadWeeklyWageEur
   current.squadWageRosterVersion = previous.squadWageRosterVersion ?? previous.lastVersion
 }
 
 const periods = { WAGE_WEEKLY: 'WEEK', MARKET_VALUE: 'VALUATION', RELEASE_CLAUSE: 'TOTAL' } as const
 export type MoneyField = keyof typeof periods
-export type CareerMoney = Partial<Record<MoneyField, {
-  amount: number; rosterVersion: string; careerSaveSha256: string; evidenceSha256: string
-}>>
+export type CareerCurrency = 'EUR' | 'USD'
+export type CareerObservation = {
+  amount: number; currency?: CareerCurrency; releaseClauseAbsent?: true
+  rosterVersion: string; careerSaveSha256: string; evidenceSha256: string
+}
+export type CareerMoney = Partial<Record<MoneyField, CareerObservation>>
 const digest = /^[a-f0-9]{64}$/
 const isMoneyField = (key: string): key is MoneyField => Object.hasOwn(periods, key)
 
 export function validCareerMoney(money: CareerMoney, version: string) {
   return money && typeof money === 'object' && !Array.isArray(money) &&
     Object.entries(money).every(([field, value]) => isMoneyField(field) && value && Number.isSafeInteger(value.amount) &&
-      value.amount > 0 && /^[1-9]\d*$/.test(value.rosterVersion) && Number(value.rosterVersion) <= Number(version) &&
+      (value.currency === undefined || value.currency === 'EUR' || value.currency === 'USD') &&
+      (value.releaseClauseAbsent === undefined ? value.amount > 0 : field === 'RELEASE_CLAUSE' &&
+        value.releaseClauseAbsent === true && value.amount === 0) && /^[1-9]\d*$/.test(value.rosterVersion) && Number(value.rosterVersion) <= Number(version) &&
       digest.test(value.careerSaveSha256) && digest.test(value.evidenceSha256))
 }
 
@@ -53,10 +59,11 @@ export function reviewedCareerMoney(receipt: {
     const field = candidate.field
     if (!isMoneyField(field)) continue
     const fields = byPlayer.get(candidate.eaId) ?? new Map<MoneyField, Candidate>()
-    if (!/^[1-9]\d*$/.test(candidate.eaId) || fields.has(field) || candidate.action !== 'UPSERT_REFERENCE' ||
-        candidate.context !== 'GAME' || candidate.currency !== 'EUR' || candidate.period !== periods[field] ||
+    const absent = candidate.action === 'OBSERVE_NO_RELEASE_CLAUSE' && field === 'RELEASE_CLAUSE' && candidate.value === null
+    const value = candidate.action === 'UPSERT_REFERENCE' && Number.isSafeInteger(candidate.value) && Number(candidate.value) > 0
+    if (!/^[1-9]\d*$/.test(candidate.eaId) || fields.has(field) || (!value && !absent) ||
+        candidate.context !== 'GAME' || (candidate.currency !== 'EUR' && candidate.currency !== 'USD') || candidate.period !== periods[field] ||
         candidate.squadSha256 !== snapshot.sha256 || candidate.squadVersion !== snapshot.version ||
-        !Number.isSafeInteger(candidate.value) || Number(candidate.value) <= 0 ||
         !digest.test(candidate.careerSaveSha256) || !digest.test(candidate.evidenceSha256))
       throw Error('EA_RELEASE_ECONOMICS_REFERENCE')
     fields.set(field, candidate)
@@ -70,6 +77,8 @@ export function reviewedCareerMoney(receipt: {
           candidate.contractYear !== row.contractUntilYear) throw Error('EA_RELEASE_ECONOMICS_PLAYER_CONTEXT')
       row.careerMoney ??= {}
       row.careerMoney[field] = { amount: Number(candidate.value), rosterVersion: snapshot.version,
+        currency: candidate.currency === 'USD' ? 'USD' : 'EUR',
+        ...(candidate.action === 'OBSERVE_NO_RELEASE_CLAUSE' ? { releaseClauseAbsent: true } : {}),
         careerSaveSha256: candidate.careerSaveSha256, evidenceSha256: candidate.evidenceSha256 }
     }
   }

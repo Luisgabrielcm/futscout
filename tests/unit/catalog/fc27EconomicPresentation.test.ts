@@ -80,7 +80,8 @@ test('a verified Career market observation appears in Game alongside the publish
     ...mapDatabasePlayer(catalogPlayer()), transferContext: 'GAME' as 'GAME' | 'REAL', marketValue: 8800000,
     nativeGameProfile: {
       eaId: '1', dateOfBirth: '2000-01-01', eaPotential: 80, weightKg: 72, internationalReputation: 2,
-      rosterVersion: '1202', careerMoney: { MARKET_VALUE: { amount: 3200000, rosterVersion: '1202' } },
+      rosterVersion: '1202', careerMoney: { MARKET_VALUE: { amount: 3200000, rosterVersion: '1202', currency: 'USD' as const },
+        RELEASE_CLAUSE: { amount: 0, rosterVersion: '1202', releaseClauseAbsent: true as const } },
       gameClub: null, gameClubShirtNumber: null, shirtNumberStatus: 'UNKNOWN', goalkeeperGeneralAttributes: null,
     },
   }
@@ -90,8 +91,11 @@ test('a verified Career market observation appears in Game alongside the publish
     const game = render('GAME')
     assert(game.includes(formatCurrency(8800000, locale)))
     assert.match(game, /data-game-career-money="MARKET_VALUE" data-career-observed-amount="3200000"/)
+    assert.match(game, /data-career-currency="USD"/)
+    assert.match(game, /USD/)
     assert.match(game, /3[.,]200[.,]000/)
+    assert.match(game, /data-career-clause-absent="true"/)
     assert.match(game, locale === 'pt' ? /data não confirmada/ : /date unverified/)
-    assert.doesNotMatch(render('REAL'), /data-game-career-money/)
+    assert.doesNotMatch(render('REAL'), /data-game-career-money|data-career-clause-absent/)
   }
 })

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { selectedEaCatalog, selectedEaPlayer } from './selectedEaCatalog.server'
 import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
-import type { MoneyField } from './eaNativeEconomicContinuity'
+import type { CareerObservation, MoneyField } from './eaNativeEconomicContinuity'
 import { gameCareerTraits, type CareerTraitKey } from './fc27CareerTraits'
 
 export type NativeFc27Profile = {
@@ -13,7 +13,7 @@ export type NativeFc27Profile = {
   contractRosterVersion?: string
   rosterWeeklyWageEur?: number
   squadWageRosterVersion?: string
-  careerMoney?: Partial<Record<MoneyField, { amount: number; rosterVersion: string }>>
+  careerMoney?: Partial<Record<MoneyField, Pick<CareerObservation, 'amount' | 'rosterVersion' | 'currency' | 'releaseClauseAbsent'>>>
   careerTraits?: CareerTraitKey[]
   gameShirtName?: string
   gameNationalTeams?: NativeNationalTeam[]
@@ -54,8 +54,8 @@ export function nativeProfile(eaId?: string | null, identity?: { id?: string; da
       internationalReputation: row.reputation, rosterVersion: row.lastVersion, bodyCode: row.bodyCode,
       rosterContractYear: row.contractUntilYear, contractRosterVersion: row.contractRosterVersion, rosterWeeklyWageEur: row.squadWeeklyWageEur,
       squadWageRosterVersion: row.squadWageRosterVersion,
-      careerMoney: row.careerMoney && Object.fromEntries(Object.entries(row.careerMoney).map(([field, { amount, rosterVersion }]) =>
-        [field, { amount, rosterVersion }])),
+      careerMoney: row.careerMoney && Object.fromEntries(Object.entries(row.careerMoney).map(([field, { amount, rosterVersion, currency, releaseClauseAbsent }]) =>
+        [field, { amount, rosterVersion, currency, releaseClauseAbsent }])),
       careerTraits: row.gameTraitFlags && gameCareerTraits(row.gameTraitFlags[1]),
       gameShirtName: row.gameShirtName, gameNationalTeams: row.gameNationalTeams, gameLoan: row.gameLoan,
       calculatedAccelerate: row.accelerate, gameClub: row.club ? { eaTeamId: row.club.eaId, name: row.club.name } : null,

@@ -59,10 +59,15 @@ export default function PlayerHeader({ locale = "pt",
   const careerMoney = !gameEconomicsExcluded ? native?.careerMoney : undefined
   const nativeMoney = (field: keyof NonNullable<typeof careerMoney>, displayed: number | null | undefined) => {
     const reference = careerMoney?.[field]
-    if (!reference || reference.amount === displayed) return null
-    return <small className="careerEconomicSource" data-game-career-money={field} data-career-observed-amount={reference.amount}>
+    if (!reference) return null
+    const currency = reference.currency ?? 'EUR'
+    if (!reference.releaseClauseAbsent && currency === 'EUR' && reference.amount === displayed) return null
+    if (reference.releaseClauseAbsent) return <small className="careerEconomicSource" data-career-clause-absent="true">
+      {locale === 'pt' ? 'Sem cláusula de rescisão no save observado' : 'No release clause in the observed save'}
+    </small>
+    return <small className="careerEconomicSource" data-game-career-money={field} data-career-observed-amount={reference.amount} data-career-currency={currency}>
       {locale === 'pt' ? 'Observado em save do Modo Carreira · data não confirmada' : 'Observed in a Career Mode save · date unverified'}{' '}
-      {new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(reference.amount)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
+      {new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency, currencyDisplay: currency === 'USD' ? 'code' : 'symbol', maximumFractionDigits: 0 }).format(reference.amount)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
     </small>
   }
   const secondary = getBestProfileSecondary(player)

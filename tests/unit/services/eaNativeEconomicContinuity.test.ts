@@ -52,3 +52,18 @@ test('monetary approval binds to Squad version, context, player and contract', (
   assert.throws(() => reviewedCareerMoney({ ...sources, candidates: [{ ...record, context: 'REAL' }] }, snapshot), /REFERENCE/)
   assert.throws(() => reviewedCareerMoney({ ...sources, candidates: [record] }, { ...snapshot, version: '1204' }), /SCOPE/)
 })
+
+test('USD observations preserve original currency and explicit absence is restricted to release clauses', () => {
+  const snapshot = { version: '1203', sha256: hash }
+  const core = { eaId: '50', context: 'GAME', currency: 'USD', birthRaw: 150000, club: '7', contractYear: 2028,
+    squadSha256: hash, squadVersion: snapshot.version, careerSaveSha256: hash, evidenceSha256: hash }
+  const wage = { ...core, field: 'WAGE_WEEKLY', action: 'UPSERT_REFERENCE', value: 117262, period: 'WEEK' }
+  const noClause = { ...core, field: 'RELEASE_CLAUSE', action: 'OBSERVE_NO_RELEASE_CLAUSE', value: null, period: 'TOTAL' }
+  const receipt = { sourceVersion: '1203', sourceSha256: hash, productionWrites: 0, candidates: [wage, noClause] }
+  const player = make({ contractUntilYear: 2028 })
+  reviewedCareerMoney(receipt, snapshot)('50', { birthdate: 150000 }, player)
+  assert.equal(player.careerMoney?.WAGE_WEEKLY?.currency, 'USD')
+  assert.equal(player.careerMoney?.RELEASE_CLAUSE?.releaseClauseAbsent, true)
+  assert.equal(player.careerMoney?.RELEASE_CLAUSE?.amount, 0)
+  assert.throws(() => reviewedCareerMoney({ ...receipt, candidates: [{ ...wage, value: 0 }] }, snapshot), /REFERENCE/)
+})
