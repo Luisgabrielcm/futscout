@@ -1,0 +1,72 @@
+import type { Pool } from 'pg'
+import type { GatewayCall } from './catalogueGateway'
+
+export function catalogueGatewayStore(pool: Pick<Pool,'connect'>) {
+  return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
+    const db = await pool.connect()
+    try {
+      await db.query('BEGIN')
+      await db.query("SET LOCAL statement_timeout='5s'")
+      await db.query("SET LOCAL lock_timeout='3s'")
+      const claimed = await db.query(
+        'INSERT INTO futscout_catalog.gateway_request(nonce,actor,body_hash,operation) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',
+        [nonce,actor,bodyHash,op],
+      )
+      if (!claimed.rowCount) {
+        const existing = await db.query('SELECT reply FROM futscout_catalog.gateway_request WHERE nonce=$1 AND actor=$2 AND body_hash=$3 AND operation=$4',
+          [nonce,actor,bodyHash,op])
+        await db.query('COMMIT')
+        return existing.rows[0]?.reply?.result ?? null
+      }
+      await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[scope])
+      const key = [scope,data.release,data.owner,actor]
+      let sql: string
+      let params: unknown[]
+      switch (op) {
+        case 'admit':
+          sql = 'WITH admitted AS (INSERT INTO futscout_catalog.promotion_admission(scope,release_hash,baseline,candidate,active) VALUES($1,$2,$3,$4,true) ON CONFLICT DO NOTHING RETURNING release_hash) SELECT EXISTS (SELECT 1 FROM admitted) OR EXISTS (SELECT 1 FROM futscout_catalog.promotion_admission WHERE scope=$1 AND release_hash=$2 AND baseline=$3 AND candidate=$4 AND active) AS result'
+          params = [scope,data.release,data.baseline,data.candidate]
+          break
+        case 'retire':
+          sql = "WITH retired AS (UPDATE futscout_catalog.promotion_admission a SET active=false WHERE a.scope=$1 AND a.release_hash=$2 AND NOT EXISTS (SELECT 1 FROM futscout_catalog.promotion_attempt p WHERE p.scope=a.scope AND p.release_hash=a.release_hash AND p.state IN ('RUNNING','RECOVERY_REQUIRED')) RETURNING release_hash) SELECT EXISTS (SELECT 1 FROM retired) AS result"
+          params = [scope,data.release]
+          break
+        case 'claim':
+          sql = 'SELECT futscout_catalog.claim_promotion($1,$2,$3,$4,$5,$6,$7) AS result'
+          params = [...key,data.mode,data.baseline,data.candidate]
+          break
+        case 'owns':
+          sql = 'SELECT futscout_catalog.owns_promotion($1,$2,$3,$4) AS result'
+          params = key
+          break
+        case 'step':
+          sql = 'SELECT futscout_catalog.release_step($1,$2,$3,$4,$5,$6) AS result'
+          params = [...key,data.step,data.transition]
+          break
+        case 'finish':
+          sql = 'SELECT futscout_catalog.finish_promotion($1,$2,$3,$4,$5) AS result'
+          params = [...key,data.completed]
+          break
+        case 'fence':
+          sql = 'SELECT futscout_catalog.fence_stopped_publisher($1,$2,$3,$4) AS result'
+          params = [scope,data.owner,actor,data.evidence]
+          break
+        case 'reconcile':
+          sql = 'SELECT futscout_catalog.reconcile_promotion($1,$2,$3,$4,$5) AS result'
+          params = [scope,data.owner,actor,data.live,data.evidence]
+          break
+      }
+      const query = await db.query(sql,params)
+      const result = query.rows[0].result
+      await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
+      await db.query('COMMIT')
+      return result
+    } catch (error) {
+      await db.query('ROLLBACK').catch(() => {})
+      throw error
+    } finally { db.release() }
+  }
+}
+
+
+
