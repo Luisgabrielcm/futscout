@@ -14916,5 +14916,19 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hugo_Souza2017.jpg",
     "changes": "Crop already published on Wikimedia Commons. FutScout uses the published file unmodified.",
     "sourceWikidata": "Q64577950"
+  },
+  {
+    "eaId": "231062",
+    "name": "Moses John Dyer",
+    "birthDate": "1997-03-21",
+    "scope": "REAL",
+    "src": "/player-portraits/commons/231062-145635a8e5b3.jpg",
+    "sha256": "145635a8e5b33cec0a335127e5c3e664d0d27057c09efa152c7b10d6ad1b7cf3",
+    "author": "A Disappearing Act",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moses_Dyer_of_Valour_FC.jpg",
+    "changes": "Unmodified Wikimedia Commons file.",
+    "sourceWikidata": "Q19875610"
   }
 ]

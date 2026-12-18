@@ -270,5 +270,21 @@
       "expiresDay": 31,
       "precision": "DAY"
     }
+  },
+  {
+    "eaId": "281162",
+    "playerId": "3d73c3d9-3504-4add-9c15-6d2da8bd586c",
+    "birthDate": "2002-11-11",
+    "contract": {
+      "context": "REAL",
+      "club": "Paksi FC",
+      "source": "https://www.sofascore.com/hu/football/player/jozsef-szalai/1147934",
+      "identitySource": "https://adatbank.mlsz.hu/player/457851.html",
+      "corroboration": "https://www.legalsport.pl/zawodnicy/pilka-nozna/jozsef-szalai-17051719199/",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
   }
 ]
