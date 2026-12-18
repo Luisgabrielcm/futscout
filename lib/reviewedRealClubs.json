@@ -429,5 +429,25 @@
     "identitySource": "https://www.bdfutbol.com/es/j/j111164.html",
     "checkedOn": "2026-12-18",
     "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1124ce29-63c1-4727-a0fd-a245a0d62148",
+    "eaId": "78751",
+    "birthDate": "2006-05-11",
+    "club": "Cobh Ramblers FC",
+    "source": "https://cobhramblers.ie/cobh-ramblers-sign-defender-callum-honohan-from-shamrock-rovers/",
+    "identitySource": "https://cobhramblers.ie/player/callum-honohan-2/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "8539c0e2-939d-4871-8ba6-afb58a21e87f",
+    "eaId": "77510",
+    "birthDate": "2007-11-19",
+    "club": "Cobh Ramblers FC",
+    "source": "https://cobhramblers.ie/cobh-ramblers-sign-defender-alan-zborowski-from-waterford/",
+    "identitySource": "https://extratime.com/player/11143433/alan_zborowski/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
   }
 ]
