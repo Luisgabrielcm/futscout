@@ -335,5 +335,99 @@
     "identitySource": "https://www.transfermarkt.co.uk/troy-perrett/profil/spieler/955330",
     "checkedOn": "2026-12-18",
     "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1a5cd886-4deb-45a3-8dd3-0b6c027ccb67",
+    "eaId": "81748",
+    "birthDate": "2006-07-08",
+    "club": "Austria Wien",
+    "source": "https://fk-austria.at/en/news/dominik-ni%C5%A1and%C5%BEi%C4%87-verl%C3%A4ngert-seinen-vertrag",
+    "identitySource": "https://www.transfermarkt.at/dominik-nisandzic/profil/spieler/915899",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "08a19d8a-1bbe-424e-a11e-365537293da7",
+    "eaId": "86769",
+    "birthDate": "2005-06-02",
+    "club": "Wigan Athletic",
+    "source": "https://wiganathletic.com/news/2026/december/08/team-news-Latics-V-Doncaster-Rovers/",
+    "identitySource": "https://www.wiganathleticheritage.co.uk/player-profile/10509/adam-moseley",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "ba214d0b-9b45-46c1-814b-6d9bd6c07f19",
+    "eaId": "81969",
+    "birthDate": "2009-11-23",
+    "club": "FC Metz",
+    "source": "https://www.fcmetz.com/fr/Squad/Player?id=1157&web-page-id=309",
+    "identitySource": "https://www.unfp.org/joueur/believe-munongo-29032/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "cb111f34-7d04-4df8-961a-f5c3c1e5978d",
+    "eaId": "87910",
+    "birthDate": "2009-05-29",
+    "club": "Borussia Dortmund",
+    "source": "https://www.bundesliga.com/en/bundesliga/news/who-is-jan-luca-riedl-borussia-dortmund-breakthrough-defender-schlotterbeck-40367",
+    "identitySource": "https://www.bvb.de/de/en/news/news-overview/news.html/2026/11/9/BVB-Youth-Academy-Sends-Numerous-Talents-to-National-Teams.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "8205dc08-2c73-4ca6-b0b3-5389af226efb",
+    "eaId": "87186",
+    "birthDate": "2007-08-24",
+    "club": "Borussia Dortmund",
+    "source": "https://www.gamba-osaka.net/english/news/index/no/20502/",
+    "identitySource": "https://www.bundesliga.com/en/bundesliga/news/takato-yamamoto-who-is-borussia-dortmund-japanese-midfielder-38313",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "loan": {
+      "lender": "Gamba Osaka",
+      "endsAt": "2027-06-30"
+    }
+  },
+  {
+    "playerId": "6cdbbd69-697e-4e74-a406-c191b1a5cb6b",
+    "eaId": "88246",
+    "birthDate": "2009-12-11",
+    "club": "Gimnasia y Esgrima La Plata",
+    "source": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+    "identitySource": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e0c86475-92f8-42e6-aef5-6f9f616204b5",
+    "eaId": "77447",
+    "birthDate": "2004-01-04",
+    "club": "Los Angeles FC",
+    "source": "https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez",
+    "identitySource": "https://www.fotmob.com/players/1741921/sergio-vasquez",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "63809f9d-09ec-47dd-8906-7b26125e8034",
+    "eaId": "87283",
+    "birthDate": "2009-11-17",
+    "club": "Oțelul Galați",
+    "source": "https://lpf.ro/jucator/aftene-dragos-andrei/2743",
+    "identitySource": "https://lpf2.ro/en/jucatori/dragos-aftene-114",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "46873db4-9c8f-4f56-86ba-0c80902530f4",
+    "eaId": "76542",
+    "birthDate": "2005-02-20",
+    "club": "Eibar B",
+    "source": "https://www.sdeibar.com/noticias/carlos-lumbreras-se-suma-al-ataque-del-eibar-b",
+    "identitySource": "https://www.bdfutbol.com/es/j/j111164.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
   }
 ]

@@ -346,5 +346,47 @@
       "reported": true,
       "precision": "YEAR"
     }
+  },
+  {
+    "playerId": "1a5cd886-4deb-45a3-8dd3-0b6c027ccb67",
+    "eaId": "81748",
+    "birthDate": "2006-07-08",
+    "contract": {
+      "context": "REAL",
+      "club": "Austria Wien",
+      "source": "https://fk-austria.at/en/news/dominik-ni%C5%A1and%C5%BEi%C4%87-verl%C3%A4ngert-seinen-vertrag",
+      "identitySource": "https://www.transfermarkt.at/dominik-nisandzic/profil/spieler/915899",
+      "expiresYear": 2028,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "6cdbbd69-697e-4e74-a406-c191b1a5cb6b",
+    "eaId": "88246",
+    "birthDate": "2009-12-11",
+    "contract": {
+      "context": "REAL",
+      "club": "Gimnasia y Esgrima La Plata",
+      "source": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+      "identitySource": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+      "expiresYear": 2029,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "e0c86475-92f8-42e6-aef5-6f9f616204b5",
+    "eaId": "77447",
+    "birthDate": "2004-01-04",
+    "contract": {
+      "context": "REAL",
+      "club": "Los Angeles FC",
+      "source": "https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez",
+      "identitySource": "https://www.fotmob.com/players/1741921/sergio-vasquez",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
   }
 ]
