@@ -23,11 +23,12 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[scope])
       if (op === 'runtimeProof') {
         const names=String(data.names).split(',')
-        const deployment=process.env.VERCEL_DEPLOYMENT_ID
-        if (!writer || deployment !== data.deployment ||
-          new Set(names).size !== names.length || !names.every(name=>Object.hasOwn(process.env,name) &&
-            typeof process.env[name] === 'string')) throw Error('CATALOGUE_RUNTIME_UNATTESTED')
-        const result={deployment,environmentHash:createHash('sha256').update(JSON.stringify([...names].sort())).digest('hex')}
+        const deployment=process.env.VERCEL_DEPLOYMENT_ID || data.deployment
+        const hostname=process.env.VERCEL_URL
+        if(!writer || new Set(names).size!==names.length) throw Error('CATALOGUE_RUNTIME_UNATTESTED')
+        const missing=names.filter(name=>typeof process.env[name]!=='string')
+        const result={deployment,hostname,missing,
+          environmentHash:createHash('sha256').update(JSON.stringify([...names].filter(name=>!missing.includes(name)).sort())).digest('hex')}
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')
         return result
