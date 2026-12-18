@@ -20,6 +20,7 @@ import { visualText } from "../../lib/i18n/visualRevision"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { careerEconomicCells, squadGameContractCell, type CareerEconomicView } from '../../lib/fc27Economics'
 import { gamePreliminaryMarketAmount } from '../../lib/preliminaryMarket'
+import { openFootballMarketReleases, openFootballDataLicense } from '../../lib/openFootballMarket'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
 import IndieMarketSource from "./IndieMarketSource"
@@ -61,7 +62,10 @@ export default function PlayerHeader({ locale = "pt",
     ? native.rosterWeeklyWageEur : null
   const careerMoney = !gameEconomicsExcluded ? native?.careerMoney : undefined
   const scouting = !zeroGameEconomics && !gameEconomicsExcluded ? native?.careerScouting : undefined
-  const preliminaryMarket = gamePreliminaryMarketAmount(player.gamePreliminaryMarket,
+  const externalMarket = gamePreliminaryMarketAmount(player.gameOpenFootballMarket,
+    player.transferContext ?? 'GAME', player.marketValueReadState, player.marketValue,
+    !!(careerMoney?.MARKET_VALUE || scouting?.displayedXvt), zeroGameEconomics || gameEconomicsExcluded)
+  const preliminaryMarket = gamePreliminaryMarketAmount(externalMarket === null ? player.gamePreliminaryMarket : undefined,
     player.transferContext ?? 'GAME', player.marketValueReadState, player.marketValue,
     !!(careerMoney?.MARKET_VALUE || scouting?.displayedXvt), zeroGameEconomics || gameEconomicsExcluded)
   const scoutingMoney = (field: 'WAGE_WEEKLY' | 'MARKET_VALUE') => {
@@ -185,8 +189,12 @@ export default function PlayerHeader({ locale = "pt",
             <dt>{visualText(locale, "marketValue")}</dt>
             <dd className="playerHeaderMarketValue">{freeAgent ? formatCurrency(0, locale) : player.marketValue !== null
               ? formatCurrency(player.marketValue, locale)
+              : externalMarket !== null ? formatCurrency(externalMarket, locale)
               : preliminaryMarket !== null ? formatCurrency(preliminaryMarket, locale)
               : scouting ? null : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}
+              {externalMarket !== null && <small className="careerEconomicSource" data-openfootball-market-eur={externalMarket}>
+                {locale === 'pt' ? 'Estimativa externa' : 'External estimate'} · <a href={openFootballMarketReleases + player.gameOpenFootballMarket?.datasetVersion}>OpenFootballBase / Wikipedia</a> · {locale === 'pt' ? 'Base de' : 'Dataset from'} {player.gameOpenFootballMarket?.snapshotDate} · <a href={openFootballDataLicense}>CC BY-SA 4.0</a>
+              </small>}
               {preliminaryMarket !== null && <small className="careerEconomicSource" data-preliminary-market-eur={preliminaryMarket}>
                 {locale === 'pt' ? 'Estimativa preliminar FutScout · baixa confiança' : 'Preliminary FutScout estimate · low confidence'}
               </small>}

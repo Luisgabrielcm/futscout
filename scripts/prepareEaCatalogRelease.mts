@@ -256,6 +256,12 @@ async function main() {
     applyReviewedEconomics?.(eaId, rawRow, row)
     preserveNativeEconomics(previousSelection?.players[eaId], row, bounded(rawRow.contractvaliduntil, 2000, 2120) ?? undefined)
     const prior = previousSelection?.players[eaId]
+    if (prior?.openFootballMarket && row.available && !row.gameFreeAgent && row.playerId === prior.playerId &&
+        row.club?.eaId === prior.openFootballMarket.eaClubId &&
+        (row.gameBirthDate ?? row.birthDate) === (prior.gameBirthDate ?? prior.birthDate) &&
+        !row.careerMoney?.MARKET_VALUE && !row.careerScouting?.displayedXvt) {
+      row.openFootballMarket = {...prior.openFootballMarket, snapshotSha256:current.sha256}
+    }
     if (prior?.preliminaryMarket && row.available &&
         !row.gameFreeAgent && row.playerId === prior.playerId && row.club?.eaId === prior.preliminaryMarket.eaClubId &&
         (row.gameBirthDate ?? row.birthDate) === (prior.gameBirthDate ?? prior.birthDate) &&
