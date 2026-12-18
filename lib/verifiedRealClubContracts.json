@@ -116,21 +116,6 @@
     }
   },
   {
-    "eaId": "268657",
-    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
-    "birthDate": "2004-01-16",
-    "contract": {
-      "expiresYear": 2030,
-      "expiresMonth": 9,
-      "precision": "MONTH",
-      "context": "REAL",
-      "source": "https://www.palmeiras.com.br/noticias/giay-renova-contrato-comenta-crescimento-no-palmeiras/",
-      "sourceDate": "2025-09-29",
-      "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
-      "club": "Palmeiras"
-    }
-  },
-  {
     "eaId": "75355",
     "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
     "birthDate": "2000-02-01",
