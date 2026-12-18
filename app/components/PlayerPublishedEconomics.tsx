@@ -28,7 +28,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const eligible = canUseGameEconomics(selected)
   const game = await readFC27Economics(playerId, 'REAL')
   const retired = retiredConfirmed && fc27PublicationReady(FC27_POLICY)
-  const references = readRealEconomicGapReference(playerId, eaId, locale)
+  const references = readRealEconomicGapReference(playerId, eaId, locale, dateOfBirth)
   const hasReferences = Object.values(references).some(Boolean)
   if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} /> : null
   await connection()

@@ -7,6 +7,7 @@ import { getCountryFlag } from "../../lib/countryFlags"
 import ClubLogo from "./ClubLogo"
 import CountryFlag from "./CountryFlag"
 import LeagueLogo from "./LeagueLogo"
+import { readReviewedRealClub } from "../../services/realEconomicGapReferences.server"
 export default function PlayerRealTeams({locale,player}:{locale:Locale;player:PlayerRealLifeProfile}) {
   const en = locale === "en"
   const real = player.transferContexts?.real
@@ -17,6 +18,9 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
   const current = real ? real.playingClub : player.clubContexts ? legacy?.club : player.approvedCurrentClub
   const approved = player.approvedCurrentClub
   const club = state === "CLUB" ? current : null
+  const documentary = state === "UNKNOWN" || state === "CLUB" ? readReviewedRealClub(player) : null
+  const confirmed = state === "UNKNOWN" ? documentary : null
+  const documentedLoan = documentary?.loan && (!club || club.name === documentary.club) ? documentary.loan : null
   const identified = club && approved && ("id" in club && club.id === approved.id) ? approved : null
   const bound = real?.playingClub as BoundClub | null | undefined
   const slug = identified?.slug ?? (state === "CLUB" ? bound?.slug : null)
@@ -53,10 +57,11 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
     <section className="realHeaderClub" aria-label={en ? "Real-world club" : "Clube na vida real"}>
       <h3>{en ? "Club" : "Clube"}</h3>
       <div className="realHeaderClubIdentity">
-        <ClubLogo locale={locale} name={club?.name ?? labels[state] ?? labels.UNKNOWN} asset={clubAsset} size="medium" />
+        <ClubLogo locale={locale} name={club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN} asset={clubAsset} size="medium" />
         {slug && club ? <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(slug)}`)}>{club.name}</Link>
-          : <strong>{club?.name ?? labels[state] ?? labels.UNKNOWN}</strong>}
+          : <strong>{club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN}</strong>}
       </div>
+      {confirmed && <a className="careerEconomicSource" href={confirmed.source}>{en ? "Club source" : "Fonte do vínculo"}</a>}
       {/* No verified shirt assignment is supplied by the Real reader. Game 1199 is not a Real fallback. */}
       <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
       <p className="realLeagueLabel">{en ? "League" : "Liga"}</p>
@@ -81,6 +86,11 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
       {purchaseLabel && <span>{purchaseLabel}{purchase?.condition ? `: ${purchase.condition}` : ""}{purchase?.kind === "OBLIGATION" && !purchase.condition ? en ? " — trigger conditions unconfirmed" : " — condições de acionamento não confirmadas" : ""}</span>}
       {real.loanStatus === "UNKNOWN" && <span>{en ? "Registration type unconfirmed" : "Modalidade do vínculo não confirmada"}</span>}
       {real.activity && <span>{en ? "Retired from professional football; active at amateur level" : "Aposentado profissionalmente; atuação amadora"}</span>}
+    </div>}
+    {documentedLoan && !dates?.endsAt && !dates?.endSeason && <div className="realHeaderLoan">
+      <span>{en ? "Loan from" : "Emprestado por"} {documentedLoan.lender}</span>
+      <span>{en ? "Announced loan end" : "Término anunciado do empréstimo"} {day(documentedLoan.endsAt)}</span>
+      <a href={documentary?.source}>{en ? "Source" : "Fonte"}</a>
     </div>}
   </section>
 }

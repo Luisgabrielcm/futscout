@@ -1,0 +1,66 @@
+[
+  {
+    "playerId": "7fdfcd70-5f0d-4705-ad40-3d1206cdea4a",
+    "eaId": "72295",
+    "birthDate": "2005-01-05",
+    "club": "1. FC Saarbrücken",
+    "source": "https://www.fc-saarbruecken.de/fcs-verpflichtet-noel-bigo-atom/",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/noel-bigo-atom/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "cd21e5b4-18aa-42b6-bb24-d92c75bac4e6",
+    "eaId": "72304",
+    "birthDate": "2005-03-05",
+    "club": "Sparta Rotterdam",
+    "source": "https://www.sparta-rotterdam.nl/veerkrachtig-sparta-pakt-punt-in-leeuwarden/",
+    "identitySource": "https://eredivisie.nl/clubs/sparta-rotterdam/spelers/djomar-giersthove/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
+    "eaId": "268657",
+    "birthDate": "2004-01-16",
+    "club": "Palmeiras",
+    "source": "https://www.palmeiras.com.br/jogo/?idjogo=5369",
+    "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
+    "eaId": "75355",
+    "birthDate": "2000-02-01",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.ukrinform.ua/amp/rubric-sports/4189518-fk-polissa-podovziv-kontrakti-iz-dvoma-liderami-komandi.html",
+    "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "7c369373-da6b-429b-867f-be5e560313a2",
+    "eaId": "281179",
+    "birthDate": "1999-01-08",
+    "club": "FK Jablonec",
+    "source": "https://www.fkjablonec.cz/article/11784-Jiri-Slama-novou-posilou-Jablonce",
+    "identitySource": "https://www.chanceliga.cz/hrac/3568-jiri-slama",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "22aca982-3f8c-47c9-9292-186cdf32bf94",
+    "eaId": "80520",
+    "birthDate": "2008-06-26",
+    "club": "Parma",
+    "source": "https://www.parmacalcio1913.com/news/thomas-de-martis-e-un-nuovo-calciatore-del-parma-calcio/",
+    "identitySource": "https://www.legaseriea.it/players/thomas-de-martis-de-la-rosa/index",
+    "loan": {
+      "lender": "Lanús",
+      "endsAt": "2027-06-30"
+    },
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  }
+]

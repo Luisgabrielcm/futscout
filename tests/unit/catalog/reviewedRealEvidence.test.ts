@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { reviewedRealClub, verifiedClubContractCell } from '../../../lib/realEconomicGaps'
+
+const identity = { id: 'player-1', eaId: '80520', dateOfBirth: '2008-06-26' }
+const entry = { playerId: identity.id, eaId: identity.eaId, birthDate: identity.dateOfBirth,
+  club: 'Parma', source: 'https://club.example/announcement', identitySource: 'https://league.example/profile',
+  checkedOn: '2026-12-18', reviewAfter: '2027-01-17', loan: { lender: 'Lanús', endsAt: '2027-06-30' } }
+
+test('documentary Real membership requires exact identity and a current review window', () => {
+  assert.equal(reviewedRealClub(entry, identity, '2026-12-18')?.loan?.endsAt, '2027-06-30')
+  assert.equal(reviewedRealClub(entry, { ...identity, dateOfBirth: '2008-06-25' }, '2026-12-18'), null)
+  assert.equal(reviewedRealClub(entry, identity, '2027-01-18'), null)
+  assert.equal(reviewedRealClub({ ...entry, reviewAfter: '2027-12-18' }, identity, '2027-07-01'), null)
+})
+
+test('an exact contractual date keeps its original precision and its identity binding', () => {
+  const dated = { ...entry, contract: { context:'REAL', precision:'DAY', expiresYear:2028,
+    expiresMonth:6, expiresDay:30, source:entry.source, club:entry.club } }
+  assert.equal(verifiedClubContractCell(dated, identity.id, identity.eaId, 'en', identity.dateOfBirth)?.value, '30/06/2028')
+  assert.equal(verifiedClubContractCell(dated, identity.id, identity.eaId, 'en', '2008-06-25'), null)
+  assert.equal(verifiedClubContractCell({ ...dated, contract: { ...dated.contract, expiresDay:31 } },
+    identity.id, identity.eaId, 'en', identity.dateOfBirth), null)
+})

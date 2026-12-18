@@ -98,5 +98,52 @@
       "identitySource": "https://www.parmacalcio1913.com/en/main-news/thomas-de-martis-joins-parma-calcio/",
       "loanLender": true
     }
+  },
+  {
+    "eaId": "72295",
+    "playerId": "7fdfcd70-5f0d-4705-ad40-3d1206cdea4a",
+    "birthDate": "2005-01-05",
+    "contract": {
+      "expiresYear": 2028,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY",
+      "context": "REAL",
+      "source": "https://www.fc-saarbruecken.de/fcs-verpflichtet-noel-bigo-atom/",
+      "sourceDate": "2026-12-03",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/noel-bigo-atom/spieler",
+      "club": "1. FC Saarbrücken"
+    }
+  },
+  {
+    "eaId": "268657",
+    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
+    "birthDate": "2004-01-16",
+    "contract": {
+      "expiresYear": 2030,
+      "expiresMonth": 9,
+      "precision": "MONTH",
+      "context": "REAL",
+      "source": "https://www.palmeiras.com.br/noticias/giay-renova-contrato-comenta-crescimento-no-palmeiras/",
+      "sourceDate": "2025-09-29",
+      "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
+      "club": "Palmeiras"
+    }
+  },
+  {
+    "eaId": "75355",
+    "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
+    "birthDate": "2000-02-01",
+    "contract": {
+      "expiresYear": 2030,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY",
+      "context": "REAL",
+      "source": "https://sportbusiness.media/2026/11/28/polissya-prodovzhylo-kontrakty-z-borysom-krushynskym-ta-oleksandrom-nazarenkom/",
+      "sourceDate": "2026-11-28",
+      "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
+      "club": "Polissya Zhytomyr"
+    }
   }
 ]
