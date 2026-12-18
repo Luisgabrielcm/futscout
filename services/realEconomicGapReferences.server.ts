@@ -3,7 +3,8 @@ import release from '../lib/realEconomicGapRelease.json'
 import htmlRelease from '../lib/realEconomicHtmlGapRelease.json'
 import contracts from '../lib/verifiedRealClubContracts.json'
 import clubs from '../lib/reviewedRealClubs.json'
-import { gameGapCells, reviewedRealClub, verifiedClubContractCell, type PublishedGameGapEntry, type ReviewedRealClub } from '../lib/realEconomicGaps'
+import { fillRealEconomicGaps, gameGapCells, reviewedRealClauseCell, reviewedRealClub, reviewedRealSalaryCell, verifiedClubContractCell, type PublishedGameGapEntry, type ReviewedRealClub } from '../lib/realEconomicGaps'
+import type { CatalogEconomics } from '../lib/fc27CatalogEconomics'
 
 const confirmedContracts = new Map(contracts.map(row => [row.playerId, row]))
 const confirmedClubs = new Map((clubs as ReviewedRealClub[]).map(row => [row.playerId, row]))
@@ -25,4 +26,22 @@ export function readRealEconomicGapReference(playerId: string, eaId: string | nu
 
 export function readReviewedRealClub(player: Parameters<typeof reviewedRealClub>[1]) {
   return reviewedRealClub(confirmedClubs.get(player.id), player, new Date().toISOString().slice(0, 10))
+}
+
+export function applyReviewedRealCatalogEconomics(existing: CatalogEconomics, player: Parameters<typeof reviewedRealClub>[1],
+  club: string | null | undefined, locale: 'pt' | 'en'): CatalogEconomics {
+  const reviewed = readReviewedRealClub(player)
+  if (!reviewed || (club && club !== reviewed.club)) return existing
+  const row = confirmedContracts.get(player.id)
+  const contract = row?.contract.club === reviewed.club
+    ? verifiedClubContractCell(row, player.id, player.eaId, locale, player.dateOfBirth) : null
+  const salary = reviewedRealSalaryCell(reviewed, club, locale)
+  const clause = reviewedRealClauseCell(reviewed, club, locale)
+  const cells = fillRealEconomicGaps(existing.cells, { salary, contract, clause })
+  return {
+    cells,
+    weeklyEur: salary && cells.salary === salary && reviewed.salary?.currency === 'EUR' ? reviewed.salary.amount : existing.weeklyEur,
+    contractYear: contract && cells.contract === contract ? row!.contract.expiresYear : existing.contractYear,
+    clauseEur: clause && cells.clause === clause ? reviewed.clause!.amount : existing.clauseEur,
+  }
 }

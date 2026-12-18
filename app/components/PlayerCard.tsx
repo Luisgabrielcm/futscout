@@ -23,6 +23,7 @@ import type { AssetReference } from "../../lib/assetPipeline"
 type PlayerCardProps = {
   eaAvailability?: import('../../types/player').Player['eaAvailability']
   careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
+  reviewedRealMarket?: import("../../lib/fc27Economics").EconomicCell
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
   transferContext?: "GAME" | "REAL"
@@ -71,6 +72,7 @@ export default function PlayerCard({ locale = "pt",
   id,
   wage,
   careerEconomicCells,
+  reviewedRealMarket,
   name,
   slug,
   catalogContext,
@@ -200,9 +202,11 @@ export default function PlayerCard({ locale = "pt",
           <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
           <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
           <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
-            <strong className="marketValue">{freeAgent ? formatCurrency(0, locale) : marketValue !== null ? formatCurrency(marketValue, locale) : "—"}</strong>
+            <strong className="marketValue">{freeAgent ? formatCurrency(0, locale) : marketValue !== null ? formatCurrency(marketValue, locale)
+              : transferContext === "REAL" && reviewedRealMarket ?
+                <span title={reviewedRealMarket.source}>{reviewedRealMarket.value}</span> : "—"}</strong>
           </div>
-          <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong>{compactSalary ?? salaryValue}</strong></p>
+          <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong title={transferContext === "REAL" ? careerEconomicCells?.salary?.source : undefined}>{compactSalary ?? salaryValue}</strong></p>
         </div>
       </Link>
     </article>

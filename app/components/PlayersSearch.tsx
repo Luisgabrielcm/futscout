@@ -1309,6 +1309,7 @@ export default function PlayersSearch({ locale = "pt",
                 id={player.id}
                 wage={player.wage}
                 careerEconomicCells={player.careerEconomicCells}
+                reviewedRealMarket={player.reviewedRealMarket}
                 key={
                   player.id
                 }

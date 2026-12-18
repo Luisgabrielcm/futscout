@@ -310,4 +310,5 @@ export type Player = {
 
   goalkeeperAttributes?: PlayerGoalkeeperAttributes | null
   careerEconomicCells?: import('../lib/fc27Economics').CareerEconomicCells
+  reviewedRealMarket?: import('../lib/fc27Economics').EconomicCell
 }

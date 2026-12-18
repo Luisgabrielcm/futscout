@@ -47,6 +47,8 @@ import { confirmedEconomicFreeAgent, zeroGameSalary, zeroGameFreeAgentEconomics 
 import { selectedEaCatalog, selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
+import { readReviewedRealClub } from './realEconomicGapReferences.server'
+import { reviewedRealMarketCell } from '../lib/realEconomicGaps'
 
 async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
@@ -91,6 +93,16 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     const selection = joint.get(databasePlayer.externalId ?? "")
     if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts, gameRosterMembership: player.gameRosterMembership }, context)) player.gameSalaryZero = true
     const decorate = (shown: Player) => {
+      if (context === 'REAL' && shown.marketValueReadState === 'MISSING_CURRENT' && !confirmedEconomicFreeAgent(shown, context)) {
+        const real = shown.transferContexts?.real
+        const legacy = shown.clubContexts?.real
+        const state = real?.clubState ?? legacy?.status ?? 'UNKNOWN'
+        if (state === 'CLUB' || state === 'UNKNOWN') {
+          const documentary = readReviewedRealClub({ id:shown.id, eaId:databasePlayer.externalId, dateOfBirth:shown.dateOfBirth })
+          const market = reviewedRealMarketCell(documentary, real?.playingClub?.name ?? legacy?.club?.name, locale)
+          if (market) shown.reviewedRealMarket = market
+        }
+      }
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
         zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts, gameRosterMembership: shown.gameRosterMembership }, "GAME"), confirmedEconomicFreeAgent(shown, context)).cells
@@ -473,6 +485,8 @@ export async function getPlayers(
       const economicNative = economicNativeIds.length
         ? await (await import('./playerClubContexts')).readPlayerClubContextsBatch(economicNativeIds, tx) : new Map()
       const values = await readCatalogEconomics(tx, candidates.map(p => ({ ...p,
+        confirmedRealClub: joint.get(p.externalId ?? "")?.views.real?.playingClub?.name ?? economicNative.get(p.externalId ?? "")?.real?.club?.name,
+        realState: joint.get(p.externalId ?? "")?.views.real?.clubState ?? economicNative.get(p.externalId ?? "")?.real?.status,
         retiredConfirmed: joint.get(p.externalId ?? "")?.views.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
         gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
         freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: joint.get(p.externalId ?? "")?.views,
@@ -536,7 +550,7 @@ export async function getPlayers(
       jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? displayedGameMembership(s.payload, s.views.game) : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
       jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
     } : {}),
-    players: await mapPlayersWithBrandAssets(databasePlayers, true, params.membershipContext ?? "GAME", joint, scope?.locale),
+    players: await mapPlayersWithBrandAssets(databasePlayers, true, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale),
 
     total,
 

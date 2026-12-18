@@ -37,6 +37,7 @@ export type ReviewedRealClub = Readonly<{
   loan?: { lender: string; endsAt: string }
   market?: { amount: number; currency: 'EUR'; provider: 'OpenFootballBase'; season: '2026/27'; snapshotDate: string; playerQid: string }
   clause?: { amount: number; currency: 'EUR'; scope: 'INTERNATIONAL'; evidenceDate: string; source: string }
+  salary?: { amount: number; currency: 'EUR' | 'GBP' | 'USD'; period: 'WEEK'; evidenceDate: string; source: string }
 }>
 
 export function reviewedRealClub(entry: ReviewedRealClub | undefined,
@@ -76,6 +77,21 @@ export function reviewedRealClauseCell(entry: ReviewedRealClub | null, currentCl
       currencyDisplay: 'code', maximumFractionDigits: 0 }).format(clause.amount),
     source: (locale === 'pt' ? 'Cláusula internacional reportada' : 'Reported international release clause') + ' · ' + clause.evidenceDate,
     sourceUrl: clause.source,
+  }
+}
+
+export function reviewedRealSalaryCell(entry: ReviewedRealClub | null, currentClub: string | null | undefined,
+  locale: 'pt' | 'en'): EconomicCell | null {
+  const salary = entry?.salary
+  if (!entry || !salary || (currentClub && currentClub !== entry.club) || salary.period !== 'WEEK' ||
+    !['EUR', 'GBP', 'USD'].includes(salary.currency) || !Number.isSafeInteger(salary.amount) || salary.amount <= 0 ||
+    !realEvidenceDate(salary.evidenceDate) || salary.evidenceDate > entry.checkedOn ||
+    !salary.source.startsWith('https://')) return null
+  return {
+    value: new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency: salary.currency,
+      currencyDisplay: 'code', maximumFractionDigits: 0 }).format(salary.amount),
+    source: (locale === 'pt' ? 'Salário semanal documentado' : 'Documented weekly salary') + ' · ' + salary.evidenceDate,
+    sourceUrl: salary.source,
   }
 }
 
