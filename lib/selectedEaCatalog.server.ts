@@ -72,8 +72,35 @@ let cached: { binding: string; data: SelectedEaCatalog } | undefined
 export function selectedEaCatalog() {
   const file = process.env.FUTSCOUT_EA_CATALOG_FILE
   const hash = process.env.FUTSCOUT_EA_CATALOG_SHA256
+  const embedded = readBundledEaCatalogBinding()
+  if (embedded) {
+    if ((file !== undefined || hash !== undefined) && (file !== embedded.file || hash !== embedded.sha256))
+      throw Error('EA_CATALOG_BINDING_CONFLICT')
+    return readSelectedEaCatalog(embedded.file, embedded.sha256)
+  }
   if (!file && !hash) return null
   return readSelectedEaCatalog(file, hash)
+}
+
+let bundledBinding: {file:string;sha256:string} | null | undefined
+function readBundledEaCatalogBinding() {
+  if (bundledBinding !== undefined) return bundledBinding
+  let raw: Buffer
+  try {
+    raw=fs.readFileSync('private/ea-catalog/catalogue-release.json')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    bundledBinding=null
+    return bundledBinding
+  }
+  if (raw.length>512) throw Error('EA_CATALOG_BINDING_INVALID')
+  const binding=JSON.parse(raw.toString('utf8')) as {file?:unknown;sha256?:unknown}
+  if (!binding || typeof binding.file!=='string' || typeof binding.sha256!=='string' ||
+      !/^private\/ea-catalog\/catalog-[a-f0-9]{64}\.json$/.test(binding.file) ||
+      !/^[a-f0-9]{64}$/.test(binding.sha256) || binding.file!==`private/ea-catalog/catalog-${binding.sha256}.json`)
+    throw Error('EA_CATALOG_BINDING_INVALID')
+  bundledBinding={file:binding.file,sha256:binding.sha256}
+  return bundledBinding
 }
 
 export function readSelectedEaCatalog(file?: string, hash?: string) {
