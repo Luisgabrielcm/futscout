@@ -286,5 +286,21 @@
       "expiresMonth": 6,
       "precision": "MONTH"
     }
+  },
+  {
+    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
+    "eaId": "268657",
+    "birthDate": "2004-01-16",
+    "contract": {
+      "context": "REAL",
+      "club": "Palmeiras",
+      "source": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/16/palmeiras-renova-contratos-de-giay-e-mauricio-lucas-evangelista-deve-ser-o-proximo.ghtml",
+      "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
+      "corroboration": "https://www.terra.com.br/esportes/palmeiras/manchester-united-mira-contratacao-de-dois-titulares-do-palmeiras%2C83b88f74dcc0e188cff9173b39670b03m9ckbur6.html",
+      "sourceDate": "2026-11-16",
+      "reported": true,
+      "expiresYear": 2031,
+      "precision": "YEAR"
+    }
   }
 ]
