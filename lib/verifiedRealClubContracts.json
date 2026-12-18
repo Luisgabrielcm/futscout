@@ -130,5 +130,81 @@
       "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
       "club": "Polissya Zhytomyr"
     }
+  },
+  {
+    "playerId": "7e76746e-461e-4bd9-9032-1ef0a7eb9b0d",
+    "eaId": "281168",
+    "birthDate": "1999-05-12",
+    "contract": {
+      "context": "REAL",
+      "club": "Polissya Zhytomyr",
+      "source": "https://sport.ua/uk/amp/news/823461-ofitsiyno-polissya-prodovzhilo-kontrakt-iz-klyuchovim-futbolistom",
+      "identitySource": "https://upl.ua/en/people/view/58609",
+      "reported": true,
+      "expiresYear": 2030,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
+  },
+  {
+    "playerId": "d64d23a9-b570-4d88-ad01-1e483c0b0377",
+    "eaId": "281172",
+    "birthDate": "2002-12-01",
+    "contract": {
+      "context": "REAL",
+      "club": "Polissya Zhytomyr",
+      "source": "https://www.transfermarkt.co.uk/igor-krasnopir/profil/spieler/1045187",
+      "identitySource": "https://www.upl.ua/en/people/view/69355",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "cmtawgibb07j0zsuc38ja04q0",
+    "eaId": "253669",
+    "birthDate": "2000-08-28",
+    "contract": {
+      "context": "REAL",
+      "club": "East Bengal",
+      "source": "https://khelnow.com/football/indian-football-anwar-ali-salary-east-bengal",
+      "identitySource": "https://www.sofascore.com/football/player/anwar-ali/905200",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 5,
+      "expiresDay": 31,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "f434fb4b-4556-4c03-83cf-a061b7b3cf28",
+    "eaId": "281176",
+    "birthDate": "2003-01-23",
+    "contract": {
+      "context": "REAL",
+      "club": "Debreceni VSC",
+      "source": "https://dvsc.hu/fiatal-magyar-csatart-igazolt-a-dvsc/",
+      "identitySource": "https://dvsc.hu/player/szendrei-akos/",
+      "reported": false,
+      "expiresYear": 2029,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "42dfa2a0-177c-4a63-9138-5a21c5025536",
+    "eaId": "281174",
+    "birthDate": "2005-01-25",
+    "contract": {
+      "context": "REAL",
+      "club": "Paksi FC",
+      "source": "https://www.sofascore.com/football/player/milan-peto/1462735",
+      "identitySource": "https://www.starsandfriends.hu/hu/jatekos/167/peto-milan/",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
   }
 ]

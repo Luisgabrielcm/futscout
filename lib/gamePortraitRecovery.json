@@ -14860,5 +14860,19 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:260905_FC_%EC%84%9C%EC%9A%B8_vs_%EC%9D%B8%EC%B2%9C_(%EC%9D%B4%EB%AF%BC%ED%98%81)_1.jpg",
     "changes": "Unmodified Wikimedia thumbnail; diagnostic contact sheet is separate",
     "sourceWikidata": "Q119432104"
+  },
+  {
+    "eaId": "246316",
+    "name": "Yuki Soma",
+    "birthDate": "1997-02-25",
+    "scope": "REAL",
+    "src": "/player-portraits/commons/246316-02195d9a2854.jpg",
+    "sha256": "02195d9a28544d6899023dc8c0657f05adc2fedc92c8f1e7ecfc559b0cb43329",
+    "author": "首相官邸ホームページ · Cabinet Public Relations Office",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yuki_Soma_(cropped).jpg",
+    "changes": "Commons crop by Ortizesp. FutScout uses the supplied crop unmodified.",
+    "sourceWikidata": "Q56349145"
   }
 ]

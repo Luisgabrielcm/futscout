@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { reviewedRealClub, verifiedClubContractCell } from '../../../lib/realEconomicGaps'
+import { reviewedRealClub, reviewedRealMarketCell, verifiedClubContractCell, type ReviewedRealClub } from '../../../lib/realEconomicGaps'
 
 const identity = { id: 'player-1', eaId: '80520', dateOfBirth: '2008-06-26' }
 const entry = { playerId: identity.id, eaId: identity.eaId, birthDate: identity.dateOfBirth,
@@ -21,4 +21,12 @@ test('an exact contractual date keeps its original precision and its identity bi
   assert.equal(verifiedClubContractCell(dated, identity.id, identity.eaId, 'en', '2008-06-25'), null)
   assert.equal(verifiedClubContractCell({ ...dated, contract: { ...dated.contract, expiresDay:31 } },
     identity.id, identity.eaId, 'en', identity.dateOfBirth), null)
+})
+
+test('a licensed market estimate keeps its source and recuses after a known club change', () => {
+  const dated: ReviewedRealClub = { ...entry, market:{amount:710000,currency:'EUR',provider:'OpenFootballBase',
+    season:'2026/27',snapshotDate:'2026-12-17',playerQid:'Q123'} }
+  assert.match(reviewedRealMarketCell(dated,'Parma','pt')?.source ?? '', /Estimativa externa.*OpenFootballBase/)
+  assert.equal(reviewedRealMarketCell(dated,'Different club','en'),null)
+  assert.equal(reviewedRealMarketCell({ ...dated, market:{...dated.market!,snapshotDate:'2027-01-01'} },null,'pt'),null)
 })

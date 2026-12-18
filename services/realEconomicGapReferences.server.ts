@@ -3,10 +3,10 @@ import release from '../lib/realEconomicGapRelease.json'
 import htmlRelease from '../lib/realEconomicHtmlGapRelease.json'
 import contracts from '../lib/verifiedRealClubContracts.json'
 import clubs from '../lib/reviewedRealClubs.json'
-import { gameGapCells, reviewedRealClub, verifiedClubContractCell, type PublishedGameGapEntry } from '../lib/realEconomicGaps'
+import { gameGapCells, reviewedRealClub, verifiedClubContractCell, type PublishedGameGapEntry, type ReviewedRealClub } from '../lib/realEconomicGaps'
 
 const confirmedContracts = new Map(contracts.map(row => [row.playerId, row]))
-const confirmedClubs = new Map(clubs.map(row => [row.playerId, row]))
+const confirmedClubs = new Map((clubs as ReviewedRealClub[]).map(row => [row.playerId, row]))
 if (confirmedClubs.size !== clubs.length) throw Error('REVIEWED_REAL_CLUB_DUPLICATE_IDENTITY')
 
 // A later copy can never replace an earlier player's frozen references.

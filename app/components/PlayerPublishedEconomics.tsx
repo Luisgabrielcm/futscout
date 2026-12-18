@@ -1,7 +1,7 @@
 import { RealEconomicSummary } from "./PlayerRealMarketValue"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
-import { readRealEconomicGapReference } from '../../services/realEconomicGapReferences.server'
-import { fillRealEconomicGaps } from '../../lib/realEconomicGaps'
+import { readRealEconomicGapReference, readReviewedRealClub } from '../../services/realEconomicGapReferences.server'
+import { fillRealEconomicGaps, reviewedRealMarketCell } from '../../lib/realEconomicGaps'
 import { connection } from "next/server"
 import { canReadRealEconomics } from "../../lib/realEconomicReadGate"
 import { visualText } from "../../lib/i18n/visualRevision"
@@ -18,8 +18,8 @@ import CareerEconomicValue from './CareerEconomicValue'
 import { canUseGameEconomics, realGameEconomicFallback, realGameEconomicReference } from '../../lib/realEconomicGameFallback'
 import { selectedEaPlayer } from '../../lib/selectedEaCatalog.server'
 
-export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfBirth, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue }: {
-  playerId: string; eaId?: string | null; dateOfBirth?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; freeAgentConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]
+export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfBirth, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue, confirmedRealClub }: {
+  playerId: string; eaId?: string | null; dateOfBirth?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; freeAgentConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]; confirmedRealClub?: string | null
 }) {
   if (freeAgentConfirmed && presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue} freeAgent />
   const existingAllowed = canReadRealEconomics(eaId, globalThis.process?.env ?? {})
@@ -29,8 +29,13 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const game = await readFC27Economics(playerId, 'REAL')
   const retired = retiredConfirmed && fc27PublicationReady(FC27_POLICY)
   const references = readRealEconomicGapReference(playerId, eaId, locale, dateOfBirth)
+  const missingMarket = !realMarketValue || realMarketValue.marketValueReadState === 'MISSING_CURRENT'
+  const externalMarket = missingMarket && !retiredConfirmed && !freeAgentConfirmed
+    ? reviewedRealMarketCell(readReviewedRealClub({id:playerId,eaId,dateOfBirth}), confirmedRealClub, locale) : null
+  const externalDisplay = externalMarket && <><CareerEconomicValue cell={externalMarket} />
+    <small className="careerEconomicSource"><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small></>
   const hasReferences = Object.values(references).some(Boolean)
-  if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} /> : null
+  if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} marketReference={externalDisplay} /> : null
   await connection()
   const preserveExisting = existingAllowed || !!game || retired
   const [manualRows, researchRows] = await Promise.all([
@@ -59,14 +64,14 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
     contract: live.contract ?? realGameEconomicReference(historical.contract, locale) ?? references.contract,
     clause: live.clause ?? realGameEconomicReference(historical.clause, locale) ?? references.clause,
   }, protectedFields)
-  const marketReference = !realMarketValue || realMarketValue.marketValueReadState === 'MISSING_CURRENT' ? live.market : null
+  const marketReference = missingMarket ? live.market : null
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const salaryValue = cells.salary ? <CareerEconomicValue compact={cells.salary === trusted.salary} weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
   const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact={cells.clause === trusted.clause} cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
-    marketReference={marketReference && <CareerEconomicValue cell={marketReference} />}
+    marketReference={externalDisplay ?? (marketReference && <CareerEconomicValue cell={marketReference} />)}
     salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}
     salaryEstimated={!retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")} />
   return <section className="profileSection" data-real-economics="published">

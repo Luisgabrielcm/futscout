@@ -5,13 +5,13 @@ export type VerifiedClubContract = Readonly<{
   playerId: string
   eaId: string
   birthDate?: string
-  contract: Readonly<{ expiresYear: number; expiresMonth?: number; expiresDay?: number; loanLender?: boolean; context: string; precision: string; club: string; source: string }>
+  contract: Readonly<{ expiresYear: number; expiresMonth?: number; expiresDay?: number; loanLender?: boolean; reported?: boolean; context: string; precision: string; club: string; source: string }>
 }>
 
 export function verifiedClubContractCell(entry: VerifiedClubContract | undefined, playerId: string,
   eaId: string | null | undefined, locale: 'pt' | 'en', birthDate?: string | null): EconomicCell | null {
   if (!entry || entry.playerId !== playerId || entry.eaId !== eaId) return null
-  const { context, precision, club, source, expiresYear, expiresMonth, expiresDay, loanLender } = entry.contract
+  const { context, precision, club, source, expiresYear, expiresMonth, expiresDay, loanLender, reported } = entry.contract
   if (entry.birthDate !== undefined && birthDate !== undefined && birthDate !== entry.birthDate) return null
   if (context !== 'REAL' || !Number.isInteger(expiresYear) ||
       expiresYear < 1900 || expiresYear > 2200 || !club.trim() || !source.startsWith('https://')) return null
@@ -22,7 +22,8 @@ export function verifiedClubContractCell(entry: VerifiedClubContract | undefined
     precision === 'MONTH' ? month : String(expiresYear)
   if (precision === 'DAY' && (!entry.birthDate || birthDate !== entry.birthDate || !realEvidenceDate(until))) return null
   const label = loanLender ? (locale === 'pt' ? 'Contrato principal · ' : 'Parent club contract · ')
-    : (locale === 'pt' ? 'Comunicado oficial · ' : 'Official announcement · ')
+    : reported ? (locale === 'pt' ? 'Referência contratual · ' : 'Documented contract reference · ')
+      : (locale === 'pt' ? 'Comunicado oficial · ' : 'Official announcement · ')
   return { value: formatResearchContract({ until, precision: precision as 'DAY' | 'MONTH' | 'YEAR' }, locale), source: label + club, sourceUrl: source }
 }
 
@@ -33,6 +34,7 @@ export type ReviewedRealClub = Readonly<{
   playerId: string; eaId: string; birthDate: string; club: string; source: string; identitySource: string
   checkedOn: string; reviewAfter: string
   loan?: { lender: string; endsAt: string }
+  market?: { amount: number; currency: 'EUR'; provider: 'OpenFootballBase'; season: '2026/27'; snapshotDate: string; playerQid: string }
 }>
 
 export function reviewedRealClub(entry: ReviewedRealClub | undefined,
@@ -44,6 +46,20 @@ export function reviewedRealClub(entry: ReviewedRealClub | undefined,
   if (entry.loan && (!realEvidenceDate(entry.loan.endsAt) || entry.loan.endsAt < today ||
       !entry.loan.lender.trim() || entry.loan.lender === entry.club)) return null
   return entry
+}
+
+export function reviewedRealMarketCell(entry: ReviewedRealClub | null, currentClub: string | null | undefined,
+  locale: 'pt' | 'en'): EconomicCell | null {
+  const market = entry?.market
+  if (!entry || !market || (currentClub && currentClub !== entry.club) || market.provider !== 'OpenFootballBase' ||
+    market.currency !== 'EUR' || !Number.isSafeInteger(market.amount) || market.amount <= 0 ||
+    !realEvidenceDate(market.snapshotDate) || market.snapshotDate > entry.checkedOn || !/^Q[1-9]\d*$/.test(market.playerQid)) return null
+  return {
+    value: new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style:'currency', currency:market.currency,
+      currencyDisplay:'code', maximumFractionDigits:0 }).format(market.amount),
+    source: (locale === 'pt' ? 'Estimativa externa' : 'External estimate') + ' · OpenFootballBase · ' + market.season,
+    sourceUrl: 'https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.54.0',
+  }
 }
 
 export type RealGapField = keyof CareerEconomicCells

@@ -8,7 +8,8 @@ export function recoveredGamePortrait(player: Pick<Player, 'image' | 'dateOfBirt
   const official=officialGamePortrait(player.nativeGameProfile.eaId,player.dateOfBirth)
   if(official&&player.image===official.src)return official
   if(player.image?.trim())return null
-  return rows.find(row => row.eaId === player.nativeGameProfile?.eaId && row.birthDate === player.dateOfBirth) ?? official ?? null
+  return rows.find(row => !('scope' in row && row.scope === 'REAL') &&
+    row.eaId === player.nativeGameProfile?.eaId && row.birthDate === player.dateOfBirth) ?? official ?? null
 }
 
 // The same licensed portrait may identify the same athlete in Real. Never replace

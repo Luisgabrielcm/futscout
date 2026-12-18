@@ -27,7 +27,15 @@
     "source": "https://www.palmeiras.com.br/jogo/?idjogo=5369",
     "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
     "checkedOn": "2026-12-18",
-    "reviewAfter": "2027-01-17"
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 10750000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q112854266"
+    }
   },
   {
     "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
@@ -37,7 +45,15 @@
     "source": "https://www.ukrinform.ua/amp/rubric-sports/4189518-fk-polissa-podovziv-kontrakti-iz-dvoma-liderami-komandi.html",
     "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
     "checkedOn": "2026-12-18",
-    "reviewAfter": "2027-01-17"
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 2600000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q58495493"
+    }
   },
   {
     "playerId": "7c369373-da6b-429b-867f-be5e560313a2",
@@ -62,5 +78,99 @@
     },
     "checkedOn": "2026-12-18",
     "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "bbc912f2-6d62-4cc8-a28a-af983cbd469e",
+    "eaId": "231062",
+    "birthDate": "1997-03-21",
+    "club": "Phnom Penh Crown FC",
+    "source": "https://www.cpl-cambodia.com/club/phnom-penh-crown-fc",
+    "identitySource": "https://cpl-cambodia.com/player/dyer-moses-john",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "92c9d878-a90a-42e9-8901-65db62f18f1d",
+    "eaId": "246316",
+    "birthDate": "1997-02-25",
+    "club": "FC Machida Zelvia",
+    "source": "https://www.jleague.jp/player/1604777/?mode=pc",
+    "identitySource": "https://www.zelvia.co.jp/club/clubteam/335792/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "7e76746e-461e-4bd9-9032-1ef0a7eb9b0d",
+    "eaId": "281168",
+    "birthDate": "1999-05-12",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.upl.ua/en/report/export-pdf/15994#page=1",
+    "identitySource": "https://upl.ua/en/people/view/58609",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "d64d23a9-b570-4d88-ad01-1e483c0b0377",
+    "eaId": "281172",
+    "birthDate": "2002-12-01",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.upl.ua/en/people/view/69355",
+    "identitySource": "https://www.zhitomir.info/news_232429.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "3d73c3d9-3504-4add-9c15-6d2da8bd586c",
+    "eaId": "281162",
+    "birthDate": "2002-11-11",
+    "club": "Paksi FC",
+    "source": "https://paksifc.hu/news/view/13076/klub/szalai",
+    "identitySource": "https://adatbank.mlsz.hu/player/457851.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 710000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q138387658"
+    }
+  },
+  {
+    "playerId": "42dfa2a0-177c-4a63-9138-5a21c5025536",
+    "eaId": "281174",
+    "birthDate": "2005-01-25",
+    "club": "Paksi FC",
+    "source": "https://en.valogatott.mlsz.hu/ferfi-a-valogatott/hir/bajnoksag-kupak/ketgolos-hatranybol-dontetlenezett-az-mtk-nyert-a-paks-es-a-puskas-akademia",
+    "identitySource": "https://www.starsandfriends.hu/hu/jatekos/167/peto-milan/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 330000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q134533488"
+    }
+  },
+  {
+    "playerId": "f434fb4b-4556-4c03-83cf-a061b7b3cf28",
+    "eaId": "281176",
+    "birthDate": "2003-01-23",
+    "club": "Debreceni VSC",
+    "source": "https://dvsc.hu/dzsudzsak-laszlo-lang-adam-es-szendrei-akos-is-a-legjobbak-kozott/",
+    "identitySource": "https://dvsc.hu/player/szendrei-akos/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 190000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q86093167"
+    }
   }
 ]
