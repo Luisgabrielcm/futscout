@@ -14874,5 +14874,33 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yuki_Soma_(cropped).jpg",
     "changes": "Commons crop by Ortizesp. FutScout uses the supplied crop unmodified.",
     "sourceWikidata": "Q56349145"
+  },
+  {
+    "eaId": "281172",
+    "name": "Ihor Krasnopir",
+    "birthDate": "2002-12-01",
+    "author": "Mykola Tys · fckarpaty.org.ua",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ihor_Krasnopir_2024.jpg",
+    "changes": "Commons crop by NickK. FutScout uses the supplied crop unmodified.",
+    "sourceWikidata": "Q115136146",
+    "sha256": "0d91fde101ed408ffc10975fafd7b172f5f8ce2752f63101fcf83bc92e1a445a",
+    "src": "/player-portraits/commons/281172-0d91fde101ed.jpg",
+    "scope": "REAL"
+  },
+  {
+    "eaId": "268657",
+    "name": "Agustín Giay",
+    "birthDate": "2004-01-16",
+    "author": "NullReason",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agustin-giay-palmeiras-internacional-sep2025.jpg",
+    "changes": "Author crop. FutScout uses the published crop unmodified.",
+    "sourceWikidata": "Q112854266",
+    "sha256": "6bcfa265bfeeef1c4a5512077ebdf2638c4dbceb62d26146785489f85b1c5029",
+    "src": "/player-portraits/commons/268657-6bcfa265bfee.jpg",
+    "scope": "REAL"
   }
 ]
