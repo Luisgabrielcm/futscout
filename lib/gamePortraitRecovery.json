@@ -14902,5 +14902,19 @@
     "sha256": "6bcfa265bfeeef1c4a5512077ebdf2638c4dbceb62d26146785489f85b1c5029",
     "src": "/player-portraits/commons/268657-6bcfa265bfee.jpg",
     "scope": "REAL"
+  },
+  {
+    "eaId": "276570",
+    "name": "Hugo de Souza Nogueira",
+    "birthDate": "1999-01-31",
+    "scope": "REAL",
+    "src": "/player-portraits/commons/276570-7f3a533ce8c3.jpg",
+    "sha256": "7f3a533ce8c39fe8295a6dfe5398f9b7395979c4893b8408746e7e16059603cf",
+    "author": "Prefeitura de Itapevi",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hugo_Souza2017.jpg",
+    "changes": "Crop already published on Wikimedia Commons. FutScout uses the published file unmodified.",
+    "sourceWikidata": "Q64577950"
   }
 ]

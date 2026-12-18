@@ -267,5 +267,15 @@
       "snapshotDate": "2026-12-17",
       "playerQid": "Q136393833"
     }
+  },
+  {
+    "eaId": "75166",
+    "playerId": "dd88ae92-7ed2-4b0c-8add-df70b70d6458",
+    "birthDate": "2006-04-05",
+    "club": "Le Havre AC",
+    "source": "https://hac.football/fr/posts/rc-lens-hac-0-1-enfin",
+    "identitySource": "https://fbref.com/en/players/8928c746/louis-moussier",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
   }
 ]

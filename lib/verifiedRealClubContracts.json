@@ -253,5 +253,22 @@
       "expiresYear": 2029,
       "precision": "YEAR"
     }
+  },
+  {
+    "eaId": "276570",
+    "playerId": "945c5c37-5ee9-4827-a5bb-4aec5667136c",
+    "birthDate": "1999-01-31",
+    "contract": {
+      "context": "REAL",
+      "club": "Corinthians",
+      "source": "https://www.transfermarkt.com.br/hugo-souza/profil/spieler/574901",
+      "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/376228",
+      "corroboration": "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/04/hugo-souza-yuri-alberto-corinthians.ghtm",
+      "reported": true,
+      "expiresYear": 2030,
+      "expiresMonth": 12,
+      "expiresDay": 31,
+      "precision": "DAY"
+    }
   }
 ]
