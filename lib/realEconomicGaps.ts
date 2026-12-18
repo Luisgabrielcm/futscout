@@ -36,6 +36,7 @@ export type ReviewedRealClub = Readonly<{
   provisional?: boolean
   loan?: { lender: string; endsAt: string }
   market?: { amount: number; currency: 'EUR'; provider: 'OpenFootballBase'; season: '2026/27'; snapshotDate: string; playerQid: string }
+  clause?: { amount: number; currency: 'EUR'; scope: 'INTERNATIONAL'; evidenceDate: string; source: string }
 }>
 
 export function reviewedRealClub(entry: ReviewedRealClub | undefined,
@@ -60,6 +61,21 @@ export function reviewedRealMarketCell(entry: ReviewedRealClub | null, currentCl
       currencyDisplay:'code', maximumFractionDigits:0 }).format(market.amount),
     source: (locale === 'pt' ? 'Estimativa externa' : 'External estimate') + ' · OpenFootballBase · ' + market.season,
     sourceUrl: 'https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.54.0',
+  }
+}
+
+export function reviewedRealClauseCell(entry: ReviewedRealClub | null, currentClub: string | null | undefined,
+  locale: 'pt' | 'en'): EconomicCell | null {
+  const clause = entry?.clause
+  if (!entry || !clause || (currentClub && currentClub !== entry.club) || clause.scope !== 'INTERNATIONAL' ||
+    clause.currency !== 'EUR' || !Number.isSafeInteger(clause.amount) || clause.amount <= 0 ||
+    !realEvidenceDate(clause.evidenceDate) || clause.evidenceDate > entry.checkedOn ||
+    !clause.source.startsWith('https://')) return null
+  return {
+    value: new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency: clause.currency,
+      currencyDisplay: 'code', maximumFractionDigits: 0 }).format(clause.amount),
+    source: (locale === 'pt' ? 'Cláusula internacional reportada' : 'Reported international release clause') + ' · ' + clause.evidenceDate,
+    sourceUrl: clause.source,
   }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { reviewedRealClub, reviewedRealMarketCell, verifiedClubContractCell, type ReviewedRealClub } from '../../../lib/realEconomicGaps'
+import { fillRealEconomicGaps, reviewedRealClauseCell, reviewedRealClub, reviewedRealMarketCell, verifiedClubContractCell, type ReviewedRealClub } from '../../../lib/realEconomicGaps'
 
 const identity = { id: 'player-1', eaId: '80520', dateOfBirth: '2008-06-26' }
 const entry = { playerId: identity.id, eaId: identity.eaId, birthDate: identity.dateOfBirth,
@@ -29,4 +29,17 @@ test('a licensed market estimate keeps its source and recuses after a known club
   assert.match(reviewedRealMarketCell(dated,'Parma','pt')?.source ?? '', /Estimativa externa.*OpenFootballBase/)
   assert.equal(reviewedRealMarketCell(dated,'Different club','en'),null)
   assert.equal(reviewedRealMarketCell({ ...dated, market:{...dated.market!,snapshotDate:'2027-01-01'} },null,'pt'),null)
+})
+
+test('reports a scoped international clause only for a current Real binding and open field', () => {
+  const candidate: ReviewedRealClub = { ...entry, clause: { amount: 100000000, currency: 'EUR', scope: 'INTERNATIONAL',
+    evidenceDate: '2026-05-16', source: 'https://press.example/report' } }
+  const approved = reviewedRealClub(candidate, identity, '2026-12-18')
+  const cell = reviewedRealClauseCell(approved, 'Parma', 'en')
+  assert.match(cell?.source ?? '', /Reported international release clause.*2026-05-16/)
+  assert.equal(reviewedRealClauseCell(approved, 'Another club', 'pt'), null)
+  assert.equal(reviewedRealClauseCell(reviewedRealClub(candidate, identity, '2027-01-18'), null, 'pt'), null)
+  assert.equal(reviewedRealClauseCell({ ...candidate, clause: {...candidate.clause!, amount: 0} }, 'Parma', 'pt'), null)
+  assert.equal(fillRealEconomicGaps({ salary:null, contract:null, clause:null },
+    { salary:null, contract:null, clause:cell }, {clause:true}).clause, null)
 })

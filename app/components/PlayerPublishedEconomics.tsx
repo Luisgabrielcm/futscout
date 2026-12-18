@@ -1,7 +1,7 @@
 import { RealEconomicSummary } from "./PlayerRealMarketValue"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { readRealEconomicGapReference, readReviewedRealClub } from '../../services/realEconomicGapReferences.server'
-import { fillRealEconomicGaps, reviewedRealMarketCell } from '../../lib/realEconomicGaps'
+import { fillRealEconomicGaps, reviewedRealClauseCell, reviewedRealMarketCell } from '../../lib/realEconomicGaps'
 import { connection } from "next/server"
 import { canReadRealEconomics } from "../../lib/realEconomicReadGate"
 import { visualText } from "../../lib/i18n/visualRevision"
@@ -30,11 +30,12 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const retired = retiredConfirmed && fc27PublicationReady(FC27_POLICY)
   const references = readRealEconomicGapReference(playerId, eaId, locale, dateOfBirth)
   const missingMarket = !realMarketValue || realMarketValue.marketValueReadState === 'MISSING_CURRENT'
-  const externalMarket = missingMarket && !retiredConfirmed && !freeAgentConfirmed
-    ? reviewedRealMarketCell(readReviewedRealClub({id:playerId,eaId,dateOfBirth}), confirmedRealClub, locale) : null
+  const reviewed = !retiredConfirmed && !freeAgentConfirmed ? readReviewedRealClub({id:playerId,eaId,dateOfBirth}) : null
+  const externalMarket = missingMarket ? reviewedRealMarketCell(reviewed, confirmedRealClub, locale) : null
+  const confirmedClause = reviewedRealClauseCell(reviewed, confirmedRealClub, locale)
   const externalDisplay = externalMarket && <><CareerEconomicValue cell={externalMarket} />
     <small className="careerEconomicSource"><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small></>
-  const hasReferences = Object.values(references).some(Boolean)
+  const hasReferences = !!confirmedClause || Object.values(references).some(Boolean)
   if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} marketReference={externalDisplay} /> : null
   await connection()
   const preserveExisting = existingAllowed || !!game || retired
@@ -54,7 +55,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
     clause: !!economic.clause && economic.clause.status !== 'UNKNOWN',
   }
   const confirmedContract = references.contract?.sourceUrl ? references.contract : null
-  const trusted = fillRealEconomicGaps(existingCells, { salary: null, contract: confirmedContract, clause: null }, protectedFields)
+  const trusted = fillRealEconomicGaps(existingCells, { salary: null, contract: confirmedContract, clause: confirmedClause }, protectedFields)
   const needCareer = eligible && (['salary', 'contract', 'clause'] as const)
     .some(field => !protectedFields[field] && !trusted[field])
   const live = realGameEconomicFallback(selected, needCareer ? game ?? await readFC27Economics(playerId, 'GAME') : undefined, locale)
@@ -69,7 +70,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const salaryValue = cells.salary ? <CareerEconomicValue compact={cells.salary === trusted.salary} weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
-  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact={cells.clause === trusted.clause} cell={cells.clause} />
+  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
     marketReference={externalDisplay ?? (marketReference && <CareerEconomicValue cell={marketReference} />)}
     salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}
