@@ -206,5 +206,52 @@
       "expiresMonth": 6,
       "precision": "MONTH"
     }
+  },
+  {
+    "playerId": "b850fad4-73bd-4a19-a005-ead78ef5d6b3",
+    "eaId": "82085",
+    "birthDate": "2006-07-18",
+    "contract": {
+      "context": "REAL",
+      "club": "Stade Rennais FC",
+      "source": "https://www.staderennais.com/actualites/equipe-pro/kilian-belazzoug-prolonge-jusquen-2030",
+      "identitySource": "https://www.staderennais.com/actualites/equipe-pro/premier-contrat-pro-pour-kilian-belazzoug",
+      "sourceDate": "2026-12-02",
+      "reported": false,
+      "expiresYear": 2030,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "130f4c88-7c15-48ee-9225-a59a585465a4",
+    "eaId": "88759",
+    "birthDate": "2005-11-07",
+    "contract": {
+      "context": "REAL",
+      "club": "Villarreal CF",
+      "source": "https://villarrealcf.es/es/el-villarreal-renueva-a-cheikh-hasta-2031/",
+      "identitySource": "https://www.laliga.com/es-GB/jugador/cheikh-thiam",
+      "sourceDate": "2026-07-14",
+      "reported": false,
+      "expiresYear": 2031,
+      "precision": "DAY",
+      "expiresMonth": 6,
+      "expiresDay": 30
+    }
+  },
+  {
+    "playerId": "6a75bb97-14f1-4fe7-80f7-21fc7fba7f35",
+    "eaId": "80583",
+    "birthDate": "2009-12-15",
+    "contract": {
+      "context": "REAL",
+      "club": "PEC Zwolle",
+      "source": "https://peczwolle.nl/nieuws/contract-jadiel-pereira-da-gama-opengebroken-en-verlengd",
+      "identitySource": "https://eredivisie.nl/clubs/pec-zwolle/spelers/jadiel-pereira-da-gama/",
+      "sourceDate": "2026-01-27",
+      "reported": false,
+      "expiresYear": 2029,
+      "precision": "YEAR"
+    }
   }
 ]

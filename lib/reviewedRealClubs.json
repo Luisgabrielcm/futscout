@@ -107,7 +107,15 @@
     "source": "https://www.upl.ua/en/report/export-pdf/15994#page=1",
     "identitySource": "https://upl.ua/en/people/view/58609",
     "checkedOn": "2026-12-18",
-    "reviewAfter": "2027-01-17"
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 1570000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q107651370"
+    }
   },
   {
     "playerId": "d64d23a9-b570-4d88-ad01-1e483c0b0377",
@@ -117,7 +125,15 @@
     "source": "https://www.upl.ua/en/people/view/69355",
     "identitySource": "https://www.zhitomir.info/news_232429.html",
     "checkedOn": "2026-12-18",
-    "reviewAfter": "2027-01-17"
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 1400000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q115136146"
+    }
   },
   {
     "playerId": "3d73c3d9-3504-4add-9c15-6d2da8bd586c",
@@ -171,6 +187,85 @@
       "season": "2026/27",
       "snapshotDate": "2026-12-17",
       "playerQid": "Q86093167"
+    }
+  },
+  {
+    "playerId": "b850fad4-73bd-4a19-a005-ead78ef5d6b3",
+    "eaId": "82085",
+    "birthDate": "2006-07-18",
+    "club": "Stade Rennais FC",
+    "source": "https://www.staderennais.com/actualites/equipe-pro/kilian-belazzoug-prolonge-jusquen-2030",
+    "identitySource": "https://www.staderennais.com/actualites/equipe-pro/premier-contrat-pro-pour-kilian-belazzoug",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "130f4c88-7c15-48ee-9225-a59a585465a4",
+    "eaId": "88759",
+    "birthDate": "2005-11-07",
+    "club": "Villarreal CF",
+    "source": "https://villarrealcf.es/es/el-villarreal-renueva-a-cheikh-hasta-2031/",
+    "identitySource": "https://www.laliga.com/es-GB/jugador/cheikh-thiam",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "6a75bb97-14f1-4fe7-80f7-21fc7fba7f35",
+    "eaId": "80583",
+    "birthDate": "2009-12-15",
+    "club": "PEC Zwolle",
+    "source": "https://peczwolle.nl/nieuws/contract-jadiel-pereira-da-gama-opengebroken-en-verlengd",
+    "identitySource": "https://eredivisie.nl/clubs/pec-zwolle/spelers/jadiel-pereira-da-gama/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "09e94c0f-6ac7-4304-b23f-d0b94d557f21",
+    "eaId": "87861",
+    "birthDate": "2008-05-09",
+    "club": "Como 1907",
+    "source": "https://comofootball.com/match-preview-como-1907-bologna-fc/",
+    "identitySource": "https://en.legaseriea.it/players/matteo-papaccioli",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e4eea3fd-b7e6-4bfc-834f-8f7632d70a27",
+    "eaId": "89073",
+    "birthDate": "2006-11-08",
+    "club": "Auckland FC",
+    "source": "https://aucklandfc.co.nz/news/auckland-fc-reserves-round-up/",
+    "identitySource": "https://theanalyst.com/players/7286/marley-leuluai",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "945c5c37-5ee9-4827-a5bb-4aec5667136c",
+    "eaId": "276570",
+    "birthDate": "1999-01-31",
+    "club": "Corinthians",
+    "source": "https://www.soccerway.com/player/hugo-souza/nRSWS1UF/",
+    "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/376228",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "3ed7aa96-2df4-4108-bba9-85247b8cca47",
+    "eaId": "280897",
+    "birthDate": "2006-06-20",
+    "club": "Corinthians",
+    "source": "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/11/corinthians-consegue-liminar-para-suspender-liberacao-imediata-do-volante-andre.ghtml",
+    "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/694372",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2026-12-25",
+    "provisional": true,
+    "market": {
+      "amount": 5750000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q136393833"
     }
   }
 ]

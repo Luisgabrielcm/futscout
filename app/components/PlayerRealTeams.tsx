@@ -62,6 +62,7 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
           : <strong>{club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN}</strong>}
       </div>
       {confirmed && <a className="careerEconomicSource" href={confirmed.source}>{en ? "Club source" : "Fonte do vínculo"}</a>}
+      {confirmed?.provisional && <span className="careerEconomicSource">{en ? "Provisional registration under court ruling" : "Vínculo provisório por decisão judicial"}</span>}
       {/* No verified shirt assignment is supplied by the Real reader. Game 1199 is not a Real fallback. */}
       <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
       <p className="realLeagueLabel">{en ? "League" : "Liga"}</p>

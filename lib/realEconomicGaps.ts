@@ -33,6 +33,7 @@ export const realEvidenceDate = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day)
 export type ReviewedRealClub = Readonly<{
   playerId: string; eaId: string; birthDate: string; club: string; source: string; identitySource: string
   checkedOn: string; reviewAfter: string
+  provisional?: boolean
   loan?: { lender: string; endsAt: string }
   market?: { amount: number; currency: 'EUR'; provider: 'OpenFootballBase'; season: '2026/27'; snapshotDate: string; playerQid: string }
 }>
