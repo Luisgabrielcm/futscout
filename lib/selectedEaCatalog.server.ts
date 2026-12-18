@@ -5,6 +5,7 @@ import type { NativeGameLoan, NativeNationalTeam } from './eaNativeGameContext'
 import { validCareerMoney, validCareerScouting, type CareerMoney, type CareerScoutingObservation } from './eaNativeEconomicContinuity'
 import type { PreliminaryMarket } from './preliminaryMarket'
 import { validOpenFootballMarket, type OpenFootballMarket } from './openFootballMarket'
+import { validCareerManagerMarket, type CareerManagerMarket } from './careerManagerMarket'
 
 export type SelectedEaRow = {
   playerId: string
@@ -48,6 +49,7 @@ export type SelectedEaRow = {
   careerScouting?: CareerScoutingObservation
   preliminaryMarket?: PreliminaryMarket
   openFootballMarket?: OpenFootballMarket
+  careerManagerMarket?: CareerManagerMarket
 }
 
 export type SelectedEaCatalog = {
@@ -124,6 +126,11 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       throw Error('EA_CATALOG_CAREER_ECONOMICS')
     if (row.careerScouting !== undefined && !validCareerScouting(row, row.careerScouting))
       throw Error('EA_CATALOG_CAREER_SCOUTING')
+    const managerMarket = row.careerManagerMarket
+    if (managerMarket !== undefined && (!validCareerManagerMarket(managerMarket, id) || !row.available ||
+        row.gameFreeAgent || !row.club || row.lastVersion !== data.version || row.club.eaId !== managerMarket.eaClubId ||
+        managerMarket.snapshotSha256 !== data.sourceSha256 || row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt))
+      throw Error('EA_CATALOG_CAREER_MANAGER_MARKET')
     const external = row.openFootballMarket
     if (external !== undefined && (!validOpenFootballMarket(external) || !row.available || row.gameFreeAgent ||
         row.lastVersion !== data.version || row.club?.eaId !== external.eaClubId ||
