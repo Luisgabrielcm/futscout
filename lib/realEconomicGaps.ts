@@ -43,7 +43,7 @@ export function gameGapCells(entry: PublishedGameGapEntry | undefined, playerId:
     if (reference?.sourceContext !== 'GAME' || reference.verifiedReal !== false) continue
     const value = reference.values[locale]
     if (typeof value !== 'string' || !value.trim() || value === '—') continue
-    result[field] = { value, source: 'Published GAME reference; not verified real-world information' }
+    result[field] = { value, source: locale === 'pt' ? 'Referência Game publicada · dado real não confirmado' : 'Published Game reference · real-world figure unverified' }
   }
   return result
 }

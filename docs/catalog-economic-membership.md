@@ -16,7 +16,13 @@ A política `futscout-preliminary-market-v1` autoriza a exibição suplementar n
 
 Use o ponto da variante monotônica sem ponderação do modelo de quantis, com pelo menos oito comparáveis de três clubes e pelo menos três referências publicadas. A razão entre o ponto e a variante ponderada deve ser de até 1,5. A razão entre o ponto e o centro dos comparáveis deve ser de até 2, inclusive após o arredondamento para aproximadamente dois algarismos significativos, em passos de pelo menos €1.000. Preserve os limites de erro, viés, cobertura e amplitude da categoria de confiança superior.
 
-Uma referência oficial, externa autorizada ou estimativa já aprovada toma precedência imediatamente. Mantenha a preliminar fora dos registros Current e da Vida Real. Mudanças relevantes de identidade, clube, liga, posição ou atributos requerem reconciliação e novo cálculo. Se uma versão posterior do elenco ainda não tiver uma observação preliminar reconciliada, aguarde a próxima avaliação. Agentes livres continuam com a economia zerada.
+Uma referência oficial, externa autorizada ou estimativa já aprovada toma precedência imediatamente. Mantenha a preliminar fora dos registros Current. Na Vida Real, ela só pode ser exibida como referência suplementar Game, seguindo a regra abaixo. Mudanças relevantes de identidade, clube, liga, posição ou atributos requerem reconciliação e novo cálculo. Se uma versão posterior do elenco ainda não tiver uma observação preliminar reconciliada, aguarde a próxima avaliação. Agentes livres continuam com a economia zerada.
+
+## Referência econômica Game na Vida Real
+
+Na mesma identidade, preencher individualmente as lacunas de salário semanal, valor de mercado, término de contrato e valor da cláusula com referências válidas e publicadas do Game. Vincular pelo ID EA, cadastro interno e nascimento da seleção autenticada. Preservar referência real confiável, decisões explícitas e bloqueios de publicação. Mostrar a origem Game e a natureza da referência, incluindo estimativas, moeda, periodicidade e precisão quando disponíveis. Um contrato Game permanece referência do jogo e o término do empréstimo continua separado do término de contrato.
+
+A referência suplementar acompanha a seleção vigente, inclusive para novos jogadores. Ela fica fora dos registros Current e das observações confirmadas da Vida Real. Nunca propagar zeros ou ausência de cláusula do Game para a Vida Real. Aplicar a regra de agentes livres em cada contexto e manter separados os dados históricos. Quando também faltar evidência no Game, manter o campo em pesquisa pela fila, com as fontes autorizadas e as estimativas aprovadas aplicáveis.
 
 Referências operacionais
 
