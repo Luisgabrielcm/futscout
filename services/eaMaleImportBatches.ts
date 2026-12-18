@@ -133,7 +133,8 @@ export function validateEaMaleManifest(manifest: EaMaleManifest): Map<string, Ea
 
 /** Staging-only: imported rows remain hidden. Public promotion requires a separate, approved step. */
 export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: EaMaleManifest,
-  batchId: string, target: EaMaleImportTarget = { kind: "disposable" }): Promise<"STAGED" | "ALREADY_STAGED"> {
+  batchId: string, target: EaMaleImportTarget = { kind: "disposable" },
+  transaction?: PoolClient): Promise<"STAGED" | "ALREADY_STAGED"> {
   const byId = validateEaMaleManifest(manifest)
   const batch = manifest.batches.find(item => item.id === batchId) ?? fail("BATCH_NOT_FOUND")
   const requireNativeClub = () => {
@@ -146,9 +147,9 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
         fail("GAME_CLUB_NOT_IN_NATIVE_CLUB_LINKS")
     }
   }
-  const tx: PoolClient = await pool.connect()
+  const tx = transaction ?? await pool.connect()
   try {
-    await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
+    if (!transaction) await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
     await requireTarget(tx, target)
     await tx.query("SET LOCAL statement_timeout = '45s'")
     await tx.query("SET LOCAL lock_timeout = '5s'")
@@ -160,7 +161,7 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
       const count = await tx.query<{ count: string }>(
         'SELECT count(*)::text AS count FROM "EaMaleImportEntry" WHERE "batchId" = $1', [batch.id])
       if (Number(count.rows[0].count) !== batch.count) fail("BATCH_RECEIPT_INCOMPLETE")
-      await tx.query("COMMIT")
+      if (!transaction) await tx.query("COMMIT")
       return "ALREADY_STAGED"
     }
     requireNativeClub()
@@ -206,12 +207,12 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
     const check = await tx.query<{ count: string }>(
       'SELECT count(*)::text AS count FROM "EaMaleImportEntry" WHERE "batchId" = $1 AND status = $2', [batch.id, "STAGED"])
     if (Number(check.rows[0].count) !== batch.count) fail("BATCH_READBACK_MISMATCH")
-    await tx.query("COMMIT")
+    if (!transaction) await tx.query("COMMIT")
     return "STAGED"
   } catch (error) {
-    await tx.query("ROLLBACK")
+    if (!transaction) await tx.query("ROLLBACK")
     throw error
-  } finally { tx.release() }
+  } finally { if (!transaction) tx.release() }
 }
 
 /** Makes one verified, club-linked staged batch visible atomically. */

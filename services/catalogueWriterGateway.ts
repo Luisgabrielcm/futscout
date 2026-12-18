@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg'
 import {
   publishEaMaleBatch,
   rollbackEaMaleEntry,
+  stageEaMaleBatch,
   validateEaMaleManifest,
   type EaMaleImportTarget,
   type EaMaleManifest,
@@ -13,6 +14,7 @@ export type CatalogueWriterConfig = { project: string; target: EaMaleImportTarge
 
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const hex = /^[a-f0-9]{64}$/
+const manifestDigest = (raw: string) => createHash('sha256').update(raw).digest('hex')
 
 function manifestFrom(raw: string) {
   const manifest = JSON.parse(raw) as EaMaleManifest
@@ -54,17 +56,37 @@ async function journal(tx: PoolClient, release: unknown, step: string) {
 }
 
 export function isWriterOperation(op: string) {
-  return op === 'writerBind' || op === 'writerRows' || op === 'writerPublish' || op === 'writerRollback'
+  return op === 'writerBind' || op === 'writerStage' || op === 'writerBindPlan' ||
+    op === 'writerRows' || op === 'writerPublish' || op === 'writerRollback'
 }
 
 export async function catalogueWriterOperation(tx: PoolClient, pool: Pick<Pool,'connect'>, call: GatewayCall, config: CatalogueWriterConfig) {
-  const { op, scope, actor, data } = call
+  const { op, scope, actor, data, nonce } = call
+  if (op === 'writerStage') {
+    const raw = String(data.manifest)
+    const source = manifestFrom(raw)
+    if (source.manifest.source.binarySha256 !== data.source || source.manifest.source.commit !== data.worker ||
+        source.manifest.batches.some((batch,index) => batch.id !== `catalog-${data.handoff}-${index+1}`))
+      throw Error('WRITER_STAGE_PLAN_BINDING_MISMATCH')
+    const { rowCount: inProgress } = await tx.query(
+      "SELECT 1 FROM futscout_catalog.promotion_attempt WHERE scope=$1 AND state IN ('RUNNING','RECOVERY_REQUIRED') LIMIT 1", [scope],
+    )
+    if (inProgress) throw Error('WRITER_STAGE_PROMOTION_ALREADY_OPEN')
+    for (const batch of source.manifest.batches) await stageEaMaleBatch(pool,source.manifest,batch.id,config.target,tx)
+    const rows = await readRows(tx,source)
+    if (rows.some(row=>row.status!=='STAGED')) throw Error('WRITER_STAGE_VISIBILITY_MISMATCH')
+    return {
+      stageNonce:nonce, scope, handoff:data.handoff, plan:data.plan, build:data.build, worker:data.worker,
+      run:data.run, attempt:data.attempt, source:data.source, baseline:data.baseline, previousSelection:data.previousSelection,
+      manifestSha256:manifestDigest(raw), players:Object.fromEntries(rows.map(row=>[row.eaId,row.playerId])),
+    }
+  }
   const { rows:[admission] } = await tx.query(
     'SELECT baseline,candidate FROM futscout_catalog.promotion_admission WHERE scope=$1 AND release_hash=$2 AND active FOR UPDATE',
     [scope,data.release],
   )
   if (!admission) throw Error('WRITER_RELEASE_NOT_ADMITTED')
-  if (op === 'writerBind') {
+  if (op === 'writerBind' || op === 'writerBindPlan') {
     const raw=String(data.manifest)
     const source=manifestFrom(raw)
     const release=hash([scope,[[admission.baseline,config.project,data.previousSelection],[admission.candidate,config.project,data.candidateSelection]],
@@ -72,10 +94,33 @@ export async function catalogueWriterOperation(tx: PoolClient, pool: Pick<Pool,'
     if (!hex.test(release) || release!==data.release) throw Error('WRITER_RELEASE_BINDING_MISMATCH')
     const found=await readRows(tx,source)
     if (found.some(row=>row.status!=='STAGED')) throw Error('WRITER_BIND_REQUIRES_STAGED_ROWS')
+    let binding = raw
+    if (op==='writerBindPlan') {
+      const {rows:[record]} = await tx.query(
+        "SELECT reply->'result' AS stage FROM futscout_catalog.gateway_request WHERE nonce=$1 AND actor=$2 AND operation='writerStage'",
+        [data.stageNonce,actor],
+      )
+      const stage = record?.stage
+      if (!stage || stage.scope !== scope || stage.handoff !== data.handoff || stage.baseline !== admission.baseline ||
+          stage.previousSelection !== data.previousSelection || stage.manifestSha256 !== manifestDigest(raw) ||
+          found.some(row=>stage.players?.[row.eaId]!==row.playerId))
+        throw Error('WRITER_BIND_STAGE_RECEIPT_MISMATCH')
+      binding = JSON.stringify({
+        ...source.manifest,
+        catalogueBinding: {
+          handoff:stage.handoff, plan:stage.plan, build:stage.build, worker:stage.worker, run:stage.run, attempt:stage.attempt,
+          source:stage.source, stageNonce:stage.stageNonce, manifestSha256:stage.manifestSha256,
+          baseline:admission.baseline, candidate:admission.candidate,
+          previousSelection:data.previousSelection, candidateSelection:data.candidateSelection,
+        },
+      })
+    } else if (source.manifest.batches.some(batch=>/^catalog-[a-f0-9]{64}-[1-9]\d*$/.test(batch.id))) {
+      throw Error('WRITER_BIND_PLAN_RECEIPT_REQUIRED')
+    }
     await tx.query('INSERT INTO futscout_catalog.writer_manifest(scope,release_hash,manifest) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',
-      [scope,data.release,raw])
+      [scope,data.release,binding])
     const {rows:[registered]}=await tx.query('SELECT manifest FROM futscout_catalog.writer_manifest WHERE scope=$1 AND release_hash=$2', [scope,data.release])
-    if (registered?.manifest!==raw) throw Error('WRITER_MANIFEST_REBIND_DENIED')
+    if (registered?.manifest!==binding) throw Error('WRITER_MANIFEST_REBIND_DENIED')
     return Object.fromEntries(found.map(row=>[row.eaId,row.playerId]))
   }
   const { rows:[attempt] }=await tx.query(

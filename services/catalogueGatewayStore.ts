@@ -6,7 +6,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
     const db = await pool.connect()
     try {
-      await db.query('BEGIN')
+      await db.query(op==='writerStage'?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
       await db.query("SET LOCAL statement_timeout='5s'")
       await db.query("SET LOCAL lock_timeout='3s'")
       const claimed = await db.query(

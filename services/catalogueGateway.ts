@@ -5,6 +5,8 @@ const roles = {
   admit: 'admission',
   retire: 'admission',
   writerBind: 'admission',
+  writerStage: 'admission',
+  writerBindPlan: 'admission',
   writerRows: 'execution',
   writerPublish: 'execution',
   writerRollback: 'execution',
@@ -30,6 +32,9 @@ const fields = {
   admit: { release: 'hash', baseline: 'deployment', candidate: 'deployment' },
   retire: { release: 'hash' },
   writerBind: { release: 'hash', previousSelection:'hash', candidateSelection:'hash', manifest:'manifest' },
+  writerStage: { handoff:'hash', plan:'hash', build:'build', worker:'commit', run:'counter', attempt:'counter',
+    source:'hash', baseline:'deployment', previousSelection:'hash', manifest:'manifest' },
+  writerBindPlan: { release:'hash', previousSelection:'hash', candidateSelection:'hash', manifest:'manifest', stageNonce:'uuid', handoff:'hash' },
   writerRows: { release:'hash',owner:'uuid' },
   writerPublish: { release:'hash',owner:'uuid' },
   writerRollback: { release:'hash',owner:'uuid',eaId:'eaId' },
@@ -42,6 +47,9 @@ const fields = {
 } as const
 const pattern = {
   hash: /^[a-f0-9]{64}$/,
+  build: /^[1-9]\d{0,9}$/,
+  commit: /^[a-f0-9]{40}$/,
+  counter: /^[1-9]\d{0,19}$/,
   eaId: /^[1-9]\d{0,11}$/,
   uuid: /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
   deployment: /^dpl_[A-Za-z0-9]{6,100}$/,

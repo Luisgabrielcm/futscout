@@ -93,10 +93,11 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     await pool.query(await readFile(new URL('../../../../scripts/catalogue-gateway-writer.sql',import.meta.url),'utf8'))
     await pool.query([
       'CREATE TABLE "Club"(id text PRIMARY KEY,"externalId" text,"eaImportVisibility" text)',
-      'CREATE TABLE "Player"(id text PRIMARY KEY,"externalId" text,"clubId" text,"eaImportVisibility" text,"eaFreeAgentEvidence" text,"updatedAt" timestamptz)',
-      'CREATE TABLE "EaMaleImportBatch"("batchId" text PRIMARY KEY,"batchHash" text,"selectionHash" text,status text)',
-      'CREATE TABLE "EaMaleImportEntry"("batchId" text,"externalId" text PRIMARY KEY,"playerId" text,"contentHash" text,"clubExternalId" text,status text,"publishedAt" timestamptz,"rolledBackAt" timestamptz)',
+      'CREATE TABLE "Player"(id text PRIMARY KEY,"externalId" text UNIQUE,"clubId" text,"eaImportVisibility" text,"eaFreeAgentEvidence" text,"updatedAt" timestamptz,slug text UNIQUE,name text,"dateOfBirth" date,position text,"officialOverall" int,potential int,nationality text,"secondaryPositions" text[],"createdAt" timestamptz)',
+      'CREATE TABLE "EaMaleImportBatch"("batchId" text PRIMARY KEY,"batchHash" text,"selectionHash" text,status text,"sourceBinaryHash" text,"sourceCommit" text,"clubStatus" text)',
+      'CREATE TABLE "EaMaleImportEntry"("batchId" text,"externalId" text PRIMARY KEY,"playerId" text,"contentHash" text,"clubExternalId" text,status text,"publishedAt" timestamptz,"rolledBackAt" timestamptz,"clubStatus" text)',
       'CREATE TABLE "EaMaleImportEvent"("eventId" uuid PRIMARY KEY,"batchId" text,"externalId" text,action text,"contentHash" text)',
+      'CREATE TABLE "PlayerGoalkeeperAttributes"(id text PRIMARY KEY,"playerId" text,diving int,handling int,kicking int,positioning int,reflexes int,provider text,"observedAt" timestamptz,"payloadHash" text,"createdAt" timestamptz,"updatedAt" timestamptz)',
     ].join(';'))
     const project='prj_abcdefgh'
     const previousSelection='3'.repeat(64), candidateSelection='4'.repeat(64)
@@ -115,12 +116,31 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     const writerRelease=digest(JSON.stringify([scope,[[deployments.baseline,project,previousSelection],[deployments.candidate,project,candidateSelection]],candidateSelection,[body.eaPlayerId]]))
     const target=(await pool.query("SELECT current_database() AS database,current_user AS user,(SELECT oid::text FROM pg_database WHERE datname=current_database()) AS \"databaseOid\",(pg_control_system()).system_identifier::text AS \"clusterId\"")).rows[0]
     await pool.query("INSERT INTO \"Club\" VALUES ('club','101','PUBLIC')")
-    await pool.query("INSERT INTO \"Player\" VALUES ('synthetic-id','800123','club','STAGED','UNKNOWN',now()),('existing-id','800999','club','PUBLIC','UNKNOWN',now())")
-    await pool.query("INSERT INTO \"EaMaleImportBatch\" VALUES ('fixture-writer',$1,$1,'STAGED')",[batchHash])
-    await pool.query("INSERT INTO \"EaMaleImportEntry\" VALUES ('fixture-writer','800123','synthetic-id',$1,'101','STAGED',NULL,NULL)",[contentHash])
+    await pool.query("INSERT INTO \"Player\" (id,\"externalId\",\"clubId\",\"eaImportVisibility\",\"eaFreeAgentEvidence\",\"updatedAt\") VALUES ('existing-id','800999','club','PUBLIC','UNKNOWN',now())")
     gateway=catalogueGateway({actors,scope,now,dispatch:catalogueGatewayStore(pool,{project,target:{...target,kind:'production'}})})
     assert.equal((await run('admission',{...admit,release:writerRelease})).result,true)
-    assert.deepEqual((await run('admission',{op:'writerBind',release:writerRelease,previousSelection,candidateSelection,manifest:JSON.stringify(manifest)})).result,{'800123':'synthetic-id'})
+    const handoff='1'.repeat(64), worker='9'.repeat(40)
+    manifest.source.commit=worker
+    manifest.batches[0].id=`catalog-${handoff}-1`
+    const stage={op:'writerStage',handoff,plan:'2'.repeat(64),build:'1203',worker,run:'1234',attempt:'1',
+      source:sourceSha,baseline:deployments.baseline,previousSelection,manifest:JSON.stringify(manifest)}
+    assert.equal((await run('execution',stage)).status,403)
+    assert.equal((await run('admission',{...stage,source:'f'.repeat(64)})).status,503)
+    const stageNonce=randomUUID()
+    const firstStage=await run('admission',stage,stageNonce)
+    assert.equal(firstStage.status,200)
+    const staged=firstStage.result
+    assert.match(staged.players['800123'],/^[a-f0-9-]{36}$/)
+    assert.deepEqual((await run('admission',stage,stageNonce)).result,staged)
+    assert.deepEqual((await run('admission',stage)).result.players,staged.players)
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM "Player" WHERE "externalId"=$1',[body.eaPlayerId])).rows[0].count,1)
+    const bind={op:'writerBindPlan',release:writerRelease,previousSelection,candidateSelection,manifest:stage.manifest,stageNonce,handoff}
+    assert.equal((await run('admission',{...bind,handoff:'a'.repeat(64)})).status,503)
+    assert.equal((await run('admission',{op:'writerBind',release:writerRelease,previousSelection,candidateSelection,manifest:stage.manifest})).status,503)
+    assert.deepEqual((await run('admission',bind)).result,staged.players)
+    const {rows:[bound]}=await pool.query('SELECT manifest FROM futscout_catalog.writer_manifest WHERE release_hash=$1',[writerRelease])
+    assert.equal(JSON.parse(bound.manifest).catalogueBinding.plan,stage.plan)
+    assert.equal(JSON.parse(bound.manifest).catalogueBinding.candidate,deployments.candidate)
     const realOwner=randomUUID()
     const writerClaim={...claim,release:writerRelease,owner:realOwner}
     assert.equal((await run('execution',writerClaim)).result,true)
