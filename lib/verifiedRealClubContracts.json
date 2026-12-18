@@ -302,5 +302,49 @@
       "expiresYear": 2031,
       "precision": "YEAR"
     }
+  },
+  {
+    "playerId": "c08dbd90-3919-4059-9e21-6fa364a88119",
+    "eaId": "72786",
+    "birthDate": "2007-04-14",
+    "contract": {
+      "context": "REAL",
+      "club": "Shelbourne FC",
+      "source": "https://www.transfermarkt.com/taylor-mccarthy/profil/spieler/1138970",
+      "identitySource": "https://shelbournefc.ie/update-from-tolka-park/",
+      "expiresYear": 2027,
+      "expiresMonth": 11,
+      "expiresDay": 30,
+      "reported": true,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "5fc51495-ccdd-4d1d-b5bf-4112dd233c93",
+    "eaId": "83254",
+    "birthDate": "2008-01-17",
+    "contract": {
+      "context": "REAL",
+      "club": "FC Augsburg",
+      "source": "https://www.fcaugsburg.de/article/fur-die-u23-fca-holt-mittelfeldtalent-loris-husic-23374",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/loris-husic/spieler",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "cmtbohcwh003980ucsvxfx9ym",
+    "eaId": "72124",
+    "birthDate": "2006-03-18",
+    "contract": {
+      "context": "REAL",
+      "club": "Bristol City",
+      "source": "https://sports.yahoo.com/articles/morrison-extends-bristol-city-stay-075038702.html",
+      "identitySource": "https://www.soccerbase.com/players/player.sd?player_id=169922",
+      "expiresYear": 2028,
+      "reported": true,
+      "precision": "YEAR"
+    }
   }
 ]

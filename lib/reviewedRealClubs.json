@@ -287,5 +287,45 @@
     "identitySource": "https://www.jleague.jp/player/1634951/",
     "checkedOn": "2026-12-18",
     "reviewAfter": "2027-01-08"
+  },
+  {
+    "playerId": "c08dbd90-3919-4059-9e21-6fa364a88119",
+    "eaId": "72786",
+    "birthDate": "2007-04-14",
+    "club": "Shelbourne FC",
+    "source": "https://shelbournefc.ie/update-from-tolka-park/",
+    "identitySource": "https://www.transfermarkt.com/taylor-mccarthy/profil/spieler/1138970",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "5fc51495-ccdd-4d1d-b5bf-4112dd233c93",
+    "eaId": "83254",
+    "birthDate": "2008-01-17",
+    "club": "FC Augsburg",
+    "source": "https://www.fcaugsburg.de/article/fur-die-u23-fca-holt-mittelfeldtalent-loris-husic-23374",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/loris-husic/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0c91ab2b-bb22-40c4-abd9-6adc51666074",
+    "eaId": "83567",
+    "birthDate": "2006-09-25",
+    "club": "Estrela da Amadora",
+    "source": "https://www.ligaportugal.pt/jogador/84436/henrique-poniewas/20262027/112",
+    "identitySource": "https://estrelamadora.pt/jogador/henrique-poniewas/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "b8259a9b-e8ca-4987-91d0-2c89dfde3f6f",
+    "eaId": "76130",
+    "birthDate": "2006-10-28",
+    "club": "Cardiff City",
+    "source": "https://www.soccerbase.com/players/player.sd?player_id=200872",
+    "identitySource": "https://www.transfermarkt.co.uk/troy-perrett/profil/spieler/955330",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
   }
 ]
