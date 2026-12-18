@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import test from 'node:test'
 import { catalogueGateway, gatewayPath, gatewayScope, parseGatewayActors, type GatewayCall } from '../../../../services/catalogueGateway'
 import { catalogueGatewayStore } from '../../../../services/catalogueGatewayStore'
 import { Pool } from 'pg'
+import { projectEaSelection, projectedWriterManifest } from '../../../../lib/eaSelectionProjection'
+import { readSelectedEaCatalog, type SelectedEaCatalog } from '../../../../lib/selectedEaCatalog.server'
+import { EA_OUTFIELD_ATTRIBUTE_FIELDS } from '../../../../lib/eaRosterAttributeAdapter'
+import type { NativeInput, NativeRow } from '../../../../lib/eaWeeklyCatalog'
 
 const scope = gatewayScope('futscout-fixture.vercel.app')
 const fixtures = ['admission','execution','recovery'] as const
@@ -121,7 +128,8 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     assert.equal((await run('admission',{...admit,release:writerRelease})).result,true)
     const handoff='1'.repeat(64), worker='9'.repeat(40)
     manifest.source.commit=worker
-    manifest.batches[0].id=`catalog-${handoff}-1`
+    const batchKey=digest(JSON.stringify(['2'.repeat(64),sourceSha,deployments.baseline,previousSelection]))
+    manifest.batches[0].id=`catalog-${batchKey}-1`
     const stage={op:'writerStage',handoff,plan:'2'.repeat(64),build:'1203',worker,run:'1234',attempt:'1',
       source:sourceSha,baseline:deployments.baseline,previousSelection,manifest:JSON.stringify(manifest)}
     assert.equal((await run('execution',stage)).status,403)
@@ -160,6 +168,125 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     assert.equal((await run('execution',rollbackCommand)).result,true)
     assert.deepEqual((await run('execution',{...rollbackCommand,op:'writerRows',eaId:undefined})).result,{'800123':'ROLLED_BACK'})
     assert.equal((await pool.query("SELECT \"eaImportVisibility\" AS visibility FROM \"Player\" WHERE id='existing-id'")).rows[0].visibility,'PUBLIC')
+    assert.equal((await run('execution',{...rollbackCommand,op:'finish',completed:true,eaId:undefined})).result,true)
+    assert.equal((await run('admission',{op:'retire',release:writerRelease})).result,true)
+    const module=process.env.CATALOGUE_MATERIALIZE_MODULE
+    if (module) {
+      const material=await import(pathToFileURL(module).href)
+      const {cataloguePromoter}=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-promoter.mjs')).href)
+      const {submitCatalogueDeployment}=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-cloud-deployment.mjs')).href)
+      const sourceDate='2000-01-01'
+      const observedAt='2026-12-18T16:00:00.000Z'
+      const nativeBirth=Math.round((Date.parse(sourceDate)-Date.UTC(1582,9,14))/86400000)
+      const raw=(id:number,overall=60,keeper=false):NativeRow=>({
+        ...Object.fromEntries(Object.values(EA_OUTFIELD_ATTRIBUTE_FIELDS).map(field=>[field,60])),
+        playerid:id,birthdate:nativeBirth,gender:0,overallrating:overall,potential:70,preferredposition1:keeper?0:25,
+        preferredposition2:keeper?-1:27,firstnameid:1,lastnameid:2,height:182,weight:79,skillmoves:3,
+        weakfootabilitytypecode:3,preferredfoot:1,internationalrep:1,bodytypecode:1,nationality:14,
+        trait1:overall===62?8:0,trait2:0,icontrait1:0,icontrait2:0,contractvaliduntil:overall===62?2031:2029,
+      })
+      const make=(version:string, players:NativeRow[], transferred:boolean):NativeInput=>({
+        version,sha256:digest(version),schemaHash:'fixture-schema',detectedAt:observedAt,expectedPlayers:players.length,complete:true,
+        tables:[
+          {name:'players',records:players},{name:'teams',records:[{teamid:101,teamname:'First Club'},{teamid:102,teamname:'Second Club'}]},
+          {name:'leagues',records:[{leagueid:7,isinternationalleague:0,iswomencompetition:0}]},
+          {name:'teamplayerlinks',records:players.map(player=>({playerid:player.playerid,teamid:transferred&&player.playerid===810001?102:101,jerseynumber:8}))},
+          {name:'leagueteamlinks',records:[{leagueid:7,teamid:101},{leagueid:7,teamid:102}]},
+          {name:'playerloans',records:[]},{name:'dcplayernames',records:[{nameid:1,name:'Fixture'},{nameid:2,name:'Player'}]},
+        ],
+      })
+      const fillers=Array.from({length:20},(_,n)=>raw(810100+n))
+      const before=make('1202',[raw(810001),raw(810002),...fillers],false)
+      const after=make('1203',[raw(810001,62),raw(810003),raw(810004,66,true),...fillers],true)
+      const prior=JSON.parse(JSON.stringify({
+        schemaVersion:1,edition:'FC27',version:'1202',snapshotId:digest('prior'),sourceSha256:before.sha256,
+        players:Object.fromEntries([810001,810002,810003,...fillers.map(row=>row.playerid)].map(id=>
+          [String(id),{playerId:'existing-'+id,birthDate:sourceDate,available:id!==810003,lastVersion:'1202',observedAt,overall:60,
+            potential:70,position:'ATA',positions:['PE'],attributes:{acceleration:60},roles:null,playStyles:'UNCHANGED',
+            height:182,weight:79,skillMoves:3,weakFoot:3,foot:1,reputation:1,bodyCode:1,accelerate:null,
+            club:{eaId:'101',name:'First Club',shirt:8},...(id===810002?{contractUntilYear:2029}:{}),
+          }])),
+      })) as SelectedEaCatalog
+      await pool.query("INSERT INTO \"Club\" VALUES ('second-club','102','PUBLIC')")
+      for (const [id,row] of Object.entries(prior.players)) {
+        await pool.query('INSERT INTO "Player"(id,"externalId","dateOfBirth","eaImportVisibility") VALUES ($1,$2,$3,$4)',
+          [row.playerId,id,row.birthDate,'PUBLIC'])
+      }
+      const bytes=Buffer.from(JSON.stringify(prior))
+      const baseline={id:'dpl_deltabaseline',version:'1202',project,release:digest(bytes.toString('utf8')),runtimeVariableNames:['DATABASE_URL'],appCommit:'a'.repeat(40)}
+      const alias='futscout-fixture.vercel.app'
+      const receipt={status:'NATIVE_CANDIDATE_VALIDATED',previous:'1202',version:'1203',providerCredits:0,productionWrites:0,
+        manifestSha256:digest('manifest'),sourceSha256:after.sha256,planSha256:digest('projection delta')}
+      const handoff=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-candidate-handoff.mjs')).href)
+      const {body}=handoff.prepareHandoff({...receipt,candidateSha256:digest(JSON.stringify(receipt))},
+        {id:'321',attempt:'1',sha:'d'.repeat(40)})
+      let effective=baseline.id
+      let build: Record<string,unknown>
+      let validatedSelection: SelectedEaCatalog
+      const control=async(role:Fixture,data:object,opts?:{nonce?:string})=>{
+        const reply=await run(role,data,opts?.nonce)
+        assert.equal(reply.status,200)
+        return reply.result
+      }
+      const projectRelease=cataloguePromoter({project,alias,gateway:(data:object)=>control('execution',data),
+        verifyExclusiveAuthority:async()=>true,verify:async(expected:{id:string})=>assert.equal(effective,expected.id),
+        transport:async(method:string,url:string)=>{
+          if(method==='GET'&&url.startsWith('/v4/aliases/'))return {projectId:project,deploymentId:effective}
+          if(method==='GET'&&url.endsWith(baseline.id))return {id:baseline.id,projectId:project,readyState:'READY',meta:{futscoutCatalogSha:baseline.release}}
+          if(method==='GET'&&url.endsWith(String(build.id)))return build
+          assert.equal(method,'POST')
+          const oldDeploymentId=effective
+          effective=String(build.id)
+          return {alias,oldDeploymentId}
+        },
+      })
+      const dir=await mkdtemp(path.join(tmpdir(),'futscout-selection-fixture-'))
+      const uploaded = new Set<string>()
+      const sourceIndex={commit:baseline.appCommit,selection:baseline.release,missing:[],files:[
+        {file:'package.json',sha:'a'.repeat(40),size:123},
+        {file:'private/ea-catalog/catalog-'+baseline.release+'.json',sha:'b'.repeat(40),size:bytes.length},
+        {file:'private/ea-catalog/catalogue-release.json',sha:'c'.repeat(40),size:120},
+      ]}
+      const result=await material.runCatalogueRelease({
+        body,baseline,priorBytes:bytes,verifiedPlan:{planSha256:receipt.planSha256,sourceSha256:after.sha256,registrationIds:['810004']},
+        project:(reconciled:Record<string,{playerId:string;birthDate:string}>)=>projectEaSelection({prior,before,after,reconciled}),
+        writerManifest:projectedWriterManifest,admission:(data:object,opts:{nonce?:string})=>control('admission',data,opts),alias,
+        build:async({selection,staged}:any)=>{
+          const file=path.join(dir,'candidate.json')
+          await writeFile(file,selection.bytes)
+          validatedSelection=readSelectedEaCatalog(file,selection.sha256)
+          build=await submitCatalogueDeployment({sourceIndex,baseline,selection,staged,provider:{
+            findBuild:async()=>null,readAlias:async()=>effective,
+            uploadFile:async({sha,body}:{sha:string;body:Buffer})=>{
+              assert.equal(createHash('sha1').update(body).digest('hex'),sha)
+              uploaded.add(sha)
+            },
+            createBuild:async(request:{autoAssignCustomDomains:boolean;files:{file:string;sha:string}[];meta:object})=>{
+              assert.equal(request.autoAssignCustomDomains,false)
+              assert.equal(request.files.filter(item=>uploaded.has(item.sha)).length,2)
+              return {id:'dpl_deltacandidate',projectId:project,target:'production',readyState:'READY',env:['DATABASE_URL'],meta:request.meta}
+            },
+          }}
+          )
+          return build
+        },
+        verify:async()=>effective===baseline.id,promote:projectRelease,
+      })
+      assert.equal(result.status,'PUBLISHED')
+      assert.equal(result.newRegistrations,1)
+      assert.equal(result.historical,1)
+      const final=validatedSelection!.players
+      assert.equal(final['810001'].overall,62)
+      assert.equal(final['810001'].club?.eaId,'102')
+      assert.equal(final['810001'].contractUntilYear,2031)
+      assert.equal(final['810001'].gameTraitFlags?.[0],8)
+      assert.equal(final['810002'].available,false)
+      assert.equal(final['810002'].contractUntilYear,2029)
+      assert.equal(final['810003'].available,true)
+      assert.equal(final['810003'].playerId,'existing-810003')
+      const {rows:[fresh]}=await pool.query('SELECT id,"eaImportVisibility" AS visibility FROM "Player" WHERE "externalId"=$1',['810004'])
+      assert.deepEqual(fresh,{id:final['810004'].playerId,visibility:'PUBLIC'})
+    }
 
   }finally{ await pool.end() }
 })

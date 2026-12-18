@@ -9,6 +9,7 @@ import {
   type EaMaleManifest,
 } from './eaMaleImportBatches'
 import type { GatewayCall } from './catalogueGateway'
+import { publicationHoldFor } from '../lib/economicData/publicationHolds'
 
 export type CatalogueWriterConfig = { project: string; target: EaMaleImportTarget }
 
@@ -56,17 +57,43 @@ async function journal(tx: PoolClient, release: unknown, step: string) {
 }
 
 export function isWriterOperation(op: string) {
-  return op === 'writerBind' || op === 'writerStage' || op === 'writerBindPlan' ||
+  return op === 'writerBind' || op === 'writerStage' || op === 'writerBindPlan' || op === 'writerResolve' || op==='writerMarketGaps' ||
     op === 'writerRows' || op === 'writerPublish' || op === 'writerRollback'
 }
 
 export async function catalogueWriterOperation(tx: PoolClient, pool: Pick<Pool,'connect'>, call: GatewayCall, config: CatalogueWriterConfig) {
   const { op, scope, actor, data, nonce } = call
+  if (op==='writerResolve') {
+    const ids=String(data.eaIds).split(',')
+    if (new Set(ids).size!==ids.length) throw Error('WRITER_OWNER_IDS_DUPLICATED')
+    const {rows}=await tx.query<{eaId:string;playerId:string;birthDate:string|null;visibility:string;batchId:string|null}>(
+      'SELECT p."externalId" AS "eaId",p.id AS "playerId",p."dateOfBirth"::date::text AS "birthDate",p."eaImportVisibility" AS visibility,e."batchId" '+
+      'FROM "Player" p LEFT JOIN "EaMaleImportEntry" e ON e."externalId"=p."externalId" AND e."playerId"=p.id '+
+      'WHERE p."externalId"=ANY($1::text[])', [ids],
+    )
+    if(new Set(rows.map(row=>row.eaId)).size!==rows.length)throw Error('WRITER_OWNER_AMBIGUOUS')
+    return Object.fromEntries(rows.map(({eaId,...owner})=>[eaId,owner]))
+  }
+  if (op==='writerMarketGaps') {
+    const ids=String(data.eaIds).split(',')
+    if (new Set(ids).size!==ids.length) throw Error('WRITER_OWNER_IDS_DUPLICATED')
+    const {rows}=await tx.query<{eaId:string;playerId:string;birthDate:string|null}>(
+      'SELECT p."externalId" AS "eaId",p.id AS "playerId",p."dateOfBirth"::date::text AS "birthDate" FROM "Player" p '+
+      'WHERE p."externalId"=ANY($1::text[]) AND p."eaImportVisibility" IN (\'PUBLIC\',\'STAGED\') '+
+      'AND NOT EXISTS (SELECT 1 FROM "PlayerEconomicCurrent" c WHERE c."playerId"=p.id AND c.field=\'MARKET_VALUE\')',
+      [ids],
+    )
+    return rows.filter(({eaId,playerId})=>{
+      const hold=publicationHoldFor(playerId,eaId)
+      return !hold?.activityHold&&!hold?.reviewRequired
+    })
+  }
   if (op === 'writerStage') {
     const raw = String(data.manifest)
     const source = manifestFrom(raw)
+    const batchKey = hash([data.plan,data.source,data.baseline,data.previousSelection])
     if (source.manifest.source.binarySha256 !== data.source || source.manifest.source.commit !== data.worker ||
-        source.manifest.batches.some((batch,index) => batch.id !== `catalog-${data.handoff}-${index+1}`))
+        source.manifest.batches.some((batch,index) => batch.id !== `catalog-${batchKey}-${index+1}`))
       throw Error('WRITER_STAGE_PLAN_BINDING_MISMATCH')
     const { rowCount: inProgress } = await tx.query(
       "SELECT 1 FROM futscout_catalog.promotion_attempt WHERE scope=$1 AND state IN ('RUNNING','RECOVERY_REQUIRED') LIMIT 1", [scope],

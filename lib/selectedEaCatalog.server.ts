@@ -19,6 +19,7 @@ export type SelectedEaRow = {
   gameLoan?: NativeGameLoan | null
   gameFreeAgent?: true
   available: boolean
+  archivedGameSourceSha256?: string
   lastVersion: string
   observedAt: string
   overall: number | null
@@ -114,13 +115,19 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       ![data.sourceSha256, data.snapshotId].every(value => /^[a-f0-9]{64}$/.test(value)) ||
       !data.players || !Object.keys(data.players).length) throw Error('EA_CATALOG_FORMAT')
   const owners = new Set<string>()
-  for (const [id, row] of Object.entries(data.players)) {
+  for (const [id, selected] of Object.entries(data.players)) {
+    const archived = selected.archivedGameSourceSha256
+    if (archived !== undefined && (selected.available || !/^[a-f0-9]{64}$/.test(archived) ||
+        Number(selected.lastVersion)>=Number(data.version))) throw Error('EA_CATALOG_HISTORICAL_SOURCE')
+    const row = archived ? {...selected,available:true} : selected
+    const contextVersion = archived ? row.lastVersion : data.version
+    const contextSource = archived ?? data.sourceSha256
     if (!/^[1-9]\d*$/.test(id) || !row.playerId || row.playerId.startsWith('draft-') || owners.has(row.playerId) ||
         !/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate) || typeof row.available !== 'boolean' ||
         !/^[1-9]\d*$/.test(row.lastVersion) || Number(row.lastVersion) > Number(data.version) ||
         !Number.isFinite(Date.parse(row.observedAt))) throw Error('EA_CATALOG_IDENTITY')
     if (row.gameFreeAgent !== undefined && (row.gameFreeAgent !== true || !row.available ||
-        row.lastVersion !== data.version || row.club !== null || row.gameLoan !== null ||
+        row.lastVersion !== contextVersion || row.club !== null || row.gameLoan !== null ||
         row.contractUntilYear !== undefined || row.careerMoney !== undefined || row.squadWeeklyWageEur !== undefined))
       throw Error('EA_CATALOG_FREE_AGENT_EVIDENCE')
     if (row.gameTraitFlags !== undefined && (!Array.isArray(row.gameTraitFlags) || row.gameTraitFlags.length !== 4 ||
@@ -131,7 +138,7 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       if (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 120)) throw Error('EA_CATALOG_NATIVE_LABEL')
     }
     if (row.gameName !== undefined && (typeof row.gameName !== 'string' || row.gameName.length > 200 || !row.gameName.trim())) throw Error('EA_CATALOG_GAME_NAME')
-    if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== data.version ||
+    if (row.contractUntilYear !== undefined && (!row.available || !row.club || row.lastVersion !== contextVersion ||
         !Number.isSafeInteger(row.contractUntilYear) || row.contractUntilYear < 1900 || row.contractUntilYear > 2200))
       throw Error('EA_CATALOG_CONTRACT_YEAR')
     if (row.contractRosterVersion !== undefined && (row.contractUntilYear === undefined ||
@@ -142,32 +149,32 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       throw Error('EA_CATALOG_SQUAD_WAGE_VERSION')
     if (row.squadWeeklyWageEur !== undefined) {
       if (!data.squadWageEvidence || !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.careerSaveSha256) ||
-        !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.evidenceSha256) || !row.available || row.lastVersion !== data.version ||
+        !/^[a-f0-9]{64}$/.test(data.squadWageEvidence.evidenceSha256) || !row.available || row.lastVersion !== contextVersion ||
         !row.club || row.gameLoan !== null || !row.contractUntilYear ||
         !Number.isSafeInteger(row.squadWeeklyWageEur) || row.squadWeeklyWageEur <= 0 || row.squadWeeklyWageEur > 100000000) {
         throw Error('EA_CATALOG_SQUAD_WAGE_EVIDENCE')
       }
     }
     if (row.careerMoney !== undefined && (!row.available || !row.club || row.gameLoan !== null ||
-        !row.contractUntilYear || row.lastVersion !== data.version || !validCareerMoney(row.careerMoney, row.lastVersion)))
+        !row.contractUntilYear || row.lastVersion !== contextVersion || !validCareerMoney(row.careerMoney, row.lastVersion)))
       throw Error('EA_CATALOG_CAREER_ECONOMICS')
     if (row.careerScouting !== undefined && !validCareerScouting(row, row.careerScouting))
       throw Error('EA_CATALOG_CAREER_SCOUTING')
     const managerMarket = row.careerManagerMarket
     if (managerMarket !== undefined && (!validCareerManagerMarket(managerMarket, id) || !row.available ||
-        row.gameFreeAgent || !row.club || row.lastVersion !== data.version || row.club.eaId !== managerMarket.eaClubId ||
-        managerMarket.snapshotSha256 !== data.sourceSha256 || row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt))
+        row.gameFreeAgent || !row.club || row.lastVersion !== contextVersion || row.club.eaId !== managerMarket.eaClubId ||
+        managerMarket.snapshotSha256 !== contextSource || row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt))
       throw Error('EA_CATALOG_CAREER_MANAGER_MARKET')
     const external = row.openFootballMarket
     if (external !== undefined && (!validOpenFootballMarket(external) || !row.available || row.gameFreeAgent ||
-        row.lastVersion !== data.version || row.club?.eaId !== external.eaClubId ||
-        external.snapshotSha256 !== data.sourceSha256 || row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt))
+        row.lastVersion !== contextVersion || row.club?.eaId !== external.eaClubId ||
+        external.snapshotSha256 !== contextSource || row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt))
       throw Error('EA_CATALOG_OPENFOOTBALL_MARKET')
     const preliminary = row.preliminaryMarket
     if (preliminary !== undefined && (!preliminary || !row.available || row.gameFreeAgent || !row.club ||
-        row.lastVersion !== data.version || row.club.eaId !== preliminary.eaClubId ||
+        row.lastVersion !== contextVersion || row.club.eaId !== preliminary.eaClubId ||
         row.careerMoney?.MARKET_VALUE || row.careerScouting?.displayedXvt ||
-        preliminary.snapshotSha256 !== data.sourceSha256 || !/^[a-f0-9]{64}$/.test(preliminary.inputSha256) ||
+        preliminary.snapshotSha256 !== contextSource || !/^[a-f0-9]{64}$/.test(preliminary.inputSha256) ||
         (preliminary.originSnapshotSha256 !== undefined && !/^[a-f0-9]{64}$/.test(preliminary.originSnapshotSha256)) ||
         preliminary.currency !== 'EUR' || preliminary.policyVersion !== 'futscout-preliminary-market-v1' ||
         !Number.isSafeInteger(preliminary.amount) || preliminary.amount <= 0))
