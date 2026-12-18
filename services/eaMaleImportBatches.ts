@@ -217,7 +217,7 @@ export async function stageEaMaleBatch(pool: Pick<Pool, "connect">, manifest: Ea
 /** Makes one verified, club-linked staged batch visible atomically. */
 export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: EaMaleManifest,
   batchId: string, target: EaMaleImportTarget,
-  approval: EaMalePublicationApproval): Promise<"PUBLISHED" | "ALREADY_PUBLISHED"> {
+  approval: EaMalePublicationApproval, transaction?: PoolClient): Promise<"PUBLISHED" | "ALREADY_PUBLISHED"> {
   const byId = validateEaMaleManifest(manifest)
   const batch = manifest.batches.find(item => item.id === batchId) ?? fail("BATCH_NOT_FOUND")
   if (batch.clubStatus !== "KNOWN_CLUB" && batch.clubStatus !== "CLUB_NOT_REGISTERED" && !batch.eaPlayerIds.every(id=>confirmedNgfa(byId.get(id)!,manifest)))
@@ -232,9 +232,9 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
         !row.sourceTeamLinks?.some(link => link.eaTeamId === row.club!.eaTeamId && link.classification === "MALE_CLUB"))
       fail("GAME_CLUB_NOT_IN_NATIVE_CLUB_LINKS")
   }
-  const tx = await pool.connect()
+  const tx = transaction ?? await pool.connect()
   try {
-    await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
+    if (!transaction) await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
     await requireTarget(tx, target)
     await tx.query("SET LOCAL statement_timeout = '45s'")
     await tx.query("SET LOCAL lock_timeout = '5s'")
@@ -265,7 +265,7 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
       if (row.status === "PUBLISHED" && row.visibility === "PUBLIC") { already++; continue }
       if (row.status !== "STAGED" || row.visibility !== "STAGED") fail("IMPORT_VISIBILITY_CONFLICT")
     }
-    if (already === batch.count) { await tx.query("COMMIT"); return "ALREADY_PUBLISHED" }
+    if (already === batch.count) { if (!transaction) await tx.query("COMMIT"); return "ALREADY_PUBLISHED" }
     if (already !== 0) fail("PARTIAL_PUBLICATION_CONFLICT")
     for (const externalId of batch.eaPlayerIds) {
       const row = entriesById.get(externalId)!
@@ -283,23 +283,26 @@ export async function publishEaMaleBatch(pool: Pick<Pool, "connect">, manifest: 
       'SELECT count(*)::text AS count FROM "EaMaleImportEntry" e JOIN "Player" p ON p.id=e."playerId" WHERE e."batchId"=$1 AND e.status=$2 AND p."eaImportVisibility"=$3',
       [batch.id, "PUBLISHED", "PUBLIC"])
     if (Number(check.rows[0]?.count) !== batch.count) fail("PUBLICATION_READBACK_MISMATCH")
-    await tx.query("COMMIT")
+    if (!transaction) await tx.query("COMMIT")
     return "PUBLISHED"
-  } catch (error) { await tx.query("ROLLBACK"); throw error }
-  finally { tx.release() }
+  } catch (error) { if (!transaction) await tx.query("ROLLBACK"); throw error }
+  finally { if (!transaction) tx.release() }
 }
 
 /** Individual rollback retains the player and immutable receipt, but makes it invisible. */
 export async function rollbackEaMaleEntry(pool: Pick<Pool, "connect">, externalId: string,
-  target: EaMaleImportTarget = { kind: "disposable" }): Promise<void> {
-  const tx: PoolClient = await pool.connect()
+  target: EaMaleImportTarget = { kind: "disposable" }, transaction?: PoolClient,
+  expected?: { batchId: string; contentHash: string }): Promise<void> {
+  const tx: PoolClient = transaction ?? await pool.connect()
   try {
-    await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
+    if (!transaction) await tx.query("BEGIN ISOLATION LEVEL SERIALIZABLE")
     await requireTarget(tx, target)
     const found = await tx.query<{ playerId: string; status: string; batchId: string; contentHash: string }>(
       'SELECT "playerId", status, "batchId", "contentHash" FROM "EaMaleImportEntry" WHERE "externalId" = $1 FOR UPDATE', [externalId])
     if (found.rows.length !== 1) fail("IMPORT_ENTRY_NOT_FOUND")
-    if (found.rows[0].status === "ROLLED_BACK") { await tx.query("COMMIT"); return }
+    if (expected && (found.rows[0].batchId !== expected.batchId || found.rows[0].contentHash !== expected.contentHash))
+      fail("IMPORT_ROLLBACK_RECEIPT_MISMATCH")
+    if (found.rows[0].status === "ROLLED_BACK") { if (!transaction) await tx.query("COMMIT"); return }
     const changed = await tx.query('UPDATE "Player" SET "eaImportVisibility" = $1, "updatedAt" = now() WHERE id = $2 AND "externalId" = $3 AND "eaImportVisibility" = $4',
       ["ROLLED_BACK", found.rows[0].playerId, externalId, found.rows[0].status === "PUBLISHED" ? "PUBLIC" : "STAGED"])
     if (changed.rowCount !== 1) fail("IMPORT_PLAYER_CHANGED")
@@ -307,9 +310,9 @@ export async function rollbackEaMaleEntry(pool: Pick<Pool, "connect">, externalI
       ["ROLLED_BACK", externalId])
     await tx.query('INSERT INTO "EaMaleImportEvent" ("eventId", "batchId", "externalId", action, "contentHash") VALUES ($1,$2,$3,$4,$5)',
       [randomUUID(), found.rows[0].batchId, externalId, "ROLLED_BACK", found.rows[0].contentHash])
-    await tx.query("COMMIT")
-  } catch (error) { await tx.query("ROLLBACK"); throw error }
-  finally { tx.release() }
+    if (!transaction) await tx.query("COMMIT")
+  } catch (error) { if (!transaction) await tx.query("ROLLBACK"); throw error }
+  finally { if (!transaction) tx.release() }
 }
 
 type ClubPlanRow = {

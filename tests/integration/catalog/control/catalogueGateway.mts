@@ -90,7 +90,56 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     assert.equal((await run('execution',{op:'finish',release,owner:rollback,completed:true})).result,true)
     assert.equal((await run('admission',{op:'retire',release})).result,true)
     assert.equal((await run('execution',claim)).result,false)
+    await pool.query(await readFile(new URL('../../../../scripts/catalogue-gateway-writer.sql',import.meta.url),'utf8'))
+    await pool.query([
+      'CREATE TABLE "Club"(id text PRIMARY KEY,"externalId" text,"eaImportVisibility" text)',
+      'CREATE TABLE "Player"(id text PRIMARY KEY,"externalId" text,"clubId" text,"eaImportVisibility" text,"eaFreeAgentEvidence" text,"updatedAt" timestamptz)',
+      'CREATE TABLE "EaMaleImportBatch"("batchId" text PRIMARY KEY,"batchHash" text,"selectionHash" text,status text)',
+      'CREATE TABLE "EaMaleImportEntry"("batchId" text,"externalId" text PRIMARY KEY,"playerId" text,"contentHash" text,"clubExternalId" text,status text,"publishedAt" timestamptz,"rolledBackAt" timestamptz)',
+      'CREATE TABLE "EaMaleImportEvent"("eventId" uuid PRIMARY KEY,"batchId" text,"externalId" text,action text,"contentHash" text)',
+    ].join(';'))
+    const project='prj_abcdefgh'
+    const previousSelection='3'.repeat(64), candidateSelection='4'.repeat(64)
+    const sourceSha='b'.repeat(64), priority='c'.repeat(64)
+    const body={
+      eaPlayerId:'800123',name:'Synthetic Writer Integration',dateOfBirth:'2000-01-01',
+      primaryPosition:'GOL',overall:63,potential:70,keeperAttributesOnly:true,priorityCategory:'ACTIVE_CLUB',
+      priorityEvidenceHash:priority,attributes:{gkDiving:62,gkHandling:61,gkKicking:60,gkPositioning:62,gkReflexes:63},
+      club:{eaTeamId:'101'},clubStatus:'KNOWN_CLUB',sourceTeamLinks:[{eaTeamId:'101',classification:'MALE_CLUB'}],issues:[],
+    }
+    const digest=(input:string)=>createHash('sha256').update(input).digest('hex')
+    const contentHash=digest(JSON.stringify(body)), batchHash=digest(contentHash)
+    const manifest={source:{commit:'fixture',binarySha256:sourceSha,rosterDate:null,rightsForPublicUse:'APPROVED'},
+      priorityManifestHash:priority,selectionHash:batchHash,candidates:[{...body,contentHash}],
+      batches:[{id:'fixture-writer',status:'PREPARED_NO_WRITE',clubStatus:'KNOWN_CLUB',count:1,eaPlayerIds:[body.eaPlayerId],batchHash,publicationAllowed:false}]}
+    const writerRelease=digest(JSON.stringify([scope,[[deployments.baseline,project,previousSelection],[deployments.candidate,project,candidateSelection]],candidateSelection,[body.eaPlayerId]]))
+    const target=(await pool.query("SELECT current_database() AS database,current_user AS user,(SELECT oid::text FROM pg_database WHERE datname=current_database()) AS \"databaseOid\",(pg_control_system()).system_identifier::text AS \"clusterId\"")).rows[0]
+    await pool.query("INSERT INTO \"Club\" VALUES ('club','101','PUBLIC')")
+    await pool.query("INSERT INTO \"Player\" VALUES ('synthetic-id','800123','club','STAGED','UNKNOWN',now()),('existing-id','800999','club','PUBLIC','UNKNOWN',now())")
+    await pool.query("INSERT INTO \"EaMaleImportBatch\" VALUES ('fixture-writer',$1,$1,'STAGED')",[batchHash])
+    await pool.query("INSERT INTO \"EaMaleImportEntry\" VALUES ('fixture-writer','800123','synthetic-id',$1,'101','STAGED',NULL,NULL)",[contentHash])
+    gateway=catalogueGateway({actors,scope,now,dispatch:catalogueGatewayStore(pool,{project,target:{...target,kind:'production'}})})
+    assert.equal((await run('admission',{...admit,release:writerRelease})).result,true)
+    assert.deepEqual((await run('admission',{op:'writerBind',release:writerRelease,previousSelection,candidateSelection,manifest:JSON.stringify(manifest)})).result,{'800123':'synthetic-id'})
+    const realOwner=randomUUID()
+    const writerClaim={...claim,release:writerRelease,owner:realOwner}
+    assert.equal((await run('execution',writerClaim)).result,true)
+    const publish={op:'writerPublish',release:writerRelease,owner:realOwner}
+    assert.equal((await run('execution',publish)).status,503)
+    assert.equal((await run('execution',{...call,release:writerRelease,owner:realOwner})).result,'INTENT')
+    assert.equal((await run('execution',publish)).result,true)
+    assert.deepEqual((await run('execution',{...publish,op:'writerRows'})).result,{'800123':'PUBLIC'})
+    assert.equal((await run('execution',{...call,release:writerRelease,owner:realOwner,transition:'CONFIRMED'})).result,'CONFIRMED')
+    assert.equal((await run('execution',{op:'finish',release:writerRelease,owner:realOwner,completed:true})).result,true)
+    const realRollback=randomUUID()
+    assert.equal((await run('execution',{...writerClaim,owner:realRollback,mode:'rollback'})).result,true)
+    const rollbackCommand={op:'writerRollback',release:writerRelease,owner:realRollback,eaId:'800123'}
+    assert.equal((await run('execution',rollbackCommand)).status,503)
+    assert.equal((await run('execution',{...call,release:writerRelease,owner:realRollback,step:'db-rollback-800123'})).result,'INTENT')
+    assert.equal((await run('execution',{...rollbackCommand,eaId:'800999'})).status,503)
+    assert.equal((await run('execution',rollbackCommand)).result,true)
+    assert.deepEqual((await run('execution',{...rollbackCommand,op:'writerRows',eaId:undefined})).result,{'800123':'ROLLED_BACK'})
+    assert.equal((await pool.query("SELECT \"eaImportVisibility\" AS visibility FROM \"Player\" WHERE id='existing-id'")).rows[0].visibility,'PUBLIC')
+
   }finally{ await pool.end() }
 })
-
-

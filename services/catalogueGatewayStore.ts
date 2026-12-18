@@ -1,7 +1,8 @@
 import type { Pool } from 'pg'
 import type { GatewayCall } from './catalogueGateway'
+import { catalogueWriterOperation, isWriterOperation, type CatalogueWriterConfig } from './catalogueWriterGateway'
 
-export function catalogueGatewayStore(pool: Pick<Pool,'connect'>) {
+export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: CatalogueWriterConfig) {
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
     const db = await pool.connect()
     try {
@@ -19,6 +20,13 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>) {
         return existing.rows[0]?.reply?.result ?? null
       }
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[scope])
+      if (isWriterOperation(op)) {
+        if (!writer) throw Error('CATALOGUE_WRITER_DISABLED')
+        const result = await catalogueWriterOperation(db,pool,{actor,nonce,bodyHash,op,scope,data},writer)
+        await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
+        await db.query('COMMIT')
+        return result
+      }
       const key = [scope,data.release,data.owner,actor]
       let sql: string
       let params: unknown[]
@@ -55,6 +63,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>) {
           sql = 'SELECT futscout_catalog.reconcile_promotion($1,$2,$3,$4,$5) AS result'
           params = [scope,data.owner,actor,data.live,data.evidence]
           break
+        default: throw Error('CATALOGUE_COMMAND_DISABLED')
       }
       const query = await db.query(sql,params)
       const result = query.rows[0].result
@@ -67,6 +76,3 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>) {
     } finally { db.release() }
   }
 }
-
-
-
