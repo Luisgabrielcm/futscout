@@ -388,5 +388,47 @@
       "reported": false,
       "precision": "YEAR"
     }
+  },
+  {
+    "playerId": "0e00441d-10a1-4b26-8c02-a848a416988e",
+    "eaId": "81543",
+    "birthDate": "2007-05-09",
+    "contract": {
+      "context": "REAL",
+      "club": "Norwich City",
+      "source": "https://www.canaries.co.uk/content/adelusi-signs-new-contract-at-norwich-city",
+      "identitySource": "https://www.youthhawk.co.uk/wiki/Norwich_City_Under-23s",
+      "expiresYear": 2028,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "93d0a2be-c4bc-4e5b-91b1-602a4b89e0a8",
+    "eaId": "281121",
+    "birthDate": "2007-08-16",
+    "contract": {
+      "context": "REAL",
+      "club": "Bayern München",
+      "source": "https://fcbayern.com/de/news/2026/11/fc-bayern-verlaengert-mit-sturm-talent-noah-codjo-evora",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/noah-codjo-evora/spieler",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "91eceae2-b88c-428c-8eba-84b6ee281db2",
+    "eaId": "281077",
+    "birthDate": "2009-09-30",
+    "contract": {
+      "context": "REAL",
+      "club": "Austria Wien",
+      "source": "https://fk-austria.at/news/kader-update-f%C3%BCr-die-neue-saison",
+      "identitySource": "https://www.transfermarkt.at/bruno-jerabek/profil/spieler/1263535",
+      "expiresYear": 2029,
+      "reported": false,
+      "precision": "YEAR"
+    }
   }
 ]

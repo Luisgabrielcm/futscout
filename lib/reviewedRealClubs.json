@@ -449,5 +449,85 @@
     "identitySource": "https://extratime.com/player/11143433/alan_zborowski/",
     "checkedOn": "2026-12-18",
     "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0e00441d-10a1-4b26-8c02-a848a416988e",
+    "eaId": "81543",
+    "birthDate": "2007-05-09",
+    "club": "Norwich City",
+    "source": "https://www.canaries.co.uk/content/adelusi-signs-new-contract-at-norwich-city",
+    "identitySource": "https://www.youthhawk.co.uk/wiki/Norwich_City_Under-23s",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "93d0a2be-c4bc-4e5b-91b1-602a4b89e0a8",
+    "eaId": "281121",
+    "birthDate": "2007-08-16",
+    "club": "Bayern München",
+    "source": "https://fcbayern.com/de/news/2026/11/fc-bayern-verlaengert-mit-sturm-talent-noah-codjo-evora",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/noah-codjo-evora/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e99d669c-a87b-430e-897c-4263aad7bd93",
+    "eaId": "281110",
+    "birthDate": "2008-05-12",
+    "club": "AS Monaco",
+    "source": "https://www.asmonaco.com/en/academy/groupe-elite/players",
+    "identitySource": "https://www.fotmob.com/players/2472043/ilies-belmokhtar",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "52ed091e-994a-4fa4-8296-733152b30950",
+    "eaId": "281101",
+    "birthDate": "2009-04-17",
+    "club": "Eintracht Braunschweig",
+    "source": "https://www.eintracht.com/news/artikel/abdel-awali-zwei-wochen-zwei-besondere-meilensteine",
+    "identitySource": "https://www.bundesliga.com/en/player/abdel-haq-awali",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "91eceae2-b88c-428c-8eba-84b6ee281db2",
+    "eaId": "281077",
+    "birthDate": "2009-09-30",
+    "club": "Austria Wien",
+    "source": "https://fk-austria.at/news/kader-update-f%C3%BCr-die-neue-saison",
+    "identitySource": "https://www.transfermarkt.at/bruno-jerabek/profil/spieler/1263535",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0425829c-cb96-463c-a3ec-459fc58a0a6b",
+    "eaId": "281103",
+    "birthDate": "2005-02-02",
+    "club": "FC Metz",
+    "source": "https://www.fcmetz.com/fr/Squad/Player?id=1242",
+    "identitySource": "https://www.fcmetz.com/fr/Squad/Player?id=1242",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "dcc14531-1244-417b-8c50-f0d8c614afbe",
+    "eaId": "88540",
+    "birthDate": "2008-07-07",
+    "club": "Fulham",
+    "source": "https://www.fulhamfc.com/news/2026/july/13/macaulay-zepa-signs-first-professional-contract/",
+    "identitySource": "https://www.mundodeportivo.com/resultados/futbol/premier-league/equipo/fulham/plantilla",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "b2b200ba-f64d-4f72-9893-23ef6e304e1d",
+    "eaId": "281124",
+    "birthDate": "2007-02-04",
+    "club": "FC Red Bull Salzburg",
+    "source": "https://www.redbullsalzburg.at/kader/rbs-men/kenneth-adejenughure",
+    "identitySource": "https://www.redbullsalzburg.at/kader/rbs-men/kenneth-adejenughure",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
   }
 ]
