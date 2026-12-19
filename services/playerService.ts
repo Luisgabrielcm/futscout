@@ -38,7 +38,7 @@ import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
 import { potentialWhere, potentialPageSql } from "../lib/futscoutPotential/catalog"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
-import { applyMarketValueWhere, currentEstimateHashesSql, economicBargainsSql } from "../lib/economicData/catalog"
+import { applyMarketValueWhere, currentEstimateHashesSql } from "../lib/economicData/catalog"
 import { manualWage, readManualEconomics } from "./adminEconomic.server"
 import { readResearchEconomics } from "./researchEconomicRead.server"
 import { researchWage } from "../lib/researchEconomic"
@@ -61,6 +61,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     await (await import("./jointTransferRead.server")).readJointTransferSelections(databasePlayers.map(p => p.externalId ?? null)) : new Map<string, JointSelection>())
   const nativeIds = databasePlayers.map(p => p.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const [assets, manual, research, native] = await Promise.all([getBrandAssetsForEntities({
+    context,
     clubIds: [...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.id, s.payload.gameClubSnapshot?.membership.club?.id, s.payload.jointTransfer.real?.club?.id].filter((v): v is string => !!v))],
     leagueIds: [...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.league?.id, s.payload.gameClubSnapshot?.membership.club?.league?.id, s.payload.jointTransfer.real?.club?.league?.id].filter((v): v is string => !!v))],
   }),
@@ -665,62 +666,11 @@ export const getPlayerBySlug = cache(async function getPlayerBySlug(
 
 async function selectFeaturedPlayerIds(): Promise<string[]> {
   const [elite, badForm, bargainIds, prospectIds] = await Promise.all([
-    prisma.player.findMany({
-      where: { eaImportVisibility: "PUBLIC",
-        attributes: {
-          isNot: null,
-        },
-      },
-      select: { id: true },
-      orderBy: [
-        {
-          officialOverall:
-            "desc",
-        },
-
-        {
-          name:
-            "asc",
-        },
-      ],
-      take: 8,
-    }),
-    prisma.player.findMany({
-      where: { eaImportVisibility: "PUBLIC",
-        officialOverall: {
-          gte: 84,
-        },
-
-        form: {
-          in: [
-            "Péssima",
-            "Ruim",
-          ],
-        },
-
-        attributes: {
-          isNot: null,
-        },
-      },
-
-      select: { id: true },
-      orderBy: [
-        {
-          officialOverall:
-            "desc",
-        },
-
-        {
-          name:
-            "asc",
-        },
-      ],
-      take: 4,
-    }),
-    prisma.$queryRaw<{ id: string }[]>(economicBargainsSql),
+    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ sort: "overall-desc", pageSize: 8 })),
+    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, { featured: "form" })),
+    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, { featured: "bargain" })),
     prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 })),
   ])
-
   // Rank by the original four sources, but hydrate each player and its relations once.
   return Array.from(new Set([
     ...elite,
@@ -750,39 +700,14 @@ export async function getFeaturedPlayers(locale: "pt" | "en" = "pt"): Promise<
           player.id
       )
 
-    const remaining =
-      await prisma.player.findMany({
-        where: { eaImportVisibility: "PUBLIC",
-          id: {
-            notIn:
-              existingIds,
-          },
-
-          attributes: {
-            isNot: null,
-          },
-        },
-
-        include:
-          playerInclude,
-
-        orderBy: [
-          {
-            officialOverall:
-              "desc",
-          },
-
-          {
-            name:
-              "asc",
-          },
-        ],
-
-        take:
-          20 -
-          uniquePlayers.length,
-      })
-
+    const ids = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({
+      sort: "overall-desc", pageSize: 20 - uniquePlayers.length,
+    }, { excludeIds: existingIds }))
+    const rows = await prisma.player.findMany({
+      where: { eaImportVisibility: "PUBLIC", id: { in: ids.map(row => row.id) } }, include: playerInclude,
+    })
+    const byId = new Map(rows.map(row => [row.id, row]))
+    const remaining = ids.flatMap(({ id }) => byId.has(id) ? [byId.get(id)!] : [])
     uniquePlayers.push(
       ...remaining
     )

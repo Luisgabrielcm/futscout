@@ -48,6 +48,8 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
   const leagueAlternative = gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(sameClub && player.leagueAsset))
+  const leagueCredit = leagueAlternative ?? (player.leagueAsset?.identity.provider === 'fc27-reviewed-visual'
+    ? gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined)) : undefined)
   const editorialLogo = leagueAlternative?.src ?? editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
   const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
   const baselineTeams = nativeNationalTeams1199(player.nativeGameProfile, game)
@@ -76,7 +78,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
           {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
         </div>
-        {leagueAlternative?.attribution && <small className="nativePhotoCredit">{leagueAlternative.attribution} · <a href={leagueAlternative.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueAlternative.licenseUrl}>{leagueAlternative.license}</a></small>}
+        {leagueCredit?.attribution && <small className="nativePhotoCredit">{leagueCredit.attribution} · <a href={leagueCredit.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueCredit.licenseUrl}>{leagueCredit.license}</a></small>}
       </div>
       <div>
         <h3>{pt ? "Seleção" : "National team"}</h3>

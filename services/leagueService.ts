@@ -25,14 +25,14 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
       take: pageSize, skip: (page - 1) * pageSize,
     }),
   ])
-  const assets = await getBrandAssetsForEntities({ leagueIds: leagues.map(league => league.id) })
+  const assets = await getBrandAssetsForEntities({ context: "GAME", leagueIds: leagues.map(league => league.id) })
   return { leagues: leagues.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })), ...directoryPagination(total, page) }
 }
 
 export const getLeagueBySlug = cache(async (slug: string) => {
   const league = await prisma.league.findUnique({ where: { slug }, select: leagueSelect })
   if (!league || league._count.clubs === 0) return null
-  const assets = await getBrandAssetsForEntities({ leagueIds: [league.id] })
+  const assets = await getBrandAssetsForEntities({ context: "GAME", leagueIds: [league.id] })
   return { ...league, asset: assets.leagues.get(league.id) ?? null }
 })
 

@@ -41,7 +41,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
   })
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const [assets, manual, research, native] = await Promise.all([
-    getBrandAssetsForEntities({ clubIds: rows.flatMap(row => row.club?.id ? [row.club.id] : []) }),
+    getBrandAssetsForEntities({ context: "GAME", clubIds: rows.flatMap(row => row.club?.id ? [row.club.id] : []) }),
     readManualEconomics(rows.map(row => row.id)),
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),

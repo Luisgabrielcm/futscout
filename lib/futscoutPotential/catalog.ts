@@ -39,7 +39,13 @@ function selectionScalars(selection: NonNullable<ReturnType<typeof selectedEaCat
   return json
 }
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly = false) {
+export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
+  return Prisma.sql`LEFT JOIN jsonb_to_recordset(${selectionScalars(selection)}::jsonb) AS sel("eaId" text,"playerId" text,birth date,available boolean,overall int,potential int,position text,positions text[],club text,"freeAgent" boolean,styles text,"gameName" text,"gameNationality" text,"gameBirth" date,"nativeAttributes" boolean,"nativeStyles" boolean,"nationalTeams" text[],pace int,shooting int,passing int,dribbling int,defending int,physical int)
+    ON sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date`
+}
+export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END`
+
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; featured?: 'form' | 'bargain'; excludeIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly = false) {
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const market = selection ? Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${marketValueSql} END` : marketValueSql
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
@@ -79,6 +85,9 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (selection && params.currentClub) conditions.push(Prisma.sql`c.id=${params.currentClub}`)
   if (selection && params.clubState === 'CLUB') conditions.push(Prisma.sql`c.id IS NOT NULL`)
   if (fcIqFilter) conditions.push(fcIqFilter)
+  if (scope?.featured === 'form') conditions.push(Prisma.sql`p.form IN ('Péssima','Ruim')`)
+  if (scope?.featured === 'bargain') conditions.push(Prisma.sql`${market}>0`)
+  if (scope?.excludeIds?.length) conditions.push(Prisma.sql`NOT (p.id = ANY(${[...scope.excludeIds]}::text[]))`)
   if (birthDate) conditions.push(Prisma.sql`${dob}>=${birthDate}`)
   if (params.minOverall !== undefined) conditions.push(Prisma.sql`${overall}>=${params.minOverall}`)
   if (params.minValue !== undefined) conditions.push(Prisma.sql`${market}>=${params.minValue}`)
@@ -100,6 +109,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   const valueOrder = params.sort?.startsWith("value-")
   const score = valueOrder ? market : ceiling
   const order = (() => {
+    if (scope?.featured === 'bargain') return Prisma.sql`"officialOverall" DESC, score ASC`
     if (params.sort === 'overall-asc') return Prisma.sql`"officialOverall" ASC`
     if (params.sort === 'name-asc') return Prisma.sql`name ASC`
     if (params.sort === 'name-desc') return Prisma.sql`name DESC`
@@ -119,11 +129,10 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
-    ${selection ? Prisma.sql`LEFT JOIN jsonb_to_recordset(${selectionScalars(selection)}::jsonb) AS sel("eaId" text,"playerId" text,birth date,available boolean,overall int,potential int,position text,positions text[],club text,"freeAgent" boolean,styles text,"gameName" text,"gameNationality" text,"gameBirth" date,"nativeAttributes" boolean,"nativeStyles" boolean,"nationalTeams" text[],pace int,shooting int,passing int,dribbling int,defending int,physical int)
-      ON sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date
+    ${selection ? Prisma.sql`${selectedCatalogueJoin(selection)}
       LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}
-    LEFT JOIN "Club" c ON c.id=${selection ? Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END` : Prisma.sql`p."clubId"`}
+    LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
     LEFT JOIN "League" l ON l.id=c."leagueId"
     ${selection ? Prisma.sql`LEFT JOIN` : Prisma.sql`JOIN`} "PlayerAttributes" a ON a."playerId"=p.id
     LEFT JOIN jsonb_to_recordset(${nativePotentialJson()}::jsonb) AS nativep("eaId" text,potential int)

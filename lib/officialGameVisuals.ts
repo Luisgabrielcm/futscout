@@ -1,6 +1,7 @@
 import data from './officialGameVisuals.json'
 import type { Player } from '../types/player'
 import { resolveAssetSource, normalizeAssetReference, type AssetReference } from './assetPipeline'
+import { publishedGameBrand } from './sharedCatalogueVisuals'
 type Portrait={eaId:string;birthDate:string;src:string;sourceUrl:string;license:string;licenseUrl:string;attribution:string;author:string;sha256:string}
 type Brand={eaId:string;entityId:string;name:string;src:string;sourceUrl:string;sha256:string}
 type Flag={eaId:string;src:string;aliases:string[]}
@@ -21,6 +22,8 @@ export function applyOfficialGameVisuals(player:Player,context:'GAME'|'REAL'){
 /** Reuse the same validated ID crosswalk in profiles, cards and Game comparisons. */
 export function officialGameClubAsset(club:{id?:string;eaId?:string|null;imageUrl?:string|null;asset?:AssetReference|null}):AssetReference|null{
  if(!club.id)return null
+ const published=publishedGameBrand('club',club.id,club.eaId)
+ if(published)return published
  const r=club.eaId?registry.clubs[club.eaId]:clubsByEntity.get(club.id)
  if(!r||club.id!==r.entityId||resolveAssetSource(club.asset??club.imageUrl,'club'))return null
  const asset:AssetReference={identity:{entityType:'club',provider:'ea-ratings',providerEntityId:r.eaId,assetType:'CREST'},entityId:r.entityId,sourceUrl:r.sourceUrl,storageUrl:r.src,contentHash:r.sha256,version:1,fetchedAt:registry.validatedAt,rightsStatus:'APPROVED',displayPolicy:'DISPLAY_ALLOWED',status:'ACTIVE'}

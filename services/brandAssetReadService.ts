@@ -4,6 +4,7 @@ import { prisma } from "../lib/prisma"
 import { brandAssetPublicationPolicyFromEnvironment, type AssetReference } from "../lib/assetPipeline"
 import { OFFICIAL_LEAGUE_SOURCES, selectBrandIdentities } from "../lib/brackBrandSource"
 import { PUNJAB_SOURCE } from "../lib/punjabBrandSource"
+import { publishedGameBrand } from "../lib/sharedCatalogueVisuals"
 
 export type BrandAssetMaps = Readonly<{
   clubs: ReadonlyMap<string, AssetReference>
@@ -13,6 +14,7 @@ export type BrandAssetMaps = Readonly<{
 export async function getBrandAssetsForEntities(input: Readonly<{
   clubIds?: readonly string[]
   leagueIds?: readonly string[]
+  context?: "GAME" | "REAL"
 }>): Promise<BrandAssetMaps> {
   const clubIds = [...new Set(input.clubIds ?? [])]
   const leagueIds = [...new Set(input.leagueIds ?? [])]
@@ -98,6 +100,14 @@ export async function getBrandAssetsForEntities(input: Readonly<{
     }
     if (identity.entityType === "CLUB") clubs.set(identity.entityId, reference)
     else leagues.set(identity.entityId, reference)
+  }
+  if(input.context === 'GAME'){
+    for(const [kind, ids, target] of [['club',clubIds,clubs],['league',leagueIds,leagues]] as const){
+      for(const id of ids){
+        const asset=publishedGameBrand(kind,id)
+        if(asset)target.set(id,asset)
+      }
+    }
   }
   return { clubs, leagues }
 }

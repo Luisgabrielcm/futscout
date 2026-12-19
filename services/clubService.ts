@@ -1,7 +1,7 @@
 import "server-only"
 import { cache } from "react"
 import { prisma } from "../lib/prisma"
-import type { Prisma } from "../app/generated/prisma/client"
+import { Prisma } from "../app/generated/prisma/client"
 import { directoryPagination, parseDirectoryParams, type DirectoryInput } from "../lib/directoryCatalogParams"
 import { getPlayers } from "./playerService"
 import { calculateClubRating, compareRatedClubs } from "../lib/clubRating"
@@ -10,6 +10,7 @@ import { BAYER_LEVERKUSEN_LEGACY_ALIAS, isVerifiedLegacyClubAlias } from "./club
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedCatalogueClubId, selectedCatalogueJoin } from '../lib/futscoutPotential/catalog'
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
@@ -51,7 +52,7 @@ export async function getClubs(input: DirectoryInput = {}) {
     ? rated.sort(compareRatedClubs)
       .slice((page - 1) * pageSize, page * pageSize)
     : rated
-  const assets = await getBrandAssetsForEntities({ clubIds: ranked.map(club => club.id), leagueIds: ranked.map(club => club.league.id) })
+  const assets = await getBrandAssetsForEntities({ context: "GAME", clubIds: ranked.map(club => club.id), leagueIds: ranked.map(club => club.league.id) })
   const result = ranked.map(club => ({ ...club,
     slug: alias && club.id === alias.target.id ? BAYER_LEVERKUSEN_LEGACY_ALIAS.slug : club.slug,
     asset: assets.clubs.get(club.id) ?? null,
@@ -61,6 +62,31 @@ export async function getClubs(input: DirectoryInput = {}) {
 
 export async function getClubRatings(clubs: { id: string; total: number }[]) {
   if (!clubs.length) return new Map<string, ReturnType<typeof calculateClubRating>>()
+  const selection = selectedEaCatalog()
+  if (selection) {
+    type Group = { clubId: string; position: string; totalOverall: number | null; count: number; total: number }
+    const groups = await prisma.$queryRaw<Group[]>(Prisma.sql`
+      WITH game AS (
+        SELECT ${selectedCatalogueClubId} AS "clubId", COALESCE(sel.position,p.position) AS position,
+          COALESCE(sel.overall,p."officialOverall") AS overall
+        FROM "Player" p ${selectedCatalogueJoin(selection)}
+        LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'
+        WHERE p."eaImportVisibility"='PUBLIC' AND sel.available IS DISTINCT FROM false
+      )
+      SELECT "clubId",position,(SUM(overall) FILTER (WHERE overall BETWEEN 0 AND 99))::int AS "totalOverall",
+        (COUNT(*) FILTER (WHERE overall BETWEEN 0 AND 99))::int AS count,COUNT(*)::int AS total
+      FROM game WHERE "clubId"=ANY(${clubs.map(club=>club.id)}::text[]) GROUP BY "clubId",position`)
+    const grouped = new Map<string, Group[]>()
+    for (const group of groups) {
+      const rows = grouped.get(group.clubId) ?? []
+      rows.push(group)
+      grouped.set(group.clubId, rows)
+    }
+    return new Map(clubs.map(club => {
+      const members = grouped.get(club.id) ?? []
+      return [club.id, calculateClubRating(members, members.reduce((sum, row) => sum + row.total, 0))]
+    }))
+  }
   const groups = await prisma.player.groupBy({
     by: ["clubId", "position"],
     where: { eaImportVisibility: "PUBLIC", clubId: { in: clubs.map(club => club.id) }, officialOverall: { gte: 0, lte: 99 } },
@@ -90,7 +116,7 @@ export async function getClubRoster(clubId: string) {
   }, orderBy: [{ officialOverall: "desc" }, { name: "asc" }, { id: "asc" }] })
   const roster = rows.flatMap(row => {
     const selected = selectedEaPlayer(row)
-    if (selection && (selected?.available === false || (selected?.club ? selected.club.eaId !== club?.externalId : row.clubId !== clubId))) return []
+    if (selection && (selected?.available === false || selected?.gameFreeAgent || (selected?.club ? selected.club.eaId !== club?.externalId : row.clubId !== clubId))) return []
     const { currentFutscoutPotential: _current, economicCurrents: _economic, dateOfBirth: _birth, clubId: _club, ...fields } = row
     void _current
     void _economic
@@ -127,7 +153,7 @@ export const getClubBySlug = cache(async (slug: string) => {
     }
   }
 
-  const assets = await getBrandAssetsForEntities({ clubIds: [club.id], leagueIds: [club.league.id] })
+  const assets = await getBrandAssetsForEntities({ context: "GAME", clubIds: [club.id], leagueIds: [club.league.id] })
   return { id: club.id, name: club.name, slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
     _count: club._count, asset: assets.clubs.get(club.id) ?? null,
     league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }

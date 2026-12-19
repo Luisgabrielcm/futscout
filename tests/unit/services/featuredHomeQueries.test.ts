@@ -16,9 +16,11 @@ test("featured home ranks four sources but hydrates each player once", async () 
         return (args.where?.id?.in ?? []).map(id => ({ id, club: null }))
       },
     },
-    $queryRaw: async () => {
+    $queryRaw: async (args: {params: {pageSize: number}; scope?: {featured?: string}}) => {
+      calls.push({ kind: "rank", args })
       rawCalls += 1
-      return (rawCalls % 2 === 1 ? ids.slice(12, 16) : ids.slice(16, 20)).map(id => ({ id }))
+      const bounds = [[0, 8], [8, 12], [12, 16], [16, 20]][rawCalls - 1]
+      return ids.slice(...bounds).map(id => ({ id }))
     },
   }
   const service = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", {
@@ -27,12 +29,19 @@ test("featured home ranks four sources but hydrates each player once", async () 
     "../lib/playerCatalogOrder": order,
     "../mappers/mapDatabasePlayer": { mapDatabasePlayer: (row: { id: string }) => ({ id: row.id, club: null }) },
     "../lib/futscoutPotential/read": { futscoutPotentialReadSelect: {}, readFutscoutPotential: () => ({}) },
+    "../lib/futscoutPotential/catalog": { potentialPageSql: (params: unknown, scope: unknown) => ({ params, scope }) },
     "../lib/economicData/read": { economicMarketValueReadSelect: {}, readEconomicMarketValue: () => ({}) },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const result = await service.getFeaturedPlayers()
   assert.deepEqual(Array.from(result, player => player.id), ids)
-  assert.equal(calls.filter(call => call.kind === "ids").length, 2)
+  assert.equal(calls.filter(call => call.kind === "ids").length, 0)
   assert.equal(calls.filter(call => call.kind === "rows").length, 1)
-  assert.equal(rawCalls, 2)
+  assert.equal(rawCalls, 4)
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.filter(call => call.kind === "rank").map(({ args }) => args))), [
+    { params: { sort:"overall-desc", pageSize:8 } },
+    { params: { minOverall:84, sort:"overall-desc", pageSize:4 }, scope:{ featured:"form" } },
+    { params: { minOverall:80, maxValue:50_000_000, sort:"value-asc", pageSize:4 }, scope:{ featured:"bargain" } },
+    { params: { minPotential:87, sort:"potential-desc", pageSize:4 } },
+  ])
 })
