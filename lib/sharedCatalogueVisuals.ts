@@ -13,7 +13,7 @@ type SharedVisual = {
   aliases?: string[]
 }
 
-const index = (data as typeof data & { shared?: Record<string, SharedVisual> }).shared ?? {}
+const index = (data as unknown as { shared?: Record<string, SharedVisual> }).shared ?? {}
 const normalized = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 const flags = new Map(Object.values(index).filter(row => row.context === 'GAME' && row.kind === 'flag')
   .flatMap(row => (row.aliases ?? []).map(alias => [normalized(alias), row.src] as const)))
