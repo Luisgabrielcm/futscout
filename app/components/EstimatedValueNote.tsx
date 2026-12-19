@@ -12,7 +12,7 @@ export default function EstimatedValueNote({ provider, value, required = false, 
   if (value != null && (provider === 'APISH_TRANSFERMARKT_DATED' || provider === 'HF_TRANSFERMARKT_DATED')) {
     const sourceUrl = source && typeof source === 'object' && 'sourceUrl' in source && typeof source.sourceUrl === 'string' ? source.sourceUrl : null
     return <small className="estimatedValueNote" style={{display:'block'}}>
-      {locale === 'en' ? 'External market reference' : 'Referência externa de mercado'} · {sourceUrl ? <a href={sourceUrl}>Transfermarkt</a> : 'Transfermarkt'} · {valuationDate} · {provider === 'APISH_TRANSFERMARKT_DATED' ? 'via API.SH' : <><a href="https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11">minmaxxxer / Hugging Face</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {locale === 'en' ? 'Selected records matched to EA IDs, shown in EUR.' : 'Registros selecionados, associados aos IDs EA e apresentados em EUR.'}</>}
+      {locale === 'en' ? 'External market reference' : 'Referência externa de mercado'} · {sourceUrl ? <a href={sourceUrl}>Transfermarkt</a> : 'Transfermarkt'} · {valuationDate} · {provider === 'APISH_TRANSFERMARKT_DATED' ? 'via API.SH' : <><a href="https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11">minmaxxxer / Hugging Face</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {locale === 'en' ? 'Selected records matched to EA IDs, shown in euros.' : 'Registros selecionados, associados aos IDs EA e apresentados em euros.'}</>}
     </small>
   }
   if (value != null && (provider === 'INDIEAPIS_FOTMOB_DATED' || provider === 'INDIEAPIS_TRANSFERMARKT_DATED')) {
@@ -28,7 +28,7 @@ export default function EstimatedValueNote({ provider, value, required = false, 
   }
   const dataset = provider && historicalSources[provider]
   if (dataset && value != null) return <small className="estimatedValueNote" style={{display:'block'}}>
-    {locale === 'en' ? 'External historical reference' : 'Referência histórica externa'} · Transfermarkt via <a href={dataset[1]}>{dataset[0]}</a> · {provider === 'DCARIBOU_TRANSFER_HISTORY_MARKET_REFERENCE' ? <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · {valuationDate ?? (locale === 'en' ? 'individual valuation date unknown' : 'data individual desconhecida')}. {locale === 'en' ? 'Selected records matched to EA IDs and formatted in EUR.' : 'Registros selecionados, associados aos IDs EA e apresentados em EUR.'}
+    {locale === 'en' ? 'External historical reference' : 'Referência histórica externa'} · Transfermarkt via <a href={dataset[1]}>{dataset[0]}</a> · {provider === 'DCARIBOU_TRANSFER_HISTORY_MARKET_REFERENCE' ? <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · {valuationDate ?? (locale === 'en' ? 'individual valuation date unknown' : 'data individual desconhecida')}. {locale === 'en' ? 'Selected records matched to EA IDs and formatted in euros.' : 'Registros selecionados, associados aos IDs EA e apresentados em euros.'}
   </small>
   const reference = liveFootballReferenceNotice(provider, value, locale)
   if (reference) return <small className="estimatedValueNote" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 400 }}>{reference}</small>

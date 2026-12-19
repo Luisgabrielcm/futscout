@@ -1,3 +1,4 @@
+import { formatCurrency } from "../utils/formatCurrency"
 import type { ManualEconomic } from "../services/adminEconomic.server"
 import type { ResearchEconomic } from "../services/researchEconomicRead.server"
 import type { ClausePayload } from "./adminEconomic"
@@ -63,6 +64,6 @@ export function publicContractUntil(overlay: PublicEconomicOverlay | undefined, 
 export function publicClause(overlay: PublicEconomicOverlay | undefined, locale: "pt" | "en") {
   const clause = overlay?.clause
   if (clause?.status === "YES" && clause.amount && clause.currency)
-    return new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-GB", { style: "currency", currency: clause.currency }).format(Number(clause.amount))
+    return formatCurrency(Number(clause.amount), locale, clause.currency)
   return clause?.status === "NO" ? locale === "pt" ? "Sem cláusula" : "No clause" : "—"
 }

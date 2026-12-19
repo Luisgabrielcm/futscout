@@ -44,7 +44,7 @@ for (const locale of ["pt", "en"] as const) test(`${locale}: profile zeros three
   const html = renderToStaticMarkup(createElement(Header, { player, locale, wage, economicOverlay: economic,
     fixedSalary: { title: "Synthetic REAL alternate wage", value: "888888", detail: "Synthetic REAL detail", sourceUrl: "https://example.invalid/real-wage" } }))
   assert.match(html, /data-game-economics="free-agent-zeroed"/)
-  assert.equal((html.match(/€0/g) ?? []).length, 2)
+  assert.equal((html.match(/€ 0/g) ?? []).length, 2)
   assert.match(html, /<dd>0<\/dd>/)
   assert.doesNotMatch(html, /123[.,]456|888888|2031|98[.,]765[.,]432|Synthetic REAL|real-wage/)
   assert.match(html, /765[.,]432/)
@@ -57,7 +57,7 @@ test("cards preserve REAL wages while GAME cards ignore every wage source", () =
   for (const transferContext of ["GAME", "REAL"] as const) {
     const html = renderToStaticMarkup(createElement(Card, { ...player, club: "Legacy", wage, transferContext,
       salary: { amount: 888888, currency: "EUR", period: "week", source: "Synthetic REAL wage source", nature: "OBSERVED", publicationAllowed: true } }))
-    if (transferContext === "GAME") { assert.match(html, /free-agent-zeroed/); assert.match(html, /€0/); assert.doesNotMatch(html, /123[.,]456|888[.,]888|Synthetic REAL/)}
+    if (transferContext === "GAME") { assert.match(html, /free-agent-zeroed/); assert.match(html, /€ 0/); assert.doesNotMatch(html, /123[.,]456|888[.,]888|Synthetic REAL/)}
     else { assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /123[.,]456/) }
   }
 })
@@ -79,6 +79,6 @@ test("comparison zeros only GAME wages and preserves market value and input reco
   const before = structuredClone(inputs)
   const html = renderToStaticMarkup(createElement(Comparison, { players: [...inputs] }))
   assert.equal((html.match(/data-game-economics="free-agent-zeroed"/g) ?? []).length, 1)
-  assert.match(html, /€0/); assert.match(html, /123\.456/); assert.match(html, /765\.432/)
+  assert.match(html, /€ 0/); assert.match(html, /123\.456/); assert.match(html, /765\.432/)
   assert.deepEqual(inputs, before)
 })

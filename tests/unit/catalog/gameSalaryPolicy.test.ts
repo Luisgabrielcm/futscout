@@ -38,7 +38,7 @@ test("retirement zeros GAME salary while preserving stored REAL remuneration and
   const before = structuredClone({ selected, wage, economic })
   const html = renderToStaticMarkup(createElement(Header, { player: selected, locale: "pt", wage, economicOverlay: economic }))
   assert.match(html, /data-game-salary="zeroed"/)
-  assert.match(html, /€0/)
+  assert.match(html, /€ 0/)
   assert.doesNotMatch(html, /123[.,]456/)
   assert.match(html, /2031/)
   assert.match(html, /765[.,]432/)

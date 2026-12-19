@@ -7,7 +7,7 @@ import { Prisma } from "../../../app/generated/prisma/client"
 import * as mapper from "../../../mappers/mapDatabasePlayer"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 
@@ -49,7 +49,7 @@ function contractFixture(row: mapper.DatabasePlayer) {
       "next/link": link,
       "./PlayerImage": () => null,
       "./PlayerActions": () => null,
-      "../../utils/formatCurrency": { formatCurrency },
+      "../../utils/formatCurrency": { formatCurrency, formatPublishedMoney },
     },
   )
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>(
@@ -86,7 +86,7 @@ test('keeper without outfield groups crosses the real catalogue mapper and card'
 
 for (const scenario of [
   { name: "valid persisted values", potential: 94, form: "Excelente", marketValue: BigInt(145_000_000),
-    expectedPotential: "94", expectedMarket: "€145M" },
+    expectedPotential: "94", expectedMarket: "€ 145.000.000" },
   { name: "true nulls without overall/form/value fallback", potential: null, form: null, marketValue: null,
     expectedPotential: "—", expectedMarket: "—" },
   { name: "observed zero is retained by the positive publication policy", potential: 0, form: "Normal", marketValue: BigInt(0),

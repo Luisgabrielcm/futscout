@@ -166,7 +166,7 @@ test("verified salary and real club never overwrite the EA context; zero remains
   } }))
   assert.match(html, /EA fixture/)
   assert.match(html, /Confirmed current club<\/dt><dd>Real fixture/)
-  assert.match(html, /Weekly salary<\/dt><dd>€1,000/)
+  assert.match(html, /Weekly salary<\/dt><dd>€ 1,000/)
   assert.match(html, /Shirt number<\/dt><dd>0/)
 })
 

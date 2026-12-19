@@ -1,3 +1,4 @@
+import { formatCurrency } from "../utils/formatCurrency"
 import type { VerifiedSalary } from "../types/playerCareer"
 import { localeTags, type Locale } from "./i18n"
 import { visualText } from "./i18n/visualRevision"
@@ -7,7 +8,7 @@ export function displaySalary(salary: VerifiedSalary | null | undefined, locale:
       typeof salary.source !== "string" || !salary.source.trim() ||
       !Number.isFinite(salary.amount) || salary.amount < 0 || salary.amount > Number.MAX_SAFE_INTEGER ||
       !Intl.supportedValuesOf("currency").includes(salary.currency) || !["week", "year"].includes(salary.period)) return null
-  return `${new Intl.NumberFormat(localeTags[locale], { style: "currency", currency: salary.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(salary.amount)} / ${visualText(locale, salary.period)}`
+  return `${formatCurrency(salary.amount, locale, salary.currency)} / ${visualText(locale, salary.period)}`
 }
 
 // Profile labels already state the weekly period. Annual values retain their unit.

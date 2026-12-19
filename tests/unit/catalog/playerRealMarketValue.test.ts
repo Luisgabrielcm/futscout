@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { Prisma } from "../../../app/generated/prisma/client"
 import { economicMarketValueReadSelect } from "../../../lib/economicData/read"
@@ -39,15 +40,13 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
 }
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: persisted selected value reaches real-life page without public provenance or economic or EA mixing`, async () => {
+  test(`${locale}: persisted selected value reaches real-life page with source details and independent economics`, async () => {
     const { section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
-    assert.match(section, locale === "pt" ? /Estimado/ : /Estimated/)
-    assert.match(section, locale === "pt" ? /2\.500\.000,00/ : /2,500,000\.00/)
-    assert.match(section, /EUR/)
-    assert.doesNotMatch(section, /€3M/)
-    assert.doesNotMatch(section, /Live Football|<time/)
-    assert.doesNotMatch(section, /OVR|EA FC|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
+    assert.match(section, locale === "pt" ? /€ 2\.500\.000<details><summary>Fonte da avaliação/ : /€ 2,500,000<details><summary>Valuation source/)
+    assert.match(section, locale === "pt" ? /Estimativa de valor de mercado da fonte/ : /Provider market value estimate/)
+    assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time/)
+    assert.doesNotMatch(section, /OVR|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
   })
 
   test(`${locale}: explicit null and unselected/legacy values remain unavailable without fallback`, async () => {
@@ -104,4 +103,20 @@ test("an explicitly selected zero remains unavailable under the positive-value p
   const { section } = await rendered("en", [zero])
   assert.match(section, /—/)
   assert.doesNotMatch(section, /EUR|Live Football/)
+})
+
+
+test("the market amount has no estimate badge and its source can be opened in both languages", () => {
+  const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
+  const value = { marketValue: 2500000, marketCurrency: "EUR", marketValueReadState: "READY" as const,
+    economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-01-02T00:00:00.000Z" } }
+  for (const locale of ["pt", "en"] as const) {
+    const html = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, salary: "€ 500", salaryEstimated: true }))
+    assert.match(html, locale === "pt" ? /€ 2\.500\.000<details><summary>Fonte da avaliação/ : /€ 2,500,000<details><summary>Valuation source/)
+    const market = html.match(/<dt id="real-market-title">[\s\S]*?<\/dd>/)?.[0]
+    assert.ok(market)
+    assert.match(market, /LIVE_FOOTBALL/)
+    assert.doesNotMatch(market, /realEconomicQualifier/)
+    assert.equal((html.match(/realEconomicQualifier/g) ?? []).length, 1)
+  }
 })

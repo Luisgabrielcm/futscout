@@ -9,11 +9,11 @@ import type { VerifiedSalary } from "../../../types/playerCareer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 
 const { default: Career } = loadCatalogModule<typeof import("../../../app/components/PlayerCareer")>("app/components/PlayerCareer.tsx", {})
 const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", {
-  "./PlayerActions": () => null, "../../utils/formatCurrency": { formatCurrency },
+  "./PlayerActions": () => null, "../../utils/formatCurrency": { formatCurrency, formatPublishedMoney },
 })
 const observed: VerifiedSalary = {
   amount: 1234.56, currency: "EUR", period: "week", source: "Synthetic public salary source",
@@ -82,7 +82,7 @@ for (const locale of ["pt", "en"] as const) {
       ...mapDatabasePlayer(catalogPlayer()), club: "Fixture club", locale,
       careerEconomicCells: careerEconomicCellsForCard,
     }))
-    const expected = locale === "pt" ? "€ 600.962" : "€600,962"
+    const expected = locale === "pt" ? "€ 600.962" : "€ 600,962"
     assert.ok(html.includes(`<strong>${expected}</strong>`))
     assert.doesNotMatch(html, /EA SPORTS FC 27|\/semana|\/week/)
   })

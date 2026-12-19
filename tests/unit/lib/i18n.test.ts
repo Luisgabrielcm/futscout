@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { dictionaries, t } from "../../../lib/i18n"
 import { isLocale, parseLocale, preferredLocale, localizedHref, switchLanguageHref, localePreferenceCookie } from "../../../lib/i18n/config"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
@@ -217,11 +217,11 @@ test("favorites and comparison use the same persisted identities across both loc
   assert.deepEqual([...data.keys()].sort(), [COMPARISON_KEY, FAVORITES_KEY].sort())
 })
 test("currency respects locale while preserving zero and existing million rounding", () => {
-  assert.equal(formatCurrency(12345, "pt"), "€12.345")
-  assert.equal(formatCurrency(12345, "en"), "€12,345")
+  assert.equal(formatCurrency(12345, "pt"), "€ 12.345")
+  assert.equal(formatCurrency(12345, "en"), "€ 12,345")
   for (const locale of ["pt", "en"] as const) {
-    assert.equal(formatCurrency(0, locale), "€0")
-    assert.equal(formatCurrency(145000000, locale), "€145M")
+    assert.equal(formatCurrency(0, locale), "€ 0")
+    assert.equal(formatCurrency(145000000, locale), locale === "pt" ? "€ 145.000.000" : "€ 145,000,000")
   }
 })
 test("dates have stable UTC meaning and explicit invalid/absent fallback", () => {
@@ -241,4 +241,14 @@ test("heuristic analysis translates templates without changing conditions, count
     assert.deepEqual(en[key], pt[key].map((text) => text in dictionaries.en ? dictionaries.en[text as keyof typeof dictionaries.en] : text))
   }
   assert.equal(JSON.stringify(player), snapshot)
+})
+
+test("preserves currencies, precision, weekly units and unknown values in economic displays", () => {
+  assert.equal(formatCurrency(80000000, "pt"), "€ 80.000.000")
+  assert.equal(formatCurrency(1234.5, "en", "USD"), "USD 1,234.5")
+  assert.equal(formatPublishedMoney("EUR\u00a080.000.000,00", "pt"), "€ 80.000.000")
+  assert.equal(formatPublishedMoney("€3,500.50 / week", "en"), "€ 3,500.5 / week")
+  assert.equal(formatPublishedMoney("EUR 12,35", "pt"), "€ 12,35")
+  assert.equal(formatPublishedMoney("USD 1,400,000.00", "en"), "USD 1,400,000")
+  assert.equal(formatPublishedMoney("—", "pt"), "—")
 })

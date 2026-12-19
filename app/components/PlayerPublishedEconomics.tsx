@@ -1,3 +1,4 @@
+import { formatPublishedMoney } from "../../utils/formatCurrency"
 import { RealEconomicSummary } from "./PlayerRealMarketValue"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { readRealEconomicGapReference, readReviewedRealClub } from '../../services/realEconomicGapReferences.server'
@@ -34,7 +35,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const externalMarket = missingMarket ? reviewedRealMarketCell(reviewed, confirmedRealClub, locale) : null
   const confirmedClause = reviewedRealClauseCell(reviewed, confirmedRealClub, locale)
   const confirmedSalary = reviewedRealSalaryCell(reviewed, confirmedRealClub, locale)
-  const externalDisplay = externalMarket && <><CareerEconomicValue cell={externalMarket} />
+  const externalDisplay = externalMarket && <><CareerEconomicValue locale={locale} cell={externalMarket} />
     <small className="careerEconomicSource"><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small></>
   const hasReferences = !!confirmedClause || !!confirmedSalary || Object.values(references).some(Boolean)
   if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} marketReference={externalDisplay} /> : null
@@ -69,12 +70,13 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const marketReference = missingMarket ? live.market : null
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
-  const salaryValue = cells.salary ? <CareerEconomicValue compact={cells.salary === trusted.salary && !cells.salary.sourceUrl} weekly cell={cells.salary} /> : withoutWeeklyUnit(wage?.value) ?? originalSalary?.value ?? "—"
-  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
-  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} cell={cells.clause} />
+  const wageDisplay = withoutWeeklyUnit(wage?.value ?? originalSalary?.value)
+  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} compact={cells.salary === trusted.salary && !cells.salary.sourceUrl} weekly cell={cells.salary} /> : wageDisplay ? formatPublishedMoney(wageDisplay, locale) : "—"
+  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
+  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? publicClause(economic, locale) : <CareerEconomicValue locale={locale} compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
-    marketReference={externalDisplay ?? (marketReference && <CareerEconomicValue cell={marketReference} />)}
-    salary={cells.salary ? salaryValue : withoutWeeklyUnit(wage?.value ?? originalSalary?.value) ?? "—"} contract={contractValue} clause={clauseValue}
+    marketReference={externalDisplay ?? (marketReference && <CareerEconomicValue locale={locale} cell={marketReference} />)}
+    salary={salaryValue} contract={contractValue} clause={clauseValue}
     salaryEstimated={!retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")} />
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>

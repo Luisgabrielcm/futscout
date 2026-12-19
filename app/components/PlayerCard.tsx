@@ -12,6 +12,7 @@ import Link from "next/link"
 
 import {
   formatCurrency,
+  formatPublishedMoney,
 } from "../../utils/formatCurrency"
 
 import PlayerImage from "./PlayerImage"
@@ -106,7 +107,7 @@ export default function PlayerCard({ locale = "pt",
   const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
   const careerSalary = freeAgent ? undefined : careerEconomicCells?.salary?.value
   const salaryValue = careerSalary ?? (zeroSalary ? formatCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
-  const compactSalary = withoutWeeklyUnit(salaryValue)
+  const compactSalary = withoutWeeklyUnit(formatPublishedMoney(salaryValue, locale))
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -204,7 +205,7 @@ export default function PlayerCard({ locale = "pt",
           <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
             <strong className="marketValue">{freeAgent ? formatCurrency(0, locale) : marketValue !== null ? formatCurrency(marketValue, locale)
               : transferContext === "REAL" && reviewedRealMarket ?
-                <span title={reviewedRealMarket.source}>{reviewedRealMarket.value}</span> : "—"}</strong>
+                <span title={reviewedRealMarket.source}>{formatPublishedMoney(reviewedRealMarket.value, locale)}</span> : "—"}</strong>
           </div>
           <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong title={transferContext === "REAL" ? careerEconomicCells?.salary?.source : undefined}>{compactSalary ?? salaryValue}</strong></p>
         </div>
