@@ -40,12 +40,12 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
 }
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: persisted selected value reaches real-life page with source details and independent economics`, async () => {
+  test(`${locale}: persisted selected value reaches real-life page with a source note and independent economics`, async () => {
     const { section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
-    assert.match(section, locale === "pt" ? /€ 2\.500\.000<details><summary>Fonte da avaliação/ : /€ 2,500,000<details><summary>Valuation source/)
-    assert.match(section, locale === "pt" ? /Estimativa de valor de mercado da fonte/ : /Provider market value estimate/)
-    assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time/)
+    assert.match(section, locale === "pt" ? /€ 2,5M<small/ : /€ 2\.5M<small/)
+    assert.match(section, locale === "pt" ? /Estimativa da fonte/ : /Provider estimate/)
+    assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time|<details/)
     assert.doesNotMatch(section, /OVR|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
   })
 
@@ -82,7 +82,7 @@ for (const locale of ["pt", "en"] as const) {
       assert.equal(player?.realMarketValue?.marketValue, 1234.56)
       assert.equal(player?.realMarketValue?.marketCurrency, currency)
       assert.match(section, new RegExp(currency))
-      assert.match(section, locale === "pt" ? /1\.234,56/ : /1,234\.56/)
+      assert.match(section, locale === "pt" ? /1,2K/ : /1\.2K/)
       assert.doesNotMatch(section, /EUR|€/)
       assert.doesNotMatch(section, /Live Football|<time/)
     }
@@ -106,17 +106,31 @@ test("an explicitly selected zero remains unavailable under the positive-value p
 })
 
 
-test("the market amount has no estimate badge and its source can be opened in both languages", () => {
+test("the Real market amount is compact and its estimate source is visible without disclosure", () => {
   const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
   const value = { marketValue: 2500000, marketCurrency: "EUR", marketValueReadState: "READY" as const,
     economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-01-02T00:00:00.000Z" } }
   for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, salary: "€ 500", salaryEstimated: true }))
-    assert.match(html, locale === "pt" ? /€ 2\.500\.000<details><summary>Fonte da avaliação/ : /€ 2,500,000<details><summary>Valuation source/)
+    assert.match(html, locale === "pt" ? /€ 2,5M<small/ : /€ 2\.5M<small/)
     const market = html.match(/<dt id="real-market-title">[\s\S]*?<\/dd>/)?.[0]
     assert.ok(market)
     assert.match(market, /LIVE_FOOTBALL/)
-    assert.doesNotMatch(market, /realEconomicQualifier/)
+    assert.doesNotMatch(market, /realEconomicQualifier|<details|<summary/)
     assert.equal((html.match(/realEconomicQualifier/g) ?? []).length, 1)
   }
+})
+
+test("Real monetary references compact only the amount and keep the accessible source", () => {
+  const { default: EconomicValue } = loadCatalogModule<typeof import("../../../app/components/CareerEconomicValue")>("app/components/CareerEconomicValue.tsx", {})
+  const cell = { value: "EUR 1.500.000,00 / semana", source: "Referência Game", sourceUrl: "https://example.invalid/source" }
+  const html = renderToStaticMarkup(createElement(EconomicValue, { cell, locale: "pt", compactAmount: true, weekly: true }))
+  assert.match(html, /€ 1,5M<\/span>/)
+  assert.match(html, /href="https:\/\/example\.invalid\/source">Referência Game<\/a>/)
+  assert.doesNotMatch(html, /semana/)
+  assert.equal(cell.value, "EUR 1.500.000,00 / semana")
+  const full = renderToStaticMarkup(createElement(EconomicValue, { cell, locale: "pt", weekly: true }))
+  assert.match(full, /€ 1\.500\.000<\/span>/)
+  const unknown = renderToStaticMarkup(createElement(EconomicValue, { cell: null, locale: "en", compactAmount: true }))
+  assert.match(unknown, /<span class="careerEconomicAmount">—<\/span><\/span>$/)
 })
