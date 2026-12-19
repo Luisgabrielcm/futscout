@@ -665,12 +665,12 @@ export const getPlayerBySlug = cache(async function getPlayerBySlug(
 ======================================== */
 
 async function selectFeaturedPlayerIds(): Promise<string[]> {
-  const [elite, badForm, bargainIds, prospectIds] = await Promise.all([
-    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ sort: "overall-desc", pageSize: 8 })),
-    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, { featured: "form" })),
-    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, { featured: "bargain" })),
-    prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 })),
-  ])
+  // Each query joins the selected roster. Avoid reserving four pooled connections
+  // at once during a cold start, when profile verification also needs the pool.
+  const elite = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ sort: "overall-desc", pageSize: 8 }))
+  const badForm = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, { featured: "form" }))
+  const bargainIds = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, { featured: "bargain" }))
+  const prospectIds = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 }))
   // Rank by the original four sources, but hydrate each player and its relations once.
   return Array.from(new Set([
     ...elite,
