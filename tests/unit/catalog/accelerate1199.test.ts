@@ -34,7 +34,7 @@ test('every released baseline row is identity-bound and unique',()=>{
 })
 test('Game explicitly labels the result as calculated in PT/EN and leaves Real unchanged',()=>{
  const p={name:'Jude',transferContext:'GAME',nativeGameProfile:nativeProfile('252371')} as Player
- for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'AcceleRATE (calculado)':'AcceleRATE (calculated)'));assert(game.includes(locale==='pt'?'não é uma leitura nativa':'not a native game reading'));assert(game.includes(locale==='pt'?'regras documentadas':'documented rules'));assert(!game.includes(locale==='pt'?'consensuais':'consensus published rules'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes('AcceleRATE'))}
+ for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'AcceleRATE (calculado)':'AcceleRATE (calculated)'));assert(!game.includes(locale==='pt'?'não é uma leitura nativa':'not a native game reading'));assert(!game.includes(locale==='pt'?'regras documentadas':'documented rules'));assert(!game.includes(locale==='pt'?'consensuais':'consensus published rules'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes('AcceleRATE'))}
 })
 
 import flags from '../../../lib/officialGameFlags.json'

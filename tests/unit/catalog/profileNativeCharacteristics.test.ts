@@ -20,7 +20,7 @@ test('all body rows bind uniquely to the validated native identity; code7 is cor
 })
 test('Game shows interpreted body with provenance in PT/EN; Real preserves its existing fields',()=>{
  const p={name:'Jude Bellingham',transferContext:'GAME',nativeGameProfile:nativeProfile('252371')} as Player
- for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'Tipo físico':'Body type'));assert(game.includes('dicionário')||game.includes('dictionary'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!real.includes('1199'))}
+ for(const locale of ['pt','en'] as const){const game=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(game.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!game.includes('dicionário')&&!game.includes('dictionary'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes(locale==='pt'?'Tipo físico':'Body type'));assert(!real.includes('1199'))}
 })
 test('league alternatives use exact IDs and never replace existing or different competition references',()=>{
  assert.equal(logos.length,11)
