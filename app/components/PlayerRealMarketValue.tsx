@@ -1,4 +1,5 @@
-import IndieMarketSource from "./IndieMarketSource"
+import { marketSourceNote } from "./IndieMarketSource"
+import MarketValueInformation from "./MarketValueInformation"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
 import type { ReactNode } from "react"
@@ -26,15 +27,16 @@ export default function PlayerRealMarketValue({ locale, value, compact = false }
   const currency = value?.marketCurrency
   const amount = value?.marketValueReadState === "READY" && typeof currency === "string" &&
     Intl.supportedValuesOf("currency").includes(currency) ? value.marketValue : null
-  const source = amount !== null ? value?.economicMarketValue : null
+  const source = amount !== null ? value?.economicMarketValue : undefined
   const formatted = amount === null || !currency ? "—" : formatCompactCurrency(amount, locale, currency)
-  const sourceNote = <IndieMarketSource source={source ?? undefined} value={amount} locale={locale} />
-  if (compact) return <>{formatted}{sourceNote}</>
+  const sourceInfo = <MarketValueInformation locale={locale}>
+    {marketSourceNote({ source, value: amount, locale })}
+  </MarketValueInformation>
+  if (compact) return <>{formatted}{sourceInfo}</>
   return <section className="profileSection" data-domain="real" aria-labelledby="real-market-title">
     <span className="sectionEyebrow">{playerExperienceText(locale, "realContext")}</span>
     <h2 id="real-market-title">{playerExperienceText(locale, "marketValue")}</h2>
-    <strong className="playerMarketValue">{formatted}</strong>
-    {sourceNote}
+    <strong className="playerMarketValue">{formatted}{sourceInfo}</strong>
     {amount === null && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
   </section>
 }

@@ -40,10 +40,10 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
 }
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: persisted selected value reaches real-life page with a source note and independent economics`, async () => {
+  test(`${locale}: persisted selected value reaches real-life page with source information and independent economics`, async () => {
     const { section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
-    assert.match(section, locale === "pt" ? /€ 2,5M<small/ : /€ 2\.5M<small/)
+    assert.match(section, locale === "pt" ? /€ 2,5M<span class="marketValueInformation"/ : /€ 2\.5M<span class="marketValueInformation"/)
     assert.match(section, locale === "pt" ? /Estimativa da fonte/ : /Provider estimate/)
     assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time|<details/)
     assert.doesNotMatch(section, /OVR|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
@@ -106,16 +106,18 @@ test("an explicitly selected zero remains unavailable under the positive-value p
 })
 
 
-test("the Real market amount is compact and its estimate source is visible without disclosure", () => {
+test("the Real market amount is compact with an accessible source icon", () => {
   const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
   const value = { marketValue: 2500000, marketCurrency: "EUR", marketValueReadState: "READY" as const,
     economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-01-02T00:00:00.000Z" } }
   for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, salary: "€ 500", salaryEstimated: true }))
-    assert.match(html, locale === "pt" ? /€ 2,5M<small/ : /€ 2\.5M<small/)
+    assert.match(html, locale === "pt" ? /€ 2,5M<span class="marketValueInformation"/ : /€ 2\.5M<span class="marketValueInformation"/)
     const market = html.match(/<dt id="real-market-title">[\s\S]*?<\/dd>/)?.[0]
     assert.ok(market)
     assert.match(market, /LIVE_FOOTBALL/)
+    assert.match(market, /<button[^>]+aria-label="(?:Informações sobre o valor de mercado|Market value information)"[^>]+popovertarget="([^"]+)"[\s\S]*?id="\1"[^>]+popover="auto"/i)
+    assert.doesNotMatch(market.split('popover="auto"')[0], /LIVE_FOOTBALL|Estimativa da fonte|Provider estimate/)
     assert.doesNotMatch(market, /realEconomicQualifier|<details|<summary/)
     assert.equal((html.match(/realEconomicQualifier/g) ?? []).length, 1)
   }
@@ -133,4 +135,11 @@ test("Real monetary references compact only the amount and keep the accessible s
   assert.match(full, /€ 1\.500\.000<\/span>/)
   const unknown = renderToStaticMarkup(createElement(EconomicValue, { cell: null, locale: "en", compactAmount: true }))
   assert.match(unknown, /<span class="careerEconomicAmount">—<\/span><\/span>$/)
+})
+
+test("an absent market value has no empty icon or popover", () => {
+  const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
+  const html = renderToStaticMarkup(createElement(RealEconomicSummary, { locale: "pt", value: undefined }))
+  assert.match(html, /<dt id="real-market-title">Valor de mercado<\/dt><dd>—<\/dd>/)
+  assert.doesNotMatch(html, /marketValueInformation|popover/)
 })

@@ -24,7 +24,8 @@ import { gamePreliminaryMarketAmount } from '../../lib/preliminaryMarket'
 import { openFootballMarketReleases, openFootballDataLicense } from '../../lib/openFootballMarket'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
-import IndieMarketSource from "./IndieMarketSource"
+import { marketSourceNote } from "./IndieMarketSource"
+import MarketValueInformation from "./MarketValueInformation"
 import { confirmedEconomicFreeAgent, freeAgentContractLabel, publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
@@ -97,6 +98,11 @@ export default function PlayerHeader({ locale = "pt",
       {formatCurrency(reference.amount, locale, currency)}{field === 'WAGE_WEEKLY' ? (locale === 'pt' ? ' por semana' : ' per week') : ''}
     </small>
   }
+  const marketAmount = player.marketValue ?? managerMarketAmount ?? externalMarket ?? preliminaryMarket
+  const nativeMarket = careerMoney?.MARKET_VALUE
+  const marketValue = freeAgent ? formatCurrency(0, locale) : marketAmount !== null ? formatCurrency(marketAmount, locale) :
+    scouting ? formatCurrency(scouting.displayedXvt, locale, scouting.currency) :
+    nativeMarket && !nativeMarket.releaseClauseAbsent ? formatCurrency(nativeMarket.amount, locale, nativeMarket.currency) : '—'
   const secondary = getBestProfileSecondary(player)
   const positions = secondary ? [player.position, secondary] : [player.position]
   return (
@@ -190,12 +196,8 @@ export default function PlayerHeader({ locale = "pt",
         <dl className="careerFields" data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined} aria-label={visualText(locale, "economicData")} style={{ gridColumn: "1 / -1" }}>
           <div>
             <dt>{visualText(locale, "marketValue")}</dt>
-            <dd className="playerHeaderMarketValue">{freeAgent ? formatCurrency(0, locale) : player.marketValue !== null
-              ? formatCurrency(player.marketValue, locale)
-              : managerMarketAmount !== null ? formatCurrency(managerMarketAmount, locale)
-              : externalMarket !== null ? formatCurrency(externalMarket, locale)
-              : preliminaryMarket !== null ? formatCurrency(preliminaryMarket, locale)
-              : scouting ? null : "—"}{nativeMoney('MARKET_VALUE', player.marketValue)}
+            <dd className="playerHeaderMarketValue">{marketValue}<MarketValueInformation locale={locale}>
+              {nativeMoney('MARKET_VALUE', undefined)}
               {managerMarket && managerMarketAmount !== null && <small className="careerEconomicSource" data-career-manager-market-eur={managerMarketAmount}>
                 {locale === 'pt' ? 'Estimativa externa' : 'External estimate'} · <a href={managerMarket.sourceUrl}>FC Career Manager</a> · {managerMarket.squadDate} · build {managerMarket.sourceBuild}
               </small>}
@@ -206,8 +208,8 @@ export default function PlayerHeader({ locale = "pt",
                 {locale === 'pt' ? 'Estimativa preliminar FutScout · baixa confiança' : 'Preliminary FutScout estimate · low confidence'}
               </small>}
               {scoutingMoney('MARKET_VALUE')}
-              {!freeAgent && <IndieMarketSource source={player.economicMarketValue} value={player.marketValue} locale={locale} />}
-            </dd>
+              {!freeAgent && marketSourceNote({ source: player.economicMarketValue, value: player.marketValue, locale })}
+            </MarketValueInformation></dd>
           </div>
             <div><dt>{visualText(locale, "weeklySalary")}</dt><dd data-game-salary={!selectedGame && zeroSalary ? "zeroed" : undefined}>{selectedGame ? <CareerEconomicValue locale={locale} compact weekly cell={gameCells.salary} /> : zeroSalary ? formatCurrency(0, locale) : publishedWage ? formatPublishedMoney(withoutWeeklyUnit(publishedWage.value) ?? publishedWage.value, locale) : "—"}
             {nativeMoney('WAGE_WEEKLY', selectedGame?.salary?.amount)}

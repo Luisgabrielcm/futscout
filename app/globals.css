@@ -606,6 +606,15 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .careerEconomicValue, .careerEconomicAmount, .careerEconomicSource { display: block; min-width: 0; overflow-wrap: anywhere; }
 .careerEconomicValue { line-height: 1.5; }
 .careerEconomicAmount { font-variant-numeric: tabular-nums; }
+.marketValueInformation { display: inline-flex; align-items: center; block-size: 1em; margin-inline-start: 4px; vertical-align: middle; }
+.marketValueInfoButton { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--beige-light); cursor: pointer; }
+.marketValueInfoButton > span { display: grid; place-items: center; width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 50%; font: 600 10px/1 var(--font-sans); }
+.marketValueInfoButton:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.marketValueInfoPopover { inset: auto 12px 12px auto; margin: 0; max-width: min(320px, calc(100vw - 24px)); padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--beige-light); font: 400 13px/1.5 var(--font-sans); overflow-wrap: anywhere; }
+.marketValueInfoPopover > * + * { margin-top: 6px; }
+@supports (position-area: bottom) {
+  .marketValueInfoPopover { inset: auto; position-area: bottom span-left; position-try-fallbacks: flip-block, flip-inline; }
+}
 @media (max-width: 430px) {
   .playerHeader .careerFields, .playerCareer .careerFields { grid-template-columns: minmax(0, 1fr); }
 }

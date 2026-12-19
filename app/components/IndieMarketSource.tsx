@@ -2,7 +2,7 @@ import type { Locale } from '../../lib/i18n'
 import type { Player } from '../../types/player'
 import EstimatedValueNote from './EstimatedValueNote'
 
-export default function IndieMarketSource({ source, value, locale }: {
+export function marketSourceNote({ source, value, locale }: {
   source?: Player['economicMarketValue']
   value: number | null
   locale: Locale
