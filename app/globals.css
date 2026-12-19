@@ -578,7 +578,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .playersPagination > :last-child { justify-self: end; }
 .paginationStatus { color: var(--beige-light); text-align: center; font-size: 14px; }
 .paginationCompact { display: none; }
-.cardPositions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; padding-right: 52px; }
+.cardPositions { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 5px; min-width: 0; min-block-size: 59px; }
 .cardPositions .playerPositionSecondary { font-size: 10px; }
 .cardClub { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
 .cardClubBadge { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; display: inline-grid; place-items: center; }
@@ -3758,7 +3758,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 }
 
 /* Local favorites and two-player comparison. */
-.playerCard > .playerCardLink { display: block; color: inherit; }
+.playerCard > .playerCardLink { display: flex; flex: 1; flex-direction: column; color: inherit; }
 .playerActions { margin-bottom: 16px; font-size: 12px; overflow-wrap: anywhere; }
 .playerActionButtons, .comparisonSelection { display: flex; flex-wrap: wrap; gap: 8px; }
 .playerActionButtons button, .comparisonSelection button {
@@ -4029,7 +4029,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 
 /* Shared rich cards. The expanded main link and contextual links are siblings. */
 .clubSquadList { grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr)); gap: 14px; }
-.clubSquadPlayer { position: relative; isolation: isolate; padding: 16px; background: radial-gradient(ellipse at top right, #1c392244, transparent 60%), #0b130e; border-radius: 16px; }
+.clubSquadPlayer { display: flex; flex-direction: column; position: relative; isolation: isolate; padding: 16px; background: radial-gradient(ellipse at top right, #1c392244, transparent 60%), #0b130e; border-radius: 16px; }
 .clubSquadPlayer:hover, .clubSquadPlayer:focus-within { border-color: #416b4d; }
 .clubSquadIdentity { gap: 12px; }
 .clubSquadIdentity::after { content: ""; position: absolute; inset: 0; border-radius: 16px; z-index: 1; }
@@ -4041,7 +4041,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .clubSquadContext a { position: relative; z-index: 2; border-radius: 5px; min-height: 28px; display: inline-flex; align-items: center; }
 .squadPositions { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 5px; }
 .positionChip { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 10px; font-weight: 700; }
-.clubSquadPlayer dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.clubSquadPlayer dl { margin-top: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 .clubSquadPlayer dt { font-size: 9px; letter-spacing: .2px; }
 .clubSquadPlayer dd { font-size: 15px; }
 .clubSquadPlayer dl > div:first-child dd { color: var(--green); font-size: 20px; }
@@ -4124,7 +4124,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .brandAssetFallback-league { border-radius: 50%; }
 .brandAssetFallbackIcon { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 .comparisonClub { justify-content: center; }
-.playerCard { align-self: start; padding: 16px 16px 10px; }
+.playerCard { display: flex; flex-direction: column; align-self: stretch; padding: 16px 16px 10px; }
 .playerCard .playerPhotoArea { margin-top: 8px; }
 .playerCard .playerPhotoGlow { width: 120px; height: 120px; }
 .playerCard .playerIdentity { margin-top: 10px; }
@@ -4160,7 +4160,8 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 .playerCardMetrics > :is(div, p) {
   display: flex;
@@ -4178,6 +4179,8 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 }
 .playerCardMetrics span { margin: 0; color: var(--gray); font-size: 10px; }
 .playerCardMetrics strong { font: 700 18px/1.2 var(--font-sans); }
+.cardMoney { white-space: nowrap; }
+.playerCardMetrics .cardMoney > span { color: inherit; font: inherit; }
 
 .similarPlayersStrip {
   display: grid;

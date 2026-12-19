@@ -58,7 +58,7 @@ test("cards preserve REAL wages while GAME cards ignore every wage source", () =
     const html = renderToStaticMarkup(createElement(Card, { ...player, club: "Legacy", wage, transferContext,
       salary: { amount: 888888, currency: "EUR", period: "week", source: "Synthetic REAL wage source", nature: "OBSERVED", publicationAllowed: true } }))
     if (transferContext === "GAME") { assert.match(html, /free-agent-zeroed/); assert.match(html, /€ 0/); assert.doesNotMatch(html, /123[.,]456|888[.,]888|Synthetic REAL/)}
-    else { assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /123[.,]456/) }
+    else { assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /€ 123[.,]5K/) }
   }
 })
 

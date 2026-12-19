@@ -61,9 +61,9 @@ for (const locale of ["pt", "en"] as const) {
     }
     assert.match(html, /OVR EA/)
     assert.match(html, /<dd>92<\/dd>/)
-    assert.match(html, /<dd>€ 80\.000\.000<\/dd>/)
+    assert.match(html, /<dd><span class="cardMoney">€ 80M<\/span><\/dd>/)
     assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd>€ 0<\/dd>/)
+    assert.match(html, /<dd><span class="cardMoney">€ 0<\/span><\/dd>/)
     assert.match(html, /<dd>—<\/dd>/)
     assert.match(html, locale === "pt" ? /playerPositionSecondary">MC<\/span>/ : /playerPositionSecondary">CM<\/span>/)
     assert.match(html, locale === "pt" ? /playerPositionSecondary">VOL<\/span>/ : /playerPositionSecondary">CDM<\/span>/)

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { dictionaries, t } from "../../../lib/i18n"
 import { isLocale, parseLocale, preferredLocale, localizedHref, switchLanguageHref, localePreferenceCookie } from "../../../lib/i18n/config"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
-import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
+import { formatCompactCurrency, formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
@@ -47,7 +47,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(html.includes(t(locale, "Potencial")))
     assert.ok(!html.includes(t(locale, "Forma")))
     assert.ok(html.includes(locale === "pt" ? "Salário" : "Salary"))
-    assert.ok(html.includes(formatCurrency(12345, locale)))
+    assert.ok(html.includes(formatCompactCurrency(12345, locale)))
     assert.ok(html.includes('href="/' + locale + '/jogadores/' + player.slug + '"'))
   })
 
@@ -251,4 +251,19 @@ test("preserves currencies, precision, weekly units and unknown values in econom
   assert.equal(formatPublishedMoney("EUR 12,35", "pt"), "€ 12,35")
   assert.equal(formatPublishedMoney("USD 1,400,000.00", "en"), "USD 1,400,000")
   assert.equal(formatPublishedMoney("—", "pt"), "—")
+})
+
+test("card money uses localized K and M and preserves full-profile formatting", () => {
+  for (const [amount, compact] of [[220000000, "€ 220M"], [200000000, "€ 200M"],
+    [600000, "€ 600K"], [25000, "€ 25K"], [500, "€ 500"], [0, "€ 0"]] as const) {
+    assert.equal(formatCompactCurrency(amount, "pt"), compact)
+    assert.equal(formatCompactCurrency(amount, "en"), compact)
+  }
+  assert.equal(formatCompactCurrency(1500000, "pt"), "€ 1,5M")
+  assert.equal(formatCompactCurrency(1500000, "en"), "€ 1.5M")
+  assert.equal(formatCompactCurrency("EUR 1.500.000,00", "pt"), "€ 1,5M")
+  assert.equal(formatCompactCurrency("USD 25,000 / year", "en"), "USD 25K / year")
+  assert.equal(formatCompactCurrency("—", "en"), "—")
+  assert.equal(formatCurrency(1500000, "pt"), "€ 1.500.000")
+  assert.equal(formatCurrency(1500000, "en"), "€ 1,500,000")
 })

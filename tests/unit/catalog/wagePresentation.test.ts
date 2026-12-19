@@ -35,13 +35,13 @@ for (const locale of ["pt", "en"] as const) {
     const weekly = { ...observed, amount: 95000, currency: "GBP" }
     const annual = { ...weekly, period: "year" as const }
     const { profile, card } = render(weekly)
-    const expected = locale === "pt" ? "£ 95.000" : "£95,000"
+    const expected = locale === "pt" ? "GBP 95.000" : "GBP 95,000"
     const weeklyLabel = locale === "pt" ? "Salário semanal" : "Weekly salary"
-    assert.ok(card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected}</strong>`))
+    assert.ok(card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong class="cardMoney">GBP 95K</strong>`))
     assert.ok(profile.includes(`<dt>${weeklyLabel}</dt><dd>${expected}</dd>`))
     assert.doesNotMatch(card, /\/\s*(?:semana|week)|Synthetic public salary source/)
     assert.doesNotMatch(profile, /Synthetic public salary source/)
-    assert.ok(render(annual).card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected} / ${locale === "pt" ? "ano" : "year"}</strong>`))
+    assert.ok(render(annual).card.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong class="cardMoney">GBP 95K / ${locale === "pt" ? "ano" : "year"}</strong>`))
     assert.ok(displaySalary({ ...observed, amount: 0 }, locale))
   })
 
@@ -67,7 +67,7 @@ for (const locale of ["pt", "en"] as const) {
     const expected = locale === "pt" ? "€ 629.383" : "€ 629,383"
     for (const { wage } of cases) {
       const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale, wage }))
-      assert.ok(html.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong>${expected}</strong>`))
+      assert.ok(html.includes(`<span>${locale === "pt" ? "Salário" : "Salary"}</span> <strong class="cardMoney">${locale === "pt" ? "€ 629,4K" : "€ 629.4K"}</strong>`))
       assert.doesNotMatch(html, /\/\s*(?:semana|week)|example\.invalid|FootyStats/)
       assert.equal(wagePresentation(wage, player.id, locale)?.value, `${expected}/${locale === "pt" ? "semana" : "week"}`)
     }
@@ -82,8 +82,8 @@ for (const locale of ["pt", "en"] as const) {
       ...mapDatabasePlayer(catalogPlayer()), club: "Fixture club", locale,
       careerEconomicCells: careerEconomicCellsForCard,
     }))
-    const expected = locale === "pt" ? "€ 600.962" : "€ 600,962"
-    assert.ok(html.includes(`<strong>${expected}</strong>`))
+    const expected = "€ 601K"
+    assert.ok(html.includes(`<strong class="cardMoney">${expected}</strong>`))
     assert.doesNotMatch(html, /EA SPORTS FC 27|\/semana|\/week/)
   })
 
@@ -94,7 +94,7 @@ for (const locale of ["pt", "en"] as const) {
       { ...observed, source: "" }]) {
       assert.equal(displaySalary(candidate, locale), null)
       const { profile, card } = render(candidate)
-      assert.match(card, /<p class="cardSalary">[^]*?<strong>—<\/strong><\/p>/)
+      assert.match(card, /<p class="cardSalary">[^]*?<strong class="cardMoney">—<\/strong><\/p>/)
       for (const html of [profile, card]) assert.doesNotMatch(html, /1[.,]234|Synthetic public salary source/)
     }
   })

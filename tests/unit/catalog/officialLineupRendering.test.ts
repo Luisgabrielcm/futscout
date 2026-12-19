@@ -19,7 +19,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /Home fixture × Away fixture/); assert.match(html, /Test competition/); assert.match(html, /4-3-3/)
     assert.match(html, /Source 1/); assert.match(html, locale === "pt" ? /Sem associação ao catálogo/ : /Not linked to the catalogue/)
     assert.match(html, new RegExp(`href="/${locale}/jogadores/local-2"`))
-    assert.match(html, /<dd>0<\/dd>/); assert.match(html, /<dd>€ 0<\/dd>/); assert.match(html, /<dd>—<\/dd>/)
+    assert.match(html, /<dd>0<\/dd>/); assert.match(html, /<dd><span class="cardMoney">€ 0<\/span><\/dd>/); assert.match(html, /<dd>—<\/dd>/)
     assert.doesNotMatch(html, /xiMarker|API_FOOTBALL_KEY|Escalação FutScout|FutScout XI/)
   })
   test(`${locale}: absent lineup keeps explicitly non-official FutScout fallback`, () => {

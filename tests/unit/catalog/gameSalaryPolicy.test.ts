@@ -51,7 +51,7 @@ test("cards keep REAL salary and club label; GAME zero never rewrites membership
   for (const transferContext of ["GAME", "REAL"] as const) {
     const html = renderToStaticMarkup(createElement(Card, { ...player, club: "Original club", transferContexts, transferContext, wage }))
     if (transferContext === "GAME") { assert.match(html, /data-game-salary="zeroed"/); assert.doesNotMatch(html, /123[.,]456/) }
-    else { assert.doesNotMatch(html, /data-game-salary="zeroed"/); assert.match(html, /123[.,]456/) }
+    else { assert.doesNotMatch(html, /data-game-salary="zeroed"/); assert.match(html, /€ 123[.,]5K/) }
   }
 })
 

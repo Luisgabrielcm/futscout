@@ -86,7 +86,7 @@ test('keeper without outfield groups crosses the real catalogue mapper and card'
 
 for (const scenario of [
   { name: "valid persisted values", potential: 94, form: "Excelente", marketValue: BigInt(145_000_000),
-    expectedPotential: "94", expectedMarket: "€ 145.000.000" },
+    expectedPotential: "94", expectedMarket: "€ 145M" },
   { name: "true nulls without overall/form/value fallback", potential: null, form: null, marketValue: null,
     expectedPotential: "—", expectedMarket: "—" },
   { name: "observed zero is retained by the positive publication policy", potential: 0, form: "Normal", marketValue: BigInt(0),
@@ -122,7 +122,7 @@ for (const scenario of [
       assert.ok(html.includes(`<span>Potencial</span><strong>${scenario.expectedPotential}</strong>`))
       assert.doesNotMatch(html, /Forma|OVR FUTSCOUT/)
       assert.ok(html.includes(`<span>Salário</span> <strong>—</strong>`))
-      assert.ok(html.includes(`<strong class="marketValue">${scenario.expectedMarket}</strong>`))
+      assert.ok(html.includes(`<strong class="marketValue cardMoney">${scenario.expectedMarket}</strong>`))
       assert.doesNotMatch(html, /TENDÊNCIA|NaN|undefined/)
       assert.doesNotMatch(html, /Dados estatísticos estimados|Estimated statistical data|estimatedValueNote/)
     }

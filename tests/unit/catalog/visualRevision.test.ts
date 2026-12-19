@@ -140,7 +140,7 @@ test("card renders only real unique positions, localized labels and nationality,
   assert.match(html, /Nationality/)
   assert.match(html, /Germany/)
   assert.doesNotMatch(html, /National team|\/week|\/year/)
-  assert.match(html, /Salary<\/span> <strong>—<\/strong>/)
+  assert.match(html, /Salary<\/span> <strong class="cardMoney">—<\/strong>/)
   assert.equal(displayPosition("GOL", "en"), "GK")
   assert.equal(displayPosition("ZAG", "pt"), "ZAG")
   assert.equal(displayPosition("unknown", "en"), "unknown")
@@ -169,7 +169,7 @@ test("salary is independent, sourced, finite and explicitly weekly or annual; mi
   const player = mapDatabasePlayer(catalogPlayer({ marketValue: BigInt(9000000) }))
   const html = renderToStaticMarkup(React.createElement(Card, { ...player, club: null, salary, locale: "en" }))
   assert.match(html, /<span>Salary<\/span>/)
-  assert.match(html, /1,000/)
+  assert.match(html, /€ 1K/)
   assert.doesNotMatch(html, /\/ week|synthetic verified fixture/)
 })
 test("career distinguishes catalog club from confirmed club and does not invent absent data", () => {
