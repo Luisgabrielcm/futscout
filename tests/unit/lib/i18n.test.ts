@@ -253,7 +253,7 @@ test("preserves currencies, precision, weekly units and unknown values in econom
   assert.equal(formatPublishedMoney("—", "pt"), "—")
 })
 
-test("card money uses localized K and M and preserves full-profile formatting", () => {
+test("compact money uses localized K, M and B and preserves full currency formatting", () => {
   for (const [amount, compact] of [[220000000, "€ 220M"], [200000000, "€ 200M"],
     [600000, "€ 600K"], [25000, "€ 25K"], [500, "€ 500"], [0, "€ 0"]] as const) {
     assert.equal(formatCompactCurrency(amount, "pt"), compact)
@@ -266,4 +266,27 @@ test("card money uses localized K and M and preserves full-profile formatting", 
   assert.equal(formatCompactCurrency("—", "en"), "—")
   assert.equal(formatCurrency(1500000, "pt"), "€ 1.500.000")
   assert.equal(formatCurrency(1500000, "en"), "€ 1,500,000")
+})
+
+
+test("compact money promotes rounded values at each unit boundary", () => {
+  for (const [amount, pt, en] of [
+    [999.994, "€ 999,99", "€ 999.99"],
+    [999.995, "€ 1K", "€ 1K"],
+    [999_949, "€ 999,9K", "€ 999.9K"],
+    [999_950, "€ 1M", "€ 1M"],
+    [999_949_999, "€ 999,9M", "€ 999.9M"],
+    [999_950_000, "€ 1B", "€ 1B"],
+    [1_000_000_000, "€ 1B", "€ 1B"],
+    [1_500_000_000, "€ 1,5B", "€ 1.5B"],
+    [-999_950_000, "€ -1B", "€ -1B"],
+  ] as const) {
+    assert.equal(formatCompactCurrency(amount, "pt"), pt)
+    assert.equal(formatCompactCurrency(amount, "en"), en)
+  }
+  assert.equal(formatCompactCurrency("EUR 1.000.000.000,00", "pt"), "€ 1B")
+  assert.equal(formatCompactCurrency("€ 1,000,000,000.00", "en"), "€ 1B")
+  assert.equal(formatCompactCurrency("€ 1.000M", "pt"), "€ 1B")
+  assert.equal(formatCompactCurrency("USD 1,000K / week", "en"), "USD 1M / week")
+  assert.equal(formatCompactCurrency("EUR 1,5B", "pt"), "€ 1,5B")
 })
