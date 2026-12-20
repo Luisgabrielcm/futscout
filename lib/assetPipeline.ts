@@ -135,6 +135,11 @@ function permittedAssetUrl(reference: AssetReference, policy: AssetPublicationPo
     return publicationEnabled && riskAcceptanceComplete ? (source ? source.deliveryPath : sourceUrl) : null
   }
   if (reference.rightsStatus === "REMOTE_ONLY") return sourceUrl
+  if (storageUrl && /^\/(?:brand-assets|ea-fc27)\//.test(storageUrl) && /^[a-f0-9]{64}$/.test(reference.contentHash ?? "")) {
+    const versioned = new URL(storageUrl, "https://local.invalid")
+    versioned.searchParams.set("v", reference.contentHash!)
+    return versioned.pathname + versioned.search
+  }
   return storageUrl ?? sourceUrl
 }
 

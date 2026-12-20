@@ -11617,5 +11617,49 @@
       "height": 256,
       "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
     }
+  },
+  "shared": {
+    "GAME:club:2c9f2fac-c529-42d2-ac7f-03de47776248": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "2c9f2fac-c529-42d2-ac7f-03de47776248",
+      "evidence": "native",
+      "source": "/ea-fc27/clubs/114577.png",
+      "sha256": "273652b789f90d98dd99ed9b51ab2fb66123e8bcf20bed91ba47c78459fdd065",
+      "sampleEaId": "71341",
+      "sampleSlug": "dario-torrico-71341",
+      "src": "/ea-fc27/clubs/114577.png?v=273652b789f90d98dd99ed9b51ab2fb66123e8bcf20bed91ba47c78459fdd065",
+      "sourceUrl": "https://drop-assets.ea.com/images/6F6oYpLwAnSjmTOnDJ4G4T/3e8d7dcd87fb2bef4db6f43615b15f41/l114577.png",
+      "eaId": "114577"
+    },
+    "GAME:league:1d38344f-6be3-4e93-81c1-074ea2d90738": {
+      "context": "GAME",
+      "kind": "league",
+      "entityId": "1d38344f-6be3-4e93-81c1-074ea2d90738",
+      "evidence": "supplier",
+      "source": "/brand-assets/league-alternatives/division-profesional-bolivia-2026.png",
+      "sha256": "85061ea08c0b1ee59fe135d6cead0074853fd19568eda67d8858e0be77d3c04a",
+      "sampleEaId": "71341",
+      "sampleSlug": "dario-torrico-71341",
+      "src": "/brand-assets/league-alternatives/division-profesional-bolivia-2026.png?v=85061ea08c0b1ee59fe135d6cead0074853fd19568eda67d8858e0be77d3c04a",
+      "sourceUrl": "https://bol.1xbet.tv/"
+    },
+    "GAME:flag:218": {
+      "context": "GAME",
+      "kind": "flag",
+      "entityId": "218",
+      "evidence": "native",
+      "source": "/ea-fc27/flags/218.png",
+      "sha256": "dabb2c53e1be13db96ac6dc5800bb60b63f3a214098fcee7603f178a0c139808",
+      "sampleEaId": "82902",
+      "sampleSlug": "ajak-riak-82902",
+      "src": "/ea-fc27/flags/218.png?v=dabb2c53e1be13db96ac6dc5800bb60b63f3a214098fcee7603f178a0c139808",
+      "sourceUrl": "/ea-fc27/ATTRIBUTION.json",
+      "eaId": "218",
+      "aliases": [
+        "South Sudan",
+        "Sudão do Sul"
+      ]
+    }
   }
 }

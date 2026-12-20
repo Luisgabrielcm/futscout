@@ -35,7 +35,7 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
 
 export const getLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
   const league = await readCatalogueQuery(() => prisma.league.findUnique({ where: { slug }, select: leagueSelect }))
-  if (!league || league._count.clubs === 0) return null
+  if (!league) return null
   const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context, leagueIds: [league.id] }))
   return { ...league, asset: assets.leagues.get(league.id) ?? null }
 })

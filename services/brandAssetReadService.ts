@@ -6,6 +6,7 @@ import { OFFICIAL_LEAGUE_SOURCES, selectBrandIdentities } from "../lib/brackBran
 import { PUNJAB_SOURCE } from "../lib/punjabBrandSource"
 import { officialGameClubAsset } from "../lib/officialGameVisuals"
 import { publishedGameBrand } from "../lib/sharedCatalogueVisuals"
+import { gameLeagueAlternative } from "../lib/gameLeagueAlternatives"
 
 export type BrandAssetMaps = Readonly<{
   clubs: ReadonlyMap<string, AssetReference>
@@ -107,8 +108,26 @@ export async function getBrandAssetsForEntities(input: Readonly<{
   if(input.context === 'GAME'){
     for(const [kind, ids, target] of [['club',clubIds,clubs],['league',leagueIds,leagues]] as const){
       for(const id of ids){
-        const asset=publishedGameBrand(kind,id) ?? (kind === 'club' && !target.has(id) ? officialGameClubAsset({id}) : null)
-        if(asset)target.set(id,asset)
+        const published = publishedGameBrand(kind,id)
+        if (published) {
+          target.set(id, published)
+          continue
+        }
+        if (target.has(id)) continue
+        if (kind === 'club') {
+          const crest = officialGameClubAsset({id})
+          if (crest) target.set(id, crest)
+          continue
+        }
+        const alternative = gameLeagueAlternative(id)
+        if (!alternative) continue
+        const logo = normalizeAssetReference({
+          identity: { entityType: 'league', provider: 'fc27-reviewed-visual', providerEntityId: id, assetType: 'LOGO' },
+          entityId: id, sourceUrl: alternative.sourceUrl, storageUrl: alternative.src,
+          contentHash: alternative.sha256, version: 1, fetchedAt: alternative.verifiedAt,
+          rightsStatus: 'APPROVED', displayPolicy: 'DISPLAY_ALLOWED', status: 'ACTIVE',
+        }, publicationPolicy)
+        if (logo) target.set(id, logo)
       }
     }
   }

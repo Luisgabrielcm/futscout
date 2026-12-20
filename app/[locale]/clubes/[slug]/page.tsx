@@ -8,7 +8,6 @@ import { getLatestOfficialClubLineup } from "../../../../services/officialLineup
 import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../../lib/playerCatalogParams"
 import { clubText, CLUB_TABS, SQUAD_SORTS } from "../../../../lib/i18n/clubExperience"
 import { directoryHref } from "../../../../lib/directoryCatalogParams"
-import { gameLeagueAlternative } from "../../../../lib/gameLeagueAlternatives"
 import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../components/ClubExperience"
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
@@ -53,7 +52,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} logoUrl={context !== "REAL" ? gameLeagueAlternative(club.league.id, Boolean(displayedLeague.asset))?.src : undefined} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
+        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>

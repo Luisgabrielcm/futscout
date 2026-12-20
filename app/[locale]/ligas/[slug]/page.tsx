@@ -1,4 +1,3 @@
-import { gameLeagueAlternative } from "../../../../lib/gameLeagueAlternatives"
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
@@ -44,7 +43,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
     <DirectoryNav locale={locale} />
     <Link href={directoryHref(localizedHref(locale, "/ligas"), { membershipContext })} className="backButton">{t(locale, "← Todas as ligas")}</Link>
     <header className="playersPageHeader directoryHeader">
-      <LeagueLogo locale={locale} name={league.name} logoUrl={membershipContext !== "REAL" ? gameLeagueAlternative(league.id, Boolean(league.asset))?.src : undefined} asset={league.asset} size="large" />
+      <LeagueLogo locale={locale} name={league.name} asset={league.asset} size="large" />
       <div><h1>{league.name}</h1>{country && <p>{countryHref ? <Link href={countryHref} className="countryNavigationLink" prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
         <p>{clubs.total} {t(locale, "clubes cadastrados")}</p>
       </div>

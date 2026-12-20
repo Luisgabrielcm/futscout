@@ -42,11 +42,20 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     },
   })
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
-  const selectedClubs = await selectedClubBindings(rows)
+  const [selectedClubs, joint] = await Promise.all([
+    selectedClubBindings(rows),
+    jointReadConfiguration(globalThis.process?.env)
+      ? (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(row => row.externalId))
+      : Promise.resolve(new Map()),
+  ])
+  const jointClubs = [...joint.values()].flatMap(selection => {
+    const club = selection.views.game?.playingClub as import("../lib/jointTransferContexts").BoundClub | undefined
+    return club ? [club] : []
+  })
   const [assets, manual, research, native] = await Promise.all([
     getBrandAssetsForEntities({ context: "GAME",
-      clubIds: [...rows.flatMap(row => row.club?.id ? [row.club.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.id ? [club.id] : [])],
-      leagueIds: [...rows.flatMap(row => row.club?.league?.id ? [row.club.league.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.league?.id ? [club.league.id] : [])],
+      clubIds: [...rows.flatMap(row => row.club?.id ? [row.club.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.id ? [club.id] : []), ...jointClubs.map(club => club.id)],
+      leagueIds: [...rows.flatMap(row => row.club?.league?.id ? [row.club.league.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.league?.id ? [club.league.id] : []), ...jointClubs.flatMap(club => club.league ? [club.league.id] : [])],
     }),
     readManualEconomics(rows.map(row => row.id)),
     readResearchEconomics(rows.map(row => row.id)),
@@ -59,7 +68,6 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const { readFC27EconomicBatch } = await import("./fc27EconomicRead.server")
     fc27 = await withPrismaReadOnly(prisma, tx => readFC27EconomicBatch(tx, rows.map(row => row.id), "GAME"))
   }
-  const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(r => r.externalId)) : new Map()
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)
     if (!row) return []
@@ -67,6 +75,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const gameRosterMembership = selectedRosterMembership(game)
     const selectedClub = game?.club && selectedClubs.get(game.club.eaId)
     const jointGame = joint.get(row.externalId ?? "")?.views.game
+    const displayedJointClub = jointGame?.playingClub as import("../lib/jointTransferContexts").BoundClub | undefined
     const league = game?.club ? (selectedClub ? selectedClub.league : null) : game?.gameFreeAgent || jointGame && jointGame.clubState !== "CLUB"
       ? null : jointGame ? jointGame.playingClub && "league" in jointGame.playingClub ? (jointGame.playingClub as import("../lib/jointTransferContexts").BoundClub).league : null : row.club?.league
     const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
@@ -92,7 +101,8 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),
       nationality: game?.gameNationality ?? row.nationality,
-      clubAsset: joint.get(row.externalId ?? "")?.views.game?.playingClub ? officialGameClubAsset(joint.get(row.externalId ?? "")!.views.game!.playingClub!) : row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
+      clubAsset: displayedJointClub ? assets.clubs.get(displayedJointClub.id) ?? null
+        : !jointGame && row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
       secondaryPosition: game?.position ? game.positions[0] ?? null : row.secondaryPosition,
       secondaryPositions: game?.position ? game.positions : row.secondaryPositions,
       image: row.imageUrl ?? officialGamePortrait(row.externalId??undefined,row.dateOfBirth?.toISOString().slice(0,10))?.src ?? undefined, baseOverall: game?.overall ?? row.officialOverall,
