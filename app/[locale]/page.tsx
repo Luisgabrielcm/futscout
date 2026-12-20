@@ -133,6 +133,9 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
             )}
           </div>
         </section>
+        <footer className="mutedText">
+          <Link href={localizedHref(locale, "/creditos")}>{locale === "pt" ? "Créditos e licenças" : "Credits and licences"}</Link>
+        </footer>
       </main>
     </div>
   )

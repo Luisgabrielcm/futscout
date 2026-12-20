@@ -14,10 +14,10 @@ import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
 import { gameLeagueAlternative } from '../../lib/gameLeagueAlternatives'
 import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
 import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
-import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity, TeamProvenance } from "./PlayerTeamDetails"
+import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
 
 
-export default function PlayerGameTeams({ locale, player, provenance = false }: { locale: Locale; player: Player; provenance?: boolean }) {
+export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
   const pt = locale === "pt"
   const selectedClub = player.eaAvailability && player.nativeGameProfile?.gameClub
   const isFreeAgent = confirmedEconomicFreeAgent(player, "GAME")
@@ -35,8 +35,7 @@ export default function PlayerGameTeams({ locale, player, provenance = false }: 
   const recoveredCrest = recoveredClubCrest(club && 'id' in club ? club.id : undefined,Boolean(sameClub && (player.club?.imageUrl || player.club?.asset)))
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
   const leagueAlternative = gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(sameClub && player.leagueAsset))
-  const leagueCredit = leagueAlternative ?? (player.leagueAsset?.identity.provider === 'fc27-reviewed-visual'
-    ? gameLeagueAlternative(league?.id ?? (sameClub ? player.leagueId : undefined)) : undefined)
+
   const editorialLogo = leagueAlternative?.src ?? editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
   const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
   const baselineTeams = nativeNationalTeams1199(player.nativeGameProfile, game)
@@ -64,12 +63,6 @@ export default function PlayerGameTeams({ locale, player, provenance = false }: 
     }
   })
 
-
-  if (provenance) return <>
-    <TeamProvenance locale={locale} club={clubName} teams={national} />
-    {recoveredCrest && <p>{pt ? "Escudo" : "Crest"} · {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></p>}
-    {leagueCredit?.attribution && <p>{leagueCredit.attribution} · <a href={leagueCredit.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueCredit.licenseUrl}>{leagueCredit.license}</a></p>}
-  </>
 
   return <section className="profileSection gameTeams" aria-labelledby="game-teams-title">
     <h2 id="game-teams-title">{pt ? "Onde joga e posições" : "Teams and positions"}</h2>

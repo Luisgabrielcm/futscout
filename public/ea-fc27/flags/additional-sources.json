@@ -1,67 +1,17 @@
 {
-  "edition": "FC27",
-  "origin": "Previously exported native resources; no new extraction or conversion",
-  "context": "Game only",
+  "attribution": "EA SPORTS FC",
   "assets": [
     {
-      "eaId": "135",
       "name": "São Tomé e Príncipe",
-      "src": "/ea-fc27/flags/135.png",
-      "sha256": "91fabcb369fb8791dae9a89b70fd73d483cbd4b4ea47b36310d6c1be21a9f4f3",
-      "width": 512,
-      "height": 512,
-      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
-      "aliases": [
-        "São Tomé e Príncipe",
-        "Sao Tome and Principe",
-        "São Tomé and Príncipe"
-      ],
-      "visualValidation": "Native flag visually confirmed",
-      "rights": "OWNER_CONFIRMED_EA_GRAPHICS_SCOPE",
-      "affectedBaselinePlayers": 1,
-      "nativeResource": "data/ui/imgAssets/flags512x512/light/data/ui/imgAssets/flags512x512/light/f_135.dds"
+      "src": "/ea-fc27/flags/135.png"
     },
     {
-      "eaId": "215",
       "name": "New Caledonia",
-      "src": "/ea-fc27/flags/215.png",
-      "sha256": "df6aa6923126068d9e493f1a5f5a8f79f50314866bd3fe6c114a8f2f10092fbc",
-      "width": 512,
-      "height": 512,
-      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
-      "aliases": [
-        "New Caledonia",
-        "Nova Caledônia",
-        "Nova Caledónia"
-      ],
-      "visualValidation": "French tricolour is the actual EA resource for native nation215; not a Kanak flag or a general Real alias",
-      "rights": "OWNER_CONFIRMED_EA_GRAPHICS_SCOPE",
-      "affectedBaselinePlayers": 1,
-      "nativeResource": "data/ui/imgAssets/flags512x512/light/data/ui/imgAssets/flags512x512/light/f_215.dds"
+      "src": "/ea-fc27/flags/215.png"
     },
     {
-      "eaId": "88",
       "name": "Puerto Rico",
-      "src": "/ea-fc27/flags/88.png",
-      "sha256": "e58d068b7cf30c5ac3bea33eda3781fc545a098ca2d3a1c552767f611e6e7a6a",
-      "width": 512,
-      "height": 512,
-      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
-      "aliases": [
-        "Puerto Rico",
-        "Porto Rico"
-      ],
-      "visualValidation": "Native flag visually confirmed",
-      "rights": "OWNER_CONFIRMED_EA_GRAPHICS_SCOPE",
-      "affectedBaselinePlayers": 2,
-      "nativeResource": "data/ui/imgAssets/flags512x512/light/data/ui/imgAssets/flags512x512/light/f_88.dds"
-    }
-  ],
-  "withheld": [
-    {
-      "eaId": "213",
-      "name": "Chinese Taipei",
-      "reason": "The actual local f_213 texture is a generic grey rectangle; not a national flag"
+      "src": "/ea-fc27/flags/88.png"
     }
   ]
 }

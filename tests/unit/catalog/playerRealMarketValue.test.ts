@@ -32,7 +32,7 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
     "../../../../../services/playerRealLifeService": { getPlayerRealLifeBySlug: async () => player },
     "../../../../components/PlayerRealLifeHeader": loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {}).default,
   })
-  const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "synthetic-player" }) }))
+  const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "synthetic-player" }), searchParams: Promise.resolve({ economy: "sources" }) }))
   assert.equal(queries, 1)
   const section = html.match(/data-economic-field="marketValue">([\s\S]*?)<\/div>/)?.[1]
   assert.ok(section)
@@ -40,11 +40,11 @@ async function rendered(locale: "pt" | "en", economicCurrents: unknown[], extra:
 }
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: persisted selected value reaches real-life page with source information and independent economics`, async () => {
+  test(`${locale}: legacy provenance URL renders the real-life profile and its selected values`, async () => {
     const { html, section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
     assert.match(section, locale === "pt" ? /€ 2,5M<\/dd>/ : /€ 2\.5M<\/dd>/)
-    assert.match(html, /<footer class="playerSourcesFooter">/)
+    assert.doesNotMatch(html, /playerSourcesFooter|Proveniência dos dados|Data provenance|economy=sources/)
     assert.doesNotMatch(html, /Estimativa da fonte|Provider estimate|economicDetails/)
     assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time|<details/)
     assert.doesNotMatch(section, /OVR|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
@@ -107,7 +107,7 @@ test("an explicitly selected zero remains unavailable under the positive-value p
 })
 
 
-test("the Real summary omits provenance and passes it to the secondary view on request", () => {
+test("the Real summary exposes only public fields even when rendered through the header callback", () => {
   const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
   const value = { marketValue: 2500000, marketCurrency: "EUR", marketValueReadState: "READY" as const,
     economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-01-02T00:00:00.000Z" } }
@@ -118,18 +118,17 @@ test("the Real summary omits provenance and passes it to the secondary view on r
     assert.equal((header.match(/class="economicValue"/g) ?? []).length, 4)
     assert.doesNotMatch(header, /LIVE_FOOTBALL|Fonte|Source|<small|<details|<button|<a /)
     assert.doesNotMatch(html, /economicDetails|LIVE_FOOTBALL/)
-    const source = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, renderHeader: (_, details) => details }))
-    assert.match(source, /LIVE_FOOTBALL/)
-    assert.doesNotMatch(source, /economicSummary|<details/)
+    const viaHeader = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, salary: "€ 500", renderHeader: summary => summary }))
+    assert.equal(viaHeader, html)
   }
 })
 
-test("Real monetary references compact only the amount and keep the accessible source", () => {
+test("Real monetary references keep the amount and omit source details", () => {
   const { default: EconomicValue } = loadCatalogModule<typeof import("../../../app/components/CareerEconomicValue")>("app/components/CareerEconomicValue.tsx", {})
   const cell = { value: "EUR 1.500.000,00 / semana", source: "Referência Game", sourceUrl: "https://example.invalid/source" }
   const html = renderToStaticMarkup(createElement(EconomicValue, { cell, locale: "pt", weekly: true }))
   assert.match(html, /€ 1,5M<\/span>/)
-  assert.match(html, /href="https:\/\/example\.invalid\/source">Referência Game<\/a>/)
+  assert.doesNotMatch(html, /example\.invalid|Referência Game/)
   assert.doesNotMatch(html, /semana/)
   assert.equal(cell.value, "EUR 1.500.000,00 / semana")
   const full = renderToStaticMarkup(createElement(EconomicValue, { cell, locale: "pt" }))

@@ -8,10 +8,9 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
-import type { SelectedPlayer } from "../../types/playerSelection"
-import PlayerCard from "./PlayerCard"
+import type { ReactNode } from "react"
 
-export default function FavoritesView({ locale = "pt", requested, players }: { locale?: Locale; requested: string[]; players: SelectedPlayer[] }) {
+export default function FavoritesView({ locale = "pt", requested, availableSlugs, children }: { locale?: Locale; requested: string[]; availableSlugs: string[]; children?: ReactNode }) {
   const { slugs, ready, toggle } = usePlayerSelections("favorites")
   const router = useRouter()
   const target = localizedHref(locale, playersHref("/favoritos", slugs))
@@ -24,10 +23,10 @@ export default function FavoritesView({ locale = "pt", requested, players }: { l
     <h2>{t(locale, "Nenhum favorito ainda")}</h2><p>{t(locale, "Use ☆ Favoritar nos cards para salvar jogadores neste navegador.")}</p>
     <Link href={localizedHref(locale, "/jogadores")} className="backButton">{t(locale, "Explorar jogadores")}</Link>
   </div>
-  const missing = slugs.filter((slug) => !players.some((player) => player.slug === slug))
+  const missing = slugs.filter((slug) => !availableSlugs.includes(slug))
   return <>
     <p className="playersResultsSummary">{slugs.length}/{FAVORITES_LIMIT} {t(locale, "favoritos locais · sem login")}</p>
-    <div className="playersPageGrid">{players.map((player) => <PlayerCard locale={locale} key={player.id} {...player} />)}</div>
+    <div className="playersPageGrid">{children}</div>
     {missing.length > 0 && <div className="playersEmpty">
       <h2>{t(locale, "Jogadores indisponíveis")}</h2>
       <p>{t(locale, "Alguns registros não estão mais disponíveis. Você pode removê-los da lista local.")}</p>

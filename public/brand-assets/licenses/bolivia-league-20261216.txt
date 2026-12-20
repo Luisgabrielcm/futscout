@@ -1,11 +1,2 @@
-FutScout permission scope — Bolivia league identification
-
-The owner reported supplier authorization in response to the question explicitly including the isolated Liga 1XBET.TV / División Profesional 2026 logo supplied by FBF, hosting, cache and commercial identifying display. Owner response: "os fornecedores autorizaram". This attestation was reiterated in subsequent task instructions.
-
-The isolated competition mark was observed on https://bol.1xbet.tv/ beside the separate FBF crest; image alt: "1XBET.TV Liga del fútbol boliviano". Asset: https://bol.1xbet.tv/assets/media/league-provided-218.webp . Download explicitly authorized by owner on 2026-12-16.
-
-This records the owner's authorization attestation; not an independently supplied license letter or an assertion of endorsement. Restricted to informational competition identification in FutScout. No betting functionality, advertising integration, federation-crest substitution or sponsor-only substitute. Attribution: FBF / Liga 1XBET.TV.
-
-Original WebP SHA256 2a3cf3de1895578a6c168e4787429a5a1aca48f2b6459038ebdbd87cec2b5211
-Published PNG SHA256 85061ea08c0b1ee59fe135d6cead0074853fd19568eda67d8858e0be77d3c04a
-Lossless container conversion only; decoded RGBA pixels identical.
+FBF / Liga 1XBET.TV
+https://bol.1xbet.tv/

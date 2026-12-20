@@ -169,7 +169,7 @@ test("active chips and chip removal use applied filters, never the edited draft"
       "../../lib/playerCatalogParams": catalogParams,
     },
   )
-  const tree = Search({ players: [], leagues: [], initialSearch: "applied", initialMinPace: "90" })
+  const tree = Search({ playerCount: 0, leagues: [], initialSearch: "applied", initialMinPace: "90" })
   const chips = elements(tree).find((element) => element.props.className === "activeFilters")
   assert.ok(chips)
   const html = renderToStaticMarkup(chips)

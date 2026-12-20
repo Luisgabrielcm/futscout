@@ -17,10 +17,8 @@ import {
 } from "next/navigation"
 
 import type {
-  Player,
 } from "../../types/player"
 
-import PlayerCard from "./PlayerCard"
 import { parsePlayerCatalogParams, playerCatalogQuery, removePlayerCatalogFilter } from "../../lib/playerCatalogParams"
 
 /* ========================================
@@ -42,9 +40,9 @@ type PlayersSearchProps = {
   economicsEnabled?: boolean
   initialEconomicParams?: EconomicDraft
   jointFilters?: Pick<import("../../lib/playerCatalogParams").GetPlayersParams, "membershipContext" | "currentClub" | "parentClub" | "clubState" | "nationalTeam">
-  catalogContext?: string
   locale?: Locale
-  players: Player[]
+  playerCount: number
+  children?: React.ReactNode
 
   leagues: LeagueOption[]
 
@@ -101,8 +99,8 @@ export default function PlayersSearch({ locale = "pt",
   initialFcIq,
   jointFilters = {},
   economicsEnabled = false, initialEconomicParams = {},
-  catalogContext,
-  players,
+  playerCount,
+  children,
   leagues,
 
   initialSearch = "",
@@ -1290,7 +1288,7 @@ export default function PlayersSearch({ locale = "pt",
       <p
         className="playersResultCount"
       >
-        {players.length}{" "}{t(locale, players.length === 1 ? "jogador" : "jogadores")}{" "}{t(locale, "nesta página")}</p>
+        {playerCount}{" "}{t(locale, playerCount === 1 ? "jogador" : "jogadores")}{" "}{t(locale, "nesta página")}</p>
 
       {/* ====================================
           CARDS
@@ -1299,59 +1297,8 @@ export default function PlayersSearch({ locale = "pt",
       <section
         className="playersPageGrid"
       >
-        {players.length > 0 ? (
-          players.map(
-            (player) => (
-              <PlayerCard locale={locale}
-                transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
-                gameRosterMembership={player.gameRosterMembership}
-                gameSalaryZero={player.gameSalaryZero}
-                id={player.id}
-                wage={player.wage}
-                careerEconomicCells={player.careerEconomicCells}
-                reviewedRealMarket={player.reviewedRealMarket}
-                key={
-                  player.id
-                }
-                slug={
-                  player.slug
-                }
-                catalogContext={catalogContext}
-                name={
-                  player.name
-                }
-                age={
-                  player.age
-                }
-                position={
-                  player.position
-                }
-                club={player.club?.name ?? null}
-                clubAsset={player.club?.asset}
-                nationality={player.nationality}
-                secondaryPosition={player.secondaryPosition}
-                secondaryPositions={player.secondaryPositions}
-                image={
-                  player.image
-                }
-                baseOverall={
-                  player.baseOverall
-                }
-                potential={
-                  player.potential
-                }
-                clubShirtNumber={player.clubShirtNumber}
-                clubShirtRosterVersion={player.clubShirtRosterVersion}
-                league={player.league}
-                leagueAsset={player.leagueAsset}
-                leagueLogoUrl={player.leagueLogoUrl}
-                gameMarketReference={player.gameMarketReference}
-                marketValue={
-                  player.marketValue
-                }
-              />
-            )
-          )
+        {playerCount > 0 ? (
+          children
         ) : (
           <div
             className="playersEmpty"
