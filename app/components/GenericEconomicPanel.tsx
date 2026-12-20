@@ -7,11 +7,11 @@ export default function GenericEconomicPanel({ view, locale }: { view: GenericEc
   const pt = locale === "pt"
   const money = (value: number) => formatCompactCurrency(value, locale)
   return <section className={styles.panel} data-domain="simulation" data-ea-id={view.eaId}
-    data-status="ESTIMATED" data-confidence="LOW" aria-labelledby="game-economic-simulation-title">
+    data-status="ESTIMATED" aria-labelledby="game-economic-simulation-title">
     <header className={styles.header}>
       <div><p className={styles.eyebrow}>FutScout · {pt ? "Modo carreira" : "Career Mode"}</p>
         <h2 id="game-economic-simulation-title">{pt ? "Estimativas para simulação" : "Simulation estimates"}</h2></div>
-      <span className={styles.badge}>ESTIMATED · {pt ? "confiança LOW" : "LOW confidence"}</span>
+      <span className={styles.badge}>{pt ? "Estimado" : "Estimated"}</span>
     </header>
     <dl className={styles.figures}>
       <div><dt>{pt ? "Salário semanal estimado" : "Estimated weekly wage"}</dt>
@@ -22,7 +22,7 @@ export default function GenericEconomicPanel({ view, locale }: { view: GenericEc
       </div>
     </dl>
     <div className={styles.reference} data-domain="game-source-reference">
-      <strong>{pt ? "Contrato no arquivo local" : "Contract in the local file"}: {view.contractReference.endYear} ({pt ? "ano" : "year"})</strong>
+      <strong>{pt ? "Ano contratual de referência" : "Contract reference year"}: {view.contractReference.endYear}</strong>
       <p>{pt ? "Cláusula existente no jogo: desconhecida (UNKNOWN)." : "Existing in-game release clause: unknown (UNKNOWN)."}</p>
     </div>
     <details className={styles.details} data-domain="simulation-hypotheses">

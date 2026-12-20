@@ -103,12 +103,12 @@ test('economic controls render only when released, carry context and include six
     'next/navigation': { usePathname: () => '/en/jogadores', useRouter: () => ({ push: () => {} }) },
     './PlayerCard': () => null,
   })
-  const enabled = renderToStaticMarkup(Search({ players: [], leagues: [], locale: 'en', economicsEnabled: true,
+  const enabled = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en', economicsEnabled: true,
     initialEconomicParams: { economicContext: 'REAL', minWeeklyWage: '100', maxContractYear: '2030' } }))
   assert.match(enabled, /Minimum weekly salary/)
   assert.match(enabled, /<option value="REAL" selected="">Real/)
   for (const field of ['wage', 'contract', 'clause']) for (const direction of ['asc', 'desc']) assert(enabled.includes(`value="${field}-${direction}"`))
   assert.match(enabled, /Minimum weekly salary \(EUR\): 100/)
-  const disabled = renderToStaticMarkup(Search({ players: [], leagues: [], locale: 'en' }))
+  const disabled = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en' }))
   assert.doesNotMatch(disabled, /Minimum weekly salary|value="wage-desc"/)
 })

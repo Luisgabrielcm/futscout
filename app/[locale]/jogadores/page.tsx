@@ -10,6 +10,7 @@ import { fcIqEnabled } from '../../../services/fcIqRead.server'
 import FcIqFilter from '../../components/FcIqFilter'
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
+import CatalogPlayerCards from "../../components/CatalogPlayerCards"
 import CatalogPagination from "../../components/CatalogPagination"
 import JointTransferFilters from "../../components/JointTransferFilters"
 import RecentPlayers from "../../components/RecentPlayers"
@@ -64,9 +65,8 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         initialFcIq={params.fcIq}
         initialEconomicParams={{ economicContext: params.economicContext, minWeeklyWage: String(params.minWeeklyWage ?? ""), maxWeeklyWage: String(params.maxWeeklyWage ?? ""), minContractYear: String(params.minContractYear ?? ""), maxContractYear: String(params.maxContractYear ?? ""), minReleaseClause: String(params.minReleaseClause ?? ""), maxReleaseClause: String(params.maxReleaseClause ?? "") }}
         jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
-        catalogContext={query}
         key={query}
-        players={result.players}
+        playerCount={result.players.length}
         leagues={leagues}
         initialSearch={params.search ?? ""}
         initialPosition={params.position ?? ""}
@@ -85,7 +85,9 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
         initialMinDefending={String(params.minDefending ?? "")}
         initialMinPhysical={String(params.minPhysical ?? "")}
         initialSort={params.sort}
-      />
+      >
+        <CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />
+      </PlayersSearch>
       <CatalogPagination locale={locale} {...result} href={createPageHref} label={t(locale, "Paginação de jogadores")} />
       <RecentPlayers locale={locale} />
     </main>

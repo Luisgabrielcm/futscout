@@ -178,7 +178,7 @@ for (const locale of ["pt", "en"] as const) {
       "../../lib/playerSelections": { FAVORITES_LIMIT: 24, playersHref },
       "./PlayerCard": empty,
     })
-    const html = renderToStaticMarkup(Favorites({ locale, requested: [], players: [] }))
+    const html = renderToStaticMarkup(Favorites({ locale, requested: [], availableSlugs: [], children: null }))
     assert.ok(html.includes(t(locale, "Nenhum favorito ainda")))
     assert.ok(html.includes('href="/' + locale + '/jogadores"'))
   })

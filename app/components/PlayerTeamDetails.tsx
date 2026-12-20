@@ -62,24 +62,3 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
     </div>}
   </div>
 }
-
-export function TeamProvenance({ locale, club, shirt, position, clubSource, teams }: {
-  locale: Locale; club: string; shirt?: TeamField; position?: TeamField; clubSource?: string; teams: readonly NationalTeam[]
-}) {
-  const pt = locale === "pt"
-  const evidence = (name: string, shirt?: TeamField, position?: TeamField, source?: string, url?: string) =>
-    source || shirt?.source || position?.source ? <li key={name}>
-      <strong>{name}</strong>
-      <ul>
-        {source && <li>{url ? <a href={url}>{source}</a> : source}</li>}
-        {shirt?.source && <li>{pt ? "Camisa" : "Shirt"} · {shirt.source}</li>}
-        {position?.source && <li>{pt ? "Posição" : "Position"} · {position.source}</li>}
-      </ul>
-    </li> : null
-
-  const entries = [evidence(club, shirt, position, clubSource && (pt ? "Fonte do vínculo" : "Club source"), clubSource),
-    ...teams.map(team => evidence(team.name, team.shirt, team.position, team.evidence, team.evidenceUrl))].filter(Boolean)
-  return entries.length ? <section className="playerEconomicEvidence">
-    <h2>{pt ? "Onde joga e posições" : "Teams and positions"}</h2><ul>{entries}</ul>
-  </section> : null
-}

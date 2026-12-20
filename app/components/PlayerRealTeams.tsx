@@ -6,10 +6,10 @@ import { getCountryFlag } from "../../lib/countryFlags"
 import ClubLogo from "./ClubLogo"
 import LeagueLogo from "./LeagueLogo"
 import { readReviewedRealClub } from "../../services/realEconomicGapReferences.server"
-import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity, TeamProvenance } from "./PlayerTeamDetails"
+import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
 import { documentedRealNationalRepresentation, realTeamPosition } from "../../lib/playerTeamEvidence"
 import { selectedClubShirt } from "../../lib/nativeFc27Profile"
-export default function PlayerRealTeams({ locale, player, provenance = false }: { locale: Locale; player: PlayerRealLifeProfile; provenance?: boolean }) {
+export default function PlayerRealTeams({ locale, player }: { locale: Locale; player: PlayerRealLifeProfile }) {
   const en = locale === "en"
   const real = player.transferContexts?.real
   const legacy = player.clubContexts?.real
@@ -82,9 +82,6 @@ export default function PlayerRealTeams({ locale, player, provenance = false }: 
   const clubName = club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN
   const shirt = matchShirt ? { value: matchShirt.number, source: matches(matchShirt.date) } : gameShirt === undefined
     ? undefined : { value: gameShirt, source: gameSource }
-
-  if (provenance) return <TeamProvenance locale={locale} club={clubName} shirt={shirt} position={position}
-    clubSource={documentary?.source} teams={national} />
 
   return <section className="profileSection realTeams" aria-labelledby="real-teams-title" data-domain="real">
     <h2 id="real-teams-title">{en ? 'Where they play' : 'Onde joga'}</h2>
