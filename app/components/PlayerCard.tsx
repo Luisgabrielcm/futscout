@@ -1,10 +1,11 @@
 import { t, type Locale } from "../../lib/i18n"
+import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { displayPosition } from "../../lib/i18n/presentation"
 import CountryFlag from "./CountryFlag"
 import { displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
-import { playerProfileHref } from "../../lib/connectedNavigation"
+import { entityHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { confirmedEconomicFreeAgent, zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 
@@ -52,6 +53,7 @@ type PlayerCardProps = {
   salary?: VerifiedSalary | null
 
   club: string | null
+  clubSlug?: string | null
 
   image?: string
 
@@ -94,7 +96,7 @@ export default function PlayerCard({ locale = "pt",
   clubAsset,
   salary,
 
-  club,
+  club, clubSlug,
 
   image,
 
@@ -127,6 +129,13 @@ export default function PlayerCard({ locale = "pt",
     (freeAgent ? (locale === 'pt' ? 'Agente livre' : 'Free agent') : transferContext === "REAL" ? transferContexts?.real?.clubLabel : eaAvailability ? club : transferContexts?.game?.clubLabel) ??
     (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
     (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
+  const context = { membershipContext: transferContext, economicContext: transferContext }
+  const clubPath = !zeroGameEconomics && club ? entityHref(locale, "clubes", clubSlug) : null
+  const clubHref = clubPath ? `${clubPath}?${new URLSearchParams({ tab: "squad", ...context })}` : null
+  const clubIdentity = <>
+    {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
+    <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span>
+  </>
   const marketReference = transferContext === "REAL" ? reviewedRealMarket : gameMarketReference
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
 
@@ -140,7 +149,7 @@ export default function PlayerCard({ locale = "pt",
   ====================================== */
 
   return (
-    <article className="playerCard">
+    <article className="playerCard" data-profile-card>
       <PlayerActions locale={locale} slug={slug} name={name} />
       <div className="playerCardLink">
         {/* ==================================
@@ -151,11 +160,15 @@ export default function PlayerCard({ locale = "pt",
           className="playerCardTop"
         >
           <div className="cardPositions" aria-label={t(locale, "Posições do jogador")}>
-            {positions.map((value, index) => <span key={value}
-              className={`playerPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`}
-              title={t(locale, index === 0 ? "Posição principal" : "Posição secundária")}>
-              {displayPosition(value, locale)}
-            </span>)}
+            {positions.map((value, index) => {
+              const position = parsePlayerCatalogParams({ position: value }).position
+              const className = `playerPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`
+              const title = t(locale, index === 0 ? "Posição principal" : "Posição secundária")
+              const label = displayPosition(value, locale)
+              return position ? <Link key={value} className={className} title={title}
+                href={relatedPlayersHref(locale, { position, ...context })} prefetch={false}>{label}</Link>
+                : <span key={value} className={className} title={title}>{label}</span>
+            })}
           </div>
 
         </div>
@@ -187,11 +200,10 @@ export default function PlayerCard({ locale = "pt",
           className="playerIdentity"
         >
           <h3><Link href={playerProfileHref(locale, slug, catalogContext, transferContext === "REAL" ? "real" : "ea")}
-            data-growth-event="profile_open" className="playerCardProfileLink" prefetch={false}>{name}</Link></h3>
+            data-growth-event="profile_open" className="playerCardProfileLink" data-profile-card-link prefetch={false}>{name}</Link></h3>
 
           <p className="cardClub">
-            {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
-            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span> •{" "}
+            {clubHref ? <Link className="cardClubLink" href={clubHref} prefetch={false}>{clubIdentity}</Link> : clubIdentity} •{" "}
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>

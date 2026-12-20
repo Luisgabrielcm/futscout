@@ -34,7 +34,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const rawTab = Array.isArray(query.tab) ? query.tab[0] : query.tab
   const tab = CLUB_TABS.find(value => value === rawTab) ?? "overview"
   const parsed = parsePlayerCatalogParams(query)
-  const filters = { search: parsed.search, page: parsed.page, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const }
+  const context = parsed.membershipContext
+  const filters = { membershipContext: context, economicContext: context, search: parsed.search, page: parsed.page, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const }
   const roster = tab === "squad" ? await getPlayers(filters, { clubId: club.id, locale }) : null
   const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
@@ -68,7 +69,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     {roster && <section className="directorySection" aria-labelledby="roster-title">
       <h2 id="roster-title">{t(locale, "Elenco")}</h2>
       <p>{roster.total} {t(locale, "jogadores cadastrados")}</p>
-      <SquadSort locale={locale} tab="squad" {...filters} />
+      <SquadSort locale={locale} tab="squad" {...filters} query={context ? new URLSearchParams(playerCatalogQuery({ membershipContext: context, economicContext: context })) : undefined} />
       <SquadList locale={locale} players={roster.players} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}

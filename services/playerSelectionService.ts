@@ -35,7 +35,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       nationality: true, secondaryPosition: true, secondaryPositions: true,
       imageUrl: true, officialOverall: true, dynamicOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
-      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, league: { select: { id: true, name: true } } } },
+      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, slug: true, league: { select: { id: true, name: true } } } },
       attributes: { select: { pace: true, shooting: true, passing: true, dribbling: true, defending: true, physical: true } },
       goalkeeperAttributes: { select: { diving: true, handling: true, kicking: true, positioning: true, reflexes: true } },
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
@@ -83,7 +83,12 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       ...(gameSalaryZero ? { gameSalaryZero: true } : {}),
       ...(fc27PublicationReady(FC27_POLICY) ? { careerEconomicCells: projectFC27PublicEconomics("GAME", fc27.get(row.id), manual.get(row.id), research.get(row.id), wage, row.id, locale, false,
         zeroGameFreeAgentEconomics({ transferContexts: joint.get(row.externalId ?? "")?.views, clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")).cells } : {}),
-      club: row.club?.name ?? null, age: calculateAge(game?.gameBirthDate ? new Date(game.gameBirthDate) : row.dateOfBirth),
+      club: row.club?.name ?? null,
+      clubSlug: game?.club ? selectedClub?.slug ?? null : game?.gameFreeAgent ? null
+        : jointGame ? jointGame.clubState === "CLUB" && jointGame.playingClub && "slug" in jointGame.playingClub
+          ? (jointGame.playingClub as import("../lib/jointTransferContexts").BoundClub).slug : null
+          : row.club?.slug ?? null,
+      age: calculateAge(game?.gameBirthDate ? new Date(game.gameBirthDate) : row.dateOfBirth),
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),
       nationality: game?.gameNationality ?? row.nationality,

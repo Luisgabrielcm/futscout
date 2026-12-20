@@ -17,7 +17,7 @@ export type SelectedPlayer = {
   careerEconomicCells?: import("../lib/fc27Economics").CareerEconomicCells
   playStyles?: import("./player").PlayerPlayStyle[]
   goalkeeperAttributes?: import("../types/goalkeeperAttributes").GoalkeeperAttributeValues | null
-  club: string | null; age: number | null; image?: string
+  club: string | null; clubSlug?: string | null; age: number | null; image?: string
   clubImageUrl?: string | null; nationality?: string | null
   clubShirtNumber?: number
   league?: string | null

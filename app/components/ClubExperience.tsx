@@ -99,14 +99,14 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
   if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
   return <><div className="clubSquadList">{players.map(player => {
     const clubHref = entityHref(locale, "clubes", player.club?.slug)
-    return <article className="clubSquadPlayer" key={player.id}>
-      <Link className="clubSquadIdentity" prefetch={false} href={playerProfileHref(locale, player.slug, undefined, player.transferContext === "REAL" ? "real" : "ea")}>
+    return <article className="clubSquadPlayer" data-profile-card key={player.id}>
+      <Link className="clubSquadIdentity" data-profile-card-link prefetch={false} href={playerProfileHref(locale, player.slug, undefined, player.transferContext === "REAL" ? "real" : "ea")}>
         <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}{player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</strong><span className="cardDestination" aria-hidden="true">↗</span>
       </Link>
       <div className="clubSquadContext">
         {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
         {player.nationality && <CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} navigation={player.transferContext ?? "GAME"} />}
-        <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position })}>{displayPosition(position, locale)}</Link>)}</span>
+        <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position, membershipContext: player.transferContext, economicContext: player.transferContext })}>{displayPosition(position, locale)}</Link>)}</span>
       </div>
       <dl>
         <div><dt>OVR EA</dt><dd>{player.baseOverall}</dd></div>

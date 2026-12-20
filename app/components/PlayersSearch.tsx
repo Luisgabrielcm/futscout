@@ -1326,7 +1326,7 @@ export default function PlayersSearch({ locale = "pt",
                 position={
                   player.position
                 }
-                club={player.club?.name ?? null}
+                club={player.club?.name ?? null} clubSlug={player.club?.slug}
                 clubAsset={player.club?.asset}
                 nationality={player.nationality}
                 secondaryPosition={player.secondaryPosition}

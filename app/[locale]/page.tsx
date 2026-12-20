@@ -111,7 +111,7 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                   position={
                     player.position
                   }
-                  club={player.club?.name ?? null}
+                  club={player.club?.name ?? null} clubSlug={player.club?.slug}
                   clubAsset={player.club?.asset}
                   nationality={player.nationality}
                   secondaryPosition={player.secondaryPosition}

@@ -585,7 +585,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .cardNationality { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; font-size: 12px; }
 .cardNationality .smallLabel { font-size: 9px; }
 .cardSalary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-top: 14px; }
-.playerIdentity h3, .cardClub > span, .cardNationality { overflow-wrap: anywhere; }
+.playerIdentity h3, .cardClub > span, .cardClubLink, .cardNationality { overflow-wrap: anywhere; }
 .nationalityPopular { margin: 24px 0 32px; }
 .nationalityPopular h2 { font-size: 20px; }
 .nationalityShortcuts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -607,7 +607,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .careerEconomicValue { line-height: 1.5; }
 .careerEconomicAmount { font-variant-numeric: tabular-nums; }
 .marketValueInformation { display: inline-flex; align-items: center; block-size: 1em; margin-inline-start: 4px; vertical-align: middle; }
-.marketValueSourceButton { padding: 3px 4px; border: 0; background: transparent; color: var(--beige-light); cursor: pointer; font: 500 11px/1.2 var(--font-sans); text-decoration: underline; text-underline-offset: 2px; }
+.marketValueSourceButton { padding: 3px 4px; border: 0; background: transparent; color: var(--beige-light); cursor: pointer; font: 500 11px/1.2 var(--font-sans); }
 .marketValueSourceButton:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
 .marketValueInfoPopover { inset: auto 12px 12px auto; margin: 0; max-width: min(320px, calc(100vw - 24px)); padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--beige-light); font: 400 13px/1.5 var(--font-sans); overflow-wrap: anywhere; }
 .marketValueInfoPopover > * + * { margin-top: 6px; }
@@ -3760,10 +3760,13 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 }
 
 /* Local favorites and two-player comparison. */
-.playerCard > .playerCardLink { display: flex; flex: 1; flex-direction: column; color: inherit; position: relative; }
-.playerCardProfileLink::after { content: ""; position: absolute; inset: 0; }
+.playerCard > .playerCardLink { display: flex; flex: 1; flex-direction: column; color: inherit; }
+[data-profile-card] { position: relative; }
+[data-profile-card-link]::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+[data-profile-card] :where(a[href], button, input, select, textarea, summary, [role="button"], [role="link"]):not([data-profile-card-link]) { position: relative; z-index: 2; }
+.cardClubLink { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: 5px; }
 .playerCardProfileLink, .playerCardProfileLink:hover { color: inherit; text-decoration: none; }
-.playerCard .countryNavigationLink, .directoryLeagueCard .countryNavigationLink { position: relative; z-index: 1; }
+.directoryLeagueCard .countryNavigationLink { position: relative; z-index: 1; }
 .directoryLeagueCard { position: relative; }
 .directoryLeagueLink::after { content: ""; position: absolute; inset: 0; }
 .directoryLeagueLink, .directoryLeagueLink:hover { color: inherit; text-decoration: none; }
@@ -3941,7 +3944,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 a[href] { text-decoration: none; cursor: pointer; }
 .siteContent a[href] { transition: background-color .15s, border-color .15s; }
 .siteContent a[href]:hover { background-color: #22c55e14; color: var(--green); }
-a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 4px; }
+:where(a[href], button, summary, [role="link"], [role="button"]):focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 :is(.playerHeaderMeta, .quickProfileItem, .playStyleContent, .clubInfoPanel) a,
 .playerHeaderLeague { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--beige-light); }
 .entityBreadcrumb a, .playerClubLink { border-radius: 6px; }
@@ -4038,7 +4041,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .clubSquadPlayer { display: flex; flex-direction: column; position: relative; isolation: isolate; padding: 16px; background: radial-gradient(ellipse at top right, #1c392244, transparent 60%), #0b130e; border-radius: 16px; }
 .clubSquadPlayer:hover, .clubSquadPlayer:focus-within { border-color: #416b4d; }
 .clubSquadIdentity { gap: 12px; }
-.clubSquadIdentity::after { content: ""; position: absolute; inset: 0; border-radius: 16px; z-index: 1; }
+.clubSquadIdentity::after { border-radius: 16px; }
 .clubSquadIdentity:focus-visible::after { outline: 2px solid var(--green); outline-offset: 3px; }
 .clubSquadIdentity > .squadPortrait { width: 60px; height: 68px; object-fit: contain; flex-shrink: 0; }
 .clubSquadIdentity strong { font-size: 17px; line-height: 1.2; flex: 1; }
@@ -4073,7 +4076,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 
 /* Corrective visual review: plain text links, compact context, explicit domains. */
 .siteContent :is(.entityBreadcrumb, .playerHeaderInfo, .playerHeaderStats, .quickProfileItem, .playStyleContent, .clubInfoPanel) a[href]:hover,
-.siteContent a.profileTextLink:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.siteContent a.profileTextLink:hover { background: transparent; }
 .playerSectionNav { display: flex; flex-wrap: wrap; gap: 6px 20px; border-bottom: 1px solid var(--border); padding: 8px 0; margin: 20px 0; }
 .playerSectionNav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--beige-light); }
 .playerExperienceNav { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 8px; margin: 22px 0 30px; }
@@ -4457,7 +4460,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .cardTeamLeague { display: inline-flex; align-items: center; gap: 5px; color: var(--white); font: 500 11px/1.25 var(--font-sans); overflow-wrap: anywhere; }
 .cardTeamLeague .leagueLogo { flex: 0 0 16px; width: 16px; height: 16px; object-fit: contain; }
 .playerSourcesFooter { margin: 0 auto 20px; padding-inline: 16px; max-width: 1200px; font: 400 12px/1.4 var(--font-sans); }
-.playerSourcesFooter a { color: var(--gray); text-underline-offset: 2px; }
+.playerSourcesFooter a { color: var(--gray); }
 .playerSourcesFooter a:hover, .playerSourcesFooter a:focus-visible { color: var(--white); }
 .playerEconomicEvidence { display: grid; gap: 8px; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
@@ -4499,7 +4502,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 /* Native Game facts reuse the established grid, colours and typography. */
 .nativeProfileSource { display:block; margin-top:10px; color:var(--muted); font-size:12px; line-height:1.5; }
 .nativePhotoCredit { display:block; color:var(--gray); font-size:12px; line-height:1.5; margin-bottom:8px; overflow-wrap:anywhere; }
-.nativePhotoCredit a { text-decoration:underline; text-underline-offset:2px; }
+
 img[src^="/player-portraits/commons/"] { object-position:center top; }
 .gameRoleFocuses { flex-basis:100%; color:var(--muted); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
 .gameRoleList li { flex-wrap:wrap; }
@@ -4510,3 +4513,8 @@ img[src^="/player-portraits/commons/"] { object-position:center top; }
 
 .gameProfileFacts>div { flex-direction:column; align-items:flex-start; }
 @media (max-width: 600px) { .gameProfileFacts>div:last-child:nth-child(8) { grid-column:span 2; } }
+
+/* Public controls share this policy so component and hover styles cannot restore underlines. */
+:where(a[href], button, summary, [role="link"], [role="button"]) {
+  text-decoration-line: none !important;
+}

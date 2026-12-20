@@ -80,6 +80,6 @@ export function LeagueCard({ locale = "pt", league }: { locale?: Locale; league:
 export function DirectoryPlayers({ locale = "pt", players, empty }: { locale?: Locale; players: Player[]; empty: string }) {
   if (!players.length) return <p className="playersEmpty">{empty}</p>
   return <div className="playersPageGrid">
-    {players.map((player) => <PlayerCard locale={locale} key={player.id} {...player} club={player.club?.name ?? null} clubAsset={player.club?.asset} />)}
+    {players.map((player) => <PlayerCard locale={locale} key={player.id} {...player} club={player.club?.name ?? null} clubSlug={player.club?.slug} clubAsset={player.club?.asset} />)}
   </div>
 }

@@ -704,3 +704,5 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - Vincular escudos, bandeiras, clubes, seleções, posições e camisas às identidades e aos contextos confirmados. A afiliação a uma confederação é uma propriedade da associação e não comprova convocação. Manter dados Game e Vida Real independentes.
 - Validar o catálogo ativo e histórico inteiro em cada auditoria de projeção. Separar referências efetivamente desconhecidas de dados publicados que não aparecem. As lacunas de origem seguem na investigação automática, conforme permissões e evidências.
 - Validar as superfícies compartilhadas em produção em PT/EN, desktop e mobile, pelo fluxo do promotor exclusivo.
+
+- A área inteira do card de jogador abre o perfil no mesmo contexto. Links e controles internos têm destinos e ações independentes. Controles clicáveis não exibem sublinhado em nenhum estado. Indicar foco pelo teclado com contorno visível.
