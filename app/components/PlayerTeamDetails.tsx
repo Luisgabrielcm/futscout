@@ -23,7 +23,7 @@ export function TeamIdentity({ href, children }: { href?: string | null; childre
 }
 
 export function TeamFields({ locale, shirt, position }: { locale: Locale; shirt?: TeamField; position?: TeamField }) {
-  return <dl className="gameTeamFields">
+  return <dl className="gameTeamFields teamPairedFields">
     {([[locale === "pt" ? "Camisa" : "Shirt", shirt], [locale === "pt" ? "Posição" : "Position", position]] as const).map(([label, field]) =>
       <div key={label}>
         <dt>{label}</dt>

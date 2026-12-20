@@ -4256,9 +4256,9 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .gameProfile .playerActionButtons button { min-width: 0; min-height: 40px; padding-inline: 6px; overflow-wrap: anywhere; }
 
 .gameProfile > .profileSection { margin-block: 18px; padding-block-start: 14px; border-top: 1px solid var(--border); }
-.gameProfileColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.gameProfileColumns > * { min-width: 0; }
-.gameProfileColumns > :nth-child(2) { padding-inline-start: 20px; border-inline-start: 1px solid var(--border); }
+:is(.gameProfileColumns, .playerTeamGrid) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+:is(.gameProfileColumns, .playerTeamGrid) > * { min-width: 0; }
+:is(.gameProfileColumns, .playerTeamGrid) > :nth-child(2) { padding-inline-start: 20px; border-inline-start: 1px solid var(--border); }
 .gameProfileRoles > .profileSection { margin: 0 0 12px; }
 .gameProfileRoles > .profileSection > div { border-bottom: 1px solid var(--border); padding-block: 5px; }
 .gameProfileRoles > .profileSection p { margin: 4px 0; }
@@ -4311,10 +4311,10 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .profileAdvertisement img { display: block; margin: auto; border-radius: 8px; max-width: 100%; height: auto; }
 
 @media (max-width: 720px) {
-  .gameProfileHeader, .gameProfileColumns { grid-template-columns: minmax(0, 1fr); }
-  .gameProfileColumns { gap: 12px; }
-  .gameProfileColumns > :nth-child(2) { padding-inline-start: 0; border-inline-start: none; }
-  .gameProfileColumns > :nth-child(2) { padding-block-start: 10px; border-top: 1px solid var(--border); }
+  .gameProfileHeader, .gameProfileColumns, .playerTeamGrid { grid-template-columns: minmax(0, 1fr); }
+  :is(.gameProfileColumns, .playerTeamGrid) { gap: 12px; }
+  :is(.gameProfileColumns, .playerTeamGrid) > :nth-child(2) { padding-inline-start: 0; border-inline-start: none; }
+  :is(.gameProfileColumns, .playerTeamGrid) > :nth-child(2) { padding-block-start: 10px; border-top: 1px solid var(--border); }
   .gameProfileHeader .careerFields, .gameAttributeGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gameProfileFacts, .gameAttributesSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -4441,18 +4441,14 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .comparisonTable .economicComparisonRow > :is(.economicLabel,.economicValue),
 .playerTeamGrid, .playerTeamGrid :is(h3,h4,dt,dd,.gameTeamIdentity,.gameTeamCompetition > span,.teamCompetitionValue),
 .playerPage .profileSection > h2 { color: var(--white); }
-.playerTeamGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.playerTeamGrid > div { min-inline-size: 0; }
-.playerTeamGrid :is(h3,h4) { margin: 0 0 8px; font: 700 14px/1.25 var(--font-sans); }
+.playerTeamGrid :is(h3,h4) { margin: 0 0 8px; font: 700 .9rem/1.25 var(--font-sans); }
 .playerTeamGrid .gameTeamIdentity { font: 600 14px/1.3 var(--font-sans); }
-.playerTeamGrid .gameTeamFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 10px; }
-.playerTeamGrid .gameTeamFields > div { display: grid; align-content: start; row-gap: 4px; }
-.playerTeamGrid .gameTeamFields dt,
-.playerTeamGrid .gameTeamCompetition > span { font: 500 12px/1.25 var(--font-sans); }
-.playerTeamGrid .gameTeamFields dd, .playerTeamGrid .teamCompetitionValue { margin: 0; font: 600 14px/1.3 var(--font-sans); overflow-wrap: anywhere; }
-.playerTeamGrid .gameTeamCompetition { border-top: 0; padding-top: 0; margin-block-start: 8px; }
-.teamRepresentations, .teamRepresentation { display: grid; justify-items: start; align-content: start; }
-.teamRepresentations > div + div { margin-block-start: 14px; }
+.playerTeamGrid :is(.gameTeamFields dd,.teamCompetitionValue) { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.playerTeamGrid .gameTeamCompetition { margin-block-start: 8px; }
+.teamPairedFields { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); }
+.teamPairedFields > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.teamRepresentation > .teamFieldSource { margin-block-start: 6px; }
+.teamRepresentation + .teamRepresentation { margin-block-start: 12px; padding-block-start: 10px; border-top: 1px solid var(--border); }
 .teamFieldSource, .cardTeamReference { display: block; color: var(--gray); font: 400 11px/1.3 var(--font-sans); }
 .cardTeamReference { display: inline; }
 .cardTeamLeague { display: inline-flex; align-items: center; gap: 5px; color: var(--white); font: 500 11px/1.25 var(--font-sans); overflow-wrap: anywhere; }
@@ -4464,7 +4460,6 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 @media (max-width: 720px) {
   .economicField > .economicValue,
   .comparisonTable .economicComparisonRow > .economicValue { font-size: 14px; }
-  .playerTeamGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Real profile tables: all horizontal overflow remains inside the table region. */
