@@ -1341,6 +1341,10 @@ export default function PlayersSearch({ locale = "pt",
                   player.potential
                 }
                 clubShirtNumber={player.clubShirtNumber}
+                clubShirtRosterVersion={player.clubShirtRosterVersion}
+                league={player.league}
+                leagueAsset={player.leagueAsset}
+                leagueLogoUrl={player.leagueLogoUrl}
                 gameMarketReference={player.gameMarketReference}
                 marketValue={
                   player.marketValue
