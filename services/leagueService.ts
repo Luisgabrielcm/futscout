@@ -6,6 +6,7 @@ import { directoryPagination, parseDirectoryParams, type DirectoryInput } from "
 import { getClubs } from "./clubService"
 import { getPlayers } from "./playerService"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
+import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 
 const leagueSelect = {
   id: true, name: true, slug: true, country: true,
@@ -19,25 +20,25 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
     ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
   }
   const [total, leagues] = await Promise.all([
-    prisma.league.count({ where }),
-    prisma.league.findMany({
+    readCatalogueQuery(() => prisma.league.count({ where })),
+    readCatalogueQuery(() => prisma.league.findMany({
       where, select: leagueSelect, orderBy: [{ name: "asc" }, { id: "asc" }],
       take: pageSize, skip: (page - 1) * pageSize,
-    }),
+    })),
   ])
-  const assets = await getBrandAssetsForEntities({ context: "GAME", leagueIds: leagues.map(league => league.id) })
+  const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context: "GAME", leagueIds: leagues.map(league => league.id) }))
   return { leagues: leagues.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })), ...directoryPagination(total, page) }
 }
 
 export const getLeagueBySlug = cache(async (slug: string) => {
-  const league = await prisma.league.findUnique({ where: { slug }, select: leagueSelect })
+  const league = await readCatalogueQuery(() => prisma.league.findUnique({ where: { slug }, select: leagueSelect }))
   if (!league || league._count.clubs === 0) return null
-  const assets = await getBrandAssetsForEntities({ context: "GAME", leagueIds: [league.id] })
+  const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context: "GAME", leagueIds: [league.id] }))
   return { ...league, asset: assets.leagues.get(league.id) ?? null }
 })
 
 export function getLeagueClubs(slug: string, input: Pick<DirectoryInput, "page" | "sort"> = {}) {
-  return getClubs({ page: input.page, sort: input.sort, league: slug })
+  return readCatalogueQuery(() => getClubs({ page: input.page, sort: input.sort, league: slug }))
 }
 
 export function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page"> = {}, locale: "pt" | "en" = "pt") {

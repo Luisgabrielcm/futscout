@@ -84,3 +84,19 @@ test("catalogue reads retry a closed database connection only once", async () =>
   await assert.rejects(readCatalogueQuery(async () => { attempts++; throw invalid }), error => error === invalid)
   assert.equal(attempts, 1)
 })
+
+test("catalogue reads distinguish a pooler disconnect from other protocol errors", async () => {
+  const poolerError = (originalMessage: string) => Object.assign(new Error(originalMessage), {
+    code: "P2039", meta: { driverAdapterError: { cause: { originalCode: "08P01", originalMessage } } },
+  })
+  let attempts = 0
+  await readCatalogueQuery(async () => {
+    if (++attempts === 1) throw poolerError("server conn crashed?")
+  })
+  assert.equal(attempts, 2)
+
+  attempts = 0
+  const invalid = poolerError("invalid message format")
+  await assert.rejects(readCatalogueQuery(async () => { attempts++; throw invalid }), error => error === invalid)
+  assert.equal(attempts, 1)
+})

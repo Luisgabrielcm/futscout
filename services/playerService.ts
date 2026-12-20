@@ -551,7 +551,9 @@ export async function getPlayers(
       jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? displayedGameMembership(s.payload, s.views.game) : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
       jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
     } : {}),
-    players: await mapPlayersWithBrandAssets(databasePlayers, true, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale),
+    players: await readCatalogueQuery(() => mapPlayersWithBrandAssets(
+      databasePlayers, true, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
+    )),
 
     total,
 

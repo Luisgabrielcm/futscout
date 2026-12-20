@@ -31,17 +31,20 @@ export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> 
   try {
     return await read()
   } catch (error) {
-    const failure = error as { code?: unknown; meta?: { code?: unknown; driverAdapterError?: {
-      cause?: { kind?: unknown; originalCode?: unknown }
+    const failure = error as { code?: unknown; message?: unknown; meta?: { code?: unknown; driverAdapterError?: {
+      cause?: { kind?: unknown; originalCode?: unknown; originalMessage?: unknown }
     } } } | null
     const cause = failure?.meta?.driverAdapterError?.cause
-    const closed = failure?.code === "P1017" || (failure?.code === "P2010" && (
+    const state = cause?.originalCode ?? failure?.meta?.code
+    const poolerLostServer = (state === "08P01" || typeof failure?.message === "string" && failure.message.includes("08P01")) &&
+      [cause?.originalMessage, failure?.message].some(message => typeof message === "string" && message.includes("server conn crashed?"))
+    const closed = failure?.code === "P1017" || ((failure?.code === "P2010" || failure?.code === "P2039") && (
       cause?.kind === "ConnectionClosed" ||
-      [failure.meta?.code, cause?.originalCode].some(code => code === "08003" || code === "08006" || code === "57P01" || code === "ECONNRESET")
+      state === "08003" || state === "08006" || state === "57P01" || state === "ECONNRESET" || poolerLostServer
     ))
     if (!closed) throw error
     console.warn("FUTSCOUT_CATALOGUE_READ_CONNECTION_CLOSED_RETRY")
-    await new Promise(resolve => setTimeout(resolve, 150))
+    await new Promise(resolve => setTimeout(resolve, 400 + Math.random() * 200))
     return read()
   }
 }
