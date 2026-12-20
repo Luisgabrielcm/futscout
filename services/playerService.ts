@@ -466,7 +466,7 @@ export async function getPlayers(
     const { Prisma: FcIqSql } = await import('../app/generated/prisma/client')
     fcIqFilterSql = FcIqSql.sql`p."externalId"=ANY(${fcIqIds}::text[])`
   }
-  const selectionQuery = (catalogParams: GetPlayersParams, count = false) => potentialPageSql(catalogParams, scope,
+  const selectionQuery = (catalogParams: GetPlayersParams, count: boolean | "pageWithTotal" = false) => potentialPageSql(catalogParams, scope,
     params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
   if (selection && !jointFilter && (params.parentClub || !nativeNgfa && params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
     return { players: [], total: 0, page, pageSize, totalPages: 1 }
@@ -512,37 +512,24 @@ export async function getPlayers(
       total: selected.total, page, pageSize, totalPages: Math.max(1, Math.ceil(selected.total / pageSize)) }
   }
 
-  const [
-    total,
-    databasePlayers,
-  ] =
-    await Promise.all([
-      selection ? prisma.$queryRaw<{ total: number }[]>(selectionQuery(params, true)).then(rows => rows[0]?.total ?? 0) : prisma.player.count({
-        where,
-      }),
-
-      selection || params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
-        const ids = await prisma.$queryRaw<{ id: string }[]>(selectionQuery(params))
-        const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids.map(row => row.id) } }, include: playerInclude })
-        const byId = new Map(rows.map(row => [row.id, row]))
-        return ids.map(row => byId.get(row.id)!).filter(Boolean)
-      })() : prisma.player.findMany({
-        where,
-
-        include:
-          playerInclude,
-
-        orderBy:
-          getPlayerOrderBy(
-            params.sort
-          ),
-
-        skip,
-
-        take:
-          pageSize,
-      }),
-    ])
+  const readPageById = async (ids: string[]) => {
+    if (!ids.length) return []
+    const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude })
+    const byId = new Map(rows.map(row => [row.id, row]))
+    return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
+  }
+  const [total, databasePlayers] = selection ? await (async () => {
+    // Page and total use one snapshot scan, including pages past the final row.
+    const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))
+    const ids = pageRows.flatMap(row => row.id === null ? [] : [row.id])
+    return [pageRows[0]?.total ?? 0, await readPageById(ids)] as const
+  })() : await Promise.all([
+    prisma.player.count({ where }),
+    params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
+      const ids = await prisma.$queryRaw<{ id: string }[]>(selectionQuery(params))
+      return readPageById(ids.map(row => row.id))
+    })() : prisma.player.findMany({ where, include: playerInclude, orderBy: getPlayerOrderBy(params.sort), skip, take: pageSize }),
+  ])
 
   const totalPages =
     Math.max(

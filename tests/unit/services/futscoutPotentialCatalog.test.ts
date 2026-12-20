@@ -56,3 +56,11 @@ test("service reorders only the bounded page, one batch lookup, no N+1", async (
   assert.equal(page.total, 100); assert.equal(page.totalPages, 50)
   assert.equal(lists, 1); assert.equal(ranks, 1)
 })
+
+test("page with total binds the page boundaries once and retains totals for empty pages", () => {
+  const q = potentialPageSql({ sort: "overall-desc", page: 9, pageSize: 24 }, undefined, undefined, undefined, undefined, "pageWithTotal")
+  assert.match(q.sql, /matched AS MATERIALIZED \(SELECT \* FROM candidates/)
+  assert.match(q.sql, /SELECT count\(\*\)::int AS total FROM matched\) totals\s+LEFT JOIN page ON true/)
+  assert.deepEqual(q.values.slice(-2), [24, 192])
+  assert.equal((q.sql.match(/FROM "Player" p/g) ?? []).length, 1)
+})
