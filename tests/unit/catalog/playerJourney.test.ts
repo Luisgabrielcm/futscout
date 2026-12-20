@@ -10,7 +10,7 @@ import { mapDatabasePlayer, type PlayerProfile } from "../../../mappers/mapDatab
 import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from "../../../lib/connectedNavigation"
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import type { Locale } from "../../../lib/i18n"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 
 const player = mapDatabasePlayer(catalogPlayer({ slug: "synthetic-player", name: "Synthetic Player" }))
 const applied = { search: "João & synthetic", position: "VOL", minPace: "80", sort: "value-asc", page: "3" }
@@ -95,6 +95,7 @@ async function home(locale: Locale) {
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
   return loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/navigation": { notFound: (): never => { throw Error("NOT_FOUND") } },
+    "../../../components/PlayerGameProfileProvenance": marker,
     "../../../../services/playerService": { getPlayerBySlug: async () => profile },
     ...Object.fromEntries(["PlayerActions", "PlayerHeader", "PlayerQuickProfile", "PlayerPositions", "PlayerAttributes",
       "PlayerGoalkeeperAttributes", "PlayerPlayStyles", "ScoutAnalysis", "GoalkeeperScoutAnalysis"].map(name => [`../../../components/${name}`, marker])),
@@ -103,7 +104,7 @@ function profilePage(profile: PlayerProfile = { status: "ready", player }) {
 
 async function listing(locale: Locale, input: CatalogSearchParams = applied, rows = [player]) {
   const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", {
-    "./PlayerActions": marker, "../../utils/formatCurrency": { formatCurrency },
+    "./PlayerActions": marker, "../../utils/formatCurrency": { formatCurrency, formatCompactCurrency },
   })
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
     react: { ...React, useState: (value: unknown) => [typeof input.search === "string" && input.search.length > 0 && value === input.search ? "unsaved draft" : value, () => {}],

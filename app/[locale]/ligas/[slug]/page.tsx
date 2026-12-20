@@ -3,6 +3,7 @@ import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
 import Link from "next/link"
+import { nationalityHref } from "../../../../lib/connectedNavigation"
 import { notFound } from "next/navigation"
 import { getLeagueBySlug, getLeagueClubs, getLeaguePlayers } from "../../../../services/leagueService"
 import { directoryHref, displayCountry, parseDirectoryParams } from "../../../../lib/directoryCatalogParams"
@@ -33,6 +34,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
     getLeagueClubs(league.slug, { page: clubsPage, sort }), getLeaguePlayers(league.slug, { page }, locale),
   ])
   const country = displayCountry(league.country)
+  const countryHref = nationalityHref(locale, country, "GAME")
   const path = localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)
   function href(playerPage: number, clubPage: number, anchor: string) {
     const base = directoryHref(path, { page: playerPage, sort })
@@ -43,7 +45,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
     <Link href={localizedHref(locale, "/ligas")} className="backButton">{t(locale, "← Todas as ligas")}</Link>
     <header className="playersPageHeader directoryHeader">
       <LeagueLogo locale={locale} name={league.name} logoUrl={catalogLeagueAlternative(league.id, Boolean(league.asset))?.src} asset={league.asset} size="large" />
-      <div><h1>{league.name}</h1>{country && <p>{displayNationality(country, locale)}</p>}
+      <div><h1>{league.name}</h1>{country && <p>{countryHref ? <Link href={countryHref} className="countryNavigationLink" prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
         <p>{clubs.total} {t(locale, "clubes cadastrados")}</p>
       </div>
     </header>

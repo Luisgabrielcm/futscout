@@ -6,6 +6,7 @@ import { requireLocale } from "../../../../lib/i18n/server"
 import { getNationalTeam, getNationalTeamPlayers, nationalTeamsPublicEnabled } from "../../../../services/nationalTeamService"
 import { DirectoryNav } from "../../../components/DirectoryCatalog"
 import CountryFlag from "../../../components/CountryFlag"
+import { nationalityHref } from "../../../../lib/connectedNavigation"
 import { getCountry } from "../../../../services/countryService"
 
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ search?: string; page?: string }> }
@@ -24,6 +25,7 @@ export default async function NationalTeamPage({ params, searchParams }: Props) 
   const team = await getNationalTeam(id)
   if (!team) notFound()
   const countryPage = team.countryKey ? await getCountry(team.countryKey) : null
+  const countryHref = countryPage ? nationalityHref(locale, countryPage.name, "GAME") : null
   const query = await searchParams
   const search = query.search?.trim().slice(0, 100) ?? ""
   const page = Number(query.page)
@@ -35,10 +37,10 @@ export default async function NationalTeamPage({ params, searchParams }: Props) 
     <nav className="entityBreadcrumb"><Link href={localizedHref(locale, "/selecoes-nacionais")}>{locale === "pt" ? "Seleções" : "National teams"}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{team.name}</span></nav>
     <header className="playersPageHeader countryProfileHero">
-      <div className="countryHeroFlag"><CountryFlag locale={locale} country={team.countryName} /></div>
+      <div className="countryHeroFlag"><CountryFlag locale={locale} country={team.countryName} navigation={{ href: countryHref }} /></div>
       <div><h1>{team.name}</h1>
-        {countryPage && <Link href={localizedHref(locale, `/selecoes/${countryPage.slug}`)}>{team.countryName}</Link>}
-        {!countryPage && team.countryName && <span>{team.countryName}</span>}
+        {countryHref && <Link href={countryHref} className="countryNavigationLink" prefetch={false}>{team.countryName}</Link>}
+        {!countryHref && team.countryName && <span>{team.countryName}</span>}
         {team.rosterDate && <p>{locale === "pt" ? "Elenco da base EA em" : "EA database squad dated"} {team.rosterDate.toLocaleDateString(locale === "pt" ? "pt-BR" : "en-GB", { timeZone: "UTC" })}</p>}
         <span className="countryTotal"><strong>{team.playerCount}</strong> {locale === "pt" ? "jogadores vinculados" : "linked players"}</span>
       </div>
