@@ -1,4 +1,3 @@
-import { marketSourceNote } from "./IndieMarketSource"
 import EconomicSummary from "./EconomicSummary"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
@@ -8,7 +7,7 @@ import type { Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 
 type MarketData = PlayerRealLifeProfile["realMarketValue"]
-export type RenderEconomicHeader = (summary: ReactNode, details: ReactNode) => ReactNode
+export type RenderEconomicHeader = (summary: ReactNode) => ReactNode
 
 function realMarketDisplay(value: MarketData, locale: Locale) {
   const currency = value?.marketCurrency
@@ -16,28 +15,25 @@ function realMarketDisplay(value: MarketData, locale: Locale) {
     Intl.supportedValuesOf("currency").includes(currency) ? value.marketValue : null
   return {
     formatted: amount === null || !currency ? "—" : formatCompactCurrency(amount, locale, currency),
-    source: marketSourceNote({ source: value?.economicMarketValue, value: amount, locale }),
+    estimated: amount !== null && value?.economicMarketValue?.provider === "FUTSCOUT_VALUE",
     missing: amount === null,
   }
 }
 
-export function RealEconomicSummary({ locale, value, marketReference, marketDetails, salary, contract, clause, freeAgent = false, notes, renderHeader }: {
-  locale: Locale; value: MarketData; marketReference?: ReactNode; marketDetails?: ReactNode; salary?: ReactNode
-  contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean; freeAgent?: boolean; notes?: ReactNode; renderHeader?: RenderEconomicHeader
+export function RealEconomicSummary({ locale, value, marketReference, salary, contract, clause, freeAgent = false, estimatedSalary, renderHeader }: {
+  locale: Locale; value: MarketData; marketReference?: ReactNode; salary?: ReactNode
+  contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean; freeAgent?: boolean; estimatedSalary?: boolean; renderHeader?: RenderEconomicHeader
 }) {
   const market = realMarketDisplay(value, locale)
   const zero = formatCompactCurrency(0, locale)
-  const summary = <EconomicSummary locale={locale} context="REAL" freeAgent={freeAgent} fields={{
+  const summary = <EconomicSummary locale={locale} context="REAL" freeAgent={freeAgent}
+    estimatedMarket={marketReference != null || market.estimated} estimatedSalary={estimatedSalary} fields={{
     marketValue: freeAgent ? zero : marketReference ?? market.formatted,
     weeklySalary: freeAgent ? zero : salary,
     contractUntil: freeAgent ? freeAgentContractLabel(locale) : contract,
     releaseClause: freeAgent ? zero : clause,
   }} />
-  const details = !freeAgent && <div className="playerEconomicEvidence">
-    {marketReference != null ? marketDetails : market.source}
-    {notes}
-  </div>
-  return renderHeader ? renderHeader(summary, details) : summary
+  return renderHeader ? renderHeader(summary) : summary
 }
 
 export default function PlayerRealMarketValue({ locale, value, compact = false }: {

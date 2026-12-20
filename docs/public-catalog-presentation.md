@@ -1,10 +1,11 @@
 # Regra oficial de apresentação pública do FutScout
 
-A regra vale para jogadores atuais e futuros, em Game e Vida Real, nos perfis, cards, buscas, favoritos, comparações, rankings e páginas de clubes, ligas e seleções.
+A regra vale para jogadores atuais, históricos e futuros, em Game e Vida Real, nos perfis, cards, buscas, favoritos, comparações, rankings e páginas de clubes, ligas e seleções.
 
 - As áreas principais exibem títulos, subtítulos, legendas, identificações de campos, valores, contextos e estados funcionais. Camisa, posição, nacionalidade e confederação seguem as regras de preenchimento e vínculo vigentes.
-- A área **Proveniência dos dados** reúne a origem e a natureza dos valores, as referências de equipe, os créditos de licenças e as informações relevantes de versão, cálculo, metodologia e validação. Os metadados e as evidências completos permanecem nos registros internos.
-- Acrescentar notas técnicas ou textos explicativos fora das áreas destinadas a eles somente quando o proprietário solicitar expressamente. Remover essas notas na raiz do componente compartilhado, preservando a interface funcional.
+- A proveniência completa, evidências, fornecedores, versões de elenco, métodos de extração, parâmetros e metodologias proprietárias pertencem ao ambiente interno autorizado. A regra abrange HTML, payloads React, respostas de APIs, comandos de servidor, metadados, bundles e arquivos estáticos públicos.
+- Perfis públicos exibem os valores e estados necessários ao uso. Usar o rótulo existente do campo para identificar estimativas quando necessário. Preservar as atribuições exigidas, com a redação e o posicionamento previstos em suas licenças.
+- A rota do perfil, inclusive quando acessada pelo endereço antigo com `economy=sources`, serve a apresentação normal. A seção de proveniência e seu link de rodapé foram retirados.
 - Cadência permanece disponível nos registros internos. O campo e as notas sobre ele ficam fora da interface pública.
 - Preservar a formatação, as divisórias, a tipografia e a hierarquia visual aprovadas. Verificar a renderização em PT/EN, desktop e mobile, e publicar pelo promotor exclusivo.
 

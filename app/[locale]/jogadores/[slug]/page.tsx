@@ -37,8 +37,6 @@ import { recoveredGamePortrait } from '../../../../lib/gamePortraitRecovery'
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import EaAvailability from '../../../components/EaAvailability'
 import EconomicSummary from "../../../components/EconomicSummary"
-import PlayerGameProfileProvenance from "../../../components/PlayerGameProfileProvenance"
-import PlayerEconomicSources, { PortraitProvenance, economicSourcesRequested, PlayerSourcesFooter } from "../../../components/PlayerEconomicSources"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -50,7 +48,6 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   if (!profile) notFound()
   const query = await searchParams
   const catalogContext = playerCatalogContext(query?.catalog)
-  const sources = economicSourcesRequested(query?.economy)
   const returnHref = playerCatalogReturnHref(locale, catalogContext)
   const returnLabel = t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")
   const GenericEconomicSection = globalThis.process?.env.GENERIC_ECONOMICS_READ_ENABLED === "1"
@@ -62,11 +59,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     const economic = publicEconomicOverlay(manual, research)
     const wage = wagePresentation(manualWage(profile.id, manual) ?? researchWage(profile.id, research), profile.id, locale)
     const fixedSalary = !manual?.salary && !researchWage(profile.id, research) ? researchFixedSalary(research, locale) : undefined
-    if (sources) return <PlayerEconomicSources locale={locale} slug={slug} name={profile.name} catalogContext={catalogContext}>
-      {wage && <p>{wage.label} · {wage.detail}</p>}
-      {fixedSalary && <p>{fixedSalary.title} · {fixedSalary.detail}</p>}
-    </PlayerEconomicSources>
-    return <><main className="playerPage">
+    return <main className="playerPage">
       <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
         <Link href={returnHref} className="backButton">{returnLabel}</Link>
         <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
@@ -84,7 +77,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>
       <RecentPlayers locale={locale} current={{ slug, name: profile.name }} />
-    </main><PlayerSourcesFooter locale={locale} slug={slug} catalogContext={catalogContext} /></>
+    </main>
   }
 
   const portrait = recoveredGamePortrait(profile.player)
@@ -95,13 +88,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
   const header = <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
-    presentation={sources ? "sources" : "header"} fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
-  if (sources) return <PlayerEconomicSources locale={locale} slug={slug} name={player.name} catalogContext={catalogContext}>{header}
-    <PlayerGameProfileProvenance locale={locale} player={player} />
-    <PlayerGameTeams locale={locale} player={player} provenance />
-    <PortraitProvenance locale={locale} portrait={portrait} />
-  </PlayerEconomicSources>
-  return <><main className="playerPage gameProfile">
+    fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
+  return <main className="playerPage gameProfile">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
@@ -144,7 +132,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
     <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
     <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
-  </main><PlayerSourcesFooter locale={locale} slug={slug} catalogContext={catalogContext} /></>
+  </main>
 }
 
 export async function generateMetadata({ params }: PlayerPageProps) {

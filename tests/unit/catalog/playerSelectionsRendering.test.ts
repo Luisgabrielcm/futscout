@@ -166,7 +166,7 @@ function favoritesView(slugs: string[], ready = true) {
 
 test("favorites starts SSR-safe and does not display URL results before reading local storage", () => {
   const f = favoritesView([], false)
-  const html = renderToStaticMarkup(createElement(f.View, { requested: ["a"], players: [selected("a")] }))
+  const html = renderToStaticMarkup(createElement(f.View, { requested: ["a"], availableSlugs: ["a"] }, card(selected("a"))))
   assert.match(html, /Carregando seus favoritos locais/)
   assert.doesNotMatch(html, /Jogador a/)
   f.effects.forEach((effect) => effect())
@@ -175,14 +175,14 @@ test("favorites starts SSR-safe and does not display URL results before reading 
 
 test("favorites empty local storage renders a real catalog link", () => {
   const f = favoritesView([])
-  const html = renderToStaticMarkup(createElement(f.View, { requested: [], players: [] }))
+  const html = renderToStaticMarkup(createElement(f.View, { requested: [], availableSlugs: [] }, null))
   assert.match(html, /Nenhum favorito ainda/)
   assert.match(html, /href="\/pt\/jogadores"/)
 })
 
 test("favorites reconciles local slugs with server results using a safe replace URL", () => {
   const f = favoritesView(["b", "a"])
-  const html = renderToStaticMarkup(createElement(f.View, { requested: [], players: [] }))
+  const html = renderToStaticMarkup(createElement(f.View, { requested: [], availableSlugs: [] }, null))
   assert.match(html, /Carregando/)
   f.effects.forEach((effect) => effect())
   assert.deepEqual(f.navigations, ["/pt/favoritos?players=b,a"])
@@ -190,11 +190,11 @@ test("favorites reconciles local slugs with server results using a safe replace 
 
 test("favorites renders resolved players and a removable unavailable-player state", () => {
   const f = favoritesView(["a", "missing"])
-  const html = renderToStaticMarkup(createElement(f.View, { requested: ["a", "missing"], players: [selected("a")] }))
+  const html = renderToStaticMarkup(createElement(f.View, { requested: ["a", "missing"], availableSlugs: ["a"] }, card(selected("a"))))
   assert.match(html, /href="\/pt\/jogadores\/a"/)
   assert.match(html, /Jogadores indisponíveis/)
   assert.match(html, /aria-label="Remover missing dos favoritos"/)
-  buttons(f.View({ requested: ["a", "missing"], players: [selected("a")] }))[0].props.onClick?.()
+  buttons(f.View({ requested: ["a", "missing"], availableSlugs: ["a"], children: card(selected("a")) }))[0].props.onClick?.()
   assert.deepEqual(f.removals, ["missing"])
   f.effects.forEach((effect) => effect())
   assert.equal(f.navigations.length, 0)
@@ -204,7 +204,7 @@ test("favorites server shell requests the bounded slug set in one service call",
   const calls: unknown[] = []
   const page = loadCatalogModule<typeof import("../../../app/[locale]/favoritos/page")>("app/[locale]/favoritos/page.tsx", {
     "../../components/DirectoryCatalog": { DirectoryNav: () => null },
-    "../../components/FavoritesView": () => null, "../../../lib/playerSelections": selections,
+    "../../components/FavoritesView": () => null, "../../components/PlayerCard": card, "../../../lib/playerSelections": selections,
     "../../../services/playerSelectionService": { getSelectedPlayers: async (slugs: unknown) => { calls.push(slugs); return [] } },
   })
   const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({ players: "a,a,b" }) }))

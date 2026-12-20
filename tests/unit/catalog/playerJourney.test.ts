@@ -53,7 +53,7 @@ function searchControls(locale: Locale, url: URL) {
   })
   function render() {
     cursor = 0
-    return Search({ locale, players: [], leagues: [], initialSearch: url.searchParams.get("search") ?? "",
+    return Search({ locale, playerCount: 0, leagues: [], initialSearch: url.searchParams.get("search") ?? "",
       initialPosition: url.searchParams.get("position") ?? "", initialMinOverall: url.searchParams.get("minOverall") ?? "" })
   }
   function find(predicate: (node: React.ReactElement<ControlProps>) => boolean) {
@@ -112,6 +112,9 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
     "next/navigation": { usePathname: () => `/${locale}/jogadores`, useRouter: () => ({ push: marker }) },
     "./PlayerCard": Card,
   })
+  const cards = loadCatalogModule<typeof import("../../../app/components/CatalogPlayerCards")>("app/components/CatalogPlayerCards.tsx", {
+    "server-only": {}, "./PlayerCard": Card,
+  })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/page")>("app/[locale]/jogadores/page.tsx", {
     react: React,
     "../../../services/playerService": { getLeagues: async () => [], getPlayers: async (filters: Record<string, unknown>) => {
@@ -121,6 +124,7 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
       return { players: rows, total: rows.length ? 49 : 0, page: expected.page, totalPages: rows.length ? 3 : 1 }
     } },
     "../../components/PlayersSearch": Search,
+    "../../components/CatalogPlayerCards": cards.default,
   })
   const shell = await page.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(input) })
   const child = shell.props.children as React.ReactElement<{ locale: Locale; searchParams: Promise<CatalogSearchParams> }>

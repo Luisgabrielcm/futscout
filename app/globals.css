@@ -4459,9 +4459,6 @@ a[href] { text-decoration: none; cursor: pointer; }
 .teamRepresentation + .teamRepresentation { margin-block-start: 12px; padding-block-start: 10px; border-top: 1px solid var(--border); }
 .cardTeamLeague { display: inline-flex; align-items: center; gap: 5px; color: var(--white); font: 500 11px/1.25 var(--font-sans); overflow-wrap: anywhere; }
 .cardTeamLeague .leagueLogo { flex: 0 0 16px; width: 16px; height: 16px; object-fit: contain; }
-.playerSourcesFooter { margin: 0 auto 20px; padding-inline: 16px; max-width: 1200px; font: 400 12px/1.4 var(--font-sans); }
-.playerSourcesFooter a { color: var(--gray); }
-.playerSourcesFooter a:hover, .playerSourcesFooter a:focus-visible { color: var(--white); }
 .playerEconomicEvidence { display: grid; gap: 8px; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .economicField > .economicValue,

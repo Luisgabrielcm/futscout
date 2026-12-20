@@ -1,3 +1,4 @@
+import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
 import * as nativeClubAbsence from '../../lib/nativeClubAbsence1199'
 import * as accelerate1199 from '../../lib/accelerate1199'
 import * as gameLeagueAlternatives from '../../lib/gameLeagueAlternatives'
@@ -120,6 +121,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/gamePortraitRecovery')) return gamePortraitRecovery
     if (name.endsWith('/officialEditorialLeaguePreview')) return editorialLeaguePreview
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
+    if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
     if (name.endsWith('/officialGameVisuals')) return officialGameVisuals
     if (name.endsWith('/nativeRunStyles1199')) return nativeRunStyles
@@ -141,7 +143,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/clubContextPreviewPolicy")) return clubContextPreviewPolicy
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
-    if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }) }
+    if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }), readReviewedRealClub: () => null }
     const presentation: Record<string, unknown> = {
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
       "lib/sharedCatalogueVisuals": sharedCatalogueVisuals,
@@ -203,7 +205,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
     if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
-    if (pureName === "utils/formatCurrency") return { ...moneyPresentation, ...allowed[name] as object | undefined }
+
     if (Object.hasOwn(presentation, pureName)) return presentation[pureName]
     if (name.endsWith("/adminEconomic.server") && !Object.hasOwn(allowed, name)) return {
       readManualEconomics: async () => new Map(), manualWage: () => undefined,
@@ -225,7 +227,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (component && ["EconomicSummary", "PlayerTeamDetails", "PlayerEconomicSources"].includes(component) && !Object.hasOwn(allowed, name))
+    if (component && ["EconomicSummary", "PlayerTeamDetails"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, {})
     if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
@@ -238,6 +240,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
+    if (name.endsWith("/publicSeasonStatistics")) return publicSeasonStatistics
     if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]

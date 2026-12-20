@@ -64,3 +64,6 @@ next-env.d.ts
 
 # Private runtime snapshots are deployed separately, never committed.
 /private/
+
+# Original attribution records are retained in the internal audit workspace.
+/audit/internal-asset-provenance/

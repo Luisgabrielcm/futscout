@@ -69,7 +69,10 @@ function contractFixture(row: mapper.DatabasePlayer) {
       "../components/PlayerCard": Card,
     },
   )
-  return { service, Search, Home }
+  const { default: Cards } = loadCatalogModule<typeof import("../../../app/components/CatalogPlayerCards")>(
+    "app/components/CatalogPlayerCards.tsx", { "server-only": {}, "./PlayerCard": Card },
+  )
+  return { service, Search, Home, Cards }
 }
 
 test("hidden player profile exits before loading its relations", async () => {
@@ -81,7 +84,7 @@ test('native NG-FA is searchable as a Game free agent without declaring Real une
 })
 test('keeper without outfield groups crosses the real catalogue mapper and card',async()=>{
  const row=catalogPlayer({position:'GOL',attributes:null,goalkeeperAttributes:{diving:80,handling:81,kicking:82,positioning:83,reflexes:84,provider:'ea-fc27-bundled-db',observedAt:new Date('2026-12-04T00:00:00Z')}})
- const {service,Search}=contractFixture(row),result=await service.getPlayers({position:'GOL'});assert.equal(result.players.length,1);assert.equal(result.players[0].attributes,null);const html=renderToStaticMarkup(createElement(Search,{players:result.players,leagues:[]}));assert.match(html,/Jogador de teste/)
+ const {service,Search,Cards}=contractFixture(row),result=await service.getPlayers({position:'GOL'});assert.equal(result.players.length,1);assert.equal(result.players[0].attributes,null);const html=renderToStaticMarkup(createElement(Search,{playerCount:result.players.length,leagues:[]},createElement(Cards,{players:result.players,locale:"pt",catalogContext:""})));assert.match(html,/Jogador de teste/)
 })
 
 for (const scenario of [
@@ -93,7 +96,7 @@ for (const scenario of [
     expectedPotential: "—", expectedMarket: "—" },
 ]) {
   test(`catalog query → mapper → callers → PlayerCard preserves ${scenario.name}`, async () => {
-    const { service, Search, Home } = contractFixture(catalogPlayer({
+    const { service, Search, Home, Cards } = contractFixture(catalogPlayer({
       potential: scenario.potential, form: scenario.form, marketValue: BigInt(999),
       economicCurrents: scenario.marketValue === null ? [] : [{ policyVersion: 'existing-policy', observation: {
         observedAt: new Date("2026-10-06T17:07:25Z"), state: {
@@ -116,7 +119,7 @@ for (const scenario of [
     assert.doesNotThrow(() => JSON.stringify(players))
 
     for (const html of [
-      renderToStaticMarkup(createElement(Search, { players, leagues: [] })),
+      renderToStaticMarkup(createElement(Search, { playerCount: players.length, leagues: [] }, createElement(Cards, { players, locale: "pt", catalogContext: "" }))),
       renderToStaticMarkup(await Home({})),
     ]) {
       assert.ok(html.includes(`<span>Potencial</span><strong>${scenario.expectedPotential}</strong>`))

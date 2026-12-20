@@ -10,7 +10,7 @@ export default function CareerEconomicFilters({ value, onChange, locale }: { val
   const en = locale === 'en'
   return <fieldset style={{ minWidth: 0, margin: '1rem 0', border: '1px solid #333', borderRadius: 12, padding: 12 }}>
     <legend>{en ? 'Salary, contract and clause' : 'Salário, contrato e cláusula'}</legend>
-    <p className="mutedText">{en ? '€/week. Unknown values do not match a numeric filter. Eligible FC27 salaries are the principal reference; confirmed Real contracts and clauses remain authoritative.' : '€/semana. Valores desconhecidos não atendem a filtros numéricos. Salários FC27 elegíveis são a referência principal; contratos e cláusulas reais confirmados são preservados.'}</p>
+    <p className="mutedText">{en ? '€/week. Unknown values do not match a numeric filter.' : '€/semana. Valores desconhecidos não atendem a filtros numéricos.'}</p>
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,12rem),1fr))' }}>
       <label className="filterField">{en ? 'Economic context' : 'Contexto econômico'}<select value={value.economicContext ?? 'GAME'} onChange={e => onChange({ ...value, economicContext: e.target.value as 'GAME' | 'REAL' })}>
         <option value="GAME">Game</option><option value="REAL">Real</option></select></label>
