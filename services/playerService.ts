@@ -213,6 +213,13 @@ export async function getPlayers(
   input: GetPlayersParams = {},
   scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
+  return readCatalogueQuery(() => readPlayersPage(input, scope))
+}
+
+async function readPlayersPage(
+  input: GetPlayersParams,
+  scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
+): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
@@ -514,27 +521,25 @@ export async function getPlayers(
 
   const readPageById = async (ids: string[]) => {
     if (!ids.length) return []
-    const rows = await readCatalogueQuery(() => prisma.player.findMany({
+    const rows = await prisma.player.findMany({
       where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude,
-    }))
+    })
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
   const [total, databasePlayers] = selection ? await (async () => {
     // Page and total use one snapshot scan, including pages past the final row.
-    const query = selectionQuery(params, "pageWithTotal")
-    const pageRows = await readCatalogueQuery(() => prisma.$queryRaw<{ id: string | null; total: number }[]>(query))
+    const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))
     const ids = pageRows.flatMap(row => row.id === null ? [] : [row.id])
     return [pageRows[0]?.total ?? 0, await readPageById(ids)] as const
   })() : await Promise.all([
-    readCatalogueQuery(() => prisma.player.count({ where })),
+    prisma.player.count({ where }),
     params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
-      const query = selectionQuery(params)
-      const ids = await readCatalogueQuery(() => prisma.$queryRaw<{ id: string }[]>(query))
+      const ids = await prisma.$queryRaw<{ id: string }[]>(selectionQuery(params))
       return readPageById(ids.map(row => row.id))
-    })() : readCatalogueQuery(() => prisma.player.findMany({
+    })() : prisma.player.findMany({
       where, include: playerInclude, orderBy: getPlayerOrderBy(params.sort), skip, take: pageSize,
-    })),
+    }),
   ])
 
   const totalPages =
@@ -551,9 +556,9 @@ export async function getPlayers(
       jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? displayedGameMembership(s.payload, s.views.game) : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
       jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
     } : {}),
-    players: await readCatalogueQuery(() => mapPlayersWithBrandAssets(
+    players: await mapPlayersWithBrandAssets(
       databasePlayers, true, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
-    )),
+    ),
 
     total,
 
@@ -570,7 +575,7 @@ export async function getPlayers(
 ======================================== */
 
 export async function getLeagues() {
-  return prisma.league.findMany({
+  return readCatalogueQuery(() => prisma.league.findMany({
     where: { clubs: { some: { eaImportVisibility: "PUBLIC" } } },
     select: {
       id: true,
@@ -582,7 +587,7 @@ export async function getLeagues() {
       name:
         "asc",
     },
-  })
+  }))
 }
 
 /* ========================================

@@ -38,8 +38,8 @@ test("ranking composes all other catalog filters safely", () => {
   for (const field of ["clubId", "nationality", "secondaryPositions", "dateOfBirth", "PlayerEconomicCurrent", "PlayerPlayStyle"]) assert.ok(q.sql.includes(field))
   assert.ok(q.values.includes("%a%'%"))
 })
-test("service reorders only the bounded page, one batch lookup, no N+1", async () => {
-  let lists = 0, ranks = 0
+test("service recovers a membership read before loading the bounded page without N+1", async () => {
+  let lists = 0, ranks = 0, memberships = 0
   const rows = [catalogPlayer({ id: "b" }), catalogPlayer({ id: "a" })]
   const service = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", {
     "server-only": {}, "../lib/prisma": { prisma: {
@@ -49,12 +49,19 @@ test("service reorders only the bounded page, one batch lookup, no N+1", async (
       } },
     } }, "../mappers/mapDatabasePlayer": mapper, "../lib/playerCatalogParams": params,
     "../lib/playerCatalogOrder": order,
+    "../lib/jointTransferContexts": { jointReadConfiguration: () => ({ source: "DATABASE_INDEX" }) },
+    "./jointTransferRead.server": { readJointTransferSelections: async () => {
+      if (++memberships === 1) throw Object.assign(new Error("server conn crashed?"), {
+        code: "P2039", meta: { driverAdapterError: { cause: { originalCode: "08P01", originalMessage: "server conn crashed?" } } },
+      })
+      return new Map()
+    } },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const page = await service.getPlayers({ sort: "potential-desc", page: 2, pageSize: 2 })
   assert.deepEqual(Array.from(page.players, p => p.id), ["a", "b"])
   assert.equal(page.total, 100); assert.equal(page.totalPages, 50)
-  assert.equal(lists, 1); assert.equal(ranks, 1)
+  assert.equal(memberships, 2); assert.equal(lists, 1); assert.equal(ranks, 1)
 })
 
 test("page with total binds the page boundaries once and retains totals for empty pages", () => {
