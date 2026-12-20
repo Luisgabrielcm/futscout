@@ -1,4 +1,4 @@
-import { catalogLeagueAlternative } from "../../lib/gameLeagueAlternatives"
+import { gameLeagueAlternative } from "../../lib/gameLeagueAlternatives"
 import { t, localizedHref, localeTags, type Locale, type LocaleProps } from "../../lib/i18n"
 
 import Link from "next/link"
@@ -58,7 +58,7 @@ export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: 
   return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} className="directoryCard">
     <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
     <h3>{club.name}</h3>
-    <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} logoUrl={membershipContext !== "REAL" ? catalogLeagueAlternative(club.league.id, Boolean(club.league.asset))?.src : undefined} size="small" /><span>{club.league.name}</span></p>
+    <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} logoUrl={membershipContext !== "REAL" ? gameLeagueAlternative(club.league.id, Boolean(club.league.asset))?.src : undefined} size="small" /><span>{club.league.name}</span></p>
     <span>{club._count.players} {t(locale, "jogadores cadastrados")}</span>
     {club.rating && <p className="clubCardRating">{clubText(locale, "rating")}: <strong>{club.rating.overall?.toLocaleString(localeTags[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "—"}</strong>
     </p>}
@@ -71,7 +71,7 @@ export function LeagueCard({ locale = "pt", league, membershipContext }: { local
   const country = displayCountry(league.country)
   const countryHref = nationalityHref(locale, country, membershipContext)
   return <article className="directoryCard directoryLeagueCard">
-    <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? (membershipContext !== "REAL" ? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src : undefined)} asset={league.asset} size="medium" />
+    <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? (membershipContext !== "REAL" ? gameLeagueAlternative(league.id, Boolean(league.asset))?.src : undefined)} asset={league.asset} size="medium" />
     <h3><Link className="directoryLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)}>{league.name}</Link></h3>
     {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>

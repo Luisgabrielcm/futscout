@@ -9978,6 +9978,39 @@
     }
   },
   "clubs": {
+    "115845": {
+      "eaId": "115845",
+      "name": "Bergamo Calcio",
+      "src": "/ea-fc27/clubs/115845.png",
+      "sha256": "a48389c629882355fee7bf5061482474002b59045d305b14c834b6117d5dec61",
+      "width": 256,
+      "height": 256,
+      "origin": "CURRENT_OFFICIAL_EA_RATINGS_FILTER",
+      "entityId": "cmt99obde005vuguc7mu6u702",
+      "sourceUrl": "https://drop-assets.ea.com/images/7d87cgyoT3O2jFWeC3sns8/60bc58861285c1b5672652bad0fa143e/l115845.png"
+    },
+    "131681": {
+      "eaId": "131681",
+      "name": "Milano FC",
+      "src": "/ea-fc27/clubs/131681.png",
+      "sha256": "e2839a448ada975908b1d646a78262b4ee8b05f61e87e22758265c9eb4e19029",
+      "width": 256,
+      "height": 256,
+      "origin": "CURRENT_OFFICIAL_EA_RATINGS_FILTER",
+      "entityId": "cmt998lop00ajt4ucd1plg0j2",
+      "sourceUrl": "https://drop-assets.ea.com/images/7xQZAXx9Ko59UYUSDkVruZ/fee4f7f627fc666dfe7367e190978cc0/l131681.png"
+    },
+    "131682": {
+      "eaId": "131682",
+      "name": "Lombardia FC",
+      "src": "/ea-fc27/clubs/131682.png",
+      "sha256": "d42e53e622af8c79cd381b7877f9de2871e438d47db759f70e440d4190f960a8",
+      "width": 256,
+      "height": 256,
+      "origin": "CURRENT_OFFICIAL_EA_RATINGS_FILTER",
+      "entityId": "cmt987wb8005fxoucc0gdugcc",
+      "sourceUrl": "https://drop-assets.ea.com/images/4v7odCdJvrQjX8Vrjk8j8w/0f88bea4238442fd0ac6d0064d03eed8/l131682.png"
+    },
     "114577": {
       "eaId": "114577",
       "name": "Always Ready",
