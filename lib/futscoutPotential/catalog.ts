@@ -26,24 +26,38 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 
 // SQL pagination handles derived potential and the to-many economic current relation.
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
-let scalarCache: { selection: ReturnType<typeof selectedEaCatalog>; json: string } | undefined
+let scalarCache: { selection: ReturnType<typeof selectedEaCatalog>; catalog: string; clubs: string } | undefined
 
 function selectionScalars(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
-  if (scalarCache?.selection === selection) return scalarCache.json
-  const json = JSON.stringify(Object.entries(selection.players).map(([eaId, row]) => ({
-    eaId, playerId: row.playerId, birth: row.birthDate, available: row.available, overall: row.overall, potential: row.potential,
-    position: row.position, positions: row.positions, club: row.club?.eaId, freeAgent: row.gameFreeAgent ?? false, styles: row.playStyles,
-    gameName: row.gameName, gameNationality: row.gameNationality, gameBirth: row.gameBirthDate, nativeAttributes: row.gameAttributesAuthoritative ?? false,
-    nativeStyles: row.gameTraitFlags !== undefined, nationalTeams: row.gameNationalTeams?.map(team => team.eaTeamId),
-    pace: row.attributes.pace, shooting: row.attributes.shooting, passing: row.attributes.passing,
-    dribbling: row.attributes.dribbling, defending: row.attributes.defending, physical: row.attributes.physical
-  })))
-  scalarCache = { selection, json }
-  return json
+  if (scalarCache?.selection === selection) return scalarCache
+  // Keep field names short on the wire and omit columns that club ratings never read.
+  const entries = Object.entries(selection.players)
+  const clubs = entries.map(([eaId, row]) => ({
+    e: eaId, i: row.playerId, b: row.birthDate, a: row.available, o: row.overall,
+    p: row.position, c: row.club?.eaId, f: row.gameFreeAgent ?? false,
+  }))
+  const catalog = entries.map(([, row], index) => ({
+    ...clubs[index], u: row.potential, s: row.positions, t: row.playStyles, n: row.gameName,
+    g: row.gameNationality, d: row.gameBirthDate, h: row.gameAttributesAuthoritative ?? false,
+    j: row.gameTraitFlags !== undefined, k: row.gameNationalTeams?.map(team => team.eaTeamId),
+    v: row.attributes.pace, w: row.attributes.shooting, x: row.attributes.passing,
+    y: row.attributes.dribbling, z: row.attributes.defending, q: row.attributes.physical,
+  }))
+  scalarCache = { selection, catalog: JSON.stringify(catalog), clubs: JSON.stringify(clubs) }
+  return scalarCache
 }
 
-export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
-  return Prisma.sql`LEFT JOIN jsonb_to_recordset(${selectionScalars(selection)}::jsonb) AS sel("eaId" text,"playerId" text,birth date,available boolean,overall int,potential int,position text,positions text[],club text,"freeAgent" boolean,styles text,"gameName" text,"gameNationality" text,"gameBirth" date,"nativeAttributes" boolean,"nativeStyles" boolean,"nationalTeams" text[],pace int,shooting int,passing int,dribbling int,defending int,physical int)
+export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>, projection: "catalog" | "clubs" = "catalog") {
+  const scalars = selectionScalars(selection)
+  const base = Prisma.sql`e text,i text,b date,a boolean,o int,p text,c text,f boolean`
+  const sharedFields = Prisma.sql`"eaId","playerId",birth,available,overall,position,club,"freeAgent"`
+  const record = projection === "clubs" ? base : Prisma.sql`${base},
+    u int,s text[],t text,n text,g text,d date,h boolean,j boolean,k text[],
+    v int,w int,x int,y int,z int,q int`
+  const fields = projection === "clubs" ? sharedFields : Prisma.sql`${sharedFields},
+    potential,positions,styles,"gameName","gameNationality","gameBirth","nativeAttributes","nativeStyles","nationalTeams",
+    pace,shooting,passing,dribbling,defending,physical`
+  return Prisma.sql`LEFT JOIN (SELECT * FROM json_to_recordset(${scalars[projection]}::json) AS data(${record})) AS sel(${fields})
     ON sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date`
 }
 export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END`
@@ -138,7 +152,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
     LEFT JOIN "League" l ON l.id=c."leagueId"
     ${selection ? Prisma.sql`LEFT JOIN` : Prisma.sql`JOIN`} "PlayerAttributes" a ON a."playerId"=p.id
-    LEFT JOIN jsonb_to_recordset(${nativePotentialJson()}::jsonb) AS nativep("eaId" text,potential int)
+    LEFT JOIN json_to_recordset(${nativePotentialJson()}::json) AS nativep("eaId" text,potential int)
       ON nativep."eaId"=p."externalId"
     WHERE ${Prisma.join(conditions, " AND ")})`
   const range = bounds.length ? Prisma.sql`WHERE ${Prisma.join(bounds, " AND ")}` : Prisma.empty

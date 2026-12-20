@@ -116,3 +116,22 @@ test("catalogue reads retry a transaction acquisition timeout", async () => {
   })
   assert.equal(attempts, 2)
 })
+
+test("catalogue reads wait out the pooler's database recovery window once", async context => {
+  context.mock.timers.enable({ apis: ["setTimeout"] })
+  const recovering = Object.assign(new Error("the database system is in recovery mode"), { code: "P2039" })
+  let attempts = 0
+  const result = readCatalogueQuery(async () => {
+    if (++attempts === 1) throw Object.assign(new Error("closed connection"), { code: "P1017" })
+    throw recovering
+  })
+  const rejection = assert.rejects(result, error => error === recovering)
+  await Promise.resolve()
+  context.mock.timers.tick(601)
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(attempts, 2)
+  context.mock.timers.tick(16_001)
+  await rejection
+  assert.equal(attempts, 3)
+})

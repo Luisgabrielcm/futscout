@@ -71,7 +71,7 @@ export async function getClubRatings(clubs: { id: string; total: number }[]) {
       WITH game AS (
         SELECT ${selectedCatalogueClubId} AS "clubId", COALESCE(sel.position,p.position) AS position,
           COALESCE(sel.overall,p."officialOverall") AS overall
-        FROM "Player" p ${selectedCatalogueJoin(selection)}
+        FROM "Player" p ${selectedCatalogueJoin(selection, "clubs")}
         LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'
         WHERE p."eaImportVisibility"='PUBLIC' AND sel.available IS DISTINCT FROM false
       )

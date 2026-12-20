@@ -25,6 +25,10 @@ export async function withPrismaReadOnly<T>(db: Pick<PrismaClient, "$transaction
 
 // Only idempotent catalogue reads can be repeated after a pooled connection closes.
 export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> {
+  return recoverCatalogueQuery(read, true)
+}
+
+async function recoverCatalogueQuery<T>(read: () => Promise<T>, reconnect: boolean): Promise<T> {
   try {
     return await read()
   } catch (error) {
@@ -33,17 +37,26 @@ export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> 
     } } } | null
     const cause = failure?.meta?.driverAdapterError?.cause
     const state = cause?.originalCode ?? failure?.meta?.code
+    const messages = [cause?.originalMessage, failure?.message]
+    const recovering = state === "57P03" || messages.some(message =>
+      typeof message === "string" && message.includes("the database system is in recovery mode"))
+    if (recovering) {
+      console.warn("FUTSCOUT_CATALOGUE_READ_RETRY", "DATABASE_RECOVERY")
+      await new Promise(resolve => setTimeout(resolve, 15_000 + Math.random() * 1000))
+      return read()
+    }
     const poolerLostServer = (state === "08P01" || typeof failure?.message === "string" && failure.message.includes("08P01")) &&
-      [cause?.originalMessage, failure?.message].some(message => typeof message === "string" && message.includes("server conn crashed?"))
-    const closed = failure?.code === "P1017" || ((failure?.code === "P2010" || failure?.code === "P2039") && (
+      messages.some(message => typeof message === "string" && message.includes("server conn crashed?"))
+    const closed = failure?.code === "P1017" || failure?.message === "Connection terminated unexpectedly" ||
+      ((failure?.code === "P2010" || failure?.code === "P2039") && (
       cause?.kind === "ConnectionClosed" ||
       state === "08003" || state === "08006" || state === "57P01" || state === "ECONNRESET" || poolerLostServer
     ))
     const unavailable = failure?.code === "P2028" && typeof failure.message === "string" &&
       failure.message.includes("Unable to start a transaction in the given time")
-    if (!closed && !unavailable) throw error
+    if (!reconnect || !closed && !unavailable) throw error
     console.warn("FUTSCOUT_CATALOGUE_READ_RETRY", closed ? "CONNECTION_CLOSED" : "TRANSACTION_START_TIMEOUT")
     await new Promise(resolve => setTimeout(resolve, 400 + Math.random() * 200))
-    return read()
+    return recoverCatalogueQuery(read, false)
   }
 }
