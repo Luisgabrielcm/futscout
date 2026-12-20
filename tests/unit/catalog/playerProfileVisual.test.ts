@@ -7,7 +7,7 @@ import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 import * as positions from "../../../lib/playerProfilePositions"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 
 const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>(
@@ -38,13 +38,13 @@ for (const locale of ["pt", "en"] as const) {
         marketCurrency: "EUR", economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-10-08T00:00:00Z" } }
       const before = JSON.stringify(player)
       const html = renderToStaticMarkup(createElement(Header, { locale, player, valueContext: "career-mode" }))
-      const lists = html.match(/<dl class="careerFields"[\s\S]*?<\/dl>/g) ?? []
+      const lists = html.match(/<dl class="careerFields economicSummary"[\s\S]*?<\/dl>/g) ?? []
       assert.equal(lists.length, 1)
       const list = lists[0]
       assert.match(list, /aria-label="(Dados econômicos|Economic data)"/)
-      assert.deepEqual([...list.matchAll(/<dt>(.*?)<\/dt>/g)].map(m => m[1]), labels)
+      assert.deepEqual([...list.matchAll(/<dt class="economicLabel">(.*?)<\/dt>/g)].map(m => m[1]), labels)
       const values = [...list.matchAll(/<dd[^>]*>(.*?)<\/dd>/g)].map(m => m[1])
-      const expected = renderToStaticMarkup(createElement("span", null, value === null ? "—" : formatCurrency(value, locale))).replace(/^<span>|<\/span>$/g, "")
+      const expected = renderToStaticMarkup(createElement("span", null, value === null ? "—" : formatCompactCurrency(value, locale))).replace(/^<span>|<\/span>$/g, "")
       assert.deepEqual(values, [expected, "—", "—", "—"])
       assert.doesNotMatch(list, /LIVE_FOOTBALL|FutScout|estimated|estimad|observedAt|2026-10-08/i)
       assert.equal(JSON.stringify(player), before)

@@ -1,5 +1,5 @@
 import { formatCompactCurrency } from "../../utils/formatCurrency"
-import { RealEconomicSummary } from "./PlayerRealMarketValue"
+import { RealEconomicSummary, type RenderEconomicHeader } from "./PlayerRealMarketValue"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { readRealEconomicGapReference, readReviewedRealClub } from '../../services/realEconomicGapReferences.server'
 import { fillRealEconomicGaps, reviewedRealClauseCell, reviewedRealMarketCell, reviewedRealSalaryCell } from '../../lib/realEconomicGaps'
@@ -16,15 +16,14 @@ import { FC27_POLICY, fc27PublicationReady } from '../../lib/fc27Economics'
 import { projectFC27PublicEconomics } from '../../lib/fc27PublicProjection'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
-import MarketValueInformation from "./MarketValueInformation"
 import type { EconomicCell } from "../../lib/fc27Economics"
 import { canUseGameEconomics, realGameEconomicFallback, realGameEconomicReference } from '../../lib/realEconomicGameFallback'
 import { selectedEaPlayer } from '../../lib/selectedEaCatalog.server'
 
-export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfBirth, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue, confirmedRealClub }: {
-  playerId: string; eaId?: string | null; dateOfBirth?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; freeAgentConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]; confirmedRealClub?: string | null
+export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfBirth, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue, confirmedRealClub, renderHeader }: {
+  playerId: string; eaId?: string | null; dateOfBirth?: string | null; locale: "pt" | "en"; retiredConfirmed?: boolean; freeAgentConfirmed?: boolean; presentation?: "section" | "header"; realMarketValue?: PlayerRealLifeProfile["realMarketValue"]; confirmedRealClub?: string | null; renderHeader?: RenderEconomicHeader
 }) {
-  if (freeAgentConfirmed && presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue} freeAgent />
+  if (freeAgentConfirmed && presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue} renderHeader={renderHeader} freeAgent />
   const existingAllowed = canReadRealEconomics(eaId, globalThis.process?.env ?? {})
   const selected = dateOfBirth && !retiredConfirmed && !freeAgentConfirmed
     ? selectedEaPlayer({ id: playerId, externalId: eaId, dateOfBirth: new Date(dateOfBirth + 'T00:00:00Z') }) : null
@@ -37,15 +36,16 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const externalMarket = missingMarket ? reviewedRealMarketCell(reviewed, confirmedRealClub, locale) : null
   const confirmedClause = reviewedRealClauseCell(reviewed, confirmedRealClub, locale)
   const confirmedSalary = reviewedRealSalaryCell(reviewed, confirmedRealClub, locale)
-  const showMarketReference = (cell: EconomicCell, licensed = false) => <>
-    {formatCompactCurrency(cell.value, locale)}<MarketValueInformation locale={locale}>
-      <small className="mutedText careerEconomicSource">{cell.sourceUrl ? <a href={cell.sourceUrl}>{cell.source}</a> : cell.source}</small>
+  const source = (cell: EconomicCell) => <small className="careerEconomicSource">
+    {cell.sourceUrl ? <a href={cell.sourceUrl}>{cell.source}</a> : cell.source}
+  </small>
+  const marketNotes = (cell: EconomicCell, licensed = false) => <>
+      {source(cell)}
       {licensed && <small className="mutedText careerEconomicSource"><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>}
-    </MarketValueInformation>
   </>
-  const externalDisplay = externalMarket && showMarketReference(externalMarket, true)
   const hasReferences = !!confirmedClause || !!confirmedSalary || Object.values(references).some(Boolean)
-  if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue} marketReference={externalDisplay} /> : null
+  if (!existingAllowed && !game && !retired && !hasReferences && !eligible) return presentation === "header" ? <RealEconomicSummary locale={locale} value={realMarketValue}
+    marketReference={externalMarket && formatCompactCurrency(externalMarket.value, locale)} marketDetails={externalMarket && marketNotes(externalMarket, true)} renderHeader={renderHeader} /> : null
   await connection()
   const preserveExisting = existingAllowed || !!game || retired
   const [manualRows, researchRows] = await Promise.all([
@@ -74,17 +74,31 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
     contract: live.contract ?? realGameEconomicReference(historical.contract, locale) ?? references.contract,
     clause: live.clause ?? realGameEconomicReference(historical.clause, locale) ?? references.clause,
   }, protectedFields)
-  const marketReference = missingMarket ? live.market : null
+  const marketReference = externalMarket ?? (missingMarket ? live.market : null)
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const wageDisplay = withoutWeeklyUnit(wage?.value ?? originalSalary?.value)
-  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} compact={cells.salary === trusted.salary && !cells.salary.sourceUrl} weekly cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
-  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
-  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} cell={cells.clause} />
-  if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
-    marketReference={externalDisplay ?? (marketReference && showMarketReference(marketReference))}
-    salary={salaryValue} contract={contractValue} clause={clauseValue}
-    salaryEstimated={!retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")} />
+  const cellSourceVisible = (field: "salary" | "contract" | "clause") =>
+    !!cells[field] && (cells[field] !== trusted[field] || !!cells[field]?.sourceUrl)
+  const header = presentation === "header"
+  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} compact={header || !cellSourceVisible("salary")} weekly cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
+  const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} compact={header || !cellSourceVisible("contract")} cell={cells.contract} />
+  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} compact={header || !cellSourceVisible("clause")} cell={cells.clause} />
+  if (header) {
+    const salaryEstimated = !retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")
+    return <RealEconomicSummary locale={locale} value={realMarketValue}
+      marketReference={marketReference && formatCompactCurrency(marketReference.value, locale)}
+      marketDetails={marketReference && marketNotes(marketReference, marketReference === externalMarket)}
+      salary={salaryValue} contract={contractValue} clause={clauseValue} renderHeader={renderHeader}
+      notes={[
+        salaryEstimated && <small key="estimate" className="careerEconomicSource">{locale === "pt" ? "Salário semanal estimado" : "Estimated weekly salary"}</small>,
+        ...(["salary", "contract", "clause"] as const).flatMap(field => {
+          const cell = cells[field]
+          return cell && cellSourceVisible(field) && (field === "salary" || !economic[field] || field === "clause" && economic.clause?.status === "UNKNOWN")
+            ? [<div key={field}>{source(cell)}</div>] : []
+        }),
+      ]} />
+  }
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>
     <dl className="careerFields">

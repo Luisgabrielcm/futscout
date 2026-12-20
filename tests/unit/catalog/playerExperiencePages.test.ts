@@ -68,7 +68,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /id="statistics"/)
     assert.match(html, /id="real-transfers-title"/)
     assert.doesNotMatch(html, /data-real-economics="published"/)
-    assert.equal((html.match(/class="careerFields realHeaderEconomics"/g) ?? []).length, 1)
+    assert.equal((html.match(/class="careerFields economicSummary realHeaderEconomics"/g) ?? []).length, 1)
     assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-real-economics="published"|class="playerMarketValue"/)
     assert.match(html, /—/)

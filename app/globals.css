@@ -1359,12 +1359,6 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   color: var(--green) !important;
 }
 
-.playerHeaderMarketValue {
-  color: var(--white) !important;
-
-  font-size: 30px !important;
-}
-
 .playerHeaderStat small {
   display: block;
 
@@ -3849,7 +3843,6 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .playerHeaderStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .playerHeaderStat { min-width: 0; min-height: 86px; padding: 14px 8px; overflow-wrap: anywhere; }
 .playerHeaderStat > span:first-child { letter-spacing: .6px; }
-.playerHeaderMarketValue { font-size: 22px !important; }
 .quickProfileGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .quickProfileItem { min-width: 0; overflow-wrap: anywhere; }
 .playStyleArtUnavailable { color: var(--gray); font-size: 11px; }
@@ -3878,7 +3871,6 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   .playerHeaderInfo h1 { font-size: 25px; }
   .playerHeaderStat { min-height: 78px; }
   .playerHeaderStat strong { font-size: 28px; }
-  .playerHeaderMarketValue { font-size: 18px !important; }
   .playerHeaderStat small { font-size: 10px; }
   .quickProfileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .quickProfileItem { padding: 14px; }
@@ -4410,8 +4402,6 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .realHeaderLoan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
 
 .playerRealLifeHeader .realHeaderEconomics { grid-column: 2; grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; }
-.realHeaderEconomics dd { margin: 6px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
-.realEconomicQualifier { display: block; font-size: 11px; font-weight: 500; color: var(--beige-light); }
 .playerRealLifeHeader .realHeaderClub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 @media (max-width: 720px) {
   .playerRealLifeHeader .realHeaderEconomics { grid-column: 1; grid-row: auto; }
@@ -4420,9 +4410,40 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .playerRealLifeHeader .playerHeaderIdentity { align-self: start; }
 
 .realHeaderIdentityColumn { display: grid; gap: 12px; min-width: 0; align-self: start; }
-/* Keep complete source-currency amounts readable in the two-column mobile card. */
+/* Shared economic typography across profiles, cards, rosters and comparisons. */
+:is(.economicSummary, .playerCardMetrics, .squadPanelStats, .clubSquadPlayer, .officialBenchPlayer) .economicField {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  justify-items: start;
+  row-gap: 4px;
+  min-width: 0;
+}
+.economicField > .economicLabel,
+.comparisonTable .economicComparisonRow > .economicLabel {
+  margin: 0;
+  color: var(--gray);
+  font: 500 12px/1.25 var(--font-sans);
+}
+.economicField > .economicValue,
+.comparisonTable .economicComparisonRow > .economicValue {
+  margin: 0;
+  color: var(--beige-light);
+  font: 700 18px/1.25 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.economicValue .careerEconomicValue,
+.economicValue .careerEconomicAmount { font: inherit; overflow-wrap: normal; }
+.economicSummary [data-economic-field]:not([data-economic-field="contractUntil"]) > .economicValue { white-space: nowrap; }
+.comparisonTable .economicComparisonRow > * { vertical-align: middle; }
+.economicDetails { margin-block: 8px 12px; font: 400 12px/1.5 var(--font-sans); color: var(--gray); }
+.economicDetails > summary { width: fit-content; cursor: pointer; }
+.economicDetails > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.economicDetails > div { display: grid; gap: 6px; padding-block-start: 8px; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
-  .playerRealLifeHeader .realHeaderEconomics dd { font-size: 14px; }
+  .economicField > .economicValue,
+  .comparisonTable .economicComparisonRow > .economicValue { font-size: 14px; }
 }
 
 /* Real profile tables: all horizontal overflow remains inside the table region. */

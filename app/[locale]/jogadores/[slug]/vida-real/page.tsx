@@ -27,7 +27,9 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
   const catalogContext = playerCatalogContext((await searchParams)?.catalog)
   const confirmedRealClub = player.transferContexts?.real?.playingClub?.name ?? player.clubContexts?.real?.club?.name ?? player.approvedCurrentClub?.name
-  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED" })
+  const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED",
+    renderHeader: (economics, details) => <><PlayerRealLifeHeader locale={locale} player={player} economics={economics} />{details}</>,
+  })
 
   return <main className="playerPage playerRealLifePage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
@@ -35,7 +37,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
-    <PlayerRealLifeHeader locale={locale} player={player} economics={publishedEconomics} />
+    {publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}
     {portrait && <small className="nativePhotoCredit">{locale === 'pt' ? 'Foto' : 'Photo'}: {portrait.author} · <a href={portrait.sourceUrl}>{locale === 'pt' ? 'Fonte' : 'Source'}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a></small>}
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <PlayerRealTeams locale={locale} player={player} />

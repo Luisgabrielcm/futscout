@@ -18,7 +18,8 @@ test('Game integration preserves exact existing market markup and displays year 
   const player = { ...mapDatabasePlayer(catalogPlayer()), marketValue: 3000000 }
   const before = renderToStaticMarkup(React.createElement(Header, { player }))
   const after = renderToStaticMarkup(React.createElement(Header, { player, careerEconomics: { active: true, view } }))
-  const market = (html: string) => html.match(/<dd class="playerHeaderMarketValue">[\s\S]*?<\/dd>/)?.[0]
+  const market = (html: string) => html.match(/data-economic-field="marketValue">[\s\S]*?<\/dd>/)?.[0]
+  assert.ok(market(before))
   assert.equal(market(before), market(after))
   assert(after.includes('2029')); assert(!after.includes('01/01/2029')); assert(!after.includes('Sem cláusula'))
   assert.match(after, /1\.234/); assert.doesNotMatch(after, /EA SPORTS FC 27|\/semana/)
@@ -38,7 +39,9 @@ test('existing Game wage is preserved when the player is absent from the save', 
   const wage = { playerId: player.id, weeklyEur: 1234, kind: 'ESTIMATE' as const, source: 'FutScout' as const,
     period: null, confidence: 'LOW' as const, contractVerified: false as const }
   const html = renderToStaticMarkup(React.createElement(Header, { player, wage, careerEconomics: { active: true } }))
-  assert.match(html, /1\.234/); assert.doesNotMatch(html, /FutScout|\/semana/)
+  const [header, notes] = html.split("</section>")
+  assert.match(header, /1,2K/); assert.doesNotMatch(header, /FutScout|\/semana/)
+  assert.match(notes, /<details class="economicDetails">/)
 })
 
 test('Game keeps the Career contract and exposes a different official squad year separately', () => {

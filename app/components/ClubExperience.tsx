@@ -1,12 +1,11 @@
 import Link from "next/link"
-import EstimatedValueNote from './EstimatedValueNote'
 import { t, localeTags, type Locale } from "../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../lib/i18n/clubExperience"
 import { displayForm, displayPosition } from "../../lib/i18n/presentation"
 import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import type { Player } from "../../types/player"
-import { formatCompactCurrency } from "../../utils/formatCurrency"
+import { MarketEconomicField, MarketEconomicNotes } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
 import CountryFlag from "./CountryFlag"
 import type { ReactNode } from "react"
@@ -49,10 +48,14 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
         <dl className="squadPanelStats">
           <div><dt>OVR EA</dt><dd>{validPitchOverall(player.officialOverall) ? player.officialOverall : "—"}</dd></div>
           <div><dt>{clubText(locale, "potential")}</dt><dd>{player.potential ?? "—"}</dd></div>
-          <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? (player.gameMarketReference ? <span className="cardMoney" title={player.gameMarketReference.source}>{formatCompactCurrency(player.gameMarketReference.value, locale)}</span> : "—") : <span className="cardMoney">{formatCompactCurrency(Number(player.marketValue), locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue === null ? null : Number(player.marketValue)} locale={locale} /></dd></div>
+          <MarketEconomicField locale={locale} value={player.marketValue === null ? player.gameMarketReference?.value : Number(player.marketValue)} />
         </dl>
       </Link>)}
     </section>)}</div>
+    <MarketEconomicNotes locale={locale} players={players.map(player => ({
+      id: player.id, name: player.name, value: player.marketValue === null ? null : Number(player.marketValue),
+      source: player.economicMarketValue, reference: player.marketValue === null ? player.gameMarketReference?.source : undefined,
+    }))} />
     {!players.length && <p className="playersEmpty">{clubText(locale, "empty")}</p>}
   </section>
 }
@@ -99,7 +102,7 @@ export function SquadSort({ locale, sort, tab, search }: { locale: Locale; sort:
 
 export function SquadList({ locale, players }: { locale: Locale; players: Player[] }) {
   if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
-  return <div className="clubSquadList">{players.map(player => {
+  return <><div className="clubSquadList">{players.map(player => {
     const clubHref = entityHref(locale, "clubes", player.club?.slug)
     const countryHref = nationalityHref(locale, player.nationality)
     return <article className="clubSquadPlayer" key={player.id}>
@@ -116,9 +119,12 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
         <div><dt>OVR FutScout</dt><dd>{player.dynamicOverall ?? "—"}</dd></div>
         <div><dt>{clubText(locale, "potential")}</dt><dd>{player.potential ?? "—"}</dd></div>
         <div><dt>{clubText(locale, "age")}</dt><dd>{player.age ?? "—"}</dd></div>
-        <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? (player.gameMarketReference ? <span className="cardMoney" title={player.gameMarketReference.source}>{formatCompactCurrency(player.gameMarketReference.value, locale)}</span> : "—") : <span className="cardMoney">{formatCompactCurrency(player.marketValue, locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd></div>
+        <MarketEconomicField locale={locale} value={player.marketValue ?? player.gameMarketReference?.value} />
         <div><dt>{clubText(locale, "form")}</dt><dd>{displayForm(player.form, locale) ?? "—"}</dd></div>
       </dl>
     </article>
-  })}</div>
+  })}</div><MarketEconomicNotes locale={locale} players={players.map(player => ({
+    id: player.id, name: player.name, value: player.marketValue, source: player.economicMarketValue,
+    reference: player.marketValue === null ? player.gameMarketReference?.source : undefined,
+  }))} /></>
 }

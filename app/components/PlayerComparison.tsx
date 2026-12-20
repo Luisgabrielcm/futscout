@@ -17,6 +17,9 @@ import { getPlayStyleVisual } from "../../lib/playStyleAssets"
 import { fcIqStatusText } from '../../lib/fcIq'
 import { englishFcIqRole, englishFcIqFocus } from '../../lib/i18n/fcIq'
 import { playStylePresentation } from '../../lib/playStyleAvailability'
+import { visualText } from "../../lib/i18n/visualRevision"
+import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
+import { EconomicDetails } from "./EconomicSummary"
 
 export default function PlayerComparison({ locale = "pt", players }: { locale?: Locale; players: [SelectedPlayer, SelectedPlayer] }) {
   const [left, right] = players
@@ -32,7 +35,7 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
     ...(players.some((player) => player.dynamicOverall !== null)
       ? [{ label: "OVR FutScout", values: [left.dynamicOverall, right.dynamicOverall] as [number | null, number | null] }] : []),
     { label: t(locale, "Potencial"), values: [left.potential, right.potential] },
-    { label: t(locale, "Valor de mercado"), values: [freeAgents[0] ? 0 : left.marketValue, freeAgents[1] ? 0 : right.marketValue], currency: true },
+    { label: visualText(locale, "marketValue"), values: [freeAgents[0] ? 0 : left.marketValue, freeAgents[1] ? 0 : right.marketValue], currency: true },
     ...(["pace", "shooting", "passing", "dribbling", "defending", "physical"] as const).map((key, i) => ({
       label: [t(locale, "Ritmo"), t(locale, "Finalização"), t(locale, "Passe"), t(locale, "Drible"), t(locale, "Defesa"), t(locale, "Físico")][i],
       values: players.map((player) => comparisonAttribute(players, player, key)) as [number | null, number | null],
@@ -56,23 +59,51 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
         </th>)}
       </tr></thead>
       <tbody>{rows.map(({ label, values, currency }) => {
-        const winner = higherValue(...values)
-        return <tr key={label}><th scope="row">{label}</th>
-          {values.map((value, index) => <td key={index} className={winner === index ? "comparisonHigher" : undefined}>
-            {value === null ? (currency && players[index].transferContext !== "REAL" && players[index].gameMarketReference ? <span title={players[index].gameMarketReference.source}>{formatCompactCurrency(players[index].gameMarketReference.value, locale)}</span> : "—") : currency ? formatCompactCurrency(value, locale) : value}
-            {currency && <EstimatedValueNote required={players[index].economicMarketValue?.noticeRequired} provider={players[index].economicMarketValue?.provider} value={value} locale={locale} />}
+        const winner = currency ? null : higherValue(...values)
+        return <tr key={label} className={currency ? "economicComparisonRow" : undefined}><th scope="row" className={currency ? "economicLabel" : undefined}>{label}</th>
+          {values.map((value, index) => <td key={index} className={currency ? "economicValue" : winner === index ? "comparisonHigher" : undefined}>
+            {currency ? formatCompactCurrency(value ?? (players[index].transferContext !== "REAL" ? players[index].gameMarketReference?.value : null) ?? "—", locale) : value ?? "—"}
             {winner === index && <span aria-label={t(locale, "Maior valor")}> ↑</span>}
           </td>)}
         </tr>
-      })}{(wages.some(Boolean) || zeroSalary.some(Boolean) || players.some(player => player.careerEconomicCells?.salary)) && <tr><th scope="row">{locale === "pt" ? "Remuneração semanal" : "Weekly remuneration"}</th>
-        {wages.map((wage, index) => { const cell = players[index].careerEconomicCells?.salary; return <td key={index} data-game-salary={zeroSalary[index] ? "zeroed" : undefined} data-game-economics={zeroGameEconomics[index] ? "free-agent-zeroed" : undefined}>{zeroSalary[index] ? <strong>{formatCompactCurrency(0, locale)}</strong> : cell ? <><strong>{formatCompactCurrency(cell.value, locale)}</strong><br /><small>{cell.source}</small></> : wage ? <><span>{wage.title}</span><br /><strong>{formatCompactCurrency(wage.value, locale)}</strong><br /><small>{wage.label}<br />{wage.detail}</small></> : "—"}</td> })}
+      })}{(wages.some(Boolean) || zeroSalary.some(Boolean) || players.some(player => player.careerEconomicCells?.salary)) && <tr className="economicComparisonRow"><th className="economicLabel" scope="row">{visualText(locale, "weeklySalary")}</th>
+        {wages.map((wage, index) => {
+          const salary = players[index].careerEconomicCells?.salary?.value ?? wage?.value
+          return <td className="economicValue" key={players[index].id} data-game-salary={zeroSalary[index] ? "zeroed" : undefined} data-game-economics={zeroGameEconomics[index] ? "free-agent-zeroed" : undefined}>
+            {formatCompactCurrency(zeroSalary[index] ? 0 : withoutWeeklyUnit(salary) ?? salary ?? "—", locale)}
+          </td>
+        })}
       </tr>}
-      {(["contract", "clause"] as const).map(field => <tr key={field}><th scope="row">{field === "contract" ? locale === "pt" ? "Contrato · precisão da fonte" : "Contract · source precision" : locale === "pt" ? "Cláusula de rescisão" : "Release clause"}</th>{players.map((player, index) => { const cell = player.careerEconomicCells?.[field]; return <td key={player.id}>{freeAgents[index] ? (field === 'contract' ? freeAgentContractLabel(locale) : formatCompactCurrency(0, locale)) : cell ? <><strong>{formatCompactCurrency(cell.value, locale)}</strong><br /><small>{cell.source}</small></> : locale === "pt" ? "Desconhecido" : "Unknown"}</td> })}</tr>)}
+      {(["contract", "clause"] as const).map(field => <tr key={field} className="economicComparisonRow">
+        <th className="economicLabel" scope="row">{visualText(locale, field === "contract" ? "contractUntil" : "releaseClause")}</th>
+        {players.map((player, index) => <td key={player.id} className="economicValue">
+          {freeAgents[index] ? (field === "contract" ? freeAgentContractLabel(locale) : formatCompactCurrency(0, locale))
+            : formatCompactCurrency(player.careerEconomicCells?.[field]?.value ?? "—", locale)}
+        </td>)}
+      </tr>)}
       <tr><th scope="row">PlayStyles</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ? player.playStyles.map(style => <div key={style.id}><strong>{getPlayStyleVisual(style, locale).displayName}{style.level === "plus" ? " · PlayStyle+" : ""}</strong>{style.sourceSnapshot && <small style={{ display: "block" }}>{locale === "pt" ? "Fonte: FC27 · elenco 1199; data não comprovada" : "Source: FC27 · roster 1199; date unverified"}</small>}</div>) : player.transferContext === 'REAL' ? locale === "pt" ? "Sem informação cadastrada" : "No registered information" : playStylePresentation(false,player.playStyleAvailability,locale).text}</td>)}</tr>
       {players.every(player => player.transferContext !== 'REAL') && <tr><th scope="row">FC IQ · Game</th>{players.map(player => <td key={player.id}>{player.fcIq?.roles.length ? player.fcIq.roles.map(role => <div key={role.code}>{role.position} · {locale === "en" ? englishFcIqRole(role.name, role.position) : role.name} {role.familiarity}{role.availableFocuses && <small style={{display:'block'}}>{locale === 'pt' ? 'Focos disponíveis: ' : 'Available focuses: '}{role.availableFocuses.map(focus => locale === 'en' ? englishFcIqFocus(focus) : focus).join(' · ')}; {locale === 'pt' ? 'atribuído: não informado' : 'assigned: unspecified'}</small>}</div>) : fcIqStatusText(player.fcIq?.status ?? 'UNAVAILABLE',locale)}{!!player.fcIq?.unresolved.length && <small>{locale === 'pt' ? ' · Interpretação parcial' : ' · Partial interpretation'}</small>}{player.fcIq?.roles[0] && <small style={{display:'block'}}>FC27 · {player.fcIq.roles[0].rosterVersion} · {player.fcIq.roles[0].evidence === 'NATIVE_ROSTER_CODE' ? (locale === 'pt' ? 'códigos nativos do elenco' : 'native roster codes') : (locale === 'pt' ? 'transcrição visual do usuário' : 'user-transcribed visual evidence')}</small>}</td>)}</tr>}
       </tbody>
     </table>
-    {wages.some(Boolean) && <p className="comparisonNotice">{wages.find(Boolean)?.comparisonNotice}</p>}
+    <EconomicDetails locale={locale}>
+      {players.map((player, index) => {
+        if (freeAgents[index]) return null
+        const market = player.marketValue === null && player.transferContext !== "REAL" ? player.gameMarketReference?.source : null
+        const marketNote = EstimatedValueNote({ required: player.economicMarketValue?.noticeRequired,
+          source: player.economicMarketValue, provider: player.economicMarketValue?.provider, value: player.marketValue, locale })
+        const salary = !zeroSalary[index] ? player.careerEconomicCells?.salary?.source ?? wages[index]?.detail : null
+        const contract = player.careerEconomicCells?.contract?.source
+        const clause = player.careerEconomicCells?.clause?.source
+        if (!market && !marketNote && !salary && !contract && !clause) return null
+        return <section key={player.id}><strong>{player.name}</strong>{marketNote}
+          {market && <small className="careerEconomicSource">{visualText(locale, "marketValue")} · {market}</small>}
+          {salary && <small className="careerEconomicSource">{visualText(locale, "weeklySalary")} · {wages[index]?.label && !player.careerEconomicCells?.salary ? wages[index]?.label + " · " : ""}{salary}</small>}
+          {contract && <small className="careerEconomicSource">{visualText(locale, "contractUntil")} · {contract}</small>}
+          {clause && <small className="careerEconomicSource">{visualText(locale, "releaseClause")} · {clause}</small>}
+        </section>
+      })}
+      {wages.some(Boolean) && <p>{wages.find(Boolean)?.comparisonNotice}</p>}
+    </EconomicDetails>
     <div className="comparisonActionGrid">
       {players.map((player) => <section key={player.id} aria-label={t(locale, "actionsFor", { name: player.name })}>
         <h2>{player.name}</h2><PlayerActions locale={locale} slug={player.slug} name={player.name} />

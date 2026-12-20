@@ -1,12 +1,11 @@
 import Link from "next/link"
-import EstimatedValueNote from './EstimatedValueNote'
 import type { AssociatedLineupPlayer, OfficialLineupView } from "../../types/officialLineup"
 import { localeTags, type Locale } from "../../lib/i18n"
 import { lineupText } from "../../lib/i18n/officialLineup"
 import { clubText } from "../../lib/i18n/clubExperience"
 import { entityHref } from "../../lib/connectedNavigation"
 import { validPitchOverall } from "../../lib/clubPitchLayout"
-import { formatCompactCurrency } from "../../utils/formatCurrency"
+import { MarketEconomicField, MarketEconomicNotes } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
 
 function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedLineupPlayer; locale: Locale; bench?: boolean }) {
@@ -17,7 +16,9 @@ function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedL
     <strong>{player.name}{player.number !== null && player.number > 0 && (" · #" + player.number)}</strong><span>{position}</span>
     <span className="pitchOverall"><small>OVR EA</small> {catalog && validPitchOverall(catalog.officialOverall) ? catalog.officialOverall : "—"}</span>
     {!catalog && <small>{lineupText(locale, "unresolved")}</small>}
-    {bench && <dl><div><dt>{clubText(locale, "potential")}</dt><dd>{catalog?.potential ?? "—"}</dd></div><div><dt>{clubText(locale, "value")}</dt><dd>{catalog?.marketValue == null ? "—" : <span className="cardMoney">{formatCompactCurrency(Number(catalog.marketValue), locale)}</span>}<EstimatedValueNote required={catalog?.economicMarketValue?.noticeRequired} provider={catalog?.economicMarketValue?.provider} value={catalog?.marketValue == null ? null : Number(catalog.marketValue)} locale={locale} /></dd></div></dl>}
+    {bench && <dl><div><dt>{clubText(locale, "potential")}</dt><dd>{catalog?.potential ?? "—"}</dd></div>
+      <MarketEconomicField locale={locale} value={catalog?.marketValue == null ? null : Number(catalog.marketValue)} />
+    </dl>}
   </>
   const className = bench ? "officialBenchPlayer" : "clubPitchPlayer officialStarter"
   return catalog ? <Link prefetch={false} className={className} href={entityHref(locale, "jogadores", catalog.slug)!}>{content}</Link> : <div className={className}>{content}</div>
@@ -39,6 +40,10 @@ export function OfficialLineupPanel({ lineup, locale }: { lineup: OfficialLineup
     </div> : <div><p>{lineupText(locale, "placement")}</p><div className="officialUnplaced">{lineup.startXI.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} />)}</div></div>}
     <section className="officialBench" aria-label={lineupText(locale, "substitutes")}><h2>{lineupText(locale, "substitutes")}</h2>
       {lineup.substitutes?.length ? <div className="officialBenchGrid">{lineup.substitutes.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} bench />)}</div> : <p>{lineupText(locale, "unavailable")}</p>}
+      <MarketEconomicNotes locale={locale} players={(lineup.substitutes ?? []).flatMap(p => p.catalog ? [{
+        id: p.catalog.slug, name: p.name, value: p.catalog.marketValue == null ? null : Number(p.catalog.marketValue),
+        source: p.catalog.economicMarketValue,
+      }] : [])} />
     </section>
   </div>
 }

@@ -204,12 +204,11 @@ export default function PlayerCard({ locale = "pt",
         <div className="playerCardMetrics">
           <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
           <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
-          <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
-            <strong className="marketValue cardMoney">{freeAgent ? formatCompactCurrency(0, locale) : marketValue !== null ? formatCompactCurrency(marketValue, locale)
-              : marketReference ?
-                <span title={marketReference.source}>{formatCompactCurrency(marketReference.value, locale)}</span> : "—"}</strong>
+          <div className="economicField"><span className="economicLabel">{visualText(locale, "marketValue")}</span>
+            <strong className="economicValue cardMoney">{freeAgent ? formatCompactCurrency(0, locale) : marketValue !== null ? formatCompactCurrency(marketValue, locale)
+              : marketReference ? formatCompactCurrency(marketReference.value, locale) : "—"}</strong>
           </div>
-          <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong className="cardMoney" title={transferContext === "REAL" ? careerEconomicCells?.salary?.source : undefined}>{compactSalary}</strong></p>
+          <p className="cardSalary economicField" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span className="economicLabel">{visualText(locale, "weeklySalary")}</span><strong className="economicValue cardMoney">{compactSalary}</strong></p>
         </div>
       </Link>
     </article>
