@@ -2,7 +2,7 @@ import Link from "next/link"
 import { t, localeTags, type Locale } from "../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../lib/i18n/clubExperience"
 import { displayForm, displayPosition } from "../../lib/i18n/presentation"
-import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { entityHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import type { Player } from "../../types/player"
 import { MarketEconomicField } from "./EconomicSummary"
@@ -84,8 +84,9 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
   </section>
 }
 
-export function SquadSort({ locale, sort, tab, search }: { locale: Locale; sort: string; tab?: string; search?: string }) {
+export function SquadSort({ locale, sort, tab, search, query }: { locale: Locale; sort: string; tab?: string; search?: string; query?: URLSearchParams }) {
   return <form method="get" className="directoryFilters">
+    {query && [...query].map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
     {tab && <input type="hidden" name="tab" value={tab} />}
     <label>{t(locale, "Buscar por nome")}<input type="search" name="search" defaultValue={search} maxLength={200} /></label>
     <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort}>
@@ -98,14 +99,13 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
   if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
   return <><div className="clubSquadList">{players.map(player => {
     const clubHref = entityHref(locale, "clubes", player.club?.slug)
-    const countryHref = nationalityHref(locale, player.nationality)
     return <article className="clubSquadPlayer" key={player.id}>
-      <Link className="clubSquadIdentity" prefetch={false} href={entityHref(locale, "jogadores", player.slug)!}>
+      <Link className="clubSquadIdentity" prefetch={false} href={playerProfileHref(locale, player.slug, undefined, player.transferContext === "REAL" ? "real" : "ea")}>
         <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}{player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</strong><span className="cardDestination" aria-hidden="true">↗</span>
       </Link>
       <div className="clubSquadContext">
         {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
-        {countryHref && <Link href={countryHref}><CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} /></Link>}
+        {player.nationality && <CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} navigation={player.transferContext ?? "GAME"} />}
         <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position })}>{displayPosition(position, locale)}</Link>)}</span>
       </div>
       <dl>

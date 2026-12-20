@@ -6,6 +6,7 @@ import ClubBadge from "./ClubBadge"
 import PlayerCard from "./PlayerCard"
 import type { Player } from "../../types/player"
 import { displayCountry } from "../../lib/directoryCatalogParams"
+import { nationalityHref } from "../../lib/connectedNavigation"
 import { displayNationality } from "../../lib/i18n/countries"
 import { CLUB_SORTS } from "../../lib/directoryCatalogParams"
 import { clubText } from "../../lib/i18n/clubExperience"
@@ -67,12 +68,13 @@ export function LeagueCard({ locale = "pt", league }: { locale?: Locale; league:
   id?: string; name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
 } }) {
   const country = displayCountry(league.country)
-  return <Link href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)} className="directoryCard">
+  const countryHref = nationalityHref(locale, country)
+  return <article className="directoryCard directoryLeagueCard">
     <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src} asset={league.asset} size="medium" />
-    <h3>{league.name}</h3>
-    {country && <p>{displayNationality(country, locale)}</p>}
+    <h3><Link className="directoryLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)}>{league.name}</Link></h3>
+    {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>
-  </Link>
+  </article>
 }
 
 export function DirectoryPlayers({ locale = "pt", players, empty }: { locale?: Locale; players: Player[]; empty: string }) {

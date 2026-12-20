@@ -25,6 +25,8 @@ const competitions = new Map<number, RegExp>([
   [9, /^copa am[eé]rica$/i],
 ])
 
+export const seniorNationalCompetitionIds = [...competitions.keys()]
+
 export function observedRealNationalTeams(rows: readonly RealStatisticView[] | undefined) {
   const eligible = (rows ?? []).filter(row => row.observedAt && row.appearances && row.appearances > 0 &&
     row.apiTeamId && getCountryFlag(row.teamName) && competitions.get(row.apiLeagueId ?? 0)?.test(row.competitionName.trim()))
@@ -41,4 +43,11 @@ export function realNationalWorldCup({ id, eaId, dateOfBirth }: { id: string; ea
   const entry = worldCup.entries[eaId as keyof typeof worldCup.entries]
   if (entry.playerId !== id || entry.birthDate !== dateOfBirth) return null
   return { ...entry, source: worldCup.source }
+}
+
+export function documentedRealNationalRepresentation(player: Parameters<typeof realNationalWorldCup>[0],
+  statistics: readonly RealStatisticView[] | undefined) {
+  const appearances = observedRealNationalTeams(statistics)
+  const cup = realNationalWorldCup(player)
+  return cup && (appearances[0]?.season ?? 0) <= 2026 ? { cup, appearances: [] } : { cup: null, appearances }
 }

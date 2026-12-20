@@ -7,7 +7,7 @@ import ClubLogo from "./ClubLogo"
 import LeagueLogo from "./LeagueLogo"
 import { readReviewedRealClub } from "../../services/realEconomicGapReferences.server"
 import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity, TeamProvenance } from "./PlayerTeamDetails"
-import { observedRealNationalTeams, realNationalWorldCup, realTeamPosition } from "../../lib/playerTeamEvidence"
+import { documentedRealNationalRepresentation, realTeamPosition } from "../../lib/playerTeamEvidence"
 import { selectedClubShirt } from "../../lib/nativeFc27Profile"
 export default function PlayerRealTeams({ locale, player, provenance = false }: { locale: Locale; player: PlayerRealLifeProfile; provenance?: boolean }) {
   const en = locale === "en"
@@ -60,9 +60,8 @@ export default function PlayerRealTeams({ locale, player, provenance = false }: 
   const matches = (date: string) => (en ? "Confirmed match · " : "Jogo confirmado · ") + day(date)
   const position = matchPosition ? { value: realTeamPosition(matchPosition.position, locale), source: matches(matchPosition.date) }
     : gamePosition ? { value: realTeamPosition(gamePosition, locale), source: gameSource } : undefined
-  const appearances = observedRealNationalTeams(player.statistics)
-  const cup = realNationalWorldCup(player)
-  const national = cup && (appearances[0]?.season ?? 0) <= 2026 ? [{
+  const { cup, appearances } = documentedRealNationalRepresentation(player, player.statistics)
+  const national = cup ? [{
     id: "wc26", name: cup.country, evidenceUrl: cup.source,
     evidence: en ? "2026 World Cup squad · OpenFootball" : "Convocação da Copa de 2026 · OpenFootball",
     shirt: { value: cup.shirt }, position: { value: realTeamPosition(cup.position, locale) },

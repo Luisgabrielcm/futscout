@@ -155,7 +155,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(second.searchParams.get("page"), "2")
     for (const [key, value] of filtered.searchParams) assert.equal(second.searchParams.get(key), value)
     const results = await listing(locale, Object.fromEntries(second.searchParams))
-    const card = results.match(/<a\b[^>]*class="playerCardLink"[^>]*>/)?.[0]
+    const card = results.match(/<a\b[^>]*class="playerCardProfileLink"[^>]*>/)?.[0]
     assert.ok(card)
     const profile = new URL(hrefs(card)[0], destination)
     const detail = renderToStaticMarkup(await profilePage().default({
@@ -186,7 +186,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: catalog card → EA profile → real life → original results retains applied search, filters, sort and page`, async () => {
     const html = await listing(locale)
     assert.match(html, /unsaved draft/)
-    const card = html.match(/<a\b[^>]*class="playerCardLink"[^>]*>/)?.[0]
+    const card = html.match(/<a\b[^>]*class="playerCardProfileLink"[^>]*>/)?.[0]
     assert.ok(card)
     const cardUrl = new URL(hrefs(card)[0], "https://example.invalid")
     assert.equal(cardUrl.pathname, `/${locale}/jogadores/synthetic-player`)

@@ -62,7 +62,7 @@ export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof s
 }
 export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END`
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; featured?: 'form' | 'bargain'; excludeIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; featured?: 'form' | 'bargain'; excludeIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const market = selection ? Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${marketValueSql} END` : marketValueSql
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
@@ -81,6 +81,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ? Prisma.sql`(sel.available=false OR (sel."eaId" IS NULL AND ${jointFilter ?? Prisma.sql`FALSE`}))`
     : Prisma.sql`sel.available IS DISTINCT FROM false`)
   if (scope?.clubId && (!jointFilter || selection)) conditions.push(Prisma.sql`c.id=${scope.clubId}`)
+  if (scope?.playerIds) conditions.push(Prisma.sql`p.id = ANY(${scope.playerIds}::text[])`)
   if (scope?.nationalities) conditions.push(scope.nationalities.length
     ? Prisma.sql`${nationality}=ANY(${[...new Set(scope.nationalities.flatMap(value => [value, ...nationalitySearchAliases(value)]))]}::text[])` : Prisma.sql`FALSE`)
   if (params.search && (!jointFilter || selection)) {

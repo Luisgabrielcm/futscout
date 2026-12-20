@@ -231,14 +231,14 @@ function getBirthDateForMaxAge(
 
 export async function getPlayers(
   input: GetPlayersParams = {},
-  scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
+  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
   return readCatalogueQuery(() => readPlayersPage(input, scope))
 }
 
 async function readPlayersPage(
   input: GetPlayersParams,
-  scope?: { clubId?: string; nationalities?: string[]; locale?: "pt" | "en" },
+  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
@@ -254,6 +254,7 @@ async function readPlayersPage(
     Prisma.PlayerWhereInput = {
       eaImportVisibility: "PUBLIC",
       ...(scope?.clubId ? { clubId: scope.clubId } : {}),
+      ...(scope?.playerIds ? { id: { in: scope.playerIds } } : {}),
       ...(scope?.nationalities ? { nationality: { in: scope.nationalities } } : {}),
     }
   const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
@@ -265,7 +266,8 @@ async function readPlayersPage(
     fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => role.code === params.fcIq)).map(p => p.externalId!)
     where.externalId = { in: fcIqIds }
   }
-  if (!joint.size && !nativeNgfa && !selection && (params.membershipContext || params.currentClub || params.parentClub || params.clubState || params.nationalTeam))
+  if (!joint.size && !nativeNgfa && !selection && (params.currentClub || params.parentClub || params.clubState || params.nationalTeam ||
+      params.membershipContext && !scope?.nationalities && !scope?.playerIds))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
     where.playStyles = { some: { playStyle: { code: params.playStyle }, ...(params.playStyleLevel ? { level: params.playStyleLevel } : {}) } }

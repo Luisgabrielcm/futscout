@@ -142,11 +142,7 @@ export default function PlayerCard({ locale = "pt",
   return (
     <article className="playerCard">
       <PlayerActions locale={locale} slug={slug} name={name} />
-      <Link
-      href={playerProfileHref(locale, slug, catalogContext)}
-      data-growth-event="profile_open"
-      className="playerCardLink"
-    >
+      <div className="playerCardLink">
         {/* ==================================
             TOPO
         ================================== */}
@@ -190,9 +186,8 @@ export default function PlayerCard({ locale = "pt",
         <div
           className="playerIdentity"
         >
-          <h3>
-            {name}
-          </h3>
+          <h3><Link href={playerProfileHref(locale, slug, catalogContext, transferContext === "REAL" ? "real" : "ea")}
+            data-growth-event="profile_open" className="playerCardProfileLink" prefetch={false}>{name}</Link></h3>
 
           <p className="cardClub">
             {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
@@ -200,7 +195,7 @@ export default function PlayerCard({ locale = "pt",
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
-            <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} showConfederation /></div>
+            <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} navigation={transferContext ?? "GAME"} showConfederation /></div>
           {!zeroGameEconomics && league && <span className="cardTeamLeague"><LeagueLogo locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl} size="small" />{league}</span>}
         </div>
 
@@ -216,7 +211,7 @@ export default function PlayerCard({ locale = "pt",
           </div>
           <p className="cardSalary economicField" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span className="economicLabel">{visualText(locale, "weeklySalary")}</span><strong className="economicValue cardMoney">{compactSalary}</strong></p>
         </div>
-      </Link>
+      </div>
     </article>
   )
 }

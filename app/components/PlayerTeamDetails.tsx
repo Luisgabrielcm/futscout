@@ -1,7 +1,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import type { Locale } from "../../lib/i18n"
-import { nationalityHref } from "../../lib/connectedNavigation"
+import { nationalTeamHref } from "../../lib/connectedNavigation"
 import { footballConfederation } from "../../lib/footballConfederations"
 import { getCountryFlag } from "../../lib/countryFlags"
 import CountryFlag from "./CountryFlag"
@@ -43,13 +43,15 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
   const label = pt ? "Confederação" : "Confederation"
   const nationalityCode = getCountryFlag(nationality)?.code
   const nationalityIsRepresented = !!nationalityCode && teams.some(team => getCountryFlag(team.verifiedCode ?? team.name)?.code === nationalityCode)
-  const country = (name: string | null | undefined, code?: "CG") => name
-    ? <TeamIdentity href={nationalityHref(locale, name)}><CountryFlag locale={locale} country={name} game={game} verifiedCode={code} /></TeamIdentity>
+  const context = game ? "GAME" : "REAL"
+  const country = (name: string | null | undefined, team?: NationalTeam) => name
+    ? <span className="gameTeamIdentity"><CountryFlag locale={locale} country={name} game={game} verifiedCode={team?.verifiedCode}
+        navigation={team ? { href: nationalTeamHref(locale, name, context, team.id, team.verifiedCode) } : context} /></span>
     : <strong>—</strong>
   return <div className="teamRepresentations">
     <h3>{teams.length ? (pt ? "Seleção" : "National team") : (pt ? "Nacionalidade" : "Nationality")}</h3>
     {teams.map(team => <div className="teamRepresentation" key={team.id}>
-      {country(team.name, team.verifiedCode)}
+      {country(team.name, team)}
       <TeamFields locale={locale} shirt={team.shirt} position={team.position} />
       <TeamCompetition label={label}>{footballConfederation(team.verifiedCode ?? team.name)}</TeamCompetition>
     </div>)}
