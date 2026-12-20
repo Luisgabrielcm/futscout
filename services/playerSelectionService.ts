@@ -1,3 +1,5 @@
+import { selectedClubShirt } from "../lib/nativeFc27Profile"
+import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
 import { selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedKeeper, selectedClubBindings } from './selectedEaPlayerRead'
@@ -40,8 +42,9 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     },
   })
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
+  const selectedClubs = await selectedClubBindings(rows)
   const [assets, manual, research, native] = await Promise.all([
-    getBrandAssetsForEntities({ context: "GAME", clubIds: rows.flatMap(row => row.club?.id ? [row.club.id] : []) }),
+    getBrandAssetsForEntities({ context: "GAME", clubIds: [...rows.flatMap(row => row.club?.id ? [row.club.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.id ? [club.id] : [])] }),
     readManualEconomics(rows.map(row => row.id)),
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
@@ -54,7 +57,6 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     fc27 = await withPrismaReadOnly(prisma, tx => readFC27EconomicBatch(tx, rows.map(row => row.id), "GAME"))
   }
   const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(r => r.externalId)) : new Map()
-  const selectedClubs = await selectedClubBindings(rows)
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)
     if (!row) return []
@@ -64,6 +66,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
     const gameSalaryZero = zeroGameSalary({ transferContexts: joint.get(row.externalId ?? "")?.views,
       clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")
+    const market = readEconomicMarketValue(row)
     return [{
       id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: game?.position ?? row.position,
       fcIq: readFcIq(row, 'GAME'),
@@ -83,7 +86,9 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       secondaryPositions: game?.position ? game.positions : row.secondaryPositions,
       image: row.imageUrl ?? officialGamePortrait(row.externalId??undefined,row.dateOfBirth?.toISOString().slice(0,10))?.src ?? undefined, baseOverall: game?.overall ?? row.officialOverall,
       dynamicOverall: row.dynamicOverall, ...readFutscoutPotential(row),
-      ...readEconomicMarketValue(row),
+      ...market,
+      clubShirtNumber: selectedClubShirt(game?.club, game?.club?.eaId),
+      gameMarketReference: publishedGameMarketReference(game, market.marketValueReadState, locale),
       form: row.form, valueTrend: null,
       ...(game ? {
         eaAvailability: selectedAvailability(game),
@@ -95,7 +100,8 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
         goalkeeperAttributes: selectedKeeper(game) ?? (game.gameAttributesAuthoritative ? null : row.goalkeeperAttributes),
         playStyles: selectedGameStyles(game) ?? (game.playStyles === 'UNCHANGED' ? mapPlayStyles(row.playStyles ?? []) : []),
         ...(game.club ? { club: selectedClub ? selectedClub.name : game.club.name,
-          clubAsset: selectedClub ? officialGameClubAsset(selectedClub) : null } : game.gameFreeAgent ? { club: null, clubAsset: null } : {})
+          clubAsset: selectedClub?.id ? assets.clubs.get(selectedClub.id) ?? officialGameClubAsset({ id: selectedClub.id, eaId: selectedClub.externalId, imageUrl: selectedClub.imageUrl }) : null,
+          clubImageUrl: selectedClub?.imageUrl ?? null } : game.gameFreeAgent ? { club: null, clubAsset: null } : {})
       } : { attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes, playStyles: mapPlayStyles(row.playStyles ?? []) }),
     }]
   })

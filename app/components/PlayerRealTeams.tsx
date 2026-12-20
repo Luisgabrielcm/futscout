@@ -3,7 +3,7 @@ import type { Locale } from "../../lib/i18n"
 import { localizedHref } from "../../lib/i18n"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
-import { getCountryFlag } from "../../lib/countryFlags"
+import { footballConfederation } from "../../lib/footballConfederations"
 import ClubLogo from "./ClubLogo"
 import CountryFlag from "./CountryFlag"
 import LeagueLogo from "./LeagueLogo"
@@ -41,6 +41,7 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
     FREE_AGENT: "Jogador sem clube", RETIRED: "Aposentado", DECEASED: "Falecido",
     PROFESSIONAL_CAREER_INACTIVE: "Fora do futebol profissional", UNKNOWN: "Clube não confirmado",
   }
+  const matchShirt = club && "id" in club && player.realClubMatchShirt?.clubId === club.id ? player.realClubMatchShirt : undefined
   const day = (value: string) => new Intl.DateTimeFormat(en ? "en-GB" : "pt-BR", { timeZone: "UTC" }).format(new Date(value))
   const loan = real?.loanParties
   const dates = real?.loanDates
@@ -48,9 +49,7 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
   const purchaseLabel = purchase?.kind === "OPTION" ? en ? "Purchase option" : "Opção de compra"
     : purchase?.kind === "OBLIGATION" ? en ? "Purchase obligation" : "Obrigação de compra"
     : purchase?.kind === "CONDITIONAL_OBLIGATION" ? en ? "Conditional purchase obligation" : "Obrigação de compra condicional" : purchase?.kind === "NONE_CONFIRMED" ? en ? "No purchase terms" : "Sem cláusula de compra" : null
-  const code = getCountryFlag(player.nationality)?.code
-  // Association affiliation, never evidence of national-team membership.
-  const federations: Record<string,string> = {FR:'UEFA',ES:'UEFA',NO:'UEFA',PT:'UEFA',DE:'UEFA',IT:'UEFA',NL:'UEFA',BE:'UEFA',HR:'UEFA',DK:'UEFA',SE:'UEFA',CH:'UEFA',AT:'UEFA',PL:'UEFA','GB-ENG':'UEFA','GB-SCT':'UEFA','GB-WLS':'UEFA','GB-NIR':'UEFA',IE:'UEFA',EG:'CAF',MA:'CAF',SN:'CAF',DZ:'CAF',TN:'CAF',NG:'CAF',CM:'CAF',CI:'CAF',GH:'CAF',ZA:'CAF',BR:'CONMEBOL',AR:'CONMEBOL',UY:'CONMEBOL',CO:'CONMEBOL',CL:'CONMEBOL',EC:'CONMEBOL',US:'Concacaf',MX:'Concacaf',CA:'Concacaf',JP:'AFC',KR:'AFC',AU:'AFC',SA:'AFC',NZ:'OFC'}
+  const federation = footballConfederation(player.nationality)
   return <section className="profileSection realTeams" aria-labelledby="real-teams-title" data-domain="real">
     <h2 id="real-teams-title">{en ? 'Where they play' : 'Onde joga'}</h2>
     <div className="realTeamGrid"><div>
@@ -63,8 +62,7 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
       </div>
       {confirmed && <a className="careerEconomicSource" href={confirmed.source}>{en ? "Club source" : "Fonte do vínculo"}</a>}
       {confirmed?.provisional && <span className="careerEconomicSource">{en ? "Provisional registration under court ruling" : "Vínculo provisório por decisão judicial"}</span>}
-      {/* No verified shirt assignment is supplied by the Real reader. Game 1199 is not a Real fallback. */}
-      <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
+      <dl className="gameTeamFields realShirtFields"><div><dt>{matchShirt ? (en ? "Shirt in confirmed match" : "Camisa em jogo confirmado") : (en ? "Shirt" : "Camisa")}</dt><dd>{matchShirt ? <>{matchShirt.number} · {day(matchShirt.date)}</> : "—"}</dd></div></dl>
       <p className="realLeagueLabel">{en ? "League" : "Liga"}</p>
       {league?.slug ? <Link className="realHeaderLeague" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)}>
         <LeagueLogo locale={locale} name={league.name} asset={leagueAsset} size="small" />{league.name}
@@ -73,10 +71,10 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
       </span> : <span>—</span>}
     </section>
 </div><div className="realNationality">
-    <h3>{en ? 'National team / nationality' : 'Seleção / nacionalidade'}</h3>
+    <h3>{en ? 'Nationality' : 'Nacionalidade'}</h3>
     <CountryFlag locale={locale} country={player.nationality} />
     <dl className="gameTeamFields realShirtFields"><div><dt>{en ? 'Shirt' : 'Camisa'}</dt><dd>—</dd></div></dl>
-    <p>{en ? 'Confederation' : 'Confederação'}: <strong>{code ? federations[code] ?? '—' : '—'}</strong></p>
+    <p>{en ? 'Confederation' : 'Confederação'}: <strong>{federation ?? '—'}</strong></p>
     </div></div>
     {real && (loan || real.loanStatus === "UNKNOWN" || real.activity) && <div className="realHeaderLoan">
       {real.loanBadge && real.parentClub && <span>{en ? "On loan from" : "Emprestado pelo"} {real.parentClub.name}</span>}

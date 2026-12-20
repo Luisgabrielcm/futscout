@@ -1,3 +1,5 @@
+import { selectedClubShirt } from "../lib/nativeFc27Profile"
+import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
 import { cache } from "react"
 import { prisma } from "../lib/prisma"
@@ -103,7 +105,7 @@ export async function getClubRatings(clubs: { id: string; total: number }[]) {
 }
 
 // Overview loads only one club's compact roster. No stats/PlayStyle/attribute joins.
-export async function getClubRoster(clubId: string) {
+export async function getClubRoster(clubId: string, locale: "pt" | "en" = "pt") {
   const selection = selectedEaCatalog()
   const club = selection ? await prisma.club.findUnique({ where: { id: clubId }, select: { externalId: true } }) : null
   const incoming = club?.externalId && selection ? Object.values(selection.players).filter(row => row.available && row.club?.eaId === club.externalId).map(row => row.playerId) : []
@@ -122,7 +124,10 @@ export async function getClubRoster(clubId: string) {
     void _economic
     void _birth
     void _club
-    return [{ ...fields, ...readFutscoutPotential(row), ...readEconomicMarketValue(row), ...(selected ? {
+    const market = readEconomicMarketValue(row)
+    return [{ ...fields, ...readFutscoutPotential(row), ...market, ...(selected ? {
+      clubShirtNumber: selectedClubShirt(selected.club, club?.externalId),
+      gameMarketReference: publishedGameMarketReference(selected, market.marketValueReadState, locale),
       officialOverall: selected.overall ?? row.officialOverall, position: selected.position ?? row.position,
       secondaryPosition: selected.position ? selected.positions[0] ?? null : row.secondaryPosition,
       secondaryPositions: selected.position ? selected.positions : row.secondaryPositions

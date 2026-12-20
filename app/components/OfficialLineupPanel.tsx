@@ -14,7 +14,7 @@ function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedL
   const position = player.position && ["G", "D", "M", "F"].includes(player.position) ? lineupText(locale, `position${player.position}` as "positionG" | "positionD" | "positionM" | "positionF") : "—"
   const content = <>
     <PlayerImage locale={locale} src={catalog?.imageUrl ?? undefined} alt={player.name} className="pitchPortrait" fallbackClassName="pitchPortrait portraitFallback" />
-    <strong>{player.name}</strong><span>{position}</span>
+    <strong>{player.name}{player.number !== null && player.number > 0 && (" · #" + player.number)}</strong><span>{position}</span>
     <span className="pitchOverall"><small>OVR EA</small> {catalog && validPitchOverall(catalog.officialOverall) ? catalog.officialOverall : "—"}</span>
     {!catalog && <small>{lineupText(locale, "unresolved")}</small>}
     {bench && <dl><div><dt>{clubText(locale, "potential")}</dt><dd>{catalog?.potential ?? "—"}</dd></div><div><dt>{clubText(locale, "value")}</dt><dd>{catalog?.marketValue == null ? "—" : <span className="cardMoney">{formatCompactCurrency(Number(catalog.marketValue), locale)}</span>}<EstimatedValueNote required={catalog?.economicMarketValue?.noticeRequired} provider={catalog?.economicMarketValue?.provider} value={catalog?.marketValue == null ? null : Number(catalog.marketValue)} locale={locale} /></dd></div></dl>}

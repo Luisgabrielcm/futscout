@@ -22,6 +22,6 @@ export const getCountries = cache(async () => {
 })
 
 export const getCountry = cache(async (slug: string) => (await getCountries()).find(country => country.slug === slug) ?? null)
-export function getCountryPlayers(nationalities: string[], input: GetPlayersParams) {
-  return getPlayers(input, { nationalities })
+export function getCountryPlayers(nationalities: string[], input: GetPlayersParams, locale: "pt" | "en" = "pt") {
+  return getPlayers(input, { nationalities, locale })
 }

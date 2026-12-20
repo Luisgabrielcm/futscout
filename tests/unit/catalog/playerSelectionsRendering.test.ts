@@ -123,7 +123,7 @@ test("comparison displays FC27 salary and annual contract, keeping a zero clause
     selected("a", { careerEconomicCells: { salary: { value: "€ 123.456/semana", source: "EA SPORTS FC 27" }, contract: { value: "2029", source: "EA SPORTS FC 27" }, clause: null } }),
     selected("b"),
   ] }))
-  assert.match(html, /123.456\/semana/)
+  assert.match(html, /123,5K\/semana/)
   assert.match(html, /2029/)
   assert.match(html, /EA SPORTS FC 27/)
   assert.match(html, /Cláusula de rescisão<\/th><td>Desconhecido<\/td><td>Desconhecido/)

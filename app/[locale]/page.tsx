@@ -123,6 +123,8 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                   potential={
                     player.potential
                   }
+                  clubShirtNumber={player.clubShirtNumber}
+                  gameMarketReference={player.gameMarketReference}
                   marketValue={
                     player.marketValue
                   }

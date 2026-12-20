@@ -1,3 +1,5 @@
+import { selectedClubShirt } from "../lib/nativeFc27Profile"
+import { publishedGameMarketReference, realGameEconomicFallback } from "../lib/realEconomicGameFallback"
 import { readPublicPlayerBySlug } from './publicPlayerRead'
 import { applyOfficialGameVisuals } from '../lib/officialGameVisuals'
 import { gameComparisonPositions, selectSimilarGamePlayers } from "../lib/similarGamePlayers"
@@ -101,12 +103,17 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
         if (state === 'CLUB' || state === 'UNKNOWN') {
           const documentary = readReviewedRealClub({ id:shown.id, eaId:databasePlayer.externalId, dateOfBirth:shown.dateOfBirth })
           const market = reviewedRealMarketCell(documentary, real?.playingClub?.name ?? legacy?.club?.name, locale)
-          if (market) shown.reviewedRealMarket = market
+          const gameReference = realGameEconomicFallback(selectedEaPlayer(databasePlayer), undefined, locale).market
+          if (market || gameReference) shown.reviewedRealMarket = market ?? gameReference ?? undefined
         }
       }
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
         zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts, gameRosterMembership: shown.gameRosterMembership }, "GAME"), confirmedEconomicFreeAgent(shown, context)).cells
+      if (selected) {
+        shown.clubShirtNumber = selectedClubShirt(selected.club, shown.club?.eaId)
+        shown.gameMarketReference = publishedGameMarketReference(selected, shown.marketValueReadState ?? "", locale)
+      }
       const knownStyles = selectedGameStyles(selected)
       const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
       if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual

@@ -21,6 +21,8 @@ import type { AssetReference } from "../../lib/assetPipeline"
 type PlayerCardProps = {
   eaAvailability?: import('../../types/player').Player['eaAvailability']
   careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
+  clubShirtNumber?: number
+  gameMarketReference?: import("../../lib/fc27Economics").EconomicCell
   reviewedRealMarket?: import("../../lib/fc27Economics").EconomicCell
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
   clubContexts?: import("../../lib/clubContexts").ClubContexts
@@ -71,6 +73,8 @@ export default function PlayerCard({ locale = "pt",
   wage,
   careerEconomicCells,
   reviewedRealMarket,
+  clubShirtNumber,
+  gameMarketReference,
   name,
   slug,
   catalogContext,
@@ -118,6 +122,7 @@ export default function PlayerCard({ locale = "pt",
     (freeAgent ? (locale === 'pt' ? 'Agente livre' : 'Free agent') : transferContext === "REAL" ? transferContexts?.real?.clubLabel : eaAvailability ? club : transferContexts?.game?.clubLabel) ??
     (zeroGameEconomics ? locale === "pt" ? "Agente livre" : "Free agent" : club) ??
     (gameRosterMembership==='NG_FA'?(transferContext==='REAL'?(locale==='pt'?'Clube atual não confirmado':'Current club unconfirmed'):(locale==='pt'?'NG-FA (elenco EA)':'NG-FA (EA roster)')):t(locale, "Sem clube"))
+  const marketReference = transferContext === "REAL" ? reviewedRealMarket : gameMarketReference
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
 
   const playerPotential =
@@ -186,7 +191,7 @@ export default function PlayerCard({ locale = "pt",
 
           <p className="cardClub">
             {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
-            <span>{playerClub}</span> •{" "}
+            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && (" · #" + clubShirtNumber)}</span> •{" "}
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
@@ -201,8 +206,8 @@ export default function PlayerCard({ locale = "pt",
           <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
           <div><span className="marketLabel">{t(locale, "Valor de mercado")}</span>
             <strong className="marketValue cardMoney">{freeAgent ? formatCompactCurrency(0, locale) : marketValue !== null ? formatCompactCurrency(marketValue, locale)
-              : transferContext === "REAL" && reviewedRealMarket ?
-                <span title={reviewedRealMarket.source}>{formatCompactCurrency(reviewedRealMarket.value, locale)}</span> : "—"}</strong>
+              : marketReference ?
+                <span title={marketReference.source}>{formatCompactCurrency(marketReference.value, locale)}</span> : "—"}</strong>
           </div>
           <p className="cardSalary" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span>{visualText(locale, "salary")}</span> <strong className="cardMoney" title={transferContext === "REAL" ? careerEconomicCells?.salary?.source : undefined}>{compactSalary}</strong></p>
         </div>

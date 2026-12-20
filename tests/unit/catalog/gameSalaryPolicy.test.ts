@@ -41,7 +41,7 @@ test("retirement zeros GAME salary while preserving stored REAL remuneration and
   assert.match(html, /€ 0/)
   assert.doesNotMatch(html, /123[.,]456/)
   assert.match(html, /2031/)
-  assert.match(html, /765[.,]432/)
+  assert.match(html, /765[.,]4K/)
   assert.deepEqual({ selected, wage, economic }, before)
   assert.equal(publicContractUntil(economic, "pt"), "2031")
 })

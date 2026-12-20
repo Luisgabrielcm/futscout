@@ -1,7 +1,7 @@
 import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
 import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
-import { getCountryFlag } from "../../lib/countryFlags"
+import { footballConfederation } from "../../lib/footballConfederations"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { entityHref, nationalityHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
@@ -21,14 +21,6 @@ import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
 // FIFA member-association affiliation. This never supplies player membership.
 const confederationNames = { CAF: "Confederação Africana de Futebol", UEFA: "União das Associações Europeias de Futebol" }
 
-const confederations: Record<string, string> = {
-  EG: "CAF", MA: "CAF", SN: "CAF", DZ: "CAF", TN: "CAF", GH: "CAF", NG: "CAF", CM: "CAF", CI: "CAF", ZA: "CAF",
-  FR: "UEFA", ES: "UEFA", DE: "UEFA", IT: "UEFA", PT: "UEFA", NL: "UEFA", BE: "UEFA", NO: "UEFA", SE: "UEFA",
-  DK: "UEFA", HR: "UEFA", RS: "UEFA", CH: "UEFA", AT: "UEFA", PL: "UEFA", CZ: "UEFA", UA: "UEFA", TR: "UEFA",
-  "GB-ENG": "UEFA", "GB-SCT": "UEFA", "GB-WLS": "UEFA", "GB-NIR": "UEFA", IE: "UEFA",
-  BR: "CONMEBOL", AR: "CONMEBOL", UY: "CONMEBOL", CO: "CONMEBOL", CL: "CONMEBOL", EC: "CONMEBOL",
-  US: "Concacaf", MX: "Concacaf", CA: "Concacaf", JP: "AFC", KR: "AFC", AU: "AFC", SA: "AFC", NZ: "OFC",
-}
 
 export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
   const pt = locale === "pt"
@@ -72,7 +64,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         <h3>{pt ? "Clube" : "Club"}</h3>
         {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
         {recoveredCrest && <small className="nativePhotoCredit">{pt?'Escudo':'Crest'}: {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt?'Fonte':'Source'}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></small>}
-        {fields(clubAssignment?.position ? displayPosition(clubAssignment.position, locale) : undefined, shirt, noBaselineClub)}
+        {fields(clubAssignment?.position || (club && player.position) ? displayPosition(clubAssignment?.position ?? player.position, locale) : undefined, shirt, noBaselineClub)}
         {loan && <dl className="gameTeamFields"><div><dt>{pt ? 'Clube cedente' : 'Loaned from'}</dt><dd>{loan.parent.name}</dd></div>
           <div><dt>{pt ? 'Empréstimo até' : 'Loan ends'}</dt><dd>{profileBirthDate(loan.until, locale)}</dd></div></dl>}
         <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
@@ -85,8 +77,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
         {teams.length === 0 && <><strong>—</strong>{fields()}<div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><span>—</span></div></>}
         {teams.map(team => {
           const assignment = gameTeamAssignment(game, "national", team.eaTeamId)
-          const code = getCountryFlag(team.name)?.code
-          const federation = code ? confederations[code] : undefined
+          const federation = footballConfederation(team.name)
           const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
             federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
           const countryHref = nationalityHref(locale, team.name)

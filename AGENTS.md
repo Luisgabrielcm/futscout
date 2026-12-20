@@ -690,3 +690,17 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - Remoção de elenco não significa aposentadoria: preservar cadastro, histórico, dados Real e todos os valores de mercado. Retornos reutilizam o mesmo cadastro.
 - Reutilizar o pipeline EA, leitores, observações e invalidação existentes. Fontes incompletas ou falhas nunca autorizam remoções.
 - A detecção e preparação locais não autorizam migrations, criação de jogadores ou ativação automática de escrita; apresentar o resultado e obter a aprovação correspondente antes da ativação.
+## 28. Política de publicação do catálogo e acesso de emergência
+
+- Toda publicação de rotina, manual ou automática, passa pelo promotor exclusivo do FutScout. O promotor verifica a origem e a integridade do candidato, o deployment anterior, a admissão, a exclusividade e o journal durável antes de escrever. Builds automáticos do GitHub podem produzir candidatos sem atribuir o domínio público.
+- A conta Owner da Vercel só pode promover diretamente em emergência. Antes da intervenção, pausar novas admissões e execuções, drenar as chamadas e confirmar no journal que não há publicação em andamento. Registrar o motivo, o deployment, a seleção e o estado anterior antes de intervir.
+- Após a intervenção administrativa, a identidade independente deve reconciliar as operações pendentes com o deployment e a seleção efetivamente observados. Validar a integridade de Production e o funcionamento público em PT e EN antes de retomar a automação. Preservar o histórico e as evidências.
+
+## 29. Projeção pública uniforme do catálogo
+
+- Aplicar as mesmas regras de apresentação nos componentes e leitores compartilhados de perfis, cards, buscas, favoritos, comparações, rankings e elencos de clubes, ligas e seleções. A regra vale para as populações atuais e futuras.
+- Usar a formatação monetária compacta M/K na exibição pública em PT/EN. Preservar moeda, origem, classificação de estimativa, dados brutos de transferências e entradas de filtros. Cálculos, ordenação e filtros operam sobre os valores originais.
+- Apresentar a origem do valor de mercado em um controle textual discreto e acessível, quando houver evidência. Remover lacunas de apresentação no leitor ou componente comum.
+- Vincular escudos, bandeiras, clubes, seleções, posições e camisas às identidades e aos contextos confirmados. A afiliação a uma confederação é uma propriedade da associação e não comprova convocação. Manter dados Game e Vida Real independentes.
+- Validar o catálogo ativo e histórico inteiro em cada auditoria de projeção. Separar referências efetivamente desconhecidas de dados publicados que não aparecem. As lacunas de origem seguem na investigação automática, conforme permissões e evidências.
+- Validar as superfícies compartilhadas em produção em PT/EN, desktop e mobile, pelo fluxo do promotor exclusivo.

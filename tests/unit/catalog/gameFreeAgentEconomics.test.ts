@@ -47,7 +47,7 @@ for (const locale of ["pt", "en"] as const) test(`${locale}: profile zeros three
   assert.equal((html.match(/€ 0/g) ?? []).length, 2)
   assert.match(html, /<dd>0<\/dd>/)
   assert.doesNotMatch(html, /123[.,]456|888888|2031|98[.,]765[.,]432|Synthetic REAL|real-wage/)
-  assert.match(html, /765[.,]432/)
+  assert.match(html, /765[.,]4K/)
   assert.deepEqual({ player, wage, economic }, before)
   assert.equal(publicContractUntil(economic, locale), "2031")
   assert.match(publicClause(economic, locale), /98[.,]765[.,]432/)
@@ -67,8 +67,8 @@ test("unknown GAME preserves wages; actual free agents keep contracts but zero G
   for (const transferContexts of [actualFree, { ...views, game: { ...views.game!, clubState: "UNKNOWN" as const } }]) {
     const html = renderToStaticMarkup(createElement(Header, { player: { ...player, transferContexts }, wage, economicOverlay: economic }))
     assert.doesNotMatch(html, /free-agent-zeroed/); assert.match(html, /2031/)
-    if (transferContexts === actualFree) { assert.match(html, /data-game-salary="zeroed"/); assert.doesNotMatch(html, /123\.456/) }
-    else assert.match(html, /123\.456/)
+    if (transferContexts === actualFree) { assert.match(html, /data-game-salary="zeroed"/); assert.doesNotMatch(html, /123\.5K/) }
+    else assert.match(html, /123\.5K/)
   }
 })
 
@@ -79,6 +79,6 @@ test("comparison zeros only GAME wages and preserves market value and input reco
   const before = structuredClone(inputs)
   const html = renderToStaticMarkup(createElement(Comparison, { players: [...inputs] }))
   assert.equal((html.match(/data-game-economics="free-agent-zeroed"/g) ?? []).length, 1)
-  assert.match(html, /€ 0/); assert.match(html, /123\.456/); assert.match(html, /765\.432/)
+  assert.match(html, /€ 0/); assert.match(html, /123\.5K/); assert.match(html, /765\.4K/)
   assert.deepEqual(inputs, before)
 })

@@ -20,6 +20,7 @@ export type PlayerRealLifeProfile = {
   eaId?: string | null
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
+  realClubMatchShirt?: { clubId: string; number: number; date: string }
   realTeamAssets?: {
     clubId: string
     leagueId: string | null

@@ -8,7 +8,7 @@ import PlayerImage from "./PlayerImage"
 
 export default function CountryFlag({ locale = "pt", country, verifiedCode, game = false }: { locale?: Locale; country: string | null; verifiedCode?: 'CG'; game?: boolean }) {
   const flag = getCountryFlag(verifiedCode ?? country)
-  const iconSrc=(game?publishedGameFlag(country):undefined)??flag?.iconSrc??(game?officialGameFlag(country):null)
+  const iconSrc=(game?publishedGameFlag(verifiedCode ?? country):undefined)??flag?.iconSrc??(game?officialGameFlag(verifiedCode ?? country):null)
   const name = displayNationality(country, locale)
   return <span className="playerNationality">
     {iconSrc && <PlayerImage locale={locale} src={iconSrc} alt={t(locale, "flagFor", { name })} kind="asset"

@@ -8,8 +8,8 @@ export default function MarketValueInformation({ locale, children }: { locale: L
 
   const label = locale === "pt" ? "Informações sobre o valor de mercado" : "Market value information"
   return <span className="marketValueInformation">
-    <button type="button" className="marketValueInfoButton" aria-label={label} popoverTarget={id}>
-      <span aria-hidden="true">i</span>
+    <button type="button" className="marketValueSourceButton" aria-label={label} popoverTarget={id}>
+      {locale === "pt" ? "Fonte" : "Source"}
     </button>
     <span id={id} className="marketValueInfoPopover" popover="auto" role="region" aria-label={label}>
       {details}

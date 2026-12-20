@@ -42,14 +42,14 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
       <h3>{clubText(locale, group.key)} <span>{group.players.length}</span></h3>
       {group.players.map(player => <Link key={player.id} prefetch={false} className="squadPositionCard" href={entityHref(locale, "jogadores", player.slug)!}>
         <PlayerImage locale={locale} src={player.imageUrl ?? undefined} alt={player.name} className="squadPanelPortrait" fallbackClassName="squadPanelPortrait portraitFallback" />
-        <div className="squadPanelIdentity"><strong>{player.name}</strong>
+        <div className="squadPanelIdentity"><strong>{player.name}{player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</strong>
           <span className="squadPanelPositions">{pitchPositions(player).map((position, index) => <span key={position} className={index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}>{displayPosition(position, locale)}</span>)}</span>
           {selectedIds.has(player.id) && <span className="xiMarker">{clubText(locale, "xiMarker")}</span>}
         </div>
         <dl className="squadPanelStats">
           <div><dt>OVR EA</dt><dd>{validPitchOverall(player.officialOverall) ? player.officialOverall : "—"}</dd></div>
           <div><dt>{clubText(locale, "potential")}</dt><dd>{player.potential ?? "—"}</dd></div>
-          <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? "—" : <span className="cardMoney">{formatCompactCurrency(Number(player.marketValue), locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue === null ? null : Number(player.marketValue)} locale={locale} /></dd></div>
+          <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? (player.gameMarketReference ? <span className="cardMoney" title={player.gameMarketReference.source}>{formatCompactCurrency(player.gameMarketReference.value, locale)}</span> : "—") : <span className="cardMoney">{formatCompactCurrency(Number(player.marketValue), locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue === null ? null : Number(player.marketValue)} locale={locale} /></dd></div>
         </dl>
       </Link>)}
     </section>)}</div>
@@ -104,11 +104,11 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
     const countryHref = nationalityHref(locale, player.nationality)
     return <article className="clubSquadPlayer" key={player.id}>
       <Link className="clubSquadIdentity" prefetch={false} href={entityHref(locale, "jogadores", player.slug)!}>
-        <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}</strong><span className="cardDestination" aria-hidden="true">↗</span>
+        <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}{player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</strong><span className="cardDestination" aria-hidden="true">↗</span>
       </Link>
       <div className="clubSquadContext">
         {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
-        {countryHref && <Link href={countryHref}><CountryFlag locale={locale} country={player.nationality} /></Link>}
+        {countryHref && <Link href={countryHref}><CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} /></Link>}
         <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position })}>{displayPosition(position, locale)}</Link>)}</span>
       </div>
       <dl>
@@ -116,7 +116,7 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
         <div><dt>OVR FutScout</dt><dd>{player.dynamicOverall ?? "—"}</dd></div>
         <div><dt>{clubText(locale, "potential")}</dt><dd>{player.potential ?? "—"}</dd></div>
         <div><dt>{clubText(locale, "age")}</dt><dd>{player.age ?? "—"}</dd></div>
-        <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? "—" : <span className="cardMoney">{formatCompactCurrency(player.marketValue, locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd></div>
+        <div><dt>{clubText(locale, "value")}</dt><dd>{player.marketValue === null ? (player.gameMarketReference ? <span className="cardMoney" title={player.gameMarketReference.source}>{formatCompactCurrency(player.gameMarketReference.value, locale)}</span> : "—") : <span className="cardMoney">{formatCompactCurrency(player.marketValue, locale)}</span>}<EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} /></dd></div>
         <div><dt>{clubText(locale, "form")}</dt><dd>{displayForm(player.form, locale) ?? "—"}</dd></div>
       </dl>
     </article>

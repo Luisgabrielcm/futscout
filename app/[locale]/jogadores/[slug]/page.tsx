@@ -1,3 +1,4 @@
+import { formatCompactCurrency } from "../../../../utils/formatCurrency"
 import { readFC27Economics } from "../../../../services/fc27EconomicRead.server"
 import { FC27_POLICY, fc27PublicationReady } from "../../../../lib/fc27Economics"
 import Link from "next/link"
@@ -68,11 +69,11 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
         <dl className="careerFields" aria-label={visualText(locale, "economicData")}>
-          <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{withoutWeeklyUnit(wage?.value) ?? "—"}</dd></div>
-          {fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{fixedSalary.value}
+          <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{formatCompactCurrency(withoutWeeklyUnit(wage?.value) ?? "—", locale)}</dd></div>
+          {fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{formatCompactCurrency(fixedSalary.value, locale)}
           </dd></div>}
           <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{publicContractUntil(economic, locale)}</dd></div>
-          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{publicClause(economic, locale)}{economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</dd></div>
+          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{formatCompactCurrency(publicClause(economic, locale), locale)}{economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</dd></div>
         </dl>
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>

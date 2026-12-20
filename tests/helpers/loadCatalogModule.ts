@@ -67,6 +67,8 @@ import * as playerDiscovery from "../../lib/i18n/playerDiscovery"
 import * as recentPlayers from "../../lib/recentPlayers"
 import * as growthAnalytics from "../../lib/growthAnalytics"
 import * as potentialRead from "../../lib/futscoutPotential/read"
+import * as confederations from "../../lib/footballConfederations"
+import * as realGameFallback from "../../lib/realEconomicGameFallback"
 import * as nativeProfile from '../../lib/nativeFc27Profile'
 import * as nativeNationalShirts from '../../lib/nativeNationalShirts1199'
 import * as officialGameFlags from '../../lib/officialGameFlags'
@@ -105,6 +107,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/accelerate1199')) return accelerate1199
     if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
+    if (name.endsWith("/footballConfederations") && !Object.hasOwn(allowed, name)) return confederations
+    if (name.endsWith("/realEconomicGameFallback") && !Object.hasOwn(allowed, name)) return realGameFallback
     if (name.endsWith('/nativeClubAbsence1199')) return nativeClubAbsence
     if (name.endsWith('/nativeNationalShirts1199')) return nativeNationalShirts
     if (name.endsWith('/officialGameFlags')) return officialGameFlags

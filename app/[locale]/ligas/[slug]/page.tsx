@@ -30,7 +30,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
   const { page, sort } = parseDirectoryParams(query)
   const clubsPage = parseDirectoryParams({ page: query.clubsPage }).page
   const [clubs, roster] = await Promise.all([
-    getLeagueClubs(league.slug, { page: clubsPage, sort }), getLeaguePlayers(league.slug, { page }),
+    getLeagueClubs(league.slug, { page: clubsPage, sort }), getLeaguePlayers(league.slug, { page }, locale),
   ])
   const country = displayCountry(league.country)
   const path = localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)

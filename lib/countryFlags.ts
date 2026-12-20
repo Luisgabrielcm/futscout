@@ -41,7 +41,7 @@ const countries: { code: string; names: string[] }[] = [
   { code: "RO", names: ["Romania"] },
   { code: "SA", names: ["Saudi Arabia"] },
   { code: "AT", names: ["Austria"] },
-  { code: "TR", names: ["Turkey"] },
+  { code: "TR", names: ["Turkey", "Türkiye", "Turquia"] },
   { code: "AU", names: ["Australia"] },
   { code: "GB-SCT", names: ["Scotland"] },
   { code: "CH", names: ["Switzerland"] },

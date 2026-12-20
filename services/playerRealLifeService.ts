@@ -71,6 +71,11 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
   const realMembership = joint?.payload.jointTransfer.real?.club
   const activeRealClub = (joint?.views.real?.clubState === "CLUB" && realMembership?.id === joint.views.real.playingClub?.id
     ? realMembership : null) as BoundClub | null
+  const displayClubId = joint?.views.real ? activeRealClub?.id : clubContexts ? undefined : realClub?.id
+  const lineup = displayClubId && process.env.OFFICIAL_LINEUPS_ENABLED === "true"
+    ? await (await import("./officialLineupService")).getLatestOfficialClubLineup(displayClubId) : null
+  const appearances = lineup ? [...lineup.startXI, ...(lineup.substitutes ?? [])].filter(row => row.catalog?.id === player.id) : []
+  const appearance = appearances.length === 1 ? appearances[0] : undefined
   const assets = await getBrandAssetsForEntities({
     clubIds: [player.club?.id, realClub?.id, activeRealClub?.id].filter((id): id is string => Boolean(id)),
     leagueIds: [player.club?.league?.id, realClub?.league.id, activeRealClub?.league?.id].filter((id): id is string => Boolean(id)),
@@ -86,6 +91,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
       league: activeRealClub.league ? assets.leagues.get(activeRealClub.league.id) ?? null : null,
     } } : {}),
     ...(clubContexts ? { clubContexts } : {}),
+    ...(appearance?.number != null && appearance.number > 0 && lineup && displayClubId ? { realClubMatchShirt: { clubId: displayClubId, number: appearance.number, date: lineup.fixture.date } } : {}),
     id: player.id,
     eaId: player.externalId,
     slug: player.slug,

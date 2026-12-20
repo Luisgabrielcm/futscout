@@ -35,8 +35,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const tab = CLUB_TABS.find(value => value === rawTab) ?? "overview"
   const parsed = parsePlayerCatalogParams(query)
   const filters = { search: parsed.search, page: parsed.page, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const }
-  const roster = tab === "squad" ? await getPlayers(filters, { clubId: club.id }) : null
-  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
+  const roster = tab === "squad" ? await getPlayers(filters, { clubId: club.id, locale }) : null
+  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
   const officialLineup = overview ? await getLatestOfficialClubLineup(club.id) : null
   const real = tab === "standings" || tab === "fixtures" ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId) : {primary:null,competitions:[]}

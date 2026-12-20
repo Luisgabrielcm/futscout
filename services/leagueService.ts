@@ -40,7 +40,7 @@ export function getLeagueClubs(slug: string, input: Pick<DirectoryInput, "page" 
   return getClubs({ page: input.page, sort: input.sort, league: slug })
 }
 
-export function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page"> = {}) {
+export function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page"> = {}, locale: "pt" | "en" = "pt") {
   const { page, pageSize } = parseDirectoryParams(input)
-  return getPlayers({ league: slug, page, pageSize, sort: "overall-desc" })
+  return getPlayers({ league: slug, page, pageSize, sort: "overall-desc" }, { locale })
 }

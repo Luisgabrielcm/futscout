@@ -19,6 +19,8 @@ export type SelectedPlayer = {
   goalkeeperAttributes?: import("../types/goalkeeperAttributes").GoalkeeperAttributeValues | null
   club: string | null; age: number | null; image?: string
   clubImageUrl?: string | null; nationality?: string | null
+  clubShirtNumber?: number
+  gameMarketReference?: import("../lib/fc27Economics").EconomicCell
   clubAsset?: AssetReference | null
   secondaryPosition?: string | null; secondaryPositions?: string[]
   baseOverall: number; dynamicOverall: number | null; potential: number | null

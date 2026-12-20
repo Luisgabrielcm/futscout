@@ -1340,6 +1340,8 @@ export default function PlayersSearch({ locale = "pt",
                 potential={
                   player.potential
                 }
+                clubShirtNumber={player.clubShirtNumber}
+                gameMarketReference={player.gameMarketReference}
                 marketValue={
                   player.marketValue
                 }

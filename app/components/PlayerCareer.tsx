@@ -1,3 +1,4 @@
+import { formatCompactCurrency } from "../../utils/formatCurrency"
 import type { Locale } from "../../lib/i18n"
 import { visualText } from "../../lib/i18n/visualRevision"
 import { displayCareerDate, displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
@@ -17,9 +18,9 @@ export default function PlayerCareer({ locale, catalogClub, data, economics, hid
     [visualText(locale, "catalogClub"), catalogClub ?? "—"],
     [visualText(locale, "currentClub"), verified?.currentClub ?? "—"],
     [visualText(locale, "realLeague"), verified?.realLeague ?? "—"],
-    ...(!hideEconomics ? [[visualText(locale, annualSalary ? "salary" : "weeklySalary"), (annualSalary ? salary : withoutWeeklyUnit(salary)) ?? "—"],
+    ...(!hideEconomics ? [[visualText(locale, annualSalary ? "salary" : "weeklySalary"), formatCompactCurrency((annualSalary ? salary : withoutWeeklyUnit(salary)) ?? "—", locale)],
     [visualText(locale, "contractUntil"), verified?.contractUntil ? displayCareerDate(verified.contractUntil, locale) : economics?.contract?.value ?? "—"],
-    ...(economics ? [[visualText(locale, 'releaseClause'), economics.clause?.value ?? '—']] : [])] : []),
+    ...(economics ? [[visualText(locale, 'releaseClause'), formatCompactCurrency(economics.clause?.value ?? '—', locale)]] : [])] : []),
     [visualText(locale, "shirt"), verified?.shirtNumber ?? "—"],
     [visualText(locale, "nationalTeam"), verified?.nationalTeam?.name ?? "—"],
     [visualText(locale, "lastTransfer"), verified?.latestTransfer ?? "—"],

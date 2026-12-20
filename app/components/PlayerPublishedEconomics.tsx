@@ -78,9 +78,9 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const wageDisplay = withoutWeeklyUnit(wage?.value ?? originalSalary?.value)
-  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} compact={cells.salary === trusted.salary && !cells.salary.sourceUrl} weekly compactAmount cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
+  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} compact={cells.salary === trusted.salary && !cells.salary.sourceUrl} weekly cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} compact={cells.contract === trusted.contract && !cells.contract?.sourceUrl} cell={cells.contract} />
-  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} compactAmount cell={cells.clause} />
+  const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} compact={cells.clause === trusted.clause && !cells.clause?.sourceUrl} cell={cells.clause} />
   if (presentation === "header") return <RealEconomicSummary locale={locale} value={realMarketValue}
     marketReference={externalDisplay ?? (marketReference && showMarketReference(marketReference))}
     salary={salaryValue} contract={contractValue} clause={clauseValue}

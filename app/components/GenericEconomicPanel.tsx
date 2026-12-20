@@ -1,11 +1,11 @@
-import { formatCurrency } from "../../utils/formatCurrency"
+import { formatCompactCurrency } from "../../utils/formatCurrency"
 import type { Locale } from "../../lib/i18n/config"
 import type { GenericEconomicView } from "../../lib/genericEconomicTypes"
 import styles from "./GenericEconomicPanel.module.css"
 
 export default function GenericEconomicPanel({ view, locale }: { view: GenericEconomicView; locale: Locale }) {
   const pt = locale === "pt"
-  const money = (value: number) => formatCurrency(value, locale)
+  const money = (value: number) => formatCompactCurrency(value, locale)
   return <section className={styles.panel} data-domain="simulation" data-ea-id={view.eaId}
     data-status="ESTIMATED" data-confidence="LOW" aria-labelledby="game-economic-simulation-title">
     <header className={styles.header}>

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 import { catalogPlayer } from '../../fixtures/catalogPlayer'
 import { mapDatabasePlayer } from '../../../mappers/mapDatabasePlayer'
-import { formatCurrency } from '../../../utils/formatCurrency'
+import { formatCurrency, formatCompactCurrency } from '../../../utils/formatCurrency'
 import { careerEconomicCells, type CareerEconomicView } from '../../../lib/fc27Economics'
 
 const { default: Header } = loadCatalogModule<typeof import('../../../app/components/PlayerHeader')>('app/components/PlayerHeader.tsx', {
@@ -89,7 +89,7 @@ test('a verified Career market observation appears in Game alongside the publish
     const render = (transferContext: 'GAME' | 'REAL') =>
       renderToStaticMarkup(React.createElement(Header, { locale, player: { ...player, transferContext } }))
     const game = render('GAME')
-    assert(game.includes(formatCurrency(8800000, locale)))
+    assert(game.includes(formatCompactCurrency(8800000, locale)))
     assert.match(game, /data-game-career-money="MARKET_VALUE" data-career-observed-amount="3200000"/)
     assert.match(game, /data-career-currency="USD"/)
     assert.match(game, /USD/)

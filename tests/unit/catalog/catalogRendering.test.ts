@@ -113,7 +113,7 @@ test("header labels the base EA overall and renders economic fields without inve
   const html = renderToStaticMarkup(createElement(Header, { player: profile.player }))
   assert.match(html, /OVR EA/)
   assert.match(html, /<dl class="careerFields" aria-label="Dados econômicos"/)
-  assert.match(html, /<dt>Valor de mercado<\/dt><dd class="playerHeaderMarketValue">€ 50\.000\.000<\/dd>/)
+  assert.match(html, /<dt>Valor de mercado<\/dt><dd class="playerHeaderMarketValue">€ 50M<\/dd>/)
   assert.match(html, /<dt>Salário semanal<\/dt><dd>—<\/dd>/)
   assert.match(html, /<dt>Contrato até<\/dt><dd>—<\/dd>/)
   assert.match(html, /<dt>Cláusula de rescisão<\/dt><dd>—<\/dd>/)

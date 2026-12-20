@@ -21,3 +21,9 @@ export function nativeGoalkeeperGroups(a: Record<string, number>) {
     physical: { jumping: a.jumping, stamina: a.stamina, strength: a.strength, aggression: a.aggression },
   }
 }
+
+/** Project a confirmed shirt only for the same EA team in the displayed context. */
+export function selectedClubShirt(club: { eaId: string; shirt?: number | null } | null | undefined, displayedEaClubId?: string | null) {
+  const shirt = club?.shirt
+  return club?.eaId && club.eaId === displayedEaClubId && typeof shirt === "number" && Number.isInteger(shirt) && shirt >= 1 && shirt <= 99 ? shirt : undefined
+}
