@@ -6,6 +6,8 @@ import { selectedEaCatalog } from '../selectedEaCatalog.server'
 import { nationalitySearchAliases } from '../nationalitySearch'
 import { selectedGameStyles } from '../../services/selectedGameStyles'
 
+export { readCatalogueQuery } from "../prismaReadOnly"
+
 // Same baseline-first semantics as the profile reader; no model E estimate.
 export const careerCeilingSql = Prisma.sql`COALESCE(nativep.potential,p.potential)`
 
@@ -25,29 +27,6 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 // SQL pagination handles derived potential and the to-many economic current relation.
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
 let scalarCache: { selection: ReturnType<typeof selectedEaCatalog>; json: string } | undefined
-
-// Only idempotent catalogue reads can be repeated after a pooled connection closes.
-export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> {
-  try {
-    return await read()
-  } catch (error) {
-    const failure = error as { code?: unknown; message?: unknown; meta?: { code?: unknown; driverAdapterError?: {
-      cause?: { kind?: unknown; originalCode?: unknown; originalMessage?: unknown }
-    } } } | null
-    const cause = failure?.meta?.driverAdapterError?.cause
-    const state = cause?.originalCode ?? failure?.meta?.code
-    const poolerLostServer = (state === "08P01" || typeof failure?.message === "string" && failure.message.includes("08P01")) &&
-      [cause?.originalMessage, failure?.message].some(message => typeof message === "string" && message.includes("server conn crashed?"))
-    const closed = failure?.code === "P1017" || ((failure?.code === "P2010" || failure?.code === "P2039") && (
-      cause?.kind === "ConnectionClosed" ||
-      state === "08003" || state === "08006" || state === "57P01" || state === "ECONNRESET" || poolerLostServer
-    ))
-    if (!closed) throw error
-    console.warn("FUTSCOUT_CATALOGUE_READ_CONNECTION_CLOSED_RETRY")
-    await new Promise(resolve => setTimeout(resolve, 400 + Math.random() * 200))
-    return read()
-  }
-}
 
 function selectionScalars(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
   if (scalarCache?.selection === selection) return scalarCache.json

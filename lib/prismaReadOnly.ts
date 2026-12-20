@@ -22,3 +22,28 @@ export async function withPrismaReadOnly<T>(db: Pick<PrismaClient, "$transaction
   }
   throw new Error("READ_ONLY_TRANSACTION_DID_NOT_ROLL_BACK")
 }
+
+// Only idempotent catalogue reads can be repeated after a pooled connection closes.
+export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read()
+  } catch (error) {
+    const failure = error as { code?: unknown; message?: unknown; meta?: { code?: unknown; driverAdapterError?: {
+      cause?: { kind?: unknown; originalCode?: unknown; originalMessage?: unknown }
+    } } } | null
+    const cause = failure?.meta?.driverAdapterError?.cause
+    const state = cause?.originalCode ?? failure?.meta?.code
+    const poolerLostServer = (state === "08P01" || typeof failure?.message === "string" && failure.message.includes("08P01")) &&
+      [cause?.originalMessage, failure?.message].some(message => typeof message === "string" && message.includes("server conn crashed?"))
+    const closed = failure?.code === "P1017" || ((failure?.code === "P2010" || failure?.code === "P2039") && (
+      cause?.kind === "ConnectionClosed" ||
+      state === "08003" || state === "08006" || state === "57P01" || state === "ECONNRESET" || poolerLostServer
+    ))
+    const unavailable = failure?.code === "P2028" && typeof failure.message === "string" &&
+      failure.message.includes("Unable to start a transaction in the given time")
+    if (!closed && !unavailable) throw error
+    console.warn("FUTSCOUT_CATALOGUE_READ_RETRY", closed ? "CONNECTION_CLOSED" : "TRANSACTION_START_TIMEOUT")
+    await new Promise(resolve => setTimeout(resolve, 400 + Math.random() * 200))
+    return read()
+  }
+}

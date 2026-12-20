@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { potentialPageSql, potentialWhere, readCatalogueQuery } from "../../../lib/futscoutPotential/catalog"
+import { potentialPageSql, potentialWhere } from "../../../lib/futscoutPotential/catalog"
+import { readCatalogueQuery } from "../../../lib/prismaReadOnly"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
 import * as mapper from "../../../mappers/mapDatabasePlayer"
@@ -106,4 +107,12 @@ test("catalogue reads distinguish a pooler disconnect from other protocol errors
   const invalid = poolerError("invalid message format")
   await assert.rejects(readCatalogueQuery(async () => { attempts++; throw invalid }), error => error === invalid)
   assert.equal(attempts, 1)
+})
+
+test("catalogue reads retry a transaction acquisition timeout", async () => {
+  let attempts = 0
+  await readCatalogueQuery(async () => {
+    if (++attempts === 1) throw Object.assign(new Error("Unable to start a transaction in the given time"), { code: "P2028" })
+  })
+  assert.equal(attempts, 2)
 })
