@@ -62,8 +62,8 @@ test("country grouping normalizes exact aliases, skips null, scopes pages to per
   const country = await service.getCountry("es")
   assert.equal(country?.total, 3)
   assert.equal(await service.getCountry("not-a-country"), null)
-  await service.getCountryPlayers(country!.nationalities, { page: 2, sort: "potential-desc" })
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), [{ page: 2, sort: "potential-desc" }, { nationalities: ["Spain", "Espanha"] }])
+  await service.getCountryPlayers(country!.nationalities, { page: 2, sort: "potential-desc" }, "en")
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), [{ page: 2, sort: "potential-desc" }, { nationalities: ["Spain", "Espanha"], locale: "en" }])
 })
 
 test("player filters compose secondary positions, search, nationality and PlayStyle+ in count AND list", async () => {
