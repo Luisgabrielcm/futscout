@@ -11,7 +11,7 @@ import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 export default async function FavoritesPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
   const slugs = parsePlayersParam((await searchParams).players, FAVORITES_LIMIT)
-  const players = await getSelectedPlayers(slugs)
+  const players = await getSelectedPlayers(slugs, FAVORITES_LIMIT, locale)
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
     <header className="playersPageHeader"><span>{t(locale, "SEU CATÁLOGO")}</span><h1>{t(locale, "Favoritos")}</h1>
