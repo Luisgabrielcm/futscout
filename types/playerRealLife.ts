@@ -3,6 +3,7 @@ import type { RealStatisticView } from "../lib/realStatistics"
 
 export type RealLifeClub = {
   id: string
+  eaId?: string | null
   slug: string
   name: string
   imageUrl: string | null
@@ -21,6 +22,13 @@ export type PlayerRealLifeProfile = {
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
   realClubMatchShirt?: { clubId: string; number: number; date: string }
+  realClubMatchPosition?: { clubId: string; position: string; date: string }
+  gameTeamReference?: {
+    version: string
+    position: string | null
+    club: { eaId: string; shirt: number | null } | null
+    nationalTeams: readonly { eaTeamId: string; name: string; shirt: number | null }[]
+  }
   realTeamAssets?: {
     clubId: string
     leagueId: string | null

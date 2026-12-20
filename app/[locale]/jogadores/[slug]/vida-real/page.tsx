@@ -15,6 +15,7 @@ import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
+import PlayerEconomicSources, { economicSourcesRequested, PlayerSourcesFooter } from "../../../../components/PlayerEconomicSources"
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -25,13 +26,18 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   if (!originalPlayer) notFound()
   const portrait = recoveredRealPortrait(originalPlayer)
   const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
-  const catalogContext = playerCatalogContext((await searchParams)?.catalog)
+  const query = await searchParams
+  const catalogContext = playerCatalogContext(query?.catalog)
+  const sources = economicSourcesRequested(query?.economy)
   const confirmedRealClub = player.transferContexts?.real?.playingClub?.name ?? player.clubContexts?.real?.club?.name ?? player.approvedCurrentClub?.name
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED",
-    renderHeader: (economics, details) => <><PlayerRealLifeHeader locale={locale} player={player} economics={economics} />{details}</>,
+    renderHeader: (economics, details) => sources
+      ? <PlayerEconomicSources locale={locale} slug={slug} name={player.name} catalogContext={catalogContext} real>{details}</PlayerEconomicSources>
+      : <PlayerRealLifeHeader locale={locale} player={player} economics={economics} />,
   })
+  if (sources) return publishedEconomics
 
-  return <main className="playerPage playerRealLifePage">
+  return <><main className="playerPage playerRealLifePage">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={playerCatalogReturnHref(locale, catalogContext)}>{t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")}</Link><span aria-hidden="true">›</span>
       <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
@@ -45,7 +51,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
     <PlayerSeasonStatistics locale={locale} rows={player.statistics ?? []} />
     <PlayerRealHistory locale={locale} section="trophies" />
     <PlayerRealHistory locale={locale} section="transfers" />
-  </main>
+  </main><PlayerSourcesFooter locale={locale} slug={slug} catalogContext={catalogContext} real /></>
 }
 
 export async function generateMetadata({ params }: RealLifePageProps) {

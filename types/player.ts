@@ -182,6 +182,7 @@ export type Player = {
   eaAvailability?: { available: boolean; edition: string; version: string }
   dateOfBirth?: string | null
   clubShirtNumber?: number
+  clubShirtRosterVersion?: string
   gameMarketReference?: import("../lib/fc27Economics").EconomicCell
   nativeGameProfile?: import('../lib/nativeFc27Profile.server').NativeFc27Profile | null
   playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability

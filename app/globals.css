@@ -4437,13 +4437,34 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .economicValue .careerEconomicAmount { font: inherit; overflow-wrap: normal; }
 .economicSummary [data-economic-field]:not([data-economic-field="contractUntil"]) > .economicValue { white-space: nowrap; }
 .comparisonTable .economicComparisonRow > * { vertical-align: middle; }
-.economicDetails { margin-block: 8px 12px; font: 400 12px/1.5 var(--font-sans); color: var(--gray); }
-.economicDetails > summary { width: fit-content; cursor: pointer; }
-.economicDetails > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.economicDetails > div { display: grid; gap: 6px; padding-block-start: 8px; overflow-wrap: anywhere; }
+.economicField > :is(.economicLabel,.economicValue),
+.comparisonTable .economicComparisonRow > :is(.economicLabel,.economicValue),
+.playerTeamGrid, .playerTeamGrid :is(h3,h4,dt,dd,.gameTeamIdentity,.gameTeamCompetition > span,.teamCompetitionValue),
+.playerPage .profileSection > h2 { color: var(--white); }
+.playerTeamGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.playerTeamGrid > div { min-inline-size: 0; }
+.playerTeamGrid :is(h3,h4) { margin: 0 0 8px; font: 700 14px/1.25 var(--font-sans); }
+.playerTeamGrid .gameTeamIdentity { font: 600 14px/1.3 var(--font-sans); }
+.playerTeamGrid .gameTeamFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 10px; }
+.playerTeamGrid .gameTeamFields > div { display: grid; align-content: start; row-gap: 4px; }
+.playerTeamGrid .gameTeamFields dt,
+.playerTeamGrid .gameTeamCompetition > span { font: 500 12px/1.25 var(--font-sans); }
+.playerTeamGrid .gameTeamFields dd, .playerTeamGrid .teamCompetitionValue { margin: 0; font: 600 14px/1.3 var(--font-sans); overflow-wrap: anywhere; }
+.playerTeamGrid .gameTeamCompetition { border-top: 0; padding-top: 0; margin-block-start: 8px; }
+.teamRepresentations, .teamRepresentation { display: grid; justify-items: start; align-content: start; }
+.teamRepresentations > div + div { margin-block-start: 14px; }
+.teamFieldSource, .cardTeamReference { display: block; color: var(--gray); font: 400 11px/1.3 var(--font-sans); }
+.cardTeamReference { display: inline; }
+.cardTeamLeague { display: inline-flex; align-items: center; gap: 5px; color: var(--white); font: 500 11px/1.25 var(--font-sans); overflow-wrap: anywhere; }
+.cardTeamLeague .leagueLogo { flex: 0 0 16px; width: 16px; height: 16px; object-fit: contain; }
+.playerSourcesFooter { margin: 0 auto 20px; padding-inline: 16px; max-width: 1200px; font: 400 12px/1.4 var(--font-sans); }
+.playerSourcesFooter a { color: var(--gray); text-underline-offset: 2px; }
+.playerSourcesFooter a:hover, .playerSourcesFooter a:focus-visible { color: var(--white); }
+.playerEconomicEvidence { display: grid; gap: 8px; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .economicField > .economicValue,
   .comparisonTable .economicComparisonRow > .economicValue { font-size: 14px; }
+  .playerTeamGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Real profile tables: all horizontal overflow remains inside the table region. */

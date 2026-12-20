@@ -82,6 +82,7 @@ import * as economicCatalog from "../../lib/economicData/catalog"
 import * as sharedCatalogueVisuals from "../../lib/sharedCatalogueVisuals"
 import * as preliminaryMarket from "../../lib/preliminaryMarket"
 import * as openFootballMarket from "../../lib/openFootballMarket"
+import * as playerTeamEvidence from "../../lib/playerTeamEvidence"
 import * as estimateNotice from "../../lib/economicData/estimateNotice"
 import * as potentialCatalog from "../../lib/futscoutPotential/catalog"
 import * as officialGameVisuals from "../../lib/officialGameVisuals"
@@ -146,6 +147,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/sharedCatalogueVisuals": sharedCatalogueVisuals,
       "lib/preliminaryMarket": preliminaryMarket,
       "lib/openFootballMarket": openFootballMarket,
+      "lib/playerTeamEvidence": playerTeamEvidence,
       'lib/realEconomicGaps': realEconomicGaps,
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
       "lib/i18n/playerDiscovery": playerDiscovery,
@@ -223,8 +225,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (component === "EconomicSummary" && !Object.hasOwn(allowed, name))
-      return loadCatalogModule("app/components/EconomicSummary.tsx", {})
+    if (component && ["EconomicSummary", "PlayerTeamDetails", "PlayerEconomicSources"].includes(component) && !Object.hasOwn(allowed, name))
+      return loadCatalogModule(`app/components/${component}.tsx`, {})
     if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }

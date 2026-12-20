@@ -35,7 +35,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       nationality: true, secondaryPosition: true, secondaryPositions: true,
       imageUrl: true, officialOverall: true, dynamicOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
-      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true } },
+      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, league: { select: { id: true, name: true } } } },
       attributes: { select: { pace: true, shooting: true, passing: true, dribbling: true, defending: true, physical: true } },
       goalkeeperAttributes: { select: { diving: true, handling: true, kicking: true, positioning: true, reflexes: true } },
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
@@ -44,7 +44,10 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const selectedClubs = await selectedClubBindings(rows)
   const [assets, manual, research, native] = await Promise.all([
-    getBrandAssetsForEntities({ context: "GAME", clubIds: [...rows.flatMap(row => row.club?.id ? [row.club.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.id ? [club.id] : [])] }),
+    getBrandAssetsForEntities({ context: "GAME",
+      clubIds: [...rows.flatMap(row => row.club?.id ? [row.club.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.id ? [club.id] : [])],
+      leagueIds: [...rows.flatMap(row => row.club?.league?.id ? [row.club.league.id] : []), ...Array.from(selectedClubs.values()).flatMap(club => club.league?.id ? [club.league.id] : [])],
+    }),
     readManualEconomics(rows.map(row => row.id)),
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
@@ -63,6 +66,9 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const game = selectedEaPlayer(row)
     const gameRosterMembership = selectedRosterMembership(game)
     const selectedClub = game?.club && selectedClubs.get(game.club.eaId)
+    const jointGame = joint.get(row.externalId ?? "")?.views.game
+    const league = game?.club ? (selectedClub ? selectedClub.league : null) : game?.gameFreeAgent || jointGame && jointGame.clubState !== "CLUB"
+      ? null : jointGame ? jointGame.playingClub && "league" in jointGame.playingClub ? (jointGame.playingClub as import("../lib/jointTransferContexts").BoundClub).league : null : row.club?.league
     const wage = manualWage(row.id, manual.get(row.id)) ?? researchWage(row.id, research.get(row.id)) ?? readGenericGameWage(row)
     const gameSalaryZero = zeroGameSalary({ transferContexts: joint.get(row.externalId ?? "")?.views,
       clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")
@@ -88,6 +94,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       dynamicOverall: row.dynamicOverall, ...readFutscoutPotential(row),
       ...market,
       clubShirtNumber: selectedClubShirt(game?.club, game?.club?.eaId),
+      league: league?.name ?? null, leagueAsset: league?.id ? assets.leagues?.get(league.id) ?? null : null,
       gameMarketReference: publishedGameMarketReference(game, market.marketValueReadState, locale),
       form: row.form, valueTrend: null,
       ...(game ? {

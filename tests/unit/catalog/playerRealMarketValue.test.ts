@@ -44,8 +44,8 @@ for (const locale of ["pt", "en"] as const) {
     const { html, section, player } = await rendered(locale, [current()])
     assert.equal(player?.realMarketValue?.marketValue, 2500000)
     assert.match(section, locale === "pt" ? /€ 2,5M<\/dd>/ : /€ 2\.5M<\/dd>/)
-    assert.match(html, /<\/header><details class="economicDetails">/)
-    assert.match(html, locale === "pt" ? /Estimativa da fonte/ : /Provider estimate/)
+    assert.match(html, /<footer class="playerSourcesFooter">/)
+    assert.doesNotMatch(html, /Estimativa da fonte|Provider estimate|economicDetails/)
     assert.doesNotMatch(section, /realEconomicQualifier|EUR|<time|<details/)
     assert.doesNotMatch(section, /OVR|POTENCIAL|WAGE|Salário|Weekly salary|contentHash|providerPlayerId|evidenceRef/)
   })
@@ -107,18 +107,20 @@ test("an explicitly selected zero remains unavailable under the positive-value p
 })
 
 
-test("the Real market amount is compact and its source is accessible outside the summary", () => {
+test("the Real summary omits provenance and passes it to the secondary view on request", () => {
   const { RealEconomicSummary } = loadCatalogModule<typeof import("../../../app/components/PlayerRealMarketValue")>("app/components/PlayerRealMarketValue.tsx", {})
   const value = { marketValue: 2500000, marketCurrency: "EUR", marketValueReadState: "READY" as const,
     economicMarketValue: { provider: "LIVE_FOOTBALL", observedAt: "2026-01-02T00:00:00.000Z" } }
   for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, salary: "€ 500" }))
-    const [header, details] = html.split("</dl>")
+    const [header] = html.split("</dl>")
     assert.match(header, locale === "pt" ? /€ 2,5M<\/dd>/ : /€ 2\.5M<\/dd>/)
     assert.equal((header.match(/class="economicValue"/g) ?? []).length, 4)
     assert.doesNotMatch(header, /LIVE_FOOTBALL|Fonte|Source|<small|<details|<button|<a /)
-    assert.match(details, /<details class="economicDetails"><summary>/)
-    assert.match(details, /LIVE_FOOTBALL/)
+    assert.doesNotMatch(html, /economicDetails|LIVE_FOOTBALL/)
+    const source = renderToStaticMarkup(createElement(RealEconomicSummary, { locale, value, renderHeader: (_, details) => details }))
+    assert.match(source, /LIVE_FOOTBALL/)
+    assert.doesNotMatch(source, /economicSummary|<details/)
   }
 })
 

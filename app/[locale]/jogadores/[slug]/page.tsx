@@ -36,6 +36,8 @@ import PlayerQuickProfile from "../../../components/PlayerQuickProfile"
 import { recoveredGamePortrait } from '../../../../lib/gamePortraitRecovery'
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import EaAvailability from '../../../components/EaAvailability'
+import EconomicSummary from "../../../components/EconomicSummary"
+import PlayerEconomicSources, { economicSourcesRequested, PlayerSourcesFooter } from "../../../components/PlayerEconomicSources"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -45,7 +47,9 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const locale = requireLocale(routeLocale ?? "pt")
   const profile = await getPlayerBySlug(slug)
   if (!profile) notFound()
-  const catalogContext = playerCatalogContext((await searchParams)?.catalog)
+  const query = await searchParams
+  const catalogContext = playerCatalogContext(query?.catalog)
+  const sources = economicSourcesRequested(query?.economy)
   const returnHref = playerCatalogReturnHref(locale, catalogContext)
   const returnLabel = t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")
   const GenericEconomicSection = globalThis.process?.env.GENERIC_ECONOMICS_READ_ENABLED === "1"
@@ -57,7 +61,11 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     const economic = publicEconomicOverlay(manual, research)
     const wage = wagePresentation(manualWage(profile.id, manual) ?? researchWage(profile.id, research), profile.id, locale)
     const fixedSalary = !manual?.salary && !researchWage(profile.id, research) ? researchFixedSalary(research, locale) : undefined
-    return <main className="playerPage">
+    if (sources) return <PlayerEconomicSources locale={locale} slug={slug} name={profile.name} catalogContext={catalogContext}>
+      {wage && <p>{wage.label} · {wage.detail}</p>}
+      {fixedSalary && <p>{fixedSalary.title} · {fixedSalary.detail}</p>}
+    </PlayerEconomicSources>
+    return <><main className="playerPage">
       <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
         <Link href={returnHref} className="backButton">{returnLabel}</Link>
         <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
@@ -68,17 +76,14 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         <PlayerActions locale={locale} slug={slug} name={profile.name} />
         <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
-        <dl className="careerFields" aria-label={visualText(locale, "economicData")}>
-          <div><dt>{visualText(locale, "weeklySalary")}</dt><dd>{formatCompactCurrency(withoutWeeklyUnit(wage?.value) ?? "—", locale)}</dd></div>
-          {fixedSalary && <div><dt>{fixedSalary.title}</dt><dd>{formatCompactCurrency(fixedSalary.value, locale)}
-          </dd></div>}
-          <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{publicContractUntil(economic, locale)}</dd></div>
-          <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{formatCompactCurrency(publicClause(economic, locale), locale)}{economic.clause?.status === "YES" && (economic.clause.conditions || economic.clause.validUntil) && (locale === "pt" ? " (condicional)" : " (conditional)")}</dd></div>
-        </dl>
+        <EconomicSummary locale={locale} context="GAME" fields={{
+          marketValue: "—", weeklySalary: formatCompactCurrency(withoutWeeklyUnit(wage?.value ?? fixedSalary?.value) ?? "—", locale),
+          contractUntil: publicContractUntil(economic, locale), releaseClause: formatCompactCurrency(publicClause(economic, locale), locale),
+        }} />
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>
       <RecentPlayers locale={locale} current={{ slug, name: profile.name }} />
-    </main>
+    </main><PlayerSourcesFooter locale={locale} slug={slug} catalogContext={catalogContext} /></>
   }
 
   const portrait = recoveredGamePortrait(profile.player)
@@ -88,13 +93,15 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const research = (await readResearchEconomics([player.id])).get(player.id)
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
-  return <main className="playerPage gameProfile">
+  const header = <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
+    presentation={sources ? "sources" : "header"} fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
+  if (sources) return <PlayerEconomicSources locale={locale} slug={slug} name={player.name} catalogContext={catalogContext}>{header}</PlayerEconomicSources>
+  return <><main className="playerPage gameProfile">
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
-    <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
-      fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
+    {header}
     <EaAvailability availability={player.eaAvailability} locale={locale} />
     <PlayerQuickProfile locale={locale} player={player} />
     {portrait && <small className="nativePhotoCredit">{locale === 'pt' ? 'Foto' : 'Photo'}: {portrait.author} · <a href={portrait.sourceUrl}>{locale === 'pt' ? 'Fonte' : 'Source'}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a></small>}
@@ -134,7 +141,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
     <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
     <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
-  </main>
+  </main><PlayerSourcesFooter locale={locale} slug={slug} catalogContext={catalogContext} /></>
 }
 
 export async function generateMetadata({ params }: PlayerPageProps) {

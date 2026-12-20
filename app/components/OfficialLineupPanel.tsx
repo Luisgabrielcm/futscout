@@ -5,7 +5,7 @@ import { lineupText } from "../../lib/i18n/officialLineup"
 import { clubText } from "../../lib/i18n/clubExperience"
 import { entityHref } from "../../lib/connectedNavigation"
 import { validPitchOverall } from "../../lib/clubPitchLayout"
-import { MarketEconomicField, MarketEconomicNotes } from "./EconomicSummary"
+import { MarketEconomicField } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
 
 function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedLineupPlayer; locale: Locale; bench?: boolean }) {
@@ -40,10 +40,6 @@ export function OfficialLineupPanel({ lineup, locale }: { lineup: OfficialLineup
     </div> : <div><p>{lineupText(locale, "placement")}</p><div className="officialUnplaced">{lineup.startXI.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} />)}</div></div>}
     <section className="officialBench" aria-label={lineupText(locale, "substitutes")}><h2>{lineupText(locale, "substitutes")}</h2>
       {lineup.substitutes?.length ? <div className="officialBenchGrid">{lineup.substitutes.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} bench />)}</div> : <p>{lineupText(locale, "unavailable")}</p>}
-      <MarketEconomicNotes locale={locale} players={(lineup.substitutes ?? []).flatMap(p => p.catalog ? [{
-        id: p.catalog.slug, name: p.name, value: p.catalog.marketValue == null ? null : Number(p.catalog.marketValue),
-        source: p.catalog.economicMarketValue,
-      }] : [])} />
     </section>
   </div>
 }

@@ -1,14 +1,11 @@
 import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
 import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
-import { footballConfederation } from "../../lib/footballConfederations"
 import { displayPosition } from "../../lib/i18n/presentation"
-import { entityHref, nationalityHref } from "../../lib/connectedNavigation"
+import { entityHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
-import Link from "next/link"
 import ClubBadge from "./ClubBadge"
-import GameNationalIdentity from "./GameNationalIdentity"
 import LeagueLogo from "./LeagueLogo"
 import { nativeClubAbsence1199 } from '../../lib/nativeClubAbsence1199'
 import { nativeShirtNumber, profileBirthDate } from '../../lib/nativeFc27Profile'
@@ -17,9 +14,7 @@ import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
 import { gameLeagueAlternative } from '../../lib/gameLeagueAlternatives'
 import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
 import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
-
-// FIFA member-association affiliation. This never supplies player membership.
-const confederationNames = { CAF: "Confederação Africana de Futebol", UEFA: "União das Associações Europeias de Futebol" }
+import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
 
 
 export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
@@ -50,48 +45,40 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const loan = player.nativeGameProfile?.gameLoan
   const clubAssignment = gameTeamAssignment(game, "club", projected?.eaId ?? undefined)
   const displayedClubEaId = selectedClub ? selectedClub.eaTeamId : game ? projected?.eaId : context ? context.club?.eaId : player.club?.eaId
-  const shirt = isFreeAgent ? undefined : selectedClub ? nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? undefined : clubAssignment?.shirt ?? nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? undefined
+  const projectedShirt = !displayedClubEaId || displayedClubEaId === player.club?.eaId ? player.clubShirtNumber : undefined
+  const shirt = isFreeAgent ? undefined : selectedClub ? nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? projectedShirt
+    : clubAssignment?.shirt ?? nativeShirtNumber(player.nativeGameProfile, displayedClubEaId) ?? projectedShirt
   const noBaselineClub = !club && nativeClubAbsence1199(player.nativeGameProfile, displayedClubEaId, game)
-  const fields = (position?: string, shirt?: number, noClub = false) => <dl className="gameTeamFields">
-    <div><dt>{pt ? "Camisa" : "Shirt"}</dt><dd>{shirt ?? (noClub ? (pt ? "Não se aplica · sem clube no elenco 1199" : "Not applicable · no club in roster 1199") : "—")}</dd></div>
-    <div><dt>{pt ? "Posição" : "Position"}</dt><dd>{position ?? "—"}</dd></div>
-  </dl>
+  const clubPosition = clubAssignment?.position ?? (club || selectedClub ? player.position : undefined)
+  const national = teams.map(team => {
+    const assigned = gameTeamAssignment(game, "national", team.eaTeamId)
+    const nativeShirt = nativeTeams?.find(row => row.eaTeamId === team.eaTeamId)?.shirt
+    const olderShirt = nativeNationalShirt1199(player.nativeGameProfile, team.eaTeamId, game)
+    const number = nativeShirt ?? assigned?.shirt ?? olderShirt
+    return {
+      id: team.eaTeamId, name: team.name,
+      verifiedCode: team.name === "Congo" ? nativeCongoFlag(player.nativeGameProfile?.eaId, player.dateOfBirth) : undefined,
+      shirt: number == null ? undefined : { value: number, source: nativeShirt == null && olderShirt === number ? "FC27 · 1199" : undefined },
+      position: { value: displayPosition(assigned?.position ?? player.position, locale),
+        source: assigned?.position ? undefined : pt ? "Posição principal de referência" : "Primary position reference" },
+    }
+  })
 
   return <section className="profileSection gameTeams" aria-labelledby="game-teams-title">
     <h2 id="game-teams-title">{pt ? "Onde joga e posições" : "Teams and positions"}</h2>
-    <div className="gameProfileColumns">
+    <div className="playerTeamGrid">
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
-        {clubHref ? <Link className="gameTeamIdentity" href={clubHref}>{clubIdentity}</Link> : <div className="gameTeamIdentity">{clubIdentity}</div>}
+        <TeamIdentity href={clubHref}>{clubIdentity}</TeamIdentity>
         {recoveredCrest && <small className="nativePhotoCredit">{pt?'Escudo':'Crest'}: {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt?'Fonte':'Source'}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></small>}
-        {fields(clubAssignment?.position || (club && player.position) ? displayPosition(clubAssignment?.position ?? player.position, locale) : undefined, shirt, noBaselineClub)}
+        <TeamFields locale={locale} position={clubPosition ? { value: displayPosition(clubPosition, locale) } : undefined}
+          shirt={shirt !== undefined ? { value: shirt } : noBaselineClub ? { value: pt ? "Não se aplica" : "Not applicable" } : undefined} />
         {loan && <dl className="gameTeamFields"><div><dt>{pt ? 'Clube cedente' : 'Loaned from'}</dt><dd>{loan.parent.name}</dd></div>
           <div><dt>{pt ? 'Empréstimo até' : 'Loan ends'}</dt><dd>{profileBirthDate(loan.until, locale)}</dd></div></dl>}
-        <div className="gameTeamCompetition"><span>{pt ? "Liga" : "League"}</span>
-          {leagueHref ? <Link className="gameTeamIdentity" href={leagueHref}>{leagueIdentity}</Link> : <span className="gameTeamIdentity">{leagueIdentity}</span>}
-        </div>
+        <TeamCompetition label={pt ? "Liga" : "League"}><TeamIdentity href={leagueHref}>{leagueIdentity}</TeamIdentity></TeamCompetition>
         {leagueCredit?.attribution && <small className="nativePhotoCredit">{leagueCredit.attribution} · <a href={leagueCredit.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueCredit.licenseUrl}>{leagueCredit.license}</a></small>}
       </div>
-      <div>
-        <h3>{pt ? "Seleção" : "National team"}</h3>
-        {teams.length === 0 && <><strong>—</strong>{fields()}<div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><span>—</span></div></>}
-        {teams.map(team => {
-          const assignment = gameTeamAssignment(game, "national", team.eaTeamId)
-          const federation = footballConfederation(team.name)
-          const name = pt ? confederationNames[federation as keyof typeof confederationNames] :
-            federation === "CAF" ? "Confederation of African Football" : federation === "UEFA" ? "Union of European Football Associations" : undefined
-          const countryHref = nationalityHref(locale, team.name)
-          const verifiedCode = team.name === 'Congo' ? nativeCongoFlag(player.nativeGameProfile?.eaId, player.dateOfBirth) : undefined
-          const flag = <GameNationalIdentity locale={locale} name={team.name} eaTeamId={team.eaTeamId} verifiedCode={verifiedCode} />
-          return <div key={team.eaTeamId}>
-            {countryHref ? <Link className="gameTeamIdentity gameCountryLink" href={countryHref} prefetch={false}>{flag}</Link> : <div className="gameTeamIdentity">{flag}</div>}
-            {fields(assignment?.position ? displayPosition(assignment.position, locale) : undefined,
-              nativeTeams ? nativeTeams.find(row => row.eaTeamId === team.eaTeamId)?.shirt ?? undefined : assignment?.shirt ?? nativeNationalShirt1199(player.nativeGameProfile, team.eaTeamId, game))}
-            <div className="gameTeamCompetition"><span>{pt ? "Confederação" : "Confederation"}</span><strong>{federation ?? "—"}{name && <small> · {name}</small>}</strong></div>
-          </div>
-        })}
-        {!nativeTeams && teams.some(t => nativeNationalShirt1199(player.nativeGameProfile, t.eaTeamId, game) !== undefined) && <small className="nativeProfileSource">FC27 · {pt ? 'elenco 1199 · camisa da seleção, não do clube' : 'roster 1199 · national-team shirt, not club shirt'}</small>}
-      </div>
+      <PlayerNationalContext locale={locale} nationality={player.nationality} teams={national} game />
     </div>
   </section>
 }

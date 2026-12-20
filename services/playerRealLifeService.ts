@@ -10,6 +10,7 @@ import type { PlayerRealLifeProfile } from "../types/playerRealLife"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { projectRealStatistics } from "../lib/realStatistics"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
+import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 
 // Share the profile read between the page and generateMetadata for one render.
 export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<PlayerRealLifeProfile | null> => {
@@ -44,6 +45,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
           approvedClub: {
             select: {
               id: true,
+              externalId: true,
               slug: true,
               name: true,
               imageUrl: true,
@@ -62,6 +64,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
   })
 
   if (!player || player.eaImportVisibility !== "PUBLIC") return null
+  const selected = selectedEaPlayer({ id: player.id, externalId: player.externalId, dateOfBirth: player.dateOfBirth ?? null })
   const realClub = player.approvedCurrentClub?.approvedClub ?? null
   const joint = jointReadConfiguration(globalThis.process?.env) ? (await (await import("./jointTransferRead.server")).readJointTransferSelections([player.externalId])).get(player.externalId ?? "") : undefined
   const clubContexts = canReadClubContexts(player.externalId, globalThis.process?.env) ?
@@ -71,7 +74,10 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
   const realMembership = joint?.payload.jointTransfer.real?.club
   const activeRealClub = (joint?.views.real?.clubState === "CLUB" && realMembership?.id === joint.views.real.playingClub?.id
     ? realMembership : null) as BoundClub | null
-  const displayClubId = joint?.views.real ? activeRealClub?.id : clubContexts ? undefined : realClub?.id
+  const legacyReal = clubContexts?.real
+  const legacyMatchesApproved = legacyReal?.status === "CLUB" && legacyReal.club?.eaId &&
+    legacyReal.club.eaId === realClub?.externalId
+  const displayClubId = joint?.views.real ? activeRealClub?.id : clubContexts && !legacyMatchesApproved ? undefined : realClub?.id
   const lineup = displayClubId && process.env.OFFICIAL_LINEUPS_ENABLED === "true"
     ? await (await import("./officialLineupService")).getLatestOfficialClubLineup(displayClubId) : null
   const appearances = lineup ? [...lineup.startXI, ...(lineup.substitutes ?? [])].filter(row => row.catalog?.id === player.id) : []
@@ -92,6 +98,11 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     } } : {}),
     ...(clubContexts ? { clubContexts } : {}),
     ...(appearance?.number != null && appearance.number > 0 && lineup && displayClubId ? { realClubMatchShirt: { clubId: displayClubId, number: appearance.number, date: lineup.fixture.date } } : {}),
+    ...(appearance?.position && lineup && displayClubId ? { realClubMatchPosition: { clubId: displayClubId, position: appearance.position, date: lineup.fixture.date } } : {}),
+    ...(selected?.available ? { gameTeamReference: {
+      version: selected.lastVersion, position: selected.position, club: selected.club,
+      nationalTeams: selected.gameNationalTeams ?? [],
+    } } : {}),
     id: player.id,
     eaId: player.externalId,
     slug: player.slug,
@@ -103,7 +114,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     statistics: projectRealStatistics((player.realLifeStats ?? []).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)}))),
     eaCatalogClub: player.club ? { ...player.club, asset: assets.clubs.get(player.club.id) ?? null,
       league: player.club.league ? { ...player.club.league, asset: assets.leagues.get(player.club.league.id) ?? null } : null } : null,
-    approvedCurrentClub: realClub ? { ...realClub, asset: assets.clubs.get(realClub.id) ?? null,
+    approvedCurrentClub: realClub ? { ...realClub, eaId: realClub.externalId, asset: assets.clubs.get(realClub.id) ?? null,
       league: { ...realClub.league, asset: assets.leagues.get(realClub.league.id) ?? null } } : null,
   }
 })

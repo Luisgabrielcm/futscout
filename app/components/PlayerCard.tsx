@@ -15,6 +15,7 @@ import { formatCompactCurrency } from "../../utils/formatCurrency"
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
 import ClubBadge from "./ClubBadge"
+import LeagueLogo from "./LeagueLogo"
 import EaAvailability from './EaAvailability'
 import type { AssetReference } from "../../lib/assetPipeline"
 
@@ -22,6 +23,10 @@ type PlayerCardProps = {
   eaAvailability?: import('../../types/player').Player['eaAvailability']
   careerEconomicCells?: import("../../lib/fc27Economics").CareerEconomicCells
   clubShirtNumber?: number
+  clubShirtRosterVersion?: string
+  league?: string | null
+  leagueAsset?: AssetReference | null
+  leagueLogoUrl?: string | null
   gameMarketReference?: import("../../lib/fc27Economics").EconomicCell
   reviewedRealMarket?: import("../../lib/fc27Economics").EconomicCell
   transferContexts?: import("../../lib/jointTransferContexts").JointTransferViews
@@ -73,7 +78,7 @@ export default function PlayerCard({ locale = "pt",
   wage,
   careerEconomicCells,
   reviewedRealMarket,
-  clubShirtNumber,
+  clubShirtNumber, clubShirtRosterVersion, league, leagueAsset, leagueLogoUrl,
   gameMarketReference,
   name,
   slug,
@@ -191,11 +196,12 @@ export default function PlayerCard({ locale = "pt",
 
           <p className="cardClub">
             {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
-            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && (" · #" + clubShirtNumber)}</span> •{" "}
+            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}{clubShirtRosterVersion && <small className="cardTeamReference"> · FC27 {clubShirtRosterVersion}</small>}</>}</span> •{" "}
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
-            <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} /></div>
+            <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} showConfederation /></div>
+          {!zeroGameEconomics && league && <span className="cardTeamLeague"><LeagueLogo locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl} size="small" />{league}</span>}
         </div>
 
         {transferContext === "GAME" && <EaAvailability availability={eaAvailability} locale={locale} />}

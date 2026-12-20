@@ -1,5 +1,5 @@
 import { marketSourceNote } from "./IndieMarketSource"
-import EconomicSummary, { EconomicDetails } from "./EconomicSummary"
+import EconomicSummary from "./EconomicSummary"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
 import type { ReactNode } from "react"
@@ -33,11 +33,11 @@ export function RealEconomicSummary({ locale, value, marketReference, marketDeta
     contractUntil: freeAgent ? freeAgentContractLabel(locale) : contract,
     releaseClause: freeAgent ? zero : clause,
   }} />
-  const details = !freeAgent && <EconomicDetails locale={locale}>
+  const details = !freeAgent && <div className="playerEconomicEvidence">
     {marketReference != null ? marketDetails : market.source}
     {notes}
-  </EconomicDetails>
-  return renderHeader ? renderHeader(summary, details) : <>{summary}{details}</>
+  </div>
+  return renderHeader ? renderHeader(summary, details) : summary
 }
 
 export default function PlayerRealMarketValue({ locale, value, compact = false }: {
@@ -45,13 +45,12 @@ export default function PlayerRealMarketValue({ locale, value, compact = false }
   value: PlayerRealLifeProfile["realMarketValue"]
   compact?: boolean
 }) {
-  const { formatted, source, missing } = realMarketDisplay(value, locale)
+  const { formatted, missing } = realMarketDisplay(value, locale)
   if (compact) return <>{formatted}</>
   return <section className="profileSection" data-domain="real" aria-labelledby="real-market-title">
     <span className="sectionEyebrow">{playerExperienceText(locale, "realContext")}</span>
     <h2 id="real-market-title">{playerExperienceText(locale, "marketValue")}</h2>
     <strong className="playerMarketValue">{formatted}</strong>
-    <EconomicDetails locale={locale}>{source}</EconomicDetails>
     {missing && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
   </section>
 }

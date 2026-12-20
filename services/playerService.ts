@@ -96,14 +96,34 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
     const selection = joint.get(databasePlayer.externalId ?? "")
     if (zeroGameSalary({ transferContexts: selection?.views, clubContexts: player.clubContexts, gameRosterMembership: player.gameRosterMembership }, context)) player.gameSalaryZero = true
     const decorate = (shown: Player) => {
-      if (context === 'REAL' && shown.marketValueReadState === 'MISSING_CURRENT' && !confirmedEconomicFreeAgent(shown, context)) {
+      if (context === "REAL") {
         const real = shown.transferContexts?.real
         const legacy = shown.clubContexts?.real
-        const state = real?.clubState ?? legacy?.status ?? 'UNKNOWN'
-        if (state === 'CLUB' || state === 'UNKNOWN') {
-          const documentary = readReviewedRealClub({ id:shown.id, eaId:databasePlayer.externalId, dateOfBirth:shown.dateOfBirth })
-          const market = reviewedRealMarketCell(documentary, real?.playingClub?.name ?? legacy?.club?.name, locale)
-          const gameReference = realGameEconomicFallback(selectedEaPlayer(databasePlayer), undefined, locale).market
+        const state = real?.clubState ?? legacy?.status ?? "UNKNOWN"
+        const verified = state === "CLUB" ? real?.playingClub ?? legacy?.club : null
+        const documentary = state === "CLUB" || state === "UNKNOWN"
+          ? readReviewedRealClub({ id: shown.id, eaId: databasePlayer.externalId, dateOfBirth: shown.dateOfBirth }) : null
+        const eaClubId = verified && "eaId" in verified && typeof verified.eaId === "string" ? verified.eaId : undefined
+        const realClubMatches = verified != null && shown.club != null &&
+          (("id" in verified && verified.id != null && verified.id === shown.club.id) || (eaClubId != null && eaClubId === shown.club.eaId))
+        if (!realClubMatches) {
+          shown.club = verified ? { name: verified.name, imageUrl: null } : state === "UNKNOWN" && documentary
+            ? { name: documentary.club, imageUrl: null } : null
+          shown.league = null
+          shown.leagueId = undefined
+          shown.leagueSlug = undefined
+          shown.leagueAsset = null
+          shown.leagueLogoUrl = null
+        }
+        const official = selectedEaPlayer(databasePlayer)
+        const number = official?.available ? selectedClubShirt(official.club, eaClubId) : undefined
+        if (number !== undefined) {
+          shown.clubShirtNumber = number
+          shown.clubShirtRosterVersion = official?.lastVersion
+        }
+        if (shown.marketValueReadState === "MISSING_CURRENT" && !confirmedEconomicFreeAgent(shown, context) && (state === "CLUB" || state === "UNKNOWN")) {
+          const market = reviewedRealMarketCell(documentary, verified?.name, locale)
+          const gameReference = realGameEconomicFallback(official, undefined, locale).market
           if (market || gameReference) shown.reviewedRealMarket = market ?? gameReference ?? undefined
         }
       }

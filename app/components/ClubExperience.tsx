@@ -5,7 +5,7 @@ import { displayForm, displayPosition } from "../../lib/i18n/presentation"
 import { entityHref, nationalityHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import type { Player } from "../../types/player"
-import { MarketEconomicField, MarketEconomicNotes } from "./EconomicSummary"
+import { MarketEconomicField } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
 import CountryFlag from "./CountryFlag"
 import type { ReactNode } from "react"
@@ -52,10 +52,6 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
         </dl>
       </Link>)}
     </section>)}</div>
-    <MarketEconomicNotes locale={locale} players={players.map(player => ({
-      id: player.id, name: player.name, value: player.marketValue === null ? null : Number(player.marketValue),
-      source: player.economicMarketValue, reference: player.marketValue === null ? player.gameMarketReference?.source : undefined,
-    }))} />
     {!players.length && <p className="playersEmpty">{clubText(locale, "empty")}</p>}
   </section>
 }
@@ -123,8 +119,5 @@ export function SquadList({ locale, players }: { locale: Locale; players: Player
         <div><dt>{clubText(locale, "form")}</dt><dd>{displayForm(player.form, locale) ?? "—"}</dd></div>
       </dl>
     </article>
-  })}</div><MarketEconomicNotes locale={locale} players={players.map(player => ({
-    id: player.id, name: player.name, value: player.marketValue, source: player.economicMarketValue,
-    reference: player.marketValue === null ? player.gameMarketReference?.source : undefined,
-  }))} /></>
+  })}</div></>
 }

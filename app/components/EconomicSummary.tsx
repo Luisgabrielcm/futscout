@@ -1,8 +1,7 @@
-import { Children, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { Locale } from "../../lib/i18n/config"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
-import EstimatedValueNote from "./EstimatedValueNote"
 
 type Fields = Record<"marketValue" | "weeklySalary" | "contractUntil" | "releaseClause", ReactNode>
 
@@ -27,28 +26,9 @@ export default function EconomicSummary({ locale, fields, context, freeAgent, ze
   </dl>
 }
 
-export function EconomicDetails({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const notes = Children.toArray(children)
-  if (!notes.length) return null
-  return <details className="economicDetails">
-    <summary>{locale === "pt" ? "Detalhes econômicos" : "Economic details"}</summary>
-    <div>{notes}</div>
-  </details>
-}
-
 export function MarketEconomicField({ locale, value }: { locale: Locale; value: number | string | null | undefined }) {
   return <div className="economicField">
     <dt className="economicLabel">{visualText(locale, "marketValue")}</dt>
     <dd className="economicValue cardMoney">{formatCompactCurrency(value ?? "—", locale)}</dd>
   </div>
-}
-
-export function MarketEconomicNotes({ locale, players }: { locale: Locale; players: readonly {
-  id: string; name: string; value?: number | null; source?: { provider: string; noticeRequired?: boolean } | null; reference?: string
-}[] }) {
-  return <EconomicDetails locale={locale}>{players.flatMap(({ id, name, value, source, reference }) => {
-    const note = EstimatedValueNote({ source, value, required: source?.noticeRequired, provider: source?.provider, locale })
-    return note || reference ? [<section key={id}><strong>{name}</strong>{note}
-      {reference && <small className="careerEconomicSource">{reference}</small>}</section>] : []
-  })}</EconomicDetails>
 }
