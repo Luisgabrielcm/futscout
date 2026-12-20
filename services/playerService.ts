@@ -49,10 +49,15 @@ import { confirmedEconomicFreeAgent, zeroGameSalary, zeroGameFreeAgentEconomics 
 import { selectedEaCatalog, selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
+import { readDirectoryJointSelections } from "./clubMembershipCatalog.server"
 import { readReviewedRealClub } from './realEconomicGapReferences.server'
 import { reviewedRealMarketCell } from '../lib/realEconomicGaps'
 
-async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapDatabasePlayer>[0][], withWage = true,
+type DirectoryPlayer = Parameters<typeof mapDatabasePlayer>[0] & {
+  approvedCurrentClub?: Prisma.PlayerGetPayload<{ include: Pick<typeof playerInclude, "approvedCurrentClub"> }>["approvedCurrentClub"]
+}
+
+async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
   const baseById = new Map(databasePlayers.map(player => [player.id, player]))
   if (context === 'GAME' && selectedEaCatalog()) {
@@ -61,11 +66,16 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
   }
   const joint = existingSelections ?? (jointReadConfiguration(globalThis.process?.env) ?
     await (await import("./jointTransferRead.server")).readJointTransferSelections(databasePlayers.map(p => p.externalId ?? null)) : new Map<string, JointSelection>())
+  const approvedClubs = context === "REAL" ? databasePlayers.flatMap(player => {
+    const club = player.approvedCurrentClub?.approvedClub
+    return club?.eaImportVisibility === "PUBLIC" ? [[player.id, club] as const] : []
+  }) : []
+  const approvedByPlayer = new Map(approvedClubs)
   const nativeIds = databasePlayers.map(p => p.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const [assets, manual, research, native] = await Promise.all([getBrandAssetsForEntities({
     context,
-    clubIds: [...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.id, s.payload.gameClubSnapshot?.membership.club?.id, s.payload.jointTransfer.real?.club?.id].filter((v): v is string => !!v))],
-    leagueIds: [...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.league?.id, s.payload.gameClubSnapshot?.membership.club?.league?.id, s.payload.jointTransfer.real?.club?.league?.id].filter((v): v is string => !!v))],
+    clubIds: [...approvedClubs.map(([, club]) => club.id), ...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.id, s.payload.gameClubSnapshot?.membership.club?.id, s.payload.jointTransfer.real?.club?.id].filter((v): v is string => !!v))],
+    leagueIds: [...approvedClubs.map(([, club]) => club.league.id), ...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.league?.id, s.payload.gameClubSnapshot?.membership.club?.league?.id, s.payload.jointTransfer.real?.club?.league?.id].filter((v): v is string => !!v))],
   }),
     withWage ? readManualEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
     withWage ? readResearchEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
@@ -99,11 +109,20 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
       if (context === "REAL") {
         const real = shown.transferContexts?.real
         const legacy = shown.clubContexts?.real
-        const state = real?.clubState ?? legacy?.status ?? "UNKNOWN"
-        const verified = state === "CLUB" ? real?.playingClub ?? legacy?.club : null
+        const approved = approvedByPlayer.get(shown.id)
+        const state = real?.clubState ?? legacy?.status ?? (approved ? "CLUB" : "UNKNOWN")
+        const verified = state === "CLUB" ? real?.playingClub ?? legacy?.club ?? (approved && { ...approved, eaId: approved.externalId }) : null
         const documentary = state === "CLUB" || state === "UNKNOWN"
           ? readReviewedRealClub({ id: shown.id, eaId: databasePlayer.externalId, dateOfBirth: shown.dateOfBirth }) : null
         const eaClubId = verified && "eaId" in verified && typeof verified.eaId === "string" ? verified.eaId : undefined
+        if (!real && !legacy && approved) {
+          shown.club = { id: approved.id, eaId: approved.externalId, name: approved.name, slug: approved.slug,
+            imageUrl: approved.imageUrl, asset: assets.clubs.get(approved.id) ?? null }
+          shown.league = approved.league.name
+          shown.leagueId = approved.league.id
+          shown.leagueSlug = approved.league.slug
+          shown.leagueAsset = assets.leagues.get(approved.league.id) ?? null
+        }
         const realClubMatches = verified != null && shown.club != null &&
           (("id" in verified && verified.id != null && verified.id === shown.club.id) || (eaClubId != null && eaClubId === shown.club.eaId))
         if (!realClubMatches) {
@@ -166,6 +185,8 @@ async function mapPlayersWithBrandAssets(databasePlayers: Parameters<typeof mapD
 
 const playerInclude = {
   economicCurrents: economicMarketValueReadSelect,
+  approvedCurrentClub: { select: { approvedClub: { select: { id: true, externalId: true, slug: true, name: true, imageUrl: true,
+    eaImportVisibility: true, league: { select: { id: true, name: true, slug: true } } } } } },
   currentFutscoutPotential: futscoutPotentialReadSelect,
   club: {
     include: {
@@ -231,19 +252,21 @@ function getBirthDateForMaxAge(
 
 export async function getPlayers(
   input: GetPlayersParams = {},
-  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; locale?: "pt" | "en" },
+  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
   return readCatalogueQuery(() => readPlayersPage(input, scope))
 }
 
 async function readPlayersPage(
   input: GetPlayersParams,
-  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; locale?: "pt" | "en" },
+  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en" },
 ): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const joint = jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map<string, JointSelection>()
+  const joint = scope?.verifiedClubRoster && (params.membershipContext === "REAL" || params.economicContext === "REAL")
+    ? await readDirectoryJointSelections()
+    : jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map<string, JointSelection>()
   const { page, pageSize } = params
 
   const skip =
@@ -483,7 +506,7 @@ async function readPlayersPage(
 
   const projectedIds = new Set([...joint].filter(([, s]) => s.views.game?.displayContext === "FUTSCOUT_PROJECTED").map(([id]) => id))
   const pendingGameLoans = new Set([...joint].filter(([, s]) => s.views.game?.loanStatus === "PENDING_VERIFICATION").map(([id]) => id))
-  const jointFilter = joint.size ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans) : null
+  const jointFilter = joint.size && !scope?.verifiedClubRoster ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans) : null
   if (jointFilter) {
     const nativeBranch:Prisma.PlayerWhereInput={eaFreeAgentEvidence:'CONFIRMED',clubId:null,...(search?{OR:where.OR}:{})}
     delete where.clubId; delete where.club; delete where.OR

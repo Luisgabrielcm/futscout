@@ -25,26 +25,26 @@ export async function generateMetadata({ params }: Pick<Props, "params">) {
 
 export default async function LeaguePage({ params, searchParams }: Props) {
   const locale = requireLocale((await params).locale ?? "pt")
-  const league = await getLeagueBySlug((await params).slug)
-  if (!league) notFound()
   const query = await searchParams
-  const { page, sort } = parseDirectoryParams(query)
+  const { page, sort, membershipContext } = parseDirectoryParams(query)
+  const league = await getLeagueBySlug((await params).slug, membershipContext)
+  if (!league) notFound()
   const clubsPage = parseDirectoryParams({ page: query.clubsPage }).page
   const [clubs, roster] = await Promise.all([
-    getLeagueClubs(league.slug, { page: clubsPage, sort }), getLeaguePlayers(league.slug, { page }, locale),
+    getLeagueClubs(league.slug, { page: clubsPage, sort, membershipContext }), getLeaguePlayers(league.slug, { page, membershipContext }, locale),
   ])
   const country = displayCountry(league.country)
-  const countryHref = nationalityHref(locale, country, "GAME")
+  const countryHref = nationalityHref(locale, country, membershipContext ?? "GAME")
   const path = localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)
   function href(playerPage: number, clubPage: number, anchor: string) {
-    const base = directoryHref(path, { page: playerPage, sort })
+    const base = directoryHref(path, { page: playerPage, sort, membershipContext })
     return `${base}${clubPage > 1 ? `${base.includes("?") ? "&" : "?"}clubsPage=${clubPage}` : ""}#${anchor}`
   }
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
-    <Link href={localizedHref(locale, "/ligas")} className="backButton">{t(locale, "← Todas as ligas")}</Link>
+    <Link href={directoryHref(localizedHref(locale, "/ligas"), { membershipContext })} className="backButton">{t(locale, "← Todas as ligas")}</Link>
     <header className="playersPageHeader directoryHeader">
-      <LeagueLogo locale={locale} name={league.name} logoUrl={catalogLeagueAlternative(league.id, Boolean(league.asset))?.src} asset={league.asset} size="large" />
+      <LeagueLogo locale={locale} name={league.name} logoUrl={membershipContext !== "REAL" ? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src : undefined} asset={league.asset} size="large" />
       <div><h1>{league.name}</h1>{country && <p>{countryHref ? <Link href={countryHref} className="countryNavigationLink" prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
         <p>{clubs.total} {t(locale, "clubes cadastrados")}</p>
       </div>
@@ -56,7 +56,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
         <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
       </form>
       {clubs.clubs.length
-        ? <div className="directoryGrid">{clubs.clubs.map((club) => <ClubCard locale={locale} key={club.id} club={club} />)}</div>
+        ? <div className="directoryGrid">{clubs.clubs.map((club) => <ClubCard locale={locale} key={club.id} club={club} membershipContext={membershipContext} />)}</div>
         : <p className="playersEmpty">{t(locale, "Nenhum clube encontrado nesta página da liga.")}</p>}
       <DirectoryPagination locale={locale} {...clubs} label={t(locale, "Paginação de clubes da liga")}
         href={(next) => href(page, next, "clubes")} />

@@ -3,11 +3,12 @@ import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { getClubBySlug, getClubRatings, getClubRoster } from "../../../../services/clubService"
+import { getClubBySlug, getClubPlayers, getClubRatings, getClubRoster } from "../../../../services/clubService"
 import { getLatestOfficialClubLineup } from "../../../../services/officialLineupService"
-import { getPlayers } from "../../../../services/playerService"
 import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../../lib/playerCatalogParams"
 import { clubText, CLUB_TABS, SQUAD_SORTS } from "../../../../lib/i18n/clubExperience"
+import { directoryHref } from "../../../../lib/directoryCatalogParams"
+import { catalogLeagueAlternative } from "../../../../lib/gameLeagueAlternatives"
 import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../components/ClubExperience"
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
@@ -28,18 +29,19 @@ export async function generateMetadata({ params }: Pick<Props, "params">) {
 export default async function ClubPage({ params, searchParams }: Props) {
   const locale = requireLocale((await params).locale ?? "pt")
   // Check existence before rendering; no inherited loading boundary/soft 404.
-  const club = await getClubBySlug((await params).slug)
-  if (!club) notFound()
   const query = await searchParams
-  const rawTab = Array.isArray(query.tab) ? query.tab[0] : query.tab
-  const tab = CLUB_TABS.find(value => value === rawTab) ?? "overview"
   const parsed = parsePlayerCatalogParams(query)
   const context = parsed.membershipContext
+  const club = await getClubBySlug((await params).slug, context)
+  if (!club) notFound()
+  const rawTab = Array.isArray(query.tab) ? query.tab[0] : query.tab
+  const tab = CLUB_TABS.find(value => value === rawTab) ?? "overview"
   const filters = { membershipContext: context, economicContext: context, search: parsed.search, page: parsed.page, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const }
-  const roster = tab === "squad" ? await getPlayers(filters, { clubId: club.id, locale }) : null
-  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale), getClubRatings([{ id: club.id, total: club._count.players }])]) : null
+  const roster = tab === "squad" ? await getClubPlayers(club.id, filters, locale) : null
+  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale, context), getClubRatings([{ id: club.id, total: club._count.players }], context)]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
-  const officialLineup = overview ? await getLatestOfficialClubLineup(club.id) : null
+  const contextSuffix = context ? `&membershipContext=${context}` : ""
+  const officialLineup = overview && context !== "REAL" ? await getLatestOfficialClubLineup(club.id) : null
   const real = tab === "standings" || tab === "fixtures" ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId) : {primary:null,competitions:[]}
   const competition=real.primary
   const rawCompetition=Array.isArray(query.competition)?query.competition[0]:query.competition
@@ -47,18 +49,18 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const displayedLeague = competition?.league ?? club.league
   return <main className="playersPage directoryPage clubProfilePage">
     <DirectoryNav locale={locale} />
-    <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={localizedHref(locale, "/clubes")} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
+    <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={directoryHref(localizedHref(locale, "/clubes"), { membershipContext: context })} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
+        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} logoUrl={context !== "REAL" ? catalogLeagueAlternative(club.league.id, Boolean(displayedLeague.asset))?.src : undefined} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>
     {overview && <ClubRatingPanel locale={locale} rating={overview[1].get(club.id)!} />}
     <nav className="clubTabs" aria-label={t(locale, "Clubes")}>{CLUB_TABS.map(value => <Link key={value}
-      prefetch={false} aria-current={tab === value ? "page" : undefined} href={`${path}?tab=${value}`}>{clubText(locale, value)}{value !== "overview" && value !== "squad" && value !== "standings" && value !== "fixtures" && <span className="tabUpcoming" aria-hidden="true">·</span>}</Link>)}</nav>
-    {overview && <ClubPitch locale={locale} players={overview[0]} officialLineup={officialLineup} squadHref={`${path}?tab=squad`} information={<section className="clubInfoPanel">
+      prefetch={false} aria-current={tab === value ? "page" : undefined} href={`${path}?tab=${value}${contextSuffix}`}>{clubText(locale, value)}{value !== "overview" && value !== "squad" && value !== "standings" && value !== "fixtures" && <span className="tabUpcoming" aria-hidden="true">·</span>}</Link>)}</nav>
+    {overview && <ClubPitch locale={locale} players={overview[0]} officialLineup={officialLineup} squadHref={`${path}?tab=squad${contextSuffix}`} information={<section className="clubInfoPanel">
       <h2>{clubText(locale, "information")}</h2><dl>
         <div><dt>{clubText(locale, "name")}</dt><dd>{club.name}</dd></div>
         <div><dt>{clubText(locale, "league")}</dt><dd><Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(club.league.slug)}`)}><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></Link></dd></div>

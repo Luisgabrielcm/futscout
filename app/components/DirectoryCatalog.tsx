@@ -21,12 +21,14 @@ export function DirectoryNav({ locale = "pt" }: LocaleProps = {}) {
   </nav>
 }
 
-export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort }: { locale?: Locale;
+export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext }: { locale?: Locale;
   sort?: string
+  membershipContext?: "GAME" | "REAL"
   action: string; search?: string; league?: string
   leagues?: { id: string; name: string; slug: string }[]
 }) {
   return <form action={action} method="get" className="directoryFilters">
+    {membershipContext && <input type="hidden" name="membershipContext" value={membershipContext} />}
     <label>{t(locale, "Buscar por nome")}{" "}<input name="search" type="search" defaultValue={search ?? ""} maxLength={200} placeholder={t(locale, "Digite um nome")} />
     </label>
     {leagues && <label>{t(locale, "Liga")}{" "}<select name="league" defaultValue={league ?? ""}>
@@ -40,7 +42,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
       {CLUB_SORTS.map(value => <option key={value} value={value}>{clubText(locale, value)}</option>)}
     </select></label>}
     <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
-    <Link href={action} className="uiButton uiButtonSecondary">{t(locale, "Limpar filtros")}</Link>
+    <Link href={membershipContext ? `${action}?membershipContext=${membershipContext}` : action} className="uiButton uiButtonSecondary">{t(locale, "Limpar filtros")}</Link>
   </form>
 }
 
@@ -48,30 +50,29 @@ export function DirectoryBadge({ locale = "pt", name, asset }: { locale?: Locale
   return <ClubBadge locale={locale} asset={asset} name={name} size="large" className="directoryBadge" />
 }
 
-export function ClubCard({ locale = "pt", club }: { locale?: Locale; club: {
+export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: Locale; membershipContext?: "GAME" | "REAL"; club: {
   name: string; slug: string; imageUrl: string | null; asset?: AssetReference | null
-  league: { name: string; asset?: AssetReference | null }; _count: { players: number }
+  league: { id?: string; name: string; asset?: AssetReference | null }; _count: { players: number }
   rating?: ClubRating
 } }) {
-  return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)} className="directoryCard">
+  return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} className="directoryCard">
     <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
     <h3>{club.name}</h3>
-    <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></p>
+    <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} logoUrl={membershipContext !== "REAL" ? catalogLeagueAlternative(club.league.id, Boolean(club.league.asset))?.src : undefined} size="small" /><span>{club.league.name}</span></p>
     <span>{club._count.players} {t(locale, "jogadores cadastrados")}</span>
-    {club.rating && <p className="clubCardRating" title={clubText(locale, "method")}>{clubText(locale, "rating")}: <strong>{club.rating.overall?.toLocaleString(localeTags[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "—"}</strong>
-      <small>{clubText(locale, "coverage")}: {club.rating.rated}/{club.rating.total}</small>
+    {club.rating && <p className="clubCardRating">{clubText(locale, "rating")}: <strong>{club.rating.overall?.toLocaleString(localeTags[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "—"}</strong>
     </p>}
   </Link>
 }
 
-export function LeagueCard({ locale = "pt", league }: { locale?: Locale; league: {
+export function LeagueCard({ locale = "pt", league, membershipContext }: { locale?: Locale; membershipContext?: "GAME" | "REAL"; league: {
   id?: string; name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
 } }) {
   const country = displayCountry(league.country)
-  const countryHref = nationalityHref(locale, country)
+  const countryHref = nationalityHref(locale, country, membershipContext)
   return <article className="directoryCard directoryLeagueCard">
-    <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src} asset={league.asset} size="medium" />
-    <h3><Link className="directoryLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`)}>{league.name}</Link></h3>
+    <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl ?? (membershipContext !== "REAL" ? catalogLeagueAlternative(league.id, Boolean(league.asset))?.src : undefined)} asset={league.asset} size="medium" />
+    <h3><Link className="directoryLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)}>{league.name}</Link></h3>
     {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>
   </article>

@@ -706,3 +706,5 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - Validar as superfícies compartilhadas em produção em PT/EN, desktop e mobile, pelo fluxo do promotor exclusivo.
 
 - A área inteira do card de jogador abre o perfil no mesmo contexto. Links e controles internos têm destinos e ações independentes. Controles clicáveis não exibem sublinhado em nenhum estado. Indicar foco pelo teclado com contorno visível.
+
+- Contagens, elencos, ordenação e Rating FutScout de clubes e ligas usam os mesmos vínculos elegíveis do respectivo contexto. Itens sem elenco ficam fora da listagem por padrão, com registros e URLs históricas preservados. Reutilizar somente escudos e logos com identidade e uso validados.

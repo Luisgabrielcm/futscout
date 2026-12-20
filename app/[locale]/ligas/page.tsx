@@ -9,21 +9,21 @@ import { DirectoryNav, DirectoryPagination, DirectorySearch, LeagueCard } from "
 
 export default async function LeaguesPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
-  const { search, page } = parseDirectoryParams(await searchParams)
-  const result = await getLeagueCatalog({ search, page })
+  const params = parseDirectoryParams(await searchParams)
+  const result = await getLeagueCatalog(params)
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
     <header className="playersPageHeader">
       <span>DATABASE</span><h1>{t(locale, "Ligas")}</h1>
       <p>{t(locale, "Conheça as ligas e explore seus clubes e jogadores.")}</p>
     </header>
-    <DirectorySearch locale={locale} key={directoryHref(localizedHref(locale, "/ligas"), { search })} action={localizedHref(locale, "/ligas")} search={search} />
+    <DirectorySearch locale={locale} key={directoryHref(localizedHref(locale, "/ligas"), params)} action={localizedHref(locale, "/ligas")} {...params} />
     <p className="playersResultsSummary">{result.total} {t(locale, "ligas encontradas")}</p>
     {result.leagues.length
-      ? <div className="directoryGrid">{result.leagues.map((league) => <LeagueCard locale={locale} key={league.id} league={league} />)}</div>
+      ? <div className="directoryGrid">{result.leagues.map((league) => <LeagueCard locale={locale} key={league.id} league={league} membershipContext={params.membershipContext} />)}</div>
       : <p className="playersEmpty">{t(locale, "Nenhuma liga encontrada para esta busca.")}</p>}
     <DirectoryPagination locale={locale} {...result} label={t(locale, "Paginação de ligas")}
-      href={(page) => directoryHref(localizedHref(locale, "/ligas"), { search, page })} />
+      href={(page) => directoryHref(localizedHref(locale, "/ligas"), { ...params, page })} />
   </main>
 }
 

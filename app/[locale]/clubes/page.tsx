@@ -21,7 +21,7 @@ export default async function ClubsPage({ searchParams, params: routeParams }: {
     <DirectorySearch locale={locale} key={directoryHref(localizedHref(locale, "/clubes"), params)} action={localizedHref(locale, "/clubes")} {...params} leagues={leagues} />
     <p className="playersResultsSummary">{result.total} {t(locale, "clubes encontrados")}</p>
     {result.clubs.length
-      ? <div className="directoryGrid">{result.clubs.map((club) => <ClubCard locale={locale} key={club.id} club={club} />)}</div>
+      ? <div className="directoryGrid">{result.clubs.map((club) => <ClubCard locale={locale} key={club.id} club={club} membershipContext={params.membershipContext} />)}</div>
       : <p className="playersEmpty">{t(locale, "Nenhum clube encontrado para esta busca.")}</p>}
     <DirectoryPagination locale={locale} {...result} label={t(locale, "Paginação de clubes")}
       href={(page) => directoryHref(localizedHref(locale, "/clubes"), { ...params, page })} />

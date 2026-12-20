@@ -1,9 +1,10 @@
 import "server-only"
 
 import { prisma } from "../lib/prisma"
-import { brandAssetPublicationPolicyFromEnvironment, type AssetReference } from "../lib/assetPipeline"
+import { brandAssetPublicationPolicyFromEnvironment, normalizeAssetReference, type AssetReference } from "../lib/assetPipeline"
 import { OFFICIAL_LEAGUE_SOURCES, selectBrandIdentities } from "../lib/brackBrandSource"
 import { PUNJAB_SOURCE } from "../lib/punjabBrandSource"
+import { officialGameClubAsset } from "../lib/officialGameVisuals"
 import { publishedGameBrand } from "../lib/sharedCatalogueVisuals"
 
 export type BrandAssetMaps = Readonly<{
@@ -98,13 +99,15 @@ export async function getBrandAssetsForEntities(input: Readonly<{
         !publicationPolicy.blockedEntityIds.has(identity.entityId),
       status: asset.status,
     }
-    if (identity.entityType === "CLUB") clubs.set(identity.entityId, reference)
-    else leagues.set(identity.entityId, reference)
+    const displayable = normalizeAssetReference(reference, publicationPolicy)
+    if (!displayable) continue
+    if (identity.entityType === "CLUB") clubs.set(identity.entityId, displayable)
+    else leagues.set(identity.entityId, displayable)
   }
   if(input.context === 'GAME'){
     for(const [kind, ids, target] of [['club',clubIds,clubs],['league',leagueIds,leagues]] as const){
       for(const id of ids){
-        const asset=publishedGameBrand(kind,id)
+        const asset=publishedGameBrand(kind,id) ?? (kind === 'club' && !target.has(id) ? officialGameClubAsset({id}) : null)
         if(asset)target.set(id,asset)
       }
     }
