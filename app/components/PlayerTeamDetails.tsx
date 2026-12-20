@@ -27,7 +27,7 @@ export function TeamFields({ locale, shirt, position }: { locale: Locale; shirt?
     {([[locale === "pt" ? "Camisa" : "Shirt", shirt], [locale === "pt" ? "Posição" : "Position", position]] as const).map(([label, field]) =>
       <div key={label}>
         <dt>{label}</dt>
-        <dd>{field?.value ?? "—"}{field?.source && <small className="teamFieldSource">{field.source}</small>}</dd>
+        <dd>{field?.value ?? "—"}</dd>
       </div>)}
   </dl>
 }
@@ -50,7 +50,6 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
     <h3>{teams.length ? (pt ? "Seleção" : "National team") : (pt ? "Nacionalidade" : "Nationality")}</h3>
     {teams.map(team => <div className="teamRepresentation" key={team.id}>
       {country(team.name, team.verifiedCode)}
-      {team.evidence && <small className="teamFieldSource">{team.evidenceUrl ? <a href={team.evidenceUrl}>{team.evidence}</a> : team.evidence}</small>}
       <TeamFields locale={locale} shirt={team.shirt} position={team.position} />
       <TeamCompetition label={label}>{footballConfederation(team.verifiedCode ?? team.name)}</TeamCompetition>
     </div>)}
@@ -60,4 +59,25 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
       <TeamCompetition label={label}>{footballConfederation(nationality)}</TeamCompetition>
     </div>}
   </div>
+}
+
+export function TeamProvenance({ locale, club, shirt, position, clubSource, teams }: {
+  locale: Locale; club: string; shirt?: TeamField; position?: TeamField; clubSource?: string; teams: readonly NationalTeam[]
+}) {
+  const pt = locale === "pt"
+  const evidence = (name: string, shirt?: TeamField, position?: TeamField, source?: string, url?: string) =>
+    source || shirt?.source || position?.source ? <li key={name}>
+      <strong>{name}</strong>
+      <ul>
+        {source && <li>{url ? <a href={url}>{source}</a> : source}</li>}
+        {shirt?.source && <li>{pt ? "Camisa" : "Shirt"} · {shirt.source}</li>}
+        {position?.source && <li>{pt ? "Posição" : "Position"} · {position.source}</li>}
+      </ul>
+    </li> : null
+
+  const entries = [evidence(club, shirt, position, clubSource && (pt ? "Fonte do vínculo" : "Club source"), clubSource),
+    ...teams.map(team => evidence(team.name, team.shirt, team.position, team.evidence, team.evidenceUrl))].filter(Boolean)
+  return entries.length ? <section className="playerEconomicEvidence">
+    <h2>{pt ? "Onde joga e posições" : "Teams and positions"}</h2><ul>{entries}</ul>
+  </section> : null
 }

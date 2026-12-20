@@ -20,7 +20,6 @@ export function ClubRatingPanel({ locale, rating }: { locale: Locale; rating: Cl
     <div><span>{clubText(locale, "rating")}</span><strong>{number(rating.overall)}</strong></div>
     <div><span>{clubText(locale, "goalkeeper")}</span><strong>{number(rating.goalkeeper)}</strong></div>
     <p>{clubText(locale, "coverage")}: {rating.rated}/{rating.total}</p>
-    <details className="ratingMethod"><summary>{clubText(locale, "methodology")}</summary><p>{clubText(locale, "method")}</p></details>
   </section>
 }
 
@@ -75,7 +74,6 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
           <div className="clubPitchPlayers">{row.map(slot => <PitchPortrait key={slot.player.id} locale={locale} player={slot.player} position={slot.position} />)}</div>
         </div>)}
       </div> : <div className="xiUnavailable"><h3>{clubText(locale, "xiUnavailable")}</h3><p>{clubText(locale, "xiPartial").replace("{count}", String(xi.coverage))}</p></div>}
-      <details className="ratingMethod xiMethod"><summary>{clubText(locale, "xiMethodTitle")}</summary><p>{clubText(locale, "xiMethod")}</p></details>
     </div>
     <aside className="clubOverviewAside">
       <div><SquadPositionPanel locale={locale} players={players} selectedIds={selectedIds} />

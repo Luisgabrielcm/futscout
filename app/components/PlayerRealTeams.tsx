@@ -6,10 +6,10 @@ import { getCountryFlag } from "../../lib/countryFlags"
 import ClubLogo from "./ClubLogo"
 import LeagueLogo from "./LeagueLogo"
 import { readReviewedRealClub } from "../../services/realEconomicGapReferences.server"
-import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
+import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity, TeamProvenance } from "./PlayerTeamDetails"
 import { observedRealNationalTeams, realNationalWorldCup, realTeamPosition } from "../../lib/playerTeamEvidence"
 import { selectedClubShirt } from "../../lib/nativeFc27Profile"
-export default function PlayerRealTeams({locale,player}:{locale:Locale;player:PlayerRealLifeProfile}) {
+export default function PlayerRealTeams({ locale, player, provenance = false }: { locale: Locale; player: PlayerRealLifeProfile; provenance?: boolean }) {
   const en = locale === "en"
   const real = player.transferContexts?.real
   const legacy = player.clubContexts?.real
@@ -79,6 +79,14 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
         ? { value: realTeamPosition(reference.position, locale), source: gameSource } : undefined),
     }
   })
+
+  const clubName = club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN
+  const shirt = matchShirt ? { value: matchShirt.number, source: matches(matchShirt.date) } : gameShirt === undefined
+    ? undefined : { value: gameShirt, source: gameSource }
+
+  if (provenance) return <TeamProvenance locale={locale} club={clubName} shirt={shirt} position={position}
+    clubSource={documentary?.source} teams={national} />
+
   return <section className="profileSection realTeams" aria-labelledby="real-teams-title" data-domain="real">
     <h2 id="real-teams-title">{en ? 'Where they play' : 'Onde joga'}</h2>
     <div className="playerTeamGrid"><div>
@@ -87,13 +95,10 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
       <TeamIdentity href={slug && club ? localizedHref(locale, `/clubes/${encodeURIComponent(slug)}`) : undefined}>
         {(club || confirmed) && <ClubLogo locale={locale} name={club?.name ?? confirmed?.club ?? labels.UNKNOWN}
           asset={clubAsset} src={!clubAsset ? identified?.imageUrl : undefined} size="medium" />}
-        <strong>{club?.name ?? confirmed?.club ?? labels[state] ?? labels.UNKNOWN}</strong>
+        <strong>{clubName}</strong>
       </TeamIdentity>
-      {confirmed && <a className="careerEconomicSource" href={confirmed.source}>{en ? "Club source" : "Fonte do vínculo"}</a>}
       {confirmed?.provisional && <span className="careerEconomicSource">{en ? "Provisional registration under court ruling" : "Vínculo provisório por decisão judicial"}</span>}
-      <TeamFields locale={locale} position={position}
-        shirt={matchShirt ? { value: matchShirt.number, source: matches(matchShirt.date) } : gameShirt === undefined
-          ? undefined : { value: gameShirt, source: gameSource }} />
+      <TeamFields locale={locale} position={position} shirt={shirt} />
       <TeamCompetition label={en ? "League" : "Liga"}>{league && <TeamIdentity href={league.slug ? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`) : undefined}>
         <LeagueLogo locale={locale} name={league.name} asset={leagueAsset} size="small" />{league.name}
       </TeamIdentity>}</TeamCompetition>
@@ -112,7 +117,6 @@ export default function PlayerRealTeams({locale,player}:{locale:Locale;player:Pl
     {documentedLoan && !dates?.endsAt && !dates?.endSeason && <div className="realHeaderLoan">
       <span>{en ? "Loan from" : "Emprestado por"} {documentedLoan.lender}</span>
       <span>{en ? "Announced loan end" : "Término anunciado do empréstimo"} {day(documentedLoan.endsAt)}</span>
-      <a href={documentary?.source}>{en ? "Source" : "Fonte"}</a>
     </div>}
   </section>
 }

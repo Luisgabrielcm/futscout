@@ -9,6 +9,5 @@ export default function FcIqFilter({ params, locale }: { params: GetPlayersParam
     <select id="fcIq" name="fcIq" defaultValue={params.fcIq ?? ''}><option value="">{locale === 'pt' ? 'Todas' : 'All'}</option>
       {Object.entries(FC_IQ_CODES).map(([code, role]) => <option value={code} key={code}>{role.position} · {role.name} {role.familiarity}</option>)}
     </select>{' '}<button type="submit">{locale === 'pt' ? 'Aplicar' : 'Apply'}</button>
-    <small style={{display:'block'}}>{locale === 'pt' ? 'Cobertura parcial do elenco 1199; ausência no filtro não significa ausência de familiaridade.' : 'Partial roster 1199 coverage; absence from this filter does not mean no familiarity.'}</small>
   </form>
 }

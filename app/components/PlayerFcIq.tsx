@@ -24,6 +24,5 @@ export default function PlayerFcIq({ view, roles = [], locale = "pt" }: {
           : (locale === 'pt' ? 'Focos disponíveis ainda não confirmados.' : 'Available focuses are not yet confirmed.')}</small>
       </li>)}
     </ul>}
-    {displayedRoles.length > 0 && <small className="nativeProfileSource">{locale === 'pt' ? 'Opções da função; não indicam o foco selecionado pelo treinador.' : 'Role options; they do not identify the focus selected by the manager.'}</small>}
   </section>
 }

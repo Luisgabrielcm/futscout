@@ -14,10 +14,10 @@ import { nativeCongoFlag } from '../../lib/nativeNationalityFlag'
 import { gameLeagueAlternative } from '../../lib/gameLeagueAlternatives'
 import { editorialLeaguePreview } from '../../lib/officialEditorialLeaguePreview'
 import { recoveredClubCrest } from '../../lib/recoveredClubCrests'
-import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
+import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity, TeamProvenance } from "./PlayerTeamDetails"
 
 
-export default function PlayerGameTeams({ locale, player }: { locale: Locale; player: Player }) {
+export default function PlayerGameTeams({ locale, player, provenance = false }: { locale: Locale; player: Player; provenance?: boolean }) {
   const pt = locale === "pt"
   const selectedClub = player.eaAvailability && player.nativeGameProfile?.gameClub
   const isFreeAgent = confirmedEconomicFreeAgent(player, "GAME")
@@ -64,19 +64,24 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
     }
   })
 
+
+  if (provenance) return <>
+    <TeamProvenance locale={locale} club={clubName} teams={national} />
+    {recoveredCrest && <p>{pt ? "Escudo" : "Crest"} · {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></p>}
+    {leagueCredit?.attribution && <p>{leagueCredit.attribution} · <a href={leagueCredit.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueCredit.licenseUrl}>{leagueCredit.license}</a></p>}
+  </>
+
   return <section className="profileSection gameTeams" aria-labelledby="game-teams-title">
     <h2 id="game-teams-title">{pt ? "Onde joga e posições" : "Teams and positions"}</h2>
     <div className="playerTeamGrid">
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
         <TeamIdentity href={clubHref}>{clubIdentity}</TeamIdentity>
-        {recoveredCrest && <small className="nativePhotoCredit">{pt?'Escudo':'Crest'}: {recoveredCrest.attribution} · <a href={recoveredCrest.sourceUrl}>{pt?'Fonte':'Source'}</a> · <a href={recoveredCrest.licenseUrl}>{recoveredCrest.license}</a></small>}
         <TeamFields locale={locale} position={clubPosition ? { value: displayPosition(clubPosition, locale) } : undefined}
           shirt={shirt !== undefined ? { value: shirt } : noBaselineClub ? { value: pt ? "Não se aplica" : "Not applicable" } : undefined} />
         {loan && <dl className="gameTeamFields"><div><dt>{pt ? 'Clube cedente' : 'Loaned from'}</dt><dd>{loan.parent.name}</dd></div>
           <div><dt>{pt ? 'Empréstimo até' : 'Loan ends'}</dt><dd>{profileBirthDate(loan.until, locale)}</dd></div></dl>}
         <TeamCompetition label={pt ? "Liga" : "League"}><TeamIdentity href={leagueHref}>{leagueIdentity}</TeamIdentity></TeamCompetition>
-        {leagueCredit?.attribution && <small className="nativePhotoCredit">{leagueCredit.attribution} · <a href={leagueCredit.sourceUrl}>{pt ? "Fonte" : "Source"}</a> · <a href={leagueCredit.licenseUrl}>{leagueCredit.license}</a></small>}
       </div>
       <PlayerNationalContext locale={locale} nationality={player.nationality} teams={national} game />
     </div>

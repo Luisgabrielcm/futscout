@@ -4447,10 +4447,7 @@ a[href]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; bo
 .playerTeamGrid .gameTeamCompetition { margin-block-start: 8px; }
 .teamPairedFields { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); }
 .teamPairedFields > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-.teamRepresentation > .teamFieldSource { margin-block-start: 6px; }
 .teamRepresentation + .teamRepresentation { margin-block-start: 12px; padding-block-start: 10px; border-top: 1px solid var(--border); }
-.teamFieldSource, .cardTeamReference { display: block; color: var(--gray); font: 400 11px/1.3 var(--font-sans); }
-.cardTeamReference { display: inline; }
 .cardTeamLeague { display: inline-flex; align-items: center; gap: 5px; color: var(--white); font: 500 11px/1.25 var(--font-sans); overflow-wrap: anywhere; }
 .cardTeamLeague .leagueLogo { flex: 0 0 16px; width: 16px; height: 16px; object-fit: contain; }
 .playerSourcesFooter { margin: 0 auto 20px; padding-inline: 16px; max-width: 1200px; font: 400 12px/1.4 var(--font-sans); }

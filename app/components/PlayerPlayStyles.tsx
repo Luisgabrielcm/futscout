@@ -90,7 +90,6 @@ export default function PlayerPlayStyles({ locale = "pt",
                       )}
                     </div>
                     {!iconSrc && <small className="playStyleArtUnavailable">{t(locale, "Arte do PlayStyle indisponível")}</small>}
-                    {playStyle.sourceSnapshot&&<small className="mutedText">{locale==='pt'?'Fonte: FC27 · elenco 1199; data da fonte não comprovada':'Source: FC27 · roster 1199; source date unverified'}</small>}
                   </div>
                 </div>
               )

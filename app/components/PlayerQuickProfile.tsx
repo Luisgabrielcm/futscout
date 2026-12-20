@@ -1,4 +1,3 @@
-import { nativeRunStyle1199 } from '../../lib/nativeRunStyles1199'
 import { accelerate1199 } from '../../lib/accelerate1199'
 import { t, type Locale } from "../../lib/i18n"
 import { displayFoot } from "../../lib/i18n/presentation"
@@ -10,7 +9,6 @@ export default function PlayerQuickProfile({ locale = "pt", player }: { locale?:
   const native = player.transferContext === 'REAL' ? null : player.nativeGameProfile
   const body = bodyType1199(native, locale)
   const accelerate = accelerate1199(native)
-  const running = nativeRunStyle1199(native, locale)
   const values = [
     [locale === "pt" ? "Idade" : "Age", player.age == null ? "—" : t(locale, "ageYears", { age: player.age })],
     [locale === "pt" ? "Altura" : "Height", player.height == null ? "—" : `${player.height} cm`],
@@ -20,12 +18,11 @@ export default function PlayerQuickProfile({ locale = "pt", player }: { locale?:
     [locale === 'pt' ? 'Nascimento' : 'Date of birth', profileBirthDate(player.dateOfBirth, locale) ?? '—'],
     ...(native ? [
       [locale === 'pt' ? 'Tipo físico' : 'Body type', body ? body.label + (body.provenance==='EXTERNAL_PROVISIONAL' ? (locale==='pt'?' · provisório':' · provisional') : '') : '—'],
-      ...(running?.cadence ? [[locale === 'pt' ? 'Cadência · escala nativa' : 'Cadence · native scale', running.cadence.scale.toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US') + '×']] : []),
       [locale === 'pt' ? 'AcceleRATE (calculado)' : 'AcceleRATE (calculated)', accelerate?.kind ?? '—'],
       ...(native.gameShirtName ? [[locale === 'pt' ? 'Nome na camisa' : 'Shirt name', native.gameShirtName]] : []),
       [locale === 'pt' ? 'Peso' : 'Weight', `${native.weightKg} kg`],
       [locale === 'pt' ? 'Reputação internacional' : 'International reputation', `${native.internationalReputation}/5`],
     ] : []),
   ]
-  return <><dl className="gameProfileFacts">{values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{body?.provenance==='EXTERNAL_PROVISIONAL' && <small className="nativeProfileSource">{locale==='pt'?'Código nativo':'Native code'}: {body.code} · {locale==='pt'?'Confiança':'Confidence'}: {body.confidence==='LOW'?(locale==='pt'?'baixa':'low'):(locale==='pt'?'moderada':'moderate')}. {locale==='pt'?'Fontes':'Sources'}: {body.sources.map((url,i)=><span key={url}>{i>0?' · ':''}<a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname}</a></span>)}. {locale==='pt'?'Divergências entre fontes e versões permanecem sem resolução.':'Differences between sources and versions remain unresolved.'}</small>}{accelerate?.goalkeeper && <small className="nativeProfileSource">{locale==='pt'?'Goleiros: aplicação da fórmula FutScout; utilização dessas categorias pelo motor do modo Career não confirmada.':'Goalkeepers: FutScout formula applied; use of these categories by the Career Mode engine is unconfirmed.'}</small>}{running?.cadence && <small className="nativeProfileSource">{locale === 'pt' ? 'Cadência: associação por ID EA nas listas nativas FC27; seleção final e precedência do motor não confirmadas. Traduções PT pelo FutScout.' : 'Cadence: EA ID association in native FC27 lists; final engine selection and precedence are unconfirmed. Portuguese labels translated by FutScout.'}</small>}</>
+  return <dl className="gameProfileFacts">{values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 }

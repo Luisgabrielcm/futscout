@@ -22,7 +22,7 @@ export default async function HistoryPage({ params }: HistoryPageProps) {
     <section className="profileSection">
       <h2>{pt ? "Snapshots EA SPORTS FC 27" : "EA SPORTS FC 27 snapshots"}</h2>
       <p>{pt ? "Observações do jogo, separadas de transferências e estatísticas da Vida Real. Data de observação não é a data da atualização do elenco." : "Game observations, separate from Real Life transfers and statistics. Observation time is not the roster update date."}</p>
-      {history.roster && <p>{pt ? "Último elenco acompanhado" : "Latest tracked roster"}: {history.roster.edition} · {history.roster.version ?? "—"} · {history.roster.kind}. {pt ? "Esse registro global não comprova uma alteração individual deste jogador." : "This global record does not establish an individual change for this player."}</p>}
+      {history.roster && <p>{pt ? "Último elenco acompanhado" : "Latest tracked roster"}: {history.roster.edition} · {history.roster.version ?? "—"} · {history.roster.kind}</p>}
       {history.rows.length ? history.rows.map((row, index) => <article className="profileSection" key={index}>
         <h3>{row.edition} · {row.version ?? (pt ? "Versão não informada" : "Version unspecified")}</h3>
         <dl className="careerFields">

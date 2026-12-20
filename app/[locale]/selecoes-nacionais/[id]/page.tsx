@@ -39,8 +39,7 @@ export default async function NationalTeamPage({ params, searchParams }: Props) 
       <div><h1>{team.name}</h1>
         {countryPage && <Link href={localizedHref(locale, `/selecoes/${countryPage.slug}`)}>{team.countryName}</Link>}
         {!countryPage && team.countryName && <span>{team.countryName}</span>}
-        <p>{locale === "pt" ? "Elenco da base EA em" : "EA database squad dated"} {team.rosterDate ? team.rosterDate.toLocaleDateString(locale === "pt" ? "pt-BR" : "en-GB", { timeZone: "UTC" }) : locale === "pt" ? "versões selecionadas; data única não comprovada" : "selected versions; no single proven date"}.
-          {" "}{locale === "pt" ? "Não é confirmação de convocação atual." : "Not a confirmation of a current call-up."}</p>
+        {team.rosterDate && <p>{locale === "pt" ? "Elenco da base EA em" : "EA database squad dated"} {team.rosterDate.toLocaleDateString(locale === "pt" ? "pt-BR" : "en-GB", { timeZone: "UTC" })}</p>}
         <span className="countryTotal"><strong>{team.playerCount}</strong> {locale === "pt" ? "jogadores vinculados" : "linked players"}</span>
       </div>
     </header>

@@ -38,3 +38,11 @@ export default function PlayerEconomicSources({ locale, slug, name, catalogConte
     </section>
   </main>
 }
+
+export function PortraitProvenance({ locale, portrait }: {
+  locale: Locale; portrait?: { author: string; sourceUrl: string; licenseUrl: string; license: string } | null
+}) {
+  return portrait ? <p>
+    {locale === "pt" ? "Foto" : "Photo"} · {portrait.author} · <a href={portrait.sourceUrl}>{locale === "pt" ? "Fonte" : "Source"}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a>
+  </p> : null
+}

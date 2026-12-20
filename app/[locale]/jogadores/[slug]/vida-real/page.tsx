@@ -15,7 +15,7 @@ import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
-import PlayerEconomicSources, { economicSourcesRequested, PlayerSourcesFooter } from "../../../../components/PlayerEconomicSources"
+import PlayerEconomicSources, { PortraitProvenance, economicSourcesRequested, PlayerSourcesFooter } from "../../../../components/PlayerEconomicSources"
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -32,7 +32,11 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const confirmedRealClub = player.transferContexts?.real?.playingClub?.name ?? player.clubContexts?.real?.club?.name ?? player.approvedCurrentClub?.name
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED",
     renderHeader: (economics, details) => sources
-      ? <PlayerEconomicSources locale={locale} slug={slug} name={player.name} catalogContext={catalogContext} real>{details}</PlayerEconomicSources>
+      ? <PlayerEconomicSources locale={locale} slug={slug} name={player.name} catalogContext={catalogContext} real>
+        {details}
+        <PlayerRealTeams locale={locale} player={player} provenance />
+        <PortraitProvenance locale={locale} portrait={portrait} />
+      </PlayerEconomicSources>
       : <PlayerRealLifeHeader locale={locale} player={player} economics={economics} />,
   })
   if (sources) return publishedEconomics
@@ -44,7 +48,6 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     {publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}
-    {portrait && <small className="nativePhotoCredit">{locale === 'pt' ? 'Foto' : 'Photo'}: {portrait.author} · <a href={portrait.sourceUrl}>{locale === 'pt' ? 'Fonte' : 'Source'}</a> · <a href={portrait.licenseUrl}>{portrait.license}</a></small>}
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <PlayerRealTeams locale={locale} player={player} />
     <PlayerRealHistory locale={locale} section="summary" />

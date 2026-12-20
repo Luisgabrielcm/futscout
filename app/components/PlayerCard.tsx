@@ -78,7 +78,7 @@ export default function PlayerCard({ locale = "pt",
   wage,
   careerEconomicCells,
   reviewedRealMarket,
-  clubShirtNumber, clubShirtRosterVersion, league, leagueAsset, leagueLogoUrl,
+  clubShirtNumber, league, leagueAsset, leagueLogoUrl,
   gameMarketReference,
   name,
   slug,
@@ -196,7 +196,7 @@ export default function PlayerCard({ locale = "pt",
 
           <p className="cardClub">
             {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
-            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}{clubShirtRosterVersion && <small className="cardTeamReference"> · FC27 {clubShirtRosterVersion}</small>}</>}</span> •{" "}
+            <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span> •{" "}
             {playerAge}
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
