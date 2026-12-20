@@ -38,7 +38,7 @@ import type {
 } from "../app/generated/prisma/client"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
-import { potentialWhere, potentialPageSql } from "../lib/futscoutPotential/catalog"
+import { potentialWhere, potentialPageSql, readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 import { applyMarketValueWhere, currentEstimateHashesSql } from "../lib/economicData/catalog"
 import { manualWage, readManualEconomics } from "./adminEconomic.server"
@@ -514,21 +514,27 @@ export async function getPlayers(
 
   const readPageById = async (ids: string[]) => {
     if (!ids.length) return []
-    const rows = await prisma.player.findMany({ where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude })
+    const rows = await readCatalogueQuery(() => prisma.player.findMany({
+      where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude,
+    }))
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
   const [total, databasePlayers] = selection ? await (async () => {
     // Page and total use one snapshot scan, including pages past the final row.
-    const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))
+    const query = selectionQuery(params, "pageWithTotal")
+    const pageRows = await readCatalogueQuery(() => prisma.$queryRaw<{ id: string | null; total: number }[]>(query))
     const ids = pageRows.flatMap(row => row.id === null ? [] : [row.id])
     return [pageRows[0]?.total ?? 0, await readPageById(ids)] as const
   })() : await Promise.all([
-    prisma.player.count({ where }),
+    readCatalogueQuery(() => prisma.player.count({ where })),
     params.sort.startsWith("potential-") || params.sort.startsWith("value-") ? (async () => {
-      const ids = await prisma.$queryRaw<{ id: string }[]>(selectionQuery(params))
+      const query = selectionQuery(params)
+      const ids = await readCatalogueQuery(() => prisma.$queryRaw<{ id: string }[]>(query))
       return readPageById(ids.map(row => row.id))
-    })() : prisma.player.findMany({ where, include: playerInclude, orderBy: getPlayerOrderBy(params.sort), skip, take: pageSize }),
+    })() : readCatalogueQuery(() => prisma.player.findMany({
+      where, include: playerInclude, orderBy: getPlayerOrderBy(params.sort), skip, take: pageSize,
+    })),
   ])
 
   const totalPages =

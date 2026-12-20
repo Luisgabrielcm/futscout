@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { potentialPageSql, potentialWhere } from "../../../lib/futscoutPotential/catalog"
+import { potentialPageSql, potentialWhere, readCatalogueQuery } from "../../../lib/futscoutPotential/catalog"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
 import * as mapper from "../../../mappers/mapDatabasePlayer"
@@ -63,4 +63,24 @@ test("page with total binds the page boundaries once and retains totals for empt
   assert.match(q.sql, /SELECT count\(\*\)::int AS total FROM matched\) totals\s+LEFT JOIN page ON true/)
   assert.deepEqual(q.values.slice(-2), [24, 192])
   assert.equal((q.sql.match(/FROM "Player" p/g) ?? []).length, 1)
+})
+
+test("catalogue reads retry a closed database connection only once", async () => {
+  let attempts = 0
+  const closed = Object.assign(new Error("closed connection"), { code: "P1017" })
+  const rows = await readCatalogueQuery(async () => {
+    if (++attempts === 1) throw closed
+    return ["player"]
+  })
+  assert.deepEqual(rows, ["player"])
+  assert.equal(attempts, 2)
+
+  attempts = 0
+  await assert.rejects(readCatalogueQuery(async () => { attempts++; throw closed }), error => error === closed)
+  assert.equal(attempts, 2)
+
+  attempts = 0
+  const invalid = Object.assign(new Error("invalid SQL"), { code: "P2010", meta: { code: "42601" } })
+  await assert.rejects(readCatalogueQuery(async () => { attempts++; throw invalid }), error => error === invalid)
+  assert.equal(attempts, 1)
 })

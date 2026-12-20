@@ -25,6 +25,27 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 // SQL pagination handles derived potential and the to-many economic current relation.
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
 let scalarCache: { selection: ReturnType<typeof selectedEaCatalog>; json: string } | undefined
+
+// Only idempotent catalogue reads can be repeated after a pooled connection closes.
+export async function readCatalogueQuery<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read()
+  } catch (error) {
+    const failure = error as { code?: unknown; meta?: { code?: unknown; driverAdapterError?: {
+      cause?: { kind?: unknown; originalCode?: unknown }
+    } } } | null
+    const cause = failure?.meta?.driverAdapterError?.cause
+    const closed = failure?.code === "P1017" || (failure?.code === "P2010" && (
+      cause?.kind === "ConnectionClosed" ||
+      [failure.meta?.code, cause?.originalCode].some(code => code === "08003" || code === "08006" || code === "57P01" || code === "ECONNRESET")
+    ))
+    if (!closed) throw error
+    console.warn("FUTSCOUT_CATALOGUE_READ_CONNECTION_CLOSED_RETRY")
+    await new Promise(resolve => setTimeout(resolve, 150))
+    return read()
+  }
+}
+
 function selectionScalars(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
   if (scalarCache?.selection === selection) return scalarCache.json
   const json = JSON.stringify(Object.entries(selection.players).map(([eaId, row]) => ({
