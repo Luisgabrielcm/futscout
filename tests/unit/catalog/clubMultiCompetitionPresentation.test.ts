@@ -12,3 +12,25 @@ const cup: VerifiedClubCompetition = { providerLeagueId: 556, season: 2026, name
 for (const locale of ['pt', 'en'] as const)
     test(`${locale}: official Spain date, source-year separation, native selector and no inferred qualification`, () => { const html = renderToStaticMarkup(createElement(ui.ClubAggregateCalendar, { locale, competitions: [cup], teamId: 541 })); assert.match(html, /2027-02-03T20:00:00\+01:00/); assert.match(html, locale === 'pt' ? /20:00 Espanha/ : /8:00 PM Spain/); assert.match(html, /Super Cup/); assert.match(html, /1598253/); assert.doesNotMatch(html, /2027-02-02/); const select = renderToStaticMarkup(createElement(ui.ClubCompetitionSelector, { locale, competitions: [cup], path: `/${locale}/clubes/real-madrid`, selected: '556' })); assert.match(select, /name="competition"/); assert.match(select, /Super Cup · 2027/); assert.doesNotMatch(select, /2026\/27/); const stage = renderToStaticMarkup(createElement(ui.ClubSelectedCompetition, { locale, competition: cup, teamId: 541 })); assert.match(stage, locale === 'pt' ? /Próximo confronto conhecido/ : /Next known fixture/); assert.doesNotMatch(stage, /qualified|classificado|eliminado/i); });
 test('completed knockout with no new tie remains only the last reported stage; missing data does not select another table', () => { const done = { ...cup, fixtures: cup.fixtures.map(f => ({ ...f, status: 'FT', homeGoals: 2, awayGoals: 0 })) }; const html = renderToStaticMarkup(createElement(ui.ClubSelectedCompetition, { locale: 'pt', competition: done, teamId: 541 })); assert.match(html, /Última fase registrada/); assert.doesNotMatch(html, /Próximo|classificado|eliminado/); assert.match(renderToStaticMarkup(createElement(ui.ClubSelectedCompetition, { locale: 'en', competition: undefined, teamId: 541 })), /not available/); assert.doesNotMatch(renderToStaticMarkup(createElement(ui.ClubAggregateCalendar, { locale: 'en', competitions: [], teamId: 541 })), /<table/); });
+
+for (const locale of ['pt', 'en'] as const) {
+  test(`${locale}: preserves draws and hides scores for postponed and cancelled matches`, () => {
+    const example = cup.fixtures[0];
+    const fixtures = [
+      { ...example, id: 10, status: 'FT', homeGoals: 2, awayGoals: 2 },
+      { ...example, id: 11, status: 'PST', homeGoals: 7, awayGoals: 8 },
+      { ...example, id: 12, status: 'CANC', homeGoals: 7, awayGoals: 8 },
+    ];
+    const html = renderToStaticMarkup(createElement(ui.ClubAggregateCalendar, {
+      locale, competitions: [{ ...cup, fixtures }], teamId: 541,
+    }));
+    const row = (id: number) => html.match(new RegExp('<tr[^>]*data-fixture-id="' + id + '"[^>]*>.*?</tr>'))?.[0] ?? '';
+    assert.match(row(10), /2–2/);
+    assert.match(row(11), locale === 'pt' ? /Adiada/ : /Postponed/);
+    assert.match(row(12), locale === 'pt' ? /Cancelada/ : /Cancelled/);
+    for (const id of [11, 12]) {
+      assert.match(row(id), /—/);
+      assert.doesNotMatch(row(id), /7–8|8–7/);
+    }
+  });
+}
