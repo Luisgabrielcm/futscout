@@ -7,6 +7,7 @@ import * as clubRating from "../../../lib/clubRating"
 import * as restOfWorld from "../../../lib/restOfWorldGame"
 import * as careerDirectory from "../../../lib/gameCareerClubDirectory"
 import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
+import { resolveAssetSource, type AssetReference } from "../../../lib/assetPipeline"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import type { Prisma } from "../../../app/generated/prisma/client"
 
@@ -77,7 +78,9 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
 test("Clubes renders only the career leagues and Rest of World in Game, in both languages", async () => {
   const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/clubes/page")>(
     "app/[locale]/clubes/page.tsx", {
-      "../../../services/clubService": { getClubs: async () => ({ clubs: [], total: 0 }) },
+      "../../../services/clubService": { getClubs: async (input: {league?: string}) => input.league === restOfWorld.REST_OF_WORLD_SLUG
+        ? { clubs: [{ id: "paok", isRestOfWorld: true }], total: 1 }
+        : { clubs: [], total: 0 } },
       "../../../services/playerService": { getLeagues: async () => [{ id: "real", slug: "liga-futve", name: "Liga FUTVE" }] },
       "../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
       "../../../lib/restOfWorldGame": restOfWorld,
@@ -89,7 +92,8 @@ test("Clubes renders only the career leagues and Rest of World in Game, in both 
           createElement("select", { defaultValue: league }, leagues.map(({ id, slug, name }) =>
             createElement("option", { key: id, value: slug }, name))),
         DirectoryPagination: () => null,
-        ClubCard: () => null,
+        ClubCard: ({ club }: { club: { league: { asset?: AssetReference } } }) =>
+          createElement("div", { "data-group-crest": resolveAssetSource(club.league.asset, "league") }),
       },
       "next/link": { default: ({ href, children }: { href: string; children: ReactNode }) =>
         createElement("a", { href }, children), __esModule: true },
@@ -102,9 +106,14 @@ test("Clubes renders only the career leagues and Rest of World in Game, in both 
     assert(game.includes(restOfWorld.restOfWorldName(locale)))
     assert(game.includes("Premier League"))
     assert(!game.includes("liga-futve"))
+    assert(!game.includes("76-4477b0aff195.png"))
+    const group = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ league: restOfWorld.REST_OF_WORLD_SLUG }) }))
+    assert.match(group, /<header[^>]*>[\s\S]*?<img[^>]*76-4477b0aff195\.png/)
+    assert.match(group, /data-group-crest="[^"]*76-4477b0aff195\.png/)
     const real = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "REAL" }) }))
     assert(real.includes("Liga FUTVE"))
     assert(!real.includes(restOfWorld.REST_OF_WORLD_SLUG))
+    assert(!real.includes("76-4477b0aff195.png"))
   }
 })
 
