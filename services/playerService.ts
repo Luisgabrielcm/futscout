@@ -542,7 +542,7 @@ async function readPlayersPage(
       const derived = params.sort.startsWith('potential-') || params.sort.startsWith('value-')
       const select = { id: true, externalId: true, name: true, position: true, dateOfBirth: true, officialOverall: true, club: { select: { id: true } } } as const
       let candidates
-      if (derived || selection) {
+      if (derived || selection || approvedRealSearch) {
         const ids = await tx.$queryRaw<{ id: string }[]>(selectionQuery({ ...params, page: 1, pageSize: limit + 1 }))
         const rows = await tx.player.findMany({ where: { id: { in: ids.map(r => r.id) } }, select })
         const byId = new Map(rows.map(r => [r.id, r]))
@@ -581,8 +581,9 @@ async function readPlayersPage(
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
-  const [total, databasePlayers] = selection ? await (async () => {
-    // Page and total use one snapshot scan, including pages past the final row.
+  const [total, databasePlayers] = selection || approvedRealSearch ? await (async () => {
+    // Bind Real membership sets as arrays instead of expanding every player
+    // into a separate placeholder in the selected and approved-club branches.
     const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))
     const ids = pageRows.flatMap(row => row.id === null ? [] : [row.id])
     return [pageRows[0]?.total ?? 0, await readPageById(ids)] as const
