@@ -8,6 +8,7 @@ import "server-only"
 import { readFcIq } from './fcIqRead.server'
 import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
 import { prisma } from "../lib/prisma"
+import { readCatalogueQuery } from "../lib/prismaReadOnly"
 import { calculateAge, mapPlayStyles } from "../mappers/mapDatabasePlayer"
 import { FAVORITES_LIMIT, normalizePlayerSlugs } from "../lib/playerSelections"
 import type { SelectedPlayer } from "../types/playerSelection"
@@ -28,7 +29,11 @@ import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
 import { realGameEconomicReference } from "../lib/realEconomicGameFallback"
 import type { ComparisonContext } from "../lib/comparisonNavigation"
 
-export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
+export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
+  return readCatalogueQuery(() => readSelectedPlayers(input,limit,locale))
+}
+
+async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en"): Promise<SelectedPlayer[]> {
   const slugs = normalizePlayerSlugs(input, limit)
   if (!slugs.length) return []
   const rows = await prisma.player.findMany({
