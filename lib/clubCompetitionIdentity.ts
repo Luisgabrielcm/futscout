@@ -9,7 +9,8 @@ export function approvedCompetitionIdentity(leagueId: string, providerLeagueId: 
   return matches[0] ?? null
 }
 export function sameCompetitionClub(binding: CompetitionIdentity, club: IdentityClub) {
-  return binding.members.some(member => member.clubId === club.id && member.slug === club.slug && member.providerTeamId === club.apiFootballId && member.expectedCatalogLeagueId === club.leagueId && member.eaClubId === club.externalId)
+  // A Game catalogue reassignment does not change the independently verified Real team.
+  return binding.members.some(member => member.clubId === club.id && member.slug === club.slug && member.providerTeamId === club.apiFootballId && member.eaClubId === club.externalId)
 }
 export function assertCompetitionIdentity(binding: CompetitionIdentity, input: {
   localCountry: string; sourceCountry: string; sourceCountryCode: string | null; teamIds: number[]; clubs: readonly IdentityClub[];
@@ -29,7 +30,7 @@ export function competitionIdentityByRef(ref?: { id: string; hash: string } | nu
 }
 export function realCompetitionLeagueForClub(clubId: string, providerTeamId: number, catalogLeagueId: string, now = new Date()) {
   const day = now.toISOString().slice(0,10)
-  const candidates = bindings.filter(binding => binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true)) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId && row.expectedCatalogLeagueId === catalogLeagueId))
+  const candidates = bindings.filter(binding => binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true)) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId))
   const latest = candidates.length ? Math.max(...candidates.map(binding => binding.season)) : null
   const current = candidates.filter(binding => binding.season === latest)
   if (current.length > 1) throw Error("COMPETITION_CLUB_SEASON_AMBIGUOUS")
