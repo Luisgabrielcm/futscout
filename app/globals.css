@@ -4010,10 +4010,11 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   .quickProfileItem { padding: 14px; }
   .sectionHeader { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
 }
-@media (max-width: 460px) {
+@media (max-width: 520px) {
   html:has(.siteNavCompareReady) { scroll-padding-top: calc(132px + env(safe-area-inset-top)); }
-  .siteNavCompareReady .siteNavTop { gap: 8px; }
-  .mobileCompareSlot { flex-basis: 100%; justify-content: flex-end; }
+  .siteNavCompareReady .siteNavTop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .siteNavCompareReady .mobileMenuButton { justify-self: start; }
+  .mobileCompareSlot { justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
