@@ -2,7 +2,7 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { decodeFcIq, fcIqView, type FcIqView } from '../lib/fcIq'
+import { decodeFcIq, fcIqMatchingCodes, fcIqView, type FcIqFilterLevel, type FcIqView } from '../lib/fcIq'
 import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 type Entry = { eaId: string; birthDate: string; codes: number[]; identityException?: { canonicalBirthDate: string; sourceBirthDate: string; evidenceRef: string } }
 let cached: { key: string; rows: Map<string, Entry> } | undefined
@@ -53,9 +53,14 @@ export function readFcIq(player: { id?: string; externalId?: string | null; date
   if (row.birthDate !== birth && row.identityException?.canonicalBirthDate !== birth) return { status: 'WITHHELD_CONFLICT', roles: [], unresolved: [] }
   return fcIqView(row.codes)
 }
-export function fcIqFilterIds(code: number, context: 'GAME' | 'REAL') {
-  if (context !== 'GAME' || !fcIqEnabled()) return []
+export function fcIqFilterIds(code: number, context: 'GAME' | 'REAL', level?: FcIqFilterLevel) {
+  if ((!level && context !== 'GAME') || !fcIqEnabled()) return []
+  const codes = new Set(fcIqMatchingCodes(code, level))
   const selection = selectedEaCatalog()
-  const previous = [...availableEntries().values()].filter(row => !selection?.players[row.eaId] && decodeFcIq(row.codes).roles.some(role => role.code === code)).map(row => row.eaId)
-  return previous.concat(Object.entries(selection?.players ?? {}).filter(([, row]) => row.available && row.roles?.includes(code)).map(([eaId]) => eaId))
+  const previous = [...availableEntries().values()]
+    .filter(row => !selection?.players[row.eaId] && row.codes.some(code => codes.has(code))).map(row => row.eaId)
+  // A historical Game player can still be active in the Real catalog.
+  return previous.concat(Object.entries(selection?.players ?? {})
+    .filter(([, row]) => (context === 'REAL' || row.available) && row.roles?.some(code => codes.has(code)))
+    .map(([eaId]) => eaId))
 }

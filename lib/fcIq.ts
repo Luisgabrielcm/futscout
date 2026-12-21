@@ -865,6 +865,18 @@ export const FC_IQ_CODES: Readonly<Record<number, { position: string; name: stri
   }
 }
 
+export const FC_IQ_FILTER_LEVELS = ['normal', 'plus', 'plusplus'] as const
+export type FcIqFilterLevel = (typeof FC_IQ_FILTER_LEVELS)[number]
+
+export function fcIqMatchingCodes(code: number, level?: FcIqFilterLevel): number[] {
+  const selected = FC_IQ_CODES[code]
+  if (!selected) return []
+  if (!level) return [code]
+  return Object.entries(FC_IQ_CODES).flatMap(([id, role]) =>
+    role.position === selected.position && role.name === selected.name &&
+    (level !== 'plusplus' || role.familiarity === '++') ? [Number(id)] : [])
+}
+
 export function decodeFcIq(codes: readonly number[]) {
   if (!Array.isArray(codes) || codes.length > 9 || codes.some(c => !Number.isSafeInteger(c) || !((c>=0&&c<=49)||(c>=101&&c<=149)))) throw Error('FC_IQ_RAW_CODES_INVALID')
   const unique = [...new Set(codes.filter(c => c !== 0))]

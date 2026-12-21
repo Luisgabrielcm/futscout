@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { localizedHref, t, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { FC_IQ_CODES, type FcIqFilterLevel } from "../../lib/fcIq"
+import { englishFcIqRole } from "../../lib/i18n/fcIq"
+import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, type GetPlayersParams } from "../../lib/playerCatalogParams"
+
+const roleSuffix = { normal: "", plus: "+", plusplus: "++" } satisfies Record<FcIqFilterLevel, string>
 
 type LeagueOption = { id: string; name: string; slug: string }
 type ClubOption = { id: string; name: string; league: string }
@@ -36,6 +41,13 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
   const context = applied.membershipContext ?? "GAME"
   const sort = PLAYER_SEARCH_SORTS.find(value => value === applied.sort) ?? "overall-desc"
 
+  const role = applied.fcIq === undefined ? undefined : FC_IQ_CODES[applied.fcIq]
+  const roleLabel = role && [
+    displayPosition(role.position, locale),
+    (en ? englishFcIqRole(role.name, role.position) : role.name) +
+      (applied.fcIqLevel ? roleSuffix[applied.fcIqLevel] : role.familiarity),
+  ].join(" · ")
+
   function navigate(form: HTMLFormElement, changedContext = false) {
     const fields = Object.fromEntries(new FormData(form))
     if (changedContext) {
@@ -53,6 +65,8 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
 
   return <>
     <form action={path} method="get" className="playerSearchForm" onSubmit={submit} aria-busy={pending}>
+      {role && <input type="hidden" name="fcIq" value={applied.fcIq} />}
+      {applied.fcIqLevel && <input type="hidden" name="fcIqLevel" value={applied.fcIqLevel} />}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
         <input id="player-search" name="search" type="search" maxLength={200} defaultValue={applied.search}
@@ -114,6 +128,12 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
           }}>{en ? "Clear" : "Limpar"}</Link>
       </div>
     </form>
+    {roleLabel && <div className="playerSearchAppliedRole">
+      <Link href={relatedPlayersHref(locale, { ...applied, fcIq: undefined, fcIqLevel: undefined, page: 1 })}
+        aria-label={(en ? "Remove FC IQ filter: " : "Remover filtro FC IQ: ") + roleLabel}>
+        FC IQ · {roleLabel} <span aria-hidden="true">×</span>
+      </Link>
+    </div>}
     {playerCount > 0 ? <div className="playersPageGrid">{children}</div>
       : <p className="playersEmpty">{t(locale, "Nenhum jogador encontrado")}</p>}
   </>

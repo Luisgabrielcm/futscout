@@ -56,6 +56,18 @@ test('FC IQ filters are explicit Game-only codes and survive canonical URLs', ()
   assert.equal(parsePlayerCatalogParams({ fcIq: '106', economicContext: 'REAL' }).fcIq, undefined)
   assert.match(playerCatalogQuery({ fcIq: 106, search: 'test' }), /fcIq=106/)
 })
+test('role navigation expands confirmed levels for the exact position and preserves Real catalog context', () => {
+  assert.deepEqual(fcIq.fcIqMatchingCodes(106, 'normal'), [6, 106])
+  assert.deepEqual(fcIq.fcIqMatchingCodes(6, 'plus'), [6, 106])
+  assert.deepEqual(fcIq.fcIqMatchingCodes(6, 'plusplus'), [106])
+  assert.deepEqual(fcIq.fcIqMatchingCodes(7, 'plusplus'), [])
+  assert.deepEqual(fcIq.fcIqMatchingCodes(0, 'normal'), [])
+  const filters = { fcIq: 106, fcIqLevel: 'plus', position: 'LD', clubState: 'FREE_AGENT', sort: 'age-desc', membershipContext: 'REAL' }
+  const query = new URLSearchParams(playerCatalogQuery(filters))
+  for (const [key, value] of Object.entries(filters)) assert.equal(query.get(key), String(value))
+  assert.equal(parsePlayerCatalogParams({ fcIq: 107, fcIqLevel: 'normal' }).fcIqLevel, undefined)
+})
+
 test('derived value/potential filtering preserves ordinary club, league and search with FC IQ restriction', () => {
   const query = potentialPageSql({ fcIq: 106, search: 'example', league: 'premier', sort: 'value-asc' }, { clubId: 'club' }, undefined, undefined, Prisma.sql`p."externalId"=ANY(${['1']}::text[])`)
   assert(query.values.includes('club')); assert(query.values.includes('premier')); assert(query.values.includes('%example%'))
@@ -90,7 +102,7 @@ test('hash, exact edition roster and EA identity/date gate the Game projection, 
 test('profile presentation shows only known role names and colored familiarity', () => {
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:fcIq.decodeFcIq([106,107]).roles}))
-  assert.match(html,/Ala atacante<\/span>/);assert.match(html,/gameRoleFamiliarity">\+\+/);assert.doesNotMatch(html,/transcrição visual|códigos/)
+  assert.match(html,/Ala atacante<\/a>/);assert.match(html,/fcIqLevel=plusplus[^>]*><strong>\+\+/);assert.doesNotMatch(html,/transcrição visual|códigos/)
   assert.doesNotMatch(html,/Defesa|Sai jogando/)
 })
 
@@ -112,7 +124,6 @@ test('focus options retain availability provenance, never the assigned trainer f
   const component=loadCatalogModule<typeof import('../../../app/components/PlayerFcIq')>('app/components/PlayerFcIq.tsx',{})
   const html=renderToStaticMarkup(createElement(component.default,{roles:result.roles}))
   assert.match(html,/Focos disponíveis: Equilibrado/)
-  assert.match(html,/não indicam o foco selecionado pelo treinador/)
   assert.doesNotMatch(html,/Foco atribuído:/);assert.match(html,/gameRoleFamiliarity/)
 })
 

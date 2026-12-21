@@ -1,6 +1,6 @@
 import type { PlayerPosition } from "../types/player"
 import { styles } from "./playStyleAssets"
-import { FC_IQ_CODES } from './fcIq'
+import { FC_IQ_CODES, FC_IQ_FILTER_LEVELS, type FcIqFilterLevel } from './fcIq'
 
 export const PLAYER_SORTS = [
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc", "age-desc",
@@ -42,6 +42,7 @@ export const NUMERIC_FILTER_LIMITS = {
 type NumericFilter = keyof typeof NUMERIC_FILTER_LIMITS
 export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
   fcIq?: number
+  fcIqLevel?: FcIqFilterLevel
   search?: string
   position?: PlayerPosition
   league?: string
@@ -90,9 +91,14 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
   }
   const position = textValue(input.position)
   const sort = textValue(input.sort)
+  const fcIqLevel = FC_IQ_FILTER_LEVELS.find(level => level === textValue(input.fcIqLevel))
+  const roleCode = integerValue(input.fcIq, 1, Number.MAX_SAFE_INTEGER)
+  const real = textValue(input.membershipContext) === 'REAL' || textValue(input.economicContext) === 'REAL'
+  const fcIq = roleCode !== undefined && FC_IQ_CODES[roleCode] && (!real || fcIqLevel) ? roleCode : undefined
   return {
     ...numeric,
-    fcIq: textValue(input.membershipContext) !== 'REAL' && textValue(input.economicContext) !== 'REAL' && FC_IQ_CODES[Number(firstValue(input.fcIq))] ? Number(firstValue(input.fcIq)) : undefined,
+    fcIq,
+    fcIqLevel: fcIq === undefined ? undefined : fcIqLevel,
     search: textValue(input.search),
     position: PLAYER_SEARCH_POSITIONS.find((item) => item === position),
     league: textValue(input.league),

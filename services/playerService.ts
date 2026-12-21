@@ -5,6 +5,7 @@ import { applyOfficialGameVisuals } from '../lib/officialGameVisuals'
 import { gameComparisonPositions, selectSimilarGamePlayers } from "../lib/similarGamePlayers"
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
 import { readFcIq, fcIqFilterIds } from './fcIqRead.server'
+import { fcIqMatchingCodes } from '../lib/fcIq'
 import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
 import "server-only"
 import { cache } from "react"
@@ -285,10 +286,11 @@ async function readPlayersPage(
   const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
   let fcIqIds: string[] | undefined
   if (params.fcIq !== undefined) {
-    const ids = fcIqFilterIds(params.fcIq, params.membershipContext === 'REAL' || params.economicContext === 'REAL' ? 'REAL' : 'GAME')
+    const ids = fcIqFilterIds(params.fcIq, params.membershipContext === 'REAL' || params.economicContext === 'REAL' ? 'REAL' : 'GAME', params.fcIqLevel)
+    const codes = new Set(fcIqMatchingCodes(params.fcIq, params.fcIqLevel))
     const { withPrismaReadOnly } = await import('../lib/prismaReadOnly')
     const candidates = ids.length ? await withPrismaReadOnly(prisma, tx => tx.player.findMany({ where: { externalId: { in: ids }, eaImportVisibility: 'PUBLIC' }, select: { id: true, externalId: true, dateOfBirth: true } })) : []
-    fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => role.code === params.fcIq)).map(p => p.externalId!)
+    fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => codes.has(role.code))).map(p => p.externalId!)
     where.externalId = { in: fcIqIds }
   }
   const approvedRealSearch = scope?.publicSearch && params.membershipContext === "REAL"

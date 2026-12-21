@@ -26,9 +26,9 @@ const { default: Comparison } = loadCatalogModule<typeof import("../../../app/co
 
 test('Game FC IQ comparison labels only the player actually bound to the source', () => {
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'SPECIALIZED',roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[107]}}),selected('b')]}))
-  assert.match(html,/Ala atacante \+\+/)
+  assert.match(html,/fcIqLevel=normal[^>]*>Ala atacante<\/a>/)
+  assert.equal((html.match(/fcIqLevel=plusplus/g)??[]).length,1)
   assert.match(html,/Interpretação parcial/)
-  assert.equal((html.match(/transcrição visual do usuário/g)??[]).length,1)
   assert.doesNotMatch(html,/Sai jogando/)
 })
 

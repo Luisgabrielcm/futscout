@@ -15,7 +15,8 @@ import { wagePresentation } from "../../lib/wagePublication"
 import { confirmedEconomicFreeAgent, freeAgentContractLabel, zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 import { getPlayStyleVisual } from "../../lib/playStyleAssets"
 import { fcIqStatusText } from '../../lib/fcIq'
-import { englishFcIqRole, englishFcIqFocus } from '../../lib/i18n/fcIq'
+import { englishFcIqFocus } from '../../lib/i18n/fcIq'
+import FcIqRoleLinks from "./FcIqRoleLinks"
 import { playStylePresentation } from '../../lib/playStyleAvailability'
 import { visualText } from "../../lib/i18n/visualRevision"
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
@@ -82,7 +83,7 @@ export default function PlayerComparison({ locale = "pt", players }: { locale?: 
         </td>)}
       </tr>)}
       <tr><th scope="row">PlayStyles</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ? player.playStyles.map(style => <div key={style.id}><strong>{getPlayStyleVisual(style, locale).displayName}{style.level === "plus" ? " · PlayStyle+" : ""}</strong></div>) : player.transferContext === 'REAL' ? locale === "pt" ? "Sem informação cadastrada" : "No registered information" : playStylePresentation(false,player.playStyleAvailability,locale).text}</td>)}</tr>
-      {players.every(player => player.transferContext !== 'REAL') && <tr><th scope="row">FC IQ · Game</th>{players.map(player => <td key={player.id}>{player.fcIq?.roles.length ? player.fcIq.roles.map(role => <div key={role.code}>{role.position} · {locale === "en" ? englishFcIqRole(role.name, role.position) : role.name} {role.familiarity}{role.availableFocuses && <small style={{display:'block'}}>{locale === 'pt' ? 'Focos disponíveis: ' : 'Available focuses: '}{role.availableFocuses.map(focus => locale === 'en' ? englishFcIqFocus(focus) : focus).join(' · ')}</small>}</div>) : fcIqStatusText(player.fcIq?.status ?? 'UNAVAILABLE',locale)}{!!player.fcIq?.unresolved.length && <small>{locale === 'pt' ? ' · Interpretação parcial' : ' · Partial interpretation'}</small>}</td>)}</tr>}
+      {players.every(player => player.transferContext !== 'REAL') && <tr><th scope="row">FC IQ · Game</th>{players.map(player => <td key={player.id}>{player.fcIq?.roles.length ? player.fcIq.roles.map(role => <div key={role.code}>{displayPosition(role.position, locale)} · <FcIqRoleLinks role={role} locale={locale} context={player.transferContext} />{role.availableFocuses && <small style={{display:'block'}}>{locale === 'pt' ? 'Focos disponíveis: ' : 'Available focuses: '}{role.availableFocuses.map(focus => locale === 'en' ? englishFcIqFocus(focus) : focus).join(' · ')}</small>}</div>) : fcIqStatusText(player.fcIq?.status ?? 'UNAVAILABLE',locale)}{!!player.fcIq?.unresolved.length && <small>{locale === 'pt' ? ' · Interpretação parcial' : ' · Partial interpretation'}</small>}</td>)}</tr>}
       </tbody>
     </table>
     <div className="comparisonActionGrid">

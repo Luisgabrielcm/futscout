@@ -220,7 +220,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }
     if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
-    if (['PlayerFcIq','FcIqFilter','GameNationalIdentity'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
+    if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
     if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
