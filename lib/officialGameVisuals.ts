@@ -1,7 +1,7 @@
 import data from './officialGameVisuals.json'
 import type { Player } from '../types/player'
 import { resolveAssetSource, normalizeAssetReference, type AssetReference } from './assetPipeline'
-import { publishedGameBrand } from './sharedCatalogueVisuals'
+import { displayCatalogueClubName, publishedGameBrand } from './sharedCatalogueVisuals'
 type Portrait={eaId:string;birthDate:string;src:string;sourceUrl:string;license:string;licenseUrl:string;attribution:string;author:string;sha256:string}
 type Brand={eaId:string;entityId:string;name:string;src:string;sourceUrl:string;sha256:string}
 type Flag={eaId:string;src:string;aliases:string[]}
@@ -14,7 +14,11 @@ export function applyOfficialGameVisuals(player:Player,context:'GAME'|'REAL'){
  const portrait=officialGamePortrait(player.nativeGameProfile?.eaId,player.dateOfBirth)
  if(!player.image?.trim()&&portrait)player.image=portrait.src
  const club=player.club
- if(club){const asset=officialGameClubAsset(club);if(asset)club.asset=asset}
+ if (club) {
+   club.name = displayCatalogueClubName({ ...club, externalId: club.eaId })
+   const asset = officialGameClubAsset(club)
+   if (asset) club.asset = asset
+ }
  return player
 }
 

@@ -11,6 +11,8 @@ type SharedVisual = {
   evidence: 'native' | 'alternative' | 'supplier'
   eaId?: string
   aliases?: string[]
+  displayName?: string
+  formerName?: string
 }
 
 const index = (data as unknown as { shared?: Record<string, SharedVisual> }).shared ?? {}
@@ -28,6 +30,20 @@ export function publishedGameBrand(kind: 'club' | 'league', id?: string | null, 
     entityId: id, sourceUrl: row.sourceUrl, storageUrl: row.src, contentHash: row.sha256,
     version: 1, fetchedAt: data.validatedAt, rightsStatus: 'APPROVED', displayPolicy: 'DISPLAY_ALLOWED', status: 'ACTIVE',
   })
+}
+
+export function displayCatalogueClubName(club: { id?: string | null; name: string; externalId?: string | null }): string {
+  const record = index['GAME:club:' + club.id]
+  if (!record?.displayName || (club.externalId && record.eaId !== club.externalId)) return club.name
+  return club.name === record.formerName ? record.displayName : club.name
+}
+
+export function catalogueClubNameAliases(search: string): string[] {
+  const term = normalized(search)
+  if (!term) return []
+  return Object.values(index).filter(row => row.kind === 'club' &&
+    [row.displayName, row.formerName].some(name => name && normalized(name).includes(term)))
+    .map(row => row.entityId)
 }
 
 export const publishedGameFlag = (country?: string | null) => country ? flags.get(normalized(country)) : undefined

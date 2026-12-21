@@ -709,3 +709,9 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - A área inteira do card de jogador abre o perfil no mesmo contexto. Links e controles internos têm destinos e ações independentes. Controles clicáveis não exibem sublinhado em nenhum estado. Indicar foco pelo teclado com contorno visível.
 
 - Contagens, elencos, ordenação e Rating FutScout de clubes e ligas usam os mesmos vínculos elegíveis do respectivo contexto. Itens sem elenco ficam fora da listagem por padrão, com registros e URLs históricas preservados. Reutilizar somente escudos e logos com identidade e uso validados.
+
+## Cobertura visual do Game
+
+- A fila obrigatória de escudos e logos do Game inclui clubes e competições com presença comprovada na edição, inclusive entidades com elenco fictício, parcial ou sem jogadores vinculados. Use IDs nativos e evidências de uso atual. A existência de um arquivo Legacy isolado ou uma ausência de jogadores não determina a presença.
+- Preserve a representação licenciada ou genérica usada pelo jogo. Registre identidade, versão, integridade e direitos do arquivo antes de publicar pelo registro compartilhado. A licença da EA para o jogo e a autorização de uso no FutScout são evidências distintas.
+- Atualize as superfícies públicas a partir do recurso central por entidade e contexto. Preserve Vida Real, vínculos e históricos das entidades fora do escopo Game. A revisão semanal compara sinais nativos e encaminha somente mudanças documentadas para verificação.

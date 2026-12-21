@@ -1,3 +1,4 @@
+import { catalogueClubNameAliases, displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
@@ -37,12 +38,17 @@ async function readClubs(input: DirectoryInput) {
   const alias = placeholder && target && !members.has(placeholder.id) &&
     isVerifiedLegacyClubAlias({ requestedSlug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug, placeholder, target })
     ? { placeholder, target } : null
+  const searchAliases = search ? catalogueClubNameAliases(search) : []
+  if (search && alias && alias.placeholder.name.toLowerCase().includes(search.toLowerCase())) {
+    searchAliases.push(alias.target.id)
+  }
   // Apply the same eligible roster before count, ordering and pagination.
   const where: Prisma.ClubWhereInput = {
     eaImportVisibility: "PUBLIC",
-    ...(search ? alias && alias.placeholder.name.toLowerCase().includes(search.toLowerCase())
-      ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { id: alias.target.id }] }
-      : { name: { contains: search, mode: "insensitive" } } : {}),
+    ...(search ? { OR: [
+      { name: { contains: search, mode: "insensitive" } },
+      ...(searchAliases.length ? [{ id: { in: searchAliases } }] : []),
+    ] } : {}),
     ...(league ? { league: { is: { slug: league } } } : {}),
     id: { in: [...members.keys()].filter(id => id !== alias?.placeholder.id) },
   }
@@ -55,7 +61,7 @@ async function readClubs(input: DirectoryInput) {
   ])
   const rated = clubs.map(club => {
     const membership = members.get(club.id)!
-    return { ...club, _count: { players: membership.playerIds.length }, rating: membership.rating }
+    return { ...club, name: displayCatalogueClubName(club), _count: { players: membership.playerIds.length }, rating: membership.rating }
   })
   const ranked = sort === "best"
     ? rated.sort(compareRatedClubs)
@@ -132,7 +138,7 @@ export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueCo
     getBrandAssetsForEntities({ context, clubIds: [club.id], leagueIds: [club.league.id] }),
     getClubMembershipIndex(context),
   ])
-  return { id: club.id, name: club.name, slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
+  return { id: club.id, name: displayCatalogueClubName(club), slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
     _count: { players: members.get(club.id)?.playerIds.length ?? 0 }, asset: assets.clubs.get(club.id) ?? null,
     league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }
 })

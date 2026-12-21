@@ -1,3 +1,4 @@
+import { displayCatalogueClubName } from '../lib/sharedCatalogueVisuals'
 import { selectedEaCatalog, selectedEaPlayer, type SelectedEaRow } from '../lib/selectedEaCatalog.server'
 import { EA_OUTFIELD_ATTRIBUTE_FIELDS } from '../lib/eaRosterAttributeAdapter'
 import type { DatabasePlayer } from '../mappers/mapDatabasePlayer'
@@ -33,7 +34,7 @@ export async function selectedClubBindings(rows: Identity[]) {
   for (const club of clubs) {
     if (!club.externalId) continue
     if (matches.has(club.externalId)) duplicates.add(club.externalId)
-    matches.set(club.externalId, club)
+    matches.set(club.externalId, { ...club, name: displayCatalogueClubName(club) })
   }
   for (const id of duplicates) matches.delete(id)
   return matches

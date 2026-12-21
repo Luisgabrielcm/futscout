@@ -11660,6 +11660,148 @@
         "South Sudan",
         "Sudão do Sul"
       ]
+    },
+    "GAME:club:c87c5488-cb90-42df-9bec-4e82b394bfd2": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "c87c5488-cb90-42df-9bec-4e82b394bfd2",
+      "eaId": "383",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/383.png",
+      "sha256": "2d0b2abb41fccbd6aeaa1aa5cc501fdc606e0de0a7b999fe631737299171fced",
+      "evidence": "native"
+    },
+    "GAME:club:b5786a27-4c65-4c17-a9d1-6f7aa77be658": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "b5786a27-4c65-4c17-a9d1-6f7aa77be658",
+      "eaId": "567",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/567.png",
+      "sha256": "ffa4ba8e75209c21fa4cf5b2a19f8439090decfbb86bb875c54515bed3e01d48",
+      "evidence": "native"
+    },
+    "GAME:club:74b881a7-b72c-4639-beba-5a8d44941e1a": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "74b881a7-b72c-4639-beba-5a8d44941e1a",
+      "eaId": "568",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/568.png",
+      "sha256": "55fa03b137f1f2613d4d066c2d45a93817bba2ac001e00156e7795a714ff4654",
+      "evidence": "native"
+    },
+    "GAME:club:49541c93-4220-4eb9-aad9-9e2cd805fd89": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "49541c93-4220-4eb9-aad9-9e2cd805fd89",
+      "eaId": "569",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/569.png",
+      "sha256": "c3e9723d7f851df9d344cb85fb758f893592a48280005f3c5519acea8206f612",
+      "evidence": "native"
+    },
+    "GAME:club:c78ddc35-70a2-45f6-8996-99226a3c6f70": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "c78ddc35-70a2-45f6-8996-99226a3c6f70",
+      "eaId": "598",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/598.png",
+      "sha256": "3a6ff63b393f31645914c3b007e4476206d3fc5b9c9538a91e0859584938e1e6",
+      "evidence": "native"
+    },
+    "GAME:club:de160313-6b95-41e8-88c4-43afbd3eba74": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "de160313-6b95-41e8-88c4-43afbd3eba74",
+      "eaId": "1035",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/1035.png",
+      "sha256": "ae7bef5731c98b28a393a8e7927985f5b374bdf4f470c9b4eea26cbe7d5b9fd6",
+      "evidence": "native"
+    },
+    "GAME:club:c3ccc950-dddd-428c-9a7c-cdb9d585dbbf": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "c3ccc950-dddd-428c-9a7c-cdb9d585dbbf",
+      "eaId": "1041",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/1041.png",
+      "sha256": "dc4fa4c9552b0911a1c96a0f6301597a88a096547e273281b6088584becb0be4",
+      "evidence": "native"
+    },
+    "GAME:club:bdf93904-9ff5-4a45-808a-4768a6bd6ce8": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "bdf93904-9ff5-4a45-808a-4768a6bd6ce8",
+      "eaId": "1043",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/1043.png",
+      "sha256": "efe182e61e53c46d07f5f05055406286daf211ff65bd7549a376e3d7f090b08d",
+      "evidence": "native"
+    },
+    "GAME:club:13b6f827-155a-4c43-8e47-d85410671c86": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "13b6f827-155a-4c43-8e47-d85410671c86",
+      "eaId": "1053",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/1053.png",
+      "sha256": "b1fe7cdfeae4f8728fec2398fe54fb01c6f489fca3896a0ab72d2a6f3fdd33e8",
+      "evidence": "native"
+    },
+    "GAME:club:495b8e28-191f-4a28-a596-7a81f7498552": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "495b8e28-191f-4a28-a596-7a81f7498552",
+      "eaId": "1629",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/1629.png",
+      "sha256": "61314ee2305c7be2fed23c0e93489a1217c8fa400ddaa3850f4ef63c8ac1e02e",
+      "evidence": "native"
+    },
+    "GAME:club:68295bbe-6672-4c2d-829b-554cb03abb08": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "68295bbe-6672-4c2d-829b-554cb03abb08",
+      "eaId": "111975",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/111975.png",
+      "sha256": "3a2effe8e9ef2aed8f3a5f03e174372074564339444800e93d581ec5f05c423f",
+      "evidence": "native"
+    },
+    "GAME:club:39cfb4b7-8067-48fc-bbfc-f2ab46956caa": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "39cfb4b7-8067-48fc-bbfc-f2ab46956caa",
+      "eaId": "112472",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/112472.png",
+      "sha256": "5d3bea651da7269731fa2422651770faaa01bbb428d85cf070e4beb07d239231",
+      "evidence": "native"
+    },
+    "GAME:club:cmt99mt09002quguc7ndm8llq": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "cmt99mt09002quguc7ndm8llq",
+      "eaId": "115841",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/115841.png",
+      "sha256": "d486b7c0b493fd0d2abbd8fc90fa565fdb4b02f3f84c49816c58db721724b847",
+      "evidence": "native",
+      "displayName": "Lazio",
+      "formerName": "Latium"
+    },
+    "GAME:club:1cf11f0f-60fe-483c-ae2e-5be8c64bc4f5": {
+      "context": "GAME",
+      "kind": "club",
+      "entityId": "1cf11f0f-60fe-483c-ae2e-5be8c64bc4f5",
+      "eaId": "132681",
+      "sourceUrl": "https://www.ea.com/sports/news/fc-27-authenticity",
+      "src": "/ea-fc27/clubs/legacy-1202/132681.png",
+      "sha256": "36a4c04a8742bc5a2490a8b7c2ecb21c105c9d1d1be60019c5cbb1c2089a9589",
+      "evidence": "native"
     }
   }
 }
