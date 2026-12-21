@@ -31,6 +31,8 @@ import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
 import * as connectedNavigation from "../../lib/connectedNavigation"
 import * as clubRating from "../../lib/clubRating"
+import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
+import * as restOfWorldGame from "../../lib/restOfWorldGame"
 import * as catalogParams from "../../lib/playerCatalogParams"
 import * as countries from "../../lib/i18n/countries"
 import * as profileText from "../../lib/i18n/playerProfile"
@@ -161,6 +163,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/clubExperience": clubExperience,
       "lib/connectedNavigation": connectedNavigation,
       "lib/clubRating": clubRating,
+      "lib/gameCareerClubDirectory": gameCareerClubDirectory,
+      "lib/restOfWorldGame": restOfWorldGame,
       "lib/playerCatalogParams": catalogParams,
       "lib/i18n/countries": countries,
       "lib/i18n/playerProfile": profileText,

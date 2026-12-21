@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import * as directory from "../../../lib/directoryCatalogParams"
 import * as clubRating from "../../../lib/clubRating"
 import * as restOfWorld from "../../../lib/restOfWorldGame"
+import * as careerDirectory from "../../../lib/gameCareerClubDirectory"
 import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import type { Prisma } from "../../../app/generated/prisma/client"
@@ -27,7 +28,8 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
   const clubs = [
     { id: "olympiacos", name: "Olympiacos FC", slug: "olympiacos-fc" },
     { id: "paok", name: "PAOK", slug: "paok" },
-  ].map(club => ({ ...club, imageUrl: null, league: { id: "hellas", slug: "hellas", name: "Hellas Liga" } }))
+  ].map((club, index) => ({ ...club, externalId: index === 0 ? "280" : "393",
+    imageUrl: null, league: { id: "hellas", slug: "hellas", name: "Hellas Liga" } }))
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {}, react: { cache },
     "../lib/prisma": { prisma: { club: {
@@ -37,6 +39,7 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
     "../lib/prismaReadOnly": { readCatalogueQuery: (read: () => unknown) => read() },
     "../lib/directoryCatalogParams": directory,
     "../lib/restOfWorldGame": restOfWorld,
+    "../lib/gameCareerClubDirectory": careerDirectory,
     "../lib/clubRating": clubRating,
     "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
     "./clubIdentityAliases": clubIdentityAliases,
@@ -59,6 +62,50 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
   assert.equal(result.clubs[0].league.name, "Hellas Liga")
   assert.equal((await service.getClubs({ ...input, membershipContext: "REAL" })).total, 0)
   assert.equal(queries.length, 2)
+  assert.equal(result.clubs[0].isRestOfWorld, true)
+  const options = { careerDirectory: true }
+  assert.equal((await service.getClubs({ membershipContext: "GAME", league: "1-liga-classic-switzerland-real" }, options)).total, 0)
+  assert.equal(queries.length, 2)
+  await service.getClubs({ membershipContext: "GAME", league: "efl-championship" }, options)
+  const championship = JSON.parse(JSON.stringify(queries[2]))
+  assert.equal(championship.externalId.in.length, 24)
+  assert(championship.externalId.in.includes("19")) // West Ham's stored league is Premier League.
+  assert(!championship.externalId.in.includes("2")) // Aston Villa stays in the native Premier League.
+  assert.equal(championship.league, undefined)
+})
+
+test("Clubes renders only the career leagues and Rest of World in Game, in both languages", async () => {
+  const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/clubes/page")>(
+    "app/[locale]/clubes/page.tsx", {
+      "../../../services/clubService": { getClubs: async () => ({ clubs: [], total: 0 }) },
+      "../../../services/playerService": { getLeagues: async () => [{ id: "real", slug: "liga-futve", name: "Liga FUTVE" }] },
+      "../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
+      "../../../lib/restOfWorldGame": restOfWorld,
+      "../../../lib/gameCareerClubDirectory": careerDirectory,
+      "../../../lib/directoryCatalogParams": directory,
+      "../../components/DirectoryCatalog": {
+        DirectoryNav: ({ children }: { children: ReactNode }) => createElement("nav", null, children),
+        DirectorySearch: ({ league, leagues }: { league?: string; leagues: { id: string; slug: string; name: string }[] }) =>
+          createElement("select", { defaultValue: league }, leagues.map(({ id, slug, name }) =>
+            createElement("option", { key: id, value: slug }, name))),
+        DirectoryPagination: () => null,
+        ClubCard: () => null,
+      },
+      "next/link": { default: ({ href, children }: { href: string; children: ReactNode }) =>
+        createElement("a", { href }, children), __esModule: true },
+    },
+  )
+  for (const locale of ["pt", "en"] as const) {
+    const params = Promise.resolve({ locale })
+    const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ league: "liga-futve" }) }))
+    assert.equal([...game.matchAll(/<option /g)].length, 35)
+    assert(game.includes(restOfWorld.restOfWorldName(locale)))
+    assert(game.includes("Premier League"))
+    assert(!game.includes("liga-futve"))
+    const real = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "REAL" }) }))
+    assert(real.includes("Liga FUTVE"))
+    assert(!real.includes(restOfWorld.REST_OF_WORLD_SLUG))
+  }
 })
 
 test("the league directory links to the group in PT and EN, only in Game", async () => {

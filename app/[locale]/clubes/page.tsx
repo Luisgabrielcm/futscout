@@ -9,16 +9,25 @@ import { ClubCard, DirectoryNav, DirectoryPagination, DirectorySearch } from "..
 import Link from "next/link"
 import { selectedEaCatalog } from "../../../lib/selectedEaCatalog.server"
 import { REST_OF_WORLD_SLUG, restOfWorldClubIds, restOfWorldName } from "../../../lib/restOfWorldGame"
+import { gameCareerLeagues } from "../../../lib/gameCareerClubDirectory"
 
 
 export default async function ClubsPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
-  const params = parseDirectoryParams(await searchParams)
-  const [result, leagues] = await Promise.all([getClubs(params), getLeagues()])
-  const restOfWorld = params.membershipContext !== "REAL" && restOfWorldClubIds(selectedEaCatalog())
+  const parsed = parseDirectoryParams(await searchParams)
+  const params = { ...parsed, membershipContext: parsed.membershipContext ?? "GAME" as const }
+  const isGame = params.membershipContext === "GAME"
+  const snapshot = isGame ? selectedEaCatalog() : null
+  const [result, leagues] = await Promise.all([
+    getClubs(params, { careerDirectory: true }),
+    isGame ? [...gameCareerLeagues(snapshot)].sort((a, b) => a.name.localeCompare(b.name, locale)) : getLeagues(),
+  ])
+  const restOfWorld = restOfWorldClubIds(snapshot)
   const groupName = restOfWorldName(locale)
   const isRestOfWorld = Boolean(restOfWorld && params.league === REST_OF_WORLD_SLUG)
   const groupOption = { id: REST_OF_WORLD_SLUG, slug: REST_OF_WORLD_SLUG, name: groupName }
+  const leagueOptions = restOfWorld ? [groupOption, ...leagues] : leagues
+  const selectedLeague = !isGame || leagueOptions.some(option => option.slug === params.league) ? params.league : undefined
   const clubsPath = localizedHref(locale, "/clubes")
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale}>
@@ -30,12 +39,12 @@ export default async function ClubsPage({ searchParams, params: routeParams }: {
       {!isRestOfWorld && <p>{t(locale, "Explore clubes, ligas e os jogadores cadastrados no FutScout.")}</p>}
     </header>
     <DirectorySearch locale={locale} key={directoryHref(clubsPath, params)} action={clubsPath}
-      {...params} leagues={restOfWorld ? [groupOption, ...leagues] : leagues} />
+      {...params} league={selectedLeague} leagues={leagueOptions} />
     <p className="playersResultsSummary">{result.total} {t(locale, "clubes encontrados")}</p>
     {result.clubs.length
       ? <div className="directoryGrid">{result.clubs.map((club) => <ClubCard locale={locale} key={club.id}
-          club={isRestOfWorld ? { ...club, league: { name: groupName } } : club}
-          membershipContext={isRestOfWorld ? "GAME" : params.membershipContext} />)}</div>
+          club={isRestOfWorld || club.isRestOfWorld ? { ...club, league: { name: groupName } } : club}
+          membershipContext={params.membershipContext} />)}</div>
       : <p className="playersEmpty">{t(locale, "Nenhum clube encontrado para esta busca.")}</p>}
     <DirectoryPagination locale={locale} {...result} label={t(locale, "Paginação de clubes")}
       href={(page) => directoryHref(localizedHref(locale, "/clubes"), { ...params, page })} />
