@@ -7,6 +7,7 @@ import { localizedHref, t, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { FC_IQ_CODES, type FcIqFilterLevel } from "../../lib/fcIq"
 import { englishFcIqRole } from "../../lib/i18n/fcIq"
+import SavedSearches from "./SavedSearches"
 import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, type GetPlayersParams } from "../../lib/playerCatalogParams"
 
@@ -67,6 +68,8 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
     <form action={path} method="get" className="playerSearchForm" onSubmit={submit} aria-busy={pending}>
       {role && <input type="hidden" name="fcIq" value={applied.fcIq} />}
       {applied.fcIqLevel && <input type="hidden" name="fcIqLevel" value={applied.fcIqLevel} />}
+      {applied.playStyle && <input type="hidden" name="playStyle" value={applied.playStyle} />}
+      {applied.playStyleLevel && <input type="hidden" name="playStyleLevel" value={applied.playStyleLevel} />}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
         <input id="player-search" name="search" type="search" maxLength={200} defaultValue={applied.search}
@@ -134,6 +137,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
         FC IQ · {roleLabel} <span aria-hidden="true">×</span>
       </Link>
     </div>}
+    <SavedSearches locale={locale} query={playerCatalogQuery({ ...applied, membershipContext: context })} />
     {playerCount > 0 ? <div className="playersPageGrid">{children}</div>
       : <p className="playersEmpty">{t(locale, "Nenhum jogador encontrado")}</p>}
   </>

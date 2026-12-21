@@ -19,18 +19,19 @@ function fixture(path = "/pt/jogadores/fixture") {
     "next/link": ({ children, ...props }: Props) => createElement("a", props, children),
     "next/navigation": { usePathname: () => pathname, useSearchParams: () => new URLSearchParams() },
     react: {
+      useEffect: () => {},
       useState: () => [state, (value: string | null) => { state = value }],
       useRef: () => ({ current: { focus: () => { focused++ } } }),
     },
   })
   return { Nav, route: (value: string) => { pathname = value }, focused: () => focused }
 }
-test("shared navigation has six real destinations, nested-route active state and inert future features", () => {
+test("shared navigation exposes catalog destinations and history, nested-route active state and inert future features", () => {
   const { Nav } = fixture()
   const html = renderToStaticMarkup(Nav())
-  for (const href of ["/pt", "/pt/jogadores", "/pt/clubes", "/pt/ligas", "/pt/comparar", "/pt/favoritos"]) assert.ok(html.includes(`href="${href}"`))
+  for (const href of ["/pt", "/pt/jogadores?membershipContext=GAME", "/pt/clubes?membershipContext=GAME", "/pt/ligas?membershipContext=GAME", "/pt/comparar?context=GAME", "/pt/favoritos?context=GAME", "/pt/historico"]) assert.ok(html.includes(`href="${href}"`))
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1)
-  assert.match(html, /href="\/pt\/jogadores" aria-current="page"/)
+  assert.match(html, /href="\/pt\/jogadores\?membershipContext=GAME" aria-current="page"/)
   assert.match(html, /Em breve/)
   assert.doesNotMatch(html, /href="#"|href="\/scout|href="\/elencos/)
 })
@@ -49,7 +50,7 @@ test("navigation closes on a destination click or a changed route, without prefi
   const f = fixture("/pt/clubes")
   const open = () => elements(f.Nav()).find((el) => el.type === "button")!.props.onClick!()
   open()
-  elements(f.Nav()).find((el) => el.props.href === "/pt/ligas")!.props.onClick!()
+  elements(f.Nav()).find((el) => el.props.href === "/pt/ligas?membershipContext=GAME")!.props.onClick!()
   assert.doesNotMatch(renderToStaticMarkup(f.Nav()), /siteNavLinks isOpen/)
   open()
   f.route("/pt/clubes-extra")

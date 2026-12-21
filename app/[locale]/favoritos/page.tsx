@@ -4,22 +4,26 @@ import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { DirectoryNav } from "../../components/DirectoryCatalog"
 import FavoritesView from "../../components/FavoritesView"
 import PlayerCard from "../../components/PlayerCard"
-import { getSelectedPlayers } from "../../../services/playerSelectionService"
+import { getContextualSelectedPlayers } from "../../../services/playerSelectionService"
+import { playerCatalogContext } from "../../../lib/connectedNavigation"
+import { workspaceId } from "../../../lib/scoutWorkspace"
 import { FAVORITES_LIMIT, parsePlayersParam } from "../../../lib/playerSelections"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 
 
 export default async function FavoritesPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
-  const slugs = parsePlayersParam((await searchParams).players, FAVORITES_LIMIT)
-  const players = await getSelectedPlayers(slugs, FAVORITES_LIMIT, locale)
+  const query = await searchParams
+  const slugs = parsePlayersParam(query.players,FAVORITES_LIMIT)
+  const context = query.context === "REAL" ? "REAL" : "GAME"
+  const catalog = playerCatalogContext(query.catalog)
+  const players = await getContextualSelectedPlayers(slugs,FAVORITES_LIMIT,locale,context)
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
-    <header className="playersPageHeader"><span>{t(locale, "SEU CATÁLOGO")}</span><h1>{t(locale, "Favoritos")}</h1>
-      <p>{t(locale, "Até")}{" "}{FAVORITES_LIMIT} {t(locale, "jogadores salvos somente neste navegador. Sem conta e sem sincronização entre dispositivos.")}</p>
-    </header>
-    <FavoritesView locale={locale} requested={slugs} availableSlugs={players.map(player => player.slug)}>
-      {players.map(player => <PlayerCard locale={locale} key={player.id} {...player} />)}
+    <header className="playersPageHeader"><h1>{t(locale, "Favoritos")}</h1></header>
+    <FavoritesView locale={locale} requested={slugs} availableSlugs={players.map(player => player.slug)}
+      context={context} listId={workspaceId(query.list)} catalog={catalog}>
+      {players.map(player => <PlayerCard locale={locale} key={player.id} {...player} catalogContext={catalog} transferContext={context} />)}
     </FavoritesView>
   </main>
 }

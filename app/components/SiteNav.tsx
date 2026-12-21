@@ -2,7 +2,11 @@
 
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { scoutWorkspace, useScoutWorkspace } from "./useScoutWorkspace"
+import { parseWorkspace, resumeWorkspaceArea, type WorkspaceArea } from "../../lib/scoutWorkspace"
+import { usePlayerSelections } from "./usePlayerSelections"
+import { parseRecentPlayers, RECENT_PLAYERS_KEY } from "../../lib/recentPlayers"
 import { t, localizedHref, localeTags, type LocaleProps } from "../../lib/i18n"
 import { switchLanguageHref, type Locale } from "../../lib/i18n/config"
 import { persistLocalePreference } from "../../lib/i18n/browser"
@@ -16,6 +20,34 @@ const links = [
 export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }: LocaleProps & { nationalTeamsEnabled?: boolean } = {}) {
   const pathname = usePathname()
   const query = useSearchParams().toString()
+  const workspace = useScoutWorkspace()
+  const comparison = usePlayerSelections("comparison")
+  useEffect(() => {
+    try {
+      const imported = "futscout:workspace-recent-imported:v1"
+      if (!sessionStorage.getItem(imported)) {
+        if (!parseWorkspace(scoutWorkspace.snapshot()).history.length) {
+          const recent = parseRecentPlayers(sessionStorage.getItem(RECENT_PLAYERS_KEY))
+          for (const player of recent.reverse()) scoutWorkspace.visit("/jogadores/" + player.slug)
+        }
+        sessionStorage.setItem(imported,"1")
+      }
+    } catch { /* History still works in memory when browser storage is blocked. */ }
+    scoutWorkspace.visit(pathname + (query ? "?" + query : ""))
+  },[pathname,query])
+
+  function destination(path: string) {
+    if (path === "/") return localizedHref(locale,path)
+    const route = resumeWorkspaceArea(workspace,path as WorkspaceArea)
+    if (path !== "/comparar" || !comparison.ready) return localizedHref(locale,route)
+    const url = new URL(route,"https://futscout.invalid")
+    if (comparison.slugs.length || url.searchParams.has("players")) url.searchParams.set("players",comparison.slugs.join(","))
+    if (!url.searchParams.has("catalog")) {
+      const search = resumeWorkspaceArea(workspace,"/jogadores").split("?")[1]
+      if (search) url.searchParams.set("catalog",search)
+    }
+    return localizedHref(locale,url.pathname + url.search)
+  }
   const [openedPath, setOpenedPath] = useState<string | null>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const open = openedPath === pathname
@@ -50,14 +82,17 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
       {links.map(([path, label]) => {
         const href = localizedHref(locale, path)
         const active = path === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
-        return <Link key={href} href={href} aria-current={active ? "page" : undefined}
+        return <Link key={href} href={destination(path)} aria-current={active ? "page" : undefined}
           onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
       })}
+      <Link href={localizedHref(locale,"/historico")}
+        aria-current={pathname === localizedHref(locale,"/historico") ? "page" : undefined}
+        onClick={() => setOpenedPath(null)}>{locale === "en" ? "History" : "Histórico"}</Link>
       <span className="siteNavUnavailable">{t(locale, "Scout IA")} <small>{t(locale, "Em breve")}</small></span>
-      <Link href={localizedHref(locale, "/selecoes")}
+      <Link href={destination("/selecoes")}
         aria-current={pathname === localizedHref(locale, "/selecoes") || pathname.startsWith(`${localizedHref(locale, "/selecoes")}/`) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{clubText(locale, "countries")}</Link>
-      {nationalTeamsEnabled && <Link href={localizedHref(locale, "/selecoes-nacionais")}
+      {nationalTeamsEnabled && <Link href={destination("/selecoes-nacionais")}
         aria-current={pathname.startsWith(localizedHref(locale, "/selecoes-nacionais")) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "pt" ? "Seleções" : "National teams"}</Link>}
       <span className="siteNavUnavailable">{t(locale, "Elencos")} <small>{t(locale, "Em breve")}</small></span>

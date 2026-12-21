@@ -136,7 +136,11 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
 }
 
 export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
-  const game = await getSelectedPlayers(slugs, 2, locale)
+  return getContextualSelectedPlayers(slugs, 2, locale, context)
+}
+
+export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
+  const game = await getSelectedPlayers(slugs, limit, locale)
   if (context === "GAME" || !game.length) return game
   const { getPlayers } = await import("./playerService")
   const { players } = await getPlayers({ membershipContext: "REAL", pageSize: game.length },

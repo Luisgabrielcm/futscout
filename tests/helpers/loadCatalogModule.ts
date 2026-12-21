@@ -30,6 +30,7 @@ import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
 import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
 import * as comparisonNavigation from "../../lib/comparisonNavigation"
 import * as comparisonAttributes from "../../lib/comparisonAttributes"
 import * as clubRating from "../../lib/clubRating"
@@ -164,6 +165,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/browser": i18nBrowser,
       "lib/i18n/clubExperience": clubExperience,
       "lib/connectedNavigation": connectedNavigation,
+      "lib/scoutWorkspace": scoutWorkspaceModel,
       "lib/comparisonNavigation": comparisonNavigation,
       "lib/comparisonAttributes": comparisonAttributes,
       "lib/clubRating": clubRating,
@@ -223,6 +225,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       readResearchEconomics: async () => new Map(),
     }
     if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
+    if (name === "./useScoutWorkspace" && !Object.hasOwn(allowed,name)) return {
+      scoutWorkspace: scoutWorkspaceModel.createScoutWorkspace(() => undefined),
+      useFavoriteLists: () => [], useScoutWorkspace: () => scoutWorkspaceModel.parseWorkspace(undefined),
+    }
+    if (name === "./usePlayerSelections" && !Object.hasOwn(allowed,name)) return { usePlayerSelections: () => ({ ready:false, slugs:[] }) }
+    if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
     if (name.endsWith("/PlayerAlternatives") || name.endsWith("/RealPlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})

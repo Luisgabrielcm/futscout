@@ -715,3 +715,12 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - A fila obrigatória de escudos e logos do Game inclui clubes e competições com presença comprovada na edição, inclusive entidades com elenco fictício, parcial ou sem jogadores vinculados. Use IDs nativos e evidências de uso atual. A existência de um arquivo Legacy isolado ou uma ausência de jogadores não determina a presença.
 - Preserve a representação licenciada ou genérica usada pelo jogo. Registre identidade, versão, integridade e direitos do arquivo antes de publicar pelo registro compartilhado. A licença da EA para o jogo e a autorização de uso no FutScout são evidências distintas.
 - Atualize as superfícies públicas a partir do recurso central por entidade e contexto. Preserve Vida Real, vínculos e históricos das entidades fora do escopo Game. A revisão semanal compara sinais nativos e encaminha somente mudanças documentadas para verificação.
+
+
+## 30. Navegação e estado compartilhados
+
+- Dê a cada aba uma responsabilidade principal. Jogadores concentra busca e buscas salvas. Favoritos concentra a organização das listas. Histórico reabre páginas visitadas. Comparar mantém a seleção e a análise lado a lado.
+- Use a URL canônica e o estado compartilhado para comunicar contexto Game/Vida Real, filtros, ordenação e seleção de comparação entre abas. Preserve trabalhos em andamento ao navegar ou trocar o idioma. Mantenha preferências Game e Vida Real independentes onde a área oferece os dois contextos.
+- Use as mesmas identidades e projeções do catálogo em perfis, cards, listas, elencos e comparação. Persistir referências e preferências do usuário é suficiente. Resolva dados e vínculos atuais a partir dos leitores compartilhados em cada exibição.
+- Reutilize componentes e controles. Reserve detalhes expansíveis para ações secundárias que o usuário possa precisar. Preserve o layout aprovado, links sem sublinhado e foco visível por teclado.
+- Valide jornadas completas em PT e EN, Game e Vida Real, desktop e mobile antes de promover. Preserve a automação do catálogo, o controle de promoção exclusiva e os trabalhos paralelos.

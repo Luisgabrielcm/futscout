@@ -5,6 +5,7 @@ import { t, type Locale } from "../../lib/i18n"
 
 import Link from "next/link"
 import { useState } from "react"
+import PlayerFavoriteLists from "./PlayerFavoriteLists"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { compareHref, type ComparisonContext } from "../../lib/comparisonNavigation"
@@ -43,6 +44,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
+      <PlayerFavoriteLists locale={locale} slug={slug} name={name} />
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)

@@ -19,7 +19,6 @@ import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
 import PlayerDiscovery from "../../../components/PlayerDiscovery"
-import RecentPlayers from "../../../components/RecentPlayers"
 import PlayerAttributes from "../../../components/PlayerAttributes"
 import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttributes"
 import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
@@ -77,7 +76,6 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         }} />
         {GenericEconomicSection && <GenericEconomicSection playerId={profile.id} locale={locale} />}
       </div>
-      <RecentPlayers locale={locale} current={{ slug, name: profile.name }} />
     </main>
   }
 
@@ -132,7 +130,6 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     <ProfileAdSlot locale={locale} slot="analysis" />
     <Suspense fallback={null}><PlayerAlternatives locale={locale} reference={player} catalog={catalogContext} /></Suspense>
     <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
-    <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
   </main>
 }
 
