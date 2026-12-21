@@ -8,6 +8,7 @@ import { getClubMembershipIndex, type ClubCatalogueContext } from "./clubMembers
 import { getPlayers } from "./playerService"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
+import { nativeGameTournaments } from "../lib/sharedCatalogueVisuals"
 
 const leagueSelect = {
   id: true, name: true, slug: true, country: true,
@@ -30,12 +31,20 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
     })),
   ])
   const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context: membershipContext, leagueIds: leagues.map(league => league.id) }))
-  return { leagues: leagues.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })), ...directoryPagination(total, page) }
+  const tournaments = membershipContext === "GAME" ? nativeGameTournaments(search) : []
+  const firstTournament = Math.max(0, (page - 1) * pageSize - total)
+  return {
+    leagues: [
+      ...leagues.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })),
+      ...tournaments.slice(firstTournament, firstTournament + pageSize - leagues.length),
+    ],
+    ...directoryPagination(total + tournaments.length, page),
+  }
 }
 
 export const getLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
   const league = await readCatalogueQuery(() => prisma.league.findUnique({ where: { slug }, select: leagueSelect }))
-  if (!league) return null
+  if (!league) return context === "GAME" ? nativeGameTournaments().find(row => row.slug === slug) ?? null : null
   const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context, leagueIds: [league.id] }))
   return { ...league, asset: assets.leagues.get(league.id) ?? null }
 })

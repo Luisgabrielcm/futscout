@@ -1,6 +1,7 @@
 import { getVisualAssetSrc, type ImageKind } from "./visualAssets"
 import { OFFICIAL_LEAGUE_SOURCES, officialLeagueSource, matchesOfficialLeagueSource, isOfficialLeagueRemoteUrl } from "./brackBrandSource"
 import { PUNJAB_SOURCE, matchesPunjabSource, isPunjabRemoteUrl } from "./punjabBrandSource"
+import nativeCompetitions from "./fc27NativeCompetitionVisuals.json"
 
 export type AssetRightsStatus =
   | "APPROVED"
@@ -102,6 +103,16 @@ export function resolveAssetByIdentity(identity: AssetIdentity | null | undefine
     ? normalizeAssetReference(reference, policy) : null
 }
 
+function matchesNativeCompetitionExport(reference: AssetReference): boolean {
+  return reference.identity.entityType === "league" &&
+    reference.identity.provider === "ea-ratings" &&
+    reference.rightsStatus === "APPROVED" &&
+    nativeCompetitions.some(row => row.entityId === reference.entityId &&
+      row.eaId === reference.identity.providerEntityId &&
+      row.sourceUrl === reference.sourceUrl && row.src === reference.storageUrl &&
+      row.sha256 === reference.contentHash)
+}
+
 function permittedAssetUrl(reference: AssetReference, policy: AssetPublicationPolicy): string | null {
   const punjab = reference.entityId === PUNJAB_SOURCE.entityId || reference.identity.provider === PUNJAB_SOURCE.provider ||
     isPunjabRemoteUrl(reference.sourceUrl) || isPunjabRemoteUrl(reference.storageUrl ?? "")
@@ -110,7 +121,8 @@ function permittedAssetUrl(reference: AssetReference, policy: AssetPublicationPo
   const source = punjab ? PUNJAB_SOURCE : leagueSource
   const official = !!leagueSource || OFFICIAL_LEAGUE_SOURCES.some(item => item.provider === reference.identity.provider) ||
     isOfficialLeagueRemoteUrl(reference.sourceUrl) || isOfficialLeagueRemoteUrl(reference.storageUrl ?? "")
-  if (official && !matchesOfficialLeagueSource({ ...reference, ...reference.identity })) return null
+  if (official && !matchesOfficialLeagueSource({ ...reference, ...reference.identity }) &&
+      !matchesNativeCompetitionExport(reference)) return null
   if (reference.status !== "ACTIVE") return null
   if (reference.rightsStatus === "BLOCKED" || reference.operationalDecision === "REVOKED") return null
   if (reference.displayPolicy !== "DISPLAY_ALLOWED") return null
