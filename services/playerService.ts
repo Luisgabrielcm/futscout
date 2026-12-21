@@ -251,7 +251,7 @@ function getBirthDateForMaxAge(
    BUSCAR JOGADORES
 ======================================== */
 
-type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean }
+type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean; skipEconomics?: boolean }
 
 export async function getPlayers(
   input: GetPlayersParams = {},
@@ -614,7 +614,7 @@ async function readPlayersPage(
       jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
     } : {}),
     players: await mapPlayersWithBrandAssets(
-      databasePlayers, true, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
+      databasePlayers, !scope?.skipEconomics, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
     ),
 
     total,

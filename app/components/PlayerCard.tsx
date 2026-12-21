@@ -150,7 +150,7 @@ export default function PlayerCard({ locale = "pt",
 
   return (
     <article className="playerCard" data-profile-card>
-      <PlayerActions locale={locale} slug={slug} name={name} />
+      <PlayerActions locale={locale} slug={slug} name={name} context={transferContext} catalog={catalogContext} />
       <div className="playerCardLink">
         {/* ==================================
             TOPO

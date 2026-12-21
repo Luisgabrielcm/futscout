@@ -6,7 +6,7 @@ import { nationalityHref } from "../../../../lib/connectedNavigation"
 import { notFound } from "next/navigation"
 import { getLeagueBySlug, getLeagueClubs, getLeaguePlayers } from "../../../../services/leagueService"
 import { directoryHref, displayCountry, parseDirectoryParams } from "../../../../lib/directoryCatalogParams"
-import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
+import { playerCatalogQuery, type CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { ClubCard, DirectoryNav, DirectoryPagination, DirectoryPlayers } from "../../../components/DirectoryCatalog"
 import { CLUB_SORTS } from "../../../../lib/directoryCatalogParams"
 import { clubText } from "../../../../lib/i18n/clubExperience"
@@ -63,7 +63,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
     <section id={t(locale, "jogadores")} className="directorySection" aria-labelledby="players-title">
       <h2 id="players-title">{t(locale, "Jogadores")}</h2>
       <p>{roster.total} {t(locale, "jogadores com atributos disponíveis · Overall EA decrescente")}</p>
-      <DirectoryPlayers locale={locale} players={roster.players} empty={t(locale, "Nenhum jogador com atributos disponíveis nesta liga.")} />
+      <DirectoryPlayers locale={locale} players={roster.players} catalog={playerCatalogQuery({ page, membershipContext, league: league.slug })} empty={t(locale, "Nenhum jogador com atributos disponíveis nesta liga.")} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação de jogadores da liga")}
         href={(next) => href(next, clubsPage, t(locale, "jogadores"))} />
     </section>

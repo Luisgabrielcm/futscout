@@ -30,6 +30,8 @@ import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
 import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as comparisonNavigation from "../../lib/comparisonNavigation"
+import * as comparisonAttributes from "../../lib/comparisonAttributes"
 import * as clubRating from "../../lib/clubRating"
 import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
 import * as restOfWorldGame from "../../lib/restOfWorldGame"
@@ -162,6 +164,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/browser": i18nBrowser,
       "lib/i18n/clubExperience": clubExperience,
       "lib/connectedNavigation": connectedNavigation,
+      "lib/comparisonNavigation": comparisonNavigation,
+      "lib/comparisonAttributes": comparisonAttributes,
       "lib/clubRating": clubRating,
       "lib/gameCareerClubDirectory": gameCareerClubDirectory,
       "lib/restOfWorldGame": restOfWorldGame,
@@ -219,8 +223,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       readResearchEconomics: async () => new Map(),
     }
     if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
+    if (name.endsWith("/PlayerAlternatives") || name.endsWith("/RealPlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
-    if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
+    if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
     if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))

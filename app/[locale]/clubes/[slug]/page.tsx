@@ -71,7 +71,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <h2 id="roster-title">{t(locale, "Elenco")}</h2>
       <p>{roster.total} {t(locale, "jogadores cadastrados")}</p>
       <SquadSort locale={locale} tab="squad" {...filters} query={context ? new URLSearchParams(playerCatalogQuery({ membershipContext: context, economicContext: context })) : undefined} />
-      <SquadList locale={locale} players={roster.players} />
+      <SquadList locale={locale} players={roster.players} catalog={playerCatalogQuery({ ...filters, currentClub: club.id })} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
     {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/><ClubSelectedCompetition locale={locale} competition={selected} teamId={club.apiFootballId??0}/></section>}

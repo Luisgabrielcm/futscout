@@ -3843,6 +3843,32 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .comparisonSelection a { color: var(--beige); padding: 8px; }
 .comparisonSingle { max-width: 360px; }
 .comparisonNotice { color: var(--beige-light); margin-bottom: 20px; line-height: 1.6; }
+.comparisonTabs, .comparisonSlots { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; padding:0; list-style:none; }
+.comparisonTabs a, .comparisonSlots li { display:inline-flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid var(--border); border-radius:7px; }
+.comparisonTabs a[aria-current="page"] { border-color:var(--green); color:var(--green); }
+.comparisonPicker { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:12px 0; }
+.comparisonPicker .playerSearchField:first-of-type { flex:1 1 200px; }
+.comparisonPicker input, .comparisonPicker select, .comparisonPicker .uiButton { min-height:40px; }
+.comparisonPickerResults { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; padding:0; list-style:none; }
+.comparisonPickerResults a { display:grid; gap:4px; padding:9px; border:1px solid var(--border); border-radius:7px; }
+.comparisonPickerResults span { font-size:12px; }
+.comparisonRadarGrid { display:flex; flex-wrap:wrap; gap:12px; }
+.comparisonRadarGrid:empty { display:none; }
+.comparisonRadar { min-width:0; flex:1 1 300px; max-width:420px; margin:0 auto 14px; }
+.comparisonRadar figcaption { margin-top:10px; text-align:center; }
+.comparisonRadar svg { display:block; width:100%; height:auto; }
+.comparisonRadar ul { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; padding:0; margin:0; list-style:none; }
+.comparisonRadar li { display:flex; align-items:center; gap:5px; font-size:12px; }
+.comparisonRadar li span { width:9px; height:9px; border-radius:50%; }
+.comparisonDetails { margin-top:12px; }
+.comparisonDetails summary { cursor:pointer; padding:8px 0; }
+.comparisonRoleList, .comparisonTacticalList { display:grid; gap:8px; list-style:none; padding:0; margin:0; }
+.comparisonRoleList small { display:block; }
+.comparisonTacticalList li { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px; }
+.comparisonTacticalList img, .comparisonTacticalList svg { width:22px; height:22px; }
+.comparisonAlternativeProfile { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
+.comparisonAlternativeProfile:focus-visible, :is(.comparisonPage, .comparisonAlternatives) a:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+:is(.comparisonPage, .comparisonAlternatives) a:is(:link,:visited,:hover,:active,:focus) { text-decoration:none; }
 .comparisonTable { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--surface); }
 .comparisonTable caption { text-align: left; color: var(--gray); padding: 12px 0; font-size: 13px; }
 .comparisonTable th, .comparisonTable td { padding: 16px; border: 1px solid var(--border); overflow-wrap: anywhere; text-align: center; }

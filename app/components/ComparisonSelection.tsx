@@ -1,20 +1,35 @@
 "use client"
 
-import { t, localizedHref, type LocaleProps } from "../../lib/i18n"
-
-
-import Link from "next/link"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { usePlayerSelections } from "./usePlayerSelections"
-import { playersHref } from "../../lib/playerSelections"
+import { compareHref, type ComparisonContext } from "../../lib/comparisonNavigation"
+import type { Locale } from "../../lib/i18n"
 
-export default function ComparisonSelection({ locale = "pt" }: LocaleProps = {}) {
-  const { slugs, ready, toggle } = usePlayerSelections("comparison")
-  if (!ready || !slugs.length) return null
-  return <aside className="comparisonSelection" aria-label={t(locale, "Seleção local de comparação")}>
-    <strong>{t(locale, "Seleção local (")}{slugs.length}/2)</strong>
-    {slugs.map((slug, index) => <button type="button" key={slug} onClick={() => toggle(slug)}
-      aria-label={t(locale, "removeSelection", { name: slug })} title={slug}>{t(locale, "Remover jogador")}{" "}{index + 1}</button>)}
-    <Link href={localizedHref(locale, playersHref("/comparar", slugs))}>{slugs.length === 2 ? t(locale, "Comparar agora") : t(locale, "Ver seleção")}</Link>
-    <Link href={localizedHref(locale, "/jogadores")}>{t(locale, "Escolher jogadores")}</Link>
-  </aside>
+export default function ComparisonSelection({ locale, players, explicit, context, catalog }: {
+  locale: Locale; players: string[]; explicit: boolean; context: ComparisonContext; catalog: string
+}) {
+  const router = useRouter()
+  const { ready, slugs, replace } = usePlayerSelections("comparison")
+  useEffect(() => {
+    if (!ready || !explicit) return
+    replace(players)
+    try { sessionStorage.setItem("futscout:comparison-view:v1", JSON.stringify({ context, catalog })) }
+    catch { /* URL state is sufficient when storage is unavailable. */ }
+  }, [ready, explicit, players, replace, context, catalog])
+
+  useEffect(() => {
+    if (!ready || explicit || !slugs.length) return
+    let lastContext = context
+    let lastCatalog = catalog
+    if (!catalog && context === "GAME") {
+      try {
+        const previous = JSON.parse(sessionStorage.getItem("futscout:comparison-view:v1") ?? "{}")
+        if (previous.context === "REAL") lastContext = "REAL"
+        if (typeof previous.catalog === "string") lastCatalog = previous.catalog
+      } catch { /* Keep default navigation on malformed or blocked storage. */ }
+    }
+    router.replace(compareHref(locale, slugs, { context: lastContext, catalog: lastCatalog }))
+  }, [ready, explicit, slugs, locale, router, context, catalog])
+  return null
 }

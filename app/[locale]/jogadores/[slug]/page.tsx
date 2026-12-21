@@ -26,7 +26,8 @@ import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
-import SimilarGamePlayers from "../../../components/SimilarGamePlayers"
+import PlayerAlternatives from "../../../components/PlayerAlternatives"
+import { Suspense } from "react"
 import PlayerPositions from "../../../components/PlayerPositions"
 import PlayerFcIq from '../../../components/PlayerFcIq'
 import ProfileAdSlot from "../../../components/ProfileAdSlot"
@@ -97,7 +98,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     {header}
     <EaAvailability availability={player.eaAvailability} locale={locale} />
     <PlayerQuickProfile locale={locale} player={player} />
-    <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
+    <PlayerActions locale={locale} slug={player.slug} name={player.name} catalog={catalogContext} showDislike />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
@@ -129,7 +130,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       {!isGoalkeeper && <ScoutAnalysis locale={locale} player={player} />}
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
-    <SimilarGamePlayers locale={locale} player={player} catalogContext={catalogContext} />
+    <Suspense fallback={null}><PlayerAlternatives locale={locale} reference={player} catalog={catalogContext} /></Suspense>
     <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
     <RecentPlayers locale={locale} current={{ slug: player.slug, name: player.name }} />
   </main>

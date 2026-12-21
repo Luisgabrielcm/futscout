@@ -28,17 +28,17 @@ test('Game FC IQ comparison labels only the player actually bound to the source'
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'SPECIALIZED',roles:[{code:106,position:'LD',name:'Ala atacante',familiarity:'++',assignedFocus:null,evidence:'USER_TRANSCRIBED_VISUAL',rosterVersion:'1199'}],unresolved:[107]}}),selected('b')]}))
   assert.match(html,/fcIqLevel=normal[^>]*>Ala atacante<\/a>/)
   assert.equal((html.match(/fcIqLevel=plusplus/g)??[]).length,1)
-  assert.match(html,/Interpretação parcial/)
+  assert.match(html,/FC IQ · EA FC/)
   assert.doesNotMatch(html,/Sai jogando/)
 })
 
 test('Game comparison distinguishes unavailable, no specialization and withheld conflict, without claiming no basic roles',()=>{
   const empty=renderToStaticMarkup(createElement(Comparison,{players:[selected('a'),selected('b')]}))
-  assert.match(empty,/FC IQ · Game/);assert.equal((empty.match(/especialização tática indisponível/g)??[]).length,2)
+  assert.match(empty,/FC IQ · EA FC/);assert.doesNotMatch(empty,/fcIqLevel=/)
   const states=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{fcIq:{status:'NO_SPECIALIZATION',roles:[],unresolved:[]}}),selected('b',{fcIq:{status:'WITHHELD_CONFLICT',roles:[],unresolved:[]}})]}))
-  assert.match(states,/Sem especialização/);assert.match(states,/funções básicas/);assert.match(states,/retida por conflito/)
+  assert.match(states,/Sem especialização/);assert.match(states,/Identidade em revisão/)
   const real=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{transferContext:'REAL'}),selected('b',{transferContext:'REAL'})]}))
-  assert.doesNotMatch(real,/FC IQ · Game/)
+  assert.match(real,/FC IQ · EA FC/)
 })
 
 function comparePage(players: SelectedPlayer[]) {
@@ -47,7 +47,9 @@ function comparePage(players: SelectedPlayer[]) {
     "next/link": link, "../../components/DirectoryCatalog": { DirectoryNav: () => null },
     "../../components/PlayerCard": card, "../../components/PlayerComparison": Comparison,
     "../../components/ComparisonSelection": () => null,
-    "../../../services/playerSelectionService": { getSelectedPlayers: async (...args: unknown[]) => { calls.push(args); return players } },
+    "../../components/PlayerAlternatives": () => null,
+    "../../../services/playerService": { getPlayers: async () => ({ players: [] }) },
+    "../../../services/playerSelectionService": { getComparisonPlayers: async (...args: unknown[]) => { calls.push(args); return players } },
     "../../../lib/playerSelections": selections,
   })
   return { page, calls }
@@ -56,14 +58,14 @@ function comparePage(players: SelectedPlayer[]) {
 test("comparison empty URL renders selection guidance instead of an empty table", async () => {
   const f = comparePage([])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({}) }))
-  assert.match(html, /Escolha dois jogadores/)
+  assert.match(html, /Buscar jogador/)
   assert.doesNotMatch(html, /<table/)
 })
 
 test("comparison with one player renders the player and asks for the second", async () => {
   const f = comparePage([selected("a")])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({ players: "a" }) }))
-  assert.match(html, /Falta um jogador/)
+  assert.match(html, /Segundo jogador/)
   assert.match(html, /href="\/pt\/jogadores\/a"/)
   assert.doesNotMatch(html, /<table/)
 })
@@ -71,7 +73,7 @@ test("comparison with one player renders the player and asks for the second", as
 test("comparison URL is bounded before the service; two players render a semantic table", async () => {
   const f = comparePage([selected("b"), selected("a")])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({ players: ["b,a,c", "d,e"] }) }))
-  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], 2, "pt"]])
+  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)), [[["b", "a"], "pt", "GAME"]])
   assert.match(html, /<table/)
   assert.match(html, /scope="row"/)
   assert.ok(html.indexOf("Jogador b") < html.indexOf("Jogador a"))
@@ -103,9 +105,10 @@ test("a goalkeeper preserves general fields but suppresses outfield attribute co
   const html = renderToStaticMarkup(createElement(Comparison, {
     players: [selected("a", { attributes }), selected("b", { position: "GOL", attributes })],
   }))
-  assert.match(html, /Atributos de linha não são comparados/)
+  assert.match(html, /Radar de atributos/)
   assert.match(html, /OVR EA/)
-  assert.doesNotMatch(html, />99<|>98<|comparisonHigher/)
+  assert.match(html, />99<\/td><td>—/)
+  assert.doesNotMatch(html, /comparisonHigher/)
 })
 
 test("two goalkeepers compare native skills without inventing missing values", () => {
@@ -123,10 +126,9 @@ test("comparison displays FC27 salary and annual contract, keeping a zero clause
     selected("a", { careerEconomicCells: { salary: { value: "€ 123.456/semana", source: "EA SPORTS FC 27" }, contract: { value: "2029", source: "EA SPORTS FC 27" }, clause: null } }),
     selected("b"),
   ] }))
-  assert.match(html, /123,5K\/semana/)
+  assert.match(html, /123,5K/)
   assert.match(html, /2029/)
-  assert.match(html, /EA SPORTS FC 27/)
-  assert.match(html, /Cláusula de rescisão<\/th><td>Desconhecido<\/td><td>Desconhecido/)
+  assert.match(html, /Cláusula de rescisão<\/th><td class="economicValue">—<\/td><td class="economicValue">—/)
   assert.doesNotMatch(html, /comparisonHigher/)
 })
 
@@ -135,20 +137,18 @@ test("comparison distinguishes Plus and source-bound styles without declaring an
     { id: "unmapped-test", name: "Validated style", level: "plus", sourceSnapshot: { edition: "FC27", rosterVersion: "1199", rosterDate: null } },
   ] }), selected("b")] }))
   assert.match(html, /PlayStyle\+/)
-  assert.match(html, /Fonte: FC27 · elenco 1199/)
-  assert.match(html, /PlayStyles ainda não confirmados/)
+  assert.match(html, /PlayStyles · EA FC/)
+  assert.doesNotMatch(html, /Sem PlayStyles/)
 })
 
 test('comparison preserves confirmed visual absence separately from unknown PlayStyles',()=>{
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'UNKNOWN'}})]}))
-  assert.match(html,/ausência visual confirmada pelo usuário/);assert.match(html,/PlayStyles ainda não confirmados/)
+  assert.match(html,/<td>Sem PlayStyles<\/td><td>—<\/td>/)
 })
 
 test('comparison explicitly distinguishes observed absence from a baseline pattern inference',()=>{
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'NONE_INFERRED',basis:'VISUAL_PATTERN_1199'}})]}))
-  assert.match(html,/ausência visual confirmada pelo usuário/)
-  assert.match(html,/ausência inferida por combinação de flags validada visualmente/)
-  assert.match(html,/jogador não conferido individualmente/)
+  assert.match(html,/<td>Sem PlayStyles<\/td><td>Nenhum identificado<\/td>/)
 })
 
 function favoritesView(slugs: string[], ready = true) {
@@ -308,7 +308,7 @@ test("comparison buttons fill two slots, expose shared URL and reject a third un
   buttons(f.render("a"))[1].props.onClick?.()
   buttons(f.render("b"))[1].props.onClick?.()
   assert.equal(f.values.get(selections.COMPARISON_KEY), '["a","b"]')
-  assert.match(renderToStaticMarkup(f.render("b")), /href="\/pt\/comparar\?players=a,b"/)
+  assert.match(renderToStaticMarkup(f.render("b")), /href="\/pt\/comparar\?players=a%2Cb&amp;context=GAME"/)
   buttons(f.render("c"))[1].props.onClick?.()
   assert.match(renderToStaticMarkup(f.render("c")), /Seleção cheia/)
   assert.equal(f.values.get(selections.COMPARISON_KEY), '["a","b"]')

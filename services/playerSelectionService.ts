@@ -24,6 +24,9 @@ import { zeroGameSalary } from "../lib/publicEconomicOverlay"
 import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView } from "../lib/fc27Economics"
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
 import { zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
+import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
+import { realGameEconomicReference } from "../lib/realEconomicGameFallback"
+import type { ComparisonContext } from "../lib/comparisonNavigation"
 
 export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
   const slugs = normalizePlayerSlugs(input, limit)
@@ -36,7 +39,7 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
       imageUrl: true, officialOverall: true, dynamicOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
       economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, slug: true, league: { select: { id: true, name: true } } } },
-      attributes: { select: { pace: true, shooting: true, passing: true, dribbling: true, defending: true, physical: true } },
+      attributes: true,
       goalkeeperAttributes: { select: { diving: true, handling: true, kicking: true, positioning: true, reflexes: true } },
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
     },
@@ -84,6 +87,9 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
     const market = readEconomicMarketValue(row)
     return [{
       id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: game?.position ?? row.position,
+      individualAttributes: (game?.position ?? row.position) === "GOL" ? undefined :
+        game?.gameAttributesAuthoritative ? game.attributes :
+        { ...Object.fromEntries(Object.entries(row.attributes ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === "number")), ...game?.attributes },
       fcIq: readFcIq(row, 'GAME'),
       playStyleAvailability: readPlayStyleAvailability(row, 'GAME'),
       ...(native.has(row.externalId ?? "") ? { clubContexts: native.get(row.externalId!) } : {}),
@@ -126,5 +132,38 @@ export async function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVOR
           clubImageUrl: selectedClub?.imageUrl ?? null } : game.gameFreeAgent ? { club: null, clubAsset: null } : {})
       } : { attributes: row.attributes, goalkeeperAttributes: row.goalkeeperAttributes, playStyles: mapPlayStyles(row.playStyles ?? []) }),
     }]
+  })
+}
+
+export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
+  const game = await getSelectedPlayers(slugs, 2, locale)
+  if (context === "GAME" || !game.length) return game
+  const { getPlayers } = await import("./playerService")
+  const { players } = await getPlayers({ membershipContext: "REAL", pageSize: game.length },
+    { publicSearch: true, locale, playerIds: game.map(player => player.id) })
+  const rows = new Map(players.map(player => [player.id, player]))
+  return game.map(player => {
+    const real = rows.get(player.id)
+    const career = { ...real?.careerEconomicCells }
+    if (real && !confirmedEconomicFreeAgent(real, "REAL") && real.transferContexts?.real?.clubState !== "RETIRED" &&
+      real.clubContexts?.real?.status !== "RETIRED" && player.gameRosterMembership === "CLUB") {
+      for (const field of ["salary", "contract", "clause"] as const) {
+        if (!career[field]) {
+          const cell = player.careerEconomicCells?.[field]
+          if (cell) career[field] = realGameEconomicReference(cell, locale) ?? undefined
+        }
+      }
+    }
+    return { ...player,
+      ...(real ? { name: real.name, nationality: real.nationality, age: real.age, image: real.image } : {}),
+      transferContext: "REAL", transferContexts: real?.transferContexts, clubContexts: real?.clubContexts,
+      club: real?.club?.name ?? null, clubAsset: real?.club?.asset ?? null, clubSlug: real?.club?.slug ?? null,
+      clubImageUrl: real?.club?.imageUrl ?? null, clubShirtNumber: real?.clubShirtNumber,
+      league: real?.league ?? null, leagueAsset: real?.leagueAsset ?? null,
+      marketValue: real?.marketValue ?? null, marketValueReadState: real?.marketValueReadState,
+      reviewedRealMarket: real?.reviewedRealMarket,
+      gameMarketReference: undefined, wage: undefined, gameSalaryZero: undefined,
+      careerEconomicCells: career,
+    }
   })
 }

@@ -33,5 +33,7 @@ export type SelectedPlayer = {
   marketCurrency?: string | null
   economicMarketValue?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["economicMarketValue"]
   marketValueReadState?: ReturnType<typeof import("../lib/economicData/read").readEconomicMarketValue>["marketValueReadState"]
+  individualAttributes?: Readonly<Record<string, number | null>>
+  reviewedRealMarket?: import("../lib/fc27Economics").EconomicCell
   attributes: Record<ComparisonAttribute, number | null> | null
 }

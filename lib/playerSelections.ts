@@ -55,22 +55,27 @@ export function createPlayerSelectionStore(
     catch { return "[]" }
   }
   function notify() { listeners.forEach((listener) => listener()) }
+  function persist(slugs: string[]) {
+    const next = JSON.stringify(slugs)
+    if (next === getSnapshot()) return true
+    let persisted = false
+    try {
+      const target = storage()
+      if (target) { target.setItem(key, next); persisted = true }
+    } catch { /* Keep the selection in memory. */ }
+    fallback = persisted ? null : next
+    notify()
+    return persisted
+  }
   return {
     getSnapshot,
+    replace: (slugs: unknown) => persist(normalizePlayerSlugs(slugs, limit)),
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
     notify,
     toggle(slug: string) {
       const result = togglePlayer(parseStoredPlayers(getSnapshot(), limit), slug, limit)
       if (result.status === "full" || result.status === "invalid") return { ...result, persisted: false }
-      const next = JSON.stringify(result.slugs)
-      let persisted = false
-      try {
-        const target = storage()
-        if (target) { target.setItem(key, next); persisted = true }
-      } catch { /* Session fallback below; never fail the interaction. */ }
-      fallback = persisted ? null : next
-      notify()
-      return { ...result, persisted }
+      return { ...result, persisted: persist(result.slugs) }
     },
   }
 }

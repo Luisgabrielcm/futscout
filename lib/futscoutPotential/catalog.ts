@@ -67,8 +67,8 @@ export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN
 export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const marketSelection = selection ?? (scope?.publicSearch && valueOrder ? selectedEaCatalog() : null)
-  const currentMarket = scope?.publicSearch && valueOrder && marketSelection ? Prisma.sql`COALESCE(${marketValueSql},
+  const joinedSelection = selection ?? (scope?.publicSearch && (valueOrder || params.playStyle) ? selectedEaCatalog() : null)
+  const currentMarket = scope?.publicSearch && valueOrder && joinedSelection ? Prisma.sql`COALESCE(${marketValueSql},
     CASE WHEN NOT EXISTS (SELECT 1 FROM "PlayerEconomicCurrent" current_market WHERE current_market."playerId"=p.id
       AND current_market.field='MARKET_VALUE') THEN sel."gameMarketEur" END)` : marketValueSql
   const market = selection ? Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${currentMarket} END`
@@ -125,8 +125,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.playStyle) {
     const legacyMatch = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerPlayStyle" ps JOIN "PlayStyle" s ON s.id=ps."playStyleId"
       WHERE ps."playerId"=p.id AND s.code=${params.playStyle}${params.playStyleLevel ? Prisma.sql` AND ps.level=${params.playStyleLevel}` : Prisma.empty})`
-    if (selection) {
-      const nativeMatches = Object.values(selection.players).filter(row => selectedGameStyles(row)?.some(style =>
+    if (joinedSelection) {
+      const nativeMatches = Object.values(joinedSelection.players).filter(row => selectedGameStyles(row)?.some(style =>
         style.id === params.playStyle && (!params.playStyleLevel || style.level === params.playStyleLevel))).map(row => row.playerId)
       conditions.push(Prisma.sql`CASE WHEN sel."nativeStyles" THEN p.id=ANY(${nativeMatches}::text[])
         ELSE (sel.styles IS NULL OR sel.styles='UNCHANGED') AND ${legacyMatch} END`)
@@ -156,7 +156,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
-    ${marketSelection ? selectedCatalogueJoin(marketSelection) : Prisma.empty}
+    ${joinedSelection ? selectedCatalogueJoin(joinedSelection) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}

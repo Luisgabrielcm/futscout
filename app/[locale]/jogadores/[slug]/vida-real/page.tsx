@@ -1,4 +1,7 @@
 import Link from "next/link"
+import { Suspense } from "react"
+import PlayerActions from "../../../../components/PlayerActions"
+import RealPlayerAlternatives from "../../../../components/RealPlayerAlternatives"
 import { notFound } from "next/navigation"
 import { t } from "../../../../../lib/i18n"
 import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from "../../../../../lib/connectedNavigation"
@@ -39,12 +42,14 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     {publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}
+    <PlayerActions locale={locale} slug={slug} name={player.name} context="REAL" catalog={catalogContext} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <PlayerRealTeams locale={locale} player={player} />
     <PlayerRealHistory locale={locale} section="summary" />
     <PlayerSeasonStatistics locale={locale} rows={publicSeasonStatistics(player.statistics ?? [])} />
     <PlayerRealHistory locale={locale} section="trophies" />
     <PlayerRealHistory locale={locale} section="transfers" />
+    <Suspense fallback={null}><RealPlayerAlternatives locale={locale} slug={slug} catalog={catalogContext} /></Suspense>
   </main>
 }
 

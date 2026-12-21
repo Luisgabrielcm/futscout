@@ -1,0 +1,96 @@
+import "server-only"
+import type { Locale } from "../lib/i18n"
+import { type AlternativeMode, type ComparisonContext } from "../lib/comparisonNavigation"
+import { tacticalDistance } from "../lib/playerSimilarity"
+import { explicitPlayStyle, FC27_TRAIT_FIELDS } from "../lib/fc27PlayStyleSemantics"
+import playStyleMasks from "../lib/fc27OfficialPlayStyleMasks.json"
+import { selectedEaCatalog, type SelectedEaRow } from "../lib/selectedEaCatalog.server"
+import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
+import { gameMarketReferenceEur } from "../lib/realEconomicGameFallback"
+import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
+import { getPlayers } from "./playerService"
+import type { Player } from "../types/player"
+
+type Reference = Pick<Player, "id" | "age" | "potential" | "marketValue"> & {
+  marketValueReadState?: Player["marketValueReadState"]
+}
+const approvedMasks = FC27_TRAIT_FIELDS.map(field => playStyleMasks.map(explicitPlayStyle)
+  .reduce((mask, style) => style.field === field ? mask | style.mask : mask, 0))
+const profiles = new WeakMap<object, Map<string, SelectedEaRow>>()
+
+function currentRows() {
+  const selection = selectedEaCatalog()
+  if (!selection) return new Map<string, SelectedEaRow>()
+  const cached = profiles.get(selection)
+  if (cached) return cached
+  const index = new Map(Object.values(selection.players).map(row => [row.playerId, row]))
+  profiles.set(selection, index)
+  return index
+}
+
+function features(row: SelectedEaRow) {
+  return {
+    id: row.playerId, position: row.position ?? "", secondaryPositions: row.positions,
+    overall: row.overall ?? 0, attributes: row.attributes, roles: row.roles, traits: row.gameTraitFlags?.map((value, index) => value & approvedMasks[index]),
+    height: row.height, weight: row.weight,
+  }
+}
+
+export function alternativeMarketEur(player: Reference, context: ComparisonContext, row?: SelectedEaRow) {
+  if (player.marketValue !== null) return player.marketValue
+  return context === "GAME" && row && player.marketValueReadState === "MISSING_CURRENT" ? gameMarketReferenceEur(row) : undefined
+}
+
+export async function getPlayerAlternatives(reference: Reference, locale: Locale, context: ComparisonContext, mode: AlternativeMode) {
+  const indexed = currentRows()
+  const original = indexed.get(reference.id)
+  if (!original?.position || original.overall === null) return []
+  const source = features(original)
+  const distances = new Map<string, number>()
+  for (const row of indexed.values()) {
+    if (!row.available || row.overall === null || Math.abs(row.overall - source.overall) > 14) continue
+    if (mode === "free" && context === "GAME" && !row.gameFreeAgent) continue
+    if (mode === "potential" && (row.potential === null || reference.potential === null || row.potential <= reference.potential)) continue
+    if (mode === "younger") {
+      if (reference.age === null) continue
+      const born = context === "GAME" ? row.gameBirthDate ?? row.birthDate : row.birthDate
+      const cutoff = new Date()
+      cutoff.setUTCFullYear(cutoff.getUTCFullYear() - reference.age)
+      if (born <= cutoff.toISOString().slice(0, 10)) continue
+    }
+    const distance = tacticalDistance(source, features(row))
+    if (distance !== null) distances.set(row.playerId, distance)
+  }
+  const price = alternativeMarketEur(reference, context, original)
+  if (mode === "cheaper" && (!price || price < 0)) return []
+  const ids = [...distances.keys()].sort((a,b) => distances.get(a)! - distances.get(b)! || a.localeCompare(b))
+  const query = async (playerIds: string[], position?: Player["position"]) => {
+    if (!playerIds.length) return []
+    const { players } = await getPlayers({ membershipContext: context, position, pageSize: playerIds.length,
+      clubState: mode === "free" ? "FREE_AGENT" : undefined }, { locale, publicSearch: true, playerIds, skipEconomics: true })
+    return players
+  }
+  let candidates: Player[]
+  if (mode === "free" && context === "REAL") {
+    const position = parsePlayerCatalogParams({ position: original.position }).position
+    const { players } = await getPlayers({ membershipContext: context, position, clubState: "FREE_AGENT", pageSize: 60 },
+      { locale, publicSearch: true, skipEconomics: true })
+    candidates = players
+  } else {
+    candidates = await query(ids.slice(0, mode === "similar" ? 12 : 60))
+  }
+  return candidates.map(player => {
+    const row = indexed.get(player.id)
+    return row ? { ...player, position: row.position ?? player.position, secondaryPositions: row.positions,
+      baseOverall: row.overall ?? player.baseOverall, potential: row.potential ?? player.potential } : player
+  }).filter(player => {
+    if (!distances.has(player.id)) return false
+    if (mode === "cheaper") {
+      const amount = alternativeMarketEur(player, context, indexed.get(player.id))
+      return amount !== undefined && amount < price!
+    }
+    if (mode === "younger") return reference.age !== null && player.age !== null && player.age < reference.age
+    if (mode === "free") return confirmedEconomicFreeAgent(player, context)
+    return true
+  }).sort((a,b) => distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)).slice(0, 8)
+}

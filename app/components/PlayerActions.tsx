@@ -1,15 +1,16 @@
 "use client"
 
-import { t, localizedHref, type Locale } from "../../lib/i18n"
+import { t, type Locale } from "../../lib/i18n"
 
 
 import Link from "next/link"
 import { useState } from "react"
 import { usePlayerSelections } from "./usePlayerSelections"
-import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
+import { FAVORITES_LIMIT } from "../../lib/playerSelections"
+import { compareHref, type ComparisonContext } from "../../lib/comparisonNavigation"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
 
-export default function PlayerActions({ locale = "pt", slug, name, showDislike = false }: { locale?: Locale; slug: string; name: string; showDislike?: boolean }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, context = "GAME", catalog, comparisonOnly = false }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; context?: ComparisonContext; catalog?: string; comparisonOnly?: boolean }) {
   const favorites = usePlayerSelections("favorites")
   const comparison = usePlayerSelections("comparison")
   const dislikes = usePlayerSelections("dislikes")
@@ -32,11 +33,11 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   }
   return <div className="playerActions">
     <div className="playerActionButtons">
-      <button type="button" disabled={!favorites.ready} aria-pressed={favorite}
+      {!comparisonOnly && <button type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
         title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")} onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
-      </button>
+      </button>}
       <button type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
@@ -55,7 +56,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
-    {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))} data-growth-event="compare_open">
+    {comparison.slugs.length > 0 && <Link href={compareHref(locale, comparison.slugs, { context, catalog })} data-growth-event="compare_open">
       {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}
     </Link>}
     <span className="playerActionFeedback" role="status">{message}</span>

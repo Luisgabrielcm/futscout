@@ -48,5 +48,5 @@ export function usePlayerSelections(kind: keyof typeof stores) {
   const snapshot = useSyncExternalStore(subscriptions[kind], stores[kind].getSnapshot, serverSnapshot)
   const ready = useSyncExternalStore(subscriptions[kind], clientReady, serverReady)
   const slugs = useMemo(() => parseStoredPlayers(snapshot, kind === "comparison" ? 2 : FAVORITES_LIMIT), [snapshot, kind])
-  return { slugs, ready, toggle: stores[kind].toggle }
+  return { slugs, ready, toggle: stores[kind].toggle, replace: stores[kind].replace }
 }
