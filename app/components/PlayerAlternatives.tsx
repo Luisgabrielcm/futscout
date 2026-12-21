@@ -7,6 +7,7 @@ import { getPlayerAlternatives } from "../../services/playerAlternatives.server"
 import type { Player } from "../../types/player"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import PlayerImage from "./PlayerImage"
+import PlayerActions from "./PlayerActions"
 
 const labels = {
   similar: ["Semelhantes", "Similar"],
@@ -33,8 +34,6 @@ export default async function PlayerAlternatives({ reference, locale, context = 
     {players.length ? <ul className="similarPlayersStrip">
       {players.map(player => {
         const profile = playerProfileHref(locale, player.slug, catalog, context === "REAL" ? "real" : "ea")
-        const compare = compareHref(locale, selection ? replaceComparisonPlayer(selection, 1 - slot, player.slug) : [reference.slug, player.slug],
-          { context, catalog, alternatives: mode, slot, query })
         return <li key={player.id} className="similarPlayer">
           <Link href={profile} prefetch={false} className="comparisonAlternativeProfile">
             <PlayerImage locale={locale} src={player.image} alt="" fallbackText="" width={48} height={48}
@@ -49,8 +48,10 @@ export default async function PlayerAlternatives({ reference, locale, context = 
             {mode === "cheaper" && <div><dt>{language ? "Value" : "Valor"}</dt><dd>{formatCompactCurrency(
               player.marketValue ?? player.gameMarketReference?.value ?? "—", locale)}</dd></div>}
           </dl>
-          {!current.includes(player.slug) && <Link prefetch={false} className="similarPlayerCta" href={compare}
-            aria-label={`${language ? "Compare" : "Comparar"} ${player.name}`}>{language ? "Compare" : "Comparar"} <span aria-hidden="true">→</span></Link>}
+          {selection ? !selection.includes(player.slug) && <Link prefetch={false} className="similarPlayerCta"
+            href={compareHref(locale, replaceComparisonPlayer(selection, 1 - slot, player.slug), { context, catalog, alternatives: mode, slot, query })}
+            aria-label={`${language ? "Compare" : "Comparar"} ${player.name}`}>{language ? "Compare" : "Comparar"} <span aria-hidden="true">→</span></Link>
+            : <div className="similarPlayerCta"><PlayerActions locale={locale} slug={player.slug} name={player.name} comparisonOnly showLists={false} /></div>}
         </li>
       })}
     </ul> : selection && <p className="playersEmpty">{language ? "No alternatives found" : "Nenhuma alternativa encontrada"}</p>}

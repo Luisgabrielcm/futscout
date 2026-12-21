@@ -4,7 +4,8 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { scoutWorkspace, useScoutWorkspace } from "./useScoutWorkspace"
-import { parseWorkspace, resumeWorkspaceArea, type WorkspaceArea } from "../../lib/scoutWorkspace"
+import { parseWorkspace, resumeWorkspaceArea, workspaceRoute, type WorkspaceArea } from "../../lib/scoutWorkspace"
+import { playerCatalogContext } from "../../lib/connectedNavigation"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { parseRecentPlayers, RECENT_PLAYERS_KEY } from "../../lib/recentPlayers"
 import { t, localizedHref, localeTags, type LocaleProps } from "../../lib/i18n"
@@ -38,12 +39,19 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
 
   function destination(path: string) {
     if (path === "/") return localizedHref(locale,path)
-    const route = resumeWorkspaceArea(workspace,path as WorkspaceArea)
-    if (path !== "/comparar" || !comparison.ready) return localizedHref(locale,route)
+    if (path !== "/comparar") return localizedHref(locale,resumeWorkspaceArea(workspace,path as WorkspaceArea))
+    const currentRoute = workspaceRoute(pathname + "?" + query)
+    const context = currentRoute?.context ?? workspace.context
+    const scopedWorkspace = { ...workspace, context }
+    const route = currentRoute?.area === "/comparar" ? currentRoute.href : resumeWorkspaceArea(scopedWorkspace,path)
     const url = new URL(route,"https://futscout.invalid")
-    if (comparison.slugs.length || url.searchParams.has("players")) url.searchParams.set("players",comparison.slugs.join(","))
-    if (!url.searchParams.has("catalog")) {
-      const search = resumeWorkspaceArea(workspace,"/jogadores").split("?")[1]
+    url.searchParams.set("context",context)
+    if (comparison.ready && (comparison.slugs.length || url.searchParams.has("players"))) url.searchParams.set("players",comparison.slugs.join(","))
+    const currentCatalog = currentRoute?.area === "/jogadores" && currentRoute.root
+      ? playerCatalogContext(query) : playerCatalogContext(new URLSearchParams(query).get("catalog"))
+    if (currentCatalog) url.searchParams.set("catalog",currentCatalog)
+    else if (!url.searchParams.has("catalog")) {
+      const search = resumeWorkspaceArea(scopedWorkspace,"/jogadores").split("?")[1]
       if (search) url.searchParams.set("catalog",search)
     }
     return localizedHref(locale,url.pathname + url.search)
@@ -83,6 +91,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         const href = localizedHref(locale, path)
         const active = path === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
         return <Link key={href} href={destination(path)} aria-current={active ? "page" : undefined}
+          data-growth-event={path === "/comparar" && comparison.slugs.length === 2 ? "compare_open" : undefined}
           onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
       })}
       <Link href={localizedHref(locale,"/historico")}

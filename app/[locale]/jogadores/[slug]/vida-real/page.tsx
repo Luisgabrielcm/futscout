@@ -42,7 +42,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     {publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}
-    <PlayerActions locale={locale} slug={slug} name={player.name} context="REAL" catalog={catalogContext} />
+    <PlayerActions locale={locale} slug={slug} name={player.name} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <PlayerRealTeams locale={locale} player={player} />
     <PlayerRealHistory locale={locale} section="summary" />

@@ -105,7 +105,7 @@ export function SquadList({ locale, players, catalog }: { locale: Locale; player
       </Link>
       <div className="clubSquadContext">
         {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
-        <PlayerActions locale={locale} slug={player.slug} name={player.name} context={player.transferContext} catalog={catalog} comparisonOnly />
+        <PlayerActions locale={locale} slug={player.slug} name={player.name} comparisonOnly />
         {player.nationality && <CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} navigation={player.transferContext ?? "GAME"} />}
         <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position, membershipContext: player.transferContext, economicContext: player.transferContext })}>{displayPosition(position, locale)}</Link>)}</span>
       </div>

@@ -3,15 +3,13 @@
 import { t, type Locale } from "../../lib/i18n"
 
 
-import Link from "next/link"
 import { useState } from "react"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
-import { compareHref, type ComparisonContext } from "../../lib/comparisonNavigation"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
 
-export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, context = "GAME", catalog, comparisonOnly = false }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; context?: ComparisonContext; catalog?: string; comparisonOnly?: boolean }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean }) {
   const favorites = usePlayerSelections("favorites")
   const comparison = usePlayerSelections("comparison")
   const dislikes = usePlayerSelections("dislikes")
@@ -44,7 +42,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
-      <PlayerFavoriteLists locale={locale} slug={slug} name={name} />
+      {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)
@@ -58,9 +56,6 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
-    {comparison.slugs.length > 0 && <Link href={compareHref(locale, comparison.slugs, { context, catalog })} data-growth-event="compare_open">
-      {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}
-    </Link>}
     <span className="playerActionFeedback" role="status">{message}</span>
   </div>
 }

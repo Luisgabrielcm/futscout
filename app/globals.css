@@ -4456,6 +4456,7 @@ a[href] { text-decoration: none; cursor: pointer; }
 }
 .gameProfile .similarPlayer :is(.similarPlayerName, .similarPlayerPositions, dl, .similarPlayerCta) { grid-column: 2; }
 .similarPlayerCta { font-size: .75rem; color: var(--green); }
+.similarPlayerCta .playerActions { margin-bottom: 0; }
 @media (max-width: 720px) {
   .gameAttributeGroups { grid-template-columns: minmax(0, 1fr); }
   .gameAttributeGroups > div + div { padding-inline-start: 0; border-inline-start: 0; }

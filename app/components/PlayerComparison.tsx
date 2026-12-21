@@ -121,7 +121,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
     </details>}
     <div className="comparisonActionGrid">
       {players.map(player => <section key={player.id} aria-label={t(locale, "actionsFor", { name: player.name })}>
-        <h2>{player.name}</h2><PlayerActions locale={locale} slug={player.slug} name={player.name} context={context} catalog={catalog} />
+        <h2>{player.name}</h2><PlayerActions locale={locale} slug={player.slug} name={player.name} />
       </section>)}
     </div>
   </section>

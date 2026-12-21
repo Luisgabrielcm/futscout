@@ -96,7 +96,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     {header}
     <EaAvailability availability={player.eaAvailability} locale={locale} />
     <PlayerQuickProfile locale={locale} player={player} />
-    <PlayerActions locale={locale} slug={player.slug} name={player.name} catalog={catalogContext} showDislike />
+    <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
