@@ -19,7 +19,11 @@ if (previewSchema && (!readOnly || previewSchema !== "squad1199_release_20261211
 const localPoolOptions = localReadPoolOptions()
 const runtimeConnection = readOnly ? previewPooledConnectionString(connectionString) : connectionString
 const localPool = localReadVerifiedPool(runtimeConnection)
-const officialAdapter = new PrismaPg(localPool ?? { connectionString: runtimeConnection }, {
+const officialAdapter = new PrismaPg(localPool ?? {
+  connectionString: runtimeConnection,
+  // Bound acquisition on the pooled runtime URL when the database is unreachable.
+  connectionTimeoutMillis: 8_000,
+}, {
   ...(previewSchema ? {schema:previewSchema} : {}), ...(localPool ? {disposeExternalPool:true} : {}),
 })
 const diagnosticAdapter = localReadPoolDiagnostics(officialAdapter, connectionString)
@@ -37,7 +41,7 @@ export const prisma =
     adapter,
   })
 
-if (process.env.NODE_ENV !== "production" || (readOnly && localPoolOptions.max !== undefined)) {
+if (!readOnly || process.env.NODE_ENV !== "production" || localPoolOptions.max !== undefined) {
   if (readOnly) globalForPrisma.prismaReadOnly = prisma
   else globalForPrisma.prisma = prisma
 }

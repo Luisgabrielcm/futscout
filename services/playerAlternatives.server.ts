@@ -17,6 +17,7 @@ type Reference = Pick<Player, "id" | "age" | "potential" | "marketValue"> & {
 const approvedMasks = FC27_TRAIT_FIELDS.map(field => playStyleMasks.map(explicitPlayStyle)
   .reduce((mask, style) => style.field === field ? mask | style.mask : mask, 0))
 const profiles = new WeakMap<object, Map<string, SelectedEaRow>>()
+const scoreIndexes = new WeakMap<Map<string, SelectedEaRow>, Map<string, Map<string, number>>>()
 
 function currentRows() {
   const selection = selectedEaCatalog()
@@ -41,28 +42,44 @@ export function alternativeMarketEur(player: Reference, context: ComparisonConte
   return context === "GAME" && row && player.marketValueReadState === "MISSING_CURRENT" ? gameMarketReferenceEur(row) : undefined
 }
 
+function tacticalScores(indexed: Map<string, SelectedEaRow>, original: SelectedEaRow) {
+  let cache = scoreIndexes.get(indexed)
+  if (!cache) scoreIndexes.set(indexed, cache = new Map())
+  const saved = cache.get(original.playerId)
+  if (saved) return saved
+  const source = features(original)
+  const scores = new Map<string, number>()
+  for (const row of indexed.values()) {
+    if (!row.available || row.overall === null || Math.abs(row.overall - source.overall) > 14) continue
+    const distance = tacticalDistance(source, features(row))
+    if (distance !== null) scores.set(row.playerId, distance)
+  }
+  if (cache.size >= 24) cache.delete(cache.keys().next().value!)
+  cache.set(original.playerId, scores)
+  return scores
+}
+
 export async function getPlayerAlternatives(reference: Reference, locale: Locale, context: ComparisonContext, mode: AlternativeMode) {
   const indexed = currentRows()
   const original = indexed.get(reference.id)
   if (!original?.position || original.overall === null) return []
-  const source = features(original)
+  const price = alternativeMarketEur(reference, context, original)
+  if (mode === "cheaper" && (!price || price < 0)) return []
+  if (mode === "younger" && reference.age === null) return []
+  const cutoff = new Date()
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - (reference.age ?? 0))
+  const cutoffDate = cutoff.toISOString().slice(0, 10)
   const distances = new Map<string, number>()
-  for (const row of indexed.values()) {
-    if (!row.available || row.overall === null || Math.abs(row.overall - source.overall) > 14) continue
+  for (const [id, distance] of tacticalScores(indexed, original)) {
+    const row = indexed.get(id)!
     if (mode === "free" && context === "GAME" && !row.gameFreeAgent) continue
     if (mode === "potential" && (row.potential === null || reference.potential === null || row.potential <= reference.potential)) continue
     if (mode === "younger") {
-      if (reference.age === null) continue
       const born = context === "GAME" ? row.gameBirthDate ?? row.birthDate : row.birthDate
-      const cutoff = new Date()
-      cutoff.setUTCFullYear(cutoff.getUTCFullYear() - reference.age)
-      if (born <= cutoff.toISOString().slice(0, 10)) continue
+      if (born <= cutoffDate) continue
     }
-    const distance = tacticalDistance(source, features(row))
-    if (distance !== null) distances.set(row.playerId, distance)
+    distances.set(id, distance)
   }
-  const price = alternativeMarketEur(reference, context, original)
-  if (mode === "cheaper" && (!price || price < 0)) return []
   const ids = [...distances.keys()].sort((a,b) => distances.get(a)! - distances.get(b)! || a.localeCompare(b))
   const query = async (playerIds: string[], position?: Player["position"]) => {
     if (!playerIds.length) return []

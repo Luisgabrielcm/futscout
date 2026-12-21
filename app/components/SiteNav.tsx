@@ -98,7 +98,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
       {links.map(([path, label]) => {
         const href = localizedHref(locale, path)
         const active = path === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
-        return <Link key={href} href={destination(path)} aria-current={active ? "page" : undefined}
+        return <Link key={href} href={destination(path)} prefetch={false} aria-current={active ? "page" : undefined}
           className={path === "/comparar" ? "siteNavCompareLink" : undefined}
           data-growth-event={path === "/comparar" && comparisonReady ? "compare_open" : undefined}
           onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
@@ -107,10 +107,10 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         aria-current={pathname === localizedHref(locale,"/historico") ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "en" ? "History" : "Histórico"}</Link>
       <span className="siteNavUnavailable">{t(locale, "Scout IA")} <small>{t(locale, "Em breve")}</small></span>
-      <Link href={destination("/selecoes")}
+      <Link href={destination("/selecoes")} prefetch={false}
         aria-current={pathname === localizedHref(locale, "/selecoes") || pathname.startsWith(`${localizedHref(locale, "/selecoes")}/`) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{clubText(locale, "countries")}</Link>
-      {nationalTeamsEnabled && <Link href={destination("/selecoes-nacionais")}
+      {nationalTeamsEnabled && <Link href={destination("/selecoes-nacionais")} prefetch={false}
         aria-current={pathname.startsWith(localizedHref(locale, "/selecoes-nacionais")) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "pt" ? "Seleções" : "National teams"}</Link>}
       <span className="siteNavUnavailable">{t(locale, "Elencos")} <small>{t(locale, "Em breve")}</small></span>

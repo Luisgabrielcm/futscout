@@ -89,6 +89,7 @@ export default function PlayerHeader({ locale = "pt",
           <PlayerImage locale={locale}
             src={player.image}
             alt={player.name}
+            loading="eager"
           />
         </div>
 

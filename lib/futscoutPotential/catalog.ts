@@ -27,30 +27,44 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 
 // SQL pagination handles derived potential and the to-many economic current relation.
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
-let scalarCache: { selection: ReturnType<typeof selectedEaCatalog>; catalog: string; clubs: string } | undefined
+type Catalogue = NonNullable<ReturnType<typeof selectedEaCatalog>>
+type CataloguePlayer = Catalogue["players"][string]
+let scalarCache: { selection: Catalogue; catalog?: string; clubs?: string; ids?: Map<string, [string, CataloguePlayer]> } | undefined
 
-function selectionScalars(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>) {
-  if (scalarCache?.selection === selection) return scalarCache
-  // Keep field names short on the wire and omit columns that club ratings never read.
-  const entries = Object.entries(selection.players)
-  const clubs = entries.map(([eaId, row]) => ({
+function clubScalar([eaId, row]: [string, CataloguePlayer]) {
+  return {
     e: eaId, i: row.playerId, b: row.birthDate, a: row.available, o: row.overall,
     p: row.position, c: row.club?.eaId, f: row.gameFreeAgent ?? false,
-  }))
-  const catalog = entries.map(([, row], index) => ({
-    ...clubs[index], u: row.potential, s: row.positions, t: row.playStyles, n: row.gameName,
+  }
+}
+function catalogueScalar(entry: [string, CataloguePlayer]) {
+  const [, row] = entry
+  return {
+    ...clubScalar(entry), u: row.potential, s: row.positions, t: row.playStyles, n: row.gameName,
     g: row.gameNationality, d: row.gameBirthDate, h: row.gameAttributesAuthoritative ?? false,
     m: row.gameLoan === undefined ? undefined : row.gameLoan !== null, r: gameMarketReferenceEur(row),
     j: row.gameTraitFlags !== undefined, k: row.gameNationalTeams?.map(team => team.eaTeamId),
     v: row.attributes.pace, w: row.attributes.shooting, x: row.attributes.passing,
     y: row.attributes.dribbling, z: row.attributes.defending, q: row.attributes.physical,
-  }))
-  scalarCache = { selection, catalog: JSON.stringify(catalog), clubs: JSON.stringify(clubs) }
-  return scalarCache
+  }
+}
+function selectionScalars(selection: Catalogue, projection: "catalog" | "clubs", playerIds?: readonly string[]) {
+  if (scalarCache?.selection !== selection) scalarCache = { selection }
+  const encode = projection === "clubs" ? clubScalar : catalogueScalar
+  if (playerIds && playerIds.length <= 256) {
+    const ids = scalarCache.ids ??= new Map(Object.entries(selection.players).map(entry => [entry[1].playerId, entry]))
+    return JSON.stringify([...new Set(playerIds)].flatMap(id => {
+      const entry = ids.get(id)
+      return entry ? [encode(entry)] : []
+    }))
+  }
+  return scalarCache[projection] ??= JSON.stringify(Object.entries(selection.players).map(encode))
 }
 
-export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof selectedEaCatalog>>, projection: "catalog" | "clubs" = "catalog") {
-  const scalars = selectionScalars(selection)
+const selectedIdentityJoin = Prisma.sql`sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date`
+
+function selectedCatalogueRelation(selection: Catalogue, projection: "catalog" | "clubs", playerIds?: readonly string[]) {
+  const scalars = selectionScalars(selection, projection, playerIds)
   const base = Prisma.sql`e text,i text,b date,a boolean,o int,p text,c text,f boolean`
   const sharedFields = Prisma.sql`"eaId","playerId",birth,available,overall,position,club,"freeAgent"`
   const record = projection === "clubs" ? base : Prisma.sql`${base},
@@ -59,12 +73,16 @@ export function selectedCatalogueJoin(selection: NonNullable<ReturnType<typeof s
   const fields = projection === "clubs" ? sharedFields : Prisma.sql`${sharedFields},
     potential,positions,styles,"gameName","gameNationality","gameBirth","nativeAttributes","loan","gameMarketEur","nativeStyles","nationalTeams",
     pace,shooting,passing,dribbling,defending,physical`
-  return Prisma.sql`LEFT JOIN (SELECT * FROM json_to_recordset(${scalars[projection]}::json) AS data(${record})) AS sel(${fields})
-    ON sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date`
+  return { rows: Prisma.sql`SELECT * FROM json_to_recordset(${scalars}::json) AS data(${record})`, fields }
+}
+
+export function selectedCatalogueJoin(selection: Catalogue, projection: "catalog" | "clubs" = "catalog", playerIds?: readonly string[]) {
+  const { rows, fields } = selectedCatalogueRelation(selection, projection, playerIds)
+  return Prisma.sql`LEFT JOIN (${rows}) AS sel(${fields}) ON ${selectedIdentityJoin}`
 }
 export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END`
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false, sharedFeaturedRoster = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const joinedSelection = selection ?? (scope?.publicSearch && (valueOrder || params.playStyle) ? selectedEaCatalog() : null)
@@ -156,7 +174,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
-    ${joinedSelection ? selectedCatalogueJoin(joinedSelection) : Prisma.empty}
+    ${joinedSelection ? sharedFeaturedRoster ? Prisma.sql`LEFT JOIN featured_roster AS sel ON ${selectedIdentityJoin}`
+      : selectedCatalogueJoin(joinedSelection, "catalog", scope?.playerIds) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
@@ -175,4 +194,21 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   return Prisma.sql`${candidates}
     SELECT ${countOnly ? Prisma.sql`count(*)::int AS total` : Prisma.sql`id,score`} FROM candidates ${range}
     ${countOnly ? Prisma.empty : Prisma.sql`ORDER BY ${stableOrder} ${window}`}`
+}
+
+export function featuredPlayerIdsSql() {
+  const selection = selectedEaCatalog()
+  const roster = selection && selectedCatalogueRelation(selection, "catalog")
+  const rank = (params: GetPlayersParams, featured?: "form" | "bargain") =>
+    Prisma.sql`ARRAY(SELECT id FROM (${potentialPageSql(params, featured ? { featured } : undefined,
+      undefined, undefined, undefined, false, Boolean(roster))}) AS ranked)`
+  const buckets = [
+    rank({ sort: "overall-desc", pageSize: 8 }),
+    rank({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, "form"),
+    rank({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, "bargain"),
+    rank({ minPotential: 87, sort: "potential-desc", pageSize: 4 }),
+  ]
+  return Prisma.sql`
+    ${roster ? Prisma.sql`WITH featured_roster(${roster.fields}) AS MATERIALIZED (${roster.rows})` : Prisma.empty}
+    SELECT (${Prisma.join(buckets, " || ")}) AS ids`
 }

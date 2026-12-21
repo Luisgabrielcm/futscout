@@ -2,7 +2,7 @@ import "server-only"
 import { cache } from "react"
 import { prisma } from "../lib/prisma"
 import { nationalityKey } from "../lib/connectedNavigation"
-import { selectedEaCatalog } from "../lib/selectedEaCatalog.server"
+import { selectedEaCatalog, type SelectedEaCatalog } from "../lib/selectedEaCatalog.server"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 import { projectRealStatistics } from "../lib/realStatistics"
 import { verifyRealStatisticEvidence } from "../lib/realStatisticDigest.server"
@@ -11,18 +11,49 @@ import worldCup from "../lib/openFootballNational2026.json"
 import { jointNationalMembershipCte } from "./jointNationalTeams.server"
 
 type NationalRoster = { name: string; playerIds: string[] }
+type NativeRosterIndex = {
+  authoritative: Set<string>
+  complete: boolean
+  teams: Map<string, Map<string, NationalRoster>>
+}
+const rosterIndexes = new WeakMap<SelectedEaCatalog, NativeRosterIndex>()
+
+function nativeRosterIndex(selection: SelectedEaCatalog): NativeRosterIndex {
+  const cached = rosterIndexes.get(selection)
+  if (cached) return cached
+  const authoritative = new Set<string>()
+  const teams = new Map<string, Map<string, NationalRoster>>()
+  let complete = true
+  for (const [eaId, row] of Object.entries(selection.players)) {
+    if (row.gameNationalTeams !== undefined) authoritative.add(eaId)
+    if (!row.available) continue
+    if (row.gameNationalTeams === undefined) {
+      complete = false
+      continue
+    }
+    const seen = new Set<string>()
+    for (const team of row.gameNationalTeams) {
+      if (seen.has(team.eaTeamId)) continue
+      seen.add(team.eaTeamId)
+      const country = nationalityKey(team.name)
+      if (!country) continue
+      const countries = teams.get(team.eaTeamId) ?? new Map<string, NationalRoster>()
+      const roster = countries.get(country) ?? { name: team.name, playerIds: [] }
+      roster.playerIds.push(row.playerId)
+      countries.set(country, roster)
+      teams.set(team.eaTeamId, countries)
+    }
+  }
+  const index = { authoritative, complete, teams }
+  rosterIndexes.set(selection, index)
+  return index
+}
 
 export const getGameNationalRoster = cache(async (teamId: string, country: string): Promise<NationalRoster | null> => {
-  const selected = Object.entries(selectedEaCatalog()?.players ?? {})
-  const authoritative = new Set(selected.filter(([, row]) => row.gameNationalTeams !== undefined).map(([eaId]) => eaId))
-  const native = selected.flatMap(([, row]) => {
-    const team = row.available && row.gameNationalTeams?.find(team => team.eaTeamId === teamId)
-    return team && nationalityKey(team.name) === country ? [{ id: row.playerId, name: team.name }] : []
-  })
-
-  if (selected.length && selected.every(([, row]) => !row.available || row.gameNationalTeams !== undefined)) {
-    return native.length ? { name: native[0].name, playerIds: native.map(row => row.id) } : null
-  }
+  const selection = selectedEaCatalog()
+  const index = selection && nativeRosterIndex(selection)
+  const native = index?.teams.get(teamId)?.get(country)
+  if (index?.complete) return native ? { ...native, playerIds: [...native.playerIds] } : null
 
   const joint = jointReadConfiguration(process.env)
     ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map()
@@ -36,9 +67,9 @@ export const getGameNationalRoster = cache(async (teamId: string, country: strin
     LEFT JOIN "NationalTeam" t ON t."eaTeamId" = m."eaTeamId"
     WHERE m."eaTeamId" = ${teamId}
   `
-  const eligible = legacy.filter(row => !authoritative.has(row.eaId) && nationalityKey(row.name) === country)
-  const name = native[0]?.name ?? eligible[0]?.name
-  return name ? { name, playerIds: [...new Set([...native, ...eligible].map(row => row.id))] } : null
+  const eligible = legacy.filter(row => !index?.authoritative.has(row.eaId) && nationalityKey(row.name) === country)
+  const name = native?.name ?? eligible[0]?.name
+  return name ? { name, playerIds: [...new Set([...(native?.playerIds ?? []), ...eligible.map(row => row.id)])] } : null
 })
 
 export const getRealNationalRoster = cache(async (country: string): Promise<NationalRoster | null> => {

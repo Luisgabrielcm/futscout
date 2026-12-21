@@ -1,4 +1,5 @@
-import { t, localizedHref } from "../../lib/i18n"
+import { t, localizedHref, type Locale } from "../../lib/i18n"
+import { Suspense } from "react"
 import { requireLocale } from "../../lib/i18n/server"
 import { localizedMetadata } from "../../lib/i18n/metadata"
 import Link from "next/link"
@@ -15,9 +16,6 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
   const locale = requireLocale((await params)?.locale ?? "pt")
   // Catalog data is read per request, never frozen into the deployment artifact.
   await connection()
-  const players =
-    await getFeaturedPlayers(locale)
-
   return (
     <div className="homePage">
 
@@ -95,8 +93,21 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
               {t(locale, "Ver todos →")}</Link>
           </div>
 
-          {players.length === 0 && <p className="playersEmpty">{t(locale, "Nenhum jogador em destaque disponível no momento. Explore o catálogo ou tente novamente mais tarde.")}</p>}
-          <div className="playersGrid">
+          <Suspense fallback={null}><FeaturedPlayers locale={locale} /></Suspense>
+        </section>
+        <footer className="mutedText">
+          <Link href={localizedHref(locale, "/creditos")}>{locale === "pt" ? "Créditos e licenças" : "Credits and licences"}</Link>
+        </footer>
+      </main>
+    </div>
+  )
+}
+
+async function FeaturedPlayers({ locale }: { locale: Locale }) {
+  const players = await getFeaturedPlayers(locale)
+  return <>
+    {players.length === 0 && <p className="playersEmpty">{t(locale, "Nenhum jogador em destaque disponível no momento. Explore o catálogo ou tente novamente mais tarde.")}</p>}
+    <div className="playersGrid">
             {players.map(
               (player) => (
                 <PlayerCard locale={locale}
@@ -131,14 +142,8 @@ export default async function Home({ params }: { params?: Promise<{ locale: stri
                 />
               )
             )}
-          </div>
-        </section>
-        <footer className="mutedText">
-          <Link href={localizedHref(locale, "/creditos")}>{locale === "pt" ? "Créditos e licenças" : "Credits and licences"}</Link>
-        </footer>
-      </main>
     </div>
-  )
+  </>
 }
 
 export async function generateMetadata({ params }: { params?: Promise<{ locale: string }> }) {

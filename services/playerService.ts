@@ -39,7 +39,7 @@ import type {
 } from "../app/generated/prisma/client"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
-import { potentialWhere, potentialPageSql, readCatalogueQuery } from "../lib/futscoutPotential/catalog"
+import { featuredPlayerIdsSql, potentialWhere, potentialPageSql, readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 import { applyMarketValueWhere, currentEstimateHashesSql } from "../lib/economicData/catalog"
 import { manualWage, readManualEconomics } from "./adminEconomic.server"
@@ -60,6 +60,7 @@ type DirectoryPlayer = Parameters<typeof mapDatabasePlayer>[0] & {
 
 async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], withWage = true,
   context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
+  if (!databasePlayers.length) return []
   const baseById = new Map(databasePlayers.map(player => [player.id, player]))
   if (context === 'GAME' && selectedEaCatalog()) {
     const clubs = await selectedClubBindings(databasePlayers)
@@ -73,10 +74,17 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
   }) : []
   const approvedByPlayer = new Map(approvedClubs)
   const nativeIds = databasePlayers.map(p => p.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
+  const jointClubs = databasePlayers.flatMap(player => {
+    const selection = joint.get(player.externalId ?? "")
+    if (!selection) return []
+    const membership = context === "GAME" ? displayedGameMembership(selection.payload, selection.views.game) : selection.payload.jointTransfer.real
+    return membership?.club ? [membership.club] : []
+  })
   const [assets, manual, research, native] = await Promise.all([getBrandAssetsForEntities({
     context,
-    clubIds: [...approvedClubs.map(([, club]) => club.id), ...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.id, s.payload.gameClubSnapshot?.membership.club?.id, s.payload.jointTransfer.real?.club?.id].filter((v): v is string => !!v))],
-    leagueIds: [...approvedClubs.map(([, club]) => club.league.id), ...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []), ...[...joint.values()].flatMap(s => [s.payload.jointTransfer.game.club?.league?.id, s.payload.gameClubSnapshot?.membership.club?.league?.id, s.payload.jointTransfer.real?.club?.league?.id].filter((v): v is string => !!v))],
+    clubIds: [...approvedClubs.map(([, club]) => club.id), ...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...jointClubs.map(club => club.id)],
+    leagueIds: [...approvedClubs.map(([, club]) => club.league.id), ...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []),
+      ...jointClubs.flatMap(club => club.league ? [club.league.id] : [])],
   }),
     withWage ? readManualEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
     withWage ? readResearchEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
@@ -211,8 +219,6 @@ const playerInclude = {
 ======================================== */
 
 export type PlayersPage = {
-  jointFilterClubs?: { id: string; name: string }[]
-  jointFilterNations?: { eaTeamId: string; name: string }[]
   players: Player[]
 
   total: number
@@ -267,9 +273,7 @@ async function readPlayersPage(
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const joint = scope?.verifiedClubRoster && (params.membershipContext === "REAL" || params.economicContext === "REAL")
-    ? await readDirectoryJointSelections()
-    : jointReadConfiguration(globalThis.process?.env) ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map<string, JointSelection>()
+  const joint = await readDirectoryJointSelections()
   const { page, pageSize } = params
 
   const skip =
@@ -609,10 +613,6 @@ async function readPlayersPage(
     )
 
   return {
-    ...(joint.size ? {
-      jointFilterClubs: [...new Map([...joint.values()].flatMap(s => [s.views.game ? displayedGameMembership(s.payload, s.views.game) : null, s.views.real ? s.payload.jointTransfer.real : null].flatMap(m => m ? [m.club, m.parentClub].filter(c => c !== null).map(c => [c.id, { id: c.id, name: c.name }] as const) : []))).values()].sort((a, b) => a.name.localeCompare(b.name)),
-      jointFilterNations: [...new Map([...joint.values()].flatMap(s => s.views.game ? s.payload.jointTransfer.game.nationalTeams.map(t => [t.eaTeamId, t] as const) : [])).values()],
-    } : {}),
     players: await mapPlayersWithBrandAssets(
       databasePlayers, !scope?.skipEconomics, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
     ),
@@ -742,19 +742,8 @@ export const getPlayerBySlug = cache(async function getPlayerBySlug(
 ======================================== */
 
 async function selectFeaturedPlayerIds(): Promise<string[]> {
-  // Each query joins the selected roster. Avoid reserving four pooled connections
-  // at once during a cold start, when profile verification also needs the pool.
-  const elite = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ sort: "overall-desc", pageSize: 8 }))
-  const badForm = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, { featured: "form" }))
-  const bargainIds = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, { featured: "bargain" }))
-  const prospectIds = await prisma.$queryRaw<{ id: string }[]>(potentialPageSql({ minPotential: 87, sort: "potential-desc", pageSize: 4 }))
-  // Rank by the original four sources, but hydrate each player and its relations once.
-  return Array.from(new Set([
-    ...elite,
-    ...badForm,
-    ...bargainIds,
-    ...prospectIds,
-  ].map(row => row.id)))
+  const [result] = await prisma.$queryRaw<{ ids: string[] }[]>(featuredPlayerIdsSql())
+  return [...new Set(result.ids)]
 }
 
 export async function getFeaturedPlayers(locale: "pt" | "en" = "pt"): Promise<
