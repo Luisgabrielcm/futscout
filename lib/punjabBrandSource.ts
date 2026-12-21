@@ -9,6 +9,14 @@ export const PUNJAB_SOURCE = Object.freeze({
   width: 182.7, height: 163.3,
 })
 
+// Current official website crest. Keep the original registry entry as the
+// revocable authorization reference after the old SVG URL moved.
+export const PUNJAB_DELIVERY_IMAGE = Object.freeze({
+  sourceUrl: "https://punjabfc.com/wp-content/themes/rgpfc/src/images/pfc-logo.png",
+  contentHash: "9223eb172a7de6cff9385f6b291fb2d5d5c7d582baaad5c01a37323684812117",
+  bytes: 8217, width: 118, height: 144,
+})
+
 export function matchesPunjabSource(value: {
   entityType: string; entityId: string; provider: string; providerEntityId: string | number;
   assetType: string; sourceUrl: string; contentHash?: string | null; storageUrl?: string | null; rightsStatus: string;
@@ -20,5 +28,8 @@ export function matchesPunjabSource(value: {
 }
 
 export function isPunjabRemoteUrl(value: string): boolean {
-  try { return new URL(value).hostname === "rgpunjabfc.com" } catch { return false }
+  try {
+    const { hostname } = new URL(value)
+    return hostname === "rgpunjabfc.com" || hostname === "punjabfc.com"
+  } catch { return false }
 }

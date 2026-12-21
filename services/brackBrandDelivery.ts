@@ -3,12 +3,11 @@ import { BRACK_SOURCE, ISL_SOURCE, ROSHN_SOURCE, ALEAGUE_SOURCE, ALEAGUE_REVIEWE
 import { jpegDimensions } from "../lib/reviewedJpeg"
 import { resolveAssetSource, type AssetReference } from "../lib/assetPipeline"
 import { isReviewedIslSvg } from "../lib/islSvgPolicy"
-import { PUNJAB_SOURCE } from "../lib/punjabBrandSource"
-import { isReviewedPunjabSvg } from "../lib/punjabSvgPolicy"
+import { PUNJAB_DELIVERY_IMAGE, PUNJAB_SOURCE } from "../lib/punjabBrandSource"
 import { inspectAleaguePng } from "../lib/aleaguePngDiagnostic"
 
 type OfficialSource = (typeof OFFICIAL_LEAGUE_SOURCES)[number] | typeof PUNJAB_SOURCE
-const mimeFor = (source: OfficialSource) => source === ISL_SOURCE || source === PUNJAB_SOURCE ? "image/svg+xml" : source === CYPRUS_SOURCE ? "image/jpeg" : "image/png"
+const mimeFor = (source: OfficialSource) => source === ISL_SOURCE ? "image/svg+xml" : source === CYPRUS_SOURCE ? "image/jpeg" : "image/png"
 type DeliveryPhase = "read-before" | "fetch-headers" | "fetch-body" | "validate" | "read-after"
 type DeliveryObservation = { phase: DeliveryPhase; httpStatus?: number; mime?: string; encoding?: string;
   declaredBytes?: number | null; receivedBytes?: number; redirected?: boolean; exactResponseUrl?: boolean;
@@ -39,9 +38,10 @@ export async function fetchBrackBytes(fetcher: typeof fetch = fetch): Promise<Ui
 export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: typeof fetch = fetch,
   observe?: (event: DeliveryObservation) => void): Promise<Uint8Array> {
   if (source !== PUNJAB_SOURCE && !OFFICIAL_LEAGUE_SOURCES.some(known => known === source)) throw new Error("UNKNOWN_OFFICIAL_SOURCE")
+  const image = source === PUNJAB_SOURCE ? PUNJAB_DELIVERY_IMAGE : source
   const signal = AbortSignal.timeout(8000)
   observe?.({ phase: "fetch-headers" })
-  const response = await fetcher(source.sourceUrl, {
+  const response = await fetcher(image.sourceUrl, {
     redirect: "manual", cache: "no-store", signal,
     headers: { Accept: mimeFor(source), "Accept-Encoding": "identity", "Cache-Control": "no-cache" },
   })
@@ -54,9 +54,9 @@ export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: 
       ["image/png", "image/jpeg", "image/svg+xml", "image/webp", "text/html", "application/json", "application/octet-stream"]),
     encoding: safeToken(encoding, ["identity", "gzip", "br", "deflate"]),
     declaredBytes: declaredLength !== null && Number.isSafeInteger(declaredLength) && declaredLength >= 0 ? declaredLength : null,
-    redirected: response.redirected, exactResponseUrl: response.url === "" || response.url === source.sourceUrl })
+    redirected: response.redirected, exactResponseUrl: response.url === "" || response.url === image.sourceUrl })
   const invalidLength = declaredLength !== null && (!Number.isSafeInteger(declaredLength) || declaredLength < 0 ||
-    (encoding === "identity" ? declaredLength !== source.bytes : declaredLength > source.bytes))
+    (encoding === "identity" ? declaredLength !== image.bytes : declaredLength > image.bytes))
   // Audit the single observed discrepancy without releasing bytes or accepting another hash.
   // Fixed capacity and the existing deadline apply before copying any body chunk.
   if (source === ALEAGUE_SOURCE && declaredLength === 15498 && encoding === "identity" &&
@@ -79,7 +79,7 @@ export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: 
     throw new Error("BRACK_DELIVERY_REJECTED")
   }
   if (signal.aborted || response.status !== 200 || response.redirected ||
-      (response.url !== "" && response.url !== source.sourceUrl) ||
+      (response.url !== "" && response.url !== image.sourceUrl) ||
       response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== mimeFor(source) ||
       (!["identity", "gzip", "br", "deflate"].includes(encoding) || invalidLength)) {
     await response.body?.cancel()
@@ -89,7 +89,7 @@ export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: 
   const reader = response.body.getReader()
   // Fixed capacity: no growing chunk array (including zero-byte chunks).
   // Transport buffers belong to fetch; never copy an oversized chunk into our buffer.
-  const bytes = Buffer.alloc(source.bytes)
+  const bytes = Buffer.alloc(image.bytes)
   let length = 0
   observe?.({ phase: "fetch-body", receivedBytes: 0 })
   try {
@@ -98,7 +98,7 @@ export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: 
       const { done, value } = await reader.read()
       signal.throwIfAborted()
       if (done) break
-      if (value.length > source.bytes - length) throw new Error("BRACK_SIZE_REJECTED")
+      if (value.length > image.bytes - length) throw new Error("BRACK_SIZE_REJECTED")
       bytes.set(value, length)
       length += value.length
       observe?.({ phase: "fetch-body", receivedBytes: length })
@@ -109,15 +109,15 @@ export async function fetchOfficialLeagueBytes(source: OfficialSource, fetcher: 
   observe?.({ phase: "validate", receivedBytes: length })
   const contentHash = createHash("sha256").update(bytes).digest("hex")
   const reviewedEncoding = source === ALEAGUE_SOURCE && contentHash === ALEAGUE_REVIEWED_ENCODING_HASH
-  if (length !== source.bytes || (contentHash !== source.contentHash && !reviewedEncoding)) {
+  if (length !== image.bytes || (contentHash !== image.contentHash && !reviewedEncoding)) {
     throw new Error("BRACK_BYTES_REJECTED")
   }
   const jpeg = source === CYPRUS_SOURCE ? jpegDimensions(bytes) : null
-  if (source === PUNJAB_SOURCE ? !isReviewedPunjabSvg(bytes) : source === ISL_SOURCE ? !isReviewedIslSvg(bytes) : source === CYPRUS_SOURCE ?
+  if (source === ISL_SOURCE ? !isReviewedIslSvg(bytes) : source === CYPRUS_SOURCE ?
       jpeg?.width !== source.width || jpeg?.height !== source.height :
       bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-      bytes.toString("ascii", 12, 16) !== "IHDR" || bytes.readUInt32BE(16) !== source.width ||
-      bytes.readUInt32BE(20) !== source.height) throw new Error("OFFICIAL_FORMAT_REJECTED")
+      bytes.toString("ascii", 12, 16) !== "IHDR" || bytes.readUInt32BE(16) !== image.width ||
+      bytes.readUInt32BE(20) !== image.height) throw new Error("OFFICIAL_FORMAT_REJECTED")
   return bytes
 }
 
@@ -185,7 +185,7 @@ async function serveOfficialLeagueAsset(source: OfficialSource, request: Request
   read: () => Promise<AssetReference | undefined>, fetcher: typeof fetch,
   admit: () => (() => void) | null, enabled: boolean): Promise<Response> {
   const responseHeaders = { ...headers, "Content-Type": mimeFor(source),
-    ...(source === ISL_SOURCE || source === PUNJAB_SOURCE ? { "Content-Disposition": `attachment; filename="${source === ISL_SOURCE ? "isl" : "punjab"}.svg"` } : {}) }
+    ...(source === ISL_SOURCE ? { "Content-Disposition": 'attachment; filename="isl.svg"' } : {}) }
   const kind = source === PUNJAB_SOURCE ? "club" : "league"
   const deny = (status: number) => new Response(null, { status, headers: responseHeaders })
   // Independent release gate: the writer allowlist is not a reader authorization control.
