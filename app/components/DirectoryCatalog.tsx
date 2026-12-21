@@ -12,11 +12,13 @@ import { clubText } from "../../lib/i18n/clubExperience"
 import type { ClubRating } from "../../lib/clubRating"
 import LeagueLogo from "./LeagueLogo"
 import type { AssetReference } from "../../lib/assetPipeline"
+import type { ReactNode } from "react"
 export { default as DirectoryPagination } from "./CatalogPagination"
 
-export function DirectoryNav({ locale = "pt" }: LocaleProps = {}) {
+export function DirectoryNav({ locale = "pt", children }: LocaleProps & { children?: ReactNode } = {}) {
   return <nav className="directoryNav" aria-label={t(locale, "Catálogo FutScout")}>
     <Link href={localizedHref(locale, "/")}>{t(locale, "← Início")}</Link>
+    {children}
   </nav>
 }
 

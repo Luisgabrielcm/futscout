@@ -1,0 +1,89 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { cache, createElement, type ReactNode } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import * as directory from "../../../lib/directoryCatalogParams"
+import * as clubRating from "../../../lib/clubRating"
+import * as restOfWorld from "../../../lib/restOfWorldGame"
+import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
+import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import type { Prisma } from "../../../app/generated/prisma/client"
+
+const snapshot = { edition: "FC27", version: "1202" }
+
+test("the native group includes all 21 verified clubs and excludes special teams", () => {
+  const ids = restOfWorld.restOfWorldClubIds(snapshot)
+  assert(ids)
+  assert.equal(new Set(ids).size, 21)
+  for (const id of ["278", "280", "393", "1598"]) assert(ids.includes(id))
+  for (const id of ["111596", "132727", "132728"]) assert(!ids.includes(id))
+  assert.equal(restOfWorld.restOfWorldClubIds({ ...snapshot, version: "1203" }), null)
+  assert.equal(restOfWorld.restOfWorldName("en"), "Rest of World")
+  assert.equal(restOfWorld.restOfWorldName("pt"), "Resto do Mundo")
+})
+
+test("website reads the group by EA club ID, preserving rosters and excluding Vida Real", async () => {
+  const queries: Prisma.ClubWhereInput[] = []
+  const clubs = [
+    { id: "olympiacos", name: "Olympiacos FC", slug: "olympiacos-fc" },
+    { id: "paok", name: "PAOK", slug: "paok" },
+  ].map(club => ({ ...club, imageUrl: null, league: { id: "hellas", slug: "hellas", name: "Hellas Liga" } }))
+  const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
+    "server-only": {}, react: { cache },
+    "../lib/prisma": { prisma: { club: {
+      count: async (args: { where: Prisma.ClubWhereInput }) => { queries.push(args.where); return 2 },
+      findMany: async (args: { where: Prisma.ClubWhereInput }) => { queries.push(args.where); return clubs },
+    } } },
+    "../lib/prismaReadOnly": { readCatalogueQuery: (read: () => unknown) => read() },
+    "../lib/directoryCatalogParams": directory,
+    "../lib/restOfWorldGame": restOfWorld,
+    "../lib/clubRating": clubRating,
+    "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
+    "./clubIdentityAliases": clubIdentityAliases,
+    "./clubMembershipCatalog.server": { getClubMembershipIndex: async () => new Map([
+      ["olympiacos", { playerIds: ["p1"], rating: clubRating.calculateClubRating([], 1) }],
+    ]) },
+    "./playerService": {},
+    "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
+  })
+  const input = { league: restOfWorld.REST_OF_WORLD_SLUG, membershipContext: "GAME" }
+  const result = await service.getClubs({ ...input, search: "AEK Atenas" })
+  const where = JSON.parse(JSON.stringify(queries[0]))
+  assert.deepEqual(where, JSON.parse(JSON.stringify(queries[1])))
+  assert.equal(where.eaImportVisibility, "PUBLIC")
+  assert.deepEqual(where.externalId.in, restOfWorld.restOfWorldClubIds(snapshot))
+  assert.deepEqual(where.OR.at(-1), { externalId: "278" })
+  assert.equal(where.league, undefined)
+  assert.equal(result.clubs[0]._count.players, 1)
+  assert.equal(result.clubs[1]._count.players, 0)
+  assert.equal(result.clubs[0].league.name, "Hellas Liga")
+  assert.equal((await service.getClubs({ ...input, membershipContext: "REAL" })).total, 0)
+  assert.equal(queries.length, 2)
+})
+
+test("the league directory links to the group in PT and EN, only in Game", async () => {
+  const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/ligas/page")>(
+    "app/[locale]/ligas/page.tsx", {
+      "../../../services/leagueService": { getLeagueCatalog: async () => ({ leagues: [], total: 0 }) },
+      "../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
+      "../../../lib/restOfWorldGame": restOfWorld,
+      "../../../lib/directoryCatalogParams": directory,
+      "../../components/DirectoryCatalog": {
+        DirectoryNav: ({ children }: { children: ReactNode }) => createElement("nav", null, children),
+        DirectorySearch: () => null,
+        DirectoryPagination: () => null,
+        LeagueCard: () => null,
+      },
+      "next/link": { default: ({ href, children }: { href: string; children: ReactNode }) =>
+        createElement("a", { href }, children), __esModule: true },
+    },
+  )
+  for (const locale of ["pt", "en"] as const) {
+    const params = Promise.resolve({ locale })
+    const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "GAME" }) }))
+    assert.match(game, new RegExp(`/${locale}/clubes\\?membershipContext=GAME&amp;league=resto-do-mundo`))
+    assert(game.includes(restOfWorld.restOfWorldName(locale)))
+    const real = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "REAL" }) }))
+    assert(!real.includes(restOfWorld.REST_OF_WORLD_SLUG))
+  }
+})

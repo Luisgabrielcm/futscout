@@ -15,6 +15,7 @@ import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/e
 import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 import { readCatalogueQuery } from "../lib/prismaReadOnly"
 import { getClubMembershipIndex, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
+import { REST_OF_WORLD_SLUG, restOfWorldClubIds } from "../lib/restOfWorldGame"
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
@@ -28,10 +29,13 @@ export function getClubs(input: DirectoryInput = {}) {
 
 async function readClubs(input: DirectoryInput) {
   const { search, league, page, pageSize, sort, membershipContext = "GAME" } = parseDirectoryParams(input)
+  const restOfWorld = league === REST_OF_WORLD_SLUG
+  const group = restOfWorld && membershipContext === "GAME" ? restOfWorldClubIds(selectedEaCatalog()) : null
+  if (restOfWorld && !group) return { clubs: [], ...directoryPagination(0, page) }
   const members = await getClubMembershipIndex(membershipContext)
   const identitySelect = { id: true, name: true, externalId: true, apiFootballId: true, leagueId: true,
     _count: { select: { players: { where: { eaImportVisibility: "PUBLIC" } } } } } satisfies Prisma.ClubSelect
-  const [placeholder, target] = await Promise.all([
+  const [placeholder, target] = group ? [null, null] : await Promise.all([
     prisma.club.findUnique({ where: { slug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug }, select: identitySelect }),
     prisma.club.findUnique({ where: { apiFootballId: BAYER_LEVERKUSEN_LEGACY_ALIAS.targetApiFootballId }, select: identitySelect }),
   ])
@@ -48,9 +52,12 @@ async function readClubs(input: DirectoryInput) {
     ...(search ? { OR: [
       { name: { contains: search, mode: "insensitive" } },
       ...(searchAliases.length ? [{ id: { in: searchAliases } }] : []),
+      ...(group && search.toLowerCase() === "aek atenas" ? [{ externalId: "278" }] : []),
     ] } : {}),
-    ...(league ? { league: { is: { slug: league } } } : {}),
-    id: { in: [...members.keys()].filter(id => id !== alias?.placeholder.id) },
+    ...(group ? { externalId: { in: group } } : {
+      ...(league ? { league: { is: { slug: league } } } : {}),
+      id: { in: [...members.keys()].filter(id => id !== alias?.placeholder.id) },
+    }),
   }
   const [total, clubs] = await Promise.all([
     prisma.club.count({ where }),
@@ -60,8 +67,9 @@ async function readClubs(input: DirectoryInput) {
     }),
   ])
   const rated = clubs.map(club => {
-    const membership = members.get(club.id)!
-    return { ...club, name: displayCatalogueClubName(club), _count: { players: membership.playerIds.length }, rating: membership.rating }
+    const membership = members.get(club.id)
+    return { ...club, name: displayCatalogueClubName(club), _count: { players: membership?.playerIds.length ?? 0 },
+      rating: membership?.rating ?? calculateClubRating([], 0) }
   })
   const ranked = sort === "best"
     ? rated.sort(compareRatedClubs)

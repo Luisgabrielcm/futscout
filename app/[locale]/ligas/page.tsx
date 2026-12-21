@@ -5,14 +5,22 @@ import { getLeagueCatalog } from "../../../services/leagueService"
 import { directoryHref, parseDirectoryParams } from "../../../lib/directoryCatalogParams"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import { DirectoryNav, DirectoryPagination, DirectorySearch, LeagueCard } from "../../components/DirectoryCatalog"
+import Link from "next/link"
+import { selectedEaCatalog } from "../../../lib/selectedEaCatalog.server"
+import { REST_OF_WORLD_SLUG, restOfWorldClubIds, restOfWorldName } from "../../../lib/restOfWorldGame"
 
 
 export default async function LeaguesPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await routeParams)?.locale ?? "pt")
   const params = parseDirectoryParams(await searchParams)
   const result = await getLeagueCatalog(params)
+  const restOfWorld = params.membershipContext !== "REAL" && restOfWorldClubIds(selectedEaCatalog())
   return <main className="playersPage directoryPage">
-    <DirectoryNav locale={locale} />
+    <DirectoryNav locale={locale}>
+      {restOfWorld && <Link href={directoryHref(localizedHref(locale, "/clubes"), {
+        league: REST_OF_WORLD_SLUG, membershipContext: "GAME",
+      })}>{restOfWorldName(locale)}</Link>}
+    </DirectoryNav>
     <header className="playersPageHeader">
       <span>DATABASE</span><h1>{t(locale, "Ligas")}</h1>
       <p>{t(locale, "Conheça as ligas e explore seus clubes e jogadores.")}</p>
