@@ -9,6 +9,7 @@ import { getPlayers } from "./playerService"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { nativeGameTournaments } from "../lib/sharedCatalogueVisuals"
+import { isNativeGameTournament } from "../lib/nativeGameTournamentSlug"
 
 const leagueSelect = {
   id: true, name: true, slug: true, country: true,
@@ -43,18 +44,28 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
 }
 
 export const getLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
+  if (context === "GAME" && isNativeGameTournament(slug)) {
+    return nativeGameTournaments().find(row => row.slug === slug) ?? null
+  }
   const league = await readCatalogueQuery(() => prisma.league.findUnique({ where: { slug }, select: leagueSelect }))
-  if (!league) return context === "GAME" ? nativeGameTournaments().find(row => row.slug === slug) ?? null : null
+  if (!league) return null
   const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context, leagueIds: [league.id] }))
   return { ...league, asset: assets.leagues.get(league.id) ?? null }
 })
 
 export function getLeagueClubs(slug: string, input: Pick<DirectoryInput, "page" | "sort" | "membershipContext"> = {}) {
+  const { page, membershipContext } = parseDirectoryParams(input)
+  if (membershipContext !== "REAL" && isNativeGameTournament(slug)) {
+    return Promise.resolve({ clubs: [], ...directoryPagination(0, page) })
+  }
   return getClubs({ ...input, league: slug })
 }
 
 export async function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page" | "membershipContext"> = {}, locale: "pt" | "en" = "pt") {
   const { page, pageSize, membershipContext = "GAME" } = parseDirectoryParams(input)
+  if (membershipContext === "GAME" && isNativeGameTournament(slug)) {
+    return { players: [], ...directoryPagination(0, page) }
+  }
   const membership = await getClubMembershipIndex(membershipContext)
   const clubs = await readCatalogueQuery(() => prisma.club.findMany({
     where: { league: { slug }, id: { in: [...membership.keys()] } }, select: { id: true },
