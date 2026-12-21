@@ -15,3 +15,16 @@ test("unexpected country, club, EA ID, team ID or participant set remains blocke
   assert.throws(()=>competitionIdentityByRef({id:binding.id,hash:"wrong"}))
   assert.equal(realCompetitionLeagueForClub("unrelated",535,"other"),"other")
 })
+test("a Game catalogue league change preserves an exact Real binding",()=>{
+  const member=binding.members.find(m=>m.providerTeamId===535)!
+  const changedGameLeague="new-game-catalogue-league"
+  assert.notEqual(changedGameLeague,member.expectedCatalogLeagueId)
+  assert.equal(realCompetitionLeagueForClub(member.clubId,member.providerTeamId,changedGameLeague,new Date("2026-12-14")),binding.leagueId)
+  const v=input()
+  const changed=v.clubs.find(c=>c.id===member.clubId)!
+  changed.leagueId=changedGameLeague
+  assert.doesNotThrow(()=>assertCompetitionIdentity(binding,v))
+  changed.externalId="unexpected-ea-club"
+  assert.throws(()=>assertCompetitionIdentity(binding,v),/COMPETITION_CLUB_BINDING_CHANGED/)
+  assert.equal(realCompetitionLeagueForClub(member.clubId,999,changedGameLeague,new Date("2026-12-14")),changedGameLeague)
+})
