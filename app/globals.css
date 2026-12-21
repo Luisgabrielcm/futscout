@@ -3925,6 +3925,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .siteNavUnavailable { color: var(--gray); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .siteNavUnavailable small { font-size: 10px; }
 .mobileMenuButton { display: none; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--beige-light); background: var(--surface); font: inherit; cursor: pointer; }
+.mobileCompareSlot { display: none; }
 .skipLink { position: fixed; top: 8px; left: 8px; transform: translateY(-200%); z-index: 100; padding: 12px; background: var(--green); color: #020806; border-radius: 8px; }
 .skipLink:focus { transform: none; }
 :where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
@@ -3963,9 +3964,36 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   .mobileMenuButton { display: inline-flex; align-items: center; }
   .siteNavLinks { display: none; margin-top: 16px; }
   .siteNavLinks.isOpen { display: flex; }
+  html:has(.siteNavCompareReady) { scroll-padding-top: calc(84px + env(safe-area-inset-top)); }
+  .siteNavCompareReady {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    max-height: 100dvh;
+    padding-block-start: calc(14px + env(safe-area-inset-top));
+  }
+  .siteNavCompareReady .siteNavLinks { min-height: 0; overflow-y: auto; }
+  .siteNavCompareReady .siteNavCompareLink { display: none; }
+  .mobileCompareSlot { display: flex; }
+  .mobileCompareLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #287344;
+    border-radius: 10px;
+    background: #10281b;
+    color: var(--green);
+    font-size: .875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
 }
 @media (max-width: 600px) {
   .siteNav { padding: 12px 16px; }
+  .siteNavCompareReady { padding-block-start: calc(12px + env(safe-area-inset-top)); }
   .siteBrand { font-size: 16px; gap: 7px; }
   .mobileMenuButton { font-size: 12px; }
   .siteContent .content, .siteContent .playersPage, .siteContent .playerPage { padding: 24px 16px; }
@@ -3981,6 +4009,11 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   .quickProfileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .quickProfileItem { padding: 14px; }
   .sectionHeader { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+}
+@media (max-width: 460px) {
+  html:has(.siteNavCompareReady) { scroll-padding-top: calc(132px + env(safe-area-inset-top)); }
+  .siteNavCompareReady .siteNavTop { gap: 8px; }
+  .mobileCompareSlot { flex-basis: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }

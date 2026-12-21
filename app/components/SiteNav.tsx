@@ -23,6 +23,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
   const query = useSearchParams().toString()
   const workspace = useScoutWorkspace()
   const comparison = usePlayerSelections("comparison")
+  const comparisonReady = comparison.slugs.length === 2
   useEffect(() => {
     try {
       const imported = "futscout:workspace-recent-imported:v1"
@@ -64,7 +65,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
     // Preserve the exact current query and fragment, including unsaved URL selections.
     event.currentTarget.href = switchLanguageHref(next, window.location.pathname, window.location.search, window.location.hash)
   }
-  return <header className="siteNav" onKeyDown={(event) => {
+  return <header className={`siteNav${comparisonReady ? " siteNavCompareReady" : ""}`} onKeyDown={(event) => {
     if (event.key === "Escape" && open) {
       setOpenedPath(null)
       menuButton.current?.focus()
@@ -85,13 +86,21 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         aria-expanded={open} onClick={() => setOpenedPath(open ? null : pathname)}>
         {t(locale, open ? "Fechar menu" : "Abrir menu")}
       </button>
+      {comparisonReady && <div className="mobileCompareSlot">
+        <Link className="mobileCompareLink" href={destination("/comparar")} prefetch={false}
+          aria-current={pathname === localizedHref(locale,"/comparar") ? "page" : undefined}
+          data-growth-event="compare_open" onClick={() => setOpenedPath(null)}>
+          {t(locale, "Comparar")} (2)
+        </Link>
+      </div>}
     </div>
     <nav id="site-navigation" className={`siteNavLinks ${open ? "isOpen" : ""}`} aria-label={t(locale, "Navegação principal")}>
       {links.map(([path, label]) => {
         const href = localizedHref(locale, path)
         const active = path === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`)
         return <Link key={href} href={destination(path)} aria-current={active ? "page" : undefined}
-          data-growth-event={path === "/comparar" && comparison.slugs.length === 2 ? "compare_open" : undefined}
+          className={path === "/comparar" ? "siteNavCompareLink" : undefined}
+          data-growth-event={path === "/comparar" && comparisonReady ? "compare_open" : undefined}
           onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
       })}
       <Link href={localizedHref(locale,"/historico")}
