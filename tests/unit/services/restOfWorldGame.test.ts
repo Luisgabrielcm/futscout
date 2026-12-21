@@ -126,7 +126,9 @@ test("the Game league directory lists the approved groups and links Rest of Worl
   const all = [...first.leagues, ...second.leagues]
   assert.equal(new Set(all.map(league => league.slug)).size, 36)
   assert.equal(all.find(league => league.slug === "brasileirao-serie-a")?._count.clubs, 14)
-  assert.equal(all.find(league => league.slug === restOfWorld.REST_OF_WORLD_SLUG)?._count.clubs, 21)
+  const rest = all.find(league => league.slug === restOfWorld.REST_OF_WORLD_SLUG)
+  assert.equal(rest?._count.clubs, 21)
+  assert.equal(rest?.asset?.identity.providerEntityId, "76")
   assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "brasileirao" }, "pt")).total, 1)
   assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "Carabao" }, "en")).total, 0)
 

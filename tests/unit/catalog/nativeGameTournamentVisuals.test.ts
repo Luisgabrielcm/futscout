@@ -22,7 +22,8 @@ test("native tournament URLs reach the Game route in both languages", async () =
 })
 
 test("each native logo matches its asset digest and invalid identities stay blocked", () => {
-  assert.equal(assets.length, 7)
+  assert.equal(assets.length, 8)
+  assert(!nativeGameTournaments().some(row => row.id === "resto-do-mundo"))
   for (const row of assets) {
     const asset = publishedGameBrand("league", row.entityId, row.eaId)
     assert(asset)

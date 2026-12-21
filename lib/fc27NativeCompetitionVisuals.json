@@ -124,5 +124,23 @@
     "sourceFormat": "PNG export",
     "observedMark": "Indian Super League",
     "rights": "Owner-reported supplier authorization for original EA Game graphics"
+  },
+  {
+    "context": "GAME",
+    "kind": "league",
+    "entityId": "resto-do-mundo",
+    "eaId": "76",
+    "isTournament": false,
+    "name": "Rest of World Men",
+    "slug": "resto-do-mundo",
+    "country": "",
+    "src": "/ea-fc27/competitions/76-4477b0aff195.png",
+    "sha256": "4477b0aff195881064c2b8f641135441307cb5144732d6ed5a99d0f82139b33b",
+    "evidence": "native",
+    "sourceUrl": "https://www.ea.com/pt-br/games/ea-sports-fc/news/fc-27-authenticity",
+    "texturePath": "data/ui/imgAssets/league1024x1024/dark/l76.dds",
+    "sourceFormat": "PNG export",
+    "observedMark": "Gold globe within a shield and laurel wreath",
+    "rights": "Owner-reported supplier authorization for original EA Game graphics"
   }
 ]

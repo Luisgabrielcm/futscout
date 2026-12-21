@@ -8,7 +8,7 @@ import { getClubMembershipIndex, type ClubCatalogueContext } from "./clubMembers
 import { getPlayers } from "./playerService"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
-import { nativeGameTournaments } from "../lib/sharedCatalogueVisuals"
+import { nativeGameTournaments, publishedGameBrand } from "../lib/sharedCatalogueVisuals"
 import { isNativeGameTournament } from "../lib/nativeGameTournamentSlug"
 import { gameBrazilianClubGroup, gameCareerLeagues, gameLeagueGroup } from "../lib/gameCareerClubDirectory"
 import { REST_OF_WORLD_SLUG, restOfWorldClubIds, restOfWorldName } from "../lib/restOfWorldGame"
@@ -48,7 +48,9 @@ export async function getGameCareerLeagueCatalog(input: DirectoryInput, locale: 
     context: "GAME", leagueIds: visible.filter(entry => entry.slug !== REST_OF_WORLD_SLUG).map(entry => entry.id),
   }))
   return {
-    leagues: visible.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })),
+    leagues: visible.map(league => ({ ...league, asset: league.slug === REST_OF_WORLD_SLUG
+      ? publishedGameBrand("league", league.id, "76")
+      : assets.leagues.get(league.id) ?? null })),
     ...directoryPagination(matched.length, page),
   }
 }
