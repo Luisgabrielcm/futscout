@@ -21,7 +21,7 @@ import { jointReadConfiguration } from "../lib/jointTransferContexts"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { readGenericGameWage } from "../lib/genericGameWage.server"
 import { zeroGameSalary } from "../lib/publicEconomicOverlay"
-import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView } from "../lib/fc27Economics"
+import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView, type CareerEconomicCells } from "../lib/fc27Economics"
 import { projectFC27PublicEconomics } from "../lib/fc27PublicProjection"
 import { zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
 import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
@@ -144,13 +144,13 @@ export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en",
   const rows = new Map(players.map(player => [player.id, player]))
   return game.map(player => {
     const real = rows.get(player.id)
-    const career = { ...real?.careerEconomicCells }
+    const career: CareerEconomicCells = { salary: null, contract: null, clause: null, ...real?.careerEconomicCells }
     if (real && !confirmedEconomicFreeAgent(real, "REAL") && real.transferContexts?.real?.clubState !== "RETIRED" &&
       real.clubContexts?.real?.status !== "RETIRED" && player.gameRosterMembership === "CLUB") {
       for (const field of ["salary", "contract", "clause"] as const) {
         if (!career[field]) {
           const cell = player.careerEconomicCells?.[field]
-          if (cell) career[field] = realGameEconomicReference(cell, locale) ?? undefined
+          if (cell) career[field] = realGameEconomicReference(cell, locale)
         }
       }
     }
