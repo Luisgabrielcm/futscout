@@ -10,11 +10,48 @@ import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { nativeGameTournaments } from "../lib/sharedCatalogueVisuals"
 import { isNativeGameTournament } from "../lib/nativeGameTournamentSlug"
+import { gameBrazilianClubGroup, gameCareerLeagues, gameLeagueGroup } from "../lib/gameCareerClubDirectory"
+import { REST_OF_WORLD_SLUG, restOfWorldClubIds, restOfWorldName } from "../lib/restOfWorldGame"
+import { selectedEaCatalog } from "../lib/selectedEaCatalog.server"
+import type { Locale } from "../lib/i18n"
 
 const leagueSelect = {
   id: true, name: true, slug: true, country: true,
   _count: { select: { clubs: { where: { eaImportVisibility: "PUBLIC" } } } },
 } satisfies Prisma.LeagueSelect
+
+export async function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
+  const { search, page, pageSize } = parseDirectoryParams(input)
+  const snapshot = selectedEaCatalog()
+  const brazil = gameBrazilianClubGroup(snapshot)
+  const groups = [...gameCareerLeagues(snapshot), ...(brazil ? [brazil] : [])]
+  const rows = groups.length ? await readCatalogueQuery(() => prisma.league.findMany({
+    where: { id: { in: groups.map(group => group.id) } },
+    select: { id: true, country: true },
+  })) : []
+  const countries = new Map(rows.map(row => [row.id, row.country]))
+  const restOfWorld = restOfWorldClubIds(snapshot)
+  const entries = groups.map(({ id, name, slug, clubEaIds }) => ({
+    id, name, slug, country: countries.get(id) ?? "", _count: { clubs: clubEaIds.length },
+  }))
+  if (restOfWorld) entries.push({
+    id: REST_OF_WORLD_SLUG, name: restOfWorldName(locale), slug: REST_OF_WORLD_SLUG, country: "",
+    _count: { clubs: restOfWorld.length },
+  })
+  const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
+  const query = fold(search ?? "")
+  const matched = entries.filter(entry => fold(entry.name).includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name, locale))
+  const start = (page - 1) * pageSize
+  const visible = matched.slice(start, start + pageSize)
+  const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({
+    context: "GAME", leagueIds: visible.filter(entry => entry.slug !== REST_OF_WORLD_SLUG).map(entry => entry.id),
+  }))
+  return {
+    leagues: visible.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })),
+    ...directoryPagination(matched.length, page),
+  }
+}
 
 export async function getLeagueCatalog(input: DirectoryInput = {}) {
   const { search, page, pageSize, membershipContext = "GAME" } = parseDirectoryParams(input)
@@ -58,7 +95,7 @@ export function getLeagueClubs(slug: string, input: Pick<DirectoryInput, "page" 
   if (membershipContext !== "REAL" && isNativeGameTournament(slug)) {
     return Promise.resolve({ clubs: [], ...directoryPagination(0, page) })
   }
-  return getClubs({ ...input, league: slug })
+  return getClubs({ ...input, league: slug }, { gameLeaguePage: membershipContext !== "REAL" })
 }
 
 export async function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page" | "membershipContext"> = {}, locale: "pt" | "en" = "pt") {
@@ -67,8 +104,13 @@ export async function getLeaguePlayers(slug: string, input: Pick<DirectoryInput,
     return { players: [], ...directoryPagination(0, page) }
   }
   const membership = await getClubMembershipIndex(membershipContext)
+  const nativeGroup = membershipContext === "GAME" ? gameLeagueGroup(selectedEaCatalog(), slug) : null
   const clubs = await readCatalogueQuery(() => prisma.club.findMany({
-    where: { league: { slug }, id: { in: [...membership.keys()] } }, select: { id: true },
+    where: {
+      ...(nativeGroup ? { externalId: { in: nativeGroup.clubEaIds }, eaImportVisibility: "PUBLIC" } : { league: { slug } }),
+      id: { in: [...membership.keys()] },
+    },
+    select: { id: true },
   }))
   const playerIds = clubs.flatMap(club => membership.get(club.id)?.playerIds ?? [])
   return getPlayers({ page, pageSize, sort: "overall-desc", membershipContext, economicContext: membershipContext },

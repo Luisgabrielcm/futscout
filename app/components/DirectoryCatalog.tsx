@@ -66,14 +66,14 @@ export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: 
   </Link>
 }
 
-export function LeagueCard({ locale = "pt", league, membershipContext }: { locale?: Locale; membershipContext?: "GAME" | "REAL"; league: {
+export function LeagueCard({ locale = "pt", league, membershipContext, href }: { locale?: Locale; membershipContext?: "GAME" | "REAL"; href?: string; league: {
   id?: string; name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
 } }) {
   const country = displayCountry(league.country)
   const countryHref = nationalityHref(locale, country, membershipContext)
   return <article className="directoryCard directoryLeagueCard">
     <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl} asset={league.asset} size="medium" />
-    <h3><Link className="directoryLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)}>{league.name}</Link></h3>
+    <h3><Link className="directoryLeagueLink" href={href ?? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)}>{league.name}</Link></h3>
     {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>
   </article>

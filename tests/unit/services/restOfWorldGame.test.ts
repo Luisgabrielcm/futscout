@@ -108,26 +108,45 @@ test("Clubes renders only the career leagues and Rest of World in Game, in both 
   }
 })
 
-test("the league directory links to the group in PT and EN, only in Game", async () => {
+test("the Game league directory lists the approved groups and links Rest of World in PT and EN", async () => {
+  const leagues = loadCatalogModule<typeof import("../../../services/leagueService")>("services/leagueService.ts", {
+    "server-only": {},
+    "../lib/prisma": { prisma: { league: { findMany: async () => [] } } },
+    "../lib/directoryCatalogParams": directory,
+    "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
+    "../lib/futscoutPotential/catalog": { readCatalogueQuery: (read: () => unknown) => read() },
+    "../lib/nativeGameTournamentSlug": {},
+    "./clubService": {},
+    "./clubMembershipCatalog.server": {},
+    "./playerService": {},
+    "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ leagues: new Map() }) },
+  })
+  const [first, second] = await Promise.all([1, 2].map(page => leagues.getGameCareerLeagueCatalog({ page }, "pt")))
+  assert.equal(first.total, 36)
+  const all = [...first.leagues, ...second.leagues]
+  assert.equal(new Set(all.map(league => league.slug)).size, 36)
+  assert.equal(all.find(league => league.slug === "brasileirao-serie-a")?._count.clubs, 14)
+  assert.equal(all.find(league => league.slug === restOfWorld.REST_OF_WORLD_SLUG)?._count.clubs, 21)
+  assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "brasileirao" }, "pt")).total, 1)
+  assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "Carabao" }, "en")).total, 0)
+
   const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/ligas/page")>(
     "app/[locale]/ligas/page.tsx", {
-      "../../../services/leagueService": { getLeagueCatalog: async () => ({ leagues: [], total: 0 }) },
-      "../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
-      "../../../lib/restOfWorldGame": restOfWorld,
+      "../../../services/leagueService": { ...leagues, getLeagueCatalog: async () => ({ leagues: [], total: 0 }) },
       "../../../lib/directoryCatalogParams": directory,
       "../../components/DirectoryCatalog": {
         DirectoryNav: ({ children }: { children: ReactNode }) => createElement("nav", null, children),
         DirectorySearch: () => null,
         DirectoryPagination: () => null,
-        LeagueCard: () => null,
+        LeagueCard: ({ href, league }: { href: string; league: { name: string } }) => createElement("a", { href }, league.name),
       },
-      "next/link": { default: ({ href, children }: { href: string; children: ReactNode }) =>
-        createElement("a", { href }, children), __esModule: true },
     },
   )
   for (const locale of ["pt", "en"] as const) {
     const params = Promise.resolve({ locale })
-    const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "GAME" }) }))
+    const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({
+      membershipContext: "GAME", search: restOfWorld.restOfWorldName(locale),
+    }) }))
     assert.match(game, new RegExp(`/${locale}/clubes\\?membershipContext=GAME&amp;league=resto-do-mundo`))
     assert(game.includes(restOfWorld.restOfWorldName(locale)))
     const real = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "REAL" }) }))
