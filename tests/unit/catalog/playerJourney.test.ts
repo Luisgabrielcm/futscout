@@ -20,10 +20,8 @@ const hrefs = (html: string) => [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].m
 const marker = () => null
 
 type ControlProps = {
-  children?: React.ReactNode; id?: string; className?: string; type?: string; "aria-label"?: string
-  onChange?: (event: { target: { value: string } }) => void
-  onKeyDown?: (event: { key: string }) => void
-  onClick?: () => void
+  children?: React.ReactNode; id?: string; name?: string; href?: string
+  onSubmit?: (event: { preventDefault: () => void; currentTarget: object }) => void
 }
 function controls(node: React.ReactNode): React.ReactElement<ControlProps>[] {
   if (Array.isArray(node)) return node.flatMap(controls)
@@ -31,51 +29,30 @@ function controls(node: React.ReactNode): React.ReactElement<ControlProps>[] {
   return [node, ...controls(node.props.children)]
 }
 
-// Exercise the existing handlers with persistent state across rerenders. This
-// is a UI integration harness, not a DOM/browser or a real database simulation.
 function searchControls(locale: Locale, url: URL) {
   const navigations: string[] = []
-  const state: unknown[] = []
-  let cursor = 0
+  const values = new URLSearchParams(url.search)
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
-    react: { ...React,
-      useState: (initial: unknown) => {
-        const index = cursor++
-        if (index >= state.length) state[index] = initial
-        return [state[index], (next: unknown) => {
-          state[index] = typeof next === "function" ? (next as (previous: unknown) => unknown)(state[index]) : next
-        }]
-      },
-      useTransition: () => [false, (callback: () => void) => callback()],
-    },
-    "next/navigation": { usePathname: () => url.pathname, useRouter: () => ({ push: (href: string) => navigations.push(href) }) },
-    "./PlayerCard": marker,
-  })
-  function render() {
-    cursor = 0
-    return Search({ locale, playerCount: 0, leagues: [], initialSearch: url.searchParams.get("search") ?? "",
-      initialPosition: url.searchParams.get("position") ?? "", initialMinOverall: url.searchParams.get("minOverall") ?? "" })
-  }
+    react: { ...React, useState: (initial: unknown) => [initial, () => {}],
+      useTransition: () => [false, (callback: () => void) => callback()] },
+    "next/navigation": { useRouter: () => ({ push: (href: string) => navigations.push(href) }) },
+  }, { FormData: class { [Symbol.iterator]() { return values.entries() } } })
+  const tree = Search({ locale, playerCount: 0, leagues: [], applied: parsePlayerCatalogParams(Object.fromEntries(values)) })
   function find(predicate: (node: React.ReactElement<ControlProps>) => boolean) {
-    const node = controls(render()).find(predicate)
+    const node = controls(tree).find(predicate)
     assert.ok(node)
     return node
   }
-  return { render, navigations,
-    change: (id: string, value: string) => {
-      const node = find(node => node.props.id === id)
-      assert.ok(node.props.onChange)
-      node.props.onChange({ target: { value } })
-    },
+  return { navigations,
+    change: (name: string, value: string) => { find(node => node.props.name === name); values.set(name, value) },
     submit: () => {
-      const input = find(node => node.type === "input" && Boolean(node.props["aria-label"]))
-      assert.ok(input.props.onKeyDown)
-      input.props.onKeyDown({ key: "Enter" })
+      const form = find(node => node.type === "form")
+      assert.ok(form.props.onSubmit)
+      form.props.onSubmit({ preventDefault: () => {}, currentTarget: {} })
     },
     clear: () => {
-      const button = find(node => node.props.className?.split(" ").includes("clearFiltersButton") ?? false)
-      assert.ok(button.props.onClick)
-      button.props.onClick()
+      const clear = find(node => node.props.href === `/${locale}/jogadores`)
+      navigations.push(clear.props.href!)
     },
   }
 }
@@ -117,7 +94,7 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
   })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/page")>("app/[locale]/jogadores/page.tsx", {
     react: React,
-    "../../../services/playerService": { getLeagues: async () => [], getPlayers: async (filters: Record<string, unknown>) => {
+    "../../../services/playerService": { getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
       const expected = parsePlayerCatalogParams(input)
       // Verify all URL filters reach the service boundary, not only the cards.
       for (const [key, value] of Object.entries(expected)) assert.equal(filters[key], value, key)
@@ -145,13 +122,13 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")
-    filter.change("minOverall", "70")
+    filter.change("clubState", "FREE_AGENT")
     filter.submit()
     assert.equal(filter.navigations.length, 1)
     const filtered = new URL(filter.navigations[0], destination)
     assert.equal(filtered.searchParams.get("search"), player.name)
     assert.equal(filtered.searchParams.get("position"), "MC")
-    assert.equal(filtered.searchParams.get("minOverall"), "70")
+    assert.equal(filtered.searchParams.get("clubState"), "FREE_AGENT")
     assert.equal(filtered.searchParams.has("page"), false)
     const first = await listing(locale, Object.fromEntries(filtered.searchParams))
     const next = first.match(/<a\b[^>]*rel="next"[^>]*href="([^"]+)"/)?.[1]
@@ -190,7 +167,7 @@ for (const locale of ["pt", "en"] as const) {
 
   test(`${locale}: catalog card → EA profile → real life → original results retains applied search, filters, sort and page`, async () => {
     const html = await listing(locale)
-    assert.match(html, /unsaved draft/)
+    assert.match(html, /João &amp; synthetic/)
     const card = html.match(/<a\b[^>]*class="playerCardProfileLink"[^>]*>/)?.[0]
     assert.ok(card)
     const cardUrl = new URL(hrefs(card)[0], "https://example.invalid")

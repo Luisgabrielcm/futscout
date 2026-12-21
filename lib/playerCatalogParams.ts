@@ -3,7 +3,7 @@ import { styles } from "./playStyleAssets"
 import { FC_IQ_CODES } from './fcIq'
 
 export const PLAYER_SORTS = [
-  "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc",
+  "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc", "age-desc",
   "pace-desc", "passing-desc", "dribbling-desc", "value-asc",
   "value-desc", "name-asc", "name-desc", "position-asc",
   'wage-asc', 'wage-desc', 'contract-asc', 'contract-desc', 'clause-asc', 'clause-desc',
@@ -12,7 +12,12 @@ export const PLAYER_SORTS = [
 export type PlayerSort = (typeof PLAYER_SORTS)[number]
 export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
-const POSITIONS: readonly PlayerPosition[] = [
+export const PLAYER_SEARCH_SORTS = [
+  "overall-desc", "overall-asc", "potential-desc", "potential-asc", "value-desc", "value-asc",
+  "wage-desc", "wage-asc", "age-asc", "age-desc", "name-asc", "name-desc",
+] as const satisfies readonly PlayerSort[]
+
+export const PLAYER_SEARCH_POSITIONS: readonly PlayerPosition[] = [
   "GOL", "LD", "LE", "ZAG", "VOL", "MC", "MEI", "MD", "ME", "PD", "PE", "SA", "ATA",
 ]
 
@@ -49,7 +54,7 @@ export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
   economicContext?: 'GAME' | 'REAL'
   currentClub?: string
   parentClub?: string
-  clubState?: "CLUB" | "FREE_AGENT" | "UNKNOWN" | "NOT_IN_SQUAD" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
+  clubState?: "CLUB" | "FREE_AGENT" | "LOAN" | "UNKNOWN" | "NOT_IN_SQUAD" | "RETIRED" | "DECEASED" | "PROFESSIONAL_CAREER_INACTIVE"
   nationalTeam?: string
 }
 
@@ -89,14 +94,14 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
     ...numeric,
     fcIq: textValue(input.membershipContext) !== 'REAL' && textValue(input.economicContext) !== 'REAL' && FC_IQ_CODES[Number(firstValue(input.fcIq))] ? Number(firstValue(input.fcIq)) : undefined,
     search: textValue(input.search),
-    position: POSITIONS.find((item) => item === position),
+    position: PLAYER_SEARCH_POSITIONS.find((item) => item === position),
     league: textValue(input.league),
     economicContext: textValue(input.economicContext) === 'REAL' ? 'REAL' as const : textValue(input.economicContext) === 'GAME' ? 'GAME' as const : undefined,
     membershipContext: textValue(input.membershipContext) === "REAL" ? "REAL" as const : textValue(input.membershipContext) === "GAME" ? "GAME" as const : undefined,
     currentClub: textValue(input.currentClub), parentClub: textValue(input.parentClub),
     clubState: (textValue(input.membershipContext) === "REAL"
-      ? ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"] as const
-      : ["CLUB", "FREE_AGENT", "UNKNOWN", "NOT_IN_SQUAD"] as const).find(s => s === textValue(input.clubState)),
+      ? ["CLUB", "FREE_AGENT", "LOAN", "UNKNOWN", "NOT_IN_SQUAD", "RETIRED", "DECEASED", "PROFESSIONAL_CAREER_INACTIVE"] as const
+      : ["CLUB", "FREE_AGENT", "LOAN", "UNKNOWN", "NOT_IN_SQUAD"] as const).find(s => s === textValue(input.clubState)),
     nationalTeam: /^\d{1,12}$/.test(textValue(input.nationalTeam) ?? "") ? textValue(input.nationalTeam) : undefined,
     playStyle: styles.find(style => style.key === textValue(input.playStyle))?.key,
     playStyleLevel: styles.some(style => style.key === textValue(input.playStyle)) && textValue(input.playStyleLevel) === "plus" ? "plus" as const : undefined,

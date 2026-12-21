@@ -90,6 +90,7 @@ test('service filters the whole candidate set before pagination and preserves ma
       } } })
     } },
     './fc27CatalogRead.server': { readCatalogEconomics: async () => new Map([...amounts].map(([id, n]) => [id, { ...cells, weeklyEur: n }])) },
+    './clubMembershipCatalog.server': {},
     './brandAssetReadService': { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const result = await service.getPlayers({ minWeeklyWage: 150, maxValue: 1000, sort: 'wage-desc', page: 2, pageSize: 1, economicContext: 'REAL' })
@@ -97,18 +98,14 @@ test('service filters the whole candidate set before pagination and preserves ma
   assert.equal(readonly, 1); assert.equal(queries, 2)
 })
 
-test('economic controls render only when released, carry context and include six ordering directions', () => {
+test('compact search uses one context and exposes both directions for all six orderings', () => {
   const { default: Search } = loadCatalogModule<typeof import('../../../app/components/PlayersSearch')>('app/components/PlayersSearch.tsx', {
-    react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, (f: () => void) => f()] },
-    'next/navigation': { usePathname: () => '/en/jogadores', useRouter: () => ({ push: () => {} }) },
-    './PlayerCard': () => null,
+    react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
+    'next/navigation': { useRouter: () => ({ push: () => {} }) },
   })
-  const enabled = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en', economicsEnabled: true,
-    initialEconomicParams: { economicContext: 'REAL', minWeeklyWage: '100', maxContractYear: '2030' } }))
-  assert.match(enabled, /Minimum weekly salary/)
-  assert.match(enabled, /<option value="REAL" selected="">Real/)
-  for (const field of ['wage', 'contract', 'clause']) for (const direction of ['asc', 'desc']) assert(enabled.includes(`value="${field}-${direction}"`))
-  assert.match(enabled, /Minimum weekly salary \(EUR\): 100/)
-  const disabled = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en' }))
-  assert.doesNotMatch(disabled, /Minimum weekly salary|value="wage-desc"/)
+  const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en', applied: { membershipContext: 'REAL' } }))
+  assert.match(html, /<option value="REAL" selected="">Real life/)
+  for (const field of ['overall', 'potential', 'value', 'wage', 'age', 'name'])
+    for (const direction of ['asc', 'desc']) assert(html.includes(`value="${field}-${direction}"`))
+  assert.doesNotMatch(html, /name="economicContext"|Minimum weekly salary|value="contract-desc"|value="clause-desc"/)
 })

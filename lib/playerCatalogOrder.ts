@@ -42,10 +42,11 @@ function getOrderBy(
     ====================================== */
 
     case "age-asc":
+    case "age-desc":
       return [
         {
           dateOfBirth:
-            { sort: "desc", nulls: "last" },
+            { sort: sort === "age-asc" ? "desc" : "asc", nulls: "last" },
         },
 
         {

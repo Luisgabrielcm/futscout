@@ -5,7 +5,7 @@ import type { JointTransferPayload } from "./jointTransferContexts"
 import { selectedGameMembership, projectedGameClub } from "./realGameProjection"
 
 /** The same selected IDs drive Prisma count/rows and SQL economic ordering before pagination. */
-export function jointCatalogFilter(payloads: readonly JointTransferPayload[], params: GetPlayersParams, scope?: { clubId?: string }, projectedEaIds: ReadonlySet<string> = new Set(), pendingGameLoans: ReadonlySet<string> = new Set()) {
+export function jointCatalogFilter(payloads: readonly JointTransferPayload[], params: GetPlayersParams, scope?: { clubId?: string; publicSearch?: boolean }, projectedEaIds: ReadonlySet<string> = new Set(), pendingGameLoans: ReadonlySet<string> = new Set(), activeLoans: ReadonlySet<string> = new Set()) {
   const context = params.membershipContext ?? "GAME"
   const selected = payloads.map(p => {
     const projected = context === "GAME" && projectedEaIds.has(p.eaPlayerId)
@@ -20,8 +20,8 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
     where.push({ OR: [{ externalId: null }, { externalId: { notIn: excluded } }] })
     sql.push(Prisma.sql`(p."externalId" IS NULL OR p."externalId" NOT IN (${Prisma.join(excluded)}))`)
   }
-  const ids = (values: string[]) => values.length ? Prisma.sql`p."externalId" IN (${Prisma.join(values)})` : Prisma.sql`FALSE`
-  const outside = overrides.length ? Prisma.sql`(p."externalId" IS NULL OR p."externalId" NOT IN (${Prisma.join(overrides)}))` : Prisma.sql`TRUE`
+  const ids = (values: string[]) => values.length ? Prisma.sql`p."externalId" = ANY(${values}::text[])` : Prisma.sql`FALSE`
+  const outside = overrides.length ? Prisma.sql`(p."externalId" IS NULL OR NOT ${ids(overrides)})` : Prisma.sql`TRUE`
   const outsideWhere: Prisma.PlayerWhereInput = { OR: [{ externalId: null }, { externalId: { notIn: overrides } }] }
   const membershipBounds: string[][] = [], legacyBounds: Prisma.PlayerWhereInput[] = []
   let legacyAllowed = true, nameSearch: Prisma.PlayerWhereInput[] | undefined, clubSearch: Set<string> | undefined
@@ -53,7 +53,8 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
   if (current) bound(matching(m => m.club?.id === current), { clubId: current }, Prisma.sql`p."clubId"=${current}`)
   if (scope?.clubId && params.currentClub && params.currentClub !== scope.clubId) { where.push({ id: { in: [] } }); sql.push(Prisma.sql`FALSE`) }
   if (params.parentClub) bound(matching(m => m.parentClub?.id === params.parentClub))
-  if (params.clubState) bound(matching(m => m.state === params.clubState))
+  if (params.clubState === "LOAN") bound(selected.filter(row => activeLoans.has(row.eaId)).map(row => row.eaId))
+  else if (params.clubState) bound(matching(m => m.state === params.clubState))
   if (params.nationalTeam) bound(matching(m => m.context === "GAME" && m.nationalTeams.some(t => t.eaTeamId === params.nationalTeam)))
   // Factor the disjoint selected/legacy branches once. Repeating NOT IN(overrides)
   // for search, club and league can exceed Prisma's parameter budget at catalogue scale.
@@ -78,5 +79,31 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
       { OR: [{ externalId: { in: [...clubSearch] } }, { club: { is: { name: { contains: params.search, mode: "insensitive" } } } }] },
     ] }] })
   }
-  return { where, sql: sql.length ? Prisma.join(sql, " AND ") : Prisma.sql`TRUE` }
+  const selectedSql = sql.length ? Prisma.join(sql, " AND ") : Prisma.sql`TRUE`
+  if (context === "REAL" && scope?.publicSearch && (!params.clubState || params.clubState === "CLUB") && !params.parentClub && !params.nationalTeam) {
+    // An approved current club is independent Real evidence. A joint
+    // membership (including a free agent or loan) always takes precedence.
+    const club: Prisma.ClubWhereInput = {
+      eaImportVisibility: "PUBLIC",
+      ...(current ? { id: current } : {}),
+      ...(params.league ? { league: { is: { slug: params.league } } } : {}),
+    }
+    const approved: Prisma.PlayerWhereInput = { approvedCurrentClub: { is: { approvedClub: { is: club } } } }
+    const term = Prisma.sql`${'%' + (params.search ?? '') + '%'}`
+    const aliases = nationalitySearchAliases(params.search ?? "")
+    const approvedSql = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerApprovedCurrentClub" approval
+      JOIN "Club" ac ON ac.id=approval."approvedClubId" LEFT JOIN "League" al ON al.id=ac."leagueId"
+      WHERE approval."playerId"=p.id AND ac."eaImportVisibility"='PUBLIC'
+        ${current ? Prisma.sql`AND ac.id=${current}` : Prisma.empty}
+        ${params.league ? Prisma.sql`AND al.slug=${params.league}` : Prisma.empty}
+        ${params.search ? Prisma.sql`AND (p.name ILIKE ${term} OR p.nationality ILIKE ${term}
+          OR p.nationality=ANY(${aliases}::text[]) OR ac.name ILIKE ${term})` : Prisma.empty})`
+    const searchWhere = params.search ? { OR: [...(nameSearch ?? []),
+      { approvedCurrentClub: { is: { approvedClub: { is: { name: { contains: params.search, mode: "insensitive" as const } } } } } }] } : null
+    return {
+      where: [{ OR: [{ AND: where }, { AND: [outsideWhere, approved, ...(searchWhere ? [searchWhere] : [])] }] }],
+      sql: Prisma.sql`((${selectedSql}) OR (${outside} AND ${approvedSql}))`,
+    }
+  }
+  return { where, sql: selectedSql }
 }

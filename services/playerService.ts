@@ -49,9 +49,9 @@ import { confirmedEconomicFreeAgent, zeroGameSalary, zeroGameFreeAgentEconomics 
 import { selectedEaCatalog, selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
-import { readDirectoryJointSelections } from "./clubMembershipCatalog.server"
 import { readReviewedRealClub } from './realEconomicGapReferences.server'
 import { reviewedRealMarketCell } from '../lib/realEconomicGaps'
+import { getClubMembershipIndex, readDirectoryJointSelections, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
 
 type DirectoryPlayer = Parameters<typeof mapDatabasePlayer>[0] & {
   approvedCurrentClub?: Prisma.PlayerGetPayload<{ include: Pick<typeof playerInclude, "approvedCurrentClub"> }>["approvedCurrentClub"]
@@ -250,16 +250,18 @@ function getBirthDateForMaxAge(
    BUSCAR JOGADORES
 ======================================== */
 
+type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean }
+
 export async function getPlayers(
   input: GetPlayersParams = {},
-  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en" },
+  scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
   return readCatalogueQuery(() => readPlayersPage(input, scope))
 }
 
 async function readPlayersPage(
   input: GetPlayersParams,
-  scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en" },
+  scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
@@ -289,7 +291,8 @@ async function readPlayersPage(
     fcIqIds = candidates.filter(p => readFcIq(p)?.roles.some(role => role.code === params.fcIq)).map(p => p.externalId!)
     where.externalId = { in: fcIqIds }
   }
-  if (!joint.size && !nativeNgfa && !selection && (params.currentClub || params.parentClub || params.clubState || params.nationalTeam ||
+  const approvedRealSearch = scope?.publicSearch && params.membershipContext === "REAL"
+  if (!approvedRealSearch && !joint.size && !nativeNgfa && !selection && (params.currentClub || params.parentClub || params.clubState || params.nationalTeam ||
       params.membershipContext && !scope?.nationalities && !scope?.playerIds))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
@@ -492,7 +495,7 @@ async function readPlayersPage(
           : {}),
       },
     }
-  } else {
+  } else if (!scope?.publicSearch) {
     const previous = where.AND ? Array.isArray(where.AND) ? where.AND : [where.AND] : []
     where.AND = [...previous, { OR: [
       { attributes: { isNot: null } },
@@ -506,7 +509,11 @@ async function readPlayersPage(
 
   const projectedIds = new Set([...joint].filter(([, s]) => s.views.game?.displayContext === "FUTSCOUT_PROJECTED").map(([id]) => id))
   const pendingGameLoans = new Set([...joint].filter(([, s]) => s.views.game?.loanStatus === "PENDING_VERIFICATION").map(([id]) => id))
-  const jointFilter = joint.size && !scope?.verifiedClubRoster ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans) : null
+  const activeLoans = new Set(params.clubState === "LOAN" ? [...joint].flatMap(([id, s]) => {
+    const loan = params.membershipContext === "REAL" ? s.views.real?.loanStatus : s.views.game?.loanStatus
+    return loan === "ACTIVE" || loan === "ACTIVE_IN_SNAPSHOT" ? [id] : []
+  }) : [])
+  const jointFilter = (joint.size || approvedRealSearch) && !scope?.verifiedClubRoster ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans, activeLoans) : null
   if (jointFilter) {
     const nativeBranch:Prisma.PlayerWhereInput={eaFreeAgentEvidence:'CONFIRMED',clubId:null,...(search?{OR:where.OR}:{})}
     delete where.clubId; delete where.club; delete where.OR
@@ -518,7 +525,9 @@ async function readPlayersPage(
     const { Prisma: FcIqSql } = await import('../app/generated/prisma/client')
     fcIqFilterSql = FcIqSql.sql`p."externalId"=ANY(${fcIqIds}::text[])`
   }
-  const selectionQuery = (catalogParams: GetPlayersParams, count: boolean | "pageWithTotal" = false) => potentialPageSql(catalogParams, scope,
+  const realFreeAgentIds = scope?.publicSearch && params.membershipContext === "REAL" && params.sort.startsWith("value-")
+    ? [...joint].flatMap(([id, selected]) => selected.views.real?.clubState === "FREE_AGENT" ? [id] : []) : undefined
+  const selectionQuery = (catalogParams: GetPlayersParams, count: boolean | "pageWithTotal" = false) => potentialPageSql(catalogParams, { ...scope, realFreeAgentIds },
     params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
   if (selection && !jointFilter && (params.parentClub || !nativeNgfa && params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
     return { players: [], total: 0, page, pageSize, totalPages: 1 }
@@ -551,7 +560,7 @@ async function readPlayersPage(
         gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
         freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: joint.get(p.externalId ?? "")?.views,
           clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, params.economicContext ?? 'GAME'),
-      })), params.economicContext ?? 'GAME', scope?.locale)
+      })), params.economicContext ?? params.membershipContext ?? 'GAME', scope?.locale)
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
       if (economicSort(params.sort)) matches.sort((a, b) => compareCatalogEconomics(values.get(a.id), values.get(b.id), params.sort))
       const ids = matches.slice(skip, skip + pageSize).map(p => p.id)
@@ -633,6 +642,19 @@ export async function getLeagues() {
         "asc",
     },
   }))
+}
+
+export async function getPlayerSearchOptions(context: ClubCatalogueContext) {
+  const membership = await getClubMembershipIndex(context)
+  const clubs = await readCatalogueQuery(() => prisma.club.findMany({
+    where: { id: { in: [...membership.keys()] }, eaImportVisibility: "PUBLIC" },
+    select: { id: true, name: true, league: { select: { id: true, name: true, slug: true } } },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  }))
+  return {
+    clubs: clubs.map(({ id, name, league }) => ({ id, name, league: league.slug })),
+    leagues: [...new Map(clubs.map(({ league }) => [league.id, league])).values()].sort((a, b) => a.name.localeCompare(b.name)),
+  }
 }
 
 /* ========================================

@@ -9,6 +9,7 @@ const expectedPrimary = {
   "potential-desc": {},
   "potential-asc": {},
   "age-asc": { dateOfBirth: { sort: "desc", nulls: "last" } },
+  "age-desc": { dateOfBirth: { sort: "asc", nulls: "last" } },
   "pace-desc": { attributes: { pace: "desc" } },
   "passing-desc": { attributes: { passing: "desc" } },
   "dribbling-desc": { attributes: { dribbling: "desc" } },

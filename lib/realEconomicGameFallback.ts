@@ -19,18 +19,28 @@ const careerMoneyCell = (locale: Locale) => (amount: number | undefined, currenc
       ? { value: new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency,
         currencyDisplay: 'code', maximumFractionDigits: 2 }).format(amount), source, sourceUrl } : null
 
-function gameMarketCell(row: GameEconomics, locale: Locale) {
-  const pt = locale === "pt"
-  const money = careerMoneyCell(locale)
-  const save = pt ? "EA SPORTS FC · Modo Carreira" : "EA SPORTS FC · Career Mode"
-  const version = (label: string, build = row.lastVersion) => label + " · " + build
+function gameMarketObservation(row: GameEconomics, locale: Locale) {
+  const save = locale === "pt" ? "EA SPORTS FC · Modo Carreira" : "EA SPORTS FC · Career Mode"
   const marketValue = row.careerMoney?.MARKET_VALUE
   const { careerScouting: scouting, careerManagerMarket: management, openFootballMarket: external, preliminaryMarket: preliminary } = row
-  return money(marketValue?.amount, marketValue?.currency ?? 'EUR', version(save, marketValue?.rosterVersion)) ??
-      money(scouting?.displayedXvt, scouting?.currency, save + (pt ? ' · xVT aproximado' : ' · approximate xVT')) ??
-      money(management?.amount, management?.currency, 'FC Career Manager · ' + management?.squadDate, management?.sourceUrl) ??
-      money(external?.amount, external?.currency, 'OpenFootballBase · ' + external?.snapshotDate) ??
-      money(preliminary?.amount, preliminary?.currency, pt ? 'Estimativa preliminar FutScout · baixa confiança' : 'FutScout preliminary estimate · low confidence')
+  return [
+    { amount: marketValue?.amount, currency: marketValue?.currency ?? "EUR", source: save + " · " + (marketValue?.rosterVersion ?? row.lastVersion) },
+    { amount: scouting?.displayedXvt, currency: scouting?.currency, source: save + (locale === "pt" ? " · xVT aproximado" : " · approximate xVT") },
+    { amount: management?.amount, currency: management?.currency, source: "FC Career Manager · " + management?.squadDate, url: management?.sourceUrl },
+    { amount: external?.amount, currency: external?.currency, source: "OpenFootballBase · " + external?.snapshotDate },
+    { amount: preliminary?.amount, currency: preliminary?.currency, source: locale === "pt" ? "Estimativa preliminar FutScout · baixa confiança" : "FutScout preliminary estimate · low confidence" },
+  ].find(({ amount, currency }) => typeof amount === "number" && Number.isFinite(amount) && amount > 0 && currency && /^[A-Z]{3}$/.test(currency))
+}
+
+function gameMarketCell(row: GameEconomics, locale: Locale) {
+  const observation = gameMarketObservation(row, locale)
+  return observation ? careerMoneyCell(locale)(observation.amount, observation.currency, observation.source, observation.url) : null
+}
+
+export function gameMarketReferenceEur(row: GameEconomics): number | undefined {
+  if (!canUseGameEconomics(row)) return undefined
+  const observation = gameMarketObservation(row, "en")
+  return observation?.currency === "EUR" ? observation.amount : undefined
 }
 
 export function publishedGameMarketReference(row: GameEconomics | null, readState: string, locale: Locale) {

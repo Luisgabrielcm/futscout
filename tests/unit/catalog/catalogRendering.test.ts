@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
-import { createElement, isValidElement, type ComponentType, type ReactNode } from "react"
+import { createElement, type ComponentType, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { mapDatabasePlayerProfile, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
@@ -137,51 +137,20 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
   assert.match(html, /Nenhum jogador em destaque disponível/)
 })
 
-type ElementProps = {
-  children?: ReactNode
-  className?: string
-  onClick?: () => void
-}
-
-function elements(node: ReactNode): React.ReactElement<ElementProps>[] {
-  if (Array.isArray(node)) return node.flatMap(elements)
-  if (!isValidElement<ElementProps>(node)) return []
-  return [node, ...elements(node.props.children)]
-}
-
-test("active chips and chip removal use applied filters, never the edited draft", () => {
-  const navigations: string[] = []
-  let stateIndex = 0
-  type Props = Parameters<typeof import("../../../app/components/PlayersSearch").default>[0]
-  const { default: Search } = loadCatalogModule<{ default: (props: Props) => ReactNode }>(
+test("player search exposes only the compact fields, with no advanced controls", () => {
+  const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>(
     "app/components/PlayersSearch.tsx", {
-      react: {
-        ...React,
-        // Model an edited first input; applied props still describe the URL.
-        useState: (initial: unknown) => [stateIndex++ === 0 ? "draft" : initial, () => {}],
-        useTransition: () => [false, (callback: () => void) => callback()],
-      },
-      "next/navigation": {
-        usePathname: () => "/pt/jogadores",
-        useRouter: () => ({ push: (url: string) => navigations.push(url) }),
-      },
-      "./PlayerCard": marker("card"),
+      react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
+      "next/navigation": { useRouter: () => ({ push: () => {} }) },
       "../../lib/playerCatalogParams": catalogParams,
     },
   )
-  const tree = Search({ playerCount: 0, leagues: [], initialSearch: "applied", initialMinPace: "90" })
-  const chips = elements(tree).find((element) => element.props.className === "activeFilters")
-  assert.ok(chips)
-  const html = renderToStaticMarkup(chips)
-  assert.match(html, /Busca: applied/)
-  assert.doesNotMatch(html, /draft/)
-  const pace = elements(chips).find((element) =>
-    element.type === "button" && renderToStaticMarkup(element).includes("Ritmo"))
-  assert.ok(pace?.props.onClick)
-  pace.props.onClick()
-  assert.equal(navigations[0], "/pt/jogadores?search=applied")
-  const clear = elements(tree).find((element) => element.props.className?.split(" ").includes("clearFiltersButton"))
-  assert.ok(clear?.props.onClick)
-  clear.props.onClick()
-  assert.equal(navigations[1], "/pt/jogadores")
+  const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], applied: { search: "applied", clubState: "FREE_AGENT" } }))
+  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? ""
+  assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]),
+    ["search", "membershipContext", "clubState", "position", "league", "currentClub", "sort"])
+  assert.match(form, /value="FREE_AGENT" selected=""/)
+  assert.match(form, /Buscar jogadores/)
+  assert.match(form, />Limpar<\/a>/)
+  assert.doesNotMatch(form, /activeFilters|minPace|economicContext|PlayStyles|FC IQ/)
 })
