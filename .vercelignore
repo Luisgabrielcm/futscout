@@ -11,3 +11,4 @@ audit
 app/generated/prisma
 *.tsbuildinfo
 private/generic-economics
+/scripts/auditFc27Licensing.mjs
