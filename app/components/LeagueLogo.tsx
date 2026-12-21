@@ -11,7 +11,7 @@ export default function LeagueLogo({ locale, name, logoUrl, asset, size = "mediu
   const width = wide === "aleague" ? 224 : wide === "cyprus" ? 160 : pixels
   const height = wide === "aleague" ? 36 : wide === "cyprus" ? 68 : pixels
   const needsLightBackground = Boolean(src?.startsWith("/brand-assets/league-alternatives/")) || asset?.identity.provider === "api-football" &&
-    ["61", "88"].includes(String(asset.identity.providerEntityId))
+    ["61", "62", "88", "119"].includes(String(asset.identity.providerEntityId))
   return <PlayerImage locale={locale} src={src ?? undefined} alt={name} kind="league" width={width} height={height}
     proxyRemote={Boolean(asset)} className={`leagueLogo leagueLogo-${size}${wide ? ` leagueLogo-wide leagueLogo-${wide}` : ""}${needsLightBackground ? " leagueLogo-lightBackground" : ""}`}
     fallbackClassName={`leagueLogo leagueLogo-${size} brandAssetFallback brandAssetFallback-league`}

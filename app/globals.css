@@ -4105,6 +4105,7 @@ a[href] { text-decoration: none; cursor: pointer; }
 .playerHeaderLeague .leagueLogo { width: 24px; height: 24px; object-fit: contain; }
 /* Preserve complete official horizontal artwork, with readable minimum dimensions. */
 .leagueLogo.leagueLogo-aleague { width: 224px; height: 36px; padding: 5px; background: #fff; border-radius: 4px; }
+.directoryLeagueCard .leagueLogo.leagueLogo-aleague { width: 48px; height: 48px; padding: 4px; }
 .leagueLogo.leagueLogo-cyprus { width: 160px; height: 68px; background: #fff; border-radius: 4px; }
 .playerHeaderLeague:has(.leagueLogo-wide), .entityLeagueLink:has(.leagueLogo-wide),
 .directoryCardLeague:has(.leagueLogo-wide) { flex-wrap: wrap; }
