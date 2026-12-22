@@ -4,7 +4,7 @@ import { marketValueSql } from "../economicData/catalog"
 import { nativePotentialIds, nativePotentialJson } from "../nativeFc27Profile.server"
 import { selectedEaCatalog } from '../selectedEaCatalog.server'
 import { nationalitySearchAliases } from '../nationalitySearch'
-import { selectedGameStyles } from '../../services/selectedGameStyles'
+import { selectedGameStylePlayers } from '../../services/selectedGameStyles'
 import { gameMarketReferenceEur } from '../realEconomicGameFallback'
 
 export { readCatalogueQuery } from "../prismaReadOnly"
@@ -81,20 +81,24 @@ export function selectedCatalogueJoin(selection: Catalogue, projection: "catalog
   return Prisma.sql`LEFT JOIN (${rows}) AS sel(${fields}) ON ${selectedIdentityJoin}`
 }
 export const selectedCatalogueClubId = Prisma.sql`CASE WHEN sel."freeAgent" THEN NULL WHEN sel.club IS NOT NULL THEN sc.id ELSE p."clubId" END`
+const selectedOverall = Prisma.sql`COALESCE(sel.overall,p."officialOverall")`
+const selectedName = Prisma.sql`COALESCE(sel."gameName",p.name)`
+const selectedCeiling = Prisma.sql`COALESCE(sel.potential,${careerCeilingSql})`
+const selectedMarketValue = (market: Prisma.Sql) => Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${market} END`
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false, sharedFeaturedRoster = false) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const joinedSelection = selection ?? (scope?.publicSearch && (valueOrder || params.playStyle) ? selectedEaCatalog() : null)
   const currentMarket = scope?.publicSearch && valueOrder && joinedSelection ? Prisma.sql`COALESCE(${marketValueSql},
     CASE WHEN NOT EXISTS (SELECT 1 FROM "PlayerEconomicCurrent" current_market WHERE current_market."playerId"=p.id
       AND current_market.field='MARKET_VALUE') THEN sel."gameMarketEur" END)` : marketValueSql
-  const market = selection ? Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${currentMarket} END`
+  const market = selection ? selectedMarketValue(currentMarket)
     : scope?.realFreeAgentIds?.length ? Prisma.sql`CASE WHEN p."externalId"=ANY(${scope.realFreeAgentIds}::text[]) THEN 0 ELSE ${currentMarket} END` : currentMarket
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`TRUE` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
-  const overall = selection ? Prisma.sql`COALESCE(sel.overall,p."officialOverall")` : Prisma.sql`p."officialOverall"`
+  const overall = selection ? selectedOverall : Prisma.sql`p."officialOverall"`
   const position = selection ? Prisma.sql`COALESCE(sel.position,p.position)` : Prisma.sql`p.position`
-  const name = selection ? Prisma.sql`COALESCE(sel."gameName",p.name)` : Prisma.sql`p.name`
+  const name = selection ? selectedName : Prisma.sql`p.name`
   const nationality = selection ? Prisma.sql`COALESCE(sel."gameNationality",p.nationality)` : Prisma.sql`p.nationality`
   const dob = selection ? Prisma.sql`COALESCE(sel."gameBirth",p."dateOfBirth")` : Prisma.sql`p."dateOfBirth"`
   const attribute = (column: string) => {
@@ -102,7 +106,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     return selection ? Prisma.sql`CASE WHEN sel.position='GOL' THEN NULL WHEN sel."nativeAttributes" THEN sel.${field} ELSE COALESCE(sel.${field},a.${field}) END`
       : Prisma.sql`a.${field}`
   }
-  const ceiling = selection ? Prisma.sql`COALESCE(sel.potential,${careerCeilingSql})` : careerCeilingSql
+  const ceiling = selection ? selectedCeiling : careerCeilingSql
   if (selection) conditions.push(params.clubState === 'NOT_IN_SQUAD'
     ? Prisma.sql`(sel.available=false OR (sel."eaId" IS NULL AND ${jointFilter ?? Prisma.sql`FALSE`}))`
     : Prisma.sql`sel.available IS DISTINCT FROM false`)
@@ -144,8 +148,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     const legacyMatch = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerPlayStyle" ps JOIN "PlayStyle" s ON s.id=ps."playStyleId"
       WHERE ps."playerId"=p.id AND s.code=${params.playStyle}${params.playStyleLevel ? Prisma.sql` AND ps.level=${params.playStyleLevel}` : Prisma.empty})`
     if (joinedSelection) {
-      const nativeMatches = Object.values(joinedSelection.players).filter(row => selectedGameStyles(row)?.some(style =>
-        style.id === params.playStyle && (!params.playStyleLevel || style.level === params.playStyleLevel))).map(row => row.playerId)
+      const nativeMatches = selectedGameStylePlayers(joinedSelection, params.playStyle, params.playStyleLevel)
       conditions.push(Prisma.sql`CASE WHEN sel."nativeStyles" THEN p.id=ANY(${nativeMatches}::text[])
         ELSE (sel.styles IS NULL OR sel.styles='UNCHANGED') AND ${legacyMatch} END`)
     } else conditions.push(legacyMatch)
@@ -174,8 +177,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
-    ${joinedSelection ? sharedFeaturedRoster ? Prisma.sql`LEFT JOIN featured_roster AS sel ON ${selectedIdentityJoin}`
-      : selectedCatalogueJoin(joinedSelection, "catalog", scope?.playerIds) : Prisma.empty}
+    ${joinedSelection ? selectedCatalogueJoin(joinedSelection, "catalog", scope?.playerIds) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
@@ -198,17 +200,35 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
 
 export function featuredPlayerIdsSql() {
   const selection = selectedEaCatalog()
-  const roster = selection && selectedCatalogueRelation(selection, "catalog")
   const rank = (params: GetPlayersParams, featured?: "form" | "bargain") =>
-    Prisma.sql`ARRAY(SELECT id FROM (${potentialPageSql(params, featured ? { featured } : undefined,
-      undefined, undefined, undefined, false, Boolean(roster))}) AS ranked)`
-  const buckets = [
-    rank({ sort: "overall-desc", pageSize: 8 }),
-    rank({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, "form"),
-    rank({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, "bargain"),
-    rank({ minPotential: 87, sort: "potential-desc", pageSize: 4 }),
-  ]
+    Prisma.sql`ARRAY(SELECT id FROM (${potentialPageSql(params, featured ? { featured } : undefined)}) AS ranked)`
+  if (!selection) {
+    const buckets = [
+      rank({ sort: "overall-desc", pageSize: 8 }),
+      rank({ minOverall: 84, sort: "overall-desc", pageSize: 4 }, "form"),
+      rank({ minOverall: 80, maxValue: 50_000_000, sort: "value-asc", pageSize: 4 }, "bargain"),
+      rank({ minPotential: 87, sort: "potential-desc", pageSize: 4 }),
+    ]
+    return Prisma.sql`SELECT (${Prisma.join(buckets, " || ")}) AS ids`
+  }
+  // Each bucket reads the same roster and current market/form from one DB
+  // snapshot. The four orderings and their tie breakers remain independent.
   return Prisma.sql`
-    ${roster ? Prisma.sql`WITH featured_roster(${roster.fields}) AS MATERIALIZED (${roster.rows})` : Prisma.empty}
-    SELECT (${Prisma.join(buckets, " || ")}) AS ids`
+    WITH featured AS MATERIALIZED (
+      SELECT p.id, ${selectedName} AS name, ${selectedOverall} AS overall, p.form,
+        ${selectedCeiling} AS potential,
+        CASE WHEN ${selectedOverall}>=80 THEN ${selectedMarketValue(marketValueSql)} END AS value
+      FROM "Player" p
+      ${selectedCatalogueJoin(selection)}
+      LEFT JOIN "PlayerAttributes" a ON a."playerId"=p.id
+      LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id
+      LEFT JOIN json_to_recordset(${nativePotentialJson()}::json) AS nativep("eaId" text,potential int)
+        ON nativep."eaId"=p."externalId"
+      WHERE p."eaImportVisibility"='PUBLIC' AND sel.available IS DISTINCT FROM false
+        AND (a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)
+    )
+    SELECT ARRAY(SELECT id FROM featured ORDER BY overall DESC,name ASC,id ASC LIMIT 8)
+      || ARRAY(SELECT id FROM featured WHERE overall>=84 AND form IN ('Péssima','Ruim') ORDER BY overall DESC,name ASC,id ASC LIMIT 4)
+      || ARRAY(SELECT id FROM featured WHERE overall>=80 AND value>0 AND value<=50000000 ORDER BY overall DESC,value ASC,name ASC,id ASC LIMIT 4)
+      || ARRAY(SELECT id FROM featured WHERE potential>=87 ORDER BY potential DESC,overall DESC,name ASC,id ASC LIMIT 4) AS ids`
 }

@@ -2,6 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: { cpus: 1 },
+  async headers() {
+    return [{
+      // Only files shipped in public/. Publication and rollback select the
+      // deployment's own CDN cache. Browsers revalidate these unversioned URLs.
+      source: "/:folder(ea-fc27|flags|game-flags|game-career-traits|playstyles|player-portraits)/:file*",
+      headers: [
+        { key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=86400" },
+        { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+      ],
+    }];
+  },
   outputFileTracingIncludes: {
     "/*": ["./private/native-profile/1199.json", "./private/ea-catalog/*.json", "./private/joint-reader-scope/*.ids", "./private/joint-transition-roots/*.json", "./private/fciq/roles1199.json", "./private/playstyles/state1199.json"],
     "/admin/api/official1199": ["./private/official1199-import/*.json"],

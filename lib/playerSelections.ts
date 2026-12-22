@@ -48,11 +48,19 @@ export function createPlayerSelectionStore(
   storage: () => StoragePort | undefined, key: string, limit: number,
 ) {
   let fallback: string | null = null
+  let lastRaw: string | null | undefined
+  let lastSnapshot = "[]"
   const listeners = new Set<() => void>()
   function getSnapshot() {
     if (fallback !== null) return fallback
-    try { return JSON.stringify(parseStoredPlayers(storage()?.getItem(key), limit)) }
-    catch { return "[]" }
+    try {
+      const raw = storage()?.getItem(key)
+      if (raw !== lastRaw) {
+        lastSnapshot = JSON.stringify(parseStoredPlayers(raw, limit))
+        lastRaw = raw
+      }
+      return lastSnapshot
+    } catch { return "[]" }
   }
   function notify() { listeners.forEach((listener) => listener()) }
   function persist(slugs: string[]) {

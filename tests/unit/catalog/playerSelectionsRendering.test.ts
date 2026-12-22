@@ -284,8 +284,9 @@ function actionsFixture(persist = true) {
   const { default: Actions } = loadCatalogModule<typeof import("../../../app/components/PlayerActions")>("app/components/PlayerActions.tsx", {
     react: { useState: () => [message, (next: string) => { message = next }] }, "next/link": link,
     "../../lib/playerSelections": selections,
-    "./usePlayerSelections": { usePlayerSelections: (kind: keyof typeof stores) => ({
-      slugs: selections.parseStoredPlayers(stores[kind].getSnapshot()), ready: true, toggle: stores[kind].toggle,
+    "./usePlayerSelections": { usePlayerMarked: (kind: keyof typeof stores, slug: string, enabled = true) => ({
+      marked: enabled && selections.parseStoredPlayers(stores[kind].getSnapshot()).includes(slug),
+      ready: true, toggle: stores[kind].toggle,
     }) },
   })
   const render = (slug: string) => Actions({ slug, name: "Jogador " + slug })

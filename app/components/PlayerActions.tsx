@@ -5,18 +5,18 @@ import { t, type Locale } from "../../lib/i18n"
 
 import { useState } from "react"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
-import { usePlayerSelections } from "./usePlayerSelections"
+import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
 
 export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean }) {
-  const favorites = usePlayerSelections("favorites")
-  const comparison = usePlayerSelections("comparison")
-  const dislikes = usePlayerSelections("dislikes")
-  const disliked = dislikes.slugs.includes(slug)
+  const favorites = usePlayerMarked("favorites", slug, !comparisonOnly)
+  const comparison = usePlayerMarked("comparison", slug)
+  const dislikes = usePlayerMarked("dislikes", slug, showDislike)
+  const disliked = dislikes.marked
   const [message, setMessage] = useState("")
-  const favorite = favorites.slugs.includes(slug)
-  const comparing = comparison.slugs.includes(slug)
+  const favorite = favorites.marked
+  const comparing = comparison.marked
   function toggle(kind: "favorites" | "comparison") {
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
     if (result.status === "full") {

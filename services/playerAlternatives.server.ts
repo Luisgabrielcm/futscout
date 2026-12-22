@@ -2,6 +2,8 @@ import "server-only"
 import type { Locale } from "../lib/i18n"
 import { type AlternativeMode, type ComparisonContext } from "../lib/comparisonNavigation"
 import { tacticalDistance } from "../lib/playerSimilarity"
+import { gameComparisonPositions } from "../lib/similarGamePlayers"
+import { snapshotPositionIndex } from "../lib/snapshotPositionIndex"
 import { explicitPlayStyle, FC27_TRAIT_FIELDS } from "../lib/fc27PlayStyleSemantics"
 import playStyleMasks from "../lib/fc27OfficialPlayStyleMasks.json"
 import { selectedEaCatalog, type SelectedEaRow } from "../lib/selectedEaCatalog.server"
@@ -18,6 +20,7 @@ const approvedMasks = FC27_TRAIT_FIELDS.map(field => playStyleMasks.map(explicit
   .reduce((mask, style) => style.field === field ? mask | style.mask : mask, 0))
 const profiles = new WeakMap<object, Map<string, SelectedEaRow>>()
 const scoreIndexes = new WeakMap<Map<string, SelectedEaRow>, Map<string, Map<string, number>>>()
+const tacticalIndexes = new WeakMap<Map<string, SelectedEaRow>, ReturnType<typeof snapshotPositionIndex<ReturnType<typeof features>>>>()
 
 function currentRows() {
   const selection = selectedEaCatalog()
@@ -49,10 +52,15 @@ function tacticalScores(indexed: Map<string, SelectedEaRow>, original: SelectedE
   if (saved) return saved
   const source = features(original)
   const scores = new Map<string, number>()
-  for (const row of indexed.values()) {
-    if (!row.available || row.overall === null || Math.abs(row.overall - source.overall) > 14) continue
-    const distance = tacticalDistance(source, features(row))
-    if (distance !== null) scores.set(row.playerId, distance)
+  let candidates = tacticalIndexes.get(indexed)
+  if (!candidates) {
+    candidates = snapshotPositionIndex(Array.from(indexed.values()).filter(row => row.available && row.overall !== null).map(features))
+    tacticalIndexes.set(indexed, candidates)
+  }
+  const { positions, related } = gameComparisonPositions(source)
+  for (const candidate of candidates([...positions, ...related], source.overall - 14, source.overall + 14)) {
+    const distance = tacticalDistance(source, candidate)
+    if (distance !== null) scores.set(candidate.id, distance)
   }
   if (cache.size >= 24) cache.delete(cache.keys().next().value!)
   cache.set(original.playerId, scores)

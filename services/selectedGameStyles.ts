@@ -1,6 +1,6 @@
 import { decodeFC27PlayStyles, explicitPlayStyle } from '../lib/fc27PlayStyleSemantics'
 import dictionary from '../lib/fc27OfficialPlayStyleMasks.json'
-import type { SelectedEaRow } from '../lib/selectedEaCatalog.server'
+import type { SelectedEaCatalog, SelectedEaRow } from '../lib/selectedEaCatalog.server'
 import type { PlayerPlayStyle } from '../types/player'
 import { careerTraitMask } from '../lib/fc27CareerTraits'
 
@@ -28,4 +28,24 @@ export function selectedGameStyles(row: SelectedEaRow | null): PlayerPlayStyle[]
     }
   }
   return [...byCode.values()]
+}
+
+const styleIndexes = new WeakMap<SelectedEaCatalog, Map<string, string[]>>()
+
+export function selectedGameStylePlayers(selection: SelectedEaCatalog, code: string, level?: string) {
+  let index = styleIndexes.get(selection)
+  if (!index) {
+    index = new Map()
+    for (const row of Object.values(selection.players)) {
+      for (const style of selectedGameStyles(row) ?? []) {
+        for (const key of [style.id, `${style.id}:${style.level}`]) {
+          const ids = index.get(key)
+          if (ids) ids.push(row.playerId)
+          else index.set(key, [row.playerId])
+        }
+      }
+    }
+    styleIndexes.set(selection, index)
+  }
+  return index.get(level ? `${code}:${level}` : code) ?? []
 }
