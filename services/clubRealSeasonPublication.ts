@@ -2,6 +2,7 @@ import {requirePublicationRootGuard, rollbackPreservingPrimary, type FrozenRootG
 import type { PoolClient } from "pg";
 import { competitionHash, competitionFresh } from "../lib/clubCompetitionIntegrity";
 import { validateClubSeasonPlan, type ClubSeasonPlan } from "../lib/clubRealSeason";
+import { storeIndexedRealSeason } from './indexedClubProjection';
 export const clubSeasonManifest = (plan: ClubSeasonPlan) => ({ ...plan, snapshots: plan.snapshots.map(s => ({ id: s.id, clubId: s.clubId, providerLeagueId: s.providerLeagueId, season: s.season, contentHash: s.contentHash })) });
 /** Explicit administrative writer. One club/season is atomic; never retries an uncertain commit. */
 export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan, expected: string | null, expectedRevision: number, guard: FrozenRootGuard) {
@@ -49,6 +50,7 @@ export async function publishClubRealSeason(db: PoolClient, plan: ClubSeasonPlan
         if ((await db.query('SELECT id FROM "ClubRealSeasonPublication" WHERE id=$1', [id])).rowCount)
             throw Error('REAL_SEASON_ALREADY_RECORDED_RECONCILE');
         await db.query('INSERT INTO "ClubRealSeasonPublication"(id,"clubId",season,manifest,"previousPublicationId","publishedAt")VALUES($1,$2,$3,$4,$5,now())', [id, club.id, plan.season, JSON.stringify(manifest), expected]);
+        await storeIndexedRealSeason(db, plan);
         const revision = expectedRevision + 1;
         await db.query('INSERT INTO "ClubRealSeasonCurrent"("clubId",season,"publicationId",revision)VALUES($1,$2,$3,$4)ON CONFLICT("clubId",season)DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [club.id, plan.season, id, revision]);
         await db.query('COMMIT');

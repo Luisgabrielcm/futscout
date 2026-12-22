@@ -6,6 +6,7 @@ import { registerNewRealCompetitionIdentity } from "./clubCompetitionIdentityReg
 import { requirePublicationRootGuard, type FrozenRootGuard } from "./clubRootBaseline"
 import { competitionFresh } from "../lib/clubCompetitionIntegrity"
 import { validateCompetitionBundle, type CompetitionBundle } from "../lib/clubCompetitionPublication"
+import { storeIndexedCompetition } from './indexedClubProjection'
 
 /** Explicit offline job only. Caller owns a dedicated connection; no runtime API calls or retries. */
 export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date(), options: { incremental?: boolean; registerNewRealIdentity?: boolean; rootGuard?: FrozenRootGuard; dependents?: readonly DependentRefresh[]; gatewayTransaction?: boolean } = {}) {
@@ -54,6 +55,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     const existing = await db.query('SELECT manifest FROM "ClubCompetitionPublication" WHERE id=$1', [id])
     if (existing.rowCount) throw Error("COMPETITION_ALREADY_RECORDED_RECONCILE")
     await db.query('INSERT INTO "ClubCompetitionPublication" (id,"leagueId",manifest,"sourceEvidence","previousPublicationId","publishedAt") VALUES($1,$2,$3,$4,$5,$6)', [id,p.leagueId,JSON.stringify(p),JSON.stringify(bundle.sourceEvidence),current,now])
+    await storeIndexedCompetition(db, bundle)
     const revision = (head.rows[0]?.revision ?? 0) + 1
     await db.query('INSERT INTO "ClubCompetitionCurrent" ("leagueId","publicationId",revision) VALUES($1,$2,$3) ON CONFLICT ("leagueId") DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [p.leagueId,id,revision])
     if (!options.gatewayTransaction) await db.query("COMMIT")

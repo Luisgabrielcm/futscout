@@ -23,6 +23,10 @@ function load<T>(file: string): T {
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
     if (name.endsWith("/nativeFc27Profile.server")) return native
     if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null }
+    if (name.endsWith("/indexedCatalogueRead")) return { indexedCatalogueReadsEnabled: () => false }
+    if (name.endsWith("/selectedGameStyles")) return { selectedGameStylePlayers: () => [] }
+    if (name.endsWith("/realEconomicGameFallback")) return { gameMarketReferenceEur: () => undefined }
+    if (name.endsWith("/prismaReadOnly")) return {}
     if (name.endsWith("/nationalitySearch")) return { nationalitySearchAliases: () => [] }
     if (name.endsWith("/prisma/client")) return { Prisma }
     if (name.endsWith("/economicData/catalog")) return { marketValueSql: Prisma.sql`market_value` }
@@ -89,7 +93,7 @@ test("range filters equal native-first profile values including null IDs and exa
 test("SQL binds native JSON once, preserves search, range before page, null order and stable ties", () => {
   for (const sort of ["potential-asc", "potential-desc", "value-asc", "value-desc"] as const) {
     const q = catalog.potentialPageSql({ sort, search: "a%'", minPotential: 90, maxPotential: 95, page: 3, pageSize: 10 })
-    assert.match(q.sql, /LEFT JOIN jsonb_to_recordset\(\?::jsonb\) AS nativep\("eaId" text,potential int\)/)
+    assert.match(q.sql, /LEFT JOIN json_to_recordset\(\?::json\) AS nativep\("eaId" text,potential int\)/)
     assert.match(q.sql, /nativep\."eaId"=p\."externalId"/)
     assert.match(q.sql, /COALESCE\(nativep\.potential,p\.potential\)/)
     assert.doesNotMatch(q.sql, /PlayerFutscoutPotential|potentialRaw|modelVersion|a%'/)

@@ -4,11 +4,55 @@ import { prepareClubSeason, projectRealCompetition, verifyRealCompetitionSnapsho
 import { competitionHash } from '../../../lib/clubCompetitionIntegrity';
 import { SUPER_CUP_2027_DATE_DECISION as decision, assertOfficialFixtureDateSource } from '../../../lib/clubFixtureDateDecision';
 import { clubSchedule } from '../../../lib/clubMultiCompetition';
+import type { Prisma } from '../../../app/generated/prisma/client';
+import type { PoolClient } from 'pg';
+import { storeIndexedRealSeason } from '../../../services/indexedClubProjection';
+import { readClubRealSeason } from '../../../services/clubRealSeasonProjection';
 const club = { id: 'club', slug: 'club', externalId: '1', apiFootballId: 541, leagueId: 'league' }, at = '2026-12-15T15:01:00Z', base = 'cp-' + 'a'.repeat(64);
 const metadata = (id = 143) => ({ errors: [], results: 1, paging: { current: 1, total: 1 }, response: [{ league: { id, name: id === 143 ? 'Copa del Rey' : 'Super Cup', type: 'Cup' }, country: { name: 'Spain' }, seasons: [{ year: 2026 }] }] });
 const fixture = (id = 1, comp = 143) => ({ fixture: { id, date: '2026-12-17T20:00:00+00:00', timestamp: 1797537600, status: { short: 'NS' } }, league: { id: comp, season: 2026, round: 'Round of 32' }, teams: { home: { id: 548, name: 'Home' }, away: { id: 541, name: 'Away' } }, goals: { home: null, away: null } });
 const obs = (fixtures: unknown[], id = 143) => ({ providerLeagueId: id, season: 2026, metadata: metadata(id), fixtures, fetchedAt: at, sourceHash: competitionHash(fixtures) });
 const prepare = (fixtures: unknown[]) => prepareClubSeason({ club, season: 2026, primaryPublicationId: base, observations: [obs(fixtures)] });
+
+test('stored club season projections follow the current pointer through publication and rollback', async () => {
+    const saved = process.env.FUTSCOUT_INDEXED_CATALOGUE_READS;
+    process.env.FUTSCOUT_INDEXED_CATALOGUE_READS = '1';
+    try {
+        const payloads = new Map<string, { payload: string; payload_digest: string }>();
+        const writer = { query: async (_sql: string, values: string[]) => {
+            payloads.set(values[1], { payload: values[3], payload_digest: values[4] });
+            return { rowCount: 1 };
+        } } as unknown as Pick<PoolClient, 'query'>;
+        const first = prepare([fixture(71)]).plan;
+        const next = prepare([fixture(72)]).plan;
+        await storeIndexedRealSeason(writer, first);
+        await storeIndexedRealSeason(writer, next);
+        let publicationId = `crsp-${first.contentHash}`, revision = 1;
+        const tx = {
+            clubRealSeasonCurrent: { findUnique: async () => ({ publicationId, revision }) },
+            $queryRaw: async (_: TemplateStringsArray, kind: string, id: string, clubId: string) => {
+                assert.equal(kind, 'real-season-v1');
+                assert.equal(clubId, club.id);
+                const payload = payloads.get(id);
+                return payload ? [payload] : [];
+            },
+            clubRealSeasonPublication: { findUnique: async () => { assert.fail('The prepared projection should serve this revision'); } },
+        } as unknown as Prisma.TransactionClient;
+        const read = (now = new Date(at)) => readClubRealSeason(tx, club, 2026, base, now);
+        const previous = await read();
+        assert.equal(previous[0].fixtures[0].id, 71);
+        assert(previous[0].fetchedAt instanceof Date);
+        publicationId = `crsp-${next.contentHash}`; revision++;
+        assert.equal((await read())[0].fixtures[0].id, 72);
+        publicationId = `crsp-${first.contentHash}`; revision++;
+        assert.deepEqual(await read(), previous);
+        assert.deepEqual(await read(new Date('2026-12-20')), []);
+        assert.deepEqual(await readClubRealSeason(tx, club, 2026, 'cp-' + 'b'.repeat(64), new Date(at)), []);
+    } finally {
+        if (saved === undefined) delete process.env.FUTSCOUT_INDEXED_CATALOGUE_READS;
+        else process.env.FUTSCOUT_INDEXED_CATALOGUE_READS = saved;
+    }
+});
 test('empty or absent cup observations retain published games and their original observation time', () => { const first = prepare([fixture()]).plan; for (const observations of [[], [{ ...obs([]), fetchedAt: '2026-12-16T15:01:00Z' }]]) {
     const next = prepareClubSeason({ club, season: 2026, primaryPublicationId: base, observations, previous: first.snapshots });
     assert.equal(next.plan.contentHash, first.contentHash);

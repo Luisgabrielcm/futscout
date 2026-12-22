@@ -2,6 +2,7 @@ import type { Prisma } from '../app/generated/prisma/client';
 import { competitionHash } from '../lib/clubCompetitionIntegrity';
 import { validateClubSeasonPlan, compileRealCompetition, currentRealCompetition, type ClubRealBinding, type ClubSeasonPlan, type RealCompetitionSnapshot, type VerifiedClubCompetition } from '../lib/clubRealSeason';
 import { immutableReadCache } from '../lib/immutableReadCache';
+import { indexedRealSeasonPolicy, readIndexedClubProjection, type StoredRealSeasonCompetition } from './indexedClubProjection';
 
 const readProjection = immutableReadCache<VerifiedClubCompetition[]>(128);
 
@@ -23,6 +24,17 @@ export async function readClubRealSeason(tx: Prisma.TransactionClient, club: Clu
 }
 
 async function loadClubRealSeason(tx: Prisma.TransactionClient, publicationId: string, club: ClubRealBinding, season: number, primaryPublicationId: string) {
+        const indexed = await readIndexedClubProjection<{
+            primaryPublicationId: string; club: ClubRealBinding; season: number; policy: string; competitions: StoredRealSeasonCompetition[];
+        }>(tx, 'real-season-v1', publicationId, club.id);
+        if (indexed?.policy === indexedRealSeasonPolicy) {
+            if (indexed.primaryPublicationId !== primaryPublicationId || indexed.season !== season ||
+                competitionHash(indexed.club) !== competitionHash(club)) return null;
+            return indexed.competitions.map(row => ({ ...row, fetchedAt: new Date(row.fetchedAt),
+                standingsFetchedAt: row.standingsFetchedAt ? new Date(row.standingsFetchedAt) : undefined,
+                fixturesFetchedAt: row.fixturesFetchedAt ? new Date(row.fixturesFetchedAt) : undefined,
+            }));
+        }
         const publication = await tx.clubRealSeasonPublication.findUnique({ where: { id: publicationId }, select: { id: true, clubId: true, season: true, manifest: true } });
         if (!publication || publication.clubId !== club.id || publication.season !== season)
             return null;

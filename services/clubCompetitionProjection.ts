@@ -6,6 +6,7 @@ import { competitionFresh, competitionHash } from "../lib/clubCompetitionIntegri
 import { readFixtureSnapshot, readStandingsSnapshot } from "../lib/clubCompetitionSnapshot"
 import { immutableReadCache } from "../lib/immutableReadCache"
 import type { ClubRealBinding } from "../lib/clubRealSeason"
+import { readIndexedClubProjection } from './indexedClubProjection'
 
 type Projection = {
   plan: CompetitionPlan
@@ -68,6 +69,14 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
 }
 
 async function loadProjection(tx: Prisma.TransactionClient, publicationId: string, leagueId: string, clubId: string, providerTeamId: number): Promise<Projection | null> {
+  const projected = await readIndexedClubProjection<Projection>(tx, 'competition-v1', publicationId, clubId)
+  if (projected) {
+    const { contentHash, ...base } = projected.plan
+    if (publicationId !== `cp-${contentHash}` || projected.plan.leagueId !== leagueId ||
+        competitionHash(base) !== contentHash || !projected.plan.clubs.some(row => row.id === clubId && row.apiFootballId === providerTeamId))
+      throw Error('CLUB_PROJECTION_BINDING_CHANGED')
+    return projected
+  }
   const publication = await tx.clubCompetitionPublication.findUnique({ where: { id: publicationId }, select: { id: true, leagueId: true, manifest: true } })
   if (!publication || publication.leagueId !== leagueId) return null
   const plan = publication.manifest as unknown as CompetitionPlan

@@ -69,6 +69,13 @@ export function validGameBirthDate(value: string) {
 }
 
 let cached: { binding: string; data: SelectedEaCatalog } | undefined
+const verifiedHashes = new WeakMap<SelectedEaCatalog, string>()
+
+export function verifiedEaCatalogueHash(selection: SelectedEaCatalog) {
+  const hash = verifiedHashes.get(selection)
+  if (!hash) throw Error('EA_CATALOG_SELECTION_NOT_VERIFIED')
+  return hash
+}
 
 export function selectedEaCatalog() {
   const file = process.env.FUTSCOUT_EA_CATALOG_FILE
@@ -181,6 +188,7 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       throw Error('EA_CATALOG_PRELIMINARY_MARKET')
     owners.add(row.playerId)
   }
+  verifiedHashes.set(data, hash)
   cached = { binding, data }
   return data
 }

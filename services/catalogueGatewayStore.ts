@@ -4,6 +4,9 @@ import type { Pool } from 'pg'
 import { createHash } from 'node:crypto'
 import type { GatewayCall } from './catalogueGateway'
 import { catalogueWriterOperation, isWriterOperation, type CatalogueWriterConfig } from './catalogueWriterGateway'
+import { indexedCatalogueReadsEnabled } from '../lib/indexedCatalogueRead'
+import { selectedEaCatalog, verifiedEaCatalogueHash } from '../lib/selectedEaCatalog.server'
+import { prepareIndexedCatalogue } from './indexedCataloguePublication'
 
 export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: CatalogueWriterConfig, previewFingerprint?: string) {
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
@@ -46,8 +49,18 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         const hostname=process.env.VERCEL_URL
         if((!writer && !previewFingerprint) || new Set(names).size!==names.length) throw Error('CATALOGUE_RUNTIME_UNATTESTED')
         const missing=names.filter(name=>typeof process.env[name]!=='string')
+        let projection: { selection: string; players: number } | undefined
+        if (!previewFingerprint && indexedCatalogueReadsEnabled() && !missing.length) {
+          if (!writer || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment || hostname !== data.deploymentHost)
+            throw Error('CATALOGUE_PROJECTION_DEPLOYMENT_MISMATCH')
+          const selection = selectedEaCatalog()
+          if (!selection) throw Error('CATALOGUE_PROJECTION_SELECTION_REQUIRED')
+          const [generation] = await prepareIndexedCatalogue(db, selection)
+          projection = { selection: verifiedEaCatalogueHash(selection), players: generation.rowCount }
+        }
         const result={deployment,hostname,missing,
           ...(previewFingerprint ? {fingerprint:previewFingerprint, selection:process.env.CLUB_PREVIEW_SELECTION} : {}),
+          ...(projection ? { projection } : {}),
           environmentHash:createHash('sha256').update(JSON.stringify([...names].filter(name=>!missing.includes(name)).sort())).digest('hex')}
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')

@@ -2,10 +2,11 @@ import { Prisma } from "../../app/generated/prisma/client"
 import type { GetPlayersParams } from "../playerCatalogParams"
 import { marketValueSql } from "../economicData/catalog"
 import { nativePotentialIds, nativePotentialJson } from "../nativeFc27Profile.server"
-import { selectedEaCatalog } from '../selectedEaCatalog.server'
+import { selectedEaCatalog, verifiedEaCatalogueHash } from '../selectedEaCatalog.server'
 import { nationalitySearchAliases } from '../nationalitySearch'
 import { selectedGameStylePlayers } from '../../services/selectedGameStyles'
 import { gameMarketReferenceEur } from '../realEconomicGameFallback'
+import { catalogueDigest, indexedCatalogueReadsEnabled, indexedReferenceRows } from '../indexedCatalogueRead'
 
 export { readCatalogueQuery } from "../prismaReadOnly"
 
@@ -68,10 +69,22 @@ function selectionScalars(selection: Catalogue, projection: Projection, playerId
   return scalarCache[projection] ??= JSON.stringify(Object.entries(selection.players).map(encode))
 }
 
+export function fullCatalogueScalars(selection: Catalogue) {
+  return JSON.stringify(Object.entries(selection.players).map(catalogueScalar))
+}
+
+let nativePotentialDigest: string | undefined
+function nativePotentialRows() {
+  if (indexedCatalogueReadsEnabled()) {
+    nativePotentialDigest ??= catalogueDigest(nativePotentialJson())
+    return Prisma.sql`(${indexedReferenceRows("potential-v1", nativePotentialDigest)}) AS nativep`
+  }
+  return Prisma.sql`json_to_recordset(${nativePotentialJson()}::json) AS nativep("eaId" text,potential int)`
+}
+
 const selectedIdentityJoin = Prisma.sql`sel."eaId"=p."externalId" AND sel."playerId"=p.id AND sel.birth=p."dateOfBirth"::date`
 
 function selectedCatalogueRelation(selection: Catalogue, projection: Projection, playerIds?: readonly string[]) {
-  const scalars = selectionScalars(selection, projection, playerIds)
   const base = Prisma.sql`e text,i text,b date,a boolean,o int,p text,c text,f boolean`
   const sharedFields = Prisma.sql`"eaId","playerId",birth,available,overall,position,club,"freeAgent"`
   const record = projection === "clubs" ? base : Prisma.sql`${base},
@@ -80,6 +93,14 @@ function selectedCatalogueRelation(selection: Catalogue, projection: Projection,
   const fields = projection === "clubs" ? sharedFields : Prisma.sql`${sharedFields},
     potential,positions,styles,"gameName","gameNationality","gameBirth","nativeAttributes","loan","gameMarketEur","nativeStyles","nationalTeams",
     pace,shooting,passing,dribbling,defending,physical`
+  if (indexedCatalogueReadsEnabled()) {
+    const digest = verifiedEaCatalogueHash(selection)
+    const members = playerIds ? Prisma.sql`AND i=ANY(${[...playerIds]}::text[])` : Prisma.empty
+    const columns = projection === "clubs" ? Prisma.sql`e,i,b,a,o,p,c,f` : Prisma.sql`e,i,b,a,o,p,c,f,u,s,t,n,g,d,h,m,r,j,k,v,w,x,y,z,q`
+    return { rows: Prisma.sql`SELECT ${columns} FROM futscout_read.player
+      WHERE digest=(SELECT futscout_read.require_generation('player-v1',${digest})) ${members}`, fields }
+  }
+  const scalars = selectionScalars(selection, projection, playerIds)
   return { rows: Prisma.sql`SELECT * FROM json_to_recordset(${scalars}::json) AS data(${record})`, fields }
 }
 
@@ -197,7 +218,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
     LEFT JOIN "League" l ON l.id=c."leagueId"
     ${selection || scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`LEFT JOIN` : Prisma.sql`JOIN`} "PlayerAttributes" a ON a."playerId"=p.id
-    LEFT JOIN json_to_recordset(${nativePotentialJson()}::json) AS nativep("eaId" text,potential int)
+    LEFT JOIN ${nativePotentialRows()}
       ON nativep."eaId"=p."externalId"
     WHERE ${Prisma.join(conditions, " AND ")})`
   const range = bounds.length ? Prisma.sql`WHERE ${Prisma.join(bounds, " AND ")}` : Prisma.empty
@@ -236,7 +257,7 @@ export function featuredPlayerIdsSql() {
       ${selectedCatalogueJoin(selection, "listing")}
       LEFT JOIN "PlayerAttributes" a ON a."playerId"=p.id
       LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id
-      LEFT JOIN json_to_recordset(${nativePotentialJson()}::json) AS nativep("eaId" text,potential int)
+      LEFT JOIN ${nativePotentialRows()}
         ON nativep."eaId"=p."externalId"
       WHERE p."eaImportVisibility"='PUBLIC' AND sel.available IS DISTINCT FROM false
         AND (a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)

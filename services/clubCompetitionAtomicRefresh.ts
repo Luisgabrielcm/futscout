@@ -2,6 +2,7 @@ import type { PoolClient } from "pg"
 import { competitionFresh, competitionHash } from "../lib/clubCompetitionIntegrity"
 import { validateClubSeasonPlan, type ClubSeasonPlan } from "../lib/clubRealSeason"
 import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
+import { storeIndexedRealSeason } from './indexedClubProjection'
 
 export type DependentRefresh = { previous: ClubSeasonPlan; next: ClubSeasonPlan; revision: number }
 const id = (plan: ClubSeasonPlan) => "crsp-" + plan.contentHash
@@ -72,6 +73,7 @@ export async function swapCompetitionDependents(db: PoolClient, primaryId: strin
       }
       await db.query('INSERT INTO "ClubRealSeasonPublication" (id,"clubId",season,manifest,"previousPublicationId","publishedAt") VALUES ($1,$2,$3,$4,$5,now())',
         [id(to), to.club.id, to.season, JSON.stringify(manifest(to)), id(from)])
+      await storeIndexedRealSeason(db, to)
     }
     const changed = await db.query('UPDATE "ClubRealSeasonCurrent" SET "publicationId"=$3,revision=revision+1 WHERE "clubId"=$1 AND season=$2 AND "publicationId"=$4 AND revision=$5',
       [to.club.id, to.season, id(to), id(from), revision])

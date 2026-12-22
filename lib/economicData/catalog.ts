@@ -4,6 +4,19 @@ import { Prisma } from "../../app/generated/prisma/client"
 import { marketValueHeldPlayerIds, marketValueHeldEaIds, approvedReviewReferences } from './publicationHolds'
 import { approvedEstimateHashes, SUPPLIER_NOTICE_POLICY } from './estimatePublication'
 import { externalReferenceScope, EXTERNAL_REFERENCE_POLICY, EXTERNAL_REFERENCE_PROVIDER } from './externalReference'
+import { catalogueDigest, indexedCatalogueReadsEnabled, indexedReferenceRows } from '../indexedCatalogueRead'
+
+const indexed = indexedCatalogueReadsEnabled()
+const historicalRows = indexed
+  ? Prisma.sql`(${indexedReferenceRows('historical-value-v1', catalogueDigest(historicalBindings))}) AS h`
+  : Prisma.sql`jsonb_to_recordset(${historicalBindings}::jsonb) AS h("playerId" text,"eaId" text,provider text,"contentHash" text)`
+const datasetRows = indexed
+  ? Prisma.sql`(${indexedReferenceRows('dataset-value-v1', catalogueDigest(datasetReferenceSqlBindings))}) AS ds`
+  : Prisma.sql`jsonb_to_recordset(${datasetReferenceSqlBindings}::jsonb) AS ds("playerId" text,"eaId" text,"contentHash" text)`
+
+const estimateEligibility = indexed
+  ? Prisma.sql`s."contentHash" IN (SELECT "contentHash" FROM (${indexedReferenceRows('estimate-v1', catalogueDigest(JSON.stringify(approvedEstimateHashes)))}) AS estimate)`
+  : Prisma.sql`s."contentHash"=ANY(${approvedEstimateHashes}::text[])`
 
 // Mirrors readEconomicMarketValue: EUR, HIGH identity, explicit valid amount.
 export function marketValueWhere(min?: number, max?: number, estimateHashes = approvedEstimateHashes): Prisma.PlayerWhereInput {
@@ -40,7 +53,7 @@ export function currentEstimateHashesSql(min?: number, max?: number) {
     WHERE c.field='MARKET_VALUE' AND c."policyVersion"=${SUPPLIER_NOTICE_POLICY}
       AND s.provider='FUTSCOUT_VALUE' AND s.currency='EUR' AND s.amount>0
       AND s.amount BETWEEN ${min ?? 0} AND ${max ?? Number.MAX_SAFE_INTEGER}
-      AND s."contentHash"=ANY(${approvedEstimateHashes}::text[])`
+      AND ${estimateEligibility}`
 }
 
 // Scalar current lookup uses the existing (playerId, field) primary key.
@@ -51,13 +64,12 @@ export const marketValueSql = Prisma.sql`(SELECT s.amount FROM "PlayerEconomicCu
     AND s.context='REAL_WORLD' AND s.presence='VALUE' AND s.status='VALID'
     AND s.confidence='HIGH' AND s."matchState"='MATCHED' AND s.currency='EUR'
     AND ((ec."policyVersion"=${historicalPolicy} AND EXISTS (
-      SELECT 1 FROM jsonb_to_recordset(${historicalBindings}::jsonb) AS h("playerId" text,"eaId" text,provider text,"contentHash" text)
+      SELECT 1 FROM ${historicalRows}
       WHERE h."playerId"=p.id AND h."eaId"=p."externalId" AND h.provider=s.provider AND h."contentHash"=s."contentHash"))
       OR (s.provider=${DATASET_REFERENCE_PROVIDER} AND ec."policyVersion"=${DATASET_REFERENCE_POLICY} AND EXISTS (
-      SELECT 1 FROM jsonb_to_recordset(${datasetReferenceSqlBindings}::jsonb)
-        AS ds("playerId" text,"eaId" text,"contentHash" text)
+      SELECT 1 FROM ${datasetRows}
       WHERE ds."playerId"=p.id AND ds."eaId"=p."externalId" AND ds."contentHash"=s."contentHash")) OR s.provider='LIVE_FOOTBALL' OR (s.provider='FUTSCOUT_VALUE' AND ec."policyVersion"=${SUPPLIER_NOTICE_POLICY}
-      AND s."contentHash" = ANY(${approvedEstimateHashes}::text[])) OR
+      AND ${estimateEligibility}) OR
       (s.provider=${EXTERNAL_REFERENCE_PROVIDER} AND ec."policyVersion"=${EXTERNAL_REFERENCE_POLICY} AND
        (${Prisma.join(externalReferenceScope.map(r => Prisma.sql`(p.id=${r.playerId} AND p."externalId"=${r.eaId} AND s."contentHash"=${r.contentHash})`), ' OR ')})))
     AND NULLIF(p."externalId", '') IS NOT NULL
