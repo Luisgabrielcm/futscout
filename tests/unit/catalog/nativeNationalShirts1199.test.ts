@@ -36,7 +36,7 @@ test('existing memberships, empty known squads and different snapshots are never
   assert.equal(nativeNationalShirt1199(profile, '1377', { ...matching, displayContext: 'FUTSCOUT_PROJECTED' }), undefined)
   assert.equal(nativeNationalShirt1199(undefined, '1377', null), undefined)
 })
-test('PT/EN render the recovered number only under national team with explicit baseline provenance', () => {
+test('PT/EN show the recovered number only under national team and keep baseline notes out of the profile', () => {
   const Teams = loadCatalogModule<typeof import('../../../app/components/PlayerGameTeams')>('app/components/PlayerGameTeams.tsx', {}).default
   const player = mapDatabasePlayer(catalogPlayer({ externalId: '225645' }))
   player.club = null
@@ -44,7 +44,7 @@ test('PT/EN render the recovered number only under national team with explicit b
   for (const locale of ['pt','en'] as const) {
     const html = renderToStaticMarkup(createElement(Teams, { locale, player }))
     assert.match(html, /<dd>10<\/dd>/)
-    assert.match(html, /1199/)
+    assert.doesNotMatch(html, /1199|Elenco FC27|FC27 roster/)
     const national = html.indexOf(locale === 'pt' ? '<h3>Seleção</h3>' : '<h3>National team</h3>')
     assert(national > 0)
     assert(!html.slice(0, national).includes('<dd>10</dd>'))

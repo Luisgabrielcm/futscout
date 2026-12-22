@@ -10,6 +10,7 @@ import * as order from "../../../lib/playerCatalogOrder"
 import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 
 const link = ({ href, children, className }: { href: string; children: ReactNode; className?: string }) =>
   createElement("a", { href, className }, children)
@@ -20,11 +21,14 @@ function contractFixture(row: mapper.DatabasePlayer) {
   const service = loadCatalogModule<typeof import("../../../services/playerService")>(
     "services/playerService.ts", {
       "server-only": {},
-      "../lib/prisma": { prisma: { $queryRaw: async () => [], player: {
+      "../lib/prisma": { prisma: { $queryRaw: async (query: Prisma.Sql) => {
+        if (/AS ids\s*$/.test(query.sql)) return [{ ids: [row.id] }]
+        return []
+      }, player: {
         count: async () => 1,
-        findUnique: async (args: Prisma.PlayerFindUniqueArgs) => {
-          assert.equal(args.select?.eaImportVisibility, true)
-          return { eaImportVisibility: "STAGED" }
+        findFirst: async (args: Prisma.PlayerFindFirstArgs) => {
+          assert.deepEqual(JSON.parse(JSON.stringify(args.where)), { slug: "staged-player", eaImportVisibility: "PUBLIC" })
+          return null
         },
         findMany: async (args: Prisma.PlayerFindManyArgs) => {
           const excluded=typeof args.where?.id==='object'&&args.where.id!==null&&'notIn' in args.where.id
@@ -92,8 +96,8 @@ for (const scenario of [
     expectedPotential: "94", expectedMarket: "€ 145M" },
   { name: "true nulls without overall/form/value fallback", potential: null, form: null, marketValue: null,
     expectedPotential: "—", expectedMarket: "—" },
-  { name: "observed zero is retained by the positive publication policy", potential: 0, form: "Normal", marketValue: BigInt(0),
-    expectedPotential: "—", expectedMarket: "—" },
+  { name: "zero potential with an ineligible market reference", potential: 0, form: "Normal", marketValue: BigInt(0),
+    expectedPotential: "0", expectedMarket: "—" },
 ]) {
   test(`catalog query → mapper → callers → PlayerCard preserves ${scenario.name}`, async () => {
     const { service, Search, Home, Cards } = contractFixture(catalogPlayer({
@@ -111,7 +115,7 @@ for (const scenario of [
     }))
     const { players } = await service.getPlayers()
     assert.equal(players.length, 1)
-    assert.equal(players[0].potential, scenario.potential || null)
+    assert.equal(players[0].potential, scenario.potential)
     assert.equal(players[0].legacyPotential, scenario.potential)
     assert.equal(players[0].form, scenario.form)
     assert.equal(players[0].marketValue, scenario.marketValue === null || scenario.marketValue === BigInt(0) ? null : Number(scenario.marketValue))
@@ -120,12 +124,12 @@ for (const scenario of [
 
     for (const html of [
       renderToStaticMarkup(createElement(Search, { playerCount: players.length, leagues: [] }, createElement(Cards, { players, locale: "pt", catalogContext: "" }))),
-      renderToStaticMarkup(await Home({})),
+      await renderSettledMarkup(await Home({})),
     ]) {
       assert.ok(html.includes(`<span>Potencial</span><strong>${scenario.expectedPotential}</strong>`))
       assert.doesNotMatch(html, /Forma|OVR FUTSCOUT/)
-      assert.ok(html.includes(`<span>Salário</span> <strong>—</strong>`))
-      assert.ok(html.includes(`<strong class="marketValue cardMoney">${scenario.expectedMarket}</strong>`))
+      assert.ok(html.includes(`<span class="economicLabel">Salário semanal</span><strong class="economicValue cardMoney">—</strong>`))
+      assert.match(html, new RegExp(`<span class="economicLabel">Valor de mercado</span>\\s*<strong class="economicValue cardMoney">${scenario.expectedMarket}</strong>`))
       assert.doesNotMatch(html, /TENDÊNCIA|NaN|undefined/)
       assert.doesNotMatch(html, /Dados estatísticos estimados|Estimated statistical data|estimatedValueNote/)
     }

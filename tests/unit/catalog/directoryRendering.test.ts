@@ -10,6 +10,7 @@ import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import * as visualAssets from "../../../lib/visualAssets"
+import * as clubMultiCompetition from "../../../lib/clubMultiCompetition"
 import { clubComponents } from "../../helpers/clubExperienceFixture"
 
 const link = ({ children, ...props }: { href: string; children: ReactNode; prefetch?: boolean }) => {
@@ -31,6 +32,15 @@ const components = loadCatalogModule<typeof import("../../../app/components/Dire
     "next/link": link, "./PlayerImage": Image, "./PlayerCard": Card, "../../lib/directoryCatalogParams": directory,
   },
 )
+const competitionStyles = { __esModule: true, default: {} }
+const clubCompetition = loadCatalogModule("app/components/ClubRealCompetition.tsx", {
+  "./ClubRealCompetition.module.css": competitionStyles,
+})
+const multiCompetition = loadCatalogModule("app/components/ClubMultiCompetition.tsx", {
+  "./ClubRealCompetition.module.css": competitionStyles,
+  "./ClubRealCompetition": clubCompetition,
+  "../../lib/clubMultiCompetition": clubMultiCompetition,
+})
 
 const club = { id: "club", name: "Clube Teste", slug: "clube-teste", imageUrl: null,
   league: { name: "Liga Teste", slug: "liga-teste" }, _count: { players: 1 } }
@@ -69,9 +79,14 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "lib/directoryCatalogParams"]: directory,
     [prefix + "services/clubService"]: clubService,
     [prefix + "services/officialLineupService"]: { getLatestOfficialClubLineup: async () => null },
+    [prefix + "services/clubRealSeasonRead.server"]: { getClubRealCompetitions: async () => {
+      record("competitions", {})
+      return { primary: null, competitions: [] }
+    } },
     [prefix + "services/leagueService"]: leagueService,
     [prefix + "services/playerService"]: { getLeagues: async () => [league], getPlayers: async (input: unknown) => { record("squad", input); return players } },
     "../../../components/ClubExperience": clubComponents,
+    "../../../components/ClubMultiCompetition": multiCompetition,
     [detail ? "../../../components/DirectoryCatalog" : "../../components/DirectoryCatalog"]: components,
   })
   const props = (search: CatalogSearchParams = {}): Props => ({ params: Promise.resolve({ slug: "fixture" }), searchParams: Promise.resolve(search) })
@@ -95,7 +110,7 @@ for (const kind of ["clubes", "ligas"] as const) {
     assert.match(html, /value="Teste"/)
     assert.equal((f.calls[0].input as { page: number }).page, 1)
     assert.match(html, /href="\/pt"/)
-    assert.ok(html.includes(`href="/pt/${kind}"`))
+    assert.ok(html.includes(`href="/pt/${kind}?membershipContext=GAME"`))
     assert.doesNotMatch(html, /href="#"/)
   })
 
@@ -113,10 +128,10 @@ for (const kind of ["clubes", "ligas"] as const) {
   test(`${kind}: lists and profiles expose real entity and player links`, async () => {
     const list = pageFixture(kind, false, false, true)
     const html = renderToStaticMarkup(await list.page.default(list.props()))
-    assert.match(html, kind === "clubes" ? /href="\/pt\/clubes\/clube-teste"/ : /href="\/pt\/ligas\/liga-teste"/)
+    assert.match(html, kind === "clubes" ? /href="\/pt\/clubes\/clube-teste\?membershipContext=GAME"/ : /href="\/pt\/ligas\/liga-teste\?membershipContext=GAME"/)
     const f = pageFixture(kind, true, false, true)
     const detail = renderToStaticMarkup(await f.page.default(f.props()))
-    assert.match(detail, /href="\/pt\/jogadores\/fixture-player"/)
+    assert.match(detail, kind === "clubes" ? /href="\/pt\/jogadores\/fixture-player"/ : /href="\/pt\/jogadores\/fixture-player\?catalog=league%3Dliga-teste"/)
     assert.match(detail, kind === "clubes" ? /href="\/pt\/ligas\/liga-teste"/ : /href="\/pt\/clubes\/clube-teste"/)
   })
 }
@@ -133,13 +148,13 @@ test("league's two paginations preserve each other and provide independent page 
   assert.match(recovery, /href="\/pt\/ligas\/liga-teste\?page=3#clubes"/)
 })
 
-test("club upcoming tabs do not query squad or overview, and invalid tabs fall back safely", async () => {
+test("club fixtures read only competition data, and invalid tabs fall back safely", async () => {
   const f = pageFixture("clubes", true)
   const html = renderToStaticMarkup(await f.page.default(f.props({ tab: "fixtures" })))
-  assert.match(html, /Em breve/)
-  assert.equal(f.calls.length, 0)
+  assert.match(html, /Dados desta competição ainda não disponíveis/)
+  assert.deepEqual(f.calls.map(call => call.name), ["competitions"])
   await f.page.default(f.props({ tab: "invalid" }))
-  assert.equal(f.calls[0].name, "overview")
+  assert.deepEqual(f.calls.map(call => call.name), ["competitions", "overview"])
 })
 
 test("club squad preserves sorting/search/page and avoids unopened overview queries", async () => {
@@ -147,7 +162,7 @@ test("club squad preserves sorting/search/page and avoids unopened overview quer
   Object.assign(f.players, { page: 2, totalPages: 3 })
   const html = renderToStaticMarkup(await f.page.default(f.props({ tab: "squad", sort: "potential-desc", search: "Player", page: "2" })))
   assert.equal(f.calls.length, 1)
-  assert.equal(f.calls[0].name, "squad")
+  assert.equal(f.calls[0].name, "clubPlayers")
   assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0].input)), { search: "Player", page: 2, sort: "potential-desc" })
   assert.match(html, /tab=squad&amp;search=Player&amp;page=3&amp;sort=potential-desc/)
 })
@@ -172,7 +187,7 @@ test("directory cards use neutral brand fallbacks without inventing artwork", ()
   const leagueHtml = renderToStaticMarkup(createElement(components.LeagueCard, { league }))
   assert.match(clubHtml, /brandAssetFallback-club/)
   assert.doesNotMatch(clubHtml, />F<\/span>/)
-  assert.match(leagueHtml, /<h3>Liga Teste<\/h3>/)
+  assert.match(leagueHtml, /<h3><a[^>]+href="\/pt\/ligas\/liga-teste">Liga Teste<\/a><\/h3>/)
   assert.doesNotMatch(leagueHtml, /<img|directoryBadgeFallback|Não informado/)
   assert.match(leagueHtml, /brandAssetFallback-league/)
 })

@@ -9,27 +9,24 @@ import { readFutscoutPotential } from "../../../lib/futscoutPotential/read"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 
-test("SQL orders rounded careerCeiling, null last and stable ties before pagination", () => {
+test("SQL orders native Career potential, null last and stable ties before pagination", () => {
   for (const sort of ["potential-asc", "potential-desc"] as const) {
     const q = potentialPageSql({ sort, minPotential: 88, maxPotential: 96, page: 2, pageSize: 10 })
-    assert.match(q.sql, /FLOOR\(GREATEST\(e\."inputOverall",e\."potentialRaw"\) \+ 0\.5\)/)
+    assert.match(q.sql, /COALESCE\(nativep\.potential,p\.potential\)/)
     assert.match(q.sql, new RegExp(`ORDER BY score ${sort.endsWith("asc") ? "ASC" : "DESC"} NULLS LAST`))
     assert.match(q.sql, /"officialOverall" DESC,name ASC,id ASC\s+LIMIT \? OFFSET \?/)
     assert.deepEqual(q.values.slice(-4), [88, 96, 10, 10])
-    assert.doesNotMatch(q.sql, /p\.potential|legacyPotential|potentialRounded/)
+    assert.doesNotMatch(q.sql, /potentialRaw|potentialRounded|modelVersion/)
   }
 })
-test("filter uses same half-open rounding boundaries and validity, not legacy", () => {
+test("filter applies exact native bounds and retains persisted potential when no native row exists", () => {
   const w = potentialWhere(91, 93)
-  const serialized = JSON.stringify(w)
-  assert.match(serialized, /90\.5/); assert.match(serialized, /93\.5/)
-  assert.match(serialized, /EXPERIMENTAL/); assert.match(serialized, /potential-model-e-v1/)
-  assert.doesNotMatch(serialized, /"potential":|legacyPotential/)
-  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: null }).potential, null)
-  for (const [ovr, raw, expected] of [[88, 86.57, 88], [89, 91.5, 92], [89, 91.499, 91]]) {
+  assert.deepEqual(w.OR?.[1].AND instanceof Array && w.OR[1].AND[1], { potential: { gte: 91, lte: 93 } })
+  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: null }).potential, 99)
+  for (const [ovr, raw] of [[88, 86.57], [89, 91.5], [89, 91.499]]) {
     assert.equal(readFutscoutPotential({ potential: 1, currentFutscoutPotential: { estimate: {
       modelVersion: "potential-model-e-v1", status: "EXPERIMENTAL", inputOverall: ovr, potentialRaw: raw,
-    } } }).potential, expected)
+    } } }).potential, 1)
   }
 })
 test("ranking composes all other catalog filters safely", () => {

@@ -30,8 +30,13 @@ test('unlisted and absent profiles remain unknown, never Default or confirmed ab
 test('PT and EN hide native running lists from Game and Real',()=>{
  for(const locale of ['pt','en']as const){const p={name:'Ferland Mendy',transferContext:'GAME',nativeGameProfile:nativeProfile('228618')}as Player;const html=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(!html.includes(locale==='pt'?'Corrida · lista nativa':'Run style · native list'));assert(!html.includes(locale==='pt'?'Costas arqueadas':'Arched Back'));assert(!html.includes('nativeProfileSource'));const real=renderToStaticMarkup(createElement(Quick,{locale,player:{...p,transferContext:'REAL'}}));assert(!real.includes('Arched Back'));assert(!real.includes('lista nativa'));assert(!real.includes('native list'))}
 })
-test('cadence is presented as native configuration scale and uses locale formatting',()=>{
- for(const locale of ['pt','en']as const){const html=renderToStaticMarkup(createElement(Quick,{locale,player:{name:'Kylian',transferContext:'GAME',nativeGameProfile:nativeProfile('231747')}as Player}));assert(html.includes(locale==='pt'?'0,9×':'0.9×'));assert(!html.includes(locale==='pt'?'Corrida · lista nativa':'Run style · native list'))}
+test('PT and EN retain the native cadence scale internally without rendering it on the public profile',()=>{
+ const profile=nativeProfile('231747')
+ for(const locale of ['pt','en']as const){
+  assert.equal(nativeRunStyle1199(profile,locale)?.cadence?.scale,0.9)
+  const html=renderToStaticMarkup(createElement(Quick,{locale,player:{name:'Erling Haaland',transferContext:'GAME',nativeGameProfile:profile}as Player}))
+  assert.doesNotMatch(html,/Cadência|Cadence|0[,.]9×|Corrida · lista nativa|Run style · native list/i)
+ }
 })
 test('provenance retains original XML hash, 23 list keys and unknown effective selection',()=>{
  assert.equal(Object.keys(data.styles).length,23);assert.equal(data.source.sha256,'7e190b163a979b42cc20911e2b0625fd51761fe6c07ebd37e1733c088398879a');assert.equal(data.source.gameSquadVersion,null);assert.equal(data.source.effectiveSelectionConfirmed,false);for(const r of data.players){if(r[2])assert(r[2]in data.styles)}

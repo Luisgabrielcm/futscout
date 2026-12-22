@@ -90,7 +90,7 @@ test('service filters the whole candidate set before pagination and preserves ma
       } } })
     } },
     './fc27CatalogRead.server': { readCatalogEconomics: async () => new Map([...amounts].map(([id, n]) => [id, { ...cells, weeklyEur: n }])) },
-    './clubMembershipCatalog.server': {},
+    './clubMembershipCatalog.server': { readDirectoryJointSelections: async () => new Map() },
     './brandAssetReadService': { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const result = await service.getPlayers({ minWeeklyWage: 150, maxValue: 1000, sort: 'wage-desc', page: 2, pageSize: 1, economicContext: 'REAL' })

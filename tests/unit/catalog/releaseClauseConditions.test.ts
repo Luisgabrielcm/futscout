@@ -16,11 +16,11 @@ const render = (clause?: ClausePayload, locale: "pt" | "en" = "pt") => renderToS
   { player, locale, economicOverlay: clause ? { clause } : undefined }))
 
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: a conditional clause displays its amount with a short conditional label`, () => {
+  test(`${locale}: a conditional clause displays its compact amount and keeps contract notes out of the header`, () => {
     const conditions = "Faixa reportada €50–60 milhões; valor selecionado €60 milhões. Somente no verão europeu de 2027, para clubes elegíveis; não no inverno."
     const html = render({ status: "YES", amount: "60000000", currency: "EUR", conditions, validUntil: null }, locale)
-    assert.match(html, /60[.,]000[.,]000/)
-    assert.match(html, locale === "pt" ? /\(condicional\)/ : /\(conditional\)/)
+    assert.match(html, /€[\s\u00a0]60M/)
+    assert.doesNotMatch(html, /\((?:condicional|conditional)\)/)
     assert.doesNotMatch(html, /50–60 milhões|verão europeu|clubes elegíveis/)
   })
   test(`${locale}: absent, unknown and unconditional clauses keep their existing presentation`, () => {
@@ -37,5 +37,6 @@ test("clause condition text is absent from HTML", () => {
   const html = render({ status: "YES", amount: "60000000", currency: "EUR", conditions: "<script>unsafe()</script>", validUntil: null })
   assert.doesNotMatch(html, /<script>unsafe/)
   assert.doesNotMatch(html, /unsafe|&lt;script/)
-  assert.match(html, /\(condicional\)/)
+  assert.match(html, /€[\s\u00a0]60M/)
+  assert.doesNotMatch(html, /\(condicional\)/)
 })

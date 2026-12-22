@@ -10,17 +10,23 @@ import type { Prisma } from "../../../app/generated/prisma/client"
 
 test("overview shares one compact roster query with current potential, without pagination or attribute joins", async () => {
   const queries: Prisma.PlayerFindManyArgs[] = []
+  const memberships: string[] = []
   const rows = [{ id: "p", secondaryPosition: "VOL", secondaryPositions: ["MC"], potential: null, marketValue: BigInt(0) }]
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
-    "server-only": {}, react: { cache }, "../lib/prisma": { prisma: { player: {
+    "server-only": {}, react: { cache }, "../lib/prisma": { prisma: { $queryRaw: async (sql: TemplateStringsArray) => {
+      memberships.push(sql.join("?"))
+      return [{ id: "p", externalId: "42", clubId: "one-club", position: "MC", overall: 75 }]
+    }, player: {
       findMany: async (args: Prisma.PlayerFindManyArgs) => { queries.push(args); return rows },
     } } }, "../lib/directoryCatalogParams": directory, "./playerService": {},
     "./clubIdentityAliases": clubIdentityAliases,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const result = await service.getClubRoster("one-club")
+  assert.equal(memberships.length, 1)
+  assert.match(memberships[0], /JOIN "Club" c ON c.id=p\."clubId" AND c\."eaImportVisibility"='PUBLIC'/)
   assert.equal(queries.length, 1)
-  assert.deepEqual(JSON.parse(JSON.stringify(queries[0].where)), { eaImportVisibility: "PUBLIC", clubId: "one-club" })
+  assert.deepEqual(JSON.parse(JSON.stringify(queries[0].where)), { eaImportVisibility: "PUBLIC", id: { in: ["p"] } })
   assert.deepEqual(Object.keys(queries[0].select!).sort(), ["id", "externalId", "slug", "name", "imageUrl", "position", "officialOverall", "secondaryPosition", "secondaryPositions", "potential", "economicCurrents", "currentFutscoutPotential"].sort())
   assert.equal(queries[0].take, undefined)
   assert.equal(queries[0].skip, undefined)
@@ -31,13 +37,16 @@ test("overview shares one compact roster query with current potential, without p
 
 test("best clubs sorts across all matching club metadata BEFORE pagination, ties deterministic", async () => {
   const queries: Prisma.ClubFindManyArgs[] = []
-  const aggregate: Prisma.PlayerGroupByArgs[] = []
+  const memberships: string[] = []
   const clubs = Array.from({ length: 25 }, (_, i) => ({ id: String(i), name: `Club ${String(i).padStart(2, "0")}`, slug: String(i), imageUrl: null, league: { id: "league", name: "League", slug: "league" }, _count: { players: 1 } }))
-  const prisma = { club: {
+  const prisma = { $queryRaw: async (sql: TemplateStringsArray) => {
+    memberships.push(sql.join("?"))
+    return clubs.map((club, i) => ({ id: `p-${i}`, externalId: String(i), clubId: club.id, position: "MC", overall: i }))
+  }, club: {
     findUnique: async () => null,
     count: async () => 25,
     findMany: async (args: Prisma.ClubFindManyArgs) => { queries.push(args); return clubs },
-  }, player: { groupBy: async (args: Prisma.PlayerGroupByArgs) => { aggregate.push(args); return clubs.map((club, i) => ({ clubId: club.id, position: "MC", _sum: { officialOverall: i }, _count: { _all: 1 } })) } } }
+  } }
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma }, "../lib/directoryCatalogParams": directory, "./playerService": {},
     "./clubIdentityAliases": clubIdentityAliases,
@@ -47,8 +56,9 @@ test("best clubs sorts across all matching club metadata BEFORE pagination, ties
   assert.deepEqual(JSON.parse(JSON.stringify(result.clubs.map(c => c.id))), ["0"])
   assert.equal(queries[0].take, undefined)
   assert.equal(queries[0].select?.players, undefined)
-  assert.equal(aggregate.length, 1)
-  assert.deepEqual(JSON.parse(JSON.stringify(aggregate[0].where)), { eaImportVisibility: "PUBLIC", clubId: { in: clubs.map(c => c.id) }, officialOverall: { gte: 0, lte: 99 } })
+  assert.equal(memberships.length, 1)
+  assert.match(memberships[0], /WHERE p\."eaImportVisibility"='PUBLIC'/)
+  assert.deepEqual(JSON.parse(JSON.stringify(queries[0].where?.id)), { in: clubs.map(c => c.id) })
   assert.equal(result.totalPages, 2)
 })
 

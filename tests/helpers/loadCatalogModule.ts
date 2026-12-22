@@ -281,7 +281,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "server-only": {},
       "../lib/prisma": allowed["../lib/prisma"],
       "../app/generated/prisma/client": { Prisma },
-      "../lib/jointTransferContexts": transferContexts,
+      "../lib/jointTransferContexts": allowed["../lib/jointTransferContexts"] ?? transferContexts,
+      ...(Object.hasOwn(allowed, "./jointTransferRead.server")
+        ? { "./jointTransferRead.server": allowed["./jointTransferRead.server"] }
+        : {}),
     }, globals)
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }

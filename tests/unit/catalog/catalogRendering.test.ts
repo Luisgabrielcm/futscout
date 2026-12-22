@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { mapDatabasePlayerProfile, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 import * as catalogParams from "../../../lib/playerCatalogParams"
@@ -91,10 +92,10 @@ test("card keeps market absences honest and actions outside its main link", () =
   const html = renderToStaticMarkup(createElement(Card, props))
   assert.match(html, /OVR EA/)
   assert.doesNotMatch(html, /TENDÊNCIA|Estável|OVR ATUAL|OVR FUTSCOUT/)
-  assert.match(html, /<button[^>]*>Favoritar<\/button><a/)
+  assert.match(html, /<button[^>]*>Favoritar<\/button><div class="playerCardLink">/)
   assert.doesNotMatch(html, /<a\b[^>]*>[^]*<button/)
   assert.doesNotMatch(html, /OVR FUTSCOUT|Forma/)
-  assert.match(html, /Salário<\/span> <strong>—<\/strong>/)
+  assert.match(html, /Salário semanal<\/span><strong class="economicValue cardMoney">—<\/strong>/)
 })
 
 test("header labels the base EA overall and renders economic fields without inventing market stability", () => {
@@ -130,7 +131,7 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
       "../components/PlayerCard": marker("card"),
     },
   )
-  const html = renderToStaticMarkup(await Home({}))
+  const html = await renderSettledMarkup(await Home({}))
   assert.doesNotMatch(html, /href="#"|70\.000\+|900\+|60\+|24H|compare atletas/)
   assert.match(html, /href="\/pt\/jogadores"/)
   assert.doesNotMatch(html, /class="sidebar"|class="menu"/)
