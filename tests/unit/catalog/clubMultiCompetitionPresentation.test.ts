@@ -34,3 +34,16 @@ for (const locale of ['pt', 'en'] as const) {
     }
   });
 }
+
+
+for (const locale of ["pt", "en"] as const) {
+  test(locale + ": a closed league does not hide a confirmed cup fixture", () => {
+    const final = { ...cup, providerLeagueId: 140, type: "League" as const, final: true }
+    const empty = renderToStaticMarkup(createElement(ui.ClubAggregateCalendar, { locale, competitions: [final], teamId: 541 }))
+    assert.match(empty, locale === "pt" ? /Próximos jogos ainda não divulgados/ : /Upcoming fixtures have not been announced yet/)
+    assert.doesNotMatch(empty, /data-fixture-id/)
+    const mixed = renderToStaticMarkup(createElement(ui.ClubAggregateCalendar, { locale, competitions: [final, cup], teamId: 541 }))
+    assert.match(mixed, /data-fixture-id="1598253"/)
+    assert.doesNotMatch(mixed, /data-competition="140"/)
+  })
+}

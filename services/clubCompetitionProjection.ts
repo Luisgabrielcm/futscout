@@ -56,14 +56,18 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
   const binding = competitionIdentityByRef(plan.identityBinding)
   const day = now.toISOString().slice(0, 10)
   const fetchedAt = new Date(plan.fetchedAt)
+  const final = plan.finality === "VERIFIED_FINAL_V1"
+  const validObservation = final
+    ? day > plan.seasonEnd && Number.isFinite(fetchedAt.getTime()) && fetchedAt <= now
+    : competitionFresh(fetchedAt, now) && day >= plan.seasonStart &&
+      (day <= plan.seasonEnd || (plan.editionState === "SOURCE_CURRENT_AFTER_SCHEDULED_END" && binding?.allowCurrentAfterSeasonEnd === true))
   const member = plan.clubs.find(row => row.id === clubId && row.apiFootballId === providerTeamId)
   if (!member || head.identities[0] !== String(plan.providerLeagueId) ||
       (binding ? !sameCompetitionClub(binding, club) : club.leagueId !== leagueId) ||
       club.slug !== member.slug || league.country !== plan.leagueCountry ||
-      !competitionFresh(fetchedAt, now) || day < plan.seasonStart ||
-      (day > plan.seasonEnd && (plan.editionState !== "SOURCE_CURRENT_AFTER_SCHEDULED_END" || binding?.allowCurrentAfterSeasonEnd !== true))) return null
+      !validObservation) return null
   const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: club.apiFootballId, leagueId: club.leagueId }
-  return { publicationId, clubBinding, league, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
+  return { publicationId, clubBinding, league, final, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
     edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season,
     providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
 }

@@ -61,6 +61,7 @@ export type VerifiedClubCompetition = ClubCompetition & {
     edition: string;
     snapshotId: string;
     withheld: number;
+    final?: boolean;
     standingsFetchedAt?: Date; fixturesFetchedAt?: Date;
 };
 const object = (v: unknown): Raw => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Raw : {};
