@@ -7,7 +7,7 @@ export function catalogueDigest(bytes: string) {
   return createHash("sha256").update(bytes).digest("hex")
 }
 
-export function indexedCatalogueReadsEnabled(env = process.env) {
+export function indexedCatalogueReadsEnabled(env: Readonly<Record<string, string | undefined>> = process.env) {
   const override = env.FUTSCOUT_INDEXED_CATALOGUE_READS
   return override === undefined ? env.VERCEL_ENV === "production" : override === "1"
 }
