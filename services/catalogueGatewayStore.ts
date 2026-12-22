@@ -1,3 +1,4 @@
+import { observeClubSnapshot } from './clubSnapshotObservation'
 import { clubSnapshotGatewayOperation } from './clubSnapshotGateway'
 import type { Pool } from 'pg'
 import { createHash } from 'node:crypto'
@@ -8,6 +9,13 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
     const db = await pool.connect()
     try {
+      if (op === 'observeClubSnapshot') {
+        await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+        await db.query("SET LOCAL statement_timeout='5s'")
+        const outcome = await observeClubSnapshot(db,{actor,nonce,bodyHash,op,scope,data})
+        await db.query('COMMIT')
+        return outcome
+      }
       await db.query((op==='writerStage'||op==='clubSnapshotPublish'||op==='clubSnapshotRollback')?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
       await db.query("SET LOCAL statement_timeout='5s'")
       await db.query("SET LOCAL lock_timeout='3s'")
@@ -41,6 +49,14 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         await db.query('COMMIT')
         return result
       }
+      if (op === 'step' && String(data.step).startsWith('alias-') ||
+          (isWriterOperation(op) && 'release' in data)) {
+        const { rows: [admission] } = await db.query(
+          'SELECT data_only FROM futscout_catalog.promotion_admission WHERE scope=$1 AND release_hash=$2',
+          [scope,data.release],
+        )
+        if (admission?.data_only) throw Error('CATALOGUE_DATA_ONLY_ADMISSION_SCOPE')
+      }
       if (isWriterOperation(op)) {
         if (!writer) throw Error('CATALOGUE_WRITER_DISABLED')
         const result = await catalogueWriterOperation(db,pool,{actor,nonce,bodyHash,op,scope,data},writer)
@@ -55,6 +71,18 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         case 'admit':
           sql = 'WITH admitted AS (INSERT INTO futscout_catalog.promotion_admission(scope,release_hash,baseline,candidate,active) VALUES($1,$2,$3,$4,true) ON CONFLICT DO NOTHING RETURNING release_hash) SELECT EXISTS (SELECT 1 FROM admitted) OR EXISTS (SELECT 1 FROM futscout_catalog.promotion_admission WHERE scope=$1 AND release_hash=$2 AND baseline=$3 AND candidate=$4 AND active) AS result'
           params = [scope,data.release,data.baseline,data.candidate]
+          break
+        case 'admitClubSnapshot':
+          if (!writer || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
+            throw Error('CLUB_SNAPSHOT_ADMISSION_DEPLOYMENT_MISMATCH')
+          sql = `WITH admitted AS (
+            INSERT INTO futscout_catalog.promotion_admission(scope,release_hash,baseline,candidate,active,data_only)
+            VALUES($1,$2,$3,$3,true,true) ON CONFLICT DO NOTHING RETURNING release_hash
+          ) SELECT EXISTS (SELECT 1 FROM admitted) OR EXISTS (
+            SELECT 1 FROM futscout_catalog.promotion_admission
+            WHERE scope=$1 AND release_hash=$2 AND baseline=$3 AND candidate=$3 AND active AND data_only
+          ) AS result`
+          params = [scope,data.release,data.deployment]
           break
         case 'retire':
           sql = "WITH retired AS (UPDATE futscout_catalog.promotion_admission a SET active=false WHERE a.scope=$1 AND a.release_hash=$2 AND NOT EXISTS (SELECT 1 FROM futscout_catalog.promotion_attempt p WHERE p.scope=a.scope AND p.release_hash=a.release_hash AND p.state IN ('RUNNING','RECOVERY_REQUIRED')) RETURNING release_hash) SELECT EXISTS (SELECT 1 FROM retired) AS result"

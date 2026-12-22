@@ -3,6 +3,8 @@ import { createHash, createPublicKey, verify as verifySignature } from 'node:cry
 export const gatewayPath = '/api/internal/catalog-promotion'
 const roles = {
   admit: 'admission',
+  admitClubSnapshot: 'admission',
+  observeClubSnapshot: 'admission',
   retire: 'admission',
   writerBind: 'admission',
   writerStage: 'admission',
@@ -35,6 +37,8 @@ export type GatewayCall = {
 }
 const fields = {
   admit: { release: 'hash', baseline: 'deployment', candidate: 'deployment' },
+  admitClubSnapshot: { release: 'hash', deployment: 'deployment' },
+  observeClubSnapshot: { release:'hash',owner:'uuid',writerNonce:'uuid',bodyHash:'hash',mode:'mode',leagueId:'counter',localLeague:'localLeague',expected:'clubPublication',revision:'counter',dependentHash:'hash' },
   retire: { release: 'hash' },
   writerBind: { release: 'hash', previousSelection:'hash', candidateSelection:'hash', manifest:'manifest' },
   writerStage: { handoff:'hash', plan:'hash', build:'build', worker:'commit', run:'counter', attempt:'counter',
@@ -56,6 +60,8 @@ const fields = {
   reconcile: { owner: 'uuid', live: 'deployment', evidence: 'hash' },
 } as const
 const pattern = {
+  localLeague: /^[A-Za-z0-9-]{1,100}$/,
+  clubPublication: /^cp-[a-f0-9]{64}$/,
   hash: /^[a-f0-9]{64}$/,
   build: /^[1-9]\d{0,9}$/,
   commit: /^[a-f0-9]{40}$/,

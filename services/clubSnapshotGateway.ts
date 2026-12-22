@@ -32,7 +32,7 @@ export async function clubSnapshotGatewayOperation(tx: PoolClient, call: Gateway
      JOIN futscout_catalog.promotion_admission a USING(scope,release_hash)
      JOIN futscout_catalog."CatalogueRemoteReleaseJournal" j ON j."releaseHash"=p.release_hash AND j.step=$6
      WHERE p.scope=$1 AND p.release_hash=$2 AND p.owner_id=$3 AND p.holder=$4
-       AND p.mode=$5 AND p.state='RUNNING' AND a.active FOR UPDATE OF p,a,j`,
+       AND p.mode=$5 AND p.state='RUNNING' AND a.active AND a.data_only AND a.baseline=a.candidate FOR UPDATE OF p,a,j`,
     [scope,data.release,data.owner,actor,rollback ? 'rollback' : 'publish',rollback ? 'db-rollback-' + providerLeagueId : 'db-publish'],
   )
   if (authorization?.state !== 'INTENT' || (process.env.VERCEL_DEPLOYMENT_ID && authorization.candidate !== process.env.VERCEL_DEPLOYMENT_ID))
