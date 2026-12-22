@@ -83,7 +83,18 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     assert.equal((await run('execution',{...call,transition:'CONFIRMED'},nonce)).status,409)
     assert.equal((await run('admission',{op:'retire',release})).result,false)
     assert.equal((await run('execution',{...call,step:'alias-rollback'})).status,503)
-    assert.equal((await run('execution',{...call,transition:'CONFIRMED'})).result,'CONFIRMED')
+    const confirm = {...call,transition:'CONFIRMED'}
+    const confirmNonce = randomUUID()
+    const dispatch = catalogueGatewayStore(pool)
+    const interrupted = catalogueGateway({actors,scope,now,dispatch:async command=>{
+      await dispatch(command)
+      throw Error('INJECTED_RESPONSE_LOSS_AFTER_COMMIT')
+    }})
+    assert.equal((await interrupted(request('execution',confirm,{id:confirmNonce}))).status,503)
+    gateway=build()
+    assert.equal((await run('execution',{...call,transition:'OBSERVE'})).result,'CONFIRMED')
+    assert.equal((await run('execution',confirm,confirmNonce)).result,'CONFIRMED')
+    assert.equal((await pool.query('SELECT count(*)::int AS count FROM futscout_catalog.gateway_request WHERE nonce=$1',[confirmNonce])).rows[0].count,1)
     assert.equal((await run('recovery',{op:'reconcile',owner:current,live:deployments.baseline,evidence:'c'.repeat(64)})).result,false)
     assert.equal((await run('execution',{op:'fence',owner:current,evidence:'c'.repeat(64)})).status,403)
     assert.equal((await run('recovery',{op:'fence',owner:current,evidence:'c'.repeat(64)})).result,true)
@@ -170,11 +181,11 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
     assert.equal((await pool.query("SELECT \"eaImportVisibility\" AS visibility FROM \"Player\" WHERE id='existing-id'")).rows[0].visibility,'PUBLIC')
     assert.equal((await run('execution',{...rollbackCommand,op:'finish',completed:true,eaId:undefined})).result,true)
     assert.equal((await run('admission',{op:'retire',release:writerRelease})).result,true)
-    const module=process.env.CATALOGUE_MATERIALIZE_MODULE
-    if (module) {
-      const material=await import(pathToFileURL(module).href)
-      const {cataloguePromoter}=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-promoter.mjs')).href)
-      const {submitCatalogueDeployment}=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-cloud-deployment.mjs')).href)
+    const materializeModule=process.env.CATALOGUE_MATERIALIZE_MODULE
+    if (materializeModule) {
+      const material=await import(pathToFileURL(materializeModule).href)
+      const {cataloguePromoter}=await import(pathToFileURL(path.join(path.dirname(materializeModule),'catalogue-promoter.mjs')).href)
+      const {submitCatalogueDeployment}=await import(pathToFileURL(path.join(path.dirname(materializeModule),'catalogue-cloud-deployment.mjs')).href)
       const sourceDate='2000-01-01'
       const observedAt='2026-12-18T16:00:00.000Z'
       const nativeBirth=Math.round((Date.parse(sourceDate)-Date.UTC(1582,9,14))/86400000)
@@ -217,7 +228,7 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
       const alias='futscout-fixture.vercel.app'
       const receipt={status:'NATIVE_CANDIDATE_VALIDATED',previous:'1202',version:'1203',providerCredits:0,productionWrites:0,
         manifestSha256:digest('manifest'),sourceSha256:after.sha256,planSha256:digest('projection delta')}
-      const handoff=await import(pathToFileURL(path.join(path.dirname(module),'catalogue-candidate-handoff.mjs')).href)
+      const handoff=await import(pathToFileURL(path.join(path.dirname(materializeModule),'catalogue-candidate-handoff.mjs')).href)
       const {body}=handoff.prepareHandoff({...receipt,candidateSha256:digest(JSON.stringify(receipt))},
         {id:'321',attempt:'1',sha:'d'.repeat(40)})
       let effective=baseline.id
@@ -251,7 +262,7 @@ test('PostgreSQL persists signed replay, single owner and fenced recovery across
         body,baseline,priorBytes:bytes,verifiedPlan:{planSha256:receipt.planSha256,sourceSha256:after.sha256,registrationIds:['810004']},
         project:(reconciled:Record<string,{playerId:string;birthDate:string}>)=>projectEaSelection({prior,before,after,reconciled}),
         writerManifest:projectedWriterManifest,admission:(data:object,opts:{nonce?:string})=>control('admission',data,opts),alias,
-        build:async({selection,staged}:any)=>{
+        build:async({selection,staged}:{selection:{bytes:Buffer;sha256:string};staged:unknown})=>{
           const file=path.join(dir,'candidate.json')
           await writeFile(file,selection.bytes)
           validatedSelection=readSelectedEaCatalog(file,selection.sha256)

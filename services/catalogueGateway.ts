@@ -12,6 +12,8 @@ const roles = {
   writerBindPlan: 'admission',
   writerRows: 'execution',
   writerPublish: 'execution',
+  clubSnapshotPublish: 'execution',
+  clubSnapshotRollback: 'execution',
   writerRollback: 'execution',
   claim: 'execution',
   owns: 'execution',
@@ -43,6 +45,8 @@ const fields = {
   writerBindPlan: { release:'hash', previousSelection:'hash', candidateSelection:'hash', manifest:'manifest', stageNonce:'uuid', handoff:'hash' },
   writerRows: { release:'hash',owner:'uuid' },
   writerPublish: { release:'hash',owner:'uuid' },
+  clubSnapshotPublish: { release:'hash',owner:'uuid',packet:'clubPacket' },
+  clubSnapshotRollback: { release:'hash',owner:'uuid',packet:'clubPacket' },
   writerRollback: { release:'hash',owner:'uuid',eaId:'eaId' },
   claim: { release: 'hash', owner: 'uuid', mode: 'mode', baseline: 'deployment', candidate: 'deployment' },
   owns: { release: 'hash', owner: 'uuid' },
@@ -69,6 +73,7 @@ const pattern = {
 const keyId = /^[a-z0-9][a-z0-9-]{0,39}$/
 const maxBody = 4096
 const maxWriterBody = 950_000
+const maxClubBody = 4_000_000
 const digest = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex')
 const reply = (status: number, code: string) => Response.json({ code }, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -133,7 +138,8 @@ export function catalogueGateway({ actors, scope, dispatch, now = Date.now }: {
         !/^[A-Za-z0-9_-]{86}$/.test(signature)) return reply(401, 'UNAUTHORIZED')
     if (request.headers.get('content-type') !== 'application/json') return reply(415, 'CONTENT_TYPE_REQUIRED')
     try {
-      const buffer = await readBody(request, actor.role === 'admission' && request.headers.get('x-futscout-writer') === '1' ? maxWriterBody : maxBody)
+      const buffer = await readBody(request, actor.role === 'execution' && request.headers.get('x-futscout-writer') === 'club-snapshots' ? maxClubBody :
+        actor.role === 'admission' && request.headers.get('x-futscout-writer') === '1' ? maxWriterBody : maxBody)
       if (!buffer) return reply(413, 'INVALID_BODY_SIZE')
       const bodyHash = digest(buffer)
       const signed = ['futscout-catalogue-v1','POST',gatewayPath,scope,kid,nonce,time,bodyHash].join('\n')
@@ -148,6 +154,7 @@ export function catalogueGateway({ actors, scope, dispatch, now = Date.now }: {
       const spec = Object.entries(fields[op])
       if (Object.keys(data).length !== spec.length + 1 || spec.some(([name, type]) => {
         const value = data[name]
+        if (type === 'clubPacket') return typeof value !== 'string' || Buffer.byteLength(value) > maxClubBody
         if (type === 'manifest') return typeof value !== 'string' || Buffer.byteLength(value) > 800_000
         return type === 'boolean' ? typeof value !== 'boolean' : typeof value !== 'string' || !pattern[type].test(value)
       })) return reply(400,'INVALID_ARGUMENTS')

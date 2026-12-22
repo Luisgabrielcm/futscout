@@ -1,3 +1,4 @@
+import { clubSnapshotGatewayOperation } from './clubSnapshotGateway'
 import type { Pool } from 'pg'
 import { createHash } from 'node:crypto'
 import type { GatewayCall } from './catalogueGateway'
@@ -7,7 +8,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
     const db = await pool.connect()
     try {
-      await db.query(op==='writerStage'?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
+      await db.query((op==='writerStage'||op==='clubSnapshotPublish'||op==='clubSnapshotRollback')?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
       await db.query("SET LOCAL statement_timeout='5s'")
       await db.query("SET LOCAL lock_timeout='3s'")
       const claimed = await db.query(
@@ -29,6 +30,13 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         const missing=names.filter(name=>typeof process.env[name]!=='string')
         const result={deployment,hostname,missing,
           environmentHash:createHash('sha256').update(JSON.stringify([...names].filter(name=>!missing.includes(name)).sort())).digest('hex')}
+        await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
+        await db.query('COMMIT')
+        return result
+      }
+      if (op === 'clubSnapshotPublish' || op === 'clubSnapshotRollback') {
+        if (!writer) throw Error('CATALOGUE_WRITER_DISABLED')
+        const result = await clubSnapshotGatewayOperation(db, { actor, nonce, bodyHash, op, scope, data })
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')
         return result
