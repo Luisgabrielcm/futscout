@@ -14,6 +14,11 @@ export type PublishedWage = Readonly<{
   simulationOnly?: true
 }>
 
+const wageNumberFormat = {
+  pt: new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }),
+  en: new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }),
+}
+
 export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en", titlePeriod?: "week") {
   if (!wage || wage.playerId !== playerId || !Number.isFinite(wage.weeklyEur) || wage.weeklyEur <= 0 ||
       wage.weeklyEur > Number.MAX_SAFE_INTEGER || wage.confidence !== "LOW" || wage.contractVerified !== false ||
@@ -39,7 +44,7 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
     } catch { return null }
   }
   const pt = locale === "pt"
-  const value = new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(wage.weeklyEur)
+  const value = wageNumberFormat[locale].format(wage.weeklyEur)
   const composition = { BASE: pt ? "Base" : "Base", GUARANTEED: pt ? "Garantido" : "Guaranteed", TOTAL: pt ? "Total" : "Total",
     MIXED_UNCLASSIFIED: pt ? "Composição não confirmada" : "Composition unconfirmed", UNKNOWN: pt ? "Composição não confirmada" : "Composition unconfirmed" }[classification.composition]
   const weeklyTitle = titlePeriod === "week"

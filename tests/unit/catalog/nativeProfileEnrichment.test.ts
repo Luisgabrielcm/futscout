@@ -67,7 +67,7 @@ test('PT/EN profiles expose validated facts and focus options without trainer as
     const role = { code: 18, ...FC_IQ_CODES[18], assignedFocus: null, evidence: 'USER_TRANSCRIBED_VISUAL' as const, rosterVersion: '1199' as const }
     const roles = renderToStaticMarkup(createElement(Roles, { locale, roles: [role] }))
     assert(roles.includes(locale === 'pt' ? 'Roubada de bola' : 'Ball-Winning'))
-    assert(roles.includes(locale === 'pt' ? 'não indicam' : 'do not identify'))
+    assert.doesNotMatch(roles, /não indicam|do not identify/)
   }
 })
 

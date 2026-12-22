@@ -304,12 +304,14 @@ test("favorite button persists a toggle, changes accessible state and removes wi
   assert.equal(f.values.get(selections.FAVORITES_KEY), "[]")
 })
 
-test("comparison buttons fill two slots, expose shared URL and reject a third until removal", () => {
+test("comparison buttons fill two slots without a duplicate per-card link and reject a third until removal", () => {
   const f = actionsFixture()
   buttons(f.render("a"))[1].props.onClick?.()
   buttons(f.render("b"))[1].props.onClick?.()
   assert.equal(f.values.get(selections.COMPARISON_KEY), '["a","b"]')
-  assert.match(renderToStaticMarkup(f.render("b")), /href="\/pt\/comparar\?players=a%2Cb&amp;context=GAME"/)
+  const selected = renderToStaticMarkup(f.render("b"))
+  assert.match(selected, /aria-pressed="true"/)
+  assert.doesNotMatch(selected, /href="[^"]*\/comparar/)
   buttons(f.render("c"))[1].props.onClick?.()
   assert.match(renderToStaticMarkup(f.render("c")), /Seleção cheia/)
   assert.equal(f.values.get(selections.COMPARISON_KEY), '["a","b"]')

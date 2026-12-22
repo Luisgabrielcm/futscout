@@ -95,11 +95,19 @@ export function squadGameContractCell(view: CareerEconomicView | undefined, loca
   return view?.squadContractYear ? { value: String(view.squadContractYear),
     source: locale === 'pt' ? 'EA SPORTS FC 27 · Elenco oficial' : 'EA SPORTS FC 27 · Official squad' } : null
 }
+const careerCurrencyFormats = Object.fromEntries((['pt', 'en'] as const).flatMap(locale =>
+  ['EUR', 'USD', 'GBP'].map(currency => [
+    locale + currency,
+    new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: 0 }),
+  ] as const),
+))
+
 export function careerEconomicCells(view: CareerEconomicView | undefined, locale: 'pt' | 'en', context: 'GAME' | 'REAL'): CareerEconomicCells {
   const empty = { salary: null, contract: null, clause: null }
   if (!view) return empty
   const source = context === 'GAME' ? 'EA SPORTS FC 27' : locale === 'pt' ? 'EA SPORTS FC 27 · Referência do jogo — não é contrato real confirmado' : 'EA SPORTS FC 27 · Game reference — not a verified real contract'
-  const money = (n: number, currency: string) => new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+  const money = (n: number, currency: string) => (careerCurrencyFormats[locale + currency] ??
+    new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: 0 })).format(n)
   return { salary: view.salary ? { value: money(view.salary.amount, view.salary.currency) + (locale === 'pt' ? '/semana' : '/week'), source, method: 'FC27_EXTRACTED' } : null,
     contract: view.contractYear ? { value: String(view.contractYear), source } : null,
     clause: view.clause.status === 'YES' && view.clause.amount !== null && view.clause.currency ? { value: money(view.clause.amount, view.clause.currency), source: view.clause.reference?.sourceContext === 'REAL' ? locale === 'pt' ? 'Registro Game existente' : 'Existing Game record' : source } : null }

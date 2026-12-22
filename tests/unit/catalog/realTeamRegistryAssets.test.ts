@@ -52,8 +52,13 @@ for (const locale of ["pt", "en"] as const) {
     if (mode === "unknown") { copy.transferContexts!.real!.clubState = "UNKNOWN"; copy.transferContexts!.real!.playingClub = null }
     const html = renderToStaticMarkup(createElement(Teams, { locale, player: copy }))
     assert.doesNotMatch(html, /src="[/](club|league)[/]approved.svg"/)
-    assert.match(html, /brandAssetFallback-club/)
-    if (mode !== "unknown") assert.match(html, /brandAssetFallback-league/)
+    if (mode === "unknown") {
+      assert.match(html, /Clube não confirmado|Club not confirmed/)
+      assert.doesNotMatch(html, /brandAssetFallback-(club|league)/)
+    } else {
+      assert.match(html, /brandAssetFallback-club/)
+      assert.match(html, /brandAssetFallback-league/)
+    }
   })
 }
 test("Real reader requests authenticated club and league IDs without writes or name matching", async () => {

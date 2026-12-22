@@ -129,10 +129,10 @@ test("API-Sports brand artwork uses the same-origin Next image proxy", () => {
 })
 
 test("unknown country or missing flag artwork shows only the country name", () => {
-  for (const country of ["Unknown", "Congo", "Chinese Taipei", "Northern Ireland", null]) {
+  for (const country of ["Unknown", "Congo", "Chinese Taipei", null]) {
     const html = renderToStaticMarkup(createElement(Flag, { country }))
     assert.doesNotMatch(html, /<img|\/flags\//)
-    const expected = country === "Northern Ireland" ? "Irlanda do Norte" : country === "Chinese Taipei" ? "Taipei Chinesa" : country ?? "Não informada"
+    const expected = country === "Chinese Taipei" ? "Taipei Chinesa" : country ?? "Não informada"
     assert.ok(html.includes(expected))
   }
 })

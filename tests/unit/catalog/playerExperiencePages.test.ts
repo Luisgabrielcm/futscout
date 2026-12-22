@@ -35,7 +35,7 @@ for (const locale of ["pt", "en"] as const) {
       }).default, "../../../components/PlayerActions": marker("ACTIONS"),
       "../../../components/PlayerQuickProfile": marker("QUICK"), "../../../components/PlayerPositions": marker("POSITIONS"),
       "../../../components/PlayerAttributes": marker("ATTRIBUTES"), "../../../components/PlayerGoalkeeperAttributes": marker("GK_ATTRIBUTES"), "../../../components/PlayerPlayStyles": marker("PLAYSTYLES"),
-      "../../../components/SimilarGamePlayers": marker("SIMILAR_GAME"),
+      "../../../components/PlayerDiscovery": marker("PLAYER_DISCOVERY"),
       "../../../components/ScoutAnalysis": marker("ANALYSIS"), "../../../components/GoalkeeperScoutAnalysis": marker("GK_ANALYSIS"),
     })
     const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale, slug: "rodri" }) }))
@@ -45,10 +45,10 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(nav.includes(`href="/${locale}/jogadores/rodri/vida-real"`))
     for (const label of ["Rodri", "ATTRIBUTES", "PLAYSTYLES", "ANALYSIS"]) assert.ok(html.includes(label))
     assert.equal((html.match(/aria-label="(?:Dados econômicos|Economic data)"/g) ?? []).length, 1)
-    assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
+    assert.equal((html.match(/<dt class="economicLabel">(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-domain="real"|id="statistics"|id="history"/)
     assert.match(html, /Manchester City/)
-    assert.match(html, /ATTRIBUTES[\s\S]*PLAYSTYLES[\s\S]*ANALYSIS[\s\S]*SIMILAR_GAME[\s\S]*<\/main>/)
+    assert.match(html, /ATTRIBUTES[\s\S]*PLAYSTYLES[\s\S]*ANALYSIS[\s\S]*PLAYER_DISCOVERY[\s\S]*<\/main>/)
   })
 
   test(`${locale}: real-life page renders approved Barcelona independently from EA Manchester City`, async () => {
@@ -69,13 +69,13 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /id="real-transfers-title"/)
     assert.doesNotMatch(html, /data-real-economics="published"/)
     assert.equal((html.match(/class="careerFields economicSummary realHeaderEconomics"/g) ?? []).length, 1)
-    assert.equal((html.match(/<dt>(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
+    assert.equal((html.match(/<dt class="economicLabel">(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-real-economics="published"|class="playerMarketValue"/)
     assert.match(html, /—/)
     assert.doesNotMatch(html, /Fonte de valor real ainda não conectada|Real-world value source is not connected yet/)
     assert.match(html, locale === "pt" ? /Estatísticas indisponíveis/ : /Statistics unavailable/)
     assert.doesNotMatch(html, /contentHash|evidenceHash|providerPlayerId/)
-    assert.match(html, /<dt>(?:Salário semanal|Weekly salary)<\/dt><dd>—<\/dd>/)
+    assert.match(html, /<dt class="economicLabel">(?:Salário semanal|Weekly salary)<\/dt><dd class="economicValue">—<\/dd>/)
   })
 }
 

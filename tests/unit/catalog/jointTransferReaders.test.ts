@@ -45,8 +45,8 @@ test("actual card/profile headers show independent loan clubs; a free agent reta
   const profilePlayer = { ...player, transferContexts: views }
   const header = renderToStaticMarkup(createElement(Header, { player: profilePlayer })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player: profilePlayer }))
   assert.match(header, /Manchester City/); assert.doesNotMatch(header, /Emprestado pelo|Benfica/)
-  const { default: RealHeader } = loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {})
-  const realHeader = renderToStaticMarkup(createElement(RealHeader, { locale: "pt", player: { id: "fixture", slug: "fixture", name: "Claudio Echeverri", imageUrl: null, nationality: null,
+  const { default: RealTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerRealTeams")>("app/components/PlayerRealTeams.tsx", {})
+  const realHeader = renderToStaticMarkup(createElement(RealTeams, { locale: "pt", player: { id: "fixture", slug: "fixture", name: "Claudio Echeverri", imageUrl: null, nationality: null,
     eaCatalogClub: null, approvedCurrentClub: null, transferContexts: views } }))
   assert.match(realHeader, /Benfica/); assert.match(realHeader, /Emprestado pelo/); assert.doesNotMatch(realHeader, /30\/06\/2027/)
 })
@@ -62,8 +62,8 @@ test("REAL-only cards and profiles show the real loan while GAME and national fi
   assert.match(renderToStaticMarkup(createElement(Card, props)), /Emprestado pelo/)
   const game = renderToStaticMarkup(createElement(Card, { ...props, transferContext: "GAME" }))
   assert.match(game, /Legacy club/); assert.doesNotMatch(game, /Benfica|Emprestado pelo/)
-  const { default: RealHeader } = loadCatalogModule<typeof import("../../../app/components/PlayerRealLifeHeader")>("app/components/PlayerRealLifeHeader.tsx", {})
-  const header = renderToStaticMarkup(createElement(RealHeader, { locale: "pt", player: { id: "synthetic", slug: "synthetic", name: "Synthetic loan", imageUrl: null, nationality: null,
+  const { default: RealTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerRealTeams")>("app/components/PlayerRealTeams.tsx", {})
+  const header = renderToStaticMarkup(createElement(RealTeams, { locale: "pt", player: { id: "synthetic", slug: "synthetic", name: "Synthetic loan", imageUrl: null, nationality: null,
     eaCatalogClub: null, approvedCurrentClub: null, transferContexts: views } }))
   assert.match(header, /Benfica/); assert.match(header, /Manchester City/)
   const national = loadCatalogModule<typeof import("../../../services/jointNationalTeams.server")>("services/jointNationalTeams.server.ts", {
@@ -93,7 +93,7 @@ test("integrated catalog uses the same predicates for count and rows, projects c
   }, { process: { env: jointEnvironment([payload]) } })
   const result = await service.getPlayers({ membershipContext: "REAL", parentClub: city.id, currentClub: benfica.id, page: 2, pageSize: 1 })
   assert.equal(result.players[0].club?.name, "Benfica"); assert.equal(result.players[0].baseOverall, 74)
-  assert.equal(result.players[0].marketValue, null); assert.equal(result.players[0].potential, null)
+  assert.equal(result.players[0].marketValue, null); assert.equal(result.players[0].potential, 85)
   assert.equal(JSON.stringify(calls[0].where), JSON.stringify(calls[1].where)); assert.equal(calls[1].skip, 1); assert.equal(calls[1].take, 1)
   assert.equal(writes.length, 0); assert.equal(row.club, null)
   selected.views.game = null

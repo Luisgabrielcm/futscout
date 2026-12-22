@@ -24,7 +24,7 @@ import {catalogPlayer} from '../../fixtures/catalogPlayer'
  test('PT/EN show not-applicable only for the club and retain the national number',()=>{
  const Teams=loadCatalogModule<typeof import('../../../app/components/PlayerGameTeams')>('app/components/PlayerGameTeams.tsx',{}).default;
  const p=mapDatabasePlayer(catalogPlayer({externalId:'225645'}));p.club=null;p.gameRosterMembership='NG_FA';
- for(const locale of ['pt','en'] as const){const html=renderToStaticMarkup(createElement(Teams,{locale,player:p}));const split=html.indexOf(locale==='pt'?'<h3>Seleção</h3>':'<h3>National team</h3>');assert(split>0);assert(html.slice(0,split).includes(locale==='pt'?'Não se aplica · sem clube no elenco 1199':'Not applicable · no club in roster 1199'));assert(!html.slice(0,split).includes('<dd>10</dd>'));assert(html.slice(split).includes('<dd>10</dd>'));}
+ for(const locale of ['pt','en'] as const){const html=renderToStaticMarkup(createElement(Teams,{locale,player:p}));const split=html.indexOf(locale==='pt'?'<h3>Seleção</h3>':'<h3>National team</h3>');assert(split>0);assert(html.slice(0,split).includes(locale==='pt'?'<dd>Não se aplica</dd>':'<dd>Not applicable</dd>'));assert(!html.slice(0,split).includes('<dd>10</dd>'));assert(html.slice(split).includes('<dd>10</dd>'));}
  })
 
  test('the known legacy snapshot only corroborates absence for the exact national membership',()=>{

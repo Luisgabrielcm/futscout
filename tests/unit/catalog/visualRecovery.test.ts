@@ -14,8 +14,8 @@ test('reviewed portraits load immutable local bytes and retain commercial licenc
  assert.equal(new Set(rows.map(x=>x.eaId)).size,rows.length)
  for(const r of rows){assert.match(r.sourceUrl,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);assert.match(r.licenseUrl,/^https:\/\/creativecommons\.org\//);assert(r.author.trim());assert(['CC0','CC BY 2.0','CC BY 3.0','CC BY 4.0','CC BY-SA 2.0','CC BY-SA 3.0','CC BY-SA 4.0','Public domain'].includes(r.license),r.license);assert.equal(crypto.createHash('sha256').update(fs.readFileSync('public'+r.src)).digest('hex'),r.sha256)}
 })
-test('recovery fills only Game holes with exact EA ID and unchanged canonical birth date',()=>{
- for(const r of rows){const p={image:undefined,dateOfBirth:r.birthDate,nativeGameProfile:nativeProfile(r.eaId)};assert.equal(recoveredGamePortrait(p)?.src,r.src);assert.equal(recoveredGamePortrait({...p,image:'https://existing.invalid/correct.jpg'}),null);assert.equal(recoveredGamePortrait({...p,dateOfBirth:'1900-01-01'}),null);assert.equal(recoveredGamePortrait({...p,transferContext:'REAL'}),null)}
+test('recovery fills allowed Game holes with exact EA ID and unchanged canonical birth date',()=>{
+ for(const r of rows){const p={image:undefined,dateOfBirth:r.birthDate,nativeGameProfile:nativeProfile(r.eaId)};if ('scope' in r && r.scope === 'REAL') assert.notEqual(recoveredGamePortrait(p)?.src,r.src); else assert.equal(recoveredGamePortrait(p)?.src,r.src);assert.equal(recoveredGamePortrait({...p,image:'https://existing.invalid/correct.jpg'}),null);assert.equal(recoveredGamePortrait({...p,dateOfBirth:'1900-01-01'}),null);assert.equal(recoveredGamePortrait({...p,transferContext:'REAL'}),null)}
 })
 test('new unambiguous flags load locally while generic Congo and Chinese Taipei stay unknown',()=>{
  for(const label of ['Northern Ireland','Eritrea','Kazakhstan','Mauritius','Oman','Qatar','Sudan','Vietnam','Yemen','Republic of Congo','Korea DPR','North Korea','Coreia do Norte']){const flag=getCountryFlag(label);assert(flag?.iconSrc,label);assert.match(fs.readFileSync('public'+flag.iconSrc,'utf8'),/<svg\b/)}

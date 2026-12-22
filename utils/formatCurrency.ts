@@ -1,8 +1,12 @@
 import { localeTags, type Locale } from "../lib/i18n/config"
 
+const numberFormats = {
+  pt: { full: new Intl.NumberFormat(localeTags.pt, { maximumFractionDigits: 2 }), compact: new Intl.NumberFormat(localeTags.pt, { maximumFractionDigits: 1 }) },
+  en: { full: new Intl.NumberFormat(localeTags.en, { maximumFractionDigits: 2 }), compact: new Intl.NumberFormat(localeTags.en, { maximumFractionDigits: 1 }) },
+}
+
 export function formatCurrency(value: number, locale: Locale = "pt", currency = "EUR") {
-  const number = new Intl.NumberFormat(localeTags[locale], { maximumFractionDigits: 2 })
-  return (currency === "EUR" ? "€" : currency) + " " + number.format(value)
+  return (currency === "EUR" ? "€" : currency) + " " + numberFormats[locale].full.format(value)
 }
 
 // Published cells can already contain a localized amount and a weekly unit.
@@ -33,9 +37,8 @@ export function formatCompactCurrency(value: number | string, locale: Locale = "
   const compactUnit = compactUnits.find(({ minimum }) => magnitude >= minimum)
   if (!compactUnit || !Number.isFinite(value)) return formatCurrency(value, locale, currency)
 
-  const number = new Intl.NumberFormat(localeTags[locale], { maximumFractionDigits: 1 })
   return (currency === "EUR" ? "€" : currency) + " " +
-    number.format(value / compactUnit.divisor) + compactUnit.suffix
+    numberFormats[locale].compact.format(value / compactUnit.divisor) + compactUnit.suffix
 }
 
 export function formatPublishedMoney(value: string, locale: Locale) {

@@ -9,12 +9,15 @@ const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 
 export function filterNationalities(entries: NationalityEntry[], locale: Locale, search: string, bucket: AlphabetBucket) {
   const term = normalize(search)
-  return entries.filter(entry => {
-    const name = normalize(displayNationality(entry.name, locale))
-    const initial = name.charAt(0).toUpperCase()
-    const inRange = bucket === "all" || (initial >= bucket[0] && initial <= bucket[2])
-    return inRange && [name, entry.name, ...(entry.nationalities ?? [])].some(value => normalize(value).includes(term))
-  }).sort((a, b) => compare(normalize(displayNationality(a.name, locale)), normalize(displayNationality(b.name, locale))) || compare(a.slug, b.slug))
+  return entries.map(entry => ({ entry, name: normalize(displayNationality(entry.name, locale)) }))
+    .filter(({ entry, name }) => {
+      const initial = name.charAt(0).toUpperCase()
+      const inRange = bucket === "all" || (initial >= bucket[0] && initial <= bucket[2])
+      return inRange && (name.includes(term) || normalize(entry.name).includes(term) ||
+        entry.nationalities?.some(value => normalize(value).includes(term)))
+    })
+    .sort((a, b) => compare(a.name, b.name) || compare(a.entry.slug, b.entry.slug))
+    .map(({ entry }) => entry)
 }
 
 export function popularNationalities(entries: NationalityEntry[]) {

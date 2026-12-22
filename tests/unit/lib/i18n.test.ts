@@ -10,6 +10,7 @@ import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 
@@ -29,7 +30,7 @@ for (const locale of ["pt", "en"] as const) {
         assert.equal(received, locale); assert.equal(name, player.name); return createElement("span", null, name)
       },
     })
-    const html = renderToStaticMarkup(await Home({ params: Promise.resolve({ locale }) }))
+    const html = await renderSettledMarkup(await Home({ params: Promise.resolve({ locale }) }))
     assert.ok(html.includes(t(locale, "Jogadores em destaque")))
     assert.ok(html.includes('href="/' + locale + '/jogadores"'))
     assert.ok(html.includes(player.name))
@@ -127,11 +128,14 @@ for (const locale of ["pt", "en"] as const) {
     const { default: Nav } = loadCatalogModule<typeof import("../../../app/components/SiteNav")>("app/components/SiteNav.tsx", {
       "next/link": link,
       "next/navigation": { usePathname: () => "/" + locale + "/jogadores/kylian-mbappe", useSearchParams: () => new URLSearchParams("search=Kylian&page=2") },
-      react: { useState: () => [null, empty], useMemo: (compute: () => unknown) => compute(), useRef: () => ({ current: null }) },
+      react: { useEffect: empty, useState: () => [null, empty], useMemo: (compute: () => unknown) => compute(), useRef: () => ({ current: null }) },
     })
     const html = renderToStaticMarkup(Nav({ locale }))
     assert.ok(html.includes(t(locale, "Jogadores")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores" aria-current="page"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME" aria-current="page"'))
+    const comparisonHref = html.match(new RegExp('href="(/' + locale + '/comparar\\?[^"]+)"'))?.[1]
+    assert.ok(comparisonHref)
+    assert.equal(new URL(comparisonHref.replaceAll("&amp;", "&"), "https://example.test").searchParams.get("context"), "GAME")
     for (const target of ["pt", "en"]) assert.ok(html.includes('href="/' + target + '/jogadores/kylian-mbappe?search=Kylian&amp;page=2"'))
     assert.ok(html.includes(t(locale, "Em breve")))
   })
@@ -170,7 +174,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(retried, true)
   })
 
-  test(locale + ": favorite empty state and comparison entry link use localized routes", () => {
+  test(locale + ": favorites return to the localized catalogue with the selected context", () => {
     const { default: Favorites } = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
       "next/link": link, "next/navigation": { useRouter: () => ({ replace: empty }) },
       react: { useEffect: empty },
@@ -180,7 +184,7 @@ for (const locale of ["pt", "en"] as const) {
     })
     const html = renderToStaticMarkup(Favorites({ locale, requested: [], availableSlugs: [], children: null }))
     assert.ok(html.includes(t(locale, "Nenhum favorito ainda")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
   })
 }
 

@@ -45,7 +45,7 @@ test("fixture equivalent to a right winger only gains MD when RM actually comes 
 test("database mapper and card retain all supported official alternatives", () => {
   const player = mapDatabasePlayer(catalogPlayer({ position: "PD", secondaryPosition: "MD", secondaryPositions: ["MD", "ME", "SA"] }))
   const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale: "pt" }))
-  for (const position of ["PD", "MD", "ME", "SA"]) assert.equal((html.match(new RegExp(`>${position}<\\/span>`, "g")) ?? []).length, 1)
+  for (const position of ["PD", "MD", "ME", "SA"]) assert.equal((html.match(new RegExp(`>${position}<\\/a>`, "g")) ?? []).length, 1)
 })
 
 test("catalog filters accept every newly preserved EA role", () => {
@@ -58,8 +58,8 @@ test("cards keep only EA OVR, potential, sourced value and explicit salary fallb
   const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale: "pt" }))
   assert.match(html, /OVR EA/)
   assert.match(html, /Potencial<\/span><strong>—<\/strong>/)
-  assert.match(html, /Valor de mercado<\/span><strong class="marketValue cardMoney">—<\/strong>/)
-  assert.match(html, /Salário<\/span> <strong class="cardMoney">—<\/strong>/)
+  assert.match(html, /Valor de mercado<\/span><strong class="economicValue cardMoney">—<\/strong>/)
+  assert.match(html, /Salário semanal<\/span><strong class="economicValue cardMoney">—<\/strong>/)
   assert.doesNotMatch(html, /OVR FUTSCOUT|Forma|TENDÊNCIA/)
 })
 

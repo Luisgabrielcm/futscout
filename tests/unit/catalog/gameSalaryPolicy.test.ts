@@ -122,7 +122,7 @@ for (const state of ["RETIRED"] as const) test(`REAL-only ${state}: services ret
       ...dependencies, "../../lib/playerComparison": comparison,
     })
     const compared = renderToStaticMarkup(createElement(Comparison, { players: [selected, { ...selected, id: "control", slug: "control", wage: undefined, gameSalaryZero: undefined }] }))
-    assert.match(compared, /Legacy GAME club/); assert.match(compared, /data-game-salary="zeroed"/); assert.doesNotMatch(compared, /123[.,]456/)
+    assert.match(compared, /Legacy GAME club/); assert.match(compared, /Salário semanal<\/th><td class="economicValue">€(?: |\u00a0)0<\/td>/); assert.doesNotMatch(compared, /123[.,]456|€(?: |\u00a0)123[,.]5K/)
   }
   assert.deepEqual(row, before)
 })
