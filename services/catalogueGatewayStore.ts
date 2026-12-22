@@ -5,10 +5,20 @@ import { createHash } from 'node:crypto'
 import type { GatewayCall } from './catalogueGateway'
 import { catalogueWriterOperation, isWriterOperation, type CatalogueWriterConfig } from './catalogueWriterGateway'
 
-export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: CatalogueWriterConfig) {
+export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: CatalogueWriterConfig, previewFingerprint?: string) {
   return async ({ actor, nonce, bodyHash, op, scope, data }: GatewayCall): Promise<unknown> => {
     const db = await pool.connect()
     try {
+      if (previewFingerprint) {
+        const allowed = ['runtimeProof','observeClubSnapshot','admitClubSnapshot','clubSnapshotPublish',
+          'clubSnapshotRollback','claim','owns','step','finish']
+        if (!allowed.includes(op)) throw Error('CLUB_PREVIEW_OPERATION_FORBIDDEN')
+        const {rows:[identity]} = await db.query(
+          'SELECT (pg_control_system()).system_identifier::text cluster, oid::text FROM pg_database WHERE datname=current_database()',
+        )
+        const fingerprint = createHash('sha256').update(JSON.stringify([identity.cluster,identity.oid])).digest('hex')
+        if (fingerprint !== previewFingerprint) throw Error('CLUB_PREVIEW_DATABASE_MISMATCH')
+      }
       if (op === 'observeClubSnapshot') {
         await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
         await db.query("SET LOCAL statement_timeout='5s'")
@@ -34,28 +44,32 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         const names=String(data.names).split(',')
         const deployment=process.env.VERCEL_DEPLOYMENT_ID || data.deployment
         const hostname=process.env.VERCEL_URL
-        if(!writer || new Set(names).size!==names.length) throw Error('CATALOGUE_RUNTIME_UNATTESTED')
+        if((!writer && !previewFingerprint) || new Set(names).size!==names.length) throw Error('CATALOGUE_RUNTIME_UNATTESTED')
         const missing=names.filter(name=>typeof process.env[name]!=='string')
         const result={deployment,hostname,missing,
+          ...(previewFingerprint ? {fingerprint:previewFingerprint, selection:process.env.CLUB_PREVIEW_SELECTION} : {}),
           environmentHash:createHash('sha256').update(JSON.stringify([...names].filter(name=>!missing.includes(name)).sort())).digest('hex')}
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')
         return result
       }
       if (op === 'clubSnapshotPublish' || op === 'clubSnapshotRollback') {
-        if (!writer) throw Error('CATALOGUE_WRITER_DISABLED')
+        if (!writer && !previewFingerprint) throw Error('CATALOGUE_WRITER_DISABLED')
         const result = await clubSnapshotGatewayOperation(db, { actor, nonce, bodyHash, op, scope, data })
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')
         return result
       }
-      if (op === 'step' && String(data.step).startsWith('alias-') ||
+      if ((previewFingerprint && ['claim','owns','step','finish'].includes(op)) || op === 'step' && String(data.step).startsWith('alias-') ||
           (isWriterOperation(op) && 'release' in data)) {
         const { rows: [admission] } = await db.query(
           'SELECT data_only FROM futscout_catalog.promotion_admission WHERE scope=$1 AND release_hash=$2',
           [scope,data.release],
         )
-        if (admission?.data_only) throw Error('CATALOGUE_DATA_ONLY_ADMISSION_SCOPE')
+        if (previewFingerprint) {
+          if (!admission?.data_only || String(data.step ?? '').startsWith('alias-'))
+            throw Error('CLUB_PREVIEW_ADMISSION_SCOPE')
+        } else if (admission?.data_only) throw Error('CATALOGUE_DATA_ONLY_ADMISSION_SCOPE')
       }
       if (isWriterOperation(op)) {
         if (!writer) throw Error('CATALOGUE_WRITER_DISABLED')
@@ -73,7 +87,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
           params = [scope,data.release,data.baseline,data.candidate]
           break
         case 'admitClubSnapshot':
-          if (!writer || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
+          if ((!writer && !previewFingerprint) || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
             throw Error('CLUB_SNAPSHOT_ADMISSION_DEPLOYMENT_MISMATCH')
           sql = `WITH admitted AS (
             INSERT INTO futscout_catalog.promotion_admission(scope,release_hash,baseline,candidate,active,data_only)
