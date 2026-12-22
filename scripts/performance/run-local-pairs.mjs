@@ -7,10 +7,10 @@ import os from 'node:os'
 import path from 'node:path'
 import pg from 'pg'
 
-const [labArg, artifactArg, candidateDist = '.next-latency-candidate', round = 'abba'] = process.argv.slice(2)
-assert(labArg && artifactArg && /^\.next-[a-z0-9-]+$/.test(candidateDist) && ['ab','ba','abba'].includes(round),
+const [labArg, artifactArg, candidateDist = '.next-latency-candidate', round = 'abba', baseArg, baseDist = '.next-indexed-final'] = process.argv.slice(2)
+assert(labArg && artifactArg && /^\.next-[a-z0-9-]+$/.test(candidateDist) && /^\.next-[a-z0-9-]+$/.test(baseDist) && ['ab','ba','abba'].includes(round),
   'Expected lab directory, new report directory, optional build directory and optional round (ab, ba or abba)')
-const lab = path.resolve(labArg), output = path.resolve(artifactArg)
+const lab = path.resolve(labArg), baseLab = path.resolve(baseArg ?? labArg), output = path.resolve(artifactArg)
 fs.mkdirSync(output)
 const preload = new URL('./local-request-trace.mjs', import.meta.url).href
 const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
@@ -110,12 +110,12 @@ const report=[]
 async function runLane(lane, iteration, levels) {
   const prefix = `${iteration}-${lane}`, agent = new http.Agent({ keepAlive:true, maxSockets:500 })
   const children = ports.map(port => {
-    const env = { ...process.env, FUTSCOUT_PERF_LOCAL:'1', FUTSCOUT_INDEXED_CATALOGUE_READS:'1', NEXT_TELEMETRY_DISABLED:'1',
-      FUTSCOUT_LAB_DIST:lane==='base'?'.next-indexed-final':candidateDist,
+    const env = { ...process.env, FUTSCOUT_PERF_LOCAL:'1', FUTSCOUT_INDEXED_CATALOGUE_READS:lane==='base' && baseArg ? '0' : '1', NEXT_TELEMETRY_DISABLED:'1',
+      FUTSCOUT_LAB_DIST:lane==='base'?baseDist:candidateDist,
       DATABASE_URL:`${dsn}?application_name=perf-${port}`, SITE_URL:`http://127.0.0.1:${port}`,
       FUTSCOUT_PERF_TRACE_FILE:path.join(output,`${prefix}-${port}.jsonl`) }
     const err = fs.openSync(path.join(output,`${prefix}-${port}.log`),'w')
-    const child = spawn(process.execPath,['--import',preload,next,'start','--hostname','127.0.0.1','--port',String(port)], { cwd:lab,env,stdio:['ignore',err,err],windowsHide:true })
+    const child = spawn(process.execPath,['--import',preload,next,'start','--hostname','127.0.0.1','--port',String(port)], { cwd:lane==='base' ? baseLab : lab,env,stdio:['ignore',err,err],windowsHide:true })
     fs.closeSync(err)
     return child
   })
@@ -164,7 +164,8 @@ async function runLane(lane, iteration, levels) {
         p95:{ total:p95(raw.map(r=>r.totalMs)), ttfb:p95(complete.map(r=>r.ttfbMs)), clientSocketQueue:p95(complete.map(r=>r.socketQueueMs)),
           transfer:p95(complete.map(r=>r.receiveMs)), ingress:p95(successes.map(t=>t.ingressMs)), nodeWall:p95(successes.map(t=>t.nodeWallMs)),
           nodeOtherWall:p95(successes.map(t=>Math.max(0,t.nodeWallMs-rangeUnion([...t.pool,...t.sql,...t.react])))),
-          acquisition:p95(successes.map(t=>rangeUnion(t.pool))), driverSql:p95(successes.filter(t=>t.sql.length).map(t=>rangeUnion(t.sql))),
+          acquisition:p95(successes.map(t=>rangeUnion(t.pool))),
+          connectionHeld:p95(successes.filter(t=>t.held.length).map(t=>rangeUnion(t.held))), driverSql:p95(successes.filter(t=>t.sql.length).map(t=>rangeUnion(t.sql))),
           react:p95(successes.filter(t=>t.react.length).map(t=>rangeUnion(t.react))), flush:p95(successes.flatMap(t=>t.nodeFlushMs===null?[]:[t.nodeFlushMs])) },
         database:Object.fromEntries(Object.keys(before).map(k=>[k,Number(after[k])-Number(before[k])])),
         pgPeak:Object.fromEntries(['sessions','active','locks','io'].map(field=>[field,peak(field)])),

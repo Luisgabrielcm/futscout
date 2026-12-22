@@ -14,15 +14,29 @@ import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 export async function readFC27Economics(playerId: string, context: 'GAME' | 'REAL') {
   if (!fc27PublicationReady(FC27_POLICY)) return undefined
   const { prisma } = await import('../lib/prisma')
-  return withPrismaReadOnly(prisma, async tx => (await readFC27EconomicBatch(tx, [playerId], context)).get(playerId))
+  return (await readPublishedFC27EconomicBatch(prisma, [playerId], context)).get(playerId)
 }
 
-// Caller supplies an existing read-only transaction. Bounded batches avoid N+1.
+// Release the pooled connection before applying identity, provenance and Career policies.
+// The rows and completion pins still come from one read-only snapshot.
+export async function readPublishedFC27EconomicBatch(db: Parameters<typeof withPrismaReadOnly>[0],
+  playerIds: readonly string[], context: 'GAME' | 'REAL') {
+  if (!fc27PublicationReady(FC27_POLICY) || !playerIds.length) return new Map<string, CareerEconomicView>()
+  const inputs = await withPrismaReadOnly(db, tx => readEconomicInputs(tx, playerIds, context))
+  return projectEconomicInputs(inputs, context, FC27_POLICY, FC27_EA_IDENTITY_POLICY.enabled,
+    FC27_BIRTH_REFERENCE_POLICY.enabled, FC27_PRIORITY_POLICY.enabled)
+}
+
+// Economic sorting uses a larger caller-owned snapshot that also contains the candidates and page rows.
 export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, playerIds: readonly string[],
   context: 'GAME' | 'REAL', gate: FC27Gate = FC27_POLICY, identityPolicyEnabled = FC27_EA_IDENTITY_POLICY.enabled,
-  birthPolicyEnabled = FC27_BIRTH_REFERENCE_POLICY.enabled,priorityPolicyEnabled=FC27_PRIORITY_POLICY.enabled) {
-  const result = new Map<string, CareerEconomicView>()
-  if (!fc27PublicationReady(gate) || !playerIds.length) return result
+  birthPolicyEnabled = FC27_BIRTH_REFERENCE_POLICY.enabled, priorityPolicyEnabled = FC27_PRIORITY_POLICY.enabled) {
+  if (!fc27PublicationReady(gate) || !playerIds.length) return new Map<string, CareerEconomicView>()
+  return projectEconomicInputs(await readEconomicInputs(tx, playerIds, context), context, gate,
+    identityPolicyEnabled, birthPolicyEnabled, priorityPolicyEnabled)
+}
+
+async function readEconomicInputs(tx: Prisma.TransactionClient, playerIds: readonly string[], context: 'GAME' | 'REAL') {
   if (playerIds.length > 5000) throw Error('FC27_READ_BATCH_LIMIT')
   const players = await tx.player.findMany({ where: { id: { in: [...playerIds] } }, select: { id: true, externalId: true, dateOfBirth: true, clubId: true } })
   const scopedPlayers = players.filter(p => hasCompletionClause(p.id, context))
@@ -34,6 +48,12 @@ export async function readFC27EconomicBatch(tx: Prisma.TransactionClient, player
       snapshotVersion: 'economico-a-v1' },
       select: { playerId: true, providerPlayerId: true, field: true, amount: true, currency: true, period: true, presence: true, status: true,
         confidence: true, matchState: true, contractUntil: true, datePrecision: true, metadata: true } })
+  return { players, completionPins, allRows }
+}
+
+function projectEconomicInputs({ players, completionPins, allRows }: Awaited<ReturnType<typeof readEconomicInputs>>,
+  context: 'GAME' | 'REAL', gate: FC27Gate, identityPolicyEnabled: boolean, birthPolicyEnabled: boolean, priorityPolicyEnabled: boolean) {
+  const result = new Map<string, CareerEconomicView>()
   const byPlayer = new Map<string, typeof allRows>()
   const permittedFields = new Set(['WAGE_WEEKLY', 'CONTRACT_UNTIL', 'RELEASE_CLAUSE'])
   for (const row of allRows) {

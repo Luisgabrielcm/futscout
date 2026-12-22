@@ -34,7 +34,7 @@ http.Server.prototype.emit = function (event, ...args) {
     return emit.call(this, event, ...args)
   }
   const start = clock()
-  const request = { start, pool: [], sql: [], react: [], finished: false }
+  const request = { start, pool: [], held: [], sql: [], react: [], finished: false }
   let first
   const writeHead = res.writeHead
   res.writeHead = function (...head) { first ??= clock(); return writeHead.apply(this, head) }
@@ -47,11 +47,21 @@ http.Server.prototype.emit = function (event, ...args) {
     write({ kind: 'request', key, pid: process.pid, status: res.statusCode, complete: res.writableFinished,
       ingressMs: duration(start, sent), firstWriteMs: first === undefined ? null : duration(first, start),
       nodeWallMs: duration(end, start), nodeFlushMs: first === undefined ? null : duration(end, first),
-      pool: intervals('pool'), sql: intervals('sql'), react: intervals('react') })
+      pool: intervals('pool'), held: intervals('held'), sql: intervals('sql'), react: intervals('react') })
   }
   res.once('finish', finish)
   res.once('close', finish)
   return context.run(request, () => emit.call(this, event, ...args))
+}
+
+function watchRelease(request, client) {
+  const release = client.release
+  const acquired = clock()
+  client.release = function (...args) {
+    recordSpan(request, 'held', acquired)
+    return release.apply(this, args)
+  }
+  return client
 }
 
 const connect = pg.Pool.prototype.connect
@@ -63,10 +73,17 @@ pg.Pool.prototype.connect = function (callback) {
   if (typeof callback === 'function') {
     return connect.call(this, (error, client, release) => {
       recordSpan(request, 'pool', start)
-      context.run(request, () => callback(error, client, release))
+      if (!error && client) watchRelease(request, client)
+      context.run(request, () => callback(error, client, client?.release ?? release))
     })
   }
-  return connect.call(this).finally(() => recordSpan(request, 'pool', start))
+  return connect.call(this).then(client => {
+    recordSpan(request, 'pool', start)
+    return watchRelease(request, client)
+  }, error => {
+    recordSpan(request, 'pool', start)
+    throw error
+  })
 }
 
 const query = pg.Client.prototype.query

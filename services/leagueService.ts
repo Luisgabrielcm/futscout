@@ -1,5 +1,6 @@
 import "server-only"
 import { cache } from "react"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { prisma } from "../lib/prisma"
 import type { Prisma } from "../app/generated/prisma/client"
 import { directoryPagination, parseDirectoryParams, type DirectoryInput } from "../lib/directoryCatalogParams"
@@ -20,8 +21,15 @@ const leagueSelect = {
   _count: { select: { clubs: { where: { eaImportVisibility: "PUBLIC" } } } },
 } satisfies Prisma.LeagueSelect
 
-export async function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
+const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readGameCareerLeagues>>>(32)
+
+export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
   const { search, page, pageSize } = parseDirectoryParams(input)
+  return readConcurrentCareerLeagues(JSON.stringify([locale, search, page, pageSize]),
+    () => readGameCareerLeagues(locale, search, page, pageSize))
+}
+
+async function readGameCareerLeagues(locale: Locale, search: string | undefined, page: number, pageSize: number) {
   const snapshot = selectedEaCatalog()
   const brazil = gameBrazilianClubGroup(snapshot)
   const groups = [...gameCareerLeagues(snapshot), ...(brazil ? [brazil] : [])]

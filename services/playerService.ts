@@ -60,11 +60,12 @@ type DirectoryPlayer = Parameters<typeof mapDatabasePlayer>[0] & {
 }
 
 async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], withWage = true,
-  context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt"): Promise<Player[]> {
+  context: "GAME" | "REAL" = "GAME", existingSelections?: Map<string, JointSelection>, locale: "pt" | "en" = "pt",
+  existingClubs?: Awaited<ReturnType<typeof selectedClubBindings>>): Promise<Player[]> {
   if (!databasePlayers.length) return []
   const baseById = new Map(databasePlayers.map(player => [player.id, player]))
   if (context === 'GAME' && selectedEaCatalog()) {
-    const clubs = await selectedClubBindings(databasePlayers)
+    const clubs = existingClubs ?? await selectedClubBindings(databasePlayers)
     databasePlayers = databasePlayers.map(player => selectedDatabasePlayer(player, clubs))
   }
   const joint = existingSelections ?? (jointReadConfiguration(globalThis.process?.env) ?
@@ -93,9 +94,8 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
   ])
   let fc27 = new Map<string, CareerEconomicView>()
   if (withWage && fc27PublicationReady(FC27_POLICY)) {
-    const { withPrismaReadOnly } = await import("../lib/prismaReadOnly")
-    const { readFC27EconomicBatch } = await import("./fc27EconomicRead.server")
-    fc27 = await withPrismaReadOnly(prisma, tx => readFC27EconomicBatch(tx, databasePlayers.map(p => p.id), context))
+    const { readPublishedFC27EconomicBatch } = await import("./fc27EconomicRead.server")
+    fc27 = await readPublishedFC27EconomicBatch(prisma, databasePlayers.map(p => p.id), context)
   }
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
@@ -716,9 +716,12 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
     }))
 }
 
-export const getPlayerBySlug = cache(async function getPlayerBySlug(
-  slug: string
-): Promise<PlayerProfile | null> {
+const readConcurrentPlayerProfiles = concurrentCatalogueReads<string, PlayerProfile | null>(64)
+
+export const getPlayerBySlug = cache((slug: string) =>
+  readConcurrentPlayerProfiles(slug, () => readGameProfile(slug)))
+
+async function readGameProfile(slug: string): Promise<PlayerProfile | null> {
   const databasePlayer = await readPublicPlayerBySlug(prisma, slug, playerInclude)
 
   if (
@@ -731,14 +734,14 @@ export const getPlayerBySlug = cache(async function getPlayerBySlug(
   const profile = mapDatabasePlayerProfile(selectedDatabasePlayer(databasePlayer, clubs))
   if (profile.status === "incomplete") return { ...profile, eaAvailability: selectedAvailability(selectedEaPlayer(databasePlayer)) }
   // Reuse the same bounded native/joint reads as cards; do not query the pilot twice.
-  const [player] = await mapPlayersWithBrandAssets([databasePlayer], false)
+  const [player] = await mapPlayersWithBrandAssets([databasePlayer], false, "GAME", undefined, "pt", clubs)
   const gameWage = readGenericGameWage(databasePlayer)
   if (gameWage) player.wage = gameWage
   if (player.eaAvailability || player.transferContexts?.game) return { status: "ready", player }
   return { status: "ready", player: player.clubContexts ? { ...player,
     // Legacy league belongs to the legacy club projection, not this selected snapshot.
     league: null, leagueSlug: null, leagueAsset: null, leagueLogoUrl: null } : player }
-})
+}
 
 /* ========================================
    FEATURED

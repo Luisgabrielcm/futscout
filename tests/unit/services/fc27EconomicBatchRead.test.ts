@@ -7,10 +7,16 @@ import * as fc27 from '../../../lib/fc27Economics'
 import { prepareFC27Writes } from '../../../services/fc27EconomicPreparation'
 
 test('multi-player reader uses one SQL IN predicate and filters unapproved fields without relaxing identity guards', async () => {
-  const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': fc27, '../lib/prismaReadOnly': {},
-  })
   const gate = { ...fc27.fc27ReleaseGate(true), artifactHash: 'a'.repeat(64) }
+  let transactionActive = false
+  let projectAfterRelease = false
+  const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': { ...fc27, FC27_POLICY: gate },
+    '../lib/prismaReadOnly': { withPrismaReadOnly: async (tx: unknown, read: (tx: unknown) => Promise<unknown>) => {
+      transactionActive = true
+      try { return await read(tx) } finally { transactionActive = false }
+    } },
+  })
   const birth = '2000-01-02'
   const locals = [
     { id: 'real', externalId: '990001', birthDate: birth, hasRealIdentity: true },
@@ -20,7 +26,10 @@ test('multi-player reader uses one SQL IN predicate and filters unapproved field
   ]
   const source = locals.map(p => ({ eaId: Number(p.externalId), birthDate: birth, wageOriginalRaw: 100,
     contractValidUntilRaw: 2030, releaseClauseRaw: 0, fictionalEvidence: null }))
-  const decimal = (n: string) => ({ toString: () => n, greaterThan: (v: number) => Number(n) > v })
+  const decimal = (n: string) => ({ toString: () => {
+    if (projectAfterRelease) assert.equal(transactionActive, false)
+    return n
+  }, greaterThan: (v: number) => Number(n) > v })
   const states = prepareFC27Writes(source, locals, gate, '2026-12-03T14:00:00Z').writes.map(w => ({ ...w.state,
     amount: w.state.amount === null ? null : decimal(w.state.amount), contractUntil: w.state.contractUntil ? new Date(w.state.contractUntil) : null }))
   const rawRows = states.filter(r => r.playerId !== 'extra-only').map(r => r.playerId === 'wrong-proof' && r.field === 'WAGE_WEEKLY'
@@ -44,4 +53,9 @@ test('multi-player reader uses one SQL IN predicate and filters unapproved field
   const real = await reader.readFC27EconomicBatch(tx, locals.map(p => p.id), 'REAL', gate)
   assert.deepEqual([...real.keys()], ['real'])
   assert.equal(queries, 2)
+  projectAfterRelease = true
+  const publicRead = await reader.readPublishedFC27EconomicBatch(
+    tx as unknown as Parameters<typeof reader.readPublishedFC27EconomicBatch>[0], locals.map(p => p.id), 'REAL')
+  assert.deepEqual([...publicRead], [...real])
+  assert.equal(queries, 3)
 })
