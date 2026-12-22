@@ -46,6 +46,40 @@ const club = { id: "club", name: "Clube Teste", slug: "clube-teste", imageUrl: n
   league: { name: "Liga Teste", slug: "liga-teste" }, _count: { players: 1 } }
 const league = { id: "league", name: "Liga Teste", slug: "liga-teste", country: "Não informado", _count: { clubs: 1 } }
 const pagination = { page: 1, total: 0, totalPages: 1, pageSize: 24 }
+
+test("directory and pagination destinations load on navigation in both locales and contexts", () => {
+  for (const locale of ["pt", "en"] as const) for (const context of ["GAME", "REAL"] as const) {
+    const links: { href: string; prefetch?: boolean }[] = []
+    const onDemandLink = ({ children, prefetch, ...props }: { href: string; children: ReactNode; prefetch?: boolean }) => {
+      links.push({ href: props.href, prefetch })
+      return createElement("a", props, children)
+    }
+    const directoryComponents = loadCatalogModule<typeof import("../../../app/components/DirectoryCatalog")>(
+      "app/components/DirectoryCatalog.tsx", {
+        "next/link": onDemandLink, "./PlayerCard": () => null, "./ClubBadge": () => null, "./LeagueLogo": () => null,
+        "../../lib/directoryCatalogParams": directory,
+      },
+    )
+    const { default: Pagination } = loadCatalogModule<typeof import("../../../app/components/CatalogPagination")>(
+      "app/components/CatalogPagination.tsx", { "next/link": onDemandLink },
+    )
+    const pageHref = (page: number) => `/${locale}/clubes?membershipContext=${context}&page=${page}`
+    renderToStaticMarkup(createElement(React.Fragment, null,
+      createElement(directoryComponents.DirectoryNav, { locale }),
+      createElement(directoryComponents.DirectorySearch, { locale, action: `/${locale}/clubes`, membershipContext: context }),
+      createElement(directoryComponents.ClubCard, { locale, club, membershipContext: context }),
+      createElement(directoryComponents.LeagueCard, { locale, league, membershipContext: context }),
+      createElement(Pagination, { locale, page: 2, totalPages: 3, href: pageHref, label: "pages" }),
+      createElement(Pagination, { locale, page: 4, totalPages: 3, href: pageHref, label: "pages" }),
+    ))
+    assert.equal(links.length, 7)
+    assert(links.every(link => link.prefetch === false))
+    assert(links.some(link => link.href === `/${locale}/clubes/clube-teste?membershipContext=${context}`))
+    assert(links.some(link => link.href === `/${locale}/ligas/liga-teste?membershipContext=${context}`))
+    assert(links.some(link => link.href === pageHref(1)))
+    assert(links.some(link => link.href === pageHref(3)))
+  }
+})
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<CatalogSearchParams> }
 type PageModule = {
   default: (props: Props) => Promise<ReactNode>
