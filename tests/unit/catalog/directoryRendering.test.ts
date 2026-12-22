@@ -65,7 +65,7 @@ test("directory and pagination destinations load on navigation in both locales a
     )
     const pageHref = (page: number) => `/${locale}/clubes?membershipContext=${context}&page=${page}`
     renderToStaticMarkup(createElement(React.Fragment, null,
-      createElement(directoryComponents.DirectoryNav, { locale }),
+      createElement(directoryComponents.DirectoryNav as ComponentType<{ locale: "pt" | "en" }>, { locale }),
       createElement(directoryComponents.DirectorySearch, { locale, action: `/${locale}/clubes`, membershipContext: context }),
       createElement(directoryComponents.ClubCard, { locale, club, membershipContext: context }),
       createElement(directoryComponents.LeagueCard, { locale, league, membershipContext: context }),
