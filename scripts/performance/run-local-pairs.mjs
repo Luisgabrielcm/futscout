@@ -7,9 +7,9 @@ import os from 'node:os'
 import path from 'node:path'
 import pg from 'pg'
 
-const [labArg, artifactArg, candidateDist = '.next-latency-candidate'] = process.argv.slice(2)
-assert(labArg && artifactArg && /^\.next-[a-z0-9-]+$/.test(candidateDist),
-  'Expected lab application directory, new report directory and optional build directory')
+const [labArg, artifactArg, candidateDist = '.next-latency-candidate', round = 'abba'] = process.argv.slice(2)
+assert(labArg && artifactArg && /^\.next-[a-z0-9-]+$/.test(candidateDist) && ['ab','ba','abba'].includes(round),
+  'Expected lab directory, new report directory, optional build directory and optional round (ab, ba or abba)')
 const lab = path.resolve(labArg), output = path.resolve(artifactArg)
 fs.mkdirSync(output)
 const preload = new URL('./local-request-trace.mjs', import.meta.url).href
@@ -192,7 +192,9 @@ async function runLane(lane, iteration, levels) {
 
 try {
   for (const [iteration,lanes] of [['ab',['base','candidate']],['ba',['candidate','base']]]) {
-    for (const lane of lanes) await runLane(lane,iteration,[100,250,500])
+    if (round === 'abba' || round === iteration) {
+      for (const lane of lanes) await runLane(lane,iteration,[100,250,500])
+    }
   }
   const at500=report.filter(r=>r.clients===500)
   if (at500.length===4 && at500.every(r=>r.errors===0 && r.p95.total<=10000 && r.hostFreeMiB>=512)) {
