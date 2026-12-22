@@ -20,6 +20,7 @@ function fixture(path = "/pt/jogadores/fixture") {
     "next/navigation": { usePathname: () => pathname, useSearchParams: () => new URLSearchParams() },
     react: {
       useEffect: () => {},
+      useMemo: (compute: () => unknown) => compute(),
       useState: () => [state, (value: string | null) => { state = value }],
       useRef: () => ({ current: { focus: () => { focused++ } } }),
     },

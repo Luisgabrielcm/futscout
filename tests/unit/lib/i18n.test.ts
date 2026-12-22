@@ -127,7 +127,7 @@ for (const locale of ["pt", "en"] as const) {
     const { default: Nav } = loadCatalogModule<typeof import("../../../app/components/SiteNav")>("app/components/SiteNav.tsx", {
       "next/link": link,
       "next/navigation": { usePathname: () => "/" + locale + "/jogadores/kylian-mbappe", useSearchParams: () => new URLSearchParams("search=Kylian&page=2") },
-      react: { useState: () => [null, empty], useRef: () => ({ current: null }) },
+      react: { useState: () => [null, empty], useMemo: (compute: () => unknown) => compute(), useRef: () => ({ current: null }) },
     })
     const html = renderToStaticMarkup(Nav({ locale }))
     assert.ok(html.includes(t(locale, "Jogadores")))
