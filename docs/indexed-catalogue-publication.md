@@ -2,7 +2,7 @@
 
 As consultas públicas podem ler os escalares do elenco em `futscout_read`, compartilhado pelas instâncias da aplicação. A versão do elenco é o SHA-256 do arquivo selecionado e verificado pelo deployment. As referências estáticas de potencial e de mercado têm chaves próprias, derivadas do conteúdo. As consultas mantêm o cruzamento por ID EA, ID interno e data de nascimento. Os dados econômicos correntes e as regras de elegibilidade continuam sendo lidos das suas fontes vigentes.
 
-A migração cria estruturas aditivas. Seu processo de ativação exige que o backup, o destino e as permissões sejam comprovados pelo operador de migração. O aplicativo usa a conexão pooled e `FUTSCOUT_INDEXED_CATALOGUE_READS=1` como opt-in. Com a opção ligada, uma geração ausente interrompe a consulta que dela depende. Mantenha a opção restrita ao candidato durante a homologação.
+A migração cria estruturas aditivas. Seu processo de ativação exige que o backup, o destino e as permissões sejam comprovados pelo operador de migração. O aplicativo usa a conexão pooled. A partir da revisão que introduz o índice, os deployments de Production e seus sucessores usam a projeção por padrão. Os ensaios locais podem usar `FUTSCOUT_INDEXED_CATALOGUE_READS=1`. Uma geração ausente interrompe a consulta que depende dela. O pacote de migração e os scripts administrativos ficam fora do artefato de código homologado pelo promotor. Aplique a migração e prepare a seleção ativa antes de validar o candidato protegido.
 
 ## Geração e publicação
 

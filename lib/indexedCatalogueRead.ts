@@ -7,8 +7,9 @@ export function catalogueDigest(bytes: string) {
   return createHash("sha256").update(bytes).digest("hex")
 }
 
-export function indexedCatalogueReadsEnabled() {
-  return process.env.FUTSCOUT_INDEXED_CATALOGUE_READS === "1"
+export function indexedCatalogueReadsEnabled(env = process.env) {
+  const override = env.FUTSCOUT_INDEXED_CATALOGUE_READS
+  return override === undefined ? env.VERCEL_ENV === "production" : override === "1"
 }
 
 export function indexedReferenceRows(kind: IndexedReferenceKind, digest: string) {
