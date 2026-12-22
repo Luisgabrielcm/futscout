@@ -17,12 +17,12 @@ export type CompetitionPlan = {
 }
 export function prepareCompetitionPublication(input: {
   leagueId: string; leagueCountry: string; providerLeagueId: number; season: number; fetchedAt: Date;
-  confirmFinal?: boolean; historicalIdentityId?: string;
+  confirmFinal?: boolean;
   league: unknown; teams: unknown; standings: unknown; fixtures: unknown; clubs: readonly LocalClub[];
 }) {
   const prepared = prepareClubCompetition(input)
   const leagueResponse = (input.league as { response: { country: { name: string; code?: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
-  const binding = approvedCompetitionIdentity(input.leagueId, input.providerLeagueId, input.season, input.historicalIdentityId)
+  const binding = approvedCompetitionIdentity(input.leagueId, input.providerLeagueId, input.season)
   if (binding) assertCompetitionTeamContexts(binding, (input.teams as {response:{team:{id:number;national?:boolean;country?:string}}[]}).response)
   const identityBinding = binding ? assertCompetitionIdentity(binding, { localCountry: input.leagueCountry,
     sourceCountry: leagueResponse.country?.name, sourceCountryCode: leagueResponse.country?.code ?? null,
@@ -60,7 +60,7 @@ export type CompetitionBundle = ReturnType<typeof prepareCompetitionPublication>
 export function validateCompetitionBundle(bundle: CompetitionBundle) {
   const { contentHash, ...base } = bundle.plan
   const source = bundle.sourceEvidence
-  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs.map(club => ({...club, leagueId: club.catalogLeagueId, externalId: club.eaClubId})), ...source, historicalIdentityId: bundle.plan.identityBinding?.id, confirmFinal: bundle.plan.finality === "VERIFIED_FINAL_V1" })
+  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs.map(club => ({...club, leagueId: club.catalogLeagueId, externalId: club.eaClubId})), ...source, confirmFinal: bundle.plan.finality === "VERIFIED_FINAL_V1" })
   if (competitionHash(rebuilt.plan) !== competitionHash(bundle.plan)) throw Error("COMPETITION_PLAN_MISMATCH")
   if (competitionHash([source.league, source.teams, source.standings, source.fixtures]) !== bundle.plan.sourceHash) throw Error("COMPETITION_SOURCE_DIGEST_MISMATCH")
   if (new Set(bundle.plan.clubs.map(c => c.id)).size !== bundle.plan.clubs.length || new Set(bundle.plan.clubs.map(c => c.apiFootballId)).size !== bundle.plan.clubs.length) throw Error("COMPETITION_DUPLICATE_MEMBER")
