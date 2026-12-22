@@ -93,6 +93,7 @@ test("public Real search builds one uncorrelated approved-club set with bound te
     membershipContext: "REAL", search: "City", league: "liga-portugal", currentClub: benfica.id,
   }, { publicSearch: true })
   assert.match(sql.text, /p\.id IN \(SELECT approval\."playerId"/)
+  assert.match(sql.text, /p\."externalId" IN \(SELECT unnest\(/)
   assert.match(sql.text, /approved_player\.id=approval\."playerId"/)
   assert.match(sql.text, /approved_player\.name ILIKE \$\d+/)
   assert.doesNotMatch(sql.text, /approval\."playerId"=p\.id/)

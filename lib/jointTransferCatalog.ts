@@ -20,7 +20,9 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
     where.push({ OR: [{ externalId: null }, { externalId: { notIn: excluded } }] })
     sql.push(Prisma.sql`(p."externalId" IS NULL OR p."externalId" NOT IN (${Prisma.join(excluded)}))`)
   }
-  const ids = (values: string[]) => values.length ? Prisma.sql`p."externalId" = ANY(${values}::text[])` : Prisma.sql`FALSE`
+  // Keep the parameter bound, but expose a relation so PostgreSQL can hash
+  // catalogue-sized membership sets instead of comparing the array per row.
+  const ids = (values: string[]) => values.length ? Prisma.sql`p."externalId" IN (SELECT unnest(${values}::text[]))` : Prisma.sql`FALSE`
   const outside = overrides.length ? Prisma.sql`(p."externalId" IS NULL OR NOT ${ids(overrides)})` : Prisma.sql`TRUE`
   const outsideWhere: Prisma.PlayerWhereInput = { OR: [{ externalId: null }, { externalId: { notIn: overrides } }] }
   const membershipBounds: string[][] = [], legacyBounds: Prisma.PlayerWhereInput[] = []

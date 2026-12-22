@@ -106,7 +106,9 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   const clubIds = new Set<string>()
   for (const approved of allowed) {
     const hit = cached?.get(approved.eaId)
-    if (hit) { result.set(approved.eaId, structuredClone(hit)); continue }
+    // Payloads are detached once below before live club enrichment. Views
+    // still need their own copy so callers cannot mutate the verified cache.
+    if (hit) { result.set(approved.eaId, { payload: hit.payload, views: structuredClone(hit.views) }); continue }
     const selected = rowsById.get(approved.eaId)
     if (!selected) throw new Error("JOINT_APPROVED_SELECTION_MISSING")
     const revision = selected.revision, payload = revision.payload as unknown as JointTransferPayload
