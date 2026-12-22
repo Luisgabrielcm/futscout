@@ -140,13 +140,18 @@ export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueCo
   if (!requested) return null
 
   let club = requested
+  let membership: Awaited<ReturnType<typeof getClubMembership>>
   if (slug === BAYER_LEVERKUSEN_LEGACY_ALIAS.slug &&
       requested.externalId === BAYER_LEVERKUSEN_LEGACY_ALIAS.placeholderEaExternalId) {
-    const target = await prisma.club.findUnique({
-      where: { apiFootballId: BAYER_LEVERKUSEN_LEGACY_ALIAS.targetApiFootballId },
-      select: identitySelect,
-    })
-    if (target && isVerifiedLegacyClubAlias({ requestedSlug: slug, placeholder: requested, target })) {
+    const [target, requestedMembership] = await Promise.all([
+      prisma.club.findUnique({
+        where: { apiFootballId: BAYER_LEVERKUSEN_LEGACY_ALIAS.targetApiFootballId, eaImportVisibility: "PUBLIC" },
+        select: identitySelect,
+      }),
+      getClubMembership(context, requested.id),
+    ])
+    membership = requestedMembership
+    if (!requestedMembership && target && isVerifiedLegacyClubAlias({ requestedSlug: slug, placeholder: requested, target })) {
       club = {
         ...target,
         // Keep the already published legacy path resolving; links inside the detail stay on it.
@@ -157,7 +162,7 @@ export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueCo
 
   const [assets, members] = await Promise.all([
     getBrandAssetsForEntities({ context, clubIds: [club.id], leagueIds: [club.league.id] }),
-    getClubMembership(context, club.id),
+    membership ?? getClubMembership(context, club.id),
   ])
   return { id: club.id, name: displayCatalogueClubName(club), slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
     _count: { players: members?.playerIds.length ?? 0 }, asset: assets.clubs.get(club.id) ?? null,

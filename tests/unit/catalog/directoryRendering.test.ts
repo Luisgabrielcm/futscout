@@ -59,6 +59,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
   const leagueService = {
     getLeagueBySlug: async () => missing ? null : league,
     getLeagueCatalog: async (input: unknown) => { record("leagues", input); return leagues },
+    getGameCareerLeagueCatalog: async (input: unknown) => { record("leagues", input); return leagues },
     getLeagueClubs: async (_slug: string, input: unknown) => { record("leagueClubs", input); return clubs },
     getLeaguePlayers: async (_slug: string, input: unknown) => { record("leaguePlayers", input); return players },
   }

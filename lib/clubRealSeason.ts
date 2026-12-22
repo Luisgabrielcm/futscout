@@ -163,10 +163,20 @@ export function prepareClubSeason(input: {
 export function validateClubSeasonPlan(plan: ClubSeasonPlan) { const { contentHash, ...base } = plan; if (plan.version !== 1 || competitionHash(base) !== contentHash)
     throw Error('REAL_SEASON_MANIFEST_INVALID'); const rebuilt = prepareClubSeason({ club: plan.club, season: plan.season, primaryPublicationId: plan.primaryPublicationId, observations: [], previous: plan.snapshots }); if (rebuilt.plan.contentHash !== contentHash)
     throw Error('REAL_SEASON_MANIFEST_INVALID'); }
-export function projectRealCompetition(snapshot: RealCompetitionSnapshot, club: ClubRealBinding, now = new Date()): VerifiedClubCompetition | null { verifyRealCompetitionSnapshot(snapshot, club); if (!competitionFresh(new Date(snapshot.payload.fetchedAt), now))
-    return null; const identity = realCompetitionIdentity(snapshot.providerLeagueId, snapshot.season)!, raw = snapshot.payload.fixtures, parsed = readFixtureSnapshot(raw, snapshot.providerLeagueId, snapshot.season, club.apiFootballId)!; const fixtures = parsed.map(row => { if (row.id !== SUPER_CUP_2027_DATE_DECISION.fixtureId)
+export function compileRealCompetition(snapshot: RealCompetitionSnapshot, club: ClubRealBinding): VerifiedClubCompetition {
+    verifyRealCompetitionSnapshot(snapshot, club);
+    const identity = realCompetitionIdentity(snapshot.providerLeagueId, snapshot.season)!, raw = snapshot.payload.fixtures, parsed = readFixtureSnapshot(raw, snapshot.providerLeagueId, snapshot.season, club.apiFootballId)!; const fixtures = parsed.map(row => { if (row.id !== SUPER_CUP_2027_DATE_DECISION.fixtureId)
     return row; assertOfficialFixtureDateSource(raw.find(r => object(object(r).fixture).id === row.id), { providerLeagueId: snapshot.providerLeagueId, season: snapshot.season }); return applyOfficialFixtureDate(row, { providerLeagueId: snapshot.providerLeagueId, season: snapshot.season }, SUPER_CUP_2027_DATE_DECISION); }) as (FixtureRow & {
     sourceDate?: string;
     dateEvidence?: string;
 })[]; const observed=Object.values(snapshot.payload.observations).map(r=>Date.parse(r.at)); const fixturesFetchedAt=new Date(observed.length?Math.max(...observed):Date.parse(snapshot.payload.fetchedAt));
-    return { providerLeagueId: identity.id, season: identity.season, name: identity.name, type: identity.type, edition: identity.edition, snapshotId: snapshot.id, withheld: snapshot.payload.withheld.length, fixturesFetchedAt, standingsFetchedAt: snapshot.payload.standingsFetchedAt ? new Date(snapshot.payload.standingsFetchedAt) : undefined, fetchedAt: new Date(snapshot.payload.fetchedAt), fixtures, standings: snapshot.payload.standings && snapshot.payload.standingsFetchedAt && competitionFresh(new Date(snapshot.payload.standingsFetchedAt), now) ? readStandingsSnapshot(snapshot.payload.standings, identity.id, identity.season, club.apiFootballId) ?? undefined : undefined }; }
+    return { providerLeagueId: identity.id, season: identity.season, name: identity.name, type: identity.type, edition: identity.edition, snapshotId: snapshot.id, withheld: snapshot.payload.withheld.length, fixturesFetchedAt, standingsFetchedAt: snapshot.payload.standingsFetchedAt ? new Date(snapshot.payload.standingsFetchedAt) : undefined, fetchedAt: new Date(snapshot.payload.fetchedAt), fixtures, standings: snapshot.payload.standings && snapshot.payload.standingsFetchedAt ? readStandingsSnapshot(snapshot.payload.standings, identity.id, identity.season, club.apiFootballId) ?? undefined : undefined };
+}
+export function currentRealCompetition(projection: VerifiedClubCompetition, now: Date): VerifiedClubCompetition | null {
+    if (!competitionFresh(projection.fetchedAt, now)) return null;
+    if (!projection.standingsFetchedAt || competitionFresh(projection.standingsFetchedAt, now)) return projection;
+    return { ...projection, standings: undefined };
+}
+export function projectRealCompetition(snapshot: RealCompetitionSnapshot, club: ClubRealBinding, now = new Date()) {
+    return currentRealCompetition(compileRealCompetition(snapshot, club), now);
+}

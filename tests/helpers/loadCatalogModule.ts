@@ -94,6 +94,13 @@ import * as potentialCatalog from "../../lib/futscoutPotential/catalog"
 import * as officialGameVisuals from "../../lib/officialGameVisuals"
 import * as nativeRunStyles from "../../lib/nativeRunStyles1199"
 import * as publicPlayerRead from "../../services/publicPlayerRead"
+import * as catalogueReadOnly from "../../lib/prismaReadOnly"
+import * as catalogueConcurrency from "../../lib/concurrentCatalogueReads"
+import * as careerTraits from "../../lib/fc27CareerTraits"
+import * as playerSelections from "../../lib/playerSelections"
+import * as transferContexts from "../../lib/jointTransferContexts"
+import * as readProjection from "../../lib/catalogueReadProjection.server"
+import { Prisma } from "../../app/generated/prisma/client"
 import { createElement, type ReactNode } from "react"
 
 // Compile TSX in memory using React's automatic runtime, without starting Next.
@@ -128,6 +135,11 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/prismaReadOnly')) return catalogueReadOnly
+    if (name.endsWith('/concurrentCatalogueReads')) return catalogueConcurrency
+    if (name.endsWith('/fc27CareerTraits')) return careerTraits
+    if (name.endsWith('/playerSelections')) return playerSelections
+    if (name.endsWith('/catalogueReadProjection.server')) return readProjection
     if (name.endsWith('/officialGameVisuals')) return officialGameVisuals
     if (name.endsWith('/nativeRunStyles1199')) return nativeRunStyles
     if (name.endsWith('/publicPlayerRead')) return publicPlayerRead
@@ -229,13 +241,25 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       scoutWorkspace: scoutWorkspaceModel.createScoutWorkspace(() => undefined),
       useFavoriteLists: () => [], useScoutWorkspace: () => scoutWorkspaceModel.parseWorkspace(undefined),
     }
-    if (name === "./usePlayerSelections" && !Object.hasOwn(allowed,name)) return { usePlayerSelections: () => ({ ready:false, slugs:[] }) }
+    if (name === "./usePlayerSelections") return {
+      usePlayerSelections: () => ({ ready: false, slugs: [] }),
+      usePlayerMarked: () => ({ ready: false, marked: false }),
+    }
     if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
     if (name.endsWith("/PlayerAlternatives") || name.endsWith("/RealPlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
+    if (component === "ClubLeagueLabel") return loadCatalogModule("app/components/ClubLeagueLabel.tsx", {})
+    if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
+    if (component === "CatalogPlayerCards") {
+      const card = Object.keys(dependencies).find(dependency => dependency.endsWith('/PlayerCard'))
+      return loadCatalogModule("app/components/CatalogPlayerCards.tsx", {
+        "server-only": {},
+        "./PlayerCard": card ? dependencies[card] : loadCatalogModule("app/components/PlayerCard.tsx", {}),
+      })
+    }
     if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
@@ -255,6 +279,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return createElement("a", { ...attributes, href }, children)
     }
     if (name === "next/server" && !Object.hasOwn(allowed, name)) return { connection: async () => {} }
+    if (name === "./clubMembershipCatalog.server" && allowed["../lib/prisma"]) return loadCatalogModule("services/clubMembershipCatalog.server.ts", {
+      "server-only": {},
+      "../lib/prisma": allowed["../lib/prisma"],
+      "../app/generated/prisma/client": { Prisma },
+      "../lib/jointTransferContexts": transferContexts,
+    }, globals)
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
     if (name.endsWith("/publicSeasonStatistics")) return publicSeasonStatistics
@@ -264,7 +294,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   }
   runInNewContext(outputText, {
     structuredClone,
+    URL,
     URLSearchParams,
+    process: { env: Object.freeze({}) },
     ...globals,
     module: compiledModule, exports: compiledModule.exports, require: requireFake,
   }, { timeout: 5000 })

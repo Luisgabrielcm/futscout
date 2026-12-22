@@ -4,27 +4,78 @@ import type { Prisma } from "../app/generated/prisma/client"
 import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
 import { competitionFresh, competitionHash } from "../lib/clubCompetitionIntegrity"
 import { readFixtureSnapshot, readStandingsSnapshot } from "../lib/clubCompetitionSnapshot"
+import { immutableReadCache } from "../lib/immutableReadCache"
+import type { ClubRealBinding } from "../lib/clubRealSeason"
+
+type Projection = {
+  plan: CompetitionPlan
+  groups: NonNullable<ReturnType<typeof readStandingsSnapshot>>
+  fixtures: NonNullable<ReturnType<typeof readFixtureSnapshot>>
+}
+const readProjection = immutableReadCache<Projection>(256)
+type Head = {
+  publicationId: string
+  revision: number
+  club: ClubRealBinding & { eaImportVisibility: string }
+  league: { id: string; slug: string; name: string; country: string }
+  identities: string[]
+}
+
+export function missingClubCompetitionTable(error: unknown) {
+  const failure = error as { code?: string; meta?: { code?: string; message?: string; driverAdapterError?: {
+    cause?: { originalCode?: string; originalMessage?: string }
+  } } } | null
+  if (failure?.code === "P2021") return true
+  const cause = failure?.meta?.driverAdapterError?.cause
+  return failure?.code === "P2010" &&
+    (cause?.originalCode ?? failure.meta?.code) === "42P01" &&
+    Boolean((cause?.originalMessage ?? failure.meta?.message)?.includes('"ClubCompetitionCurrent"'))
+}
 
 /** One selected bundle, exact league/team/season; never silently fall back to an older season. */
 export async function readPublishedClubCompetition(tx: Prisma.TransactionClient, leagueId: string, clubId: string, providerTeamId: number, now = new Date()) {
-  const head = await tx.clubCompetitionCurrent.findUnique({ where: { leagueId } })
-  if (!head?.publicationId) return null
-  const publication = await tx.clubCompetitionPublication.findUnique({ where: { id: head.publicationId } })
+  const [head] = await tx.$queryRaw<Head[]>`
+    SELECT h."publicationId", h.revision, json_build_object('id',c.id,'slug',c.slug,
+      'externalId',c."externalId",'leagueId',c."leagueId",'apiFootballId',c."apiFootballId",
+      'eaImportVisibility',c."eaImportVisibility") AS club,
+      json_build_object('id',l.id,'slug',l.slug,'name',l.name,'country',l.country) AS league,
+      ARRAY(SELECT i."providerEntityId" FROM "BrandAssetIdentity" i WHERE i."entityType"='LEAGUE'
+        AND i."entityId"=l.id AND i.provider='api-football' AND i.status='VERIFIED' LIMIT 2) AS identities
+    FROM "ClubCompetitionCurrent" h
+    JOIN "League" l ON l.id=h."leagueId"
+    JOIN "Club" c ON c.id=${clubId}
+    WHERE h."leagueId"=${leagueId} AND h."publicationId" IS NOT NULL
+      AND c."apiFootballId"=${providerTeamId} AND c."eaImportVisibility"='PUBLIC'`
+  if (!head || head.identities.length !== 1) return null
+  const { club, league, publicationId } = head
+  const key = JSON.stringify([publicationId, head.revision, leagueId, clubId, providerTeamId])
+  const projection = await readProjection(key, () => loadProjection(tx, publicationId, leagueId, clubId, providerTeamId))
+  if (!projection) return null
+  const { plan, groups, fixtures } = projection
+  const binding = competitionIdentityByRef(plan.identityBinding)
+  const day = now.toISOString().slice(0, 10)
+  const fetchedAt = new Date(plan.fetchedAt)
+  const member = plan.clubs.find(row => row.id === clubId && row.apiFootballId === providerTeamId)
+  if (!member || head.identities[0] !== String(plan.providerLeagueId) ||
+      (binding ? !sameCompetitionClub(binding, club) : club.leagueId !== leagueId) ||
+      club.slug !== member.slug || league.country !== plan.leagueCountry ||
+      !competitionFresh(fetchedAt, now) || day < plan.seasonStart ||
+      (day > plan.seasonEnd && (plan.editionState !== "SOURCE_CURRENT_AFTER_SCHEDULED_END" || binding?.allowCurrentAfterSeasonEnd !== true))) return null
+  const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: club.apiFootballId, leagueId: club.leagueId }
+  return { publicationId, clubBinding, league, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
+    edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season,
+    providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
+}
+
+async function loadProjection(tx: Prisma.TransactionClient, publicationId: string, leagueId: string, clubId: string, providerTeamId: number): Promise<Projection | null> {
+  const publication = await tx.clubCompetitionPublication.findUnique({ where: { id: publicationId }, select: { id: true, leagueId: true, manifest: true } })
   if (!publication || publication.leagueId !== leagueId) return null
   const plan = publication.manifest as unknown as CompetitionPlan
   if (!plan || plan.version !== 1 || !Array.isArray(plan.clubs)) return null
   const { contentHash, ...base } = plan
-  const binding = competitionIdentityByRef(plan.identityBinding)
-  const day = now.toISOString().slice(0, 10)
-  if (plan.leagueId !== leagueId || publication.id !== `cp-${contentHash}` || competitionHash(base) !== contentHash ||
-      !competitionFresh(new Date(plan.fetchedAt), now) || day < plan.seasonStart || (day > plan.seasonEnd && (plan.editionState !== "SOURCE_CURRENT_AFTER_SCHEDULED_END" || binding?.allowCurrentAfterSeasonEnd !== true))) return null
-  const identities = await tx.brandAssetIdentity.findMany({ where: { entityType: "LEAGUE", entityId: leagueId, provider: "api-football", status: "VERIFIED" }, select: { providerEntityId: true } })
-  const club = await tx.club.findUnique({ where: { id: clubId }, select: { id: true, slug: true, externalId: true, leagueId: true, apiFootballId: true, eaImportVisibility: true } })
+  if (plan.leagueId !== leagueId || publication.id !== `cp-${contentHash}` || competitionHash(base) !== contentHash) return null
   const member = plan.clubs.find(row => row.id === clubId && row.apiFootballId === providerTeamId)
-  if (identities.length !== 1 || identities[0].providerEntityId !== String(plan.providerLeagueId) || !member ||
-      !club || (binding ? !sameCompetitionClub(binding, club) : club.leagueId !== leagueId) || club.apiFootballId !== providerTeamId || club.slug !== member.slug || club.eaImportVisibility !== "PUBLIC") return null
-  const league = await tx.league.findUnique({where:{id:leagueId},select:{id:true,slug:true,name:true,country:true}})
-  if (!league || league.country !== plan.leagueCountry) return null
+  if (!member) return null
   const [standing, fixture] = await Promise.all([
     tx.leagueStandingsSnapshot.findUnique({ where: { id: plan.standingsId } }),
     tx.clubFixtureSnapshot.findUnique({ where: { id: member.fixturesId } }),
@@ -37,5 +88,5 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
   const groups = readStandingsSnapshot(standing.payload, plan.providerLeagueId, plan.season, providerTeamId)
   const fixtures = readFixtureSnapshot(fixture.payload, plan.providerLeagueId, plan.season, providerTeamId)
   if (!groups || !fixtures) return null
-  return { league, hasCatalogLeague: !(binding && "newLocalLeague" in binding), edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season, providerLeagueId: plan.providerLeagueId, fetchedAt: new Date(plan.fetchedAt), groups, fixtures }
+  return { plan, groups, fixtures }
 }
