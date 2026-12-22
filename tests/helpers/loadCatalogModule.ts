@@ -99,7 +99,6 @@ import * as catalogueConcurrency from "../../lib/concurrentCatalogueReads"
 import * as careerTraits from "../../lib/fc27CareerTraits"
 import * as playerSelections from "../../lib/playerSelections"
 import * as transferContexts from "../../lib/jointTransferContexts"
-import * as readProjection from "../../lib/catalogueReadProjection.server"
 import { Prisma } from "../../app/generated/prisma/client"
 import { createElement, type ReactNode } from "react"
 
@@ -139,7 +138,6 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/concurrentCatalogueReads')) return catalogueConcurrency
     if (name.endsWith('/fc27CareerTraits')) return careerTraits
     if (name.endsWith('/playerSelections')) return playerSelections
-    if (name.endsWith('/catalogueReadProjection.server')) return readProjection
     if (name.endsWith('/officialGameVisuals')) return officialGameVisuals
     if (name.endsWith('/nativeRunStyles1199')) return nativeRunStyles
     if (name.endsWith('/publicPlayerRead')) return publicPlayerRead

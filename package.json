@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "tsx scripts/prepareCatalogueReadProjection.ts && next build --webpack",
+    "build": "next build --webpack",
     "build:isolated": "node scripts/buildValueActivationIsolated.mjs",
     "start": "next start",
     "lint": "eslint",

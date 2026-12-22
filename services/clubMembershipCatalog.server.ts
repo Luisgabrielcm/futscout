@@ -9,12 +9,28 @@ import type { JointSelection } from "./jointTransferRead.server"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 import { calculateClubRating } from "../lib/clubRating"
 import { readCatalogueQuery } from "../lib/prismaReadOnly"
-import { nativeClubPlayerIds } from "../lib/catalogueReadProjection.server"
 
 export type ClubCatalogueContext = "GAME" | "REAL"
 type Member = { id: string; externalId: string | null; clubId: string | null; position: string; overall: number }
 type Membership = { playerIds: string[]; rating: ReturnType<typeof calculateClubRating> }
 type Catalogue = NonNullable<ReturnType<typeof selectedEaCatalog>>
+
+const nativeClubIndexes = new WeakMap<Catalogue, Map<string, string[]>>()
+
+export function nativeClubPlayerIds(selection: Catalogue, eaClubId: string) {
+  let clubs = nativeClubIndexes.get(selection)
+  if (!clubs) {
+    clubs = new Map()
+    for (const row of Object.values(selection.players)) {
+      if (!row.available || row.gameFreeAgent || !row.club) continue
+      const ids = clubs.get(row.club.eaId)
+      if (ids) ids.push(row.playerId)
+      else clubs.set(row.club.eaId, [row.playerId])
+    }
+    nativeClubIndexes.set(selection, clubs)
+  }
+  return clubs.get(eaClubId) ?? []
+}
 
 function indexClubs(rows: Member[]) {
   const grouped = new Map<string, Member[]>()

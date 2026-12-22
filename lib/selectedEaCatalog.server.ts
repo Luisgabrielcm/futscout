@@ -68,11 +68,7 @@ export function validGameBirthDate(value: string) {
     new Date(value).toISOString().slice(0, 10) === value
 }
 
-let cached: { binding: string; digest: string; data: SelectedEaCatalog } | undefined
-
-export function selectedCatalogueDigest(selection: SelectedEaCatalog) {
-  return cached?.data === selection ? cached.digest : undefined
-}
+let cached: { binding: string; data: SelectedEaCatalog } | undefined
 
 export function selectedEaCatalog() {
   const file = process.env.FUTSCOUT_EA_CATALOG_FILE
@@ -185,7 +181,7 @@ export function readSelectedEaCatalog(file?: string, hash?: string) {
       throw Error('EA_CATALOG_PRELIMINARY_MARKET')
     owners.add(row.playerId)
   }
-  cached = { binding, digest: hash, data }
+  cached = { binding, data }
   return data
 }
 
