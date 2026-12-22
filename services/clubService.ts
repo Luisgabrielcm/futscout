@@ -14,14 +14,13 @@ import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futsc
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 import { selectedEaCatalog, selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 import { readCatalogueQuery } from "../lib/prismaReadOnly"
-import { getClubMembershipIndex, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
+import { getClubMembership, getClubMembershipIndex, getVisibleGameClubMembership, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
 import { REST_OF_WORLD_SLUG, restOfWorldClubIds } from "../lib/restOfWorldGame"
 import { gameCareerClubIds, gameCareerLeagues, gameLeagueGroup } from "../lib/gameCareerClubDirectory"
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
   league: { select: { id: true, name: true, slug: true } },
-  _count: { select: { players: { where: { eaImportVisibility: "PUBLIC" } } } },
 } satisfies Prisma.ClubSelect
 
 export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
@@ -39,14 +38,13 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
   const nativeLeaguesByClub = new Map(gameCareerLeagues(snapshot).flatMap(({ clubEaIds, id, name, slug }) =>
     clubEaIds.map(clubEaId => [clubEaId, { id, name, slug }] as const)))
   const restOfWorldIds = new Set(restOfWorldClubIds(snapshot))
-  const members = await getClubMembershipIndex(membershipContext)
-  const identitySelect = { id: true, name: true, externalId: true, apiFootballId: true, leagueId: true,
-    _count: { select: { players: { where: { eaImportVisibility: "PUBLIC" } } } } } satisfies Prisma.ClubSelect
+  const directoryMembers = group && snapshot ? null : await getClubMembershipIndex(membershipContext)
+  const identitySelect = { id: true, name: true, externalId: true, apiFootballId: true, leagueId: true } satisfies Prisma.ClubSelect
   const [placeholder, target] = group ? [null, null] : await Promise.all([
     prisma.club.findUnique({ where: { slug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug }, select: identitySelect }),
     prisma.club.findUnique({ where: { apiFootballId: BAYER_LEVERKUSEN_LEGACY_ALIAS.targetApiFootballId }, select: identitySelect }),
   ])
-  const alias = placeholder && target && !members.has(placeholder.id) &&
+  const alias = placeholder && target && directoryMembers && !directoryMembers.has(placeholder.id) &&
     isVerifiedLegacyClubAlias({ requestedSlug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug, placeholder, target })
     ? { placeholder, target } : null
   const searchAliases = search ? catalogueClubNameAliases(search) : []
@@ -63,7 +61,7 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
     ] } : {}),
     ...(group ? { externalId: { in: [...group] } } : {
       ...(league ? { league: { is: { slug: league } } } : {}),
-      id: { in: [...members.keys()].filter(id => id !== alias?.placeholder.id) },
+      id: { in: [...(directoryMembers?.keys() ?? [])].filter(id => id !== alias?.placeholder.id) },
     }),
   }
   const [total, clubs] = await Promise.all([
@@ -73,6 +71,7 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
       ...(sort === "best" ? {} : { take: pageSize, skip: (page - 1) * pageSize }),
     }),
   ])
+  const members = directoryMembers ?? await getVisibleGameClubMembership(snapshot!, clubs)
   const rated = clubs.map(({ externalId, ...club }) => {
     const membership = members.get(club.id)
     const nativeLeague = nativeDirectory && externalId ? nativeLeaguesByClub.get(externalId) : undefined
@@ -93,13 +92,18 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
 }
 
 export async function getClubRatings(clubs: { id: string; total: number }[], context: ClubCatalogueContext = "GAME") {
+  if (clubs.length === 1) {
+    const { id } = clubs[0]
+    const membership = await getClubMembership(context, id)
+    return new Map([[id, membership?.rating ?? calculateClubRating([], 0)]])
+  }
   const members = await getClubMembershipIndex(context)
   return new Map(clubs.map(club => [club.id, members.get(club.id)?.rating ?? calculateClubRating([], 0)]))
 }
 
 // Overview loads only one club's compact roster. No stats/PlayStyle/attribute joins.
 export async function getClubRoster(clubId: string, locale: "pt" | "en" = "pt", context: ClubCatalogueContext = "GAME") {
-  const membership = (await getClubMembershipIndex(context)).get(clubId)
+  const membership = await getClubMembership(context, clubId)
   if (!membership) return []
   const selection = context === "GAME" ? selectedEaCatalog() : null
   const club = selection ? await prisma.club.findUnique({ where: { id: clubId }, select: { externalId: true } }) : null
@@ -153,17 +157,17 @@ export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueCo
 
   const [assets, members] = await Promise.all([
     getBrandAssetsForEntities({ context, clubIds: [club.id], leagueIds: [club.league.id] }),
-    getClubMembershipIndex(context),
+    getClubMembership(context, club.id),
   ])
   return { id: club.id, name: displayCatalogueClubName(club), slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
-    _count: { players: members.get(club.id)?.playerIds.length ?? 0 }, asset: assets.clubs.get(club.id) ?? null,
+    _count: { players: members?.playerIds.length ?? 0 }, asset: assets.clubs.get(club.id) ?? null,
     league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }
 })
 
 export async function getClubPlayers(clubId: string, input: import("../lib/playerCatalogParams").GetPlayersParams = {},
   locale: "pt" | "en" = "pt") {
   const context = input.membershipContext ?? "GAME"
-  const playerIds = (await getClubMembershipIndex(context)).get(clubId)?.playerIds ?? []
+  const playerIds = (await getClubMembership(context, clubId))?.playerIds ?? []
   return getPlayers({ ...input, membershipContext: context, economicContext: context },
     { playerIds, verifiedClubRoster: true, locale })
 }
