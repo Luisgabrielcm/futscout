@@ -1,5 +1,6 @@
 import "server-only"
 import { cache } from "react"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { Prisma } from "../app/generated/prisma/client"
 import { prisma } from "../lib/prisma"
 import { selectedEaCatalog } from "../lib/selectedEaCatalog.server"
@@ -42,7 +43,12 @@ export const readDirectoryJointSelections = cache(async (): Promise<Map<string, 
     ? readCatalogueQuery(async () => (await import("./jointTransferRead.server")).readJointTransferSelections())
     : new Map())
 
-export const getClubMembershipIndex = cache(async (context: ClubCatalogueContext) => {
+const readConcurrentMembership = concurrentCatalogueReads<ClubCatalogueContext, Map<string, Membership>>(2)
+
+export const getClubMembershipIndex = cache((context: ClubCatalogueContext) =>
+  readConcurrentMembership(context, () => readClubMembershipIndex(context)))
+
+async function readClubMembershipIndex(context: ClubCatalogueContext) {
   if (context === "GAME") {
     const selection = selectedEaCatalog()
     const rows = selection ? await readCatalogueQuery(() => prisma.$queryRaw<Member[]>`
@@ -73,4 +79,4 @@ export const getClubMembershipIndex = cache(async (context: ClubCatalogueContext
     const view = player.externalId ? joint.get(player.externalId)?.views.real : null
     return view ? { ...player, clubId: view.clubState === "CLUB" ? view.playingClub?.id ?? null : null } : player
   }))
-})
+}

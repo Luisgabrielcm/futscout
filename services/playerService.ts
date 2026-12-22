@@ -9,6 +9,7 @@ import { fcIqMatchingCodes } from '../lib/fcIq'
 import { readPlayStyleAvailability } from './playStyleAvailabilityRead.server'
 import "server-only"
 import { cache } from "react"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { FC27_POLICY, fc27PublicationReady, type CareerEconomicView } from "../lib/fc27Economics"
 import { effectiveEconomicParams, hasEconomicFilters, economicSort, matchesCatalogEconomics, compareCatalogEconomics } from "../lib/fc27CatalogEconomics"
 import { canReadClubContexts } from "../lib/clubContextReadGate"
@@ -258,12 +259,14 @@ function getBirthDateForMaxAge(
 ======================================== */
 
 type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean; skipEconomics?: boolean }
+const readConcurrentPlayerPages = concurrentCatalogueReads<string, PlayersPage>(128)
 
 export async function getPlayers(
   input: GetPlayersParams = {},
   scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
-  return readCatalogueQuery(() => readPlayersPage(input, scope))
+  const read = () => readCatalogueQuery(() => readPlayersPage(input, scope))
+  return scope?.publicSearch ? readConcurrentPlayerPages(JSON.stringify([input, scope]), read) : read()
 }
 
 async function readPlayersPage(
@@ -746,9 +749,13 @@ async function selectFeaturedPlayerIds(): Promise<string[]> {
   return [...new Set(result.ids)]
 }
 
-export async function getFeaturedPlayers(locale: "pt" | "en" = "pt"): Promise<
-  Player[]
-> {
+const readConcurrentFeatured = concurrentCatalogueReads<"pt" | "en", Player[]>(2)
+
+export function getFeaturedPlayers(locale: "pt" | "en" = "pt") {
+  return readConcurrentFeatured(locale, () => readFeaturedPlayers(locale))
+}
+
+async function readFeaturedPlayers(locale: "pt" | "en"): Promise<Player[]> {
   const selectedIds = await selectFeaturedPlayerIds()
   const selectedRows = selectedIds.length ? await prisma.player.findMany({
     where: { eaImportVisibility: "PUBLIC", id: { in: selectedIds } }, include: playerInclude,
