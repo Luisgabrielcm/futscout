@@ -91,13 +91,16 @@ export function jointCatalogFilter(payloads: readonly JointTransferPayload[], pa
     const approved: Prisma.PlayerWhereInput = { approvedCurrentClub: { is: { approvedClub: { is: club } } } }
     const term = Prisma.sql`${'%' + (params.search ?? '') + '%'}`
     const aliases = nationalitySearchAliases(params.search ?? "")
-    const approvedSql = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerApprovedCurrentClub" approval
+    // Resolve approved membership once. An EXISTS correlated on p inside the
+    // override OR can run its club and league joins for every candidate.
+    const approvedSql = Prisma.sql`p.id IN (SELECT approval."playerId" FROM "PlayerApprovedCurrentClub" approval
       JOIN "Club" ac ON ac.id=approval."approvedClubId" LEFT JOIN "League" al ON al.id=ac."leagueId"
-      WHERE approval."playerId"=p.id AND ac."eaImportVisibility"='PUBLIC'
+      ${params.search ? Prisma.sql`JOIN "Player" approved_player ON approved_player.id=approval."playerId"` : Prisma.empty}
+      WHERE ac."eaImportVisibility"='PUBLIC'
         ${current ? Prisma.sql`AND ac.id=${current}` : Prisma.empty}
         ${params.league ? Prisma.sql`AND al.slug=${params.league}` : Prisma.empty}
-        ${params.search ? Prisma.sql`AND (p.name ILIKE ${term} OR p.nationality ILIKE ${term}
-          OR p.nationality=ANY(${aliases}::text[]) OR ac.name ILIKE ${term})` : Prisma.empty})`
+        ${params.search ? Prisma.sql`AND (approved_player.name ILIKE ${term} OR approved_player.nationality ILIKE ${term}
+          OR approved_player.nationality=ANY(${aliases}::text[]) OR ac.name ILIKE ${term})` : Prisma.empty})`
     const searchWhere = params.search ? { OR: [...(nameSearch ?? []),
       { approvedCurrentClub: { is: { approvedClub: { is: { name: { contains: params.search, mode: "insensitive" as const } } } } } }] } : null
     return {

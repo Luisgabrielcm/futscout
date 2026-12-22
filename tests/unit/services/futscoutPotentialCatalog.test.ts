@@ -68,6 +68,11 @@ test("page with total binds the page boundaries once and retains totals for empt
   assert.match(q.sql, /SELECT count\(\*\)::int AS total FROM matched\) totals\s+LEFT JOIN page ON true/)
   assert.deepEqual(q.values.slice(-2), [24, 192])
   assert.equal((q.sql.match(/FROM "Player" p/g) ?? []).length, 1)
+  assert.doesNotMatch(q.sql, /nativep/)
+  const ranked = potentialPageSql({ sort: "potential-desc" }, undefined, undefined, undefined, undefined, "pageWithTotal")
+  assert.match(ranked.sql, /COALESCE\(nativep\.potential,p\.potential\)/)
+  const filtered = potentialPageSql({ sort: "value-desc", minPotential: 80 }, undefined, undefined, undefined, undefined, "pageWithTotal")
+  assert.match(filtered.sql, /"potentialScore">=/)
 })
 
 test("catalogue reads retry a closed database connection only once", async () => {

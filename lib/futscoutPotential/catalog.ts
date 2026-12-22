@@ -189,7 +189,11 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     } else conditions.push(legacyMatch)
   }
   const bounds = []
-  const score = valueOrder ? market : ceiling
+  // The paginated surface hydrates the score from the player DTO. Only
+  // ordering or bounds require joining native potential before pagination.
+  const needsCeiling = (countOnly !== "pageWithTotal" && !valueOrder) || params.sort?.startsWith('potential-') ||
+    params.minPotential !== undefined || params.maxPotential !== undefined
+  const score = valueOrder ? market : needsCeiling ? ceiling : Prisma.sql`NULL::integer`
   const order = (() => {
     if (scope?.featured === 'bargain') return Prisma.sql`"officialOverall" DESC, score ASC`
     if (params.sort === 'overall-asc') return Prisma.sql`"officialOverall" ASC`
@@ -210,7 +214,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   const candidates = Prisma.sql`WITH candidates AS (
     SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,${score} AS score,
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
-    ${valueOrder ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
+    ${valueOrder && needsCeiling ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
     ${joinedSelection ? selectedCatalogueJoin(joinedSelection, fullProjection ? "catalog" : "listing", scope?.playerIds) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
@@ -218,8 +222,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     LEFT JOIN "Club" c ON c.id=${selection ? selectedCatalogueClubId : Prisma.sql`p."clubId"`}
     LEFT JOIN "League" l ON l.id=c."leagueId"
     ${selection || scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`LEFT JOIN` : Prisma.sql`JOIN`} "PlayerAttributes" a ON a."playerId"=p.id
-    LEFT JOIN ${nativePotentialRows()}
-      ON nativep."eaId"=p."externalId"
+    ${needsCeiling ? Prisma.sql`LEFT JOIN ${nativePotentialRows()} ON nativep."eaId"=p."externalId"` : Prisma.empty}
     WHERE ${Prisma.join(conditions, " AND ")})`
   const range = bounds.length ? Prisma.sql`WHERE ${Prisma.join(bounds, " AND ")}` : Prisma.empty
   const stableOrder = Prisma.sql`${order}, "officialOverall" DESC,name ASC,id ASC`

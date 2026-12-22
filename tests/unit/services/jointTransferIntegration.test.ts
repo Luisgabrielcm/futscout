@@ -80,12 +80,25 @@ test("filters and SQL economic sorting share bound IDs before LIMIT/OFFSET, and 
   const p = jointFixture(), filters = jointCatalogFilter([p], { membershipContext: "REAL", parentClub: city.id, currentClub: benfica.id, search: "City", league: "liga-portugal" })
   assert.match(JSON.stringify(filters.where), /276528/)
   const query = potentialPageSql({ search: "City", league: "liga-portugal", sort: "value-desc", page: 2, pageSize: 3 }, { clubId: "stale-legacy" }, undefined, filters.sql)
-  assert(!query.values.includes("stale-legacy")); assert(query.values.includes("276528"))
+  assert(!query.values.flat().includes("stale-legacy")); assert(query.values.flat().includes("276528"))
   assert(query.text.indexOf('"externalId"') < query.text.indexOf("LIMIT"))
   const free = jointCatalogFilter([freeAgentFixture()], { clubState: "FREE_AGENT", nationalTeam: "1370" })
   assert.match(JSON.stringify(free.where), /233927/); assert.doesNotMatch(free.sql.text, /clubId.*IS NULL/)
   const params = parsePlayerCatalogParams({ membershipContext: "REAL", currentClub: benfica.id, parentClub: city.id, clubState: "FREE_AGENT", nationalTeam: "1370" })
   assert.match(playerCatalogQuery(params), /parentClub=fixture-city/)
+})
+
+test("public Real search builds one uncorrelated approved-club set with bound terms", () => {
+  const { sql } = jointCatalogFilter([jointFixture()], {
+    membershipContext: "REAL", search: "City", league: "liga-portugal", currentClub: benfica.id,
+  }, { publicSearch: true })
+  assert.match(sql.text, /p\.id IN \(SELECT approval\."playerId"/)
+  assert.match(sql.text, /approved_player\.id=approval\."playerId"/)
+  assert.match(sql.text, /approved_player\.name ILIKE \$\d+/)
+  assert.doesNotMatch(sql.text, /approval\."playerId"=p\.id/)
+  assert(sql.values.includes("%City%"))
+  assert(sql.values.includes("liga-portugal"))
+  assert(sql.values.includes(benfica.id))
 })
 
 function persistenceFixture(clubs = [city, benfica]) {
