@@ -34,6 +34,27 @@
 .squadRosterList .playerActionFeedback:empty { display: none; }
 .squadRosterList .playerActions { margin: 0 0 8px; }
 .squadLoading { min-height: 400px; border-radius: 18px; background: var(--surface); }
+.squadFinance { border-top: 1px solid var(--border); padding: 4px 0 20px; margin-bottom: 20px; }
+.squadFinance dd > span { display: block; white-space: nowrap; }
+.squadFinance label, .squadPlayerPlan label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.squadFinance input, .squadPlayerPlan input { max-width: 190px; }
+.squadFinance .scoutInlineForm, .squadPlayerPlan .scoutInlineForm { align-items: end; }
+.squadCoverage { font-size: 12px; color: var(--gray); display: flex; flex-wrap: wrap; gap: 5px; }
+.squadMoveStatus, .squadRosterTools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.squadRoleBadge { display: block; font-size: 10px; color: var(--beige-light); }
+.squadRoleControls select { max-width: 220px; }
+.squadPlayerPlan { margin: 12px 0; }
+.squadPlayerPlan[open] { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.squadPlayerPlan .scoutInlineForm { max-width: 460px; }
+.squadBenchTarget { margin: 10px 0; min-height: 44px; }
+.squadBenchTarget:not(:disabled) { border-style: dashed; border-color: var(--green); }
+.squadBenchTarget[aria-disabled="true"] { opacity: .65; border-color: var(--border); }
+.squadPitchSlot[draggable="true"] { cursor: grab; touch-action: pan-y; }
+.squadClubImport { margin-top: 20px; }
+.squadPicker .squadCheckbox { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.squadPicker .squadCheckbox input { width: 18px; height: 18px; min-height: 18px; flex: none; }
+.squadRosterList > li { display: grid; grid-template-columns: minmax(160px, 1fr) auto minmax(200px, 1fr); }
+.squadRosterList > li > :last-child { min-width: 0; }
 @media (max-width: 800px) {
   .squadBuilderGrid { grid-template-columns: minmax(0, 1fr); }
   .squadPitch { min-height: 520px; padding: 18px 6px; }
@@ -42,4 +63,7 @@
   .squadMetrics { gap: 16px; }
   .squadToolbar > .scoutInlineForm { width: 100%; }
   .squadToolbar input { flex: 1; width: 130px; }
+  .squadRosterList > li { grid-template-columns: minmax(0, 1fr); }
+  .squadRosterValues { justify-content: flex-start; }
+  .squadFinance .squadMetrics { gap: 18px; }
 }

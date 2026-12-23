@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { parseSquads, squadSlots, SQUAD_FORMATIONS, updateSquad, arrangeSquad, type Squad } from "../../../lib/squadBuilder"
+import { parseSquads, squadSlots, SQUAD_FORMATIONS, SQUAD_PLAYER_LIMIT, updateSquad, arrangeSquad, type Squad } from "../../../lib/squadBuilder"
 import { createScoutWorkspace, parseWorkspace, resumeWorkspaceArea, workspaceRoute } from "../../../lib/scoutWorkspace"
 
 const empty = (): Squad => ({ id: "first", name: "Team", context: "GAME", formation: "4-3-3", players: [], lineup: {} })
@@ -56,9 +56,9 @@ test("untrusted browser data is bounded and duplicate placements are rejected", 
   assert.deepEqual(squad.players, ["one", "two"])
   assert.deepEqual(squad.lineup, { "0-0": "one" })
   assert.equal(parseSquads([input, input]).length, 1)
-  const full = updateSquad(empty(), { type: "import", players: Array.from({ length: 30 }, (_, i) => `player-${i}`) })
-  assert.equal(full.players.length, 24)
-  assert.equal(updateSquad(full, { type: "add", slug: "extra" }).players.length, 24)
+  const full = updateSquad(empty(), { type: "import", players: Array.from({ length: SQUAD_PLAYER_LIMIT + 5 }, (_, i) => `player-${i}`) })
+  assert.equal(full.players.length, SQUAD_PLAYER_LIMIT)
+  assert.equal(updateSquad(full, { type: "add", slug: "extra" }).players.length, SQUAD_PLAYER_LIMIT)
 })
 
 test("squads survive reload, language changes and navigation without changing favorites, searches or context", () => {

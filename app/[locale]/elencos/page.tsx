@@ -1,7 +1,7 @@
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { parsePlayersParam, FAVORITES_LIMIT } from "../../../lib/playerSelections"
-import { getContextualSelectedPlayers } from "../../../services/playerSelectionService"
+import { readSquadMembers } from "../../../services/squadRead.server"
 import { getPlayers } from "../../../services/playerService"
 import { DirectoryNav } from "../../components/DirectoryCatalog"
 import SquadsView from "../../components/SquadsView"
@@ -16,7 +16,7 @@ export default async function SquadsPage({ params, searchParams }: {
   const requested = parsePlayersParam(query.players, FAVORITES_LIMIT)
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : ""
   const [players, result] = await Promise.all([
-    getContextualSelectedPlayers(requested, FAVORITES_LIMIT, locale, context),
+    readSquadMembers(requested, locale, context),
     search.length >= 2 ? getPlayers({ search, membershipContext: context, pageSize: 8, sort: "overall-desc" }, { publicSearch: true, locale }) : null,
   ])
   return <main className="playersPage directoryPage squadsPage">
