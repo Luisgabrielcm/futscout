@@ -1,3 +1,4 @@
+import {readClubRenewalPreflight} from './clubRenewalPreflight'
 import { observeClubSnapshot } from './clubSnapshotObservation'
 import { clubSnapshotGatewayOperation } from './clubSnapshotGateway'
 import type { Pool } from 'pg'
@@ -13,7 +14,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
     const db = await pool.connect()
     try {
       if (previewFingerprint) {
-        const allowed = ['runtimeProof','observeClubSnapshot','admitClubSnapshot','clubSnapshotPublish',
+        const allowed = ['clubRenewalPreflight','runtimeProof','observeClubSnapshot','admitClubSnapshot','clubSnapshotPublish',
           'clubSnapshotRollback','claim','owns','step','finish']
         if (!allowed.includes(op)) throw Error('CLUB_PREVIEW_OPERATION_FORBIDDEN')
         const {rows:[identity]} = await db.query(
@@ -21,6 +22,19 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         )
         const fingerprint = createHash('sha256').update(JSON.stringify([identity.cluster,identity.oid])).digest('hex')
         if (fingerprint !== previewFingerprint) throw Error('CLUB_PREVIEW_DATABASE_MISMATCH')
+      }
+      if (op === 'clubRenewalPreflight') {
+        if ((!writer && !previewFingerprint) || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment) throw Error('CLUB_PREFLIGHT_DEPLOYMENT_MISMATCH')
+        const publicScope = JSON.parse(String(data.manifest)) as {clubIds:string[];groupIds:string[]}
+        const scopeHash=createHash('sha256').update(JSON.stringify(publicScope)).digest('hex')
+        if(scopeHash!=='9799119636e5a6dec97b3c2e74387b79e31dbbe6635c84a0d66079a5fccdc1e3') throw Error('CLUB_SCOPE_CHANGED')
+        const selected=previewFingerprint ? process.env.CLUB_PREVIEW_SELECTION : (()=>{const current=selectedEaCatalog();return current ? verifiedEaCatalogueHash(current) : undefined})()
+        if(!selected) throw Error('CLUB_SELECTION_UNVERIFIED')
+        const {rows:[identity]}=await db.query('SELECT (pg_control_system()).system_identifier::text cluster,oid::text FROM pg_database WHERE datname=current_database()')
+        const fingerprint=createHash('sha256').update(JSON.stringify([identity.cluster,identity.oid])).digest('hex')
+        const baseline=await readClubRenewalPreflight(db,{leagueId:String(data.localLeague),scope:publicScope,expectedSelection:selected,
+          observeActive:async()=>({deployment:String(process.env.VERCEL_DEPLOYMENT_ID),selection:selected})})
+        return {baseline,proof:{fingerprint,deployment:process.env.VERCEL_DEPLOYMENT_ID,selection:selected,scopeHash,readOnly:true}}
       }
       if (op === 'observeClubSnapshot') {
         await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
