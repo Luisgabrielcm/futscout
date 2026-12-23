@@ -120,6 +120,44 @@ test("national roster SQL preserves free agents, known/unknown coverage and SQL 
   assert(!national.jointNationalMembershipCte(realOnly).values.includes("233927"))
 })
 
+test("ID-scoped catalog reads only requested joint bodies in both contexts", async () => {
+  for (const context of ["GAME", "REAL"] as const) {
+    const payload = jointFixture(), unrelated = jointFixture("12345")
+    const row = catalogPlayer({ externalId: payload.eaPlayerId, officialOverall: 74 })
+    const selected = { payload, views: jointTransferViews(payload, "2026-11-16") }
+    const reads: Prisma.PlayerFindManyArgs[] = [], scopes: unknown[] = []
+    const presentation = loadCatalogModule<typeof import("../../../services/jointTransferRead.server")>("services/jointTransferRead.server.ts", {
+      "server-only": {}, "../lib/prisma": { prisma: {} }, "../lib/clubContexts": { canonicalJson: JSON.stringify },
+    })
+    const service = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", {
+      "server-only": {}, "../lib/prisma": { prisma: { player: {
+        count: async () => 1,
+        findMany: async (args: Prisma.PlayerFindManyArgs) => { reads.push(args); return [row] },
+      } } },
+      "../mappers/mapDatabasePlayer": mapper, "../lib/playerCatalogOrder": order,
+      "./clubMembershipCatalog.server": { readDirectoryJointSelections: () => { throw Error("UNSCOPED_JOINT_READ") } },
+      "../lib/jointTransferCatalog": { jointCatalogFilter },
+      "./jointTransferRead.server": {
+        readJointTransferSelections: async (ids: unknown) => { scopes.push(ids); return new Map([[payload.eaPlayerId, selected]]) },
+        applyJointPlayerPresentation: presentation.applyJointPlayerPresentation,
+      },
+      "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
+    }, { process: { env: jointEnvironment([payload, unrelated]) } })
+    const result = await service.getPlayers({ membershipContext: context }, { playerIds: [row.id] })
+    assert.equal(reads.length, 2)
+    assert.deepEqual(JSON.parse(JSON.stringify(reads[0])), {
+      where: { eaImportVisibility: "PUBLIC", id: { in: [row.id] } }, select: { externalId: true },
+    })
+    assert.deepEqual(JSON.parse(JSON.stringify(scopes)), [[payload.eaPlayerId]])
+    assert.equal(result.total, 1)
+    assert.equal(result.players[0].id, row.id)
+    assert.equal(result.players[0].club?.name, context === "GAME" ? city.name : benfica.name)
+    assert.equal(result.players[0].baseOverall, 74)
+    assert.equal(result.players[0].marketValue, null)
+    assert.equal(result.players[0].potential, 85)
+  }
+})
+
 test("incremental integration excludes pending REAL IDs, supports replay, and cannot silently remove a live loan", () => {
   const one = jointFixture(), two = jointFixture("12345")
   const first = prepareJointTransferSynchronization({ before: [], candidates: [one, two], expectedBeforeHash: jointHash([]), asOf: "2026-11-16", unverifiedRealEaIds: ["12345"] })

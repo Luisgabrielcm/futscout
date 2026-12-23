@@ -28,14 +28,12 @@ import { zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
 import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
 import { realGameEconomicReference } from "../lib/realEconomicGameFallback"
 import type { ComparisonContext } from "../lib/comparisonNavigation"
-import { readDirectoryJointSelections } from "./clubMembershipCatalog.server"
 
 export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
   return readCatalogueQuery(() => readSelectedPlayers(input,limit,locale))
 }
 
-async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en",
-  directorySelections = false): Promise<SelectedPlayer[]> {
+async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en"): Promise<SelectedPlayer[]> {
   const slugs = normalizePlayerSlugs(input, limit)
   if (!slugs.length) return []
   const rows = await prisma.player.findMany({
@@ -55,7 +53,7 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const [selectedClubs, joint] = await Promise.all([
     selectedClubBindings(rows),
-    directorySelections ? readDirectoryJointSelections() : jointReadConfiguration(globalThis.process?.env)
+    jointReadConfiguration(globalThis.process?.env)
       ? (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(row => row.externalId))
       : Promise.resolve(new Map()),
   ])
@@ -148,7 +146,7 @@ export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en",
 }
 
 export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
-  const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale, context === "REAL"))
+  const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale))
   if (context === "GAME" || !game.length) return game
   const { getPlayers } = await import("./playerService")
   const { players } = await getPlayers({ membershipContext: "REAL", pageSize: game.length },

@@ -276,7 +276,18 @@ async function readPlayersPage(
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const joint = await readDirectoryJointSelections()
+  // ID-scoped consumers need only these bodies and views. The shared reader
+  // still authenticates the entire approved index before resolving the subset.
+  let joint: Map<string, JointSelection>
+  if (scope?.playerIds && jointReadConfiguration(globalThis.process?.env)) {
+    const scopedIdentities = await prisma.player.findMany({
+      where: { eaImportVisibility: "PUBLIC", id: { in: scope.playerIds } },
+      select: { externalId: true },
+    })
+    joint = await (await import("./jointTransferRead.server")).readJointTransferSelections(scopedIdentities.map(player => player.externalId))
+  } else {
+    joint = await readDirectoryJointSelections()
+  }
   const { page, pageSize } = params
 
   const skip =

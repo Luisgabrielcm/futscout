@@ -5,6 +5,7 @@ import * as selections from "../../../lib/playerSelections"
 import { calculateAge, mapPlayStyles } from "../../../mappers/mapDatabasePlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import * as fc27Economics from "../../../lib/fc27Economics"
+import { readCatalogueQuery } from "../../../lib/prismaReadOnly"
 
 const row = (slug: string) => ({
   id: slug, slug, name: slug, position: "MC", dateOfBirth: null, imageUrl: null,
@@ -12,7 +13,7 @@ const row = (slug: string) => ({
   officialOverall: 80, dynamicOverall: null, potential: null, marketValue: null, form: null,
   club: null, attributes: null,
 })
-function fixture(enabled = false) {
+function fixture(enabled = false, dependencies: Record<string, unknown> = {}) {
   const reads: Prisma.PlayerFindManyArgs[] = []
   const service = loadCatalogModule<typeof import("../../../services/playerSelectionService")>("services/playerSelectionService.ts", {
     "server-only": {}, "../lib/prisma": { prisma: { player: {
@@ -21,14 +22,34 @@ function fixture(enabled = false) {
     "../lib/playerSelections": selections, "../mappers/mapDatabasePlayer": { calculateAge, mapPlayStyles },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
     "../lib/fc27Economics": { ...fc27Economics, FC27_POLICY: fc27Economics.fc27ReleaseGate(enabled) },
-    "../lib/prismaReadOnly": { withPrismaReadOnly: async (_db: unknown, read: (tx: unknown) => Promise<unknown>) => read("read-only-tx") },
+    "../lib/prismaReadOnly": { readCatalogueQuery, withPrismaReadOnly: async (_db: unknown, read: (tx: unknown) => Promise<unknown>) => read("read-only-tx") },
     "./fc27EconomicRead.server": { readFC27EconomicBatch: async (tx: unknown, ids: string[], context: string) => {
       assert.equal(tx, "read-only-tx"); assert.equal(context, "GAME"); assert.deepEqual(Array.from(ids), ["a", "b"])
       return new Map([["a", { salary: { amount: 123456, currency: "EUR", period: "WEEK" }, contractYear: 2029, clause: { status: "UNKNOWN", amount: null, currency: null }, source: "EA SPORTS FC 27" }]])
     } },
+    ...dependencies,
   })
   return { service, reads }
 }
+
+test("Real comparison resolves joint references only for selected EA identities", async () => {
+  const scopes: unknown[] = []
+  const f = fixture(false, {
+    "../lib/prisma": { prisma: { player: { findMany: async () => [{ ...row("a"), externalId: "233927" }] } } },
+    "../lib/jointTransferContexts": { jointReadConfiguration: () => ({ source: "INLINE" }) },
+    "./clubMembershipCatalog.server": { readDirectoryJointSelections: () => { throw Error("UNSCOPED_JOINT_READ") } },
+    "./jointTransferRead.server": { readJointTransferSelections: async (ids: unknown) => { scopes.push(ids); return new Map() } },
+    "./playerService": { getPlayers: async (_params: unknown, scope: { playerIds: string[] }) => {
+      assert.deepEqual(Array.from(scope.playerIds), ["a"])
+      return { players: [] }
+    } },
+  })
+  const players = await f.service.getContextualSelectedPlayers(["a"], 2, "en", "REAL")
+  assert.deepEqual(JSON.parse(JSON.stringify(scopes)), [["233927"]])
+  assert.equal(players[0].id, "a")
+  assert.equal(players[0].baseOverall, 80)
+  assert.equal(players[0].transferContext, "REAL")
+})
 
 test("enabled comparison reads Game FC27 through the read-only wrapper and preserves market absence", async () => {
   const result = await fixture(true).service.getSelectedPlayers(["a", "b"], 2, "en")
@@ -85,7 +106,9 @@ test("selected cards receive existing nationality and alternate positions in the
   assert.equal(f.reads.length, 1)
   assert.equal(f.reads[0].select?.nationality, true)
   assert.equal(f.reads[0].select?.secondaryPositions, true)
-  assert.deepEqual(JSON.parse(JSON.stringify(f.reads[0].select?.club)), { select: { id: true, name: true } })
+  assert.deepEqual(JSON.parse(JSON.stringify(f.reads[0].select?.club)), {
+    select: { id: true, name: true, slug: true, league: { select: { id: true, name: true } } },
+  })
   assert.equal(result[0].nationality, "Germany")
   assert.deepEqual(Array.from(result[0].secondaryPositions ?? []), ["MEI", "VOL"])
   assert.equal(result[1].nationality, null)
