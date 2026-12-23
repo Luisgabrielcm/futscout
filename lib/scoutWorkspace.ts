@@ -136,7 +136,7 @@ export function parseWorkspace(raw: unknown, now = Date.now()): Workspace {
 }
 
 export function resumeWorkspaceArea(state: Workspace, area: WorkspaceArea) {
-  const context = state.context
+  const context = area === "/elencos" ? "GAME" : state.context
   const stored = state.resume[context + area]
   return stored ?? ((["/favoritos","/comparar","/elencos"].includes(area) ? area + "?context=" : area + "?membershipContext=") + context)
 }

@@ -12,7 +12,7 @@ export default async function SquadsPage({ params, searchParams }: {
 }) {
   const locale = requireLocale((await params).locale)
   const query = await searchParams
-  const context = query.context === "REAL" ? "REAL" : "GAME"
+  const context = "GAME" as const
   const requested = parsePlayersParam(query.players, FAVORITES_LIMIT)
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 120) : ""
   const [players, result] = await Promise.all([
