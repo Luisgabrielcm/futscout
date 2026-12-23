@@ -5,6 +5,7 @@ import { t, type Locale } from "../../lib/i18n"
 
 import { useState } from "react"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
+import PlayerSquads from "./PlayerSquads"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
@@ -43,6 +44,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
       {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
+      {showLists && !comparisonOnly && <PlayerSquads locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)

@@ -69,6 +69,7 @@ import * as brandSources from "../../lib/brackBrandSource"
 import * as punjabSource from "../../lib/punjabBrandSource"
 import * as countryFlags from "../../lib/countryFlags"
 import * as React from "react"
+import * as squadBuilder from "../../lib/squadBuilder"
 import * as playerDiscovery from "../../lib/i18n/playerDiscovery"
 import * as recentPlayers from "../../lib/recentPlayers"
 import * as growthAnalytics from "../../lib/growthAnalytics"
@@ -224,6 +225,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/futscoutPotential/catalog": potentialCatalog,
     }
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
+    if (pureName === "lib/squadBuilder") return squadBuilder
     if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
 
     if (Object.hasOwn(presentation, pureName)) return presentation[pureName]
@@ -237,7 +239,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith("/fc27EconomicRead.server")) return { readFC27Economics: async () => undefined }
     if (name === "./useScoutWorkspace" && !Object.hasOwn(allowed,name)) return {
       scoutWorkspace: scoutWorkspaceModel.createScoutWorkspace(() => undefined),
-      useFavoriteLists: () => [], useScoutWorkspace: () => scoutWorkspaceModel.parseWorkspace(undefined),
+      useFavoriteLists: () => [], useSquads: () => [], useScoutWorkspace: () => scoutWorkspaceModel.parseWorkspace(undefined),
     }
     if (name === "./usePlayerSelections") return {
       usePlayerSelections: () => ({ ready: false, slugs: [] }),
@@ -249,6 +251,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
+    if (component === "PlayerSquads") return loadCatalogModule("app/components/PlayerSquads.tsx", {
+      react: React,
+      "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
+    })
     if (component === "ClubLeagueLabel") return loadCatalogModule("app/components/ClubLeagueLabel.tsx", {})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
     if (component === "CatalogPlayerCards") {

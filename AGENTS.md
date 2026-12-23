@@ -720,7 +720,14 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 ## 30. Navegação e estado compartilhados
 
 - Dê a cada aba uma responsabilidade principal. Jogadores concentra busca e buscas salvas. Favoritos concentra a organização das listas. Histórico reabre páginas visitadas. Comparar mantém a seleção e a análise lado a lado.
+- As responsabilidades de cada aba devem complementar as demais. Evite duplicação desnecessária de funcionalidades. Elencos concentra a montagem de equipes, titulares e reservas, reutilizando a busca e os leitores do catálogo.
+- Todas as abas atuais e futuras devem utilizar a mesma fonte centralizada de dados e os mesmos componentes compartilhados, quando aplicável. Toda alteração de dados deve refletir automaticamente em todas as áreas dependentes do site, incluindo caches, índices e dados derivados.
+- Novas funcionalidades devem nascer integradas às funcionalidades existentes, reutilizando seus serviços, componentes e estados compartilhados.
 - Use a URL canônica e o estado compartilhado para comunicar contexto Game/Vida Real, filtros, ordenação e seleção de comparação entre abas. Preserve trabalhos em andamento ao navegar ou trocar o idioma. Mantenha preferências Game e Vida Real independentes onde a área oferece os dois contextos.
 - Use as mesmas identidades e projeções do catálogo em perfis, cards, listas, elencos e comparação. Persistir referências e preferências do usuário é suficiente. Resolva dados e vínculos atuais a partir dos leitores compartilhados em cada exibição.
+- A navegação entre abas deve preservar filtros, escolhas, favoritos, jogadores selecionados para comparação e elencos em organização.
+- A Scout IA deve utilizar as funcionalidades, serviços e controles existentes, sem recriar sistemas paralelos. Propostas de montagem de equipes devem utilizar os comandos validados do módulo squadBuilder e preservar o contexto do elenco.
 - Reutilize componentes e controles. Reserve detalhes expansíveis para ações secundárias que o usuário possa precisar. Preserve o layout aprovado, links sem sublinhado e foco visível por teclado.
 - Valide jornadas completas em PT e EN, Game e Vida Real, desktop e mobile antes de promover. Preserve a automação do catálogo, o controle de promoção exclusiva e os trabalhos paralelos.
+- Preserve a separação entre Game e Vida Real, o desempenho, a identidade visual e a simplicidade de utilização em toda integração.
+- Toda nova entrega deve passar por testes de integração entre abas, verificando a propagação dos dados, a preservação do estado e a integração com as funcionalidades existentes.
