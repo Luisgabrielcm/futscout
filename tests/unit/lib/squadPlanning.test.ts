@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { parseSquads, updateSquad, squadSlots, squadRoleOptions, type Squad } from "../../../lib/squadBuilder"
 import { parseSquadMoney, squadPublishedMoney, summarizeSquad, type SquadMember } from "../../../lib/squadPlanning"
-import { createScoutWorkspace, parseWorkspace } from "../../../lib/scoutWorkspace"
+import { createScoutWorkspace, parseWorkspace, WORKSPACE_KEY, LEGACY_WORKSPACE_KEY } from "../../../lib/scoutWorkspace"
 
 const squad = (): Squad => ({ id: "scenario", name: "Plan", context: "GAME", formation: "4-3-3", players: ["first", "second"], lineup: { "0-1": "first" } })
 const member = (slug: string): SquadMember => ({ id: slug, slug, name: slug, position: "ATA", baseOverall: 70, potential: 80, age: 20, club: "Club", market: { amount: 1_000_000, currency: "EUR" }, weeklyWage: { amount: 1000, currency: "EUR" } })
@@ -107,4 +107,20 @@ test("legacy squads migrate without lost lineup and duplicated scenarios isolate
   assert.equal(original.lineup["0-1"], "first")
   assert.deepEqual(alternative.lineup, {})
   assert.equal(original.plans?.first, undefined)
+})
+
+test("legacy browser tabs cannot erase the financial scenarios after additive preference migration", () => {
+  const legacy = JSON.stringify({ context: "GAME", searches: [], lists: [{ id: "favorites", name: "Keep", players: ["first"] }], squads: [squad()], history: [], resume: {} })
+  const values = new Map([[LEGACY_WORKSPACE_KEY, legacy]])
+  const storage = () => ({ getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value) } })
+  const store = createScoutWorkspace(storage)
+  assert.equal(parseWorkspace(store.snapshot()).squads[0].lineup["0-1"], "first")
+  store.updateSquad("scenario", { type: "budget", budget: { amount: 1000, currency: "EUR" }, wageBudget: null })
+  assert(values.has(WORKSPACE_KEY))
+  assert.equal(values.get(LEGACY_WORKSPACE_KEY), legacy)
+  values.set(LEGACY_WORKSPACE_KEY, JSON.stringify({ ...JSON.parse(legacy), history: [{ href: "/jogadores", at: Date.now() }] }))
+  store.notify()
+  const restored = parseWorkspace(createScoutWorkspace(storage).snapshot())
+  assert.equal(restored.squads[0].budget?.amount, 1000)
+  assert.equal(restored.lists[0].players[0], "first")
 })

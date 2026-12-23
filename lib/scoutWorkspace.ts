@@ -17,7 +17,8 @@ type Workspace = {
   resume: Record<string, string>
 }
 
-export const WORKSPACE_KEY = "futscout:workspace:v1"
+export const WORKSPACE_KEY = "futscout:workspace:v2"
+export const LEGACY_WORKSPACE_KEY = "futscout:workspace:v1"
 export const WORKSPACE_LIMIT = 16
 const MAX_HISTORY = 40
 const MAX_AGE = 90 * 24 * 60 * 60 * 1000
@@ -150,7 +151,10 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
   const listeners = new Set<() => void>()
   function refresh() {
     let raw = fallback
-    if (raw === undefined) try { raw = storage()?.getItem(WORKSPACE_KEY) ?? undefined } catch { /* local fallback */ }
+    if (raw === undefined) try {
+      const target = storage()
+      raw = target?.getItem(WORKSPACE_KEY) ?? target?.getItem(LEGACY_WORKSPACE_KEY) ?? undefined
+    } catch { /* local fallback */ }
     if (raw === previous) return
     previous = raw
     const state = parseWorkspace(raw, clock())
