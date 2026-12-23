@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
-import { playerProfileHref } from "../../lib/connectedNavigation"
+import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
 import { resumeWorkspaceArea, type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SquadMember } from "../../lib/squadPlanning"
@@ -21,6 +22,7 @@ import PlayerActions from "./PlayerActions"
 import { useSquadMembers } from "./useSquadMembers"
 import SquadClubImport from "./SquadClubImport"
 import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
+import FcIqRoleLinks from "./FcIqRoleLinks"
 
 type Result = { slug: string; name: string; position: string; baseOverall: number; club: string | null }
 
@@ -184,7 +186,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                 const slug = active.lineup[slot.id]
                 const player = bySlug.get(slug)
                 const role = slug && active.roles?.[slug] ? FC_IQ_CODES[active.roles[slug].code] : undefined
-                const familiarity = role && player?.fcIq?.roles.find(item => item.name === role.name && item.position === slot.position)?.familiarity
+                const nativeRole = role && player?.fcIq?.roles.find(item => item.name === role.name && item.position === slot.position)
                 return <article key={slot.id} className="squadPitchSlot" data-selected={slot.id === currentSlot || slug === movingSlug}
                   draggable={!!player} onDragStart={event => { if (slug) { event.dataTransfer.setData("application/x-futscout-player", slug); event.dataTransfer.setData("text/plain", slug); event.dataTransfer.effectAllowed = "move" } }}
                   onDragOver={event => event.preventDefault()} onDrop={event => dropPlayer(event, slot.id)}>
@@ -200,7 +202,10 @@ export default function SquadsView({ locale, context, requested, players: initia
                   {player ? <Link href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link>
                     : slug ? <span>{en ? "Unavailable" : "Indisponível"}</span> : null}
                   {player && !fitsSquadPosition(player, slot.position) && <span className="squadMismatch">{en ? "Out of position" : "Fora de posição"}</span>}
-                  {role && role.position === slot.position && <small className="squadRoleBadge">{en ? englishFcIqRole(role.name, slot.position) : role.name}{familiarity ?? ""}</small>}
+                  {role && role.position === slot.position && <small className="squadRoleBadge">{nativeRole
+                    ? <FcIqRoleLinks role={nativeRole} locale={locale} context={context} />
+                    : <Link prefetch={false} href={relatedPlayersHref(locale, { membershipContext: context, position: parsePlayerCatalogParams({ position: slot.position }).position,
+                      fcIq: active.roles![slug].code, fcIqLevel: "normal" })}>{en ? englishFcIqRole(role.name, slot.position) : role.name}</Link>}</small>}
                 </article>
               })}
             </div>)}
