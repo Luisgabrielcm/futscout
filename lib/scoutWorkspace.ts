@@ -1,9 +1,10 @@
 import { playerCatalogContext } from "./connectedNavigation"
 import { playerCatalogQuery } from "./playerCatalogParams"
 import { FAVORITES_LIMIT, normalizePlayerSlugs, parsePlayersParam } from "./playerSelections"
+import { parseSquads, SQUAD_LIMIT, squadName, updateSquad, type Squad, type SquadCommand } from "./squadBuilder"
 
 export type ScoutContext = "GAME" | "REAL"
-export type WorkspaceArea = "/jogadores" | "/clubes" | "/ligas" | "/selecoes" | "/selecoes-nacionais" | "/favoritos" | "/comparar"
+export type WorkspaceArea = "/jogadores" | "/clubes" | "/ligas" | "/selecoes" | "/selecoes-nacionais" | "/favoritos" | "/comparar" | "/elencos"
 export type SavedSearch = { id: string; name: string; query: string }
 export type FavoriteList = { id: string; name: string; players: string[] }
 export type WorkspaceVisit = { href: string; at: number }
@@ -11,6 +12,7 @@ type Workspace = {
   context: ScoutContext
   searches: SavedSearch[]
   lists: FavoriteList[]
+  squads: Squad[]
   history: WorkspaceVisit[]
   resume: Record<string, string>
 }
@@ -19,8 +21,8 @@ export const WORKSPACE_KEY = "futscout:workspace:v1"
 export const WORKSPACE_LIMIT = 16
 const MAX_HISTORY = 40
 const MAX_AGE = 90 * 24 * 60 * 60 * 1000
-const areas: readonly WorkspaceArea[] = ["/jogadores", "/clubes", "/ligas", "/selecoes", "/selecoes-nacionais", "/favoritos", "/comparar"]
-const empty: Workspace = { context: "GAME", searches: [], lists: [], history: [], resume: {} }
+const areas: readonly WorkspaceArea[] = ["/jogadores", "/clubes", "/ligas", "/selecoes", "/selecoes-nacionais", "/favoritos", "/comparar", "/elencos"]
+const empty: Workspace = { context: "GAME", searches: [], lists: [], squads: [], history: [], resume: {} }
 export const EMPTY_WORKSPACE = JSON.stringify(empty)
 const idPattern = /^[a-z0-9-]{1,72}$/
 
@@ -44,7 +46,7 @@ function routeContext(path: string, query: URLSearchParams): ScoutContext | unde
   if (/^\/jogadores\/[^/]+$/.test(path)) return "GAME"
   const context = query.get("membershipContext") ?? query.get("context") ?? query.get("economicContext")
   if (context === "GAME" || context === "REAL") return context
-  if (path === "/comparar" || path === "/favoritos" || path === "/historico") return undefined
+  if (path === "/comparar" || path === "/favoritos" || path === "/historico" || path === "/elencos") return undefined
   return "GAME"
 }
 
@@ -57,13 +59,21 @@ export function workspaceRoute(input: string) {
   if ((!areas.some(option => option === area) && area !== "/comparar") ||
       (slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 160)) ||
       (view && (area !== "/jogadores" || view !== "vida-real")) || extra ||
-      (slug && (area === "/favoritos" || area === "/comparar"))) return null
+      (slug && (area === "/favoritos" || area === "/comparar" || area === "/elencos"))) return null
 
   const incoming = new URLSearchParams(search)
   const context = routeContext(path, incoming)
   const filters = new URLSearchParams(area === "/jogadores" || area === "/clubes" || area === "/ligas" || area === "/selecoes"
     ? playerCatalogContext(search) : "")
-  if (!slug && ["/favoritos", "/comparar"].includes(area) && context) filters.set("context", context)
+  if (!slug && ["/favoritos", "/comparar", "/elencos"].includes(area) && context) filters.set("context", context)
+  if (area === "/elencos") {
+    const squad = workspaceId(incoming.get("squad"))
+    if (squad) filters.set("squad", squad)
+    const players = parsePlayersParam(incoming.get("players"), FAVORITES_LIMIT)
+    if (players.length) filters.set("players", players.join(","))
+    const q = incoming.get("q")?.trim().slice(0, 120)
+    if (q) filters.set("q", q)
+  }
   if (area === "/comparar") {
     const players = parsePlayersParam(incoming.get("players"))
     if (incoming.has("players")) filters.set("players", players.join(","))
@@ -119,7 +129,7 @@ export function parseWorkspace(raw: unknown, now = Date.now()): Workspace {
       const route = typeof item === "string" ? workspaceRoute(item) : null
       if (route?.root && route.area === area && route.context === context) resume[key] = route.href
     }
-    return { context:value.context === "REAL" ? "REAL" : "GAME", searches:[...searches.values()].slice(0,WORKSPACE_LIMIT),
+    return { context:value.context === "REAL" ? "REAL" : "GAME", squads: parseSquads(value.squads), searches:[...searches.values()].slice(0,WORKSPACE_LIMIT),
       lists:[...lists.values()].slice(0,WORKSPACE_LIMIT), history:[...history.values()].slice(0,MAX_HISTORY), resume }
   } catch { return empty }
 }
@@ -127,7 +137,7 @@ export function parseWorkspace(raw: unknown, now = Date.now()): Workspace {
 export function resumeWorkspaceArea(state: Workspace, area: WorkspaceArea) {
   const context = state.context
   const stored = state.resume[context + area]
-  return stored ?? ((["/favoritos","/comparar"].includes(area) ? area + "?context=" : area + "?membershipContext=") + context)
+  return stored ?? ((["/favoritos","/comparar","/elencos"].includes(area) ? area + "?context=" : area + "?membershipContext=") + context)
 }
 
 type StoragePort = Pick<Storage, "getItem" | "setItem">
@@ -136,6 +146,7 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
   let previous: string | null | undefined
   let snapshot = EMPTY_WORKSPACE
   let listsSnapshot = "[]"
+  let squadsSnapshot = "[]"
   const listeners = new Set<() => void>()
   function refresh() {
     let raw = fallback
@@ -145,6 +156,7 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
     const state = parseWorkspace(raw, clock())
     snapshot = JSON.stringify(state)
     listsSnapshot = JSON.stringify(state.lists)
+    squadsSnapshot = JSON.stringify(state.squads)
   }
   function write(state: Workspace) {
     const data = JSON.stringify(state)
@@ -165,8 +177,22 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
   return {
     snapshot: () => { refresh(); return snapshot },
     listsSnapshot: () => { refresh(); return listsSnapshot },
+    squadsSnapshot: () => { refresh(); return squadsSnapshot },
+    isPersistent: () => fallback === undefined,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
     notify() { refresh(); listeners.forEach(listener => listener()) },
+    createSquad(id: string, name: string, context: ScoutContext, source?: Squad) {
+      if (!workspaceId(id) || !squadName(name)) return
+      change(state => {
+        if (state.squads.length >= SQUAD_LIMIT || state.squads.some(squad => squad.id === id)) return state
+        const [squad] = parseSquads([{ ...(source ?? { formation: "4-3-3", players: [], lineup: {} }), id, name, context }])
+        return squad ? { ...state, squads: [...state.squads, squad] } : state
+      })
+    },
+    updateSquad(id: string, command: SquadCommand) {
+      change(state => ({ ...state, squads: state.squads.map(squad => squad.id === id ? updateSquad(squad, command) : squad) }))
+    },
+    removeSquad(id: string) { change(state => ({ ...state, squads: state.squads.filter(squad => squad.id !== id) })) },
     visit(href: string) {
       const route = workspaceRoute(href)
       if (!route) return

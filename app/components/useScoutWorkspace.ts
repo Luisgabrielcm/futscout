@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react"
 import { createScoutWorkspace, EMPTY_WORKSPACE, parseWorkspace, WORKSPACE_KEY, type FavoriteList } from "../../lib/scoutWorkspace"
+import type { Squad } from "../../lib/squadBuilder"
 
 export const scoutWorkspace = createScoutWorkspace(() => typeof window === "undefined" ? undefined : window.localStorage)
 let subscribers = 0
@@ -26,4 +27,9 @@ export function useScoutWorkspace() {
 export function useFavoriteLists() {
   const snapshot = useSyncExternalStore(subscribe,scoutWorkspace.listsSnapshot,serverLists)
   return useMemo(() => JSON.parse(snapshot) as FavoriteList[],[snapshot])
+}
+
+export function useSquads() {
+  const snapshot = useSyncExternalStore(subscribe, scoutWorkspace.squadsSnapshot, serverLists)
+  return useMemo(() => JSON.parse(snapshot) as Squad[], [snapshot])
 }

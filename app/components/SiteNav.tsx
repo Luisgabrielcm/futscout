@@ -114,7 +114,9 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
       {nationalTeamsEnabled && <Link href={destination("/selecoes-nacionais")} prefetch={false}
         aria-current={pathname.startsWith(localizedHref(locale, "/selecoes-nacionais")) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "pt" ? "Seleções" : "National teams"}</Link>}
-      <span className="siteNavUnavailable">{t(locale, "Elencos")} <small>{t(locale, "Em breve")}</small></span>
+      <Link href={destination("/elencos")} prefetch={false}
+        aria-current={pathname === localizedHref(locale, "/elencos") ? "page" : undefined}
+        onClick={() => setOpenedPath(null)}>{t(locale, "Elencos")}</Link>
     </nav>
   </header>
 }
