@@ -140,7 +140,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           </select></label>
           <button className="uiButton uiButtonSecondary" type="button" disabled={!inSync || !visiblePlayers.length}
             onClick={() => execute({ type: "arrange", players: visiblePlayers })}>{en ? "Arrange by position" : "Organizar por posição"}</button>
-          <details className="scoutDisclosure"><summary>{en ? "Manage squad" : "Gerenciar elenco"}</summary>
+          <details className="scoutDisclosure"><summary className="uiButton uiButtonSecondary">{en ? "Manage squad" : "Gerenciar elenco"}</summary>
             <form className="scoutInlineForm" key={active.id} onSubmit={event => {
               event.preventDefault()
               const name = new FormData(event.currentTarget).get("name")
