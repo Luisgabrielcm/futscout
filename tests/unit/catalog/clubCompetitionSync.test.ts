@@ -9,3 +9,11 @@ test("poll hourly on matchdays, six-hourly otherwise and stop at season rollover
  assert.equal(clubCompetitionSyncDue({now:new Date("2027-06-01"),fetchedAt:null,fixtures:[],seasonEnd}).reason,"SEASON_REVIEW_REQUIRED")
  assert.equal(CLUB_COMPETITION_SYNC.maxDailyCallsPerLeague,96)
 })
+
+test('a verified final keeps its edition while confirmed cup matchdays remain refreshable',()=>{
+ const input={now:new Date('2026-12-23T18:00:00Z'),fetchedAt:new Date('2026-12-23T16:00:00Z'),seasonEnd:'2026-12-21',fixtures:[{date:'2026-12-23T20:00:00Z',status:'NS'}]}
+ assert.equal(clubCompetitionSyncDue(input).reason,'SEASON_REVIEW_REQUIRED')
+ const final=clubCompetitionSyncDue({...input,verifiedFinal:true})
+ assert.equal(final.reason,'MATCHDAY_HOURLY');assert.equal(final.due,true)
+ assert.equal(clubCompetitionSyncDue({...input,verifiedFinal:true,fixtures:[]}).intervalMs,21600000)
+})

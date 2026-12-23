@@ -9,7 +9,7 @@ import type {prepareCompetitionPublication} from '../lib/clubCompetitionPublicat
 import type {DependentRefresh} from './clubCompetitionAtomicRefresh'
 
 type Primary = Parameters<typeof prepareCompetitionPublication>[0]
-type Inputs = {deployment:string;scope:{clubIds:string[];groupIds:string[]};previousPublication:string;previousRevision:number;previousFetchedAt:string;observedFixtures:{date:string;status:string}[];seasonEnd:string;league:Pick<Primary,'leagueId'|'leagueCountry'|'providerLeagueId'|'season'|'clubs'>;dependents:Pick<DependentRefresh,'previous'|'revision'>[]}
+type Inputs = {deployment:string;scope:{clubIds:string[];groupIds:string[]};previousPublication:string;previousRevision:number;previousFetchedAt:string;observedFixtures:{date:string;status:string}[];seasonEnd:string;league:Pick<Primary,'leagueId'|'leagueCountry'|'providerLeagueId'|'season'|'clubs'|'confirmFinal'>;dependents:Pick<DependentRefresh,'previous'|'revision'>[]}
 type Active = { deployment: string; selection: string }
 type Fixture = { fixture: { date: string; status: { short: string } } }
 type Manifest = Omit<ClubSeasonPlan, 'snapshots'> & {
@@ -98,6 +98,9 @@ export async function readClubRenewalPreflight(db: PoolClient, input: {
       validateClubSeasonPlan(previous)
       frozen.push({ previous, revision: row.revision })
     }
+    for (const dependent of frozen) for (const snapshot of dependent.previous.snapshots) {
+      for (const match of snapshot.payload.fixtures as Fixture[]) observedFixtures.push({date:match.fixture.date,status:match.fixture.status.short})
+    }
     const after = await input.observeActive()
     assert(before.deployment === after.deployment && before.selection === after.selection, 'CLUB_ACTIVE_DEPLOYMENT_CHANGED')
     await db.query('COMMIT')
@@ -107,7 +110,7 @@ export async function readClubRenewalPreflight(db: PoolClient, input: {
       previousFetchedAt: plan.fetchedAt, observedFixtures, seasonEnd: plan.seasonEnd,
       league: {
         leagueId: plan.leagueId, leagueCountry: plan.leagueCountry,
-        providerLeagueId: plan.providerLeagueId, season: plan.season,
+        providerLeagueId: plan.providerLeagueId, season: plan.season, confirmFinal: plan.finality === 'VERIFIED_FINAL_V1',
         clubs: clubs.map(({ id, slug, apiFootballId, leagueId, externalId }) => ({ id, slug, apiFootballId, leagueId, externalId })),
       },
       dependents: frozen,
