@@ -13,6 +13,12 @@ export function useSquadMembers(slugs: readonly string[], context: ScoutContext,
   const empty = slugs.length === 0
   useEffect(() => {
     if (empty) return
+    const refresh = () => setRetry(value => value + 1)
+    window.addEventListener("focus", refresh)
+    return () => window.removeEventListener("focus", refresh)
+  }, [empty])
+  useEffect(() => {
+    if (empty) return
     const controller = new AbortController()
     fetch("/api/squads/players", { method: "POST", headers: { "Content-Type": "application/json" }, body: key,
       signal: controller.signal, cache: "no-store" })
