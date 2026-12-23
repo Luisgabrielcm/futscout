@@ -102,7 +102,7 @@ export function workspaceRoute(input: string) {
 }
 
 export function parseWorkspace(raw: unknown, now = Date.now()): Workspace {
-  if (typeof raw !== "string" || raw.length > 420_000) return empty
+  if (typeof raw !== "string" || raw.length > 2_000_000) return empty
   try {
     const value = JSON.parse(raw)
     if (!value || typeof value !== "object") return empty
