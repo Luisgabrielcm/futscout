@@ -9,6 +9,7 @@ export type SquadPlan = { kind: typeof SQUAD_PLAN_KINDS[number]; fee: SquadMoney
 export type SquadMember = Pick<SelectedPlayer, "id" | "slug" | "name" | "position" | "secondaryPosition" | "secondaryPositions" | "baseOverall" | "potential" | "age" | "image" | "club" | "fcIq" | "eaAvailability"> & {
   market: SquadMoney | null
   weeklyWage: SquadMoney | null
+  loanSalaryUnknown?: true
 }
 
 export function parseSquadMoney(value: unknown): SquadMoney | null {
@@ -83,7 +84,8 @@ export function summarizeSquad(squad: Squad, members: readonly SquadMember[]) {
     }
     const player = bySlug.get(slug)
     if (player?.market) { add(market, player.market); marketKnown++ }
-    const wage = plan?.kind === "LOAN_IN" ? plan.wage : plan?.wage ?? player?.weeklyWage ?? null
+    const needsShare = plan?.kind === "LOAN_IN" || player?.loanSalaryUnknown && (!plan || plan.kind === "KEEP")
+    const wage = needsShare ? plan?.wage ?? null : plan?.wage ?? player?.weeklyWage ?? null
     if (wage) { add(wages, wage); wagesKnown++ }
   }
   const balance = squad.budget ? { currency: squad.budget.currency, amount: squad.budget.amount + (cashflow[squad.budget.currency] ?? 0) } : null

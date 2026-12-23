@@ -60,6 +60,17 @@ test("currencies never merge or convert and missing fees remain visibly incomple
   assert.equal(parseSquadMoney({ amount: 1, currency: "UNKNOWN" }), null)
 })
 
+test("an imported active loan does not assign the full observed salary to its playing club", () => {
+  const initial = { ...squad(), players: ["first"] }
+  const observed = { ...member("first"), loanSalaryUnknown: true as const }
+  const result = summarizeSquad(initial, [observed])
+  assert.equal(result.wagesKnown, 0)
+  assert.deepEqual(result.wages, {})
+  const agreed = updateSquad(initial, { type: "plan", slug: "first", plan: { kind: "KEEP", fee: null, wage: { amount: 400, currency: "EUR" } } })
+  assert.equal(summarizeSquad(agreed, [observed]).wages.EUR, 400)
+  assert.equal(observed.weeklyWage?.amount, 1000)
+})
+
 test("published money retains locale, original currency and weekly period guards", () => {
   assert.deepEqual(squadPublishedMoney("US$ 2.200/semana", "pt", true), { amount: 2200, currency: "USD" })
   assert.deepEqual(squadPublishedMoney("€ 2,200/week", "en", true), { amount: 2200, currency: "EUR" })

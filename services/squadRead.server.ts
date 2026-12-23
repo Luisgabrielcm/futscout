@@ -20,10 +20,13 @@ export async function readSquadMembers(input: unknown, locale: "pt" | "en", cont
         ? parseSquadMoney({ amount: player.marketValue, currency: player.marketCurrency ?? "EUR" })
         : squadPublishedMoney(context === "GAME" ? player.gameMarketReference?.value : player.reviewedRealMarket?.value, locale)
       const wage = player.careerEconomicCells?.salary?.value ?? (context === "GAME" ? wagePresentation(player.wage, player.id, locale)?.value : undefined)
+      const membership = context === "GAME" ? player.transferContexts?.game : player.transferContexts?.real
+      const loanSalaryUnknown = membership?.loanParties && ["ACTIVE", "ACTIVE_IN_SNAPSHOT", "PENDING_VERIFICATION", "UNKNOWN"].includes(membership.loanStatus ?? "")
       result.push({ id: player.id, slug: player.slug, name: player.name, position: player.position,
         secondaryPosition: player.secondaryPosition, secondaryPositions: player.secondaryPositions,
         baseOverall: player.baseOverall, potential: player.potential, age: player.age, image: player.image,
         club: player.club, fcIq: player.fcIq, eaAvailability: player.eaAvailability, market,
+        ...(loanSalaryUnknown ? { loanSalaryUnknown: true as const } : {}),
         weeklyWage: free || zeroGameSalary(player, context) ? { amount: 0, currency: "EUR" } : squadPublishedMoney(wage, locale, true) })
     }
   }
