@@ -9243,5 +9243,1277 @@
         "eaClubId": "1910"
       }
     ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-141-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmt9d4pi304mtukucja4z7u2q",
+    "providerLeagueId": 141,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Spain",
+      "code": "ES"
+    },
+    "seasonStart": "2026-08-14",
+    "seasonEnd": "2027-06-06",
+    "observedAt": "2026-12-23T16:29:00.046Z",
+    "evidence": {
+      "leagueHash": "b17e270b8f51fdf30dbefe068546aaecafbe01aa3a3321e9575e58107e3f5e2e",
+      "teamsHash": "a3451c9362bf83666ab79fa9d743c32bba60385e8fdfa5a71d82a971ae0f3d0a",
+      "sourceHash": "ce8e31cdd9c79c1a119c428aecd5d1733b0c41124c2ce78e481a00c24ddd2e61",
+      "sourceParticipantsHash": "41313ac8f577775bf5211de6b13d2176190e6faf0eaa5ed2312b05e8a37cd693",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=141&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=141&season=2026",
+      "standingsHash": "9374a3ac8d060f393f4c70b3e96ba6c425a95c85ffef433f7b2dc0dbe95abbbe",
+      "fixturesHash": "cbc811087eba5177c83f63cb5be98229017ff820cc6ca07339699886cd153fda"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 534,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 537,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 545,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 547,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 713,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 715,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 718,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 719,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 720,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 722,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 723,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 724,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 731,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 798,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 5254,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 8157,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 9571,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 9580,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 9585,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 9593,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 9692,
+        "country": "Spain",
+        "national": false
+      },
+      {
+        "providerTeamId": 10139,
+        "country": "Spain",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9d8ti704wpukuc0f1lftnu",
+        "slug": "ud-las-palmas",
+        "eaClubId": "472",
+        "providerTeamId": 534,
+        "providerName": "Las Palmas",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9et2d100o11sucf7q53drj",
+        "slug": "cd-leganes",
+        "eaClubId": "100888",
+        "providerTeamId": 537,
+        "providerName": "Leganes",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmta82xlx02k86wuc1pyt4wit",
+        "slug": "sd-eibar",
+        "eaClubId": "467",
+        "providerTeamId": 545,
+        "providerName": "Eibar",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9bi759014bukuc99d6gd28",
+        "slug": "girona-fc",
+        "eaClubId": "110062",
+        "providerTeamId": 547,
+        "providerName": "Girona",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmta7qh4p01sg6wucia0j99yk",
+        "slug": "cordoba-cf",
+        "eaClubId": "1867",
+        "providerTeamId": 713,
+        "providerName": "Cordoba",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmta87syq02w26wuc62qo498y",
+        "slug": "granada-cf",
+        "eaClubId": "110832",
+        "providerTeamId": 715,
+        "providerName": "Granada CF",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9euxbb00rb1suceriap9g6",
+        "slug": "r-oviedo",
+        "eaClubId": "110827",
+        "providerTeamId": 718,
+        "providerName": "Oviedo",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmt9g8avo03lo1sucm70gs09q",
+        "slug": "r-valladolid-cf",
+        "eaClubId": "462",
+        "providerTeamId": 720,
+        "providerName": "Valladolid",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmta8k1gs03nz6wuc2wneld3p",
+        "slug": "albacete-bp",
+        "eaClubId": "1854",
+        "providerTeamId": 722,
+        "providerName": "Albacete",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9ezc8n00zr1sucls9e16lz",
+        "slug": "ud-almeria",
+        "eaClubId": "1861",
+        "providerTeamId": 723,
+        "providerName": "Almeria",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9d4pm404muukucu587ifbe",
+        "slug": "cadiz-cf",
+        "eaClubId": "1968",
+        "providerTeamId": 724,
+        "providerName": "Cadiz",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmta7aatk00sh6wuccgit4cnh",
+        "slug": "r-sporting",
+        "eaClubId": "459",
+        "providerTeamId": 731,
+        "providerName": "Sporting Gijon",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmt9b856k00j2ukucfnj5vqgh",
+        "slug": "rcd-mallorca",
+        "eaClubId": "453",
+        "providerTeamId": 798,
+        "providerName": "Mallorca",
+        "expectedCatalogLeagueId": "cmt94rzm4000b5gucw3hp7cx7"
+      },
+      {
+        "clubId": "cmtac366800vn9gucx02t41lx",
+        "slug": "cd-castellon",
+        "eaClubId": "100852",
+        "providerTeamId": 5254,
+        "providerName": "Castellón",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmtae2gtf05gd9guc6axhtog1",
+        "slug": "fc-andorra",
+        "eaClubId": "114554",
+        "providerTeamId": 8157,
+        "providerName": "FC Andorra",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmtab0g4h00odggucesa9cgsf",
+        "slug": "burgos-cf",
+        "eaClubId": "10846",
+        "providerTeamId": 9580,
+        "providerName": "Burgos",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmtaomvzv05wbtwucnpukho0o",
+        "slug": "real-sociedad-b",
+        "eaClubId": "110711",
+        "providerTeamId": 9585,
+        "providerName": "Real Sociedad II",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "cmtaeiuxv06il9gucdl9gf20a",
+        "slug": "ad-ceuta-fc",
+        "eaClubId": "1894",
+        "providerTeamId": 10139,
+        "providerName": "AD Ceuta FC",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      },
+      {
+        "clubId": "7bbb55b2-d994-4b62-b14e-19c824a09800",
+        "slug": "cd-tenerife-260",
+        "eaClubId": "260",
+        "providerTeamId": 719,
+        "providerName": "Tenerife",
+        "expectedCatalogLeagueId": "cmt9d4pi304mtukucja4z7u2q"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-42-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmtaeiyxf06iv9gucrl6c0tgf",
+    "providerLeagueId": 42,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "England",
+      "code": "GB-ENG"
+    },
+    "seasonStart": "2026-08-15",
+    "seasonEnd": "2027-05-08",
+    "observedAt": "2026-12-23T16:29:00.902Z",
+    "evidence": {
+      "leagueHash": "262b81a7c28f04bfc27344a5d2c026436e178d15c793e2db42e3c8a39078164b",
+      "teamsHash": "ad15d6425f3e9a2900631a8490be02f1ba1a7e3ead4669b2671f928bdd7156e5",
+      "sourceHash": "62fbdeed48abe3891daa071603aaf0fea39797b941d524e81f120c7ebf886f64",
+      "sourceParticipantsHash": "2b9f2dc94063dcd32830eb59c546d6a094ccbecd646d487d369ff10ad9f2a52a",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=42&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=42&season=2026",
+      "standingsHash": "8f6acd19c67e7ff9dfead802cb1fb291995235fa19e35e29c2328effa2548d67",
+      "fixturesHash": "d96a79619ecc7297d37d70dad49ea1e2a9ba3c33d46c29ce3f14728ba16a2dfd"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 73,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1334,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1336,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1337,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1339,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1342,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1345,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1347,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1349,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1351,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1352,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1353,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1360,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1361,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1362,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1363,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1364,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1365,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1367,
+        "country": "Wales",
+        "national": false
+      },
+      {
+        "providerTeamId": 1369,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1372,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1381,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1828,
+        "country": "England",
+        "national": false
+      },
+      {
+        "providerTeamId": 1844,
+        "country": "England",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtak1xt403onq0uctzl5tex7",
+        "slug": "rotherham-utd",
+        "eaClubId": "1797",
+        "providerTeamId": 73,
+        "providerName": "Rotherham",
+        "expectedCatalogLeagueId": "cmta7vu7o02496wucuxpwquwr"
+      },
+      {
+        "clubId": "cmtamjtya00gvtwuch5p56qc8",
+        "slug": "bristol-rovers",
+        "eaClubId": "1962",
+        "providerTeamId": 1334,
+        "providerName": "Bristol Rovers",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtakxtu805wtq0uczlamzbp3",
+        "slug": "fleetwood-town",
+        "eaClubId": "112260",
+        "providerTeamId": 1336,
+        "providerName": "Fleetwood Town",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtala2jc06oaq0ucavlsuum9",
+        "slug": "northampton",
+        "eaClubId": "1930",
+        "providerTeamId": 1337,
+        "providerName": "Northampton",
+        "expectedCatalogLeagueId": "cmta7vu7o02496wucuxpwquwr"
+      },
+      {
+        "clubId": "cmtalk6j2079jq0uc2t7m4qtr",
+        "slug": "walsall",
+        "eaClubId": "1803",
+        "providerTeamId": 1342,
+        "providerName": "Walsall",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtanzhmz049stwucgtk9x9zq",
+        "slug": "chesterfield",
+        "eaClubId": "1924",
+        "providerTeamId": 1345,
+        "providerName": "Chesterfield",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtalqfg107nnq0ucand49djk",
+        "slug": "gillingham",
+        "eaClubId": "1802",
+        "providerTeamId": 1347,
+        "providerName": "Gillingham",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtarf9sf018gdcucm52o81ho",
+        "slug": "oldham-athletic",
+        "eaClubId": "1920",
+        "providerTeamId": 1349,
+        "providerName": "Oldham",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtajhyra0291q0uck0t451rg",
+        "slug": "port-vale",
+        "eaClubId": "1928",
+        "providerTeamId": 1351,
+        "providerName": "Port Vale",
+        "expectedCatalogLeagueId": "cmta7vu7o02496wucuxpwquwr"
+      },
+      {
+        "clubId": "cmtalq1bb07lyq0ucr3mmb0bg",
+        "slug": "shrewsbury",
+        "eaClubId": "127",
+        "providerTeamId": 1352,
+        "providerName": "Shrewsbury",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtamzdw101pdtwucrry0mwbg",
+        "slug": "swindon-town",
+        "eaClubId": "1934",
+        "providerTeamId": 1353,
+        "providerName": "Swindon Town",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtasibf0045edcuctlcmft8x",
+        "slug": "accrington",
+        "eaClubId": "110313",
+        "providerTeamId": 1360,
+        "providerName": "Accrington ST",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtang83102w6twucs2ixyef9",
+        "slug": "colchester",
+        "eaClubId": "1935",
+        "providerTeamId": 1361,
+        "providerName": "Colchester",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtaoohro060ctwuclzxupydc",
+        "slug": "crawley-town",
+        "eaClubId": "110890",
+        "providerTeamId": 1362,
+        "providerName": "Crawley Town",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtanfgqg02svtwucwipjecx7",
+        "slug": "crewe-alexandra",
+        "eaClubId": "121",
+        "providerTeamId": 1363,
+        "providerName": "Crewe",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtalz61p08bwq0ucrsje4cec",
+        "slug": "exeter-city",
+        "eaClubId": "143",
+        "providerTeamId": 1364,
+        "providerName": "Exeter City",
+        "expectedCatalogLeagueId": "cmta7vu7o02496wucuxpwquwr"
+      },
+      {
+        "clubId": "cmtar9o7x00uadcucn5t8ujdn",
+        "slug": "grimsby-town",
+        "eaClubId": "92",
+        "providerTeamId": 1365,
+        "providerName": "Grimsby",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtaocw4d0595twucej3wetlx",
+        "slug": "newport-county",
+        "eaClubId": "112254",
+        "providerTeamId": 1367,
+        "providerName": "Newport County",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtanbkaz02h0twuchqxcuou0",
+        "slug": "barnet",
+        "eaClubId": "135",
+        "providerTeamId": 1369,
+        "providerName": "Barnet",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtaodccp05aotwucorfolwau",
+        "slug": "cheltenham-town",
+        "eaClubId": "1936",
+        "providerTeamId": 1372,
+        "providerName": "Cheltenham",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtaoqfmf064stwucr8e89sw9",
+        "slug": "tranmere-rovers",
+        "eaClubId": "15048",
+        "providerTeamId": 1381,
+        "providerName": "Tranmere",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "cmtajcldr01whq0ucwj1ku9ur",
+        "slug": "salford-city",
+        "eaClubId": "113926",
+        "providerTeamId": 1844,
+        "providerName": "Salford City",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      },
+      {
+        "clubId": "b1670e6e-87fc-4276-9fe4-48b68341b816",
+        "slug": "rochdale-1955",
+        "eaClubId": "1955",
+        "providerTeamId": 1339,
+        "providerName": "Rochdale",
+        "expectedCatalogLeagueId": "cmtaeiyxf06iv9gucrl6c0tgf"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-80-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmtad946t03lq9gucelzi806s",
+    "providerLeagueId": 80,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Germany",
+      "code": "DE"
+    },
+    "seasonStart": "2026-08-07",
+    "seasonEnd": "2027-05-22",
+    "observedAt": "2026-12-23T16:29:01.763Z",
+    "evidence": {
+      "leagueHash": "840c9ad2a6648995b84ab552979f2978b9a9535eb96c65d5920b31d03cf93d0b",
+      "teamsHash": "e8d87fae57e677b44c84c545b46b08e85f620b2c85381aa6907e385b3d814791",
+      "sourceHash": "e58f42d9b1427766102da9f7a6bdd8aea5637b4a71e6861dc99c89a89f91c2be",
+      "sourceParticipantsHash": "81c5411f55d3f47a100c4d52db789a4fb9129078242b7889f87716038b868dc8",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=80&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=80&season=2026",
+      "standingsHash": "d97a48b4efd3a1d0a7ca6b6be833f9ec108a0ed92acee258887009762d208b24",
+      "fixturesHash": "85328e98908713398663f07d344a90a830c2b40cb654b2a10c0606fd6ddfeb04"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 158,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 177,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 184,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 187,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 784,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1313,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1317,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1318,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1319,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1321,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1326,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1620,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1621,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 1639,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 4259,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 4265,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 4268,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 9342,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 9364,
+        "country": "Germany",
+        "national": false
+      },
+      {
+        "providerTeamId": 12867,
+        "country": "Germany",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmta8r47t045x6wucb8sr5vbz",
+        "slug": "dusseldorf",
+        "eaClubId": "110636",
+        "providerTeamId": 158,
+        "providerName": "Fortuna Düsseldorf",
+        "expectedCatalogLeagueId": "cmt9d9yzg04znukuczx9cgidr"
+      },
+      {
+        "clubId": "cmtaj30jv0194q0uc9c9192z8",
+        "slug": "jahn-regensburg",
+        "eaClubId": "543",
+        "providerTeamId": 177,
+        "providerName": "SSV Jahn Regensburg",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtaipdkx00bcq0uc7pdwrd53",
+        "slug": "fc-ingolstadt-04",
+        "eaClubId": "111239",
+        "providerTeamId": 184,
+        "providerName": "FC Ingolstadt 04",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtalon6707iuq0ucv494v6ry",
+        "slug": "msv-duisburg",
+        "eaClubId": "1825",
+        "providerTeamId": 187,
+        "providerName": "MSV Duisburg",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmta8a0g1030h6wuc555pky7z",
+        "slug": "preu-en-munster",
+        "eaClubId": "531",
+        "providerTeamId": 1313,
+        "providerName": "Preußen Münster",
+        "expectedCatalogLeagueId": "cmt9d9yzg04znukuczx9cgidr"
+      },
+      {
+        "clubId": "cmtadtsus04y69gucjei61lpr",
+        "slug": "wehen-wiesbaden",
+        "eaClubId": "492",
+        "providerTeamId": 1319,
+        "providerName": "SV Wehen",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtaj7ho901jpq0uc26mw9oid",
+        "slug": "fc-hansa-rostock",
+        "eaClubId": "27",
+        "providerTeamId": 1321,
+        "providerName": "Hansa Rostock",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtalv1zu080sq0ucrpd5k92y",
+        "slug": "viktoria-koln",
+        "eaClubId": "110645",
+        "providerTeamId": 1620,
+        "providerName": "FC Viktoria Köln",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtafi94m08yj9gucyarm0w4g",
+        "slug": "rot-weiss-essen",
+        "eaClubId": "526",
+        "providerTeamId": 1621,
+        "providerName": "Rot-Weiß Essen",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtafdbkr08m59guclvy4x1zd",
+        "slug": "saarbrucken",
+        "eaClubId": "523",
+        "providerTeamId": 1639,
+        "providerName": "FC Saarbrücken",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtajfw6y024pq0uch9czj4mx",
+        "slug": "aleman-aachen",
+        "eaClubId": "1826",
+        "providerTeamId": 4259,
+        "providerName": "Alemannia Aachen",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtaja6zg01qqq0ucoidpjhwa",
+        "slug": "sc-verl",
+        "eaClubId": "110501",
+        "providerTeamId": 4265,
+        "providerName": "Verl",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtal3caj06akq0uc7tutpyuh",
+        "slug": "sv-waldhof",
+        "eaClubId": "110532",
+        "providerTeamId": 4268,
+        "providerName": "Waldhof Mannheim",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtan22iu01vytwuctklgr4mw",
+        "slug": "tsv-havelse",
+        "eaClubId": "110678",
+        "providerTeamId": 9342,
+        "providerName": "Havelse",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtar6hia00o2dcuc2062khh9",
+        "slug": "tsg-hoffenheim-ii",
+        "eaClubId": "110685",
+        "providerTeamId": 9364,
+        "providerName": "Hoffenheim II",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "cmtaroykv01tsdcucom3yilwa",
+        "slug": "vfb-stuttgart-ii",
+        "eaClubId": "110697",
+        "providerTeamId": 12867,
+        "providerName": "Stuttgart II",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "f12b6a74-7ba7-4270-a9c3-87af226621a9",
+        "slug": "fortuna-koln-110169",
+        "eaClubId": "110169",
+        "providerTeamId": 1326,
+        "providerName": "Fortuna Köln",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      },
+      {
+        "clubId": "f55f3f95-d6f1-4237-ad30-5f7309d2262c",
+        "slug": "wurzburger-kickers-110197",
+        "eaClubId": "110197",
+        "providerTeamId": 784,
+        "providerName": "Würzburger Kickers",
+        "expectedCatalogLeagueId": "cmtad946t03lq9gucelzi806s"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-179-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmt9bqcur01lrukucj5mdg07t",
+    "providerLeagueId": 179,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Scotland",
+      "code": "GB-SCT"
+    },
+    "seasonStart": "2026-07-31",
+    "seasonEnd": "2027-04-10",
+    "observedAt": "2026-12-23T16:29:02.677Z",
+    "evidence": {
+      "leagueHash": "32ce431f1c5f5bb22adb5d140fde5777769c46b2e2134351adc8b323f613ef99",
+      "teamsHash": "aa10e5db580d6dde9df0e52113bd00432cdfa0b858d4ecad020b23d0f3d68ee7",
+      "sourceHash": "1c1f5bf34e2f77e08e02510142a36ddb34beeda5ba79ac3a80abcb75fc2242f3",
+      "sourceParticipantsHash": "38e56b4ce7dd8433f01b44dc9f11e6d1c3ed9589081d0f238b752b169f71f2f5",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=179&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=179&season=2026",
+      "standingsHash": "685ed82c044187c9cc59a76ed752e601fb7e8f417eb611b64de916394f6aa641",
+      "fixturesHash": "6a6928dc81e5facc23473143167f3f3cafcace6482c7a3edfbb4ea9408fd9a51"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 247,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 249,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 250,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 251,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 252,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 253,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 254,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 256,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 257,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 258,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1386,
+        "country": "Scotland",
+        "national": false
+      },
+      {
+        "providerTeamId": 1389,
+        "country": "Scotland",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9bqcyq01lsukucjtx9teay",
+        "slug": "celtic",
+        "eaClubId": "78",
+        "providerTeamId": 247,
+        "providerName": "Celtic",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtabyglv00kc9guc6gm6456i",
+        "slug": "hibernian",
+        "eaClubId": "81",
+        "providerTeamId": 249,
+        "providerName": "Hibernian",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtak6jc6040hq0uc0pz1gcv5",
+        "slug": "kilmarnock",
+        "eaClubId": "82",
+        "providerTeamId": 250,
+        "providerName": "Kilmarnock",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtafrl0i09lz9guccvan7h0j",
+        "slug": "st-mirren",
+        "eaClubId": "100805",
+        "providerTeamId": 251,
+        "providerName": "ST Mirren",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmt9fj5c9024j1suchfo7b0lp",
+        "slug": "aberdeen",
+        "eaClubId": "77",
+        "providerTeamId": 252,
+        "providerName": "Aberdeen",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtaksjs805jeq0ucq9tgcp40",
+        "slug": "dundee-fc",
+        "eaClubId": "180",
+        "providerTeamId": 253,
+        "providerName": "Dundee",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmta7prxq01qn6wuc6w16t532",
+        "slug": "hearts",
+        "eaClubId": "80",
+        "providerTeamId": 254,
+        "providerName": "Heart Of Midlothian",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtaj2wbc018rq0uc7uv0vdyl",
+        "slug": "motherwell",
+        "eaClubId": "83",
+        "providerTeamId": 256,
+        "providerName": "Motherwell",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmt9cmu5e03iqukuc42d8hi7q",
+        "slug": "rangers",
+        "eaClubId": "86",
+        "providerTeamId": 257,
+        "providerName": "Rangers",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtailivt000tq0ucqczt0613",
+        "slug": "dundee-united",
+        "eaClubId": "181",
+        "providerTeamId": 1386,
+        "providerName": "Dundee Utd",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "cmtajcjx001w9q0ucpnl86vrg",
+        "slug": "falkirk",
+        "eaClubId": "79",
+        "providerTeamId": 1389,
+        "providerName": "Falkirk",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      },
+      {
+        "clubId": "744f0c36-294c-4b3e-b00a-96e4ae3ba19d",
+        "slug": "st-johnstone-100804",
+        "eaClubId": "100804",
+        "providerTeamId": 258,
+        "providerName": "ST Johnstone",
+        "expectedCatalogLeagueId": "cmt9bqcur01lrukucj5mdg07t"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-218-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmt9f4vwv01c91suc25b5ctd1",
+    "providerLeagueId": 218,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Austria",
+      "code": "AT"
+    },
+    "seasonStart": "2026-07-31",
+    "seasonEnd": "2027-02-27",
+    "observedAt": "2026-12-23T16:29:03.574Z",
+    "evidence": {
+      "leagueHash": "9174109053495abe5c5857f9608a45aefb18064e4f40aeb8b0fc615017b6f814",
+      "teamsHash": "48988ed6e770994bcb3db09fb8e7872f76085efc8e3d7f62876a159ad58bc9c5",
+      "sourceHash": "09ba0d9376b26ea7046818d272e5b417bb593316d27e87462fe973d62dee8db7",
+      "sourceParticipantsHash": "438babf4479635702204c53e11b42dd49dcaa4cbd07fbda5a0ef80c5b237cb41",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=218&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=218&season=2026",
+      "standingsHash": "3e6be7bc06543f4f3b6ea41e856fa1021ebe1f43bb7dcf74ddf0c75ed7fed22f",
+      "fixturesHash": "944e0252bbf82f4c076e61818020deddbfc4de82f21afefbd32ad3c61579b2d5"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 571,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 601,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 618,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 637,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 781,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1025,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1026,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1028,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1072,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1398,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 1399,
+        "country": "Austria",
+        "national": false
+      },
+      {
+        "providerTeamId": 4256,
+        "country": "Austria",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9g5rov03fj1sucbnlbwf5f",
+        "slug": "rb-salzburg",
+        "eaClubId": "191",
+        "providerTeamId": 571,
+        "providerName": "Red Bull Salzburg",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmt9gj6s9048d1suc57xz5ijf",
+        "slug": "fk-austria-wien",
+        "eaClubId": "256",
+        "providerTeamId": 601,
+        "providerName": "Austria Vienna",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmtadpyd004og9guc7jpra8m8",
+        "slug": "scr-altach",
+        "eaClubId": "15009",
+        "providerTeamId": 618,
+        "providerName": "SCR Altach",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmt9f4w1201ca1suc6e3mjuhm",
+        "slug": "sk-sturm-graz",
+        "eaClubId": "209",
+        "providerTeamId": 637,
+        "providerName": "Sturm Graz",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmta7wm2e026d6wucln3bd2bj",
+        "slug": "sk-rapid",
+        "eaClubId": "254",
+        "providerTeamId": 781,
+        "providerName": "Rapid Vienna",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmta8n4vf03vg6wucqo47wgj4",
+        "slug": "wolfsberger-ac",
+        "eaClubId": "111822",
+        "providerTeamId": 1025,
+        "providerName": "Wolfsberger AC",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmt9gmg1d04f01suc8qnom138",
+        "slug": "lask",
+        "eaClubId": "252",
+        "providerTeamId": 1026,
+        "providerName": "Lask Linz",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmtaixjo800v4q0ucyoxl5xq9",
+        "slug": "sv-oberbank-ried",
+        "eaClubId": "780",
+        "providerTeamId": 1028,
+        "providerName": "Ried",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmtael7qh06o59gucjdbgl9t8",
+        "slug": "tsv-hartberg",
+        "eaClubId": "2017",
+        "providerTeamId": 1072,
+        "providerName": "TSV Hartberg",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmtad9h1b03my9guc4wuuwdah",
+        "slug": "wsg-tirol",
+        "eaClubId": "15040",
+        "providerTeamId": 1398,
+        "providerName": "WSG Wattens",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "cmtakuw6u05osq0ucw8f2slkf",
+        "slug": "grazer-ak",
+        "eaClubId": "113616",
+        "providerTeamId": 4256,
+        "providerName": "Grazer AK",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      },
+      {
+        "clubId": "8375b561-171b-4d94-b515-c00100150b10",
+        "slug": "austria-lustenau-781",
+        "eaClubId": "781",
+        "providerTeamId": 1399,
+        "providerName": "Austria Lustenau",
+        "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
+      }
+    ]
   }
 ]

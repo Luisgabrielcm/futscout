@@ -2,9 +2,10 @@ import bindings from "./data/clubCompetitionIdentities.json"
 import { competitionHash } from "./clubCompetitionIntegrity"
 
 export type CompetitionIdentity = typeof bindings[number] & { sourceParticipants?: readonly { providerTeamId: number; country: string; national: boolean }[]; allowCurrentAfterSeasonEnd?: boolean }
+const supersededIdentityIds = new Set(["api-football-88-2026-real-v1", "api-football-141-2026-real-v1", "api-football-42-2026-real-v1", "api-football-80-2026-real-v1", "api-football-179-2026-real-v1", "api-football-218-2026-real-v1"])
 export type IdentityClub = { id: string; slug: string; apiFootballId: number | null; leagueId?: string; externalId?: string | null }
 export function approvedCompetitionIdentity(leagueId: string, providerLeagueId: number, season: number, historicalId?: string): CompetitionIdentity | null {
-  const matches = bindings.filter(row => row.leagueId === leagueId && row.providerLeagueId === providerLeagueId && row.season === season && row.domain === "REAL_COMPETITION_SEASON" && (historicalId ? row.id === historicalId : row.id !== "api-football-88-2026-real-v1"))
+  const matches = bindings.filter(row => row.leagueId === leagueId && row.providerLeagueId === providerLeagueId && row.season === season && row.domain === "REAL_COMPETITION_SEASON" && (historicalId ? row.id === historicalId : !supersededIdentityIds.has(row.id)))
   if (matches.length > 1) throw Error("COMPETITION_IDENTITY_AMBIGUOUS")
   return matches[0] ?? null
 }
@@ -29,7 +30,7 @@ export function competitionIdentityByRef(ref?: { id: string; hash: string } | nu
 }
 export function realCompetitionLeagueForClub(clubId: string, providerTeamId: number, catalogLeagueId: string, now = new Date()) {
   const day = now.toISOString().slice(0,10)
-  const candidates = bindings.filter(binding => binding.id !== "api-football-88-2026-real-v1" && binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true)) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId && row.expectedCatalogLeagueId === catalogLeagueId))
+  const candidates = bindings.filter(binding => !supersededIdentityIds.has(binding.id) && binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true)) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId && row.expectedCatalogLeagueId === catalogLeagueId))
   const latest = candidates.length ? Math.max(...candidates.map(binding => binding.season)) : null
   const current = candidates.filter(binding => binding.season === latest)
   if (current.length > 1) throw Error("COMPETITION_CLUB_SEASON_AMBIGUOUS")
