@@ -46,15 +46,15 @@ export default async function ComparePage({ searchParams, params: routeParams }:
 
   return <main className="playersPage directoryPage comparisonPage">
     <DirectoryNav locale={locale}>
-      <Link href={playerCatalogReturnHref(locale, catalog || new URLSearchParams({ membershipContext: context }).toString())}>
+      <Link prefetch={false} href={playerCatalogReturnHref(locale, catalog || new URLSearchParams({ membershipContext: context }).toString())}>
         {catalog ? t(locale, "Voltar aos resultados") : t(locale, "Jogadores")}
       </Link>
     </DirectoryNav>
     <header className="playersPageHeader"><h1>{t(locale, "Comparar jogadores")}</h1></header>
     <ComparisonSelection locale={locale} players={slugs} explicit={params.players !== undefined} context={context} catalog={catalog} />
     <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
-      <Link href={compareHref(locale, slugs, { ...state, context: "GAME" })} aria-current={context === "GAME" ? "page" : undefined}>EA FC 27</Link>
-      <Link href={compareHref(locale, slugs, { ...state, context: "REAL" })} aria-current={context === "REAL" ? "page" : undefined}>{en ? "Real life" : "Vida real"}</Link>
+      <Link prefetch={false} href={compareHref(locale, slugs, { ...state, context: "GAME" })} aria-current={context === "GAME" ? "page" : undefined}>EA FC 27</Link>
+      <Link prefetch={false} href={compareHref(locale, slugs, { ...state, context: "REAL" })} aria-current={context === "REAL" ? "page" : undefined}>{en ? "Real life" : "Vida real"}</Link>
     </nav>
     {players.length > 0 && <ul className="comparisonSlots" aria-label={subtitle}>
       {players.map((player,index) => <li key={player.id}>

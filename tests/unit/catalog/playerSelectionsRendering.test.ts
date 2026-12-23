@@ -9,7 +9,12 @@ import * as comparison from "../../../lib/playerComparison"
 import type { SelectedPlayer } from "../../../types/playerSelection"
 import { formatCurrency } from "../../../utils/formatCurrency"
 
-const link = ({ children, ...props }: { href: string; children: ReactNode }) => createElement("a", props, children)
+type TestLinkProps = { href: string; children: ReactNode; prefetch?: boolean }
+const link = ({ children, ...props }: TestLinkProps) => {
+  const attributes = { ...props }
+  delete attributes.prefetch
+  return createElement("a", attributes, children)
+}
 const image = ({ alt }: { alt: string }) => createElement("span", null, alt)
 const card = (player: SelectedPlayer) => createElement("article", null, createElement("a", { href: "/pt/jogadores/" + player.slug }, player.name))
 const selected = (slug: string, changes: Partial<SelectedPlayer> = {}): SelectedPlayer => ({
@@ -41,10 +46,10 @@ test('Game comparison distinguishes unavailable, no specialization and withheld 
   assert.match(real,/FC IQ · EA FC/)
 })
 
-function comparePage(players: SelectedPlayer[]) {
+function comparePage(players: SelectedPlayer[], nextLink = link) {
   const calls: unknown[] = []
   const page = loadCatalogModule<typeof import("../../../app/[locale]/comparar/page")>("app/[locale]/comparar/page.tsx", {
-    "next/link": link, "../../components/DirectoryCatalog": { DirectoryNav: () => null },
+    "next/link": nextLink, "../../components/DirectoryCatalog": { DirectoryNav: ({ children }: { children?: ReactNode }) => createElement(React.Fragment, null, children) },
     "../../components/PlayerCard": card, "../../components/PlayerComparison": Comparison,
     "../../components/ComparisonSelection": () => null,
     "../../components/PlayerAlternatives": () => null,
@@ -54,6 +59,30 @@ function comparePage(players: SelectedPlayer[]) {
   })
   return { page, calls }
 }
+
+test("comparison destinations and profiles load on navigation in both contexts and locales", async () => {
+  for (const locale of ["pt", "en"] as const) for (const context of ["GAME", "REAL"] as const) {
+    const links: { href: string; prefetch?: boolean }[] = []
+    const nextLink = (props: TestLinkProps) => {
+      links.push({ href: props.href, prefetch: props.prefetch })
+      return link(props)
+    }
+    const players: [SelectedPlayer, SelectedPlayer] = [selected("a"), selected("b")]
+    const fixture = comparePage(players, nextLink)
+    renderToStaticMarkup(await fixture.page.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({ players: "a,b", context }) }))
+    const { default: ScopedComparison } = loadCatalogModule<typeof import("../../../app/components/PlayerComparison")>(
+      "app/components/PlayerComparison.tsx", {
+        "next/link": nextLink, "./PlayerImage": image, "./PlayerActions": () => null,
+        "../../lib/playerComparison": comparison, "../../utils/formatCurrency": { formatCurrency },
+      },
+    )
+    renderToStaticMarkup(createElement(ScopedComparison, { locale, context, players }))
+    assert(links.length >= 9)
+    assert(links.every(item => item.prefetch === false))
+    assert(links.some(item => item.href.startsWith(`/${locale}/jogadores?membershipContext=${context}`)))
+    for (const slug of ["a", "b"]) assert(links.some(item => item.href === `/${locale}/jogadores/${slug}${context === "REAL" ? "/vida-real" : ""}`))
+  }
+})
 
 test("comparison empty URL renders selection guidance instead of an empty table", async () => {
   const f = comparePage([])

@@ -72,7 +72,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
       <thead><tr><th scope="col">{t(locale, "Indicador")}</th>
         {players.map((player, index) => <th scope="col" key={player.id}>
           <PlayerImage locale={locale} src={player.image} alt={player.name} className="comparisonPhoto" fallbackClassName="comparisonPhoto directoryBadgeFallback" />
-          <Link href={playerProfileHref(locale, player.slug, catalog, context === "REAL" ? "real" : "ea")}>{player.name}</Link>
+          <Link prefetch={false} href={playerProfileHref(locale, player.slug, catalog, context === "REAL" ? "real" : "ea")}>{player.name}</Link>
           {context === "GAME" && <EaAvailability availability={player.eaAvailability} locale={locale} />}
           <span className="comparisonClub">{!freeAgents[index] && player.club && <ClubBadge locale={locale} name={player.club} asset={player.clubAsset} src={player.clubImageUrl} size="small" />}{freeAgents[index] ? (language ? "Free agent" : "Agente livre") : player.club ?? "—"}</span>
           <span>{[...new Set([player.position, ...(player.secondaryPositions ?? []), ...(player.secondaryPosition ? [player.secondaryPosition] : [])])].map(position => displayPosition(position, locale)).join(" · ")}{!freeAgents[index] && player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</span>
