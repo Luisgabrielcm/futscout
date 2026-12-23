@@ -1,3 +1,4 @@
+import {proveReviewedMultiPhaseFinal} from './clubCompetitionFinalityFormats'
 import { proveEliteserien2026Final, proveFinalLeagueTable, proveReviewedRegularSeasonFinal } from "./clubCompetitionFinality"
 import { clubCompetitionEdition } from "./clubCompetitionEdition"
 import { assertLaLiga2026Calendar } from "./clubCompetitionCalendar"
@@ -34,7 +35,7 @@ export function prepareCompetitionPublication(input: {
   const final = input.confirmFinal === true && !!finalEvidence && (
     binding?.id === 'api-football-103-2026-real-v1'
       ? proveEliteserien2026Final(finalEvidence)
-      : proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' })
+      : proveReviewedMultiPhaseFinal(finalEvidence) || proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' })
   )
   if (input.confirmFinal && !final) throw Error("COMPETITION_FINALITY_UNVERIFIED")
   if (!season || (!final && season.current !== true) || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
