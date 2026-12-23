@@ -4,8 +4,8 @@ import {nativeClubSquadSetup,type NativeLineupIndex} from '../../../lib/squadNat
 import {updateSquad,squadSlots,fitsSquadPosition,suggestSquad,preferredSquadRole,parseSquads,type Squad,type SquadPlayer} from '../../../lib/squadBuilder'
 import type {SelectedEaCatalog} from '../../../lib/selectedEaCatalog.server'
 const codes=[0,3,4,6,7,9,13,15,23,25,27],hash='a'.repeat(64)
-const roster=codes.map((_,i)=>({id:'internal-'+i,externalId:String(100+i),slug:'player-'+i}))
-const selection={version:'1202',sourceSha256:hash,players:Object.fromEntries(roster.map(r=>[r.externalId,{playerId:r.id,available:true,club:{eaId:'73'}}]))} as unknown as SelectedEaCatalog
+const roster=codes.map((_,i)=>({id:'internal-'+i,externalId:String(100+i),slug:'player-'+i,nativeIdentityVerified:true}))
+const selection={edition:'FC27',version:'1202',sourceSha256:hash,players:Object.fromEntries(roster.map(r=>[r.externalId,{playerId:r.id,available:true,position:r.externalId==='100'?'GOL':'ATA',club:{eaId:'73'}}]))} as unknown as SelectedEaCatalog
 const index:NativeLineupIndex={version:'1202',sourceSha256:hash,clubs:{'73':codes.map((p,i)=>[100+i,p])}}
 const blank=():Squad=>({id:'test',name:'Test',context:'GAME',formation:'4-3-3',players:[],lineup:{}})
 const positions=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MC','PD','ATA','PE']
@@ -16,7 +16,7 @@ test('native team positions map eleven unique EA identities and keep right/left 
 })
 test('stale, partial, conflicting and unsupported native evidence never becomes a native lineup',()=>{
  assert.equal(nativeClubSquadSetup(roster,{...selection,version:'1203'},index),null);assert.equal(nativeClubSquadSetup(roster,selection,{...index,sourceSha256:'b'.repeat(64)}),null)
- assert.equal(nativeClubSquadSetup(roster.slice(1),selection,index),null);assert.equal(nativeClubSquadSetup([{...roster[0],id:'other'},...roster.slice(1)],selection,index),null)
+ assert.equal(nativeClubSquadSetup([{...roster[0],nativeIdentityVerified:false},...roster.slice(1)],selection,index),null);assert.equal(nativeClubSquadSetup(roster.slice(1),selection,index),null);assert.equal(nativeClubSquadSetup([{...roster[0],id:'other'},...roster.slice(1)],selection,index),null)
  assert.equal(nativeClubSquadSetup(roster,selection,{...index,clubs:{'73':index.clubs['73'].map((r,i)=>i===1?[r[0],1]:r)}}),null)
 })
 test('suggestions fill only registered primary or secondary positions, without fabricating missing keepers',()=>{

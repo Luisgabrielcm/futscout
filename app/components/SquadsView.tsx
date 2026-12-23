@@ -69,7 +69,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   function execute(command: SquadCommand) {
     if (!active) return
     scoutWorkspace.updateSquad(active.id, command)
-    if (["assign", "arrange", "formation", "club", "plan"].includes(command.type)) setMoving(undefined)
+    if (["assign", "arrange", "formation", "club", "plan", "role"].includes(command.type)) setMoving(undefined)
     if (command.type === "plan" && ["SELL", "LOAN_OUT"].includes(command.plan.kind)) setSelectedSlot(undefined)
     if (command.type === "club") { setSelectedSlot(undefined); setInspectedSlug(""); setInspectedPosition("") }
     setMessage(scoutWorkspace.isPersistent() ? (en ? "Squad saved." : "Elenco salvo.") :
@@ -249,7 +249,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               </div>
               <div className="squadInspectedEconomics"><span>OVR {inspected.baseOverall}</span><span>{inspected.market?formatCompactCurrency(inspected.market.amount,locale,inspected.market.currency):'—'}</span><span>{inspected.weeklyWage?formatCompactCurrency(inspected.weeklyWage.amount,locale,inspected.weeklyWage.currency):'—'}</span></div>
               <PlayerActions locale={locale} slug={inspected.slug} name={inspected.name} showLists={false} />
-              <div className="scoutInlineForm"><Link className="uiButton uiButtonSecondary" href={compareHref(locale,[inspected.slug],{context})} prefetch={false}>{en?'Find replacement':'Buscar substituto'}</Link>
+              <div className="scoutInlineForm"><button type="button" className="uiButton uiButtonSecondary" disabled={isSquadDeparture(active,inspected.slug)} onClick={()=>{setMoving({key:selectionKey,slug:inspected.slug});document.querySelector('.squadPitch')?.scrollIntoView({behavior:'smooth',block:'center'})}}>{en?'Move':'Mover'}</button><Link className="uiButton uiButtonSecondary" href={compareHref(locale,[inspected.slug],{context})} prefetch={false}>{en?'Find replacement':'Buscar substituto'}</Link>
                 <button type="button" className="uiButton uiButtonSecondary" onClick={()=>{execute({type:'remove',slug:inspected.slug});setInspectedSlug('')}}>{en?'Remove':'Remover'}</button>
               </div>
               <SquadPlayerPlan key={active.id+inspected.slug+JSON.stringify(active.plans?.[inspected.slug]??{})} slug={inspected.slug} plan={active.plans?.[inspected.slug]} locale={locale} currency={active.budget?.currency} execute={execute} />

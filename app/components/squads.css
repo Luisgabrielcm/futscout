@@ -96,3 +96,5 @@
 .squadInspectedEconomics { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .squadReserveSelect:focus-visible, .squadEditPlayer:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 @media (max-width:800px) { .squadPicker { grid-row: 1; } .squadReserveGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.squadReserveCard[draggable="true"] { cursor: grab; }
