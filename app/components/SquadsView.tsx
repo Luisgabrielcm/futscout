@@ -110,8 +110,8 @@ export default function SquadsView({ locale, context, requested, players: initia
   const starters = active ? Object.values(active.lineup) : []
   const projectedPlayers = visiblePlayers.filter(player => active && !isSquadDeparture(active, player.slug))
   const startingPlayers = projectedPlayers.filter(player => starters.includes(player.slug))
-  const mean = (values: (number | null)[]) => {
-    const valid = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+  const mean = (values: (number | null)[], minimum = 0, maximum = 120) => {
+    const valid = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value >= minimum && value <= maximum)
     return valid.length ? (valid.reduce((sum, value) => sum + value, 0) / valid.length).toLocaleString(en ? "en-GB" : "pt-BR", { maximumFractionDigits: 1 }) : "—"
   }
   const position = active && currentSlot ? squadSlots(active.formation).flat().find(slot => slot.id === currentSlot)?.position : undefined
@@ -168,9 +168,9 @@ export default function SquadsView({ locale, context, requested, players: initia
         <dl className="squadMetrics">
           <div><dt>{en ? "Projected squad" : "Elenco projetado"}</dt><dd>{active.players.filter(slug => !isSquadDeparture(active, slug)).length}/{SQUAD_PLAYER_LIMIT}</dd></div>
           <div><dt>{en ? "Starting XI" : "Titulares"}</dt><dd>{starters.length}/11</dd></div>
-          <div><dt>{en ? "Starting OVR" : "OVR titular"}</dt><dd>{mean(startingPlayers.map(player => player.baseOverall))}</dd></div>
-          <div><dt>{en ? "Squad OVR" : "OVR do elenco"}</dt><dd>{mean(projectedPlayers.map(player => player.baseOverall))}</dd></div>
-          <div><dt>{en ? "Potential" : "Potencial"}</dt><dd>{mean(projectedPlayers.map(player => player.potential))}</dd></div>
+          <div><dt>{en ? "Starting OVR" : "OVR titular"}</dt><dd>{mean(startingPlayers.map(player => player.baseOverall), 1, 99)}</dd></div>
+          <div><dt>{en ? "Squad OVR" : "OVR do elenco"}</dt><dd>{mean(projectedPlayers.map(player => player.baseOverall), 1, 99)}</dd></div>
+          <div><dt>{en ? "Potential" : "Potencial"}</dt><dd>{mean(projectedPlayers.map(player => player.potential), 1, 99)}</dd></div>
           <div><dt>{en ? "Average age" : "Idade média"}</dt><dd>{mean(projectedPlayers.map(player => player.age))}</dd></div>
         </dl>
         <SquadFinance squad={active} members={visiblePlayers} locale={locale} execute={execute} />
@@ -214,6 +214,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               </select></label>
               <button type="button" className="uiButton uiButtonPrimary" disabled={!selectedPlayer} onClick={() => execute({ type: "assign", slug: selectedPlayer, slot: currentSlot })}>{en ? "Assign" : "Escalar"}</button>
               {active.lineup[currentSlot] && <button type="button" className="uiButton uiButtonSecondary" onClick={() => execute({ type: "assign", slug: active.lineup[currentSlot] })}>{en ? "To reserves" : "Mover à reserva"}</button>}
+              <button type="button" className="uiButton uiButtonSecondary" onClick={() => { setSelectedSlot(undefined); setMoving(undefined); setSelectedPlayer("") }}>{en ? "Add reserve" : "Adicionar reserva"}</button>
             </div>}
             {slotPlayer && position && <div className="scoutInlineForm squadRoleControls">
               <label>FC IQ<select value={plannedRole?.code ?? ""} onChange={event => execute({ type: "role", slug: slotPlayer.slug, code: event.target.value ? Number(event.target.value) : null })}>
