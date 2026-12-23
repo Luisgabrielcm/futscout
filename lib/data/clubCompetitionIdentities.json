@@ -9045,5 +9045,203 @@
       "name": "Championship",
       "country": "Scotland"
     }
+  },
+  {
+    "version": 1,
+    "id": "api-football-88-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "cmtd9cvkm019boguc5jeujodz",
+    "providerLeagueId": 88,
+    "season": 2026,
+    "expectedLocalCountry": "Não informado",
+    "country": {
+      "name": "Netherlands",
+      "code": "NL"
+    },
+    "seasonStart": "2026-08-07",
+    "seasonEnd": "2027-05-23",
+    "observedAt": "2026-12-22T18:02:11.670Z",
+    "evidence": {
+      "leagueHash": "1d2275161fe37f8667435f629408e68025d1d03d2d6271b9b9111335ffcc74c5",
+      "teamsHash": "1d71ac02e735e0bfbe301118fcaff11a6c3e8bd205a6ef53862a14ec6ed61063",
+      "sourceHash": "f4b6a021f0f55309c017587cdabf7fce19ce5dc382b5fffa3d58cffcf3a82206",
+      "sourceParticipantsHash": "29c17b3c8e941921d2186aae6d00051e43c5bac966707d1de53e65a54fd9f5ad",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=88&current=true",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=88&season=2026",
+      "leagueEnvelopeSha256": "f521859c14eeae1ae522307fb745e89a9d7fdd161612d71bb96abc99bc0491b3",
+      "teamsEnvelopeSha256": "04cc3828ef8311e937aece50d978772e89b50edb5009c535b83be16e0e945f09"
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 193,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 194,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 195,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 196,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 197,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 198,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 201,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 202,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 205,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 207,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 209,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 210,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 410,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 413,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 415,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 420,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 426,
+        "country": "Netherlands",
+        "national": false
+      },
+      {
+        "providerTeamId": 427,
+        "country": "Netherlands",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtd9s1l302s1ogucc80xitx1",
+        "slug": "fc-twente",
+        "eaClubId": "1908",
+        "providerTeamId": 415,
+        "providerName": "Twente",
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz"
+      },
+      {
+        "clubId": "02dfeb25-4071-4367-ba0d-062b34fa7420",
+        "slug": "ajax-245",
+        "providerTeamId": 194,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "245"
+      },
+      {
+        "clubId": "04ec6f94-30cc-4538-9a30-f79bf901b66f",
+        "slug": "sc-cambuur-647",
+        "providerTeamId": 420,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "647"
+      },
+      {
+        "clubId": "13cad6d0-1372-4b91-8bd1-f6dd72d46c4e",
+        "slug": "feyenoord-246",
+        "providerTeamId": 209,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "246"
+      },
+      {
+        "clubId": "2bcc2a4f-81ac-4989-965e-54679c669e10",
+        "slug": "psv-247",
+        "providerTeamId": 197,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "247"
+      },
+      {
+        "clubId": "6eef19f6-e171-4366-87c8-0636eae78bf7",
+        "slug": "fc-utrecht-1903",
+        "providerTeamId": 207,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "1903"
+      },
+      {
+        "clubId": "7239a3b3-26a7-4da0-bd16-a3fbe1eee215",
+        "slug": "az-1906",
+        "providerTeamId": 201,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "1906"
+      },
+      {
+        "clubId": "89e97a79-9bb6-4d5b-8019-a13d1b5bb8b9",
+        "slug": "excelsior-1971",
+        "providerTeamId": 196,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "1971"
+      },
+      {
+        "clubId": "9373c955-f00f-42ba-8ff7-de8e001ea448",
+        "slug": "fc-groningen-1915",
+        "providerTeamId": 202,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "1915"
+      },
+      {
+        "clubId": "a59a83ce-145d-478d-aa17-70866cfd0c46",
+        "slug": "ado-den-haag-650",
+        "providerTeamId": 198,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "650"
+      },
+      {
+        "clubId": "eb9529d9-6513-41ad-8555-525c1b3e2fd6",
+        "slug": "n-e-c-nijmegen-1910",
+        "providerTeamId": 413,
+        "expectedCatalogLeagueId": "cmtd9cvkm019boguc5jeujodz",
+        "eaClubId": "1910"
+      }
+    ]
   }
 ]
