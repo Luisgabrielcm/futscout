@@ -8,7 +8,7 @@ import { displayPosition } from "../../lib/i18n/presentation"
 import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
-import { resumeWorkspaceArea, type ScoutContext } from "../../lib/scoutWorkspace"
+import { type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SquadMember } from "../../lib/squadPlanning"
 import { isSquadDeparture } from "../../lib/squadPlanning"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
@@ -55,17 +55,13 @@ export default function SquadsView({ locale, context, requested, players: initia
   const q = params.get("q")?.trim().slice(0, 120)
   if (q) target.set("q", q)
   const href = localizedHref(locale, "/elencos?" + target)
-  const routeInSync = (!active || params.get("squad") === active.id) && !params.has("players")
+  const routeInSync = params.get("context") === context && (!active || params.get("squad") === active.id) && !params.has("players")
   const inSync = !members.loading && !members.error
   useEffect(() => {
     if (favorites.ready && !routeInSync) router.replace(href, { scroll: false })
   }, [favorites.ready, routeInSync, href, router])
-  function navigate(id?: string, nextContext = context) {
-    if (nextContext !== context) {
-      router.push(localizedHref(locale, resumeWorkspaceArea({ ...workspace, context: nextContext }, "/elencos")), { scroll: false })
-      return
-    }
-    const next = new URLSearchParams({ context: nextContext })
+  function navigate(id?: string) {
+    const next = new URLSearchParams({ context })
     if (id) next.set("squad", id)
     router.push(localizedHref(locale, "/elencos?" + next), { scroll: false })
   }
@@ -123,29 +119,28 @@ export default function SquadsView({ locale, context, requested, players: initia
   const selectedRole = plannedRole && FC_IQ_CODES[plannedRole.code]
   return <>
     <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
-      {(["GAME", "REAL"] as const).map(option => <button className="uiButton uiButtonSecondary" type="button" key={option}
-        aria-pressed={context === option} onClick={() => navigate(undefined, option)}>{option === "GAME" ? "EA FC 27" : en ? "Real life" : "Vida real"}</button>)}
+      <button className="uiButton uiButtonSecondary" type="button" aria-pressed="true">EA FC 27</button>
     </nav>
     {!favorites.ready ? <p role="status">{en ? "Loading squads…" : "Carregando elencos…"}</p> : <>
       <div className="squadToolbar">
         {!!squads.length && <label>{en ? "Squad" : "Elenco"}<select value={active?.id ?? ""} onChange={event => navigate(event.target.value)}>
           {squads.map(squad => <option value={squad.id} key={squad.id}>{squad.name}</option>)}
         </select></label>}
-        {workspace.squads.length < SQUAD_LIMIT && <form className="scoutInlineForm" onSubmit={create}>
-          <label className="srOnly" htmlFor="squad-name">{en ? "New squad name" : "Nome do novo elenco"}</label>
+        {workspace.squads.length < SQUAD_LIMIT && <form className="scoutInlineForm squadCreateForm" onSubmit={create}>
+          <label htmlFor="squad-name">{en ? "New squad name" : "Nome do novo elenco"}</label>
           <input id="squad-name" name="name" placeholder={en ? "Squad name" : "Nome do elenco"} required maxLength={64} />
           <button className="uiButton uiButtonPrimary">{en ? "Create squad" : "Criar elenco"}</button>
         </form>}
       </div>
       {active && <>
-        <div className="squadToolbar">
+        <div className="squadToolbar squadTacticsToolbar">
           <h2>{active.name}</h2>
           <label>{en ? "Formation" : "Formação"}<select value={active.formation} onChange={event => execute({ type: "formation", formation: event.target.value as SquadFormation })}>
             {Object.keys(SQUAD_FORMATIONS).map(formation => <option value={formation} key={formation}>{formation.replace(/-wide$/, en ? " · wide" : " · aberto").replace(/-narrow$/, en ? " · narrow" : " · fechado").replace(/-flat$/, en ? " · flat" : " · em linha").replace(/-attack$/, en ? " · attack" : " · ataque").replace(/-defend$/, en ? " · defend" : " · defesa").replace(/-holding$/, en ? " · holding" : " · contenção")}</option>)}
           </select></label>
           <button className="uiButton uiButtonSecondary" type="button" disabled={!inSync || !visiblePlayers.length}
             onClick={() => execute({ type: "arrange", players: visiblePlayers })}>{en ? "Arrange by position" : "Organizar por posição"}</button>
-          <details className="scoutDisclosure"><summary>{en ? "Manage squad" : "Gerenciar elenco"}</summary>
+          <details className="scoutDisclosure"><summary className="uiButton uiButtonSecondary">{en ? "Manage squad" : "Gerenciar elenco"}</summary>
             <form className="scoutInlineForm" key={active.id} onSubmit={event => {
               event.preventDefault()
               const name = new FormData(event.currentTarget).get("name")
