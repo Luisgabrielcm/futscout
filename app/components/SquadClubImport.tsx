@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
+import ClubBadge from "./ClubBadge"
+import type { AssetReference } from "../../lib/assetPipeline"
 import type { Locale } from "../../lib/i18n"
 import type { ScoutContext } from "../../lib/scoutWorkspace"
 import { SQUAD_PLAYER_LIMIT, type SquadCommand } from "../../lib/squadBuilder"
 
-type Club = { slug: string; name: string; count: number }
+type Club = { slug: string; name: string; count: number; asset?: AssetReference | null }
 export default function SquadClubImport({ locale, context, players, execute }: {
   locale: Locale; context: ScoutContext; players: readonly string[]; execute: (command: SquadCommand) => void
 }) {
@@ -66,7 +68,10 @@ export default function SquadClubImport({ locale, context, players, execute }: {
     </form>
     <label className="squadCheckbox"><input type="checkbox" checked={replace} onChange={event => setReplace(event.target.checked)} />{en ? "Replace current roster" : "Substituir elenco atual"}</label>
     <ul className="squadSearchResults" aria-busy={busy}>{clubs.map(club => <li key={club.slug}>
-      <span>{club.name} <small>{club.count} {en ? "players" : "jogadores"}</small></span>
+      <div className="squadImportClubIdentity">
+        <ClubBadge locale={locale} name={club.name} asset={club.asset} size="list" />
+        <span>{club.name} <small>{club.count} {en ? "players" : "jogadores"}</small></span>
+      </div>
       <button type="button" className="uiButton uiButtonSecondary" disabled={busy || club.count === 0} onClick={() => void importClub(club)}>{en ? "Import" : "Importar"}</button>
     </li>)}</ul>
     {pages > 1 && <div className="scoutInlineForm">

@@ -51,6 +51,9 @@
 .squadBenchTarget[aria-disabled="true"] { opacity: .65; border-color: var(--border); }
 .squadPitchSlot[draggable="true"] { cursor: grab; touch-action: pan-y; }
 .squadClubImport { margin-top: 20px; }
+.squadImportClubIdentity { display: flex; align-items: center; gap: 12px; }
+.squadImportClubIdentity > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.squadClubImport .squadSearchResults > li > button { flex-shrink: 0; }
 .squadPicker .squadCheckbox { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
 .squadPicker .squadCheckbox input { width: 18px; height: 18px; min-height: 18px; flex: none; }
 .squadRosterList > li { display: grid; grid-template-columns: minmax(160px, 1fr) auto minmax(200px, 1fr); }
