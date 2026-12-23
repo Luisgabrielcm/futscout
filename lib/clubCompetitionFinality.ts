@@ -81,3 +81,48 @@ export function proveEliteserien2026Final(input: {
     fixtures: { ...input.fixtures as object, results: regular.length, response: regular },
   })
 }
+/** Reviewed regular seasons whose promotion playoff is a separate competition phase. */
+export function proveReviewedRegularSeasonFinal(input: {
+  providerLeagueId: number; season: number; seasonEnd: string; sourceCurrent: boolean;
+  observedAt: Date; teams: unknown; fixtures: unknown; standings: unknown;
+}) {
+  const formats: Record<number, { end: string; teams: number; rounds: number; extra: [number, number, number][] }> = {
+    113: { end: '2026-12-06', teams: 16, rounds: 30, extra: [[1649505,376,2171],[1649506,2171,376],[1653398,2171,2166],[1653399,2166,2171]] },
+    357: { end: '2026-11-07', teams: 10, rounds: 36, extra: [[1648307,3844,3850]] },
+  }
+  const format = formats[input.providerLeagueId]
+  if (!format || input.season !== 2026 || input.seasonEnd !== format.end || input.sourceCurrent !== false ||
+      input.observedAt.toISOString().slice(0,10) <= format.end) return false
+  const groups = (clubSourceResponse(input.standings)[0] as {league:{standings:Standing[][]}}).league.standings
+  const fixtures = clubSourceResponse(input.fixtures) as (Fixture & {fixture:Fixture['fixture'] & {id:number};league:{round:string}})[]
+  if (groups.length !== 1 || groups[0].length !== format.teams || new Set(fixtures.map(m=>m.fixture.id)).size !== fixtures.length) return false
+  const ids = new Set(groups[0].map(r=>r.team.id))
+  if (ids.size !== format.teams) return false
+  const sourceIds = new Set((clubSourceResponse(input.teams) as {team:{id:number}}[]).map(r=>r.team.id))
+  const expectedSource = new Set([...ids,...format.extra.flatMap(([,h,a])=>[h,a])])
+  if (sourceIds.size!==expectedSource.size || [...expectedSource].some(id=>!sourceIds.has(id))) return false
+  const regular = fixtures.filter(m=>/^Regular Season - \d+$/.test(m.league.round))
+  const extra = fixtures.filter(m=>!regular.includes(m))
+  if (regular.length !== format.teams*format.rounds/2 || extra.length !== format.extra.length ||
+      extra.some(m=>!format.extra.some(([id,h,a])=>id===m.fixture.id&&h===m.teams.home.id&&a===m.teams.away.id)) ||
+      fixtures.some(m=>m.fixture.status.short!=='FT'||!Number.isFinite(Date.parse(m.fixture.date))||Date.parse(m.fixture.date)>=input.observedAt.getTime())) return false
+  const pairs = new Map<string,number>(),rounds = new Map<string,number>()
+  for (const m of regular) {
+    const h=m.teams.home.id,a=m.teams.away.id,n=Number(m.league.round.split(' - ')[1])
+    if(!ids.has(h)||!ids.has(a)||h===a||n<1||n>format.rounds)return false
+    const pair=h+':'+a;pairs.set(pair,(pairs.get(pair)??0)+1)
+    for(const id of [h,a]){const key=n+':'+id;rounds.set(key,(rounds.get(key)??0)+1)}
+  }
+  if(pairs.size!==format.teams*(format.teams-1)||[...pairs.values()].some(n=>n!==format.rounds/(format.teams-1)/2)||
+      rounds.size!==format.teams*format.rounds||[...rounds.values()].some(n=>n!==1))return false
+  return groups[0].every(row=>{
+    let win=0,draw=0,lose=0,gf=0,ga=0
+    for(const m of regular.filter(m=>m.teams.home.id===row.team.id||m.teams.away.id===row.team.id)){
+      const home=m.teams.home.id===row.team.id,g=home?m.goals.home:m.goals.away,a=home?m.goals.away:m.goals.home
+      if(!Number.isSafeInteger(g)||!Number.isSafeInteger(a)||g<0||a<0)return false
+      gf+=g;ga+=a;if(g>a)win++;else if(g<a)lose++;else draw++
+    }
+    return row.all.played===format.rounds&&row.all.win===win&&row.all.draw===draw&&row.all.lose===lose&&
+      row.all.goals.for===gf&&row.all.goals.against===ga&&row.goalsDiff===gf-ga&&row.points===3*win+draw
+  })
+}
