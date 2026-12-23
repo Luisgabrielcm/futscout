@@ -7,7 +7,7 @@ import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
-import type { ScoutContext } from "../../lib/scoutWorkspace"
+import { resumeWorkspaceArea, type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SelectedPlayer } from "../../types/playerSelection"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
@@ -49,6 +49,10 @@ export default function SquadsView({ locale, context, requested, players, result
     if (favorites.ready && !inSync) router.replace(href, { scroll: false })
   }, [favorites.ready, inSync, href, router])
   function navigate(id?: string, nextContext = context) {
+    if (nextContext !== context) {
+      router.push(localizedHref(locale, resumeWorkspaceArea({ ...workspace, context: nextContext }, "/elencos")), { scroll: false })
+      return
+    }
     const next = new URLSearchParams({ context: nextContext })
     if (id) next.set("squad", id)
     router.push(localizedHref(locale, "/elencos?" + next), { scroll: false })
