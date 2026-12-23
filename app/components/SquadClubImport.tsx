@@ -47,7 +47,8 @@ export default function SquadClubImport({ locale, context, players, execute }: {
         setMessage(en ? "Choose replacement or free up roster spaces." : "Escolha substituir ou libere vagas no elenco.")
         return
       }
-      execute({ type: "club", club: data.club, players: data.players, replace })
+      execute({ type: "club", club: data.club, players: data.players, replace, setup: data.setup, candidates: data.candidates })
+      document.querySelector(".squadPitch")?.scrollIntoView({ behavior: "smooth", block: "start" })
       setMessage((en ? "Imported players: " : "Jogadores importados: ") + data.total)
     } catch { if (!controller.signal.aborted) setMessage(en ? "Could not import the complete roster. Try again." : "Não foi possível importar o elenco completo. Tente novamente.") }
     finally { if (!controller.signal.aborted) setBusy(false) }

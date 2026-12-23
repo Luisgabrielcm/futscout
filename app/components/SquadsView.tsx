@@ -5,9 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
-import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
-import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
-import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
+import { playerProfileHref } from "../../lib/connectedNavigation"
+import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
 import { type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SquadMember } from "../../lib/squadPlanning"
 import { isSquadDeparture } from "../../lib/squadPlanning"
@@ -22,7 +21,7 @@ import PlayerActions from "./PlayerActions"
 import { useSquadMembers } from "./useSquadMembers"
 import SquadClubImport from "./SquadClubImport"
 import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
-import FcIqRoleLinks from "./FcIqRoleLinks"
+import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
 
 type Result = { slug: string; name: string; position: string; baseOverall: number; club: string | null }
 
@@ -40,6 +39,8 @@ export default function SquadsView({ locale, context, requested, players: initia
   const players = members.players
   const [selectedSlot, setSelectedSlot] = useState<{ key: string; id: string }>()
   const [selectedPlayer, setSelectedPlayer] = useState("")
+  const [inspectedSlug, setInspectedSlug] = useState("")
+  const [inspectedPosition, setInspectedPosition] = useState("")
   const [message, setMessage] = useState("")
   const [moving, setMoving] = useState<{ key: string; slug: string }>()
   const searchInput = useRef<HTMLInputElement>(null)
@@ -69,6 +70,8 @@ export default function SquadsView({ locale, context, requested, players: initia
     if (!active) return
     scoutWorkspace.updateSquad(active.id, command)
     if (["assign", "arrange", "formation", "club", "plan"].includes(command.type)) setMoving(undefined)
+    if (command.type === "plan" && ["SELL", "LOAN_OUT"].includes(command.plan.kind)) setSelectedSlot(undefined)
+    if (command.type === "club") { setSelectedSlot(undefined); setInspectedSlug(""); setInspectedPosition("") }
     setMessage(scoutWorkspace.isPersistent() ? (en ? "Squad saved." : "Elenco salvo.") :
       (en ? "Saved for this session. Browser storage is unavailable." : "Salvo nesta sessão. O armazenamento do navegador está indisponível."))
   }
@@ -93,11 +96,17 @@ export default function SquadsView({ locale, context, requested, players: initia
   function chooseSlot(slot: string) {
     setSelectedSlot({ key: selectionKey, id: slot })
     setSelectedPlayer(active?.lineup[slot] ?? "")
+    setInspectedSlug(active?.lineup[slot] ?? "")
+    setInspectedPosition("")
   }
   function moveTo(slot?: string, slug = movingSlug) {
     if (!active || !slug || !active.players.includes(slug)) return
     execute({ type: "assign", slug, slot })
     setMoving(undefined)
+    setSelectedSlot(slot ? { key: selectionKey, id: slot } : undefined)
+    setInspectedSlug(slug)
+    setInspectedPosition("")
+    setSelectedPlayer(slug)
   }
   function dropPlayer(event: React.DragEvent, slot?: string) {
     event.preventDefault()
@@ -112,11 +121,20 @@ export default function SquadsView({ locale, context, requested, players: initia
     const valid = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value) && value >= minimum && value <= maximum)
     return valid.length ? (valid.reduce((sum, value) => sum + value, 0) / valid.length).toLocaleString(en ? "en-GB" : "pt-BR", { maximumFractionDigits: 1 }) : "—"
   }
-  const position = active && currentSlot ? squadSlots(active.formation).flat().find(slot => slot.id === currentSlot)?.position : undefined
+  const targetPosition = active && currentSlot ? squadSlots(active.formation).flat().find(slot => slot.id === currentSlot)?.position : undefined
   const slotPlayer = active && currentSlot ? bySlug.get(active.lineup[currentSlot]) : undefined
+  const inspected = slotPlayer ?? (active?.players.includes(inspectedSlug) ? bySlug.get(inspectedSlug) : undefined)
+  const eligiblePositions = inspected ? [...new Set([inspected.position, inspected.secondaryPosition, ...(inspected.secondaryPositions ?? [])].filter(Boolean))] as string[] : []
+  const position = targetPosition ?? (eligiblePositions.includes(inspectedPosition) ? inspectedPosition : inspected?.position)
   const roleOptions = position ? squadRoleOptions(position) : []
-  const plannedRole = slotPlayer && active?.roles?.[slotPlayer.slug]
-  const selectedRole = plannedRole && FC_IQ_CODES[plannedRole.code]
+  const plannedRole = inspected && active?.roles?.[inspected.slug]
+  const selectedRoleCode = inspected && position ? plannedRole && FC_IQ_CODES[plannedRole.code]?.position === position ? plannedRole.code : preferredSquadRole(inspected,position) : undefined
+  const selectedRole = selectedRoleCode === undefined ? undefined : FC_IQ_CODES[selectedRoleCode]
+  const reserves = active?.players.filter(slug => !starters.includes(slug) && !isSquadDeparture(active,slug)) ?? []
+  const nativeCurrent = active?.lineupSource?.kind === "NATIVE" && Object.values(active.lineup).length === 11 && Object.values(active.lineup).every(slug => bySlug.get(slug)?.eaAvailability?.available && bySlug.get(slug)?.eaAvailability?.version === active.lineupSource?.version)
+  const departures = active?.players.filter(slug => isSquadDeparture(active,slug)) ?? []
+  const editPlayer = () => document.querySelector('.squadPicker')?.scrollIntoView({behavior:'smooth',block:'start'})
+  function inspectReserve(slug: string) { setSelectedSlot(undefined); setSelectedPlayer(''); setInspectedSlug(slug); setInspectedPosition(''); setMoving(active&&!isSquadDeparture(active,slug)?{key:selectionKey,slug}:undefined) }
   return <>
     <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
       <button className="uiButton uiButtonSecondary" type="button" aria-pressed="true">EA FC 27</button>
@@ -175,14 +193,15 @@ export default function SquadsView({ locale, context, requested, players: initia
           <button type="button" className="uiButton uiButtonSecondary" onClick={() => setMoving(undefined)}>{en ? "Cancel" : "Cancelar"}</button>
         </div>}
         <div className="squadBuilderGrid" aria-busy={!inSync}>
+          <div className="squadTeamColumn">
+          {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Suggested lineup" : "Escalação sugerida"}</small>}
+          {nativeCurrent && <small className="squadLineupSource">{en ? "EA FC starters" : "Titulares EA FC"}</small>}
           <section className="squadPitch" aria-label={en ? "Starting lineup" : "Escalação titular"}>
             {squadSlots(active.formation).map((row, index) => <div className="squadPitchRow" key={index}>
               {row.map(slot => {
                 const slug = active.lineup[slot.id]
                 const player = bySlug.get(slug)
-                const role = slug && active.roles?.[slug] ? FC_IQ_CODES[active.roles[slug].code] : undefined
-                const nativeRole = role && player?.fcIq?.roles.find(item => item.name === role.name && item.position === slot.position)
-                return <article key={slot.id} className="squadPitchSlot" data-selected={slot.id === currentSlot || slug === movingSlug}
+                return <article key={slot.id} className="squadPitchSlot" data-player-slug={slug} data-selected={slot.id === currentSlot || slug === movingSlug}
                   draggable={!!player} onDragStart={event => { if (slug) { event.dataTransfer.setData("application/x-futscout-player", slug); event.dataTransfer.setData("text/plain", slug); event.dataTransfer.effectAllowed = "move" } }}
                   onDragOver={event => event.preventDefault()} onDrop={event => dropPlayer(event, slot.id)}>
                   <button type="button" className="squadSlotButton" aria-pressed={slot.id === currentSlot}
@@ -197,16 +216,20 @@ export default function SquadsView({ locale, context, requested, players: initia
                   {player ? <Link href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link>
                     : slug ? <span>{en ? "Unavailable" : "Indisponível"}</span> : null}
                   {player && !fitsSquadPosition(player, slot.position) && <span className="squadMismatch">{en ? "Out of position" : "Fora de posição"}</span>}
-                  {role && role.position === slot.position && <small className="squadRoleBadge">{nativeRole
-                    ? <FcIqRoleLinks role={nativeRole} locale={locale} context={context} />
-                    : <Link prefetch={false} href={relatedPlayersHref(locale, { membershipContext: context, position: parsePlayerCatalogParams({ position: slot.position }).position,
-                      fcIq: active.roles![slug].code, fcIqLevel: "normal" })}>{en ? englishFcIqRole(role.name, slot.position) : role.name}</Link>}</small>}
+                  {player && <SquadRoleBadge player={player} position={slot.position} code={active.roles?.[slug]?.code} locale={locale} />}
+                  {player && slot.id === currentSlot && <button className="squadEditPlayer" type="button" onClick={editPlayer}>{en?'Edit':'Editar'}</button>}
                 </article>
               })}
             </div>)}
           </section>
+          <section className="squadReserves" aria-label={en?'Reserves':'Reservas'}><h3>{en?'Reserves':'Reservas'} <small>{reserves.length}</small></h3>
+            <button type="button" className="uiButton uiButtonSecondary squadBenchTarget" aria-disabled={!movingSlug} onClick={()=>moveTo()} onDragOver={event=>event.preventDefault()} onDrop={event=>dropPlayer(event)}>{en?'Move to reserves':'Mover para reservas'}</button>
+            <div className="squadReserveGrid">{reserves.map(slug=><SquadRosterCard key={slug} player={bySlug.get(slug)} slug={slug} locale={locale} code={active.roles?.[slug]?.code} selected={inspectedSlug===slug} inspect={()=>inspectReserve(slug)} edit={editPlayer} />)}</div>
+          </section>
+          {departures.length>0&&<details className="scoutDisclosure squadDepartures"><summary>{en?'Planned departures':'Saídas planejadas'} ({departures.length})</summary><div className="squadReserveGrid">{departures.map(slug=><SquadRosterCard key={slug} player={bySlug.get(slug)} slug={slug} locale={locale} code={active.roles?.[slug]?.code} selected={inspectedSlug===slug} departure inspect={()=>inspectReserve(slug)} edit={editPlayer} />)}</div></details>}
+          </div>
           <section className="squadPicker" aria-label={en ? "Choose players" : "Escolher jogadores"}>
-            <h3>{position ? displayPosition(position, locale) : en ? "Add players" : "Adicionar jogadores"}</h3>
+            <h3>{inspected?.name ?? (targetPosition ? displayPosition(targetPosition, locale) : en ? "Add players" : "Adicionar jogadores")}</h3>
             {currentSlot && <div className="scoutInlineForm">
               <label>{en ? "Squad player" : "Jogador do elenco"}<select value={selectedPlayer} onChange={event => setSelectedPlayer(event.target.value)}>
                 <option value="">{en ? "Select" : "Selecionar"}</option>
@@ -216,15 +239,21 @@ export default function SquadsView({ locale, context, requested, players: initia
               {active.lineup[currentSlot] && <button type="button" className="uiButton uiButtonSecondary" onClick={() => execute({ type: "assign", slug: active.lineup[currentSlot] })}>{en ? "To reserves" : "Mover à reserva"}</button>}
               <button type="button" className="uiButton uiButtonSecondary" onClick={() => { setSelectedSlot(undefined); setMoving(undefined); setSelectedPlayer("") }}>{en ? "Add reserve" : "Adicionar reserva"}</button>
             </div>}
-            {slotPlayer && position && <div className="scoutInlineForm squadRoleControls">
-              <label>FC IQ<select value={plannedRole?.code ?? ""} onChange={event => execute({ type: "role", slug: slotPlayer.slug, code: event.target.value ? Number(event.target.value) : null })}>
-                <option value="">—</option>
-                {roleOptions.map(role => <option key={role.code} value={role.code}>{en ? englishFcIqRole(role.name, position) : role.name}{slotPlayer.fcIq?.roles.find(item => item.name === role.name && item.position === position)?.familiarity ?? ""}</option>)}
-              </select></label>
-              {selectedRole && <label>{en ? "Focus" : "Foco"}<select value={plannedRole.focus ?? ""} onChange={event => execute({ type: "role", slug: slotPlayer.slug, code: plannedRole.code, focus: event.target.value || undefined })}>
-                <option value="">—</option>{selectedRole.availableFocuses?.map(focus => <option key={focus} value={focus}>{en ? englishFcIqFocus(focus) : focus}</option>)}
-              </select></label>}
-            </div>}
+            {inspected && position && <>
+              <div className="scoutInlineForm squadRoleControls">
+                {!targetPosition && <label>{en?'Position':'Posição'}<select value={position} onChange={event=>setInspectedPosition(event.target.value)}>{eligiblePositions.map(value=><option key={value} value={value}>{displayPosition(value,locale)}</option>)}</select></label>}
+                <label>FC IQ<select value={selectedRoleCode ?? ''} onChange={event=>execute({type:'role',slug:inspected.slug,code:event.target.value?Number(event.target.value):null})}>
+                  <option value="">—</option>{roleOptions.map(role=><option key={role.code} value={role.code}>{en?englishFcIqRole(role.name,position):role.name}{nativeSquadRole(inspected,role.name,position)?.familiarity??''}</option>)}
+                </select></label>
+                {selectedRole && selectedRoleCode!==undefined && <label>{en?'Focus':'Foco'}<select value={plannedRole?.code===selectedRoleCode?plannedRole.focus??'':''} onChange={event=>execute({type:'role',slug:inspected.slug,code:selectedRoleCode,focus:event.target.value||undefined})}><option value="">—</option>{selectedRole.availableFocuses?.map(focus=><option key={focus} value={focus}>{en?englishFcIqFocus(focus):focus}</option>)}</select></label>}
+              </div>
+              <div className="squadInspectedEconomics"><span>OVR {inspected.baseOverall}</span><span>{inspected.market?formatCompactCurrency(inspected.market.amount,locale,inspected.market.currency):'—'}</span><span>{inspected.weeklyWage?formatCompactCurrency(inspected.weeklyWage.amount,locale,inspected.weeklyWage.currency):'—'}</span></div>
+              <PlayerActions locale={locale} slug={inspected.slug} name={inspected.name} showLists={false} />
+              <div className="scoutInlineForm"><Link className="uiButton uiButtonSecondary" href={compareHref(locale,[inspected.slug],{context})} prefetch={false}>{en?'Find replacement':'Buscar substituto'}</Link>
+                <button type="button" className="uiButton uiButtonSecondary" onClick={()=>{execute({type:'remove',slug:inspected.slug});setInspectedSlug('')}}>{en?'Remove':'Remover'}</button>
+              </div>
+              <SquadPlayerPlan key={active.id+inspected.slug+JSON.stringify(active.plans?.[inspected.slug]??{})} slug={inspected.slug} plan={active.plans?.[inspected.slug]} locale={locale} currency={active.budget?.currency} execute={execute} />
+            </>}
             <form className="scoutInlineForm" onSubmit={search}>
               <label className="srOnly" htmlFor="squad-search">{en ? "Player, club or nationality" : "Jogador, clube ou nacionalidade"}</label>
               <input ref={searchInput} id="squad-search" name="q" type="search" defaultValue={q ?? ""} minLength={2} maxLength={120} placeholder={en ? "Player, club or nationality" : "Jogador, clube ou nacionalidade"} />
@@ -244,31 +273,7 @@ export default function SquadsView({ locale, context, requested, players: initia
             <SquadClubImport key={active.id} locale={locale} context={context} players={active.players} execute={execute} />
           </section>
         </div>
-        <section className="squadRoster"><h3>{en ? "Players" : "Jogadores"}</h3>
-          {!active.players.length && <p>{en ? "Empty squad" : "Elenco vazio"}</p>}
-          {!inSync && <p role="status">{members.error ? en ? "Could not update players." : "Não foi possível atualizar os jogadores." : en ? "Updating players…" : "Atualizando jogadores…"}
-            {members.error && <button type="button" className="uiButton uiButtonSecondary" onClick={members.retry}>{en ? "Try again" : "Tentar novamente"}</button>}
-          </p>}
-          <button type="button" className="uiButton uiButtonSecondary squadBenchTarget" aria-disabled={!movingSlug} onClick={() => moveTo()}
-            onDragOver={event => event.preventDefault()} onDrop={event => dropPlayer(event)}>{en ? "Move to reserves" : "Mover para reservas"}</button>
-          <ul className="squadRosterList">{active.players.map(slug => {
-            const player = bySlug.get(slug)
-            return <li key={slug}>
-              <div className="squadRosterIdentity">{player && <PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" />}
-                <div>{player ? <Link prefetch={false} href={playerProfileHref(locale, slug, undefined, context === "REAL" ? "real" : "ea")}>{player.name}</Link> : <span>{slug}</span>}
-                  <small>{player ? [displayPosition(player.position, locale), player.club, isSquadDeparture(active, slug) ? (en ? "Planned departure" : "Saída planejada") : starters.includes(slug) ? (en ? "Starter" : "Titular") : (en ? "Reserve" : "Reserva")].filter(Boolean).join(" · ") : members.loading ? (en ? "Loading…" : "Carregando…") : en ? "Unavailable" : "Indisponível"}</small></div>
-              </div>
-              {player && <div className="squadRosterValues"><span>OVR {player.baseOverall}</span><span>{player.market ? formatCompactCurrency(player.market.amount, locale, player.market.currency) : "—"}</span><span title={en ? "Weekly wage" : "Salário semanal"}>{player.weeklyWage ? formatCompactCurrency(player.weeklyWage.amount, locale, player.weeklyWage.currency) : "—"}</span></div>}
-              <div>{player && <PlayerActions locale={locale} slug={slug} name={player.name} showLists={false} />}
-                {player && <div className="squadRosterTools">
-                  <button type="button" className="uiButton uiButtonSecondary" disabled={isSquadDeparture(active, slug)} onClick={() => { setMoving({ key: selectionKey, slug }); document.querySelector(".squadPitch")?.scrollIntoView({ behavior: "smooth", block: "center" }) }}>{en ? "Move" : "Mover"}</button>
-                  <Link className="uiButton uiButtonSecondary" href={compareHref(locale, [slug], { context })} prefetch={false}>{en ? "Find replacement" : "Buscar substituto"}</Link>
-                </div>}
-                <SquadPlayerPlan key={active.id + slug + JSON.stringify(active.plans?.[slug] ?? {})} slug={slug} plan={active.plans?.[slug]} locale={locale} currency={active.budget?.currency} execute={execute} />
-                <button type="button" className="uiButton uiButtonSecondary" onClick={() => execute({ type: "remove", slug })}>{en ? "Remove" : "Remover"}</button></div>
-            </li>
-          })}</ul>
-        </section>
+        {!inSync && <p role="status">{members.error?(en?'Could not update players.':'Não foi possível atualizar os jogadores.'):(en?'Updating players…':'Atualizando jogadores…')}{members.error&&<button type="button" className="uiButton uiButtonSecondary" onClick={members.retry}>{en?'Try again':'Tentar novamente'}</button>}</p>}
         {!scoutWorkspace.isPersistent() && <p role="status">{en ? "Saved for this session. Browser storage is unavailable." : "Salvo nesta sessão. O armazenamento do navegador está indisponível."}</p>}
       </>}
       <p className="srOnly" role="status">{message}</p>
