@@ -17,6 +17,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     where: { slug },
     select: {
       id: true,
+      apiFootballId: true,
       externalId: true,
       eaImportVisibility: true,
       slug: true,
