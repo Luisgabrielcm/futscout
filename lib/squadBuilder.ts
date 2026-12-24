@@ -34,6 +34,8 @@ export const SQUAD_FORMATIONS = {
   "5-4-1": [["ATA"], ["ME", "MC", "MC", "MD"], ["LE", "ZAG", "ZAG", "ZAG", "LD"], ["GOL"]],
 } as const
 export type SquadFormation = keyof typeof SQUAD_FORMATIONS
+export type SquadLineupSource = { kind: "NATIVE" | "SUGGESTED" | "CUSTOM"; version?: string; sourceSha256?: string; clubEaId?: string }
+export type SquadSetup = { formation: SquadFormation; lineup: Record<string, string>; source: SquadLineupSource }
 export type Squad = {
   id: string
   name: string
@@ -45,9 +47,10 @@ export type Squad = {
   plans?: Record<string, SquadPlan>
   budget?: SquadMoney | null
   wageBudget?: SquadMoney | null
+  lineupSource?: SquadLineupSource
   sourceClub?: { slug: string; name: string }
 }
-export type SquadPlayer = { slug: string; position: string; secondaryPosition?: string | null; secondaryPositions?: string[] }
+export type SquadPlayer = { slug: string; position: string; secondaryPosition?: string | null; secondaryPositions?: string[]; baseOverall?: number; fcIq?: import("./fcIq").FcIqView }
 export type SquadCommand =
   | { type: "add"; slug: string; slot?: string }
   | { type: "remove"; slug: string }
@@ -56,7 +59,7 @@ export type SquadCommand =
   | { type: "rename"; name: string }
   | { type: "import"; players: string[] }
   | { type: "arrange"; players: SquadPlayer[] }
-  | { type: "club"; players: string[]; club: { slug: string; name: string }; replace: boolean }
+  | { type: "club"; players: string[]; club: { slug: string; name: string }; replace: boolean; setup?: SquadSetup; candidates?: SquadPlayer[] }
   | { type: "plan"; slug: string; plan: SquadPlan }
   | { type: "budget"; budget: SquadMoney | null; wageBudget: SquadMoney | null }
   | { type: "role"; slug: string; code: number | null; focus?: string }
@@ -98,6 +101,7 @@ export function parseSquads(input: unknown): Squad[] {
       }
     }
     squads.push({ id: value.id, name: squadName(value.name), context: value.context === "REAL" ? "REAL" : "GAME", formation, players, lineup,
+      ...(value.lineupSource && ["NATIVE", "SUGGESTED", "CUSTOM"].includes(value.lineupSource.kind) ? { lineupSource: { kind: value.lineupSource.kind, ...(typeof value.lineupSource.version === "string" ? { version: value.lineupSource.version.slice(0, 12) } : {}), ...(/^[a-f0-9]{64}$/.test(value.lineupSource.sourceSha256) ? { sourceSha256: value.lineupSource.sourceSha256 } : {}), ...(/^\d{1,12}$/.test(value.lineupSource.clubEaId) ? { clubEaId: value.lineupSource.clubEaId } : {}) } } : {}),
       roles, plans: parseSquadPlans(value.plans, players), budget: parseSquadMoney(value.budget), wageBudget: parseSquadMoney(value.wageBudget),
       ...(isPlayerSlug(value.sourceClub?.slug) && squadName(value.sourceClub?.name) ? { sourceClub: { slug: value.sourceClub.slug, name: squadName(value.sourceClub.name) } } : {}),
     })
@@ -127,14 +131,15 @@ function reconcileRoles(squad: Squad): Squad {
 
 // Only registered positions participate. A maximum matching avoids consuming a
 // versatile player before a teammate who can fill just one vacant position.
-export function arrangeSquad(squad: Squad, players: readonly SquadPlayer[]) {
+export function arrangeSquad(squad: Squad, players: readonly SquadPlayer[], preserve = false) {
   const available = players.filter(player => squad.players.includes(player.slug) && !["SELL", "LOAN_OUT"].includes(squad.plans?.[player.slug]?.kind ?? "KEEP"))
   const slots = squadSlots(squad.formation).flat()
-  const assigned = new Map<string, string>()
-  const occupants = new Map<string, string>()
+  const locked = new Set(preserve ? Object.keys(squad.lineup) : [])
+  const assigned = new Map<string, string>(preserve ? Object.entries(squad.lineup).map(([slot, slug]) => [slug, slot]) : [])
+  const occupants = new Map<string, string>(preserve ? Object.entries(squad.lineup) : [])
   function place(player: SquadPlayer, visited: Set<string>): boolean {
     for (const slot of slots) {
-      if (visited.has(slot.id) || !fitsSquadPosition(player, slot.position)) continue
+      if (locked.has(slot.id) || visited.has(slot.id) || !fitsSquadPosition(player, slot.position)) continue
       visited.add(slot.id)
       const previous = occupants.get(slot.id)
       const teammate = available.find(item => item.slug === previous)
@@ -146,8 +151,8 @@ export function arrangeSquad(squad: Squad, players: readonly SquadPlayer[]) {
     }
     return false
   }
-  for (const player of available) place(player, new Set())
-  return reconcileRoles({ ...squad, lineup: Object.fromEntries([...assigned].map(([slug, slot]) => [slot, slug])) })
+  for (const player of available) if (!assigned.has(player.slug)) place(player, new Set())
+  return reconcileRoles({ ...squad, lineupSource: { kind: preserve ? "CUSTOM" : "SUGGESTED" }, lineup: Object.fromEntries([...assigned].map(([slug, slot]) => [slot, slug])) })
 }
 
 // Shared command boundary for UI and future Scout IA proposals. It never writes
@@ -159,14 +164,24 @@ export function updateSquad(squad: Squad, command: SquadCommand): Squad {
     const normalized = normalizePlayerSlugs(command.players, SQUAD_PLAYER_LIMIT + 1)
     const players = command.replace ? normalized : normalizePlayerSlugs([...next.players, ...normalized], SQUAD_PLAYER_LIMIT + 1)
     if (players.length > SQUAD_PLAYER_LIMIT || !isPlayerSlug(command.club.slug) || !squadName(command.club.name)) return squad
-    return { ...next, players, sourceClub: { slug: command.club.slug, name: squadName(command.club.name) },
+    const imported = { ...next, players, sourceClub: { slug: command.club.slug, name: squadName(command.club.name) },
       ...(command.replace ? { lineup: {}, roles: {}, plans: {} } : {}) }
+    if (!command.replace && Object.keys(next.lineup).length) return command.candidates ? arrangeSquad(imported, command.candidates, true) : imported
+    const setup = command.setup
+    if (setup && Object.hasOwn(SQUAD_FORMATIONS, setup.formation)) {
+      const slots = new Set(squadSlots(setup.formation).flat().map(slot => slot.id))
+      const entries = Object.entries(setup.lineup)
+      if (entries.length === 11 && new Set(entries.map(([, slug]) => slug)).size === 11 && entries.every(([slot, slug]) => slots.has(slot) && players.includes(slug)))
+        return reconcileRoles({ ...imported, formation: setup.formation, lineup: { ...setup.lineup }, lineupSource: { ...setup.source } })
+    }
+    return command.candidates ? suggestSquad(imported, command.candidates) : imported
   }
   if (command.type === "rename") return { ...next, name: squadName(command.name) || squad.name }
   if (command.type === "formation") {
     if (!Object.hasOwn(SQUAD_FORMATIONS, command.formation)) return squad
     const oldSlots = squadSlots(squad.formation).flat()
     const old = oldSlots.map(slot => ({ position: slot.position, slug: squad.lineup[slot.id] }))
+    next.lineupSource = { kind: "CUSTOM" }
     next.formation = command.formation
     next.lineup = {}
     for (const slot of squadSlots(next.formation).flat()) {
@@ -182,7 +197,7 @@ export function updateSquad(squad: Squad, command: SquadCommand): Squad {
     if (!next.players.includes(command.slug)) return squad
     const plans = parseSquadPlans({ [command.slug]: command.plan }, [command.slug])
     if (!plans[command.slug]) return squad
-    if (["SELL", "LOAN_OUT"].includes(plans[command.slug].kind)) next.lineup = Object.fromEntries(Object.entries(next.lineup).filter(([, slug]) => slug !== command.slug))
+    if (["SELL", "LOAN_OUT"].includes(plans[command.slug].kind)) { next.lineupSource = { kind: "CUSTOM" }; next.lineup = Object.fromEntries(Object.entries(next.lineup).filter(([, slug]) => slug !== command.slug)) }
     return { ...next, plans: { ...next.plans, ...plans } }
   }
   if (command.type === "role") {
@@ -191,11 +206,12 @@ export function updateSquad(squad: Squad, command: SquadCommand): Squad {
     if (command.code === null) { delete roles[command.slug]; return { ...next, roles } }
     const definition = FC_IQ_CODES[command.code]
     const slot = squadSlots(next.formation).flat().find(item => next.lineup[item.id] === command.slug)
-    if (!definition || !slot || definition.position !== slot.position || command.focus !== undefined && !definition.availableFocuses?.includes(command.focus)) return squad
+    if (!definition || slot && definition.position !== slot.position || command.focus !== undefined && !definition.availableFocuses?.includes(command.focus)) return squad
     roles[command.slug] = { code: command.code, ...(command.focus ? { focus: command.focus } : {}) }
     return { ...next, roles }
   }
   if (command.type === "remove") {
+    if (Object.values(next.lineup).includes(command.slug)) next.lineupSource = { kind: "CUSTOM" }
     const plans = { ...next.plans }, roles = { ...next.roles }
     delete plans[command.slug]; delete roles[command.slug]
     return { ...next, plans, roles, players: next.players.filter(slug => slug !== command.slug),
@@ -208,6 +224,7 @@ export function updateSquad(squad: Squad, command: SquadCommand): Squad {
   if (!next.players.includes(command.slug) || ["SELL", "LOAN_OUT"].includes(next.plans?.[command.slug]?.kind ?? "KEEP")) return squad
   if (command.slot !== undefined && !squadSlots(next.formation).flat().some(slot => slot.id === command.slot)) return squad
   if (command.type === "assign" || command.slot !== undefined) {
+    next.lineupSource = { kind: "CUSTOM" }
     const previousSlot = Object.keys(next.lineup).find(key => next.lineup[key] === command.slug)
     const displaced = command.slot ? next.lineup[command.slot] : undefined
     if (previousSlot) delete next.lineup[previousSlot]
@@ -215,4 +232,20 @@ export function updateSquad(squad: Squad, command: SquadCommand): Squad {
     if (previousSlot && displaced && displaced !== command.slug) next.lineup[previousSlot] = displaced
   }
   return reconcileRoles(next)
+}
+
+export function preferredSquadRole(player: SquadPlayer, position: string) {
+  const native = [...(player.fcIq?.roles ?? [])].filter(role => role.position === position).sort((a,b) => b.familiarity.length - a.familiarity.length || a.code - b.code)
+  return native[0]?.code ?? squadRoleOptions(position)[0]?.code
+}
+export function suggestSquad(squad: Squad, players: readonly SquadPlayer[]) {
+  const ranked = [...players].sort((a,b) => (b.baseOverall ?? 0) - (a.baseOverall ?? 0) || a.slug.localeCompare(b.slug))
+  let best = squad, score = -1
+  const bySlug = new Map(ranked.map(player => [player.slug, player]))
+  for (const formation of [squad.formation, ...Object.keys(SQUAD_FORMATIONS).filter(key => key !== squad.formation) as SquadFormation[]]) {
+    const trial = arrangeSquad({ ...squad, formation, lineup: {}, roles: {} }, ranked)
+    const value = Object.keys(trial.lineup).length * 1_000_000 + Object.values(trial.lineup).reduce((sum, slug) => sum + (bySlug.get(slug)?.baseOverall ?? 0),0) * 100
+    if (value > score) { best = trial; score = value }
+  }
+  return best
 }

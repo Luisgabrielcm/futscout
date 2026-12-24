@@ -122,7 +122,7 @@ export async function getClubRoster(clubId: string, locale: "pt" | "en" = "pt", 
     void _birth
     void _club
     const market = readEconomicMarketValue(row)
-    return [{ ...fields, ...readFutscoutPotential(row), ...market, ...(selected ? {
+    return [{ ...fields, ...readFutscoutPotential(row), ...market, ...(selection ? { nativeIdentityVerified: !!selected } : {}), ...(selected ? {
       clubShirtNumber: selectedClubShirt(selected.club, club?.externalId),
       gameMarketReference: publishedGameMarketReference(selected, market.marketValueReadState, locale),
       officialOverall: selected.overall ?? row.officialOverall, position: selected.position ?? row.position,

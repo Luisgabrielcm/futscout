@@ -80,3 +80,21 @@
   .squadRosterValues { justify-content: flex-start; }
   .squadFinance .squadMetrics { gap: 18px; }
 }
+.squadTeamColumn { min-width: 0; }
+.squadLineupSource { display: block; margin-bottom: 10px; color: var(--beige-light); font-size: 12px; }
+.squadReserves { margin-top: 20px; }
+.squadReserves h3 { margin: 0; }
+.squadReserves h3 small { font-size: 13px; color: var(--gray); }
+.squadReserveGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.squadReserveCard { display: flex; align-items: center; gap: 8px; padding: 10px; min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.squadReserveCard[data-selected="true"] { border-color: var(--green); }
+.squadReserveSelect { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 44px; padding: 0; border: 0; background: transparent; color: var(--white); cursor: pointer; }
+.squadReserveCard .squadPortrait { width: 44px; height: 44px; }
+.squadReserveIdentity { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.squadReserveIdentity > small { display: block; margin-top: 5px; font-size: 11px; }
+.squadEditPlayer { min-height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; background: var(--surface-light); color: var(--beige-light); cursor: pointer; font: inherit; font-size: 11px; margin-top: 5px; }
+.squadInspectedEconomics { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.squadReserveSelect:focus-visible, .squadEditPlayer:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width:800px) { .squadPicker { grid-row: 1; } .squadReserveGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.squadReserveCard[draggable="true"] { cursor: grab; }

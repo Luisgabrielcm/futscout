@@ -1,0 +1,39 @@
+"use client"
+import Link from "next/link"
+import type { Locale } from "../../lib/i18n"
+import { FC_IQ_CODES } from "../../lib/fcIq"
+import { englishFcIqRole } from "../../lib/i18n/fcIq"
+import { displayPosition } from "../../lib/i18n/presentation"
+import { preferredSquadRole } from "../../lib/squadBuilder"
+import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
+import type { SquadMember } from "../../lib/squadPlanning"
+import FcIqRoleLinks from "./FcIqRoleLinks"
+import PlayerImage from "./PlayerImage"
+export function nativeSquadRole(player: SquadMember, name: string, position: string) {
+  return [...(player.fcIq?.roles ?? [])].filter(role => role.name === name && role.position === position).sort((a,b) => b.familiarity.length - a.familiarity.length)[0]
+}
+export function SquadRoleBadge({ player, position, code, locale }: {player: SquadMember; position: string; code?: number; locale: Locale}) {
+  const selected = code ?? preferredSquadRole(player,position), role = selected === undefined ? undefined : FC_IQ_CODES[selected]
+  if (!role || role.position !== position) return null
+  const native = nativeSquadRole(player,role.name,position)
+  return <small className="squadRoleBadge">{native ? <FcIqRoleLinks role={native} locale={locale} context="GAME" />
+    : <Link prefetch={false} href={relatedPlayersHref(locale,{ membershipContext:'GAME', position:parsePlayerCatalogParams({position}).position, fcIq:selected, fcIqLevel:'normal' })}>{locale==='en'?englishFcIqRole(role.name,position):role.name}</Link>}</small>
+}
+export default function SquadRosterCard({player, slug, locale, code, selected, departure, inspect, edit}: {
+  player?: SquadMember; slug: string; locale: Locale; code?: number; selected: boolean; departure?: boolean; inspect: () => void; edit: () => void
+}) {
+  const en = locale === 'en'
+  const positions = player ? [...new Set([player.position,player.secondaryPosition,...(player.secondaryPositions??[])].filter(Boolean))] as string[] : []
+  return <article className="squadReserveCard" data-player-slug={slug} data-selected={selected} draggable={!!player&&!departure}
+    onDragStart={event=>{event.dataTransfer.setData('application/x-futscout-player',slug);event.dataTransfer.effectAllowed='move'}}>
+    <button type="button" className="squadReserveSelect" aria-pressed={selected} aria-label={(en?'Select ':'Selecionar ')+(player?.name??slug)} onClick={inspect}>
+      {player ? <><PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" /><strong>{player.baseOverall}</strong></> : <span>—</span>}
+    </button>
+    <div className="squadReserveIdentity">{player ? <Link href={playerProfileHref(locale,slug,undefined,'ea')} prefetch={false}>{player.name}</Link> : <span>{en?'Unavailable':'Indisponível'}</span>}
+      <small>{positions.map(position=>displayPosition(position,locale)).join(' · ')}</small>
+      {player && <SquadRoleBadge player={player} position={code!==undefined?FC_IQ_CODES[code]?.position??player.position:player.position} code={code} locale={locale} />}
+      {selected && <button type="button" className="squadEditPlayer" onClick={edit}>{en?'Edit':'Editar'}</button>}
+    </div>
+  </article>
+}
