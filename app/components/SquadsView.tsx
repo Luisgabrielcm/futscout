@@ -246,7 +246,7 @@ export default function SquadsView({ locale, context, requested, players: initia
         {movingSlug && <div className="squadMoveStatus" role="status">{en ? "Choose a position for" : "Escolha uma posição para"} {bySlug.get(movingSlug)?.name ?? movingSlug}
           <button type="button" className="uiButton uiButtonSecondary" onClick={() => setMoving(undefined)}>{en ? "Cancel" : "Cancelar"}</button>
         </div>}
-        {slotPickerOpen && currentSlot && targetPosition && <SquadPositionPicker key={selectionKey + currentSlot} locale={locale} position={targetPosition}
+        {slotPickerOpen && currentSlot && targetPosition && <SquadPositionPicker key={selectionKey + currentSlot} locale={locale} context={context} position={targetPosition}
           players={projectedPlayers.filter(player => fitsSquadPosition(player,targetPosition))} currentSlug={active.lineup[currentSlot]} loading={reading}
           blocked={departures} full={active.players.length >= SQUAD_PLAYER_LIMIT} roster={active.players}
           close={closePicker} select={slug => {

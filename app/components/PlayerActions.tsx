@@ -5,7 +5,7 @@ import { t, type Locale } from "../../lib/i18n"
 
 import { useState } from "react"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
-import PlayerSquads from "./PlayerSquads"
+import styles from "./PlayerActions.module.css"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
@@ -31,20 +31,19 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
   }
-  return <div className="playerActions">
-    <div className="playerActionButtons">
-      {!comparisonOnly && <button type="button" disabled={!favorites.ready} aria-pressed={favorite}
+  return <div className={`playerActions ${styles.actions}`}>
+    <div className={`playerActionButtons ${styles.buttons}`}>
+      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
         title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")} onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
       </button>}
-      <button type="button" disabled={!comparison.ready} aria-pressed={comparing}
+      <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
       {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
-      {showLists && !comparisonOnly && <PlayerSquads locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)
