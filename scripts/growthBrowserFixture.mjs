@@ -15,7 +15,8 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       export function usePathname(){return useSyncExternalStore(subscribe,snapshot).split('?')[0]}
       export function useSearchParams(){const value=useSyncExternalStore(subscribe,snapshot);return useMemo(()=>new URLSearchParams(value.split('?')[1]||''),[value])}`,
     'next/link': `import React from 'react';
-      export default function Link({href,children,...props}){return <a {...props} href={href} onClick={event=>{
+      export default function Link({href,children,prefetch,onClick,...props}){return <a {...props} href={href} onClick={event=>{
+        onClick?.(event);if(event.defaultPrevented)return;
         if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
         event.preventDefault();history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'));
       }}>{children}</a>}`,
@@ -37,16 +38,17 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       import React,{StrictMode} from 'react';import{createRoot}from'react-dom/client';
       import Link from 'next/link';import{usePathname}from'next/navigation';
       import Discovery from './app/components/PlayerDiscovery';import Recent from './app/components/RecentPlayers';
+      import SiteNav from './app/components/SiteNav';
       import Actions from './app/components/PlayerActions';import Measurement from './app/components/GrowthMeasurement';
       const measurementId=new URLSearchParams(location.search).get('measurement')==='off'?undefined:'G-TEST12345A';
       function Fixture(){const path=usePathname();const locale=path.startsWith('/en/')?'en':'pt';
         const slug=/\\/jogadores\\/(fixture-[ab])$/.exec(path)?.[1];
         const current=slug?{slug,name:slug==='fixture-a'?'Fixture A':'Fixture B'}:undefined;
-        return <><main className="growthFixture"><p>OFFLINE TEST FIXTURE</p><h1>{current?.name||'Test catalog'}</h1>
+        return <><div className="siteShell"><SiteNav locale={locale}/><div className="siteContent"><main className="growthFixture"><p>OFFLINE TEST FIXTURE</p><h1>{current?.name||'Test catalog'}</h1>
           <nav aria-label="Test navigation"><Link href={'/'+locale+'/jogadores/fixture-a'}>Fixture A</Link>
             <Link href={'/'+locale+'/jogadores/fixture-b'}>Fixture B</Link></nav>
           {current&&<><Actions locale={locale} {...current}/><Discovery locale={locale} position="MC" leagueSlug="fixture-league"/></>}
-          <Recent locale={locale} current={current}/></main><Measurement locale={locale} measurementId={measurementId}/></>}
+          <Recent locale={locale} current={current}/></main></div></div><Measurement locale={locale} measurementId={measurementId}/></>}
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })
