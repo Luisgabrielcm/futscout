@@ -8,8 +8,8 @@ import type { ScoutContext } from "../../lib/scoutWorkspace"
 import { SQUAD_PLAYER_LIMIT, type SquadCommand } from "../../lib/squadBuilder"
 
 type Club = { slug: string; name: string; count: number; asset?: AssetReference | null }
-export default function SquadClubImport({ locale, context, execute }: {
-  locale: Locale; context: ScoutContext; execute: (command: SquadCommand) => boolean
+export default function SquadClubImport({ locale, context, execute, initiallyOpen=false }: {
+  locale: Locale; context: ScoutContext; execute: (command: SquadCommand) => boolean; initiallyOpen?:boolean
 }) {
   const en = locale === "en"
   const [clubs, setClubs] = useState<Club[]>([])
@@ -57,8 +57,9 @@ export default function SquadClubImport({ locale, context, execute }: {
     const value = new FormData(event.currentTarget).get("q")
     void load(1, typeof value === "string" ? value.trim().slice(0, 120) : "")
   }
-  return <details className="scoutDisclosure squadClubImport" onToggle={event => {
+  return <details open={initiallyOpen || undefined} className="scoutDisclosure squadClubImport" onToggle={event => {
     if (event.currentTarget.open && !clubs.length && !busy) void load()
+    if (!event.currentTarget.open) { abort.current?.abort(); setBusy(false) }
   }}>
     <summary>{en ? "Import club roster" : "Importar elenco de clube"}</summary>
     <form className="scoutInlineForm" onSubmit={search}>

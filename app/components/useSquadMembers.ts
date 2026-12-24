@@ -8,7 +8,7 @@ import type { Locale } from "../../lib/i18n"
 export function useSquadMembers(slugs: readonly string[], context: ScoutContext, locale: Locale, initial: SquadMember[], requested: readonly string[]) {
   const key = JSON.stringify({ players: slugs, context, locale })
   const initialKey = JSON.stringify({ players: requested, context, locale })
-  const [state, setState] = useState({ key: initialKey, context, players: initial, error: false })
+  const [state, setState] = useState({ key: initialKey, context, locale, players: initial, error: false, revision: -1 })
   const [retry, setRetry] = useState(0)
   const empty = slugs.length === 0
   useEffect(() => {
@@ -26,13 +26,15 @@ export function useSquadMembers(slugs: readonly string[], context: ScoutContext,
         if (!response.ok) throw Error("SQUAD_READ_FAILED")
         const data = await response.json()
         if (!Array.isArray(data.players)) throw Error("SQUAD_READ_INVALID")
-        if (!controller.signal.aborted) setState({ key, context, players: data.players, error: false })
+        if (!controller.signal.aborted) setState({ key, context, locale, players: data.players, error: false, revision: retry })
       })
       .catch(() => {
-        if (!controller.signal.aborted) setState(previous => ({ key, context, players: previous.context === context ? previous.players : [], error: true }))
+        if (!controller.signal.aborted) setState(previous => ({ key, context, locale,
+          players: previous.context === context && previous.locale === locale ? previous.players : [], error: true, revision: retry }))
       })
     return () => controller.abort()
-  }, [key, context, retry, empty])
-  return { players: empty || state.context !== context ? [] : state.players,
-    loading: !empty && state.key !== key, error: !empty && state.key === key && state.error, retry: () => setRetry(value => value + 1) }
+  }, [key, context, locale, retry, empty])
+  const settled = state.key === key && state.revision === retry
+  return { players: empty || state.context !== context || state.locale !== locale ? [] : state.players.filter(player => slugs.includes(player.slug)),
+    loading: !empty && !settled, error: !empty && settled && state.error, retry: () => setRetry(value => value + 1) }
 }

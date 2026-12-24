@@ -111,3 +111,97 @@
 
 .squadPositionChoice { min-width:0; }
 .squadPositionChoice > .uiButton { width:100%; margin-top:6px; white-space:normal; }
+
+/* Squad editing: pitch first, contextual tools and progressive disclosure. */
+.squadHeader { align-items: center; gap: 10px 16px; margin: 8px 0 14px; }
+.squadContext { color: var(--beige-light); font-size: 12px; white-space: nowrap; }
+.squadHeader > label { flex: 1 1 200px; max-width: 360px; min-width: 0; font-size: 12px; }
+.squadHeader select { width: 100%; }
+.squadHeader > .squadManage { margin-left: auto; position: relative; }
+.squadManage[open] { flex-basis: 100%; margin-left: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.squadCreateForm { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 14px; margin: 12px 0; border: 1px solid var(--border); border-radius: 12px; }
+.squadCreateForm > label { flex-basis: 100%; font-size: 13px; }
+.squadCreateForm > input { flex: 1 1 180px; }
+.squadFirstUse { max-width: 680px; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.squadFirstUse > p { margin-top: 0; color: var(--beige-light); line-height: 1.6; }
+.squadOverview { margin-bottom: 16px; }
+.squadPrimaryMetrics { margin: 0; padding: 14px 0; gap: 14px 32px; }
+.squadPrimaryMetrics dd { font-size: 22px; }
+.squadSportsDetails { margin: 0; }
+.squadSportsDetails .squadMetrics { margin: 14px 0; }
+.squadsPage .scoutDisclosure > summary { cursor: pointer; padding: 10px 0; min-height: 44px; box-sizing: border-box; font-size: 13px; }
+.squadBuilderGrid { grid-template-columns: minmax(0, 1fr) minmax(290px, 320px); gap: 20px; }
+.squadTacticsToolbar { margin: 0 0 12px; gap: 10px; align-items: end; }
+.squadTacticsToolbar > label { min-width: 0; font-size: 12px; }
+.squadTacticsToolbar > label:first-child { flex: 1 1 130px; }
+.squadTacticsToolbar select { width: 100%; }
+.squadTacticsToolbar .squadRolesToggle { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
+.squadRolesToggle input { min-height: 18px; width: 18px; height: 18px; accent-color: var(--green); }
+.squadPitch { min-height: 540px; padding: 20px 10px; gap: 18px; }
+.squadSlotButton { min-height: 100px; }
+.squadPitchSlot { max-width: 140px; }
+.squadPitchSlot > a { min-height: 32px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.squadPitchSlot .squadRoleBadge { margin-top: 4px; }
+.squadPortrait { border-radius: 50%; background: #183222; font-size: 18px; font-weight: 700; }
+.squadSlotState { display: block; min-height: 32px; font-size: 11px; }
+.squadEmptySlot[data-loading="true"] { border-style: solid; color: var(--gray); }
+.squadPicker { padding: 16px; overflow-wrap: anywhere; }
+.squadPicker h3 { font-size: 18px; line-height: 1.4; margin-bottom: 12px; }
+.squadBackToSearch { margin-bottom: 14px; }
+.squadPicker .scoutInlineForm { gap: 8px; }
+.squadPicker .scoutInlineForm > label { flex: 1 1 160px; min-width: 0; }
+.squadPicker select { width: 100%; max-width: 100%; }
+.squadSelectedIdentity { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; }
+.squadSelectedIdentity small { display: block; color: var(--gray); }
+.squadSecondaryActions { border-top: 1px solid var(--border); }
+.squadReserveGrid { gap: 8px; }
+.squadReserveCard { padding: 8px; align-items: flex-start; }
+.squadReserveIdentity { align-self: center; flex: 1; line-height: 1.35; }
+.squadReserveIdentity > a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.squadReserveCard[data-selected="true"] .squadReserveIdentity > a { display: block; overflow: visible; }
+.squadReserveSelect { min-height: 64px; }
+.squadEditPlayer { min-height: 44px; }
+.squadReserveCard .squadRoleBadge { margin-top: 5px; }
+.squadCandidateIdentity { min-width: 0; width: 100%; }
+.squadCandidateSelect { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 72px; padding: 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.squadCandidateSelect > span:last-child { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.squadCandidateSelect small { display: block; margin-top: 5px; color: var(--gray); font-size: 11px; }
+.squadCandidateSelect:disabled { opacity: .55; cursor: default; }
+.squadPositionDialog .squadReserveCard { flex-wrap: nowrap; }
+.squadPositionDialog .squadReserveSelect { min-height: 64px; }
+.squadPositionDialog .squadReserveIdentity { overflow-wrap: anywhere; }
+.squadCandidateAction { position: sticky; bottom: -20px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--surface); }
+.squadCandidateAction p { margin: 0 0 10px; font-size: 13px; overflow-wrap: anywhere; }
+.squadFinance { padding: 12px 0; margin: 24px 0 0; }
+.squadFinance > details { margin: 0; }
+.squadFinance .squadMetrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.squadFinance dd { font-size: 20px; }
+.squadFinanceLoading { min-height: 140px; display: flex; align-items: center; color: var(--gray); }
+.squadFinanceWarning { color: var(--beige-light); border-left: 3px solid var(--beige); padding: 8px 12px; font-size: 13px; }
+.squadsPage :is(button, summary, a, select, input):focus-visible, .squadPicker:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.squadInspectedEconomics { font-size: 12px; color: var(--gray); }
+@media (max-width: 1100px) {
+  .squadBuilderGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .squadHeader { gap: 8px; }
+  .squadHeader > label { flex-basis: calc(100% - 90px); max-width: none; }
+  .squadHeader > .squadManage { margin-left: 0; }
+  .squadPrimaryMetrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .squadPrimaryMetrics > div { min-width: 0; }
+  .squadMetrics dt { font-size: 11px; line-height: 1.4; }
+  .squadPrimaryMetrics dd { font-size: 20px; }
+  .squadPitch { padding: 18px 4px; min-height: 540px; }
+  .squadPitchRow { gap: 2px; }
+  .squadPitchSlot { font-size: 11px; }
+  .squadSlotButton { padding: 4px 0; min-height: 88px; }
+  .squadPitchSlot .squadPortrait, .squadPitchSlot .squadEmptySlot { width: 44px; height: 44px; }
+  .squadPitchSlot > a { min-height: 32px; }
+  .squadFirstUse { padding: 18px; }
+  .squadFinance .squadMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .squadFinance .scoutInlineForm > label { flex: 1 1 130px; min-width: 0; }
+  .squadFinance input { width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 360px) {
+  .squadReserveGrid { grid-template-columns: minmax(0, 1fr); }
+}
