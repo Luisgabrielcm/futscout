@@ -1,3 +1,5 @@
+import type {Prisma} from '../app/generated/prisma/client'
+import { relationalReadClient } from './relationalRead.server'
 import "server-only"
 import type { BoundClub } from "../lib/jointTransferContexts"
 import { projectPlayerRealStatistics } from './realStatisticsRead.server'
@@ -16,7 +18,7 @@ import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 const pendingProfiles=concurrentCatalogueReads<string,PlayerRealLifeProfile|null>(64)
 export const getPlayerRealLifeBySlug = cache((slug:string)=>pendingProfiles(slug,()=>readRealLifeProfile(slug)))
 async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile | null> {
-  const player = await prisma.player.findUnique({
+  const args = {
     where: { slug },
     select: {
       id: true,
@@ -64,14 +66,19 @@ async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile 
         },
       },
     },
-  })
+  } satisfies Prisma.PlayerFindUniqueArgs
+  const joinedReader=await relationalReadClient()
+  const player=joinedReader ? await joinedReader.player.findUnique({...args,relationLoadStrategy:'join'}) : await prisma.player.findUnique(args)
 
   if (!player || player.eaImportVisibility !== "PUBLIC") return null
   const selected = selectedEaPlayer({ id: player.id, externalId: player.externalId, dateOfBirth: player.dateOfBirth ?? null })
   const realClub = player.approvedCurrentClub?.approvedClub ?? null
-  const joint = jointReadConfiguration(globalThis.process?.env) ? (await (await import("./jointTransferRead.server")).readJointTransferSelections([player.externalId])).get(player.externalId ?? "") : undefined
-  const clubContexts = canReadClubContexts(player.externalId, globalThis.process?.env) ?
-    await (await import("./playerClubContexts")).readPlayerClubContexts(player.externalId) : undefined
+  const [joint,clubContexts,statistics] = await Promise.all([
+    jointReadConfiguration(globalThis.process?.env) ? import('./jointTransferRead.server').then(async reader=>
+      (await reader.readJointTransferSelections([player.externalId])).get(player.externalId??'')) : undefined,
+    canReadClubContexts(player.externalId,globalThis.process?.env) ? import('./playerClubContexts').then(reader=>reader.readPlayerClubContexts(player.externalId!)) : undefined,
+    projectPlayerRealStatistics([{...player,realLifeStats:player.realLifeStats??[]}]),
+  ])
   // Registry identities follow the authenticated Real membership, never a name
   // match or the Game club. Keep these presentation assets outside signed data.
   const realMembership = joint?.payload.jointTransfer.real?.club
@@ -114,7 +121,7 @@ async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile 
     dateOfBirth: player.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     nationality: player.nationality,
     realMarketValue: readEconomicMarketValue(player, "SOURCE"),
-    statistics: (await projectPlayerRealStatistics([{...player,realLifeStats:player.realLifeStats??[]}])).get(player.id) ?? [],
+    statistics: statistics.get(player.id) ?? [],
     eaCatalogClub: player.club ? { ...player.club, asset: assets.clubs.get(player.club.id) ?? null,
       league: player.club.league ? { ...player.club.league, asset: assets.leagues.get(player.club.league.id) ?? null } : null } : null,
     approvedCurrentClub: realClub ? { ...realClub, eaId: realClub.externalId, asset: assets.clubs.get(realClub.id) ?? null,

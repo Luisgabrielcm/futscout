@@ -9,6 +9,7 @@ audit/results
 # Operational audits and migration candidates are not application runtime files.
 audit
 app/generated/prisma
+app/generated/prismaJoined
 *.tsbuildinfo
 private/generic-economics
 /scripts/auditFc27Licensing.mjs

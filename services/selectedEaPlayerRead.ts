@@ -4,6 +4,7 @@ import { EA_OUTFIELD_ATTRIBUTE_FIELDS } from '../lib/eaRosterAttributeAdapter'
 import type { DatabasePlayer } from '../mappers/mapDatabasePlayer'
 import type { Player } from '../types/player'
 import { prisma } from '../lib/prisma'
+import { relationalReadClient } from './relationalRead.server'
 
 type Identity = { id: string; externalId?: string | null; dateOfBirth: Date | null }
 
@@ -28,7 +29,9 @@ export function selectedOutfield(row: SelectedEaRow, legacy: DatabasePlayer['att
 export async function selectedClubBindings(rows: Identity[]) {
   const ids = [...new Set(rows.flatMap(p => selectedEaPlayer(p)?.club?.eaId ?? []))]
   if (!ids.length) return new Map<string, NonNullable<DatabasePlayer['club']>>()
-  const clubs = await prisma.club.findMany({ where: { eaImportVisibility: 'PUBLIC', externalId: { in: ids } }, include: { league: true } })
+  const args={ where: { eaImportVisibility: 'PUBLIC', externalId: { in: ids } }, include: { league: true } } as const
+  const joined=await relationalReadClient()
+  const clubs = joined ? await joined.club.findMany({...args,relationLoadStrategy:'join'}) : await prisma.club.findMany(args)
   const matches = new Map<string, NonNullable<DatabasePlayer['club']>>()
   const duplicates = new Set<string>()
   for (const club of clubs) {

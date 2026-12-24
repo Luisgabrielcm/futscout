@@ -38,3 +38,27 @@ test('pending reads coalesce, completed reads observe refreshed source data',asy
  const both=await Promise.all([first,second]);assert.equal(both[0].get('a')![0].saves,7);assert.equal(both[1].get('a')![0].saves,7)
  const refreshed=await mod.projectPlayerRealStatistics(input);assert.equal(reads,2);assert.equal(refreshed.get('a')![0].saves,9)
 })
+
+test('projections are shared across equivalent readers while source edits and rollback invalidate by content',async()=>{
+ let goals=0
+ const mod=fixture({$queryRaw:async()=>[{players:[raw],fetchedAt:new Date('2026-12-23')}]})
+ const initial=await mod.projectPlayerRealStatistics(input)
+ const same={...input[0],unusedClubName:'irrelevant'}
+ const reused=await mod.projectPlayerRealStatistics([same])
+ assert.equal(reused.get('a'),initial.get('a'));assert(Object.isFrozen(initial.get('a')))
+ goals=1
+ const changed=await mod.projectPlayerRealStatistics([{...input[0],realLifeStats:[{...stat,goals}]}])
+ assert.equal(changed.get('a')![0].goals,1);assert.notEqual(changed.get('a'),initial.get('a'))
+ const removed=await mod.projectPlayerRealStatistics([{...input[0],realLifeStats:[]}]);assert.equal(removed.get('a')!.length,0)
+ const restored=await mod.projectPlayerRealStatistics(input);assert.equal(restored.get('a'),initial.get('a'))
+})
+
+test('exact serialized source digests remain distinct even when payload key order is semantically equal',async()=>{
+ let reordered=false
+ const mod=fixture({$queryRaw:async()=>[{players:[reordered?{statistics:raw.statistics,player:raw.player}:raw],fetchedAt:new Date('2026-12-23')}]})
+ const first=(await mod.projectPlayerRealStatistics(input)).get('a')![0]
+ reordered=true
+ const next=(await mod.projectPlayerRealStatistics(input)).get('a')![0]
+ assert.equal(next.saves,first.saves);assert.equal(next.rating,first.rating)
+ assert.notEqual(next.aggregationKey,first.aggregationKey)
+})

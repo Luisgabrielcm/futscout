@@ -1,3 +1,5 @@
+import type {Prisma} from '../app/generated/prisma/client'
+import { relationalReadClient } from './relationalRead.server'
 import "server-only"
 
 import { prisma } from "../lib/prisma"
@@ -39,7 +41,7 @@ async function readBrandAssets(input:BrandInput): Promise<BrandAssetMaps> {
   }
   const registryClubs=clubIds.filter(id=>!publishedClubs.has(id))
   const registryLeagues=leagueIds.filter(id=>!publishedLeagues.has(id))
-  const identities = registryClubs.length||registryLeagues.length ? await prisma.brandAssetIdentity.findMany({
+  const args = {
     where: {
       AND: [{ OR: [{ status: "VERIFIED" }, { entityType: "LEAGUE", entityId: { in: OFFICIAL_LEAGUE_SOURCES.map(source => source.entityId) } },
         { entityType: "CLUB", entityId: PUNJAB_SOURCE.entityId, provider: PUNJAB_SOURCE.provider }] }],
@@ -79,7 +81,9 @@ async function readBrandAssets(input:BrandInput): Promise<BrandAssetMaps> {
         },
       },
     },
-  }) : []
+  } satisfies Prisma.BrandAssetIdentityFindManyArgs
+  const joined=registryClubs.length||registryLeagues.length ? await relationalReadClient() : undefined
+  const identities = registryClubs.length||registryLeagues.length ? joined ? await joined.brandAssetIdentity.findMany({...args,relationLoadStrategy:'join'}) : await prisma.brandAssetIdentity.findMany(args) : []
 
   const clubs = new Map<string, AssetReference>()
   const leagues = new Map<string, AssetReference>()
