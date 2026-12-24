@@ -29,7 +29,7 @@ export default function SquadRosterCard({player, slug, locale, code, selected, d
     <div className="squadCandidateIdentity">
       <button type="button" className="squadCandidateSelect" disabled={disabled} aria-pressed={selected} aria-label={(en?'Select ':'Selecionar ')+player.name} onClick={inspect}>
         <PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" />
-        <span><strong>{player.name}</strong><small>{(selected?positions:positions.slice(0,1)).map(position=>displayPosition(position,locale)).join(' · ')} · OVR {player.baseOverall}</small></span>
+        <span><strong>{player.name}</strong><small>{(selected?positions:positions.slice(0,1)).map(position=>displayPosition(position,locale)).join(' · ')} · OVR {player.baseOverall}</small>{selected && <small>{en ? "✓ Selected" : "✓ Selecionado"}</small>}</span>
       </button>
       {selected && <SquadRoleBadge player={player} position={targetPosition ?? player.position} code={code} locale={locale} />}
     </div>

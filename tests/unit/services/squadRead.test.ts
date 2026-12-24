@@ -50,16 +50,52 @@ test("squad APIs reject malformed reads and never expose a write operation", asy
 })
 import * as catalogParams from "../../../lib/playerCatalogParams"
 
-test("position discovery is Game-only, bounded, read-only and includes free agents without importing private data", async () => {
+test("position discovery respects context, stays bounded and projects only public fields", async () => {
   let reads=0
   const route=loadCatalogModule<{GET:(request:Request)=>Promise<Response>;POST?:unknown}>("app/api/squads/search/route.ts",{
     "../../../../lib/playerCatalogParams":catalogParams,
     "../../../../services/playerService":{getPlayers:async(params:catalogParams.GetPlayersParams,options:{publicSearch:boolean;locale:string})=>{
-      reads++;assert.equal(params.membershipContext,"GAME");assert.equal(params.position,"LD");assert.equal(params.clubState,"FREE_AGENT");assert.equal(params.pageSize,8);assert.equal(options.publicSearch,true)
+      reads++;assert.equal(params.membershipContext,"REAL");assert.equal(params.economicContext,"REAL");assert.equal(params.position,"LD");assert.equal(params.clubState,"FREE_AGENT");assert.equal(params.pageSize,12);assert.equal(options.publicSearch,true)
       return {players:[{id:"one",slug:"one",position:"MC",secondaryPositions:["LD"],baseOverall:70,privateNotes:"hidden",individualAttributes:{hidden:99}}],page:1,totalPages:2}
     }},
   },{Response,URL})
   assert.equal((await route.GET(new Request("https://futscout.invalid/api/squads/search?position=INVALID&locale=pt"))).status,400);assert.equal(reads,0)
   const response=await route.GET(new Request("https://futscout.invalid/api/squads/search?position=LD&locale=pt&free=1&context=REAL"))
   assert.equal(response.status,200);const result=await response.json();assert.equal(result.totalPages,2);assert.deepEqual(result.players[0].secondaryPositions,["LD"]);assert(!("privateNotes" in result.players[0]));assert(!("individualAttributes" in result.players[0]));assert.equal(route.POST,undefined)
+})
+
+test("discovery reuses validated catalogue filters, permits broadening position and rejects invalid context", async () => {
+  const seen: catalogParams.GetPlayersParams[] = []
+  const route=loadCatalogModule<{GET:(request:Request)=>Promise<Response>}>("app/api/squads/search/route.ts",{
+    "../../../../lib/playerCatalogParams":catalogParams,
+    "../../../../services/playerService":{getPlayers:async(params:catalogParams.GetPlayersParams)=>{
+      seen.push(params);return {players:[],page:params.page,totalPages:1}
+    }},
+  },{Response,URL})
+  assert.equal((await route.GET(new Request("https://futscout.invalid/api/squads/search?locale=en&context=INVALID"))).status,400)
+  assert.equal(seen.length,0)
+  const response=await route.GET(new Request("https://futscout.invalid/api/squads/search?locale=en&context=GAME&position=&maxAge=25&minOverall=80&currentClub=club-id&league=league-slug&sort=name-asc&page=2"))
+  assert.equal(response.status,200)
+  assert.equal(seen[0].position,undefined)
+  assert.equal(seen[0].pageSize,12)
+  assert.equal(seen[0].maxAge,25)
+  assert.equal(seen[0].minOverall,80)
+  assert.equal(seen[0].currentClub,"club-id")
+  assert.equal(seen[0].league,"league-slug")
+  assert.equal(seen[0].sort,"name-asc")
+  assert.equal(seen[0].page,2)
+})
+
+test("discovery filters reuse existing context-specific search options without loading players", async () => {
+  let reads=0
+  const route=loadCatalogModule<{GET:(request:Request)=>Promise<Response>}>("app/api/squads/search/route.ts",{
+    "../../../../lib/playerCatalogParams":catalogParams,
+    "../../../../services/playerService":{
+      getPlayers:async()=>{throw Error("UNEXPECTED_PLAYER_READ")},
+      getPlayerSearchOptions:async(context:string)=>{reads++;assert.equal(context,"REAL");return {clubs:[{id:"one",name:"Club",league:"league"}],leagues:[{slug:"league",name:"League"}]}},
+    },
+  },{Response,URL})
+  const response=await route.GET(new Request("https://futscout.invalid/api/squads/search?locale=pt&context=REAL&options=1"))
+  assert.equal(response.status,200);assert.equal(reads,1)
+  assert.equal((await response.json()).clubs[0].name,"Club")
 })
