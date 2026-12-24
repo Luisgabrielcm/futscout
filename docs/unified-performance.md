@@ -19,6 +19,9 @@ provider identity and birth date; transfer aggregation remains unchanged.
   their digest or interpretation. The existing team/season index still bounds
   the candidate caches. No external provider request or new database index.
 - Execute independent statistical, economic and selected-club reads in parallel.
+- Real profile alternatives request the shared reference projection without
+  loading season statistics a second time. Only the statistical comparison opts
+  into that relation; the profile retains its own complete statistical section.
 - Resolve published Game brand references before querying the mutable registry:
   those exact references already superseded registry results. Real still reads
   its own registry; unknown/blocked references retain the original policy.
