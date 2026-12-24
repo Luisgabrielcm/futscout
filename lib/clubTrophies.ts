@@ -21,6 +21,20 @@ type Match = {
 type Row={rank:number;team:{id:number;name:string};points:number}
 const validNumber=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>=0
 
+/** Edition-specific reviewed facts; called only after full snapshot validation. */
+export function reviewedTrophyTiebreak(leagueId:number,season:number,rows:readonly Row[],matches:readonly Match[]){
+  const proof=reviewedOfficial.formats.find(r=>r.id==='cfa-169-2026-final-tiebreak'),facts=proof?.reviewedFacts
+  const first=rows.find(r=>r.rank===1),second=rows.find(r=>r.rank===2)
+  if(leagueId!==169||season!==2026||!proof||!facts||!first||!second||proof.captureEncoding!=='REVIEWED_FACTS_V1'||competitionHash(facts)!==proof.sha256||
+    first.team.id!==facts.winnerTeamId||second.team.id!==facts.runnerTeamId||first.points!==facts.points||second.points!==facts.points||
+    rows.some(r=>![first.team.id,second.team.id].includes(r.team.id)&&r.points>=first.points))return null
+  const direct=matches.filter(m=>[m.teams.home.id,m.teams.away.id].every(id=>[first.team.id,second.team.id].includes(id)))
+  if(direct.length!==2||competitionHash(direct.map(m=>m.fixture.id).sort((a,b)=>a-b))!==competitionHash(facts.headToHeadFixtureIds)||
+    !direct.every(m=>m.league.id===leagueId&&m.league.season===season&&m.fixture.status.short==='FT'&&validNumber(m.goals.home)&&validNumber(m.goals.away)&&
+      (m.teams.home.id===first.team.id?m.goals.home>m.goals.away:m.goals.away>m.goals.home)))return null
+  return {proof,fixtures:direct.map(m=>m.fixture.id)}
+}
+
 /** Match goals include extra time. Shootout goals determine a winner, never table points. */
 export function decisiveFinal(matches:readonly Match[]):{winner:number;runnerUp:number}|null {
   if(matches.length<1||matches.length>2||new Set(matches.map(m=>m.fixture.id)).size!==matches.length)return null
@@ -71,12 +85,22 @@ export function trophiesFromCompetition(bundle:CompetitionBundle):TrophyDecision
     for(const [teamId,outcome]of [[winner,'CHAMPION'],[runnerUp,'RUNNER_UP']]as const){
       const team=league.standings.flat().find(r=>r.team.id===teamId)?.team??matches.flatMap(m=>[m.teams.home,m.teams.away]).find(t=>t.id===teamId)
       if(!team)throw Error('TROPHY_TEAM_NOT_IN_SOURCE')
-      records.push(trophyRecord({teamId,teamName:team.name,competitionKey:key,competitionName:name,category:'DOMESTIC',titleKind,season:p.season,edition,phase,result:outcome,collectedAt:p.fetchedAt,evidence,decision:{rule,fixtures:fixtureIds,...(tableHash?{tableHash}:{})}}))
+      records.push(trophyRecord({teamId,teamName:team.name,competitionKey:key,competitionName:name,category:'DOMESTIC',titleKind,season:p.season,edition,phase,result:outcome,collectedAt:new Date(Math.max(...evidence.map(e=>Date.parse(e.fetchedAt)))).toISOString(),evidence,decision:{rule,fixtures:fixtureIds,...(tableHash?{tableHash}:{})}}))
     }
   }
   const table=(rows:Row[]|undefined,phase:string)=>{
     if(!rows||rows.filter(r=>r.rank===1).length!==1||rows.filter(r=>r.rank===2).length!==1){reasons.push('UNIQUE_FINAL_RANKING_NOT_PROVED');return}
-    if(rows.find(r=>r.rank===1)!.points<=rows.find(r=>r.rank===2)!.points){reasons.push('EXPLICIT_CHAMPIONSHIP_TIEBREAK_EVIDENCE_REQUIRED');return}
+    const first=rows.find(r=>r.rank===1)!,second=rows.find(r=>r.rank===2)!
+    if(rows.some(r=>r.team.id!==first.team.id&&r.points>=first.points)){
+      const reviewed=reviewedTrophyTiebreak(p.providerLeagueId,p.season,rows,matches),proof=reviewed?.proof,facts=proof?.reviewedFacts
+      if(!reviewed||!proof||!facts){
+        reasons.push('EXPLICIT_CHAMPIONSHIP_TIEBREAK_EVIDENCE_REQUIRED');return
+      }
+      evidence.push({provider:'LIAONING_GOV_REVIEWED_FACTS_V1',source:proof.source,hash:proof.sha256,fetchedAt:proof.fetchedAt},
+        {provider:'CFA_REVIEWED_IDENTITY_FACTS_V1',source:facts.identitySource,hash:proof.sha256,fetchedAt:proof.fetchedAt})
+      emit(first.team.id,second.team.id,phase,league.name,'CFA_169_2026_PROVEN_HEAD_TO_HEAD_V1',reviewed.fixtures,competitionHash(rows))
+      return
+    }
     emit(rows.find(r=>r.rank===1)!.team.id,rows.find(r=>r.rank===2)!.team.id,phase,league.name,'FINAL_CHAMPIONSHIP_TABLE_V1',[],competitionHash(rows))
   }
   // These edition-specific finality validators already reconcile every relevant result and sanctions.
@@ -100,7 +124,7 @@ export function trophiesFromCompetition(bundle:CompetitionBundle):TrophyDecision
       const rule=reviewedOfficial.formats.find(r=>r.id==='afa-2026-format'),annual=league.standings.find(g=>g.every(r=>(r as Row&{group:string}).group==='Tabla Anual'))
       if(rule&&annual){const prior=records.length;table(annual,'ANNUAL_LEAGUE');for(const record of records.splice(prior)){
         const {version:_v,id:_i,achievementKey:_k,...facts}=record;void _v;void _i;void _k
-        records.push(trophyRecord({...facts,competitionName:league.name+' · Campeón de Liga',evidence:[...facts.evidence,{provider:'AFA_LPF',source:rule.source,hash:rule.sha256,fetchedAt:rule.fetchedAt}],decision:{...facts.decision,rule:'AFA_2026_EXPLICIT_ANNUAL_LEAGUE_TITLE'}}))
+        records.push(trophyRecord({...facts,collectedAt:new Date(Math.max(Date.parse(facts.collectedAt),Date.parse(rule.fetchedAt))).toISOString(),competitionName:league.name+' · Campeón de Liga',evidence:[...facts.evidence,{provider:'AFA_LPF',source:rule.source,hash:rule.sha256,fetchedAt:rule.fetchedAt}],decision:{...facts.decision,rule:'AFA_2026_EXPLICIT_ANNUAL_LEAGUE_TITLE'}}))
       }}
     }
     // Conference leaders are never silently converted into playoff champions.

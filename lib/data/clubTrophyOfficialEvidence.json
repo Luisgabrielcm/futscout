@@ -112,6 +112,31 @@
       "source": "https://www.mlssoccer.com/about/competition-guidelines",
       "sha256": "c49a738c9f9a0a26c4b7f64701d49660d1ffb95f5cbb74f247bdd99068413073",
       "fetchedAt": "2026-12-24T15:27:30.264Z"
+    },
+    {
+      "id": "cfa-169-2026-final-tiebreak",
+      "source": "https://www.ln.gov.cn/web/ywdt/qsgd/ass_2_1/2026111009081674607/index.shtml",
+      "fetchedAt": "2026-12-24T17:02:34.136Z",
+      "sha256": "f048bc9f3034ba2a292cfc5313a7eff13a8fc03bbd5b2f90e1713027f06ba162",
+      "captureEncoding": "REVIEWED_FACTS_V1",
+      "reviewedFacts": {
+        "competition": 169,
+        "season": 2026,
+        "winnerTeamId": 21263,
+        "runnerTeamId": 5648,
+        "points": 52,
+        "headToHeadFixtureIds": [
+          1523165,
+          1523283
+        ],
+        "championName": "Dalian Yingbo",
+        "sourcePublicationDate": "2026-11-10",
+        "titleConfirmedBy": "Dalian Municipal Government",
+        "identityRenamingConfirmedBy": "Chinese Football Association",
+        "formerName": "Dalian Zhixing",
+        "identityNoticeDate": "2024-01-29",
+        "identitySource": "https://www.thecfa.cn/lstz/20240129/33637.html"
+      }
     }
   ]
 }

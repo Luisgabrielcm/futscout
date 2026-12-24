@@ -79,8 +79,8 @@ export async function rollbackClubTrophies(db:Db,editionKey:string,expected:stri
   return {id:source.previous_id,editionKey,revision:revision+1,status:'ROLLED_BACK'}
 }
 
-export async function currentTrophyMembers(db:Db,publicIds:readonly string[]):Promise<TrophyMember[]>{
-  const rows=(await db.query('SELECT p.id,m binding,c.id club_id,c."externalId" FROM "ClubCompetitionCurrent" s JOIN "ClubCompetitionPublication" p ON p.id=s."publicationId" CROSS JOIN LATERAL jsonb_array_elements(p.manifest->\'clubs\') m JOIN "Club" c ON c.id=m->>\'id\' WHERE c.id=ANY($1::text[]) AND c."eaImportVisibility"=\'PUBLIC\' ORDER BY c.id,p.id',[publicIds])).rows
+export async function currentTrophyMembers(db:Db,publicIds:readonly string[],providerTeamIds?:readonly number[]):Promise<TrophyMember[]>{
+  const rows=(await db.query('SELECT p.id,m binding,c.id club_id,c."externalId" FROM "ClubCompetitionCurrent" s JOIN "ClubCompetitionPublication" p ON p.id=s."publicationId" CROSS JOIN LATERAL jsonb_array_elements(p.manifest->\'clubs\') m JOIN "Club" c ON c.id=m->>\'id\' WHERE c.id=ANY($1::text[]) AND c."eaImportVisibility"=\'PUBLIC\' AND ($2::int[] IS NULL OR (m->>\'apiFootballId\')::int=ANY($2::int[])) ORDER BY c.id,p.id',[publicIds,providerTeamIds??null])).rows
   const members=new Map<string,TrophyMember>()
   for(const row of rows){const binding=row.binding,prior=members.get(row.club_id)
     if(prior&&prior.providerTeamId!==binding.apiFootballId)throw Error('TROPHY_AMBIGUOUS_CURRENT_REAL_IDENTITY')

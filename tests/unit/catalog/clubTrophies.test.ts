@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {decisiveFinal,deduplicateTrophies,trophyRecord} from '../../../lib/clubTrophies'
+import {decisiveFinal,deduplicateTrophies,trophyRecord,reviewedTrophyTiebreak} from '../../../lib/clubTrophies'
+import {currentTrophyMembers} from '../../../services/clubTrophyPublication'
+import type {PoolClient} from 'pg'
 import {readClubTrophies} from '../../../services/clubTrophyRead'
 import {projectClubTrophies,type TrophyPlan} from '../../../lib/clubTrophyPublication'
 import {catalogueDigest} from '../../../lib/indexedCatalogueRead'
@@ -71,4 +73,24 @@ test('a reviewed cup edition needs its completed final and an observation after 
   for(const pending of [make('2027-06-06T00:00:00Z','NS'),make('2027-06-06T00:00:00Z','FT','League Stage - 8'),make('2027-06-05T18:00:00Z')])assert.equal(trophiesFromCupSeason(pending,pending.snapshots[0].id).state,'UNPROVED')
   const early=prepareClubSeason({club,season:2026,primaryPublicationId:'cp-'+'a'.repeat(64),observations:[{providerLeagueId:2,season:2026,metadata,fixtures:[{...raw,fixture:{...raw.fixture,date:'2027-05-05T19:00:00Z'}}],fetchedAt:'2027-06-06T00:00:00Z',sourceHash:competitionHash('synthetic preliminary final')}]}).plan
   assert.deepEqual(trophiesFromCupSeason(early,early.snapshots[0].id).reasons,['CUP_FINAL_DATE_REQUIRES_REVIEW'])
+})
+
+test('the China title tiebreak is limited to its verified edition, IDs and two completed wins',()=>{
+  const rows=[{rank:1,team:{id:21263,name:'source historical name'},points:52},{rank:2,team:{id:5648,name:'source name'},points:52}]
+  const matches=[{...match(1,21263,5648),fixture:{...match().fixture,id:1523165},league:{id:169,season:2026,round:'Regular Season - 14'}},{...match(2,5648,21263,0,1),fixture:{...match().fixture,id:1523283},league:{id:169,season:2026,round:'Regular Season - 29'}}]
+  assert(reviewedTrophyTiebreak(169,2026,rows,matches))
+  assert.equal(reviewedTrophyTiebreak(169,2027,rows,matches),null)
+  assert.equal(reviewedTrophyTiebreak(170,2026,rows,matches),null)
+  assert.equal(reviewedTrophyTiebreak(169,2026,rows,[matches[0],{...matches[1],goals:{home:1,away:0}}]),null)
+  assert.equal(reviewedTrophyTiebreak(169,2026,rows,[matches[0]]),null)
+  assert.equal(reviewedTrophyTiebreak(169,2026,[...rows,{rank:3,team:{id:3,name:'third'},points:52}],matches),null)
+})
+
+test('verified Real aliases in different Game leagues remain separate projections of one achievement',async()=>{
+  let params:unknown[]=[]
+  const db={query:async(_sql:string,args:unknown[])=>{params=args;return {rows:[{id:'cp-'+'a'.repeat(64),club_id:'one',externalId:'1',binding:{apiFootballId:118,catalogLeagueId:'game-a'}},{id:'cp-'+'b'.repeat(64),club_id:'two',externalId:'2',binding:{apiFootballId:118,catalogLeagueId:'game-b'}}]}}} as unknown as PoolClient
+  const members=await currentTrophyMembers(db,['one','two'],[118])
+  assert.deepEqual(params,[['one','two'],[118]]);assert.equal(members.length,2)
+  const plan={records:[record('CHAMPION',118)],state:'CONFIRMED',competitionKey:'example',season:2024} as TrophyPlan
+  assert.equal(projectClubTrophies(plan,members[0]).records[0].achievementKey,projectClubTrophies(plan,members[1]).records[0].achievementKey)
 })

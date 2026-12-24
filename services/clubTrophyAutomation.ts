@@ -6,9 +6,11 @@ import {trophiesFromCupSeason} from '../lib/clubTrophyCup'
 import type {ClubSeasonPlan} from '../lib/clubRealSeason'
 
 /** Runs inside the existing admitted competition transaction, after its current pointer changes. */
-export async function syncClubTrophiesAfterCompetition(db:PoolClient,bundle:CompetitionBundle){
+export async function syncClubTrophiesAfterCompetition(db:PoolClient,bundle:CompetitionBundle,publicIds:readonly string[]){
   if(bundle.plan.finality!=='VERIFIED_FINAL_V1')return null
-  const scope=bundle.plan.clubs.map(c=>c.id),members=await currentTrophyMembers(db,scope)
+  // A partial Real publication must not hide verified aliases in another Game league/namespace.
+  const teams=[...new Set((bundle.standings as {league:{standings:{team:{id:number}}[][]}}).league.standings.flat().map(r=>r.team.id))]
+  const scope=[...publicIds],members=await currentTrophyMembers(db,scope,teams)
   const next=prepareTrophyPublication({kind:'COMPETITION',bundle},members,true)
   const {rows:[head]}=await db.query('SELECT publication_id,revision FROM futscout_honours.current WHERE edition_key=$1 FOR UPDATE',[next.plan.editionKey])
   if(head?.publication_id==='ctp-'+next.plan.contentHash)return {id:head.publication_id,status:'ALREADY_CURRENT',revision:head.revision}
@@ -35,7 +37,7 @@ export async function syncClubTrophiesAfterSeason(db:PoolClient,plan:ClubSeasonP
     const decision=trophiesFromCupSeason(plan,snapshot.id)
     if(decision.state!=='CONFIRMED')continue
     const teams=new Set(decision.records.map(r=>r.teamId))
-    const members=(await currentTrophyMembers(db,publicIds)).filter(m=>teams.has(m.providerTeamId))
+    const members=await currentTrophyMembers(db,publicIds,[...teams])
     if(!members.length)continue
     const bundle=prepareTrophyPublication({kind:'SEASON',plan,snapshotId:snapshot.id},members)
     const {rows:[head]}=await db.query('SELECT publication_id,revision FROM futscout_honours.current WHERE edition_key=$1 FOR UPDATE',[bundle.plan.editionKey])

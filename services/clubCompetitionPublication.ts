@@ -60,7 +60,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     await storeIndexedCompetition(db, bundle)
     const revision = (head.rows[0]?.revision ?? 0) + 1
     await db.query('INSERT INTO "ClubCompetitionCurrent" ("leagueId","publicationId",revision) VALUES($1,$2,$3) ON CONFLICT ("leagueId") DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [p.leagueId,id,revision])
-    const trophies=await syncClubTrophiesAfterCompetition(db,bundle)
+    const trophies=await syncClubTrophiesAfterCompetition(db,bundle,options.publicScope??p.clubs.map(c=>c.id))
     for(const dependent of options.dependents??[])await syncClubTrophiesAfterSeason(db,dependent.next,options.publicScope??p.clubs.map(c=>c.id))
     if (!options.gatewayTransaction) await db.query("COMMIT")
     return { id, status: "PUBLISHED", previous: current, revision, clubs: p.clubs.length, sourceHash: p.sourceHash,...(trophies?{trophies}:{}) }
