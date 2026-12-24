@@ -29,7 +29,6 @@ import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
 import { realGameEconomicReference } from "../lib/realEconomicGameFallback"
 import type { ComparisonContext } from "../lib/comparisonNavigation"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
-import { relationalReadClient } from './relationalRead.server'
 const selectedReads=concurrentCatalogueReads<string,SelectedPlayer[]>(128)
 
 export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
@@ -39,7 +38,7 @@ export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
 async function readSelectedPlayerRows(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, includeStatistics: boolean) {
   const slugs = normalizePlayerSlugs(input, limit)
   if (!slugs.length) return []
-  const args = {
+  return prisma.player.findMany({
     where: { eaImportVisibility: "PUBLIC", slug: { in: slugs } }, take: slugs.length,
     select: {
       id: true, apiFootballId: true, ...(includeStatistics?{realLifeStats:{orderBy:[{season:"desc" as const},{id:"asc" as const}]}}:{}), externalId: true, slug: true, name: true, position: true, dateOfBirth: true,
@@ -51,9 +50,7 @@ async function readSelectedPlayerRows(input: unknown, limit: 2 | typeof FAVORITE
       goalkeeperAttributes: { select: { diving: true, handling: true, kicking: true, positioning: true, reflexes: true } },
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
     },
-  } as const
-  const joined=await relationalReadClient(slugs.length)
-  return joined ? joined.player.findMany({...args,relationLoadStrategy:'join'}) : prisma.player.findMany(args)
+  })
 }
 
 async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", includeStatistics = false): Promise<SelectedPlayer[]> {
@@ -66,8 +63,9 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const readEconomics=async()=>{
     if(!fc27PublicationReady(FC27_POLICY))return new Map<string,CareerEconomicView>()
-    const {readPublishedFC27EconomicBatch}=await import('./fc27EconomicRead.server')
-    return readPublishedFC27EconomicBatch(prisma,rows.map(row=>row.id),'GAME')
+    const {withPrismaReadOnly}=await import('../lib/prismaReadOnly')
+    const {readFC27EconomicBatch}=await import('./fc27EconomicRead.server')
+    return withPrismaReadOnly(prisma,tx=>readFC27EconomicBatch(tx,rows.map(row=>row.id),'GAME'))
   }
   const [selectedClubs, joint, statistics, concurrentEconomics] = await Promise.all([
     selectedClubBindings(rows),

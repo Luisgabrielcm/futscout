@@ -4,15 +4,10 @@ import { FC27_BIRTH_REFERENCE_POLICY, samePersonBirthProof } from '../lib/fc27Bi
 import { FC27_EA_IDENTITY_POLICY } from '../lib/fc27EaIdentityPolicy'
 import {FC27_PRIORITY_POLICY} from '../lib/fc27PriorityPolicy'
 import { careerView, FC27_POLICY, FC27_SAVE_SHA, FC27_SALARY_POLICY_VERSION, fc27PublicationReady } from '../lib/fc27Economics'
-import { withPrismaReadOnly,withReadOnlySnapshot,READ_ONLY_SNAPSHOT_OPTIONS } from '../lib/prismaReadOnly'
+import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import type { Prisma } from '../app/generated/prisma/client'
 import type { CareerEconomicView, FC27Gate } from '../lib/fc27Economics'
 import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
-import {isPublicReadClient} from '../lib/publicReadClientIdentity'
-import type {Prisma as JoinedPrisma} from '../app/generated/prismaJoined/client'
-
-const economicInputFields={playerId:true,providerPlayerId:true,field:true,amount:true,currency:true,period:true,presence:true,status:true,
-  confidence:true,matchState:true,contractUntil:true,datePrecision:true,metadata:true} as const
 
 // Disabled policy returns before opening any database connection. No filesystem
 // datasets, source paths or proprietary raw exports enter a browser bundle.
@@ -27,12 +22,7 @@ export async function readFC27Economics(playerId: string, context: 'GAME' | 'REA
 export async function readPublishedFC27EconomicBatch(db: Parameters<typeof withPrismaReadOnly>[0],
   playerIds: readonly string[], context: 'GAME' | 'REAL') {
   if (!fc27PublicationReady(FC27_POLICY) || !playerIds.length) return new Map<string, CareerEconomicView>()
-  if(playerIds.length>5000)throw Error('FC27_READ_BATCH_LIMIT')
-  const joined=isPublicReadClient(db)?await (await import('./relationalRead.server')).relationalReadClient(new Set(playerIds).size):undefined
-  const inputs = joined
-    ? await withReadOnlySnapshot<Awaited<ReturnType<typeof readJoinedEconomicInputs>>,JoinedPrisma.TransactionClient>(
-      run=>joined.$transaction(run,READ_ONLY_SNAPSHOT_OPTIONS),tx=>readJoinedEconomicInputs(tx,playerIds,context))
-    : await withPrismaReadOnly(db, tx => readEconomicInputs(tx, playerIds, context))
+  const inputs = await withPrismaReadOnly(db, tx => readEconomicInputs(tx, playerIds, context))
   return projectEconomicInputs(inputs, context, FC27_POLICY, FC27_EA_IDENTITY_POLICY.enabled,
     FC27_BIRTH_REFERENCE_POLICY.enabled, FC27_PRIORITY_POLICY.enabled)
 }
@@ -56,27 +46,9 @@ async function readEconomicInputs(tx: Prisma.TransactionClient, playerIds: reado
   // same field restriction below, without another SQL array predicate.
   const allRows = await tx.playerEconomicState.findMany({ where: { playerId: { in: [...playerIds] }, provider: 'FC27_CAREER', context: 'EA_CAREER',
       snapshotVersion: 'economico-a-v1' },
-      select: economicInputFields })
+      select: { playerId: true, providerPlayerId: true, field: true, amount: true, currency: true, period: true, presence: true, status: true,
+        confidence: true, matchState: true, contractUntil: true, datePrecision: true, metadata: true } })
   return { players, completionPins, allRows }
-}
-
-async function readJoinedEconomicInputs(tx:JoinedPrisma.TransactionClient,playerIds:readonly string[],context:'GAME'|'REAL') {
-  const pins=playerIds.some(id=>hasCompletionClause(id,context))
-  const pinRead={select:{eaPlayerId:true,revisionId:true,version:true,revision:{select:{contentHash:true}}}} as const
-  const select={
-    id:true,externalId:true,dateOfBirth:true,clubId:true,
-    economicStates:{where:{provider:'FC27_CAREER',context:'EA_CAREER',snapshotVersion:'economico-a-v1'},select:economicInputFields},
-  } as const
-  type Inputs=Awaited<ReturnType<typeof readEconomicInputs>>
-  const args={relationLoadStrategy:'join' as const,where:{id:{in:[...playerIds]}}}
-  const rows:(Inputs['players'][number]&{economicStates:Inputs['allRows'];clubContextSelection?:Inputs['completionPins'][number]|null})[]=pins
-    ? await tx.player.findMany({...args,select:{...select,clubContextSelection:pinRead}})
-    : await tx.player.findMany({...args,select})
-  return {
-    players:rows.map(({id,externalId,dateOfBirth,clubId})=>({id,externalId,dateOfBirth,clubId})),
-    allRows:rows.flatMap(row=>row.economicStates),
-    completionPins:rows.flatMap(row=>hasCompletionClause(row.id,context)&&row.clubContextSelection?[row.clubContextSelection]:[]),
-  }
 }
 
 function projectEconomicInputs({ players, completionPins, allRows }: Awaited<ReturnType<typeof readEconomicInputs>>,

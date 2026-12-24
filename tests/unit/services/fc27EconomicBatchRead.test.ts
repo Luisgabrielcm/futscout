@@ -11,7 +11,7 @@ test('multi-player reader uses one SQL IN predicate and filters unapproved field
   let transactionActive = false
   let projectAfterRelease = false
   const reader = loadCatalogModule<typeof import('../../../services/fc27EconomicRead.server')>('services/fc27EconomicRead.server.ts', {
-    'server-only': {}, './relationalRead.server':{relationalReadClient:()=>{throw Error('CALLER_OWNED_SNAPSHOT_SWITCHED_CLIENT')}}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': { ...fc27, FC27_POLICY: gate },
+    'server-only': {}, '../lib/fc27BirthReferencePolicy': birthIdentity,  '../lib/fc27EaIdentityPolicy': eaIdentity, '../lib/fc27Economics': { ...fc27, FC27_POLICY: gate },
     '../lib/prismaReadOnly': { withPrismaReadOnly: async (tx: unknown, read: (tx: unknown) => Promise<unknown>) => {
       transactionActive = true
       try { return await read(tx) } finally { transactionActive = false }

@@ -14,7 +14,6 @@ function fixture(existing?:string,birth='1991-04-23',game=true){
  const crest=Object.values(data.clubs)[0];const calls:unknown[]=[]
  const row={id:'player',externalId:'187363',slug:'julio-gonzalez-187363',name:'Julio González',dateOfBirth:new Date(birth),position:'GOL',imageUrl:existing??null,club:null,officialOverall:67,potential:75,attributes:null,secondaryPositions:[],playStyles:[],goalkeeperAttributes:null}
  const deps:Record<string,unknown>={
-  './relationalRead.server':{relationalReadClient:async()=>undefined},
   'server-only':{},'../lib/nativeFc27Profile':nativeProfile,'../lib/realEconomicGameFallback':economicFallback,'../lib/prismaReadOnly':readOnly,'../lib/officialGameVisuals':official,'../lib/prisma':{prisma:{player:{findMany:async(args:unknown)=>{calls.push(args);return[row]}}}},
   '../mappers/mapDatabasePlayer':{calculateAge:()=>35,mapPlayStyles:()=>[]},'../lib/playerSelections':{normalizePlayerSlugs,FAVORITES_LIMIT},
   './fcIqRead.server':{readFcIq:()=>undefined},'./playStyleAvailabilityRead.server':{readPlayStyleAvailability:()=>undefined},

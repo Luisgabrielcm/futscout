@@ -1,5 +1,3 @@
-import type {Prisma} from '../app/generated/prisma/client'
-import { relationalReadClient } from './relationalRead.server'
 import "server-only"
 import type { BoundClub } from "../lib/jointTransferContexts"
 import { projectPlayerRealStatistics } from './realStatisticsRead.server'
@@ -18,7 +16,7 @@ import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 const pendingProfiles=concurrentCatalogueReads<string,PlayerRealLifeProfile|null>(64)
 export const getPlayerRealLifeBySlug = cache((slug:string)=>pendingProfiles(slug,()=>readRealLifeProfile(slug)))
 async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile | null> {
-  const args = {
+  const player = await prisma.player.findUnique({
     where: { slug },
     select: {
       id: true,
@@ -66,9 +64,7 @@ async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile 
         },
       },
     },
-  } satisfies Prisma.PlayerFindUniqueArgs
-  const joinedReader=await relationalReadClient()
-  const player=joinedReader ? await joinedReader.player.findUnique({...args,relationLoadStrategy:'join'}) : await prisma.player.findUnique(args)
+  })
 
   if (!player || player.eaImportVisibility !== "PUBLIC") return null
   const selected = selectedEaPlayer({ id: player.id, externalId: player.externalId, dateOfBirth: player.dateOfBirth ?? null })

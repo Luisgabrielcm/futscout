@@ -1,4 +1,3 @@
-import * as publicReadIdentity from '../../../lib/publicReadClientIdentity'
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -9,7 +8,7 @@ import * as previewPolicy from "../../../lib/clubContextPreviewPolicy"
 import * as readOnlyAdapter from "../../../lib/readOnlyPgAdapter"
 
 // Evaluate the real configuration in isolation: no real env, driver, client or network.
-function loadConfiguration(path: string, env: Record<string, string | undefined>, events: unknown[]) {
+function loadConfiguration(path: string, env: Record<string, string | undefined>, events: unknown[], reuse?: {shared: object; pool: object}) {
   const fileName = resolve(path)
   const { outputText } = ts.transpileModule(readFileSync(fileName, "utf8"), {
     fileName,
@@ -17,10 +16,9 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
   })
   const compiledModule = { exports: {} as Record<string, unknown> }
   const dependencies: Record<string, unknown> = {
-    "./publicReadClientIdentity": publicReadIdentity,
     "./localReadPoolDiagnostics": { localReadPoolOptions: () => ({}), localReadPoolDiagnostics: (adapter: unknown) => adapter },
     "./localReadVerifiedPool": { localReadVerifiedPool: () => undefined },
-    "./runtimeVerifiedPool": { runtimeVerifiedPool: () => undefined },
+    "./runtimeVerifiedPool": { runtimeVerifiedPool: () => { if(reuse){events.push("pool");return reuse.pool} return undefined } },
     "./clubContextPreviewPolicy": previewPolicy,
     "./readOnlyPgAdapter": readOnlyAdapter,
     "@prisma/adapter-pg": {
@@ -38,7 +36,7 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
     "./experiments/futscout-value-global-v01/staging-isolation": { rejectLegacyStaging: () => {} },
   }
   runInNewContext(outputText, {
-    module: compiledModule, exports: compiledModule.exports, Error,
+    module: compiledModule, exports: compiledModule.exports, Error, ...(reuse ? {globalThis:reuse.shared} : {}),
     process: { env: { ...env } },
     require: (name: string) => {
       if (!Object.hasOwn(dependencies, name)) throw new Error("Unmocked dependency: " + name)
@@ -101,4 +99,10 @@ test("Prisma config tolerates absent credentials without falling back to DATABAS
   const result = loadConfiguration("prisma.config.ts", { DATABASE_URL: "pooled-runtime-sentinel" }, [])
   const config = result.default as { datasource: { url?: string } }
   assert.equal(config.datasource.url, undefined)
+})
+
+test("separate runtime chunks reuse the physical pool and primary client",()=>{
+ const events:unknown[]=[],shared:{prismaPool?:unknown}={},pool={};const env={DATABASE_URL:"pooled-runtime-sentinel",NODE_ENV:"production"};
+ const first=loadConfiguration("lib/prisma.ts",env,events,{shared,pool});const second=loadConfiguration("lib/prisma.ts",env,events,{shared,pool});
+ assert.equal(first.prisma,second.prisma);assert.equal(shared.prismaPool,pool);assert.equal(events.filter(v=>v==="pool").length,1);assert.equal(events.filter(v=>v==="client").length,1);
 })

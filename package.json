@@ -20,7 +20,7 @@
     "ea:gk:audit": "tsx sync/runEAGoalkeeperAttributesAudit.ts --dry-run",
     "ea:gk:sync:dry-run": "tsx sync/runEAGoalkeeperAttributesSync.ts --dry-run",
     "ea:gk:sync:write": "tsx sync/runEAGoalkeeperAttributesSync.ts --write",
-    "postinstall": "prisma generate && node scripts/generatePrismaReadClient.mjs"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

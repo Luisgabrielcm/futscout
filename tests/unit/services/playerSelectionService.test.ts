@@ -15,15 +15,16 @@ const row = (slug: string) => ({
 })
 function fixture(enabled = false, dependencies: Record<string, unknown> = {}) {
   const reads: Prisma.PlayerFindManyArgs[] = []
-  const database={player:{findMany:async(args:Prisma.PlayerFindManyArgs)=>{reads.push(args);return[row('a'),row('b')]}}}
   const service = loadCatalogModule<typeof import("../../../services/playerSelectionService")>("services/playerSelectionService.ts", {
-    "server-only": {}, "../lib/prisma": { prisma:database },
+    "server-only": {}, "../lib/prisma": { prisma: { player: {
+      findMany: async (args: Prisma.PlayerFindManyArgs) => { reads.push(args); return [row("a"), row("b")] },
+    } } },
     "../lib/playerSelections": selections, "../mappers/mapDatabasePlayer": { calculateAge, mapPlayStyles },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
     "../lib/fc27Economics": { ...fc27Economics, FC27_POLICY: fc27Economics.fc27ReleaseGate(enabled) },
     "../lib/prismaReadOnly": { readCatalogueQuery, withPrismaReadOnly: async (_db: unknown, read: (tx: unknown) => Promise<unknown>) => read("read-only-tx") },
-    "./fc27EconomicRead.server": { readPublishedFC27EconomicBatch: async (tx: unknown, ids: string[], context: string) => {
-      assert.equal(tx, database); assert.equal(context, "GAME"); assert.deepEqual(Array.from(ids), ["a", "b"])
+    "./fc27EconomicRead.server": { readFC27EconomicBatch: async (tx: unknown, ids: string[], context: string) => {
+      assert.equal(tx, "read-only-tx"); assert.equal(context, "GAME"); assert.deepEqual(Array.from(ids), ["a", "b"])
       return new Map([["a", { salary: { amount: 123456, currency: "EUR", period: "WEEK" }, contractYear: 2029, clause: { status: "UNKNOWN", amount: null, currency: null }, source: "EA SPORTS FC 27" }]])
     } },
     ...dependencies,
@@ -50,7 +51,7 @@ test("Real comparison resolves joint references only for selected EA identities"
   assert.equal(players[0].transferContext, "REAL")
 })
 
-test("enabled comparison delegates Game FC27 to the snapshot-owning public reader and preserves market absence", async () => {
+test("enabled comparison reads Game FC27 through the read-only wrapper and preserves market absence", async () => {
   const result = await fixture(true).service.getSelectedPlayers(["a", "b"], 2, "en")
   assert.match(result[0].careerEconomicCells?.salary?.value ?? "", /123,456\/week/)
   assert.equal(result[0].careerEconomicCells?.contract?.value, "2029")
@@ -93,7 +94,7 @@ test('Real projection starts before the independent Game economic read completes
   let release:()=>void=()=>{},realStarted=false
   const ready=new Promise<void>(resolve=>{release=resolve})
   const f=fixture(true,{
-    './fc27EconomicRead.server':{readPublishedFC27EconomicBatch:async()=>{await ready;return new Map()}},
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{await ready;return new Map()}},
     './playerService':{getPlayers:async()=>{realStarted=true;release();return{players:[]}}},
   })
   let timer:ReturnType<typeof setTimeout>|undefined
@@ -107,7 +108,7 @@ test('Game retains its established asset/economic acquisition order without stat
   let assetsRead=false
   const f=fixture(true,{
     './brandAssetReadService':{getBrandAssetsForEntities:async()=>{assetsRead=true;return{clubs:new Map(),leagues:new Map()}}},
-    './fc27EconomicRead.server':{readPublishedFC27EconomicBatch:async()=>{assert(assetsRead);return new Map()}},
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{assert(assetsRead);return new Map()}},
   })
   await f.service.getComparisonPlayers(['a','b'],'pt','GAME')
   assert(assetsRead);assert.equal(f.reads[0].select?.realLifeStats,undefined)

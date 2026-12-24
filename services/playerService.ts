@@ -39,7 +39,6 @@ import type {
   Prisma,
 } from "../app/generated/prisma/client"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
-import { relationalReadClient } from './relationalRead.server'
 import { futscoutPotentialReadSelect, readFutscoutPotential } from "../lib/futscoutPotential/read"
 import { featuredPlayerIdsSql, potentialWhere, potentialPageSql, readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
@@ -602,11 +601,9 @@ async function readPlayersPage(
 
   const readPageById = async (ids: string[]) => {
     if (!ids.length) return []
-    const args = {
+    const rows = await prisma.player.findMany({
       where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude,
-    } as const
-    const joined=await relationalReadClient(ids.length)
-    const rows = joined ? await joined.player.findMany({...args,relationLoadStrategy:'join'}) : await prisma.player.findMany(args)
+    })
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
@@ -750,9 +747,7 @@ export const getPlayerBySlug = cache((slug: string) =>
   readConcurrentPlayerProfiles(slug, () => readGameProfile(slug)))
 
 async function readGameProfile(slug: string): Promise<PlayerProfile | null> {
-  const joined=await relationalReadClient()
-  const databasePlayer = joined ? await joined.player.findFirst({where:{slug,eaImportVisibility:'PUBLIC'},include:playerInclude,relationLoadStrategy:'join'})
-    : await readPublicPlayerBySlug(prisma, slug, playerInclude)
+  const databasePlayer = await readPublicPlayerBySlug(prisma, slug, playerInclude)
 
   if (
     !databasePlayer || databasePlayer.eaImportVisibility !== "PUBLIC"
@@ -790,11 +785,9 @@ export function getFeaturedPlayers(locale: "pt" | "en" = "pt") {
 
 async function readFeaturedPlayers(locale: "pt" | "en"): Promise<Player[]> {
   const selectedIds = await selectFeaturedPlayerIds()
-  const joined=await relationalReadClient(selectedIds.length)
-  const featuredArgs={
+  const selectedRows = selectedIds.length ? await prisma.player.findMany({
     where: { eaImportVisibility: "PUBLIC", id: { in: selectedIds } }, include: playerInclude,
-  } as const
-  const selectedRows = selectedIds.length ? joined ? await joined.player.findMany({...featuredArgs,relationLoadStrategy:'join'}) : await prisma.player.findMany(featuredArgs) : []
+  }) : []
   const byId = new Map(selectedRows.map(row => [row.id, row]))
   const uniquePlayers = selectedIds.map(id => byId.get(id)).filter((row): row is (typeof selectedRows)[number] => Boolean(row))
 

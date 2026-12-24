@@ -1,5 +1,4 @@
-import * as publicReadIdentity from '../../lib/publicReadClientIdentity'
-import * as statisticProjection from '../../lib/statisticProjectionCache'
+import * as statisticProjectionCache from '../../lib/statisticProjectionCache'
 import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
 import * as clubRealAvailability from "../../lib/clubRealAvailability"
 import * as nativeGameTournamentSlug from "../../lib/nativeGameTournamentSlug"
@@ -143,11 +142,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name === '../lib/statisticProjectionCache') return statisticProjectionCache
     if (name.endsWith('/generated/prisma/client')) return { Prisma }
     if (name.endsWith('/prismaReadOnly')) return catalogueReadOnly
-    if (name.endsWith('/publicReadClientIdentity')) return publicReadIdentity
-    if (name.endsWith('/statisticProjectionCache')) return statisticProjection
-    if (name.endsWith('/relationalRead.server')) return {relationalReadClient:async()=>undefined}
     if (name.endsWith('/concurrentCatalogueReads')) return catalogueConcurrency
     if (name.endsWith('/fc27CareerTraits')) return careerTraits
     if (name.endsWith('/playerSelections')) return playerSelections

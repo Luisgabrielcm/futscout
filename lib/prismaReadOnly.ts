@@ -4,30 +4,18 @@ import type { PrismaClient, Prisma } from "../app/generated/prisma/client"
 // including on success/early return. Never issue ROLLBACK manually inside a managed transaction.
 export async function withPrismaReadOnly<T>(db: Pick<PrismaClient, "$transaction">,
   read: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  return withReadOnlySnapshot(run=>db.$transaction(run,READ_ONLY_SNAPSHOT_OPTIONS),read)
-}
-
-export const READ_ONLY_SNAPSHOT_OPTIONS={isolationLevel:'RepeatableRead',maxWait:5000,timeout:60000} as const
-type ReadOnlyControls={
-  $executeRawUnsafe:(query:string)=>Promise<unknown>
-  $queryRawUnsafe:<T=unknown>(query:string)=>Promise<T>
-}
-// Same verified SET/SHOW/rollback protocol for either generated read client.
-// The provider owns transaction creation; no caller SQL is replayed here.
-export async function withReadOnlySnapshot<T,Tx extends ReadOnlyControls>(
-  snapshot:(run:(tx:Tx)=>Promise<void>)=>Promise<unknown>,read:(tx:Tx)=>Promise<T>):Promise<T> {
   const finished = new Error("READ_ONLY_FINISHED")
   let value: T
   let completed = false
   try {
-    await snapshot(async tx => {
+    await db.$transaction(async tx => {
       await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY")
       const flags = await tx.$queryRawUnsafe<{ transaction_read_only: string }[]>("SHOW transaction_read_only")
       if (flags[0]?.transaction_read_only !== "on") throw new Error("READ_ONLY_REQUIRED")
       value = await read(tx)
       completed = true
       throw finished
-    })
+    }, { isolationLevel: "RepeatableRead", maxWait: 5000, timeout: 60000 })
   } catch (error) {
     if (error === finished && completed) return value!
     throw error // Real query/rollback errors must never be mistaken for successful completion.

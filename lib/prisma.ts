@@ -5,7 +5,7 @@ import { readOnlyPgAdapter } from "./readOnlyPgAdapter"
 import { localReadPoolDiagnostics, localReadPoolOptions } from "./localReadPoolDiagnostics"
 import { localReadVerifiedPool } from "./localReadVerifiedPool"
 import { runtimeVerifiedPool } from "./runtimeVerifiedPool"
-import {registerPublicReadClient} from './publicReadClientIdentity'
+
 
 const connectionString = process.env.DATABASE_URL
 
@@ -37,25 +37,13 @@ const officialAdapter = new PrismaPg(managedPool ?? {
 const diagnosticAdapter = localReadPoolDiagnostics(officialAdapter, connectionString)
 const adapter = readOnly ? readOnlyPgAdapter(diagnosticAdapter, previewSchema as "squad1199_release_20261211" | undefined) : officialAdapter
 
-// Share the existing physical pool: no second pool, new credential, schema or
-// privilege. The primary client owns its lifecycle. Unknown destinations retain
-// their established reader rather than silently creating another pool.
-export function joinedPublicReadAdapter() {
-  if (!managedPool) return undefined
-  const joined = new PrismaPg(managedPool, {
-    ...(previewSchema ? {schema:previewSchema} : {}), disposeExternalPool:false,
-  })
-  const measured = localReadPoolDiagnostics(joined, connectionString!)
-  return {pool:managedPool,adapter:readOnly ? readOnlyPgAdapter(measured, previewSchema as "squad1199_release_20261211" | undefined) : joined}
-}
-
 export const prisma =
   (readOnly ? globalForPrisma.prismaReadOnly : globalForPrisma.prisma) ??
   new PrismaClient({
     adapter,
   })
 
-registerPublicReadClient(prisma)
+
 
 if (!readOnly || process.env.NODE_ENV !== "production" || localPoolOptions.max !== undefined) {
   if (readOnly) globalForPrisma.prismaReadOnly = prisma
