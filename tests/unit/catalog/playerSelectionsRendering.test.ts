@@ -252,6 +252,7 @@ test("real local hook and actions render without window/localStorage during SSR"
   assert.match(html, /aria-pressed="false"/)
   assert.match(html, /disabled=""/)
   assert.match(html, /Adicionar Jogador A aos favoritos/)
+  assert.doesNotMatch(html, /Elencos de|Novo elenco/)
 })
 
 test("selection hooks share one browser storage listener per kind", () => {

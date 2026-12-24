@@ -126,6 +126,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name === "./PlayerActions.module.css") return { primaryAction: "primaryAction", actions: "actions", buttons: "buttons" }
+    if (name === "./SquadPositionPicker.module.css") return Object.fromEntries(
+      ["dialog", "header", "body", "sources", "search", "searchRow", "filters", "more", "checkbox", "applied", "results", "grid", "choice", "profileLink", "pagination", "footer"].map(key => [key, key]),
+    )
     if (name.endsWith('/gameLeagueAlternatives')) return gameLeagueAlternatives
     if (name.endsWith('/bodyTypes1199')) return bodyTypes1199
     if (name.endsWith('/accelerate1199')) return accelerate1199
