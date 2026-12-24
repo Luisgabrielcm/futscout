@@ -1,3 +1,4 @@
+import history from '../../fixtures/clubOriginalPartialIdentityRefs.json'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -5,7 +6,7 @@ import policies from '../../../lib/data/clubCompetitionIdentities.json'
 import { assertCompetitionIdentity, assertCompetitionTeamContexts, type CompetitionIdentity } from '../../../lib/clubCompetitionIdentity'
 import { prepareCompetitionPublication, validateCompetitionBundle } from '../../../lib/clubCompetitionPublication'
 import { clubCompetitionEdition } from '../../../lib/clubCompetitionEdition'
-const partial=policies.filter(p=>'sourceParticipants' in p && !('newLocalLeague' in p)) as CompetitionIdentity[]
+const partial=policies.filter(p=>history.ids.includes(p.id) && 'sourceParticipants' in p && !('newLocalLeague' in p)) as CompetitionIdentity[]
 function mockSource(p:CompetitionIdentity,current=true){
  const participants=p.sourceParticipants!
  const envelope=(response:unknown[])=>({errors:[],results:response.length,paging:{current:1,total:1},response})
@@ -13,7 +14,7 @@ function mockSource(p:CompetitionIdentity,current=true){
  const league=envelope([{league:{id:p.providerLeagueId,type:'League'},country:p.country,seasons:[{year:p.season,start:p.seasonStart,end:p.seasonEnd,current,coverage:{standings:true}}]}])
  const teams=envelope(participants.map(t=>({team:{id:t.providerTeamId,name:`Test fixture ${t.providerTeamId}`,country:t.country,national:t.national}})))
  const standings=envelope([{league:{id:p.providerLeagueId,season:p.season,standings:[participants.map((t,i)=>({rank:i+1,team:{id:t.providerTeamId,name:`Test fixture ${t.providerTeamId}`},points:0,goalsDiff:0,all:{played:0,win:0,draw:0,lose:0,goals:{for:0,against:0}}}))]}}])
- return {leagueId:p.leagueId,leagueCountry:p.expectedLocalCountry,providerLeagueId:p.providerLeagueId,season:p.season,fetchedAt:new Date('2026-12-16T15:34:00Z'),league,teams,standings,fixtures:envelope([]),clubs}
+ return {leagueId:p.leagueId,leagueCountry:p.expectedLocalCountry,providerLeagueId:p.providerLeagueId,season:p.season,fetchedAt:new Date('2026-12-16T15:34:00Z'),historicalIdentityId:p.id,league,teams,standings,fixtures:envelope([]),clubs}
 }
 test('all 32 complete source sets remain authenticated independently of the 369 locally mapped clubs',()=>{
  assert.equal(partial.length,32);assert.equal(partial.reduce((n,p)=>n+p.members.length,0),369)

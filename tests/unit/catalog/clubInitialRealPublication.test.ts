@@ -1,0 +1,7 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import bindings from '../../../lib/data/clubCompetitionIdentities.json'
+import {competitionHash} from '../../../lib/clubCompetitionIntegrity'
+import {assertInitialRealPublication} from '../../../lib/clubInitialRealPublication'
+import type {CompetitionPlan} from '../../../lib/clubCompetitionPublication'
+for(const providerLeagueId of [71,172,262,296])test(`initial Real ${providerLeagueId} is exact, isolated from the Game league and cannot replace a pointer`,()=>{const binding=bindings.find(b=>b.id===`api-football-${providerLeagueId}-2026-real-v1`)!;const plan={leagueId:binding.leagueId,providerLeagueId,season:2026,leagueCountry:binding.country.name,identityBinding:{id:binding.id,hash:competitionHash(binding)}} as CompetitionPlan;assert.equal(assertInitialRealPublication(plan,null,0,0).id,binding.id);assert(binding.members.every(m=>m.expectedCatalogLeagueId!==binding.leagueId));for(const [previous,revision,dependents] of [['cp-'+'0'.repeat(64),1,0],[null,2,0],[null,0,1]] as const)assert.throws(()=>assertInitialRealPublication(plan,previous,revision,dependents),/NOT_ADMITTED/);assert.throws(()=>assertInitialRealPublication({...plan,providerLeagueId:999},null,0,0),/NOT_ADMITTED/);assert.throws(()=>assertInitialRealPublication({...plan,identityBinding:{...plan.identityBinding!,hash:'0'.repeat(64)}},null,0,0),/VERSION_CHANGED/)})

@@ -30,6 +30,6 @@ export async function observeClubSnapshot(db: PoolClient, {scope,data}: GatewayC
     r=>[r.clubId,r.season,r.publicationId,r.revision]))).digest('hex')
   return {admission:row.active?'ACTIVE':row.candidate?'INACTIVE':'ABSENT',
     attempt:row.attempt??'ABSENT',journal:row.journal??'ABSENT',receipt:row.receipt,
-    pointersMatch:heads[0]?.publicationId===data.expected && String(heads[0]?.revision)===data.revision &&
+    pointersMatch:(heads[0]?.publicationId??'ABSENT')===data.expected && String(heads[0]?.revision)===data.revision &&
       observedHash===data.dependentHash}
 }

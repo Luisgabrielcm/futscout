@@ -63,7 +63,7 @@ const fields = {
 } as const
 const pattern = {
   localLeague: /^[A-Za-z0-9-]{1,100}$/,
-  clubPublication: /^cp-[a-f0-9]{64}$/,
+  clubPublication: /^(?:cp-[a-f0-9]{64}|ABSENT)$/,
   hash: /^[a-f0-9]{64}$/,
   build: /^[1-9]\d{0,9}$/,
   commit: /^[a-f0-9]{40}$/,

@@ -1,3 +1,4 @@
+import {realTeamProviderId} from '../lib/clubRealTeamIdentity'
 import assert from 'node:assert/strict'
 import type { PoolClient } from 'pg'
 import { competitionHash } from '../lib/clubCompetitionIntegrity'
@@ -66,7 +67,7 @@ export async function readClubRenewalPreflight(db: PoolClient, input: {
     assert(clubs.every(club => publicIds.has(club.id) && club.eaImportVisibility === 'PUBLIC' &&
       (binding ? sameCompetitionClub(binding, club) : club.leagueId === plan.leagueId) &&
       plan.clubs.some(prior => prior.id === club.id && prior.slug === club.slug &&
-        prior.apiFootballId === club.apiFootballId)), 'CLUB_PREFLIGHT_IDENTITY_CHANGED')
+        prior.apiFootballId === realTeamProviderId(club, plan.season))), 'CLUB_PREFLIGHT_IDENTITY_CHANGED')
 
     const { rows: dependents } = await db.query<{
       clubId: string; season: number; publicationId: string; revision: number; manifest: Manifest
@@ -80,7 +81,7 @@ export async function readClubRenewalPreflight(db: PoolClient, input: {
       assert.equal(row.season, plan.season)
       assert.equal(row.manifest.season, row.season)
       assert.equal(row.publicationId, 'crsp-' + row.manifest.contentHash)
-      assert(clubs.some(club => club.id === row.clubId && club.apiFootballId === row.manifest.club.apiFootballId))
+      assert(clubs.some(club => club.id === row.clubId && realTeamProviderId(club, plan.season) === row.manifest.club.apiFootballId))
       const references = row.manifest.snapshots
       const stored = await db.query<ClubSeasonPlan['snapshots'][number] & { fetchedAt: Date }>(
         `SELECT id, "clubId", "providerLeagueId", season, "contentHash", payload, "fetchedAt"

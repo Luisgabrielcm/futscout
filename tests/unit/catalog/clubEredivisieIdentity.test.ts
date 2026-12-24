@@ -5,7 +5,7 @@ import {approvedCompetitionIdentity,assertCompetitionIdentity,competitionIdentit
 import {competitionHash} from '../../../lib/clubCompetitionIntegrity'
 
 const old=bindings.find(x=>x.id==='api-football-88-2026-real-v1')!
-const current=approvedCompetitionIdentity(old.leagueId,88,2026)!
+const current=approvedCompetitionIdentity(old.leagueId,88,2026,'api-football-88-2026-real-v2')!
 test('Eredivisie v2 extends ten exact public identities, retaining the immutable v1 reference',()=>{
  assert.equal(current.id,'api-football-88-2026-real-v2')
  assert.equal(old.members.length,1); assert.equal(current.members.length,11)

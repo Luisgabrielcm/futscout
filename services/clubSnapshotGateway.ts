@@ -5,14 +5,17 @@ import { publishClubCompetition, revertClubCompetition } from './clubCompetition
 import { validateDependentRefresh, type DependentRefresh } from './clubCompetitionAtomicRefresh'
 import { validateCompetitionBundle, type CompetitionBundle } from '../lib/clubCompetitionPublication'
 import { competitionFresh } from '../lib/clubCompetitionIntegrity'
+import {assertInitialRealPublication} from '../lib/clubInitialRealPublication'
+import {registerNewRealCompetitionIdentity} from './clubCompetitionIdentityRegistration'
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const frozenScopeHash = '9799119636e5a6dec97b3c2e74387b79e31dbbe6635c84a0d66079a5fccdc1e3'
 type Packet = {
   version: 1
   scope: { clubIds: string[]; groupIds: string[] }
-  previousPublication: string
+  previousPublication: string | null
   previousRevision: number
+  initialRealIdentity?: true
   bundle: CompetitionBundle
   dependents: DependentRefresh[]
 }
@@ -39,10 +42,12 @@ export async function clubSnapshotGatewayOperation(tx: PoolClient, call: Gateway
     throw Error('CLUB_SNAPSHOT_DATA_ONLY_INTENT_REQUIRED')
 
   const { bundle, dependents, previousPublication, previousRevision } = packet
+  const initial=packet.initialRealIdentity===true
   if (packet.version !== 1 || digest(JSON.stringify(packet.scope)) !== frozenScopeHash ||
-      !/^cp-[a-f0-9]{64}$/.test(previousPublication) || !Number.isSafeInteger(previousRevision) ||
-      previousRevision < 1 || !Array.isArray(dependents)) throw Error('CLUB_SNAPSHOT_PACKET_INVALID')
+      !Number.isSafeInteger(previousRevision) || !Array.isArray(dependents) ||
+      (!initial && (typeof previousPublication!=='string' || !/^cp-[a-f0-9]{64}$/.test(previousPublication) || previousRevision<1))) throw Error('CLUB_SNAPSHOT_PACKET_INVALID')
   validateCompetitionBundle(bundle)
+  if(initial) assertInitialRealPublication(bundle.plan,previousPublication,previousRevision,dependents.length)
   const allowed = new Set(packet.scope.clubIds)
   if (!bundle.plan.clubs.length || bundle.plan.clubs.some(club => !allowed.has(club.id)))
     throw Error('CLUB_SNAPSHOT_OUTSIDE_SCOPE')
@@ -51,11 +56,18 @@ export async function clubSnapshotGatewayOperation(tx: PoolClient, call: Gateway
     [packet.scope.clubIds],
   )
   if (currentScope?.count !== 632) throw Error('CLUB_SNAPSHOT_SCOPE_CHANGED')
-  validateDependentRefresh(dependents,previousPublication,bundle.plan)
+  if(!initial) validateDependentRefresh(dependents,previousPublication!,bundle.plan)
   const now = new Date()
   if (!rollback && dependents.some(row => row.next.snapshots.some(s => !competitionFresh(new Date(s.payload.fetchedAt), now))))
     throw Error('CLUB_SNAPSHOT_DEPENDENT_EXPIRED')
-  const options = { gatewayTransaction: true, dependents }
+  // The same exclusive admission, journal and serializable transaction cover identity and first pointer.
+  // This registers only the exact Real namespace; no catalogue Club or Game League is reassigned.
+  if(initial && !rollback) {
+    const current=await tx.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE',[bundle.plan.leagueId])
+    if(current.rowCount) throw Error('CLUB_INITIAL_REAL_PUBLICATION_ALREADY_EXISTS')
+    await registerNewRealCompetitionIdentity(tx,bundle.plan)
+  }
+  const options = initial ? {gatewayTransaction:true} : { gatewayTransaction: true, dependents }
   return rollback
     ? revertClubCompetition(tx,bundle.plan.leagueId,'cp-'+bundle.plan.contentHash,previousRevision+1,options)
     : publishClubCompetition(tx,bundle,previousPublication,previousRevision,now,options)

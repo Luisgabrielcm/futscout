@@ -1,4 +1,4 @@
-import { clubCompetitionEdition } from "../lib/clubCompetitionEdition"
+import { competitionSourceIdentityEntity, competitionEditionLabel } from "../lib/clubHistoricalCompetition"
 import { competitionIdentityByRef, sameCompetitionClub } from "../lib/clubCompetitionIdentity"
 import type { Prisma } from "../app/generated/prisma/client"
 import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
@@ -41,12 +41,12 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       'eaImportVisibility',c."eaImportVisibility") AS club,
       json_build_object('id',l.id,'slug',l.slug,'name',l.name,'country',l.country) AS league,
       ARRAY(SELECT i."providerEntityId" FROM "BrandAssetIdentity" i WHERE i."entityType"='LEAGUE'
-        AND i."entityId"=l.id AND i.provider='api-football' AND i.status='VERIFIED' LIMIT 2) AS identities
+        AND i."entityId"=${competitionSourceIdentityEntity(leagueId)} AND i.provider='api-football' AND i.status='VERIFIED' LIMIT 2) AS identities
     FROM "ClubCompetitionCurrent" h
     JOIN "League" l ON l.id=h."leagueId"
     JOIN "Club" c ON c.id=${clubId}
     WHERE h."leagueId"=${leagueId} AND h."publicationId" IS NOT NULL
-      AND c."apiFootballId"=${providerTeamId} AND c."eaImportVisibility"='PUBLIC'`
+      AND c."eaImportVisibility"='PUBLIC'`
   if (!head || head.identities.length !== 1) return null
   const { club, league, publicationId } = head
   const key = JSON.stringify([publicationId, head.revision, leagueId, clubId, providerTeamId])
@@ -63,12 +63,12 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       (day <= plan.seasonEnd || (plan.editionState === "SOURCE_CURRENT_AFTER_SCHEDULED_END" && binding?.allowCurrentAfterSeasonEnd === true))
   const member = plan.clubs.find(row => row.id === clubId && row.apiFootballId === providerTeamId)
   if (!member || head.identities[0] !== String(plan.providerLeagueId) ||
-      (binding ? !sameCompetitionClub(binding, club) : club.leagueId !== leagueId) ||
+      (binding ? !sameCompetitionClub(binding, club) : club.leagueId !== leagueId || club.apiFootballId !== providerTeamId) ||
       club.slug !== member.slug || league.country !== plan.leagueCountry ||
       !validObservation) return null
-  const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: club.apiFootballId, leagueId: club.leagueId }
-  return { publicationId, clubBinding, league, final, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
-    edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season,
+  const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: providerTeamId, leagueId: club.leagueId }
+  return { publicationId, clubBinding, league, final, providerTeamId, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
+    edition: competitionEditionLabel(plan), season: plan.season,
     providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
 }
 
