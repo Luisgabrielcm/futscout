@@ -1,4 +1,4 @@
-import { clubCompetitionEdition } from "../lib/clubCompetitionEdition"
+import { competitionSourceIdentityEntity, competitionEditionLabel } from "../lib/clubHistoricalCompetition"
 import { competitionIdentityByRef, sameCompetitionClub } from "../lib/clubCompetitionIdentity"
 import type { Prisma } from "../app/generated/prisma/client"
 import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
@@ -41,7 +41,7 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       'eaImportVisibility',c."eaImportVisibility") AS club,
       json_build_object('id',l.id,'slug',l.slug,'name',l.name,'country',l.country) AS league,
       ARRAY(SELECT i."providerEntityId" FROM "BrandAssetIdentity" i WHERE i."entityType"='LEAGUE'
-        AND i."entityId"=l.id AND i.provider='api-football' AND i.status='VERIFIED' LIMIT 2) AS identities
+        AND i."entityId"=${competitionSourceIdentityEntity(leagueId)} AND i.provider='api-football' AND i.status='VERIFIED' LIMIT 2) AS identities
     FROM "ClubCompetitionCurrent" h
     JOIN "League" l ON l.id=h."leagueId"
     JOIN "Club" c ON c.id=${clubId}
@@ -68,7 +68,7 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       !validObservation) return null
   const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: providerTeamId, leagueId: club.leagueId }
   return { publicationId, clubBinding, league, final, providerTeamId, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
-    edition: clubCompetitionEdition(plan.season, plan.seasonStart, plan.seasonEnd), season: plan.season,
+    edition: competitionEditionLabel(plan), season: plan.season,
     providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
 }
 

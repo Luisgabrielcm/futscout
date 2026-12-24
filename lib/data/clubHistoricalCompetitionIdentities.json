@@ -1,0 +1,122 @@
+[
+  {
+    "version": 1,
+    "id": "api-football-323-2025-jamshedpur-final-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-323-2025-jamshedpur",
+    "providerLeagueId": 323,
+    "season": 2025,
+    "expectedLocalCountry": "India",
+    "country": {
+      "name": "India",
+      "code": "IN"
+    },
+    "seasonStart": "2026-02-14",
+    "seasonEnd": "2026-05-17",
+    "observedAt": "2026-12-24T03:45:14.896Z",
+    "evidence": {
+      "kind": "LAST_PROVED_FINAL_NO_CURRENT_PARTICIPATION",
+      "sourceSeasonUnchanged": 2025,
+      "sourceHashes": {
+        "leagues": "a090f823748cc32db1ce85350604ee4cca9c7bb6e07134e25bf50c1158f12f16",
+        "teams": "fa2cfbc000036d71c35a321fdf10eb55d89747ae802354a8adb2227f8cff9454",
+        "standings": "4e7879be2b80bde9e226adcd37e6c6f76f5585971b3cd6fb9a887b85f56af621",
+        "fixtures": "7a876b1fe3824e7737b07f4021636dc2d97eb830037c50fc4ae20b991116a968"
+      },
+      "references": [
+        "https://www.tatasteel.com/newsroom/press-releases/india/2026/tata-steel-transfers-ownership-of-jamshedpur-football-sporting-pvt-ltd-to-churchill-brothers-fc/",
+        "https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_31082026224027_BSENSE_Signed.pdf"
+      ],
+      "noChurchillIdentityTransfer": true
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 3466,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3472,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3473,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3475,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3476,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3477,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3478,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3479,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 7177,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15516,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15585,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 21137,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 22595,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 26963,
+        "country": "India",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtafm5ob098u9gucdbf2zysj",
+        "slug": "jamshedpur-fc",
+        "providerTeamId": 3476,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "114168"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-323-2025-jamshedpur",
+      "slug": "api-football-323-2025-jamshedpur-real",
+      "name": "Indian Super League",
+      "country": "India"
+    },
+    "historicalFinalOnly": true,
+    "sourceIdentityAnchorId": "real-competition-api-football-323"
+  }
+]
