@@ -6,7 +6,7 @@ import { applyOfficialGameVisuals, officialGameFlag, officialGameNationalCrest, 
 import data from '../../../lib/officialGameVisuals.json'
 import type { Player } from '../../../types/player'
 test('original Game crests, missing flags and national emblems match delivered PNG hashes',()=>{
- assert.equal(Object.keys(data.clubs).length,114);assert.equal(data.flags.length,5);assert.equal(Object.keys(data.nationalTeams).length,31)
+ assert.equal(Object.keys(data.clubs).length,117);assert.equal(data.flags.length,5);assert.equal(Object.keys(data.nationalTeams).length,31)
  for(const r of [...Object.values(data.clubs),...data.flags,...Object.values(data.nationalTeams)]){const bytes=fs.readFileSync('public'+r.src);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256)}
 })
 function fixture(row=Object.values(data.clubs)[0]){return {id:'fixture',image:undefined,club:{id:row.entityId,eaId:row.eaId,name:row.name,imageUrl:null,asset:null},marketValue:123456,potential:88,dateOfBirth:'2000-01-01'} as unknown as Player}
@@ -37,11 +37,11 @@ test('portrait evidence requires the exact EA ID and canonical birth date',()=>{
 
 test('canonical EA provider publication blocks are respected without an alias workaround',()=>{const p=fixture(),old=process.env.BRAND_ASSET_BLOCKED_PROVIDERS;process.env.BRAND_ASSET_BLOCKED_PROVIDERS='ea-ratings';try{applyOfficialGameVisuals(p,'GAME');assert.equal(p.club!.asset,null)}finally{if(old===undefined)delete process.env.BRAND_ASSET_BLOCKED_PROVIDERS;else process.env.BRAND_ASSET_BLOCKED_PROVIDERS=old}})
 
-test('664 incremental EA portraits fill only missing Game photos with the exact birth date',()=>{
- assert.equal(Object.keys(data.portraits).length,664)
+test('665 incremental EA portraits fill only missing Game photos with the exact birth date',()=>{
+ assert.equal(Object.keys(data.portraits).length,665)
  for(const row of Object.values(data.portraits)){
-  assert.equal(new URL(row.src).hostname,'ratings-images-prod.pulse.ea.com')
-  assert(row.src.includes('/p'+row.eaId+'.png'))
+  if(row.src.startsWith('/')){assert.equal(row.eaId,'264002');assert.equal(row.src,'/ea-fc27/portraits/264002.png');assert.equal(createHash('sha256').update(fs.readFileSync('public'+row.src)).digest('hex'),row.sha256)}else assert.equal(new URL(row.src).hostname,'ratings-images-prod.pulse.ea.com')
+  assert(row.src.includes('/p'+row.eaId+'.png')||row.src==='/ea-fc27/portraits/264002.png')
   assert.equal(row.sha256.length,64)
   const make=()=>({...fixture(),nativeGameProfile:{eaId:row.eaId},dateOfBirth:row.birthDate,image:undefined}) as unknown as Player
   const game=make();applyOfficialGameVisuals(game,'GAME');assert.equal(game.image,row.src)

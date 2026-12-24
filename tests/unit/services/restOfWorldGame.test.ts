@@ -44,7 +44,7 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
     "../lib/clubRating": clubRating,
     "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
     "./clubIdentityAliases": clubIdentityAliases,
-    "./clubMembershipCatalog.server": { getClubMembershipIndex: async () => new Map([
+    "./clubMembershipCatalog.server": { getVisibleGameClubMembership: async () => new Map([
       ["olympiacos", { playerIds: ["p1"], rating: clubRating.calculateClubRating([], 1) }],
     ]) },
     "./playerService": {},

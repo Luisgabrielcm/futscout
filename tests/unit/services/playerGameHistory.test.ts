@@ -42,7 +42,7 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: Game history is sep
   const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug: 'example', locale }) }))
   assert.match(html, locale === 'pt' ? /Histórico Game/ : /Game history/)
   assert.match(html, /1199/)
-  assert.match(html, locale === 'pt' ? /não comprova uma alteração individual/ : /does not establish an individual change/)
+  assert.match(html, locale === 'pt' ? /Ainda não há alterações individuais FC27 publicadas/ : /No individual FC27 changes have been published/)
   assert.doesNotMatch(html, /PRIVATE|\/admin|location=/)
 })
 

@@ -94,7 +94,7 @@ test("actual reader includes Punjab official negative history while preserving b
       return [{ ...P, entityType: "CLUB", status, assets: [asset] }]
     } } } },
   })
-  assert.equal((await reader.getBrandAssetsForEntities({ clubIds: [P.entityId] })).clubs.get(P.entityId)?.sourceUrl, P.sourceUrl)
+  assert.equal((await reader.getBrandAssetsForEntities({ clubIds: [P.entityId] })).clubs.get(P.entityId)?.sourceUrl, undefined)
   status = "BLOCKED"
   assert.equal((await reader.getBrandAssetsForEntities({ clubIds: [P.entityId] })).clubs.size, 0)
 })

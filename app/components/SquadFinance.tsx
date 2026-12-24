@@ -19,21 +19,26 @@ function moneyList(totals: Partial<Record<SquadCurrency, number>>, locale: Local
   const entries = Object.entries(totals)
   return entries.length ? entries.map(([currency, amount]) => <span key={currency}>{formatCompactCurrency(amount, locale, currency)}</span>) : empty
 }
-export default function SquadFinance({ squad, members, locale, execute }: {
-  squad: Squad; members: SquadMember[]; locale: Locale; execute: (command: SquadCommand) => void
+export default function SquadFinance({ squad, members, locale, execute, loading=false }: {
+  squad: Squad; members: SquadMember[]; locale: Locale; execute: (command: SquadCommand) => void; loading?:boolean
 }) {
   const en = locale === "en", summary = summarizeSquad(squad, members)
   const partial = en ? " · partial" : " · parcial"
   const cashPartial = summary.feesMissing > 0 || summary.otherCashCurrencies.length > 0
+  const budgetExceeded = !loading && !cashPartial && summary.balance !== null && summary.balance.amount < 0
+  const wagesExceeded = !loading && summary.wagesKnown >= summary.remaining && !summary.loanWagesMissing && !summary.otherWageCurrencies.length && summary.wageRoom !== null && summary.wageRoom.amount < 0
   return <section className="squadFinance" aria-label={en ? "Financial plan" : "Planejamento financeiro"}>
-    <dl className="squadMetrics">
+    {(budgetExceeded || wagesExceeded) && <p className="squadFinanceWarning" role="status">{budgetExceeded ? (en?'Transfer budget exceeded.':'Orçamento de transferências excedido.') : ''} {wagesExceeded ? (en?'Weekly wage budget exceeded.':'Limite salarial semanal excedido.') : ''}</p>}
+    <details className="scoutDisclosure"><summary>{en ? "Financial planning" : "Planejamento financeiro"}</summary>
+    <p className="squadCoverage">{en ? "Game values and estimates · Your planning budgets and transfer plans are a personal scenario." : "Valores e estimativas do jogo · Seus orçamentos e planos de transferências são um cenário pessoal."}</p>
+    {loading ? <div className="squadFinanceLoading" role="status">{en?'Loading financial details…':'Carregando detalhes financeiros…'}</div> : <dl className="squadMetrics">
       <div><dt>{en ? "Market value" : "Valor de mercado"}{summary.marketKnown < summary.remaining ? partial : ""}</dt><dd>{moneyList(summary.market, locale)}</dd></div>
       <div><dt>{en ? "Projected weekly payroll" : "Folha semanal projetada"}{summary.wagesKnown < summary.remaining || summary.loanWagesMissing ? partial : ""}</dt><dd>{moneyList(summary.wages, locale)}</dd></div>
       <div><dt>{en ? "Spending" : "Despesas"}{summary.feesMissing ? partial : ""}</dt><dd>{moneyList(summary.spending, locale, summary.feesMissing ? "—" : formatCompactCurrency(0, locale, squad.budget?.currency))}</dd></div>
       <div><dt>{en ? "Income" : "Receitas"}{summary.feesMissing ? partial : ""}</dt><dd>{moneyList(summary.income, locale, summary.feesMissing ? "—" : formatCompactCurrency(0, locale, squad.budget?.currency))}</dd></div>
       <div><dt>{en ? "Remaining budget" : "Saldo do orçamento"}{cashPartial ? partial : ""}</dt><dd>{summary.balance ? formatCompactCurrency(summary.balance.amount, locale, summary.balance.currency) : "—"}</dd></div>
       <div><dt>{en ? "Weekly wage room" : "Margem salarial semanal"}{summary.wagesKnown < summary.remaining || summary.loanWagesMissing || summary.otherWageCurrencies.length ? partial : ""}</dt><dd>{summary.wageRoom ? formatCompactCurrency(summary.wageRoom.amount, locale, summary.wageRoom.currency) : "—"}</dd></div>
-    </dl>
+    </dl>}
     <details className="scoutDisclosure"><summary>{en ? "Set planning budgets" : "Definir orçamentos do cenário"}</summary>
       <form className="scoutInlineForm" key={squad.id} onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault(); const data = new FormData(event.currentTarget)
@@ -46,12 +51,13 @@ export default function SquadFinance({ squad, members, locale, execute }: {
         <button className="uiButton uiButtonSecondary">{en ? "Save budgets" : "Salvar orçamentos"}</button>
       </form>
     </details>
-    {(summary.marketKnown < summary.remaining || summary.wagesKnown < summary.remaining || summary.feesMissing > 0 || summary.loanWagesMissing > 0) && <p className="squadCoverage">
+    {!loading && (summary.marketKnown < summary.remaining || summary.wagesKnown < summary.remaining || summary.feesMissing > 0 || summary.loanWagesMissing > 0) && <p className="squadCoverage">
       {en ? "Market values" : "Valores de mercado"} {summary.marketKnown}/{summary.remaining} · {en ? "Weekly wages" : "Salários semanais"} {summary.wagesKnown}/{summary.remaining}
       {summary.feesMissing > 0 && <> · {en ? "Fees to fill" : "Taxas por preencher"} {summary.feesMissing}</>}
       {summary.loanWagesMissing > 0 && <> · {en ? "Loan wage shares to fill" : "Participações salariais de empréstimo por preencher"} {summary.loanWagesMissing}</>}
     </p>}
-    {(summary.otherCashCurrencies.length > 0 || summary.otherWageCurrencies.length > 0) && <p className="squadCoverage">{en ? "Cash flow by currency" : "Fluxo por moeda"} {moneyList(summary.cashflow, locale)}</p>}
+    {!loading && (summary.otherCashCurrencies.length > 0 || summary.otherWageCurrencies.length > 0) && <p className="squadCoverage">{en ? "Cash flow by currency" : "Fluxo por moeda"} {moneyList(summary.cashflow, locale)}</p>}
+    </details>
   </section>
 }
 

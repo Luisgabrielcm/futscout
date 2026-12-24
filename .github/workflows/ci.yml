@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -38,6 +39,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Native snapshot tests run in the private gate against this exact commit.
+      # The union is checked by catalogueTestPartition.test.ts; no test is skipped.
+      FUTSCOUT_TEST_SCOPE: public
       # No database server or production credentials in CI.
       DATABASE_URL: postgresql://build:build@127.0.0.1:1/build
       DIRECT_URL: postgresql://build:build@127.0.0.1:1/build
@@ -47,6 +51,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'

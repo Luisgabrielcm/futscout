@@ -4,9 +4,9 @@ import scope from '../lib/economicData/ownerEconomicCompletionScope.json'
 import { hasCompletionClause, readCompletionClause } from '../lib/economicData/ownerEconomicCompletion'
 import { careerEconomicCells } from '../lib/fc27Economics'
 
-test('C references are scoped to five Game and two Real missing fields only',()=>{
+test('C references are scoped to seven Game and two Real missing fields only',()=>{
  const game=scope.gameClauseReferences.filter(r=>r.sourceContext==='GAME')
- assert.deepEqual(game.map(r=>r.eaId).sort(),['82948','85894','229391','259913','279144'].sort())
+ assert.deepEqual(game.map(r=>r.eaId).sort(),['82948','85894','229391','259913','279144','85435','89824'].sort())
  assert.deepEqual(scope.realClauseReferences.map(r=>r.eaId).sort(),['82948','229391'].sort())
  assert.equal(scope.gameClauseReferences.filter(r=>r.sourceContext==='REAL').length,49)
  for(const context of ['GAME','REAL']as const)for(const r of context==='GAME'?game:scope.realClauseReferences){
@@ -24,6 +24,6 @@ test('C references are scoped to five Game and two Real missing fields only',()=
 })
 test('single-context and retained players never gain a Real clause accidentally',()=>{
  for(const r of scope.gameClauseReferences.filter(r=>r.sourceContext==='GAME'&&!scope.realClauseReferences.some(x=>x.eaId===r.eaId))){assert.equal(hasCompletionClause(r.playerId,'REAL'),false)}
- for(const ea of ['85435','89824','276198'])assert(!scope.gameClauseReferences.some(r=>r.eaId===ea))
+ for(const ea of ['276198'])assert(!scope.gameClauseReferences.some(r=>r.eaId===ea))
  for(const r of [...scope.realClauseReferences,...scope.gameClauseReferences.filter(r=>r.sourceContext==='GAME')]){assert.equal(r.squadVersion,null);assert.equal(r.sourceField,'players.releaseclause/pSzm')}
 })

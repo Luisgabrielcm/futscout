@@ -73,7 +73,7 @@ for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
       await page.locator('.recentPlayers a').click()
       await page.getByRole('heading', { name: 'Fixture A', exact: true }).waitFor()
       await page.locator('.playerActionButtons button').nth(1).click()
-      const comparison = new URL(await page.locator('[data-growth-event="compare_open"]').getAttribute('href'), origin)
+      const comparison = new URL(await page.locator('[data-growth-event="compare_open"]:visible').getAttribute('href'), origin)
       assert.equal(comparison.pathname, `/${locale}/comparar`)
       assert.equal(comparison.searchParams.get('players'), 'fixture-b,fixture-a')
       const youth = new URL(await page.locator('[data-growth-event="discovery_youth"]').getAttribute('href'), origin)

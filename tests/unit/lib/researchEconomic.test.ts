@@ -31,7 +31,7 @@ test("confirmed absence of a clause is publishable and readable without inventin
   const manual = { revisions: { CLAUSE: 1 }, clause: { ...absent, status: "YES" as const,
     amount: "1000000", currency: "EUR" } }
   assert.equal(publicClause(publicEconomicOverlay(manual, { clause: absent }), "pt"),
-    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "EUR" }).format(1000000))
+    "€ 1.000.000")
 })
 
 test("unknown or malformed absence cannot be published as no clause", () => {

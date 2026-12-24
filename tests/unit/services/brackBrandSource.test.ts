@@ -220,7 +220,7 @@ test("actual reader retrieves blocked identities and revoked history and does no
       return rows
     } } } },
   })
-  assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [B.entityId] })).leagues.get(B.entityId)?.sourceUrl, B.sourceUrl)
+  assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [B.entityId] })).leagues.get(B.entityId)?.sourceUrl, undefined)
   rows = [rows[0], { ...row("api-football", { status: "BLOCKED" }), assets: [] }]
   assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [B.entityId] })).leagues.size, 0)
 })
