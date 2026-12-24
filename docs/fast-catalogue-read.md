@@ -6,7 +6,7 @@ All consumers keep the shared real-statistics reader. Every request reads curren
 
 The bounded per-instance LRU retains at most 256 derived entries / 1 MiB of serialized views, not raw provider payloads. Unrelated players and economics do not invalidate the view. Outputs are cloned/frozen. This is not a persistent or distributed materialization.
 
-The Real profile starts independent context and statistical reads together, then resolves dependent assets from authenticated membership. Existing selected fields and validation remain unchanged. The public runtime reuses the existing physical pool across chunks, with the same connection limit, credentials, read-only policy and idle-transport verification. It never uses DIRECT_URL.
+The Real profile retains its original acquisition order and authenticated membership resolution. An experiment that parallelized context and statistical reads did not pass capacity checks; that scheduling change is not shipped. The public runtime reuses the existing physical pool across chunks, with unchanged limits, credentials, read-only policy and idle-transport verification. It never uses DIRECT_URL.
 
 ## Rejected relation aggregation experiment
 
