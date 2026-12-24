@@ -249,3 +249,9 @@ export function suggestSquad(squad: Squad, players: readonly SquadPlayer[]) {
   }
   return best
 }
+
+// Check saved state at commit time, including edits made while fetching a club.
+export function squadNeedsReplacementConfirmation(squad: Squad) {
+  return squad.players.length > 0 || Object.keys(squad.lineup).length > 0 ||
+    Object.keys(squad.roles ?? {}).length > 0 || Object.keys(squad.plans ?? {}).length > 0 || squad.formation !== "4-3-3"
+}

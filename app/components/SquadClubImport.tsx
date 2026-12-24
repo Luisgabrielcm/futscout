@@ -8,15 +8,14 @@ import type { ScoutContext } from "../../lib/scoutWorkspace"
 import { SQUAD_PLAYER_LIMIT, type SquadCommand } from "../../lib/squadBuilder"
 
 type Club = { slug: string; name: string; count: number; asset?: AssetReference | null }
-export default function SquadClubImport({ locale, context, players, execute }: {
-  locale: Locale; context: ScoutContext; players: readonly string[]; execute: (command: SquadCommand) => void
+export default function SquadClubImport({ locale, context, execute }: {
+  locale: Locale; context: ScoutContext; execute: (command: SquadCommand) => boolean
 }) {
   const en = locale === "en"
   const [clubs, setClubs] = useState<Club[]>([])
   const [page, setPage] = useState(1)
   const [pages, setPages] = useState(1)
   const [query, setQuery] = useState("")
-  const [replace, setReplace] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const abort = useRef<AbortController | undefined>(undefined)
@@ -43,11 +42,11 @@ export default function SquadClubImport({ locale, context, players, execute }: {
       if (!response.ok) throw Error("CLUB_IMPORT_FAILED")
       const data = await response.json()
       if (controller.signal.aborted) return
-      if (data.total !== data.players?.length || new Set(data.players).size !== data.total || !replace && new Set([...players, ...data.players]).size > SQUAD_PLAYER_LIMIT) {
-        setMessage(en ? "Choose replacement or free up roster spaces." : "Escolha substituir ou libere vagas no elenco.")
+      if (data.total !== data.players?.length || new Set(data.players).size !== data.total || data.total > SQUAD_PLAYER_LIMIT) {
+        setMessage(en ? "The complete roster exceeds the squad limit." : "O elenco completo excede o limite de jogadores.")
         return
       }
-      execute({ type: "club", club: data.club, players: data.players, replace, setup: data.setup, candidates: data.candidates })
+      if (!execute({ type: "club", club: data.club, players: data.players, replace: true, setup: data.setup, candidates: data.candidates })) return
       document.querySelector(".squadPitch")?.scrollIntoView({ behavior: "smooth", block: "start" })
       setMessage((en ? "Imported players: " : "Jogadores importados: ") + data.total)
     } catch { if (!controller.signal.aborted) setMessage(en ? "Could not import the complete roster. Try again." : "Não foi possível importar o elenco completo. Tente novamente.") }
@@ -67,7 +66,6 @@ export default function SquadClubImport({ locale, context, players, execute }: {
       <input name="q" id="squad-club-search" type="search" placeholder={en ? "Club name" : "Nome do clube"} maxLength={120} />
       <button className="uiButton uiButtonSecondary" disabled={busy}>{en ? "Search clubs" : "Buscar clubes"}</button>
     </form>
-    <label className="squadCheckbox"><input type="checkbox" checked={replace} onChange={event => setReplace(event.target.checked)} />{en ? "Replace current roster" : "Substituir elenco atual"}</label>
     <ul className="squadSearchResults" aria-busy={busy}>{clubs.map(club => <li key={club.slug}>
       <div className="squadImportClubIdentity">
         <ClubBadge locale={locale} name={club.name} asset={club.asset} size="list" />

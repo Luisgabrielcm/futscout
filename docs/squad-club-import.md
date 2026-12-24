@@ -16,3 +16,8 @@ A sugestão compara as formações suportadas, maximiza a cobertura por posiçõ
 
 A familiaridade FC IQ +/++ é lida exclusivamente dos dados Game do jogador. A função escolhida é planejamento pessoal; não inventa especialização nem foco atribuído pelo treinador. Os cards reutilizam os links FC IQ e os comandos de movimentação/planejamento existentes. Titulares, reservas e saídas planejadas são conjuntos disjuntos, sem repetir todos os jogadores numa segunda lista.
 A ferramenta `scripts/buildSquadClubLineups.ts` é operacional: permanece versionada no repositório, mas não integra o deployment público. O fluxo de código do promotor conserva o bloqueio a alterações em scripts; o pacote da aplicação contém apenas o índice derivado validado e seus leitores. A identidade dos titulares exige também a confirmação central de ID interno, ID EA e nascimento (`nativeIdentityVerified`), sem usar evidências econômicas como substituto desse controle.
+
+## Substituição e seleção por posição
+Importar substitui o cenário com a escalação completa do clube. Elencos preenchidos ou editados exigem confirmação a partir do estado persistido mais recente, inclusive se houver edição durante o carregamento. Cancelar preserva o cenário inteiro.
+
+Clicar em uma posição abre um seletor acessível com todos os atletas do elenco aptos pela posição principal ou secundária. A busca paginada utiliza o leitor central do catálogo Game e inclui agentes livres; saídas planejadas não podem retornar silenciosamente à escalação. O campo permanece antes dos controles secundários no celular. Trocas por toque explícito e arraste preservam o mesmo comando compartilhado de escalação para futura Scout IA.

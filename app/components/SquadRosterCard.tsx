@@ -20,8 +20,8 @@ export function SquadRoleBadge({ player, position, code, locale }: {player: Squa
   return <small className="squadRoleBadge">{native ? <FcIqRoleLinks role={native} locale={locale} context="GAME" />
     : <Link prefetch={false} href={relatedPlayersHref(locale,{ membershipContext:'GAME', position:parsePlayerCatalogParams({position}).position, fcIq:selected, fcIqLevel:'normal' })}>{locale==='en'?englishFcIqRole(role.name,position):role.name}</Link>}</small>
 }
-export default function SquadRosterCard({player, slug, locale, code, selected, departure, inspect, edit}: {
-  player?: SquadMember; slug: string; locale: Locale; code?: number; selected: boolean; departure?: boolean; inspect: () => void; edit: () => void
+export default function SquadRosterCard({player, slug, locale, code, selected, departure, targetPosition, choosing, inspect, edit}: {
+  player?: SquadMember; slug: string; locale: Locale; code?: number; selected: boolean; departure?: boolean; targetPosition?: string; choosing?: boolean; inspect: () => void; edit: () => void
 }) {
   const en = locale === 'en'
   const positions = player ? [...new Set([player.position,player.secondaryPosition,...(player.secondaryPositions??[])].filter(Boolean))] as string[] : []
@@ -32,8 +32,8 @@ export default function SquadRosterCard({player, slug, locale, code, selected, d
     </button>
     <div className="squadReserveIdentity">{player ? <Link href={playerProfileHref(locale,slug,undefined,'ea')} prefetch={false}>{player.name}</Link> : <span>{en?'Unavailable':'Indisponível'}</span>}
       <small>{positions.map(position=>displayPosition(position,locale)).join(' · ')}</small>
-      {player && <SquadRoleBadge player={player} position={code!==undefined?FC_IQ_CODES[code]?.position??player.position:player.position} code={code} locale={locale} />}
-      {selected && <button type="button" className="squadEditPlayer" onClick={edit}>{en?'Edit':'Editar'}</button>}
+      {player && <SquadRoleBadge player={player} position={targetPosition ?? (code!==undefined?FC_IQ_CODES[code]?.position??player.position:player.position)} code={code} locale={locale} />}
+      {selected && !choosing && <button type="button" className="squadEditPlayer" onClick={edit}>{en?'Edit':'Editar'}</button>}
     </div>
   </article>
 }

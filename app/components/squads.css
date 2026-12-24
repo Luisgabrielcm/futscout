@@ -95,6 +95,19 @@
 .squadEditPlayer { min-height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; background: var(--surface-light); color: var(--beige-light); cursor: pointer; font: inherit; font-size: 11px; margin-top: 5px; }
 .squadInspectedEconomics { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .squadReserveSelect:focus-visible, .squadEditPlayer:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-@media (max-width:800px) { .squadPicker { grid-row: 1; } .squadReserveGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width:800px) {  .squadReserveGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 .squadReserveCard[draggable="true"] { cursor: grab; }
+
+.squadPositionDialog { width: min(720px,calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--white); }
+.squadPositionDialog::backdrop { background: #000b; }
+.squadPositionDialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.squadPositionDialog h3 { margin:0; }
+.squadPositionDialog .scoutInlineForm { margin:16px 0; }
+.squadPositionDialog .squadReserveCard { flex-wrap:wrap; }
+.squadPositionDialog .squadReserveCard > .uiButton { width:100%; min-height:40px; }
+.squadPositionDialog .squadReserveIdentity { flex:1; }
+@media(max-width:480px) { .squadPositionDialog {padding:12px;} }
+
+.squadPositionChoice { min-width:0; }
+.squadPositionChoice > .uiButton { width:100%; margin-top:6px; white-space:normal; }

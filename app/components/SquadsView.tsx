@@ -6,8 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { playerProfileHref } from "../../lib/connectedNavigation"
-import { SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
-import { type ScoutContext } from "../../lib/scoutWorkspace"
+import { squadNeedsReplacementConfirmation, SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
+import { parseWorkspace, type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SquadMember } from "../../lib/squadPlanning"
 import { isSquadDeparture } from "../../lib/squadPlanning"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
@@ -20,6 +20,7 @@ import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
 import { useSquadMembers } from "./useSquadMembers"
 import SquadClubImport from "./SquadClubImport"
+import SquadPositionPicker from "./SquadPositionPicker"
 import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
 import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
 
@@ -41,6 +42,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const [selectedPlayer, setSelectedPlayer] = useState("")
   const [inspectedSlug, setInspectedSlug] = useState("")
   const [inspectedPosition, setInspectedPosition] = useState("")
+  const [slotPickerOpen, setSlotPickerOpen] = useState(false)
   const [message, setMessage] = useState("")
   const [moving, setMoving] = useState<{ key: string; slug: string }>()
   const searchInput = useRef<HTMLInputElement>(null)
@@ -62,18 +64,25 @@ export default function SquadsView({ locale, context, requested, players: initia
     if (favorites.ready && !routeInSync) router.replace(href, { scroll: false })
   }, [favorites.ready, routeInSync, href, router])
   function navigate(id?: string) {
+    setSlotPickerOpen(false)
     const next = new URLSearchParams({ context })
     if (id) next.set("squad", id)
     router.push(localizedHref(locale, "/elencos?" + next), { scroll: false })
   }
   function execute(command: SquadCommand) {
-    if (!active) return
+    if (!active) return false
+    const fresh = parseWorkspace(scoutWorkspace.snapshot()).squads.find(squad => squad.id === active.id)
+    if (!fresh) return false
+    if (command.type === "club" && command.replace && squadNeedsReplacementConfirmation(fresh) &&
+      !window.confirm(en ? "Replace this squad, its lineup and transfer plans?" : "Substituir este elenco, sua escalação e os planos de transferências?")) return false
     scoutWorkspace.updateSquad(active.id, command)
+    if (["club", "formation"].includes(command.type)) setSlotPickerOpen(false)
     if (["assign", "arrange", "formation", "club", "plan", "role"].includes(command.type)) setMoving(undefined)
     if (command.type === "plan" && ["SELL", "LOAN_OUT"].includes(command.plan.kind)) setSelectedSlot(undefined)
     if (command.type === "club") { setSelectedSlot(undefined); setInspectedSlug(""); setInspectedPosition("") }
     setMessage(scoutWorkspace.isPersistent() ? (en ? "Squad saved." : "Elenco salvo.") :
       (en ? "Saved for this session. Browser storage is unavailable." : "Salvo nesta sessão. O armazenamento do navegador está indisponível."))
+    return true
   }
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -94,6 +103,8 @@ export default function SquadsView({ locale, context, requested, players: initia
     router.replace(localizedHref(locale, "/elencos?" + next), { scroll: false })
   }
   function chooseSlot(slot: string) {
+    setMoving(undefined)
+    setSlotPickerOpen(true)
     setSelectedSlot({ key: selectionKey, id: slot })
     setSelectedPlayer(active?.lineup[slot] ?? "")
     setInspectedSlug(active?.lineup[slot] ?? "")
@@ -102,6 +113,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   function moveTo(slot?: string, slug = movingSlug) {
     if (!active || !slug || !active.players.includes(slug)) return
     execute({ type: "assign", slug, slot })
+    setSlotPickerOpen(false)
     setMoving(undefined)
     setSelectedSlot(slot ? { key: selectionKey, id: slot } : undefined)
     setInspectedSlug(slug)
@@ -192,6 +204,14 @@ export default function SquadsView({ locale, context, requested, players: initia
         {movingSlug && <div className="squadMoveStatus" role="status">{en ? "Move" : "Mover"} {bySlug.get(movingSlug)?.name ?? movingSlug}
           <button type="button" className="uiButton uiButtonSecondary" onClick={() => setMoving(undefined)}>{en ? "Cancel" : "Cancelar"}</button>
         </div>}
+        {slotPickerOpen && currentSlot && targetPosition && <SquadPositionPicker key={selectionKey + currentSlot} locale={locale} position={targetPosition}
+          players={projectedPlayers.filter(player => fitsSquadPosition(player,targetPosition))} currentSlug={active.lineup[currentSlot]}
+          blocked={departures} full={active.players.length >= SQUAD_PLAYER_LIMIT} roster={active.players}
+          close={() => setSlotPickerOpen(false)} select={slug => {
+            if (execute({type:active.players.includes(slug)?"assign":"add",slug,slot:currentSlot})) {
+              setSelectedPlayer(slug);setInspectedSlug(slug);setSlotPickerOpen(false)
+            }
+          }} />}
         <div className="squadBuilderGrid" aria-busy={!inSync}>
           <div className="squadTeamColumn">
           {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Suggested lineup" : "Escalação sugerida"}</small>}
@@ -208,7 +228,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                     aria-label={displayPosition(slot.position, locale) + " · " + (player?.name ?? (slug ? (en ? "Unavailable" : "Indisponível") : en ? "Choose player" : "Escolher jogador"))}
                     onClick={() => {
                       if (movingSlug && movingSlug !== slug) moveTo(slot.id)
-                      else { chooseSlot(slot.id); if (slug) setMoving(movingSlug === slug ? undefined : { key: selectionKey, slug }) }
+                      else chooseSlot(slot.id)
                     }}>
                     <span>{displayPosition(slot.position, locale)}</span>
                     {player ? <><PlayerImage locale={locale} src={player.image} alt={player.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><strong>{player.baseOverall}</strong></> : <span className="squadEmptySlot">+</span>}
@@ -233,7 +253,7 @@ export default function SquadsView({ locale, context, requested, players: initia
             {currentSlot && <div className="scoutInlineForm">
               <label>{en ? "Squad player" : "Jogador do elenco"}<select value={selectedPlayer} onChange={event => setSelectedPlayer(event.target.value)}>
                 <option value="">{en ? "Select" : "Selecionar"}</option>
-                {projectedPlayers.map(player => <option key={player.slug} value={player.slug}>{player.name} · {displayPosition(player.position, locale)}</option>)}
+                {projectedPlayers.filter(player => !targetPosition || fitsSquadPosition(player, targetPosition)).map(player => <option key={player.slug} value={player.slug}>{player.name} · {displayPosition(player.position, locale)}</option>)}
               </select></label>
               <button type="button" className="uiButton uiButtonPrimary" disabled={!selectedPlayer} onClick={() => execute({ type: "assign", slug: selectedPlayer, slot: currentSlot })}>{en ? "Assign" : "Escalar"}</button>
               {active.lineup[currentSlot] && <button type="button" className="uiButton uiButtonSecondary" onClick={() => execute({ type: "assign", slug: active.lineup[currentSlot] })}>{en ? "To reserves" : "Mover à reserva"}</button>}
@@ -270,7 +290,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               <button className="uiButton uiButtonSecondary" type="button" disabled={!favorites.slugs.length || active.players.length >= SQUAD_PLAYER_LIMIT}
                 onClick={() => execute({ type: "import", players: favorites.slugs })}>{en ? "Add favorites" : "Adicionar favoritos"}</button>
             </div>
-            <SquadClubImport key={active.id} locale={locale} context={context} players={active.players} execute={execute} />
+            <SquadClubImport key={active.id} locale={locale} context={context} execute={execute} />
           </section>
         </div>
         {!inSync && <p role="status">{members.error?(en?'Could not update players.':'Não foi possível atualizar os jogadores.'):(en?'Updating players…':'Atualizando jogadores…')}{members.error&&<button type="button" className="uiButton uiButtonSecondary" onClick={members.retry}>{en?'Try again':'Tentar novamente'}</button>}</p>}

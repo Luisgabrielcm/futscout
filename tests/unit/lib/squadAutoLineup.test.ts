@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {nativeClubSquadSetup,type NativeLineupIndex} from '../../../lib/squadNativeLineup'
-import {updateSquad,squadSlots,fitsSquadPosition,suggestSquad,preferredSquadRole,parseSquads,type Squad,type SquadPlayer} from '../../../lib/squadBuilder'
+import {squadNeedsReplacementConfirmation,updateSquad,squadSlots,fitsSquadPosition,suggestSquad,preferredSquadRole,parseSquads,type Squad,type SquadPlayer} from '../../../lib/squadBuilder'
 import type {SelectedEaCatalog} from '../../../lib/selectedEaCatalog.server'
 const codes=[0,3,4,6,7,9,13,15,23,25,27],hash='a'.repeat(64)
 const roster=codes.map((_,i)=>({id:'internal-'+i,externalId:String(100+i),slug:'player-'+i,nativeIdentityVerified:true}))
@@ -32,4 +32,18 @@ test('club import automatically suggests a team while append preserves manual as
 test('preferred roles retain native ++ and reserves can plan roles without manufacturing specialization',()=>{
  const player={...candidates[0],fcIq:{status:'SPECIALIZED' as const,unresolved:[],roles:[{code:2,position:'GOL',name:'Goleiro-líbero',familiarity:'++' as const,assignedFocus:null,evidence:'NATIVE_ROSTER_CODE' as const,rosterVersion:'1202'}]}}
  assert.equal(preferredSquadRole(player,'GOL'),2);const result=updateSquad({...blank(),players:[player.slug]},{type:'role',slug:player.slug,code:1});assert.equal(result.roles?.[player.slug].code,1);assert.deepEqual(result.lineup,{})
+})
+
+test('replacement protects populated or edited scenarios but not a new empty squad',()=>{
+ assert.equal(squadNeedsReplacementConfirmation(blank()),false)
+ for(const edit of [{players:['known']},{lineup:{'0-0':'known'}},{formation:'4-4-2'},{roles:{known:{code:1}}},{plans:{known:{kind:'SELL'}}}])assert(squadNeedsReplacementConfirmation({...blank(),...edit} as Squad))
+})
+test('position choices include primary and both secondary representations, never a wrong position',()=>{
+ const choices=[{slug:'primary',position:'LD'},{slug:'single',position:'MC',secondaryPosition:'LD'},{slug:'multiple',position:'ZAG',secondaryPositions:['LD','LE']},{slug:'wrong',position:'ATA'}]
+ assert.deepEqual(choices.filter(p=>fitsSquadPosition(p,'LD')).map(p=>p.slug),['primary','single','multiple'])
+})
+test('replacement imports the entire new club without preserving the previous starters or transfer plans',()=>{
+ const old={...blank(),players:['old'],lineup:{'0-0':'old'},plans:{old:{kind:'SELL',fee:null,wage:null}}} as Squad
+ const imported=updateSquad(old,{type:'club',club:{slug:'new',name:'New'},players:candidates.map(p=>p.slug),replace:true,candidates})
+ assert.equal(imported.players.includes('old'),false);assert.equal(Object.values(imported.lineup).includes('old'),false);assert.equal(Object.keys(imported.lineup).length,11);assert.equal(imported.plans?.old,undefined)
 })
