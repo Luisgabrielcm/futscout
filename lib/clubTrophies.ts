@@ -80,7 +80,7 @@ export function trophiesFromCompetition(bundle:CompetitionBundle):TrophyDecision
     emit(rows.find(r=>r.rank===1)!.team.id,rows.find(r=>r.rank===2)!.team.id,phase,league.name,'FINAL_CHAMPIONSHIP_TABLE_V1',[],competitionHash(rows))
   }
   // These edition-specific finality validators already reconcile every relevant result and sanctions.
-  if(p.season===2026&&[71,103,113,169,357].includes(p.providerLeagueId)){
+  if(p.season===2026&&[71,103,113,140,169,357].includes(p.providerLeagueId)){
     if(league.standings.length!==1)throw Error('TROPHY_CHAMPIONSHIP_GROUP_CHANGED')
     table(league.standings[0],'CHAMPIONSHIP')
   }else if(p.season===2026&&[244,292].includes(p.providerLeagueId)){

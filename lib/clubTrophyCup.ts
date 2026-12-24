@@ -11,6 +11,15 @@ const formats:Record<number,string>={
   143:'https://rfef.es/es/noticias/vuelve-la-copa-comienza-el-camino-hacia-la-cartuja',
   556:'https://rfef.es/es/noticias/la-rfef-presenta-en-estambul-la-supercopa-de-espana-2027',
 }
+// A completed preliminary match labelled "Final" must not become the edition's title.
+// A changed official final date requires a reviewed policy update, never approximation.
+const finalDates:Record<number,{day:string;source:string}>={
+  2:{day:'2027-06-05',source:'https://www.uefa.com/uefachampionsleague/news/029d-1eb2d5faf53c-d67c9fed04fa-1000--2027-uefa-champions-league-final-estadio-metropolitano-m/'},
+  3:{day:'2027-05-26',source:'https://www.uefa.com/uefaeuropaleague/final/'},
+  848:{day:'2027-06-02',source:'https://www.uefa.com/uefaconferenceleague/final/'},
+  143:{day:'2027-04-24',source:formats[143]},
+  556:{day:'2027-02-06',source:formats[556]},
+}
 
 export function trophiesFromCupSeason(plan:ClubSeasonPlan,snapshotId:string):TrophyDecision{
   validateClubSeasonPlan(plan)
@@ -22,6 +31,7 @@ export function trophiesFromCupSeason(plan:ClubSeasonPlan,snapshotId:string):Tro
   const fixtures=snapshot.payload.fixtures as Parameters<typeof decisiveFinal>[0],finals=fixtures.filter(f=>f.league.round==='Final')
   if(finals.length!==1)return pending('CUP_DECISIVE_FINAL_NOT_AVAILABLE')
   const match=finals[0],decision=decisiveFinal(finals),observed=snapshot.payload.observations[String(match.fixture.id)]
+  if(match.fixture.date.slice(0,10)!==finalDates[snapshot.providerLeagueId]?.day)return pending('CUP_FINAL_DATE_REQUIRES_REVIEW')
   if(!decision||match.league.id!==snapshot.providerLeagueId||match.league.season!==snapshot.season||!observed||Date.parse(observed.at)<=Date.parse(match.fixture.date))return pending('CUP_FINAL_NOT_CONFIRMED')
   const metadata=snapshot.payload.metadata as {response:{seasons:{year:number;start?:string;end?:string}[]}[]}
   const edition=metadata.response[0]?.seasons.find(s=>s.year===snapshot.season),day=observed.at.slice(0,10)
@@ -30,7 +40,7 @@ export function trophiesFromCupSeason(plan:ClubSeasonPlan,snapshotId:string):Tro
     const team=match.teams.home.id===teamId?match.teams.home:match.teams.away
     return trophyRecord({teamId,teamName:team.name,competitionKey:key,competitionName:identity.name,category:[2,3,848].includes(snapshot.providerLeagueId)?'CONTINENTAL':'DOMESTIC',titleKind:'CUP',season:snapshot.season,edition:identity.edition,phase:'CHAMPIONSHIP',result,collectedAt:observed.at,
       evidence:[{provider:'API_FOOTBALL',source:'published-real-season-snapshot',hash:snapshot.contentHash,fetchedAt:observed.at,publicationId:'crsp-'+plan.contentHash}],
-      decision:{rule:'REVIEWED_SINGLE_CUP_FINAL_2026_V1:'+competitionHash(formats[snapshot.providerLeagueId]),fixtures:[match.fixture.id]}})
+      decision:{rule:'REVIEWED_SINGLE_CUP_FINAL_2026_V1:'+competitionHash([formats[snapshot.providerLeagueId],finalDates[snapshot.providerLeagueId]]),fixtures:[match.fixture.id]}})
   })
   return {state:'CONFIRMED',competitionKey:key,season:snapshot.season,records,reasons:[]}
 }

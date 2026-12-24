@@ -69,4 +69,6 @@ test('a reviewed cup edition needs its completed final and an observation after 
   const final=make('2027-06-06T00:00:00Z'),proved=trophiesFromCupSeason(final,final.snapshots[0].id)
   assert.equal(proved.state,'CONFIRMED');assert.equal(proved.records[0].teamId,541);assert.equal(proved.records[0].category,'CONTINENTAL')
   for(const pending of [make('2027-06-06T00:00:00Z','NS'),make('2027-06-06T00:00:00Z','FT','League Stage - 8'),make('2027-06-05T18:00:00Z')])assert.equal(trophiesFromCupSeason(pending,pending.snapshots[0].id).state,'UNPROVED')
+  const early=prepareClubSeason({club,season:2026,primaryPublicationId:'cp-'+'a'.repeat(64),observations:[{providerLeagueId:2,season:2026,metadata,fixtures:[{...raw,fixture:{...raw.fixture,date:'2027-05-05T19:00:00Z'}}],fetchedAt:'2027-06-06T00:00:00Z',sourceHash:competitionHash('synthetic preliminary final')}]}).plan
+  assert.deepEqual(trophiesFromCupSeason(early,early.snapshots[0].id).reasons,['CUP_FINAL_DATE_REQUIRES_REVIEW'])
 })
