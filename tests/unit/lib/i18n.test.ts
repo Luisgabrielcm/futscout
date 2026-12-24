@@ -5,11 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { dictionaries, t } from "../../../lib/i18n"
 import { isLocale, parseLocale, preferredLocale, localizedHref, switchLanguageHref, localePreferenceCookie } from "../../../lib/i18n/config"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCompactCurrency, formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
 
@@ -29,7 +30,7 @@ for (const locale of ["pt", "en"] as const) {
         assert.equal(received, locale); assert.equal(name, player.name); return createElement("span", null, name)
       },
     })
-    const html = renderToStaticMarkup(await Home({ params: Promise.resolve({ locale }) }))
+    const html = await renderSettledMarkup(await Home({ params: Promise.resolve({ locale }) }))
     assert.ok(html.includes(t(locale, "Jogadores em destaque")))
     assert.ok(html.includes('href="/' + locale + '/jogadores"'))
     assert.ok(html.includes(player.name))
@@ -47,7 +48,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(html.includes(t(locale, "Potencial")))
     assert.ok(!html.includes(t(locale, "Forma")))
     assert.ok(html.includes(locale === "pt" ? "Salário" : "Salary"))
-    assert.ok(html.includes(formatCurrency(12345, locale)))
+    assert.ok(html.includes(formatCompactCurrency(12345, locale)))
     assert.ok(html.includes('href="/' + locale + '/jogadores/' + player.slug + '"'))
   })
 
@@ -127,11 +128,14 @@ for (const locale of ["pt", "en"] as const) {
     const { default: Nav } = loadCatalogModule<typeof import("../../../app/components/SiteNav")>("app/components/SiteNav.tsx", {
       "next/link": link,
       "next/navigation": { usePathname: () => "/" + locale + "/jogadores/kylian-mbappe", useSearchParams: () => new URLSearchParams("search=Kylian&page=2") },
-      react: { useState: () => [null, empty], useRef: () => ({ current: null }) },
+      react: { useEffect: empty, useState: () => [null, empty], useMemo: (compute: () => unknown) => compute(), useRef: () => ({ current: null }) },
     })
     const html = renderToStaticMarkup(Nav({ locale }))
     assert.ok(html.includes(t(locale, "Jogadores")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores" aria-current="page"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME" aria-current="page"'))
+    const comparisonHref = html.match(new RegExp('href="(/' + locale + '/comparar\\?[^"]+)"'))?.[1]
+    assert.ok(comparisonHref)
+    assert.equal(new URL(comparisonHref.replaceAll("&amp;", "&"), "https://example.test").searchParams.get("context"), "GAME")
     for (const target of ["pt", "en"]) assert.ok(html.includes('href="/' + target + '/jogadores/kylian-mbappe?search=Kylian&amp;page=2"'))
     assert.ok(html.includes(t(locale, "Em breve")))
   })
@@ -170,7 +174,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(retried, true)
   })
 
-  test(locale + ": favorite empty state and comparison entry link use localized routes", () => {
+  test(locale + ": favorites return to the localized catalogue with the selected context", () => {
     const { default: Favorites } = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
       "next/link": link, "next/navigation": { useRouter: () => ({ replace: empty }) },
       react: { useEffect: empty },
@@ -178,9 +182,9 @@ for (const locale of ["pt", "en"] as const) {
       "../../lib/playerSelections": { FAVORITES_LIMIT: 24, playersHref },
       "./PlayerCard": empty,
     })
-    const html = renderToStaticMarkup(Favorites({ locale, requested: [], players: [] }))
+    const html = renderToStaticMarkup(Favorites({ locale, requested: [], availableSlugs: [], children: null }))
     assert.ok(html.includes(t(locale, "Nenhum favorito ainda")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
   })
 }
 
@@ -217,11 +221,11 @@ test("favorites and comparison use the same persisted identities across both loc
   assert.deepEqual([...data.keys()].sort(), [COMPARISON_KEY, FAVORITES_KEY].sort())
 })
 test("currency respects locale while preserving zero and existing million rounding", () => {
-  assert.equal(formatCurrency(12345, "pt"), "€12.345")
-  assert.equal(formatCurrency(12345, "en"), "€12,345")
+  assert.equal(formatCurrency(12345, "pt"), "€ 12.345")
+  assert.equal(formatCurrency(12345, "en"), "€ 12,345")
   for (const locale of ["pt", "en"] as const) {
-    assert.equal(formatCurrency(0, locale), "€0")
-    assert.equal(formatCurrency(145000000, locale), "€145M")
+    assert.equal(formatCurrency(0, locale), "€ 0")
+    assert.equal(formatCurrency(145000000, locale), locale === "pt" ? "€ 145.000.000" : "€ 145,000,000")
   }
 })
 test("dates have stable UTC meaning and explicit invalid/absent fallback", () => {
@@ -241,4 +245,52 @@ test("heuristic analysis translates templates without changing conditions, count
     assert.deepEqual(en[key], pt[key].map((text) => text in dictionaries.en ? dictionaries.en[text as keyof typeof dictionaries.en] : text))
   }
   assert.equal(JSON.stringify(player), snapshot)
+})
+
+test("preserves currencies, precision, weekly units and unknown values in economic displays", () => {
+  assert.equal(formatCurrency(80000000, "pt"), "€ 80.000.000")
+  assert.equal(formatCurrency(1234.5, "en", "USD"), "USD 1,234.5")
+  assert.equal(formatPublishedMoney("EUR\u00a080.000.000,00", "pt"), "€ 80.000.000")
+  assert.equal(formatPublishedMoney("€3,500.50 / week", "en"), "€ 3,500.5 / week")
+  assert.equal(formatPublishedMoney("EUR 12,35", "pt"), "€ 12,35")
+  assert.equal(formatPublishedMoney("USD 1,400,000.00", "en"), "USD 1,400,000")
+  assert.equal(formatPublishedMoney("—", "pt"), "—")
+})
+
+test("compact money uses localized K, M and B and preserves full currency formatting", () => {
+  for (const [amount, compact] of [[220000000, "€ 220M"], [200000000, "€ 200M"],
+    [600000, "€ 600K"], [25000, "€ 25K"], [500, "€ 500"], [0, "€ 0"]] as const) {
+    assert.equal(formatCompactCurrency(amount, "pt"), compact)
+    assert.equal(formatCompactCurrency(amount, "en"), compact)
+  }
+  assert.equal(formatCompactCurrency(1500000, "pt"), "€ 1,5M")
+  assert.equal(formatCompactCurrency(1500000, "en"), "€ 1.5M")
+  assert.equal(formatCompactCurrency("EUR 1.500.000,00", "pt"), "€ 1,5M")
+  assert.equal(formatCompactCurrency("USD 25,000 / year", "en"), "USD 25K / year")
+  assert.equal(formatCompactCurrency("—", "en"), "—")
+  assert.equal(formatCurrency(1500000, "pt"), "€ 1.500.000")
+  assert.equal(formatCurrency(1500000, "en"), "€ 1,500,000")
+})
+
+
+test("compact money promotes rounded values at each unit boundary", () => {
+  for (const [amount, pt, en] of [
+    [999.994, "€ 999,99", "€ 999.99"],
+    [999.995, "€ 1K", "€ 1K"],
+    [999_949, "€ 999,9K", "€ 999.9K"],
+    [999_950, "€ 1M", "€ 1M"],
+    [999_949_999, "€ 999,9M", "€ 999.9M"],
+    [999_950_000, "€ 1B", "€ 1B"],
+    [1_000_000_000, "€ 1B", "€ 1B"],
+    [1_500_000_000, "€ 1,5B", "€ 1.5B"],
+    [-999_950_000, "€ -1B", "€ -1B"],
+  ] as const) {
+    assert.equal(formatCompactCurrency(amount, "pt"), pt)
+    assert.equal(formatCompactCurrency(amount, "en"), en)
+  }
+  assert.equal(formatCompactCurrency("EUR 1.000.000.000,00", "pt"), "€ 1B")
+  assert.equal(formatCompactCurrency("€ 1,000,000,000.00", "en"), "€ 1B")
+  assert.equal(formatCompactCurrency("€ 1.000M", "pt"), "€ 1B")
+  assert.equal(formatCompactCurrency("USD 1,000K / week", "en"), "USD 1M / week")
+  assert.equal(formatCompactCurrency("EUR 1,5B", "pt"), "€ 1,5B")
 })

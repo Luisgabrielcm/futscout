@@ -677,3 +677,60 @@ ESCALABILIDADE
 VELOCIDADE DE IMPLEMENTAÇÃO
 
 É melhor uma feature levar mais tempo e preservar integridade do que produzir rapidamente dados incorretos.
+
+---
+
+## 27. Política permanente de acompanhamento EA FC
+
+- Nesta fase, desenvolvimento e filas prioritárias são exclusivamente de futebol masculino, priorizando atletas reais da edição atual. Futebol feminino fica adiado, preservando arquivos, snapshots e registros existentes. Atletas reais ativos fora do EA FC são enriquecidos progressivamente, sem bloquear a conclusão da edição atual.
+
+- Priorizar a cobertura dos jogadores da edição atual; a busca salarial de jogadores históricos é opcional, não um gate obrigatório da edição atual.
+- Acompanhar edições e atualizações por snapshots completos e compatíveis, com ID EA, origem, hash, edição, versão/data comprovadas e data de detecção separada.
+- Distinguir banco estático residual, ratings, Squads e população de uma carreira. Registro estático ou cache de ratings não prova disponibilidade jogável.
+- Remoção de elenco não significa aposentadoria: preservar cadastro, histórico, dados Real e todos os valores de mercado. Retornos reutilizam o mesmo cadastro.
+- Reutilizar o pipeline EA, leitores, observações e invalidação existentes. Fontes incompletas ou falhas nunca autorizam remoções.
+- A detecção e preparação locais não autorizam migrations, criação de jogadores ou ativação automática de escrita; apresentar o resultado e obter a aprovação correspondente antes da ativação.
+## 28. Política de publicação do catálogo e acesso de emergência
+
+- Toda publicação de rotina, manual ou automática, passa pelo promotor exclusivo do FutScout. O promotor verifica a origem e a integridade do candidato, o deployment anterior, a admissão, a exclusividade e o journal durável antes de escrever. Builds automáticos do GitHub podem produzir candidatos sem atribuir o domínio público.
+- A conta Owner da Vercel só pode promover diretamente em emergência. Antes da intervenção, pausar novas admissões e execuções, drenar as chamadas e confirmar no journal que não há publicação em andamento. Registrar o motivo, o deployment, a seleção e o estado anterior antes de intervir.
+- Após a intervenção administrativa, a identidade independente deve reconciliar as operações pendentes com o deployment e a seleção efetivamente observados. Validar a integridade de Production e o funcionamento público em PT e EN antes de retomar a automação. Preservar o histórico e as evidências.
+
+## 29. Projeção pública uniforme do catálogo
+
+- Aplicar as mesmas regras de apresentação nos componentes e leitores compartilhados de perfis, cards, buscas, favoritos, comparações, rankings e elencos de clubes, ligas e seleções. A regra vale para as populações atuais e futuras.
+- Usar a formatação monetária compacta M/K na exibição pública em PT/EN. Preservar moeda, origem, classificação de estimativa, dados brutos de transferências e entradas de filtros. Cálculos, ordenação e filtros operam sobre os valores originais.
+- Restringir proveniência técnica, evidências, fornecedores, versões de elenco, métodos de extração, cálculos, parâmetros e metodologias proprietárias ao ambiente interno autorizado. Nas APIs, no HTML, nos payloads React, em bundles, metadados e arquivos estáticos, projetar somente dados públicos necessários ao uso.
+- Aplicar a regra a jogadores atuais, históricos e futuros, em todas as abas e nos componentes compartilhados. Preservar rótulos, legendas, valores e estados funcionais. Identificar estimativas no rótulo existente quando necessário e manter as atribuições exigidas conforme as licenças e contratos. Aplicar a [regra oficial de apresentação pública](docs/public-catalog-presentation.md).
+- Vincular escudos, bandeiras, clubes, seleções, posições e camisas às identidades e aos contextos confirmados. A afiliação a uma confederação é uma propriedade da associação e não comprova convocação. Manter dados Game e Vida Real independentes.
+- Validar o catálogo ativo e histórico inteiro em cada auditoria de projeção. Separar referências efetivamente desconhecidas de dados publicados que não aparecem. As lacunas de origem seguem na investigação automática, conforme permissões e evidências.
+- Validar as superfícies compartilhadas em produção em PT/EN, desktop e mobile, pelo fluxo do promotor exclusivo.
+
+- A área inteira do card de jogador abre o perfil no mesmo contexto. Links e controles internos têm destinos e ações independentes. Controles clicáveis não exibem sublinhado em nenhum estado. Indicar foco pelo teclado com contorno visível.
+
+- Contagens, elencos, ordenação e Rating FutScout de clubes e ligas usam os mesmos vínculos elegíveis do respectivo contexto. Itens sem elenco ficam fora da listagem por padrão, com registros e URLs históricas preservados. Reutilizar somente escudos e logos com identidade e uso validados.
+
+## Cobertura visual do Game
+
+- A fila obrigatória de escudos e logos do Game inclui clubes e competições com presença comprovada na edição, inclusive entidades com elenco fictício, parcial ou sem jogadores vinculados. Use IDs nativos e evidências de uso atual. A existência de um arquivo Legacy isolado ou uma ausência de jogadores não determina a presença.
+- Preserve a representação licenciada ou genérica usada pelo jogo. Registre identidade, versão, integridade e direitos do arquivo antes de publicar pelo registro compartilhado. A licença da EA para o jogo e a autorização de uso no FutScout são evidências distintas.
+- Atualize as superfícies públicas a partir do recurso central por entidade e contexto. Preserve Vida Real, vínculos e históricos das entidades fora do escopo Game. A revisão semanal compara sinais nativos e encaminha somente mudanças documentadas para verificação.
+
+
+## 30. Navegação e estado compartilhados
+
+- Dê a cada aba uma responsabilidade principal. Jogadores concentra busca e buscas salvas. Favoritos concentra a organização das listas. Histórico reabre páginas visitadas. Comparar mantém a seleção e a análise lado a lado.
+- As responsabilidades de cada aba devem complementar as demais. Evite duplicação desnecessária de funcionalidades. Elencos concentra a montagem de equipes, titulares e reservas, reutilizando a busca e os leitores do catálogo.
+- Todas as abas atuais e futuras devem utilizar a mesma fonte centralizada de dados e os mesmos componentes compartilhados, quando aplicável. Toda alteração de dados deve refletir automaticamente em todas as áreas dependentes do site, incluindo caches, índices e dados derivados.
+- Novas funcionalidades devem nascer integradas às funcionalidades existentes, reutilizando seus serviços, componentes e estados compartilhados.
+- Use a URL canônica e o estado compartilhado para comunicar contexto Game/Vida Real, filtros, ordenação e seleção de comparação entre abas. Preserve trabalhos em andamento ao navegar ou trocar o idioma. Mantenha preferências Game e Vida Real independentes onde a área oferece os dois contextos.
+- Use as mesmas identidades e projeções do catálogo em perfis, cards, listas, elencos e comparação. Persistir referências e preferências do usuário é suficiente. Resolva dados e vínculos atuais a partir dos leitores compartilhados em cada exibição.
+- A navegação entre abas deve preservar filtros, escolhas, favoritos, jogadores selecionados para comparação e elencos em organização.
+- A Scout IA deve utilizar as funcionalidades, serviços e controles existentes, sem recriar sistemas paralelos. Propostas de montagem de equipes devem utilizar os comandos validados do módulo squadBuilder e preservar o contexto do elenco.
+- Reutilize componentes e controles. Reserve detalhes expansíveis para ações secundárias que o usuário possa precisar. Preserve o layout aprovado, links sem sublinhado e foco visível por teclado.
+- Valide jornadas completas em PT e EN, Game e Vida Real, desktop e mobile antes de promover. Preserve a automação do catálogo, o controle de promoção exclusiva e os trabalhos paralelos.
+- Preserve a separação entre Game e Vida Real, o desempenho, a identidade visual e a simplicidade de utilização em toda integração.
+- Toda nova entrega deve passar por testes de integração entre abas, verificando a propagação dos dados, a preservação do estado e a integração com as funcionalidades existentes.
+- Elencos mantém cenários pessoais separados dos dados publicados. Contratações, vendas, empréstimos, funções escolhidas e orçamentos pertencem ao planejamento. Reutilize os comandos do squadBuilder e as validações de squadPlanning também nas futuras operações da Scout IA.
+- Importe clubes pelos vínculos centrais do respectivo contexto e confira a completude antes de aplicar. Preserve equipes já salvas ao migrar o formato de preferências. A leitura de elencos completos deve ser limitada em lotes e projetar somente os campos necessários para a interface.
+- Some valores econômicos por moeda, preserve ausências e identifique totais parciais. Uma participação salarial de empréstimo exige referência comprovada ou entrada explícita no cenário. Familiaridade FC IQ +/++ vem dos dados do jogador e permanece independente da função escolhida no planejamento.

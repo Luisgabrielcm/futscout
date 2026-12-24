@@ -39,7 +39,19 @@ test("Home waits for a request before any catalog read", async () => {
     "../components/HomeSearch": () => null, "../components/PlayerCard": () => null,
   })
   assert.deepEqual(events, [])
-  await Home({})
+  const home = await Home({})
+  // React executes the async child below Suspense separately from Home.
+  assert.deepEqual(events, ["request"])
+  const visit = async (node: ReactNode): Promise<void> => {
+    if (!node || typeof node !== "object" || !("type" in node)) return
+    const element = node as React.ReactElement<{ children?: ReactNode }>
+    if (typeof element.type === "function" && element.type.name === "FeaturedPlayers") {
+      await (element.type as (props: unknown) => Promise<ReactNode>)(element.props)
+      return
+    }
+    for (const child of [element.props.children].flat(Infinity) as ReactNode[]) await visit(child)
+  }
+  await visit(home)
   assert.deepEqual(events, ["request", "database"])
 })
 

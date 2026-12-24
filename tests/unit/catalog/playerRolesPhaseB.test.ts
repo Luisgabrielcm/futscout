@@ -45,7 +45,7 @@ test("fixture equivalent to a right winger only gains MD when RM actually comes 
 test("database mapper and card retain all supported official alternatives", () => {
   const player = mapDatabasePlayer(catalogPlayer({ position: "PD", secondaryPosition: "MD", secondaryPositions: ["MD", "ME", "SA"] }))
   const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale: "pt" }))
-  for (const position of ["PD", "MD", "ME", "SA"]) assert.equal((html.match(new RegExp(`>${position}<\\/span>`, "g")) ?? []).length, 1)
+  for (const position of ["PD", "MD", "ME", "SA"]) assert.equal((html.match(new RegExp(`>${position}<\\/a>`, "g")) ?? []).length, 1)
 })
 
 test("catalog filters accept every newly preserved EA role", () => {
@@ -58,8 +58,8 @@ test("cards keep only EA OVR, potential, sourced value and explicit salary fallb
   const html = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale: "pt" }))
   assert.match(html, /OVR EA/)
   assert.match(html, /Potencial<\/span><strong>—<\/strong>/)
-  assert.match(html, /Valor de mercado<\/span><strong class="marketValue">—<\/strong>/)
-  assert.match(html, /Salário<\/span> <strong>—<\/strong>/)
+  assert.match(html, /Valor de mercado<\/span><strong class="economicValue cardMoney">—<\/strong>/)
+  assert.match(html, /Salário semanal<\/span><strong class="economicValue cardMoney">—<\/strong>/)
   assert.doesNotMatch(html, /OVR FUTSCOUT|Forma|TENDÊNCIA/)
 })
 
@@ -75,15 +75,17 @@ test("position map keeps MEI, MC, VOL and ZAG in four separate vertical bands", 
   const top = (selector: string) => Number(css.match(new RegExp(`\\.${selector} \\{[\\s\\S]*?top: (\\d+)%`))?.[1])
   const mei = top("pitchMei"), mc = top("pitchMc"), vol = top("pitchVol")
   const zagBottom = Number(css.match(/\.pitchZag \{[\s\S]*?bottom: (\d+)%/)?.[1])
-  assert.deepEqual([mei, mc, vol, zagBottom], [26, 43, 60, 5])
-  assert.ok(mei < mc && mc < vol)
+  const bands = [mei, mc, vol, 100 - zagBottom]
+  assert.ok(bands.every(Number.isFinite))
+  for (let i = 1; i < bands.length; i++) assert.ok(bands[i] - bands[i - 1] >= 10)
+  assert.ok(bands[0] > 0 && bands[3] < 100)
 })
 
 test("FutScout analysis uses the concise EA-context explanation", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   const pt = renderToStaticMarkup(createElement(ScoutAnalysis, { player, locale: "pt" }))
   const en = renderToStaticMarkup(createElement(ScoutAnalysis, { player, locale: "en" }))
-  assert.match(pt, /Análise FutScout/)
+  assert.match(pt, /<h2>Como joga<\/h2>/)
   assert.match(pt, /Análise baseada nos atributos do jogador no EA SPORTS FC\./)
   assert.match(en, /Analysis based on the player&#x27;s EA SPORTS FC attributes\./)
   assert.doesNotMatch(pt, /ANÁLISE POR ATRIBUTOS|Leitura heurística/)

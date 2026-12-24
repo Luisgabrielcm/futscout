@@ -31,7 +31,9 @@ const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/co
   "app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": playStyleAssets, "./PlayStyleIcon": ({ playStyle, locale }: { playStyle: PlayerPlayStyle; locale?: "pt" | "en" }) => { const visual = playStyleAssets.getPlayStyleVisual(playStyle, locale); return visual.iconSrc ? createElement("img", { src: visual.iconSrc, alt: visual.displayName }) : null } },
 )
 
-test("header renders each player's own supplied image and club badge", () => {
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
+test("profile identity and teams render each player's own supplied image and club badge", () => {
   for (const [name, src] of [["Jogador A", "/portraits/a.png"], ["Jogador B", "/portraits/b.png"]]) {
     const player = mapDatabasePlayer(catalogPlayer({ name, imageUrl: src,
       club: { name: "Clube Teste", imageUrl: "/clubs/fixture.svg", league: { name: "Liga Teste" } },
@@ -42,10 +44,10 @@ test("header renders each player's own supplied image and club badge", () => {
       fetchedAt: "2026-09-16T12:00:00.000Z", rightsStatus: "APPROVED",
       displayPolicy: "DISPLAY_ALLOWED", status: "ACTIVE",
     }
-    const html = renderToStaticMarkup(createElement(Header, { player }))
+    const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
     assert.ok(html.includes(`src="${src}"`))
     assert.match(html, /src="\/clubs\/fixture.svg"/)
-    assert.match(html, /class="playerHeaderClubBadge"/)
+    assert.match(html, /class="gameTeamIdentity"/)
   }
 })
 
@@ -53,7 +55,7 @@ test("missing portrait and incorrect club card render neutral initials, not anot
   const player = mapDatabasePlayer(catalogPlayer({ imageUrl: null,
     club: { name: "Clube Teste", imageUrl: "/player-shields/en/999.png", league: { name: "Liga Teste" } },
   }))
-  const html = renderToStaticMarkup(createElement(Header, { player }))
+  const html = renderToStaticMarkup(createElement(Header, { player })) + renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
   assert.doesNotMatch(html, /<img|player-shields|bobb|musiala/i)
   assert.match(html, /Jogador de teste — imagem indisponível/)
   assert.match(html, /Clube Teste: representação genérica — escudo oficial indisponível/)
@@ -127,10 +129,10 @@ test("API-Sports brand artwork uses the same-origin Next image proxy", () => {
 })
 
 test("unknown country or missing flag artwork shows only the country name", () => {
-  for (const country of ["Unknown", "Congo", "Chinese Taipei", "Northern Ireland", null]) {
+  for (const country of ["Unknown", "Congo", "Chinese Taipei", null]) {
     const html = renderToStaticMarkup(createElement(Flag, { country }))
     assert.doesNotMatch(html, /<img|\/flags\//)
-    const expected = country === "Northern Ireland" ? "Irlanda do Norte" : country === "Chinese Taipei" ? "Taipei Chinesa" : country ?? "Não informada"
+    const expected = country === "Chinese Taipei" ? "Taipei Chinesa" : country ?? "Não informada"
     assert.ok(html.includes(expected))
   }
 })
@@ -150,7 +152,7 @@ test("broken flag disappears without removing the country's readable name", () =
   assert.match(html, /França<\/span>/)
 })
 
-test("PlayStyle cards use local FutScout art, canonical names and explicit Plus text", () => {
+test("PlayStyle cards use authorized original EA art, canonical names and explicit Plus text", () => {
   const player = mapDatabasePlayer(catalogPlayer())
   player.playStyles = [
     { id: "powerShot", name: "Power Shot", level: "normal" },
@@ -161,7 +163,7 @@ test("PlayStyle cards use local FutScout art, canonical names and explicit Plus 
   assert.match(html, /data-playstyle="power-shot"/)
   assert.match(html, /playStylePlus/)
   assert.match(html, /PlayStyle\+/)
-  assert.match(html, /src="\/playstyles\/finishing\.svg"/)
+  assert.match(html, /src="\/playstyles\/ea-fc27\/power-shot\.png"/)
   assert.match(html, /Unknown/)
   assert.match(html, /Arte do PlayStyle indisponível/)
   assert.doesNotMatch(html, /★|◆/)

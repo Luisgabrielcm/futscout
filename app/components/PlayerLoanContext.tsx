@@ -5,7 +5,7 @@ const styles = `
 .loan-context *{box-sizing:border-box}.loan-context h3{font-size:22px;line-height:1.25;margin:6px 0 12px}.loan-context .loan-context-kicker{font-size:12px;color:#b5c8bb;margin:0}
 .loan-context .loan-context-club{font-size:18px;font-weight:650;margin:8px 0}.loan-context .loan-context-badge{display:inline-block;color:#adf0bd;background:#253c2c;border:1px solid #41634c;border-radius:7px;padding:6px 10px;font-size:13px;margin:0 0 10px}
 .loan-context .loan-context-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.loan-context .loan-context-dl>div{min-width:0}.loan-context dt{font-size:12px;color:#b4c5b8}.loan-context dd{margin:3px 0 0;font-size:14px}
-.loan-context .loan-context-note{font-size:12px;color:#c3c7b5;margin:12px 0 0}.loan-context .loan-context-national{font-size:13px;margin:8px 0;color:#c3dacb}.loan-context a{color:#a7e6b8;text-decoration:underline}.loan-context a:focus-visible{outline:2px solid #b5f3c6;outline-offset:3px}
+.loan-context .loan-context-note{font-size:12px;color:#c3c7b5;margin:12px 0 0}.loan-context .loan-context-national{font-size:13px;margin:8px 0;color:#c3dacb}.loan-context a{color:#a7e6b8}.loan-context a:focus-visible{outline:2px solid #b5f3c6;outline-offset:3px}
 @media(max-width:640px){.loan-context{padding:16px}.loan-context h3{font-size:20px}.loan-context .loan-context-dl{grid-template-columns:1fr;gap:12px}.loan-context .loan-context-badge{max-width:100%;white-space:normal}}
 `
 /** Include once in the owning page/layout when this candidate is connected to runtime. */

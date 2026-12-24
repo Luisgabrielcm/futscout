@@ -1,4 +1,6 @@
 import assert from "node:assert/strict"
+import { jointFixture } from "../../fixtures/jointTransfer"
+import { jointTransferViews } from "../../../lib/jointTransferContexts"
 import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -27,6 +29,8 @@ const { default: Card } = loadCatalogModule<typeof import("../../../app/componen
 const components = loadCatalogModule<typeof import("../../../app/components/DirectoryCatalog")>("app/components/DirectoryCatalog.tsx", {
   "./PlayerImage": Image, "./PlayerCard": Card, "../../lib/directoryCatalogParams": directory,
 })
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
 // Assertions inspect rendered text, not canonical values in URLs/serialized props.
 const visibleText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
 
@@ -45,11 +49,11 @@ for (const [canonical, pt, en, code] of [
     assert.equal(getCountryFlag(canonical)?.iconSrc, `/flags/${code}.svg`)
   })
 }
-test("text-only identities and unknown nationality have deliberate display fallbacks", () => {
+test("sporting flags and text-only nationalities have deliberate display fallbacks", () => {
   for (const [canonical, pt] of [["Northern Ireland", "Irlanda do Norte"], ["Chinese Taipei", "Taipei Chinesa"]]) {
     assert.equal(displayNationality(canonical, "pt"), pt)
     assert.equal(displayNationality(canonical, "en"), canonical)
-    assert.equal(getCountryFlag(canonical), null)
+    assert.equal(getCountryFlag(canonical)?.iconSrc ?? null, canonical === "Northern Ireland" ? "/flags/gb-nir.svg" : null)
   }
   assert.equal(displayNationality("Unknown Nation", "pt"), "Unknown Nation")
   assert.equal(displayNationality("Congo", "pt"), "Congo")
@@ -68,17 +72,26 @@ for (const locale of ["pt", "en"] as const) {
     ["Jauregizar", "jauregizar", "Spain", "Espanha", "es"],
     ["Jude Bellingham", "jude-bellingham", "England", "Inglaterra", "gb-eng"],
   ]) {
-    test(`${locale}: real header, quick profile and squad localize ${name}`, () => {
+    test(`${locale}: profile team section and squad localize ${name}`, () => {
       const row = catalogPlayer({ name, slug, nationality })
       const player = mapDatabasePlayer(row)
-      for (const html of [
-        renderToStaticMarkup(createElement(Header, { locale, player })),
-        renderToStaticMarkup(createElement(Quick, { locale, player })),
+      const contexts = jointTransferViews(jointFixture(), "2026-11-16")
+      player.transferContexts = { ...contexts, game: { ...contexts.game!, nationalTeams: [{ eaTeamId: "12345", name: nationality }] } }
+      assert.ok(renderToStaticMarkup(createElement(Header, { locale, player })).includes(name))
+      assert.match(renderToStaticMarkup(createElement(Quick, { locale, player })), locale === "pt" ? /Idade|Altura/ : /Age|Height/)
+      for (const [index, html] of [
+        renderToStaticMarkup(createElement(GameTeams, { locale, player })),
         renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] })),
-      ]) {
+      ].entries()) {
         assert.ok(visibleText(html).includes(locale === "pt" ? pt : nationality))
         assert.ok(!visibleText(html).includes(locale === "pt" ? nationality : pt))
-        assert.ok(html.includes(`href="/${locale}/selecoes/${code}"`))
+        const href = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1])
+          .find(value => value.startsWith(`/${locale}/selecoes/${code}?`))
+        assert.ok(href)
+        const query = new URL(href.replaceAll("&amp;", "&"), "https://example.test").searchParams
+        assert.equal(query.get("membershipContext"), "GAME")
+        assert.equal(query.get("economicContext"), "GAME")
+        assert.equal(query.get("squad"), index === 0 ? "12345" : null)
       }
       assert.equal(player.nationality, nationality)
       assert.equal(row.nationality, nationality)

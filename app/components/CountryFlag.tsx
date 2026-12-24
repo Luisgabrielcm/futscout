@@ -1,15 +1,25 @@
+import Link from "next/link"
+import { nationalityHref, type PlayerNationalityContext } from "../../lib/connectedNavigation"
+import { officialGameFlag } from '../../lib/officialGameFlags'
+import { publishedGameFlag } from '../../lib/sharedCatalogueVisuals'
 import { t, type Locale } from "../../lib/i18n"
 
 import { getCountryFlag } from "../../lib/countryFlags"
 import { displayNationality } from "../../lib/i18n/countries"
 import PlayerImage from "./PlayerImage"
+import { footballConfederation } from "../../lib/footballConfederations"
 
-export default function CountryFlag({ locale = "pt", country }: { locale?: Locale; country: string | null }) {
-  const flag = getCountryFlag(country)
+export default function CountryFlag({ locale = "pt", country, verifiedCode, game = false, showConfederation = false, navigation }: { locale?: Locale; country: string | null; verifiedCode?: 'CG'; game?: boolean; showConfederation?: boolean; navigation?: PlayerNationalityContext | { href: string | null } }) {
+  const flag = getCountryFlag(verifiedCode ?? country)
+  const iconSrc=(game?publishedGameFlag(verifiedCode ?? country):undefined)??flag?.iconSrc??(game?officialGameFlag(verifiedCode ?? country):null)
   const name = displayNationality(country, locale)
-  return <span className="playerNationality">
-    {flag?.iconSrc && <PlayerImage locale={locale} src={flag.iconSrc} alt={t(locale, "flagFor", { name })} kind="asset"
+  const federation = showConfederation ? footballConfederation(verifiedCode ?? country) : undefined
+  const href = typeof navigation === "string" ? nationalityHref(locale, country, navigation, verifiedCode) : navigation?.href
+  const content = <>
+    {iconSrc && <PlayerImage locale={locale} src={iconSrc} alt={t(locale, "flagFor", { name })} kind="asset"
       width={24} height={18} className="countryFlag" fallbackClassName="countryFlagUnavailable" fallbackText="" />}
-    {name}
-  </span>
+    {federation ? `${name} · ${federation}` : name}
+  </>
+  return href ? <Link className="playerNationality countryNavigationLink" href={href} prefetch={false}>{content}</Link>
+    : <span className="playerNationality">{content}</span>
 }

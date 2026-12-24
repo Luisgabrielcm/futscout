@@ -7,7 +7,7 @@ export type PlayerHistoryData = {
   seasons?: (CareerMetrics & { season: string; club: string | null; competition: string | null; minutes?: number | null })[]
   transfers?: { date: string; from: string | null; to: string | null; typeRaw: string | null }[]
   clubs?: { name: string; from: string | null; until: string | null }[]
-  trophies?: { competition: string; season: string; team: string | null }[]
+  trophies?: { apiLeagueId?: number | null; competition: string; season: string; team: string | null }[]
   international?: (CareerMetrics & { team: string; period: string | null })[]
 }
 export type CurrentPlayerStatistics = CareerMetrics & {

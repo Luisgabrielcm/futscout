@@ -1,0 +1,66 @@
+{
+  "assets": [
+    {
+      "name": "Liga BetPlay",
+      "src": "/brand-assets/league-alternatives/liga-betplay.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:BetPlay-Dimayor_logo.svg",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Liga BetPlay Dimayor",
+      "trademarkNotice": true
+    },
+    {
+      "name": "First League",
+      "src": "/brand-assets/league-alternatives/first-league-bulgaria.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Efbet_league_logo.png",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Bulgarian Football Union",
+      "trademarkNotice": true
+    },
+    {
+      "name": "Liga MX",
+      "src": "/brand-assets/league-alternatives/liga-mx.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liga_MX_logo.svg",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Liga MX",
+      "trademarkNotice": true
+    },
+    {
+      "name": "LigaPro Serie A",
+      "src": "/brand-assets/league-alternatives/ligapro-ecuador.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Football_of_Ecuador_-_Liga_Pro_logo_(normal).svg",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Sageo",
+      "trademarkNotice": true
+    },
+    {
+      "name": "Brasileirão Série A",
+      "src": "/brand-assets/league-alternatives/brasileirao-serie-a.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Campeonato_Brasileiro_S%C3%A9rie_A_logo_(2024%E2%80%932026).svg",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Confederação Brasileira de Futebol",
+      "trademarkNotice": true
+    },
+    {
+      "name": "Liga 1",
+      "src": "/brand-assets/league-alternatives/liga-1-peru.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liga_1_(Peru)_logo.svg",
+      "license": "Public domain (PD-textlogo)",
+      "artist": "Federación Peruana de Fútbol",
+      "trademarkNotice": true
+    },
+    {
+      "name": "Liga AUF Uruguaya",
+      "src": "/brand-assets/auf/liga-auf-white.png",
+      "sourceUrl": "https://www.auf.org.uy/identidad-auf-manuales-de-marca-y-nombres-oficiales-de-los-torneos/",
+      "license": "Official AUF media distribution; competition identification under brand manual",
+      "trademarkNotice": true
+    },
+    {
+      "name": "Copa de Primera",
+      "src": "/brand-assets/league-alternatives/copa-de-primera.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo-division-de-honor.png",
+      "license": "CC BY-SA 4.0",
+      "trademarkNotice": true
+    }
+  ]
+}

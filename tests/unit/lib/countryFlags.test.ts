@@ -636,7 +636,7 @@ test("all 153 audited unambiguous nationalities map to the expected locally avai
     assert.match(svg, /<svg\b/)
     assert.doesNotMatch(svg, /<script|<foreignObject|\bon\w+=|href=["']https?:/i)
   }
-  assert.equal(readdirSync("public/flags").filter((name) => name.endsWith(".svg")).length, 153)
+  assert.equal(readdirSync("public/flags").filter((name) => name.endsWith(".svg")).length, 164)
 })
 test("153 recognized identities include 117 different labels and 36 deliberate shared PT/EN spellings", () => {
   const shared = expected.filter(([name]) => displayNationality(name, "pt") === displayNationality(name, "en")).map(([name]) => name)
@@ -650,11 +650,21 @@ test("153 recognized identities include 117 different labels and 36 deliberate s
   assert.equal(expected.length - shared.length, 117)
 })
 test("ambiguous nationalities retain text fallback rather than unrelated national flags", () => {
-  for (const value of ["Congo", "Northern Ireland", "Chinese Taipei", "Unknown", "GB", "France / Norway", null]) {
+  for (const value of ["Congo", "Chinese Taipei", "Unknown", "GB", "France / Norway", null]) {
     assert.equal(getCountryFlag(value), null)
   }
   assert.equal(getCountryFlag("Congo DR")?.code, "CD")
   assert.equal(getCountryFlag("Scotland")?.code, "GB-SCT")
   assert.equal(getCountryFlag("Wales")?.code, "GB-WLS")
   assert.equal(getCountryFlag("Egito")?.code, "EG")
+})
+
+test("North Korea aliases use the added KP flag and preserve South Korea", () => {
+  for (const name of ["Korea DPR", "North Korea", "Coreia do Norte"]) {
+    assert.equal(getCountryFlag(name)?.code, "KP")
+  }
+  assert.equal(getCountryFlag("Korea Republic")?.code, "KR")
+  const svg = readFileSync("public/flags/kp.svg", "utf8")
+  assert.match(svg, /<svg\b/)
+  assert.doesNotMatch(svg, /<script|<foreignObject|\bon\w+=/i)
 })

@@ -2,7 +2,7 @@ import { t, type Locale } from "../../lib/i18n"
 import EstimatedValueNote from './EstimatedValueNote'
 
 import type { Player } from "../../types/player"
-import { formatCurrency } from "../../utils/formatCurrency"
+import { formatCompactCurrency } from "../../utils/formatCurrency"
 
 type PlayerMarketProps = {
   locale?: Locale
@@ -29,10 +29,10 @@ export default function PlayerMarket({ locale = "pt",
 
           <strong className="playerMarketValue">
             {player.marketValue !== null
-              ? formatCurrency(player.marketValue, locale)
+              ? formatCompactCurrency(player.marketValue, locale)
               : "—"}
           </strong>
-          <EstimatedValueNote required={player.economicMarketValue?.noticeRequired} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} />
+          <EstimatedValueNote required={player.economicMarketValue?.noticeRequired} source={player.economicMarketValue} provider={player.economicMarketValue?.provider} value={player.marketValue} locale={locale} />
 
           {!hasMarketValue && (
             <span>

@@ -1,33 +1,52 @@
+import EconomicSummary from "./EconomicSummary"
+import { formatCompactCurrency } from "../../utils/formatCurrency"
+import { freeAgentContractLabel } from "../../lib/publicEconomicOverlay"
+import type { ReactNode } from "react"
 import { playerExperienceText } from "../../lib/i18n/playerExperience"
-import { localeTags, type Locale } from "../../lib/i18n/config"
+import type { Locale } from "../../lib/i18n/config"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 
-export default function PlayerRealMarketValue({ locale, value }: {
-  locale: Locale
-  value: PlayerRealLifeProfile["realMarketValue"]
-}) {
+type MarketData = PlayerRealLifeProfile["realMarketValue"]
+export type RenderEconomicHeader = (summary: ReactNode) => ReactNode
+
+function realMarketDisplay(value: MarketData, locale: Locale) {
   const currency = value?.marketCurrency
   const amount = value?.marketValueReadState === "READY" && typeof currency === "string" &&
     Intl.supportedValuesOf("currency").includes(currency) ? value.marketValue : null
-  const source = amount !== null ? value?.economicMarketValue : null
-  // Live Football valuations are reference estimates, not observed sale prices.
-  // Do not infer the nature of other providers from HIGH identity confidence.
-  const providerEstimate = source?.provider === "LIVE_FOOTBALL"
+  return {
+    formatted: amount === null || !currency ? "—" : formatCompactCurrency(amount, locale, currency),
+    estimated: amount !== null && value?.economicMarketValue?.provider === "FUTSCOUT_VALUE",
+    missing: amount === null,
+  }
+}
+
+export function RealEconomicSummary({ locale, value, marketReference, salary, contract, clause, freeAgent = false, estimatedSalary, renderHeader }: {
+  locale: Locale; value: MarketData; marketReference?: ReactNode; salary?: ReactNode
+  contract?: ReactNode; clause?: ReactNode; clauseConditional?: boolean; freeAgent?: boolean; estimatedSalary?: boolean; renderHeader?: RenderEconomicHeader
+}) {
+  const market = realMarketDisplay(value, locale)
+  const zero = formatCompactCurrency(0, locale)
+  const summary = <EconomicSummary locale={locale} context="REAL" freeAgent={freeAgent}
+    estimatedMarket={marketReference != null || market.estimated} estimatedSalary={estimatedSalary} fields={{
+    marketValue: freeAgent ? zero : marketReference ?? market.formatted,
+    weeklySalary: freeAgent ? zero : salary,
+    contractUntil: freeAgent ? freeAgentContractLabel(locale) : contract,
+    releaseClause: freeAgent ? zero : clause,
+  }} />
+  return renderHeader ? renderHeader(summary) : summary
+}
+
+export default function PlayerRealMarketValue({ locale, value, compact = false }: {
+  locale: Locale
+  value: PlayerRealLifeProfile["realMarketValue"]
+  compact?: boolean
+}) {
+  const { formatted, missing } = realMarketDisplay(value, locale)
+  if (compact) return <>{formatted}</>
   return <section className="profileSection" data-domain="real" aria-labelledby="real-market-title">
     <span className="sectionEyebrow">{playerExperienceText(locale, "realContext")}</span>
-    <h2 id="real-market-title">{playerExperienceText(locale, providerEstimate ? "marketValueProviderEstimate" : "marketValue")}</h2>
-    <strong className="playerMarketValue">{amount !== null ? new Intl.NumberFormat(localeTags[locale], {
-      style: "currency", currency: currency!, currencyDisplay: "code", maximumFractionDigits: 2,
-    }).format(amount) : "—"}</strong>
-    {source && <p>{playerExperienceText(locale, providerEstimate ? "marketValueEstimateNote" : "marketValueNatureUnknown")}</p>}
-    {amount === null && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
-    {source && <dl className="careerFields">
-      <div><dt>{playerExperienceText(locale, "marketValueSource")}</dt><dd>{source.provider === "LIVE_FOOTBALL" ? "Live Football" : source.provider.replaceAll("_", " ")}</dd></div>
-      <div><dt>{playerExperienceText(locale, "marketValueObserved")}</dt><dd>
-        <time dateTime={source.observedAt}>{new Intl.DateTimeFormat(localeTags[locale], {
-          dateStyle: "medium", timeZone: "UTC",
-        }).format(new Date(source.observedAt))}</time>
-      </dd></div>
-    </dl>}
+    <h2 id="real-market-title">{playerExperienceText(locale, "marketValue")}</h2>
+    <strong className="playerMarketValue">{formatted}</strong>
+    {missing && <p>{playerExperienceText(locale, "marketValueMissing")}</p>}
   </section>
 }

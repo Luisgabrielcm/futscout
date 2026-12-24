@@ -2,6 +2,9 @@ import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../app/generated/prisma/client"
 import { clubContextPreviewReadOnly, previewPooledConnectionString } from "./clubContextPreviewPolicy"
 import { readOnlyPgAdapter } from "./readOnlyPgAdapter"
+import { localReadPoolDiagnostics, localReadPoolOptions } from "./localReadPoolDiagnostics"
+import { localReadVerifiedPool } from "./localReadVerifiedPool"
+import { runtimeVerifiedPool } from "./runtimeVerifiedPool"
 
 const connectionString = process.env.DATABASE_URL
 
@@ -12,8 +15,21 @@ if (!connectionString) {
 }
 
 const readOnly = clubContextPreviewReadOnly(process.env)
-const officialAdapter = new PrismaPg({ connectionString: readOnly ? previewPooledConnectionString(connectionString) : connectionString })
-const adapter = readOnly ? readOnlyPgAdapter(officialAdapter) : officialAdapter
+const previewSchema = process.env.FUTSCOUT_PREVIEW_SCHEMA
+if (previewSchema && (!readOnly || previewSchema !== "squad1199_release_20261211")) throw Error("PREVIEW_SCHEMA_REQUIRES_ISOLATED_READ_ONLY_CONTEXT")
+const localPoolOptions = localReadPoolOptions()
+const runtimeConnection = readOnly ? previewPooledConnectionString(connectionString) : connectionString
+const localPool = localReadVerifiedPool(runtimeConnection)
+const managedPool=localPool??runtimeVerifiedPool(runtimeConnection)
+const officialAdapter = new PrismaPg(managedPool ?? {
+  connectionString: runtimeConnection,
+  // Bound acquisition on the pooled runtime URL when the database is unreachable.
+  connectionTimeoutMillis: 8_000,
+}, {
+  ...(previewSchema ? {schema:previewSchema} : {}), ...(managedPool ? {disposeExternalPool:true} : {}),
+})
+const diagnosticAdapter = localReadPoolDiagnostics(officialAdapter, connectionString)
+const adapter = readOnly ? readOnlyPgAdapter(diagnosticAdapter, previewSchema as "squad1199_release_20261211" | undefined) : officialAdapter
 
 const globalForPrisma =
   globalThis as unknown as {
@@ -27,7 +43,7 @@ export const prisma =
     adapter,
   })
 
-if (process.env.NODE_ENV !== "production") {
+if (!readOnly || process.env.NODE_ENV !== "production" || localPoolOptions.max !== undefined) {
   if (readOnly) globalForPrisma.prismaReadOnly = prisma
   else globalForPrisma.prisma = prisma
 }

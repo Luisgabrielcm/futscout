@@ -1,6 +1,8 @@
 export type PitchPlayer = {
   id: string; slug: string; name: string; imageUrl: string | null
   position: string; secondaryPosition: string | null; secondaryPositions: string[]
+  clubShirtNumber?: number
+  gameMarketReference?: import("./fc27Economics").EconomicCell
   officialOverall: number; potential: number | null; marketValue: number | bigint | null
   economicMarketValue?: { provider: string; noticeRequired?: boolean } | null
 }

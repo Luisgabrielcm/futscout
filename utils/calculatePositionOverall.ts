@@ -5,7 +5,7 @@ import type {
 
 export type CalculatedPosition = Extract<
   PlayerPosition,
-  "LD" | "LE" | "ZAG" | "VOL" | "MC" | "MEI" | "PD" | "PE" | "ATA"
+  "LD" | "LE" | "ZAG" | "VOL" | "MC" | "MEI" | "PD" | "PE" | "ATA" | "SA" | "ME" | "MD"
 >
 
 function getFamiliarityBonus(
@@ -16,7 +16,7 @@ function getFamiliarityBonus(
     return 2
   }
 
-  if (player.secondaryPosition === position) {
+  if (player.secondaryPosition === position || player.secondaryPositions.includes(position)) {
     return 1
   }
 
@@ -27,6 +27,7 @@ export function calculatePositionOverall(
   player: Player,
   position: CalculatedPosition
 ) {
+  if (!player.attributes) throw new Error('OUTFIELD_ATTRIBUTES_REQUIRED')
   const {
     pace,
     shooting,
@@ -53,6 +54,32 @@ export function calculatePositionOverall(
         pace.sprintSpeed * 0.08 +
         physical.strength * 0.07 +
         passing.shortPassing * 0.05
+      break
+
+    case "SA":
+      technicalScore =
+        shooting.positioning * 0.18 +
+        shooting.finishing * 0.16 +
+        dribbling.ballControl * 0.16 +
+        passing.shortPassing * 0.15 +
+        passing.vision * 0.12 +
+        dribbling.dribbling * 0.10 +
+        dribbling.composure * 0.08 +
+        pace.acceleration * 0.05
+      break
+
+    case "ME":
+    case "MD":
+      technicalScore =
+        passing.crossing * 0.18 +
+        passing.shortPassing * 0.14 +
+        physical.stamina * 0.14 +
+        dribbling.dribbling * 0.13 +
+        pace.sprintSpeed * 0.12 +
+        dribbling.ballControl * 0.10 +
+        pace.acceleration * 0.09 +
+        passing.vision * 0.06 +
+        defending.interceptions * 0.04
       break
 
     /* =========================

@@ -12,6 +12,11 @@ function fixture(locale: "pt" | "en", missing = false) {
     "next/navigation": { notFound: () => { throw signal } },
     "../../../../services/countryService": { getCountry: async () => missing ? null : { slug: "es", name: "Spain", nationalities: ["Spain", "Espanha"], total: 48 },
       getCountryPlayers: async (...args: unknown[]) => { calls.push(args); return { players: [], page: 2, total: 48, totalPages: 3, pageSize: 24 } } },
+    "../../../../services/playerService": { getPlayers: async () => { throw Error("COUNTRY_QUERY_USED_NATIONAL_SQUAD_READER") } },
+    "../../../../services/nationalRepresentationCatalog.server": {
+      getRealNationalRoster: async () => { throw Error("UNREQUESTED_REAL_NATIONAL_SQUAD") },
+      getGameNationalRoster: async () => { throw Error("UNREQUESTED_GAME_NATIONAL_SQUAD") },
+    },
     "../../../components/CountryFlag": Flag,
     "../../../components/ClubExperience": clubComponents,
     "../../../components/DirectoryCatalog": {
@@ -33,8 +38,12 @@ for (const locale of ["pt", "en"] as const) {
     const f = fixture(locale)
     const html = await f.render(f.pageModule.default(f.props({ search: "Name", sort: "potential-desc", page: "2" })))
     assert.match(html, locale === "pt" ? /Não representa uma convocação oficial/ : /not an official squad call-up/)
-    assert.ok(html.includes(`href="/${locale}/selecoes"`))
-    assert.ok(html.includes(`href="/${locale}/selecoes/es?search=Name&amp;page=3&amp;sort=potential-desc"`))
-    assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0])), [["Spain", "Espanha"], { search: "Name", page: 2, sort: "potential-desc" }])
+    const urls = [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => new URL(href.replaceAll("&amp;", "&"), "https://futscout.invalid"))
+    assert(urls.some(url => url.pathname === `/${locale}/selecoes` && url.searchParams.get("membershipContext") === "GAME"))
+    assert(urls.some(url => url.pathname === `/${locale}/selecoes/es` && url.searchParams.get("search") === "Name" &&
+      url.searchParams.get("page") === "3" && url.searchParams.get("sort") === "potential-desc"))
+    assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0])), [["Spain", "Espanha"], {
+      search: "Name", page: 2, pageSize: 24, sort: "potential-desc", membershipContext: "GAME", economicContext: "GAME",
+    }, locale])
   })
 }

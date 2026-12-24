@@ -6,7 +6,7 @@ import { countryNames } from "./countryNames"
 const special: Record<string, readonly [string, string]> = {
   "GB-ENG": ["Inglaterra", "England"], "GB-SCT": ["Escócia", "Scotland"],
   "GB-WLS": ["País de Gales", "Wales"],
-  "northern ireland": ["Irlanda do Norte", "Northern Ireland"],
+  "GB-NIR": ["Irlanda do Norte", "Northern Ireland"],
   "chinese taipei": ["Taipei Chinesa", "Chinese Taipei"],
 }
 export function displayNationality(value: string | null | undefined, locale: Locale): string {

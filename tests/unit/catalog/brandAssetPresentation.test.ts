@@ -103,8 +103,10 @@ test("registry reader uses exact local identities and keeps rights enforcement i
   assert.match(reader, /status:\s*"VERIFIED"/)
   assert.match(reader, /item.status === "ACTIVE"/)
   assert.match(reader, /selectBrandIdentities\(identities\)/)
-  assert.match(reader, /entityId:\s*\{ in: clubIds \}/)
-  assert.match(reader, /entityId:\s*\{ in: leagueIds \}/)
+  assert.match(reader, /registryClubs=clubIds.filter\(id=>!publishedClubs.has\(id\)\)/)
+  assert.match(reader, /registryLeagues=leagueIds.filter\(id=>!publishedLeagues.has\(id\)\)/)
+  assert.match(reader, /entityId:\s*\{ in: registryClubs \}/)
+  assert.match(reader, /entityId:\s*\{ in: registryLeagues \}/)
   assert.match(reader, /publicationAllowedByServer:\s*publicationPolicy\.publicationEnabled/)
   assert.doesNotMatch(reader, /contains:|startsWith:|levenshtein|similarity/i)
   for (const component of ["ClubBadge.tsx", "LeagueLogo.tsx"]) {

@@ -6,6 +6,13 @@ node_modules
 audit/output
 audit/reports
 audit/results
+# Operational audits and migration candidates are not application runtime files.
+audit
 app/generated/prisma
 *.tsbuildinfo
 private/generic-economics
+/scripts/auditFc27Licensing.mjs
+# Apply schema changes separately through the audited database migration procedure.
+/prisma/migrations/20261222120000_indexed_catalogue_read/
+/scripts/prepareIndexedCatalogue.ts
+/scripts/performance/

@@ -37,6 +37,14 @@ function riskAcceptedReview(changes: Partial<AssetReference> = {}): AssetReferen
     sourceTermsUrl: "https://www.api-football.com/terms", revocable: true, ...changes }
 }
 
+test("local brand deliveries change cache identity without rewriting remote references", () => {
+  const contentHash = "a".repeat(64)
+  const versioned = { ...club, contentHash, storageUrl: "/ea-fc27/clubs/50.png?v=previous" }
+  assert.equal(resolveAssetSource(versioned, "club"), "/ea-fc27/clubs/50.png?v=" + contentHash)
+  assert.equal(resolveAssetSource({ ...versioned, rightsStatus: "REMOTE_ONLY" }, "club"), club.sourceUrl)
+  assert.equal(resolveAssetSource({ ...versioned, storageUrl: "/api/brand-assets/example" }, "club"), "/api/brand-assets/example")
+})
+
 test("asset registry resolves only an exact provider identity and asset type", () => {
   const league: AssetReference = {
     ...club,

@@ -31,7 +31,7 @@ test("confirmed absence of a clause is publishable and readable without inventin
   const manual = { revisions: { CLAUSE: 1 }, clause: { ...absent, status: "YES" as const,
     amount: "1000000", currency: "EUR" } }
   assert.equal(publicClause(publicEconomicOverlay(manual, { clause: absent }), "pt"),
-    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "EUR" }).format(1000000))
+    "€ 1.000.000")
 })
 
 test("unknown or malformed absence cannot be published as no clause", () => {
@@ -110,13 +110,15 @@ test("manual values dominate researched contract, clause and wage", () => {
 
 test("original salary currencies preserve unknown composition without inventing EUR or bonus exclusions", () => {
   for (const currency of ["EUR", "GBP", "USD", "BRL"] as const) {
-    const raw = { weeklyAmount: "500.25", currency, taxType: "UNKNOWN" as const, composition: "UNKNOWN" as const }
+    const raw = { weeklyAmount: "95000.25", currency, taxType: "UNKNOWN" as const, composition: "UNKNOWN" as const }
     const parsed = parseResearchPayload("SALARY", "PUBLISH", raw)
     assert.deepEqual(parsed, raw)
     const research = { salary: { value: raw, classification: "ESTIMATED" as const, sourceUrl: "https://example.test/pay", sourcePublishedOn: null } }
     assert.equal(researchWage("p", research), undefined)
     const display = researchFixedSalary(research, "pt")
-    assert.match(display?.value ?? "", /500\/semana/)
+    const symbol = { EUR: "€", GBP: "£", USD: "$", BRL: "R$" }[currency]
+    assert.equal(display?.value, `${symbol} 95.000`)
+    assert.equal(researchFixedSalary(research, "en")?.value, `${symbol} 95,000`)
     assert.match(display?.detail ?? "", /sem conversão/)
     assert.doesNotMatch(display?.detail ?? "", /bônus excluídos/)
   }

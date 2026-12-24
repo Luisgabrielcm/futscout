@@ -37,7 +37,7 @@ export default function PlayerImage({ locale = "pt",
   fallback,
   width,
   height,
-  loading,
+  loading = "lazy",
   proxyRemote = false,
 }: PlayerImageProps) {
   const [
@@ -89,6 +89,8 @@ export default function PlayerImage({ locale = "pt",
       width={width}
       height={height}
       loading={loading}
+      decoding="async"
+      fetchPriority={loading === "eager" && kind === "player" ? "high" : undefined}
       ref={(image) => {
         // A cached failure can occur before hydration attaches onError.
         if (image?.complete && image.naturalWidth === 0) setFailedSrc(imageSrc)

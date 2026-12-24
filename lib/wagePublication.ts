@@ -14,7 +14,12 @@ export type PublishedWage = Readonly<{
   simulationOnly?: true
 }>
 
-export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en") {
+const wageNumberFormat = {
+  pt: new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }),
+  en: new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }),
+}
+
+export function wagePresentation(wage: PublishedWage | undefined, playerId: string, locale: "pt" | "en", titlePeriod?: "week") {
   if (!wage || wage.playerId !== playerId || !Number.isFinite(wage.weeklyEur) || wage.weeklyEur <= 0 ||
       wage.weeklyEur > Number.MAX_SAFE_INTEGER || wage.confidence !== "LOW" || wage.contractVerified !== false ||
       !["ESTIMATE", "HISTORICAL_REFERENCE", "MANUAL", "RESEARCHED"].includes(wage.kind)) return null
@@ -39,17 +44,24 @@ export function wagePresentation(wage: PublishedWage | undefined, playerId: stri
     } catch { return null }
   }
   const pt = locale === "pt"
-  const value = new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(wage.weeklyEur)
+  const value = wageNumberFormat[locale].format(wage.weeklyEur)
   const composition = { BASE: pt ? "Base" : "Base", GUARANTEED: pt ? "Garantido" : "Guaranteed", TOTAL: pt ? "Total" : "Total",
     MIXED_UNCLASSIFIED: pt ? "Composição não confirmada" : "Composition unconfirmed", UNKNOWN: pt ? "Composição não confirmada" : "Composition unconfirmed" }[classification.composition]
+  const weeklyTitle = titlePeriod === "week"
+  const salaryTitlePt = weeklyTitle ? "Salário semanal" : "Salário"
+  const referenceTitle = pt ? weeklyTitle ? "Referência salarial semanal" : "Referência salarial"
+    : weeklyTitle ? "Weekly salary reference" : "Salary reference"
   return {
-    title: wage.simulationOnly ? (pt ? "Estimativa salarial para simulação" : "Salary estimate for simulation")
-      : classification.taxType === "NET" ? (pt ? "Salário líquido" : "Net salary")
-      : classification.taxType === "GROSS" ? (pt ? "Salário bruto" : "Gross salary")
-      : researched ? (pt ? "Referência salarial — base tributária não confirmada" : "Salary reference — tax basis unconfirmed")
-      : manual ? (pt ? "Salário cadastrado — composição não confirmada" : "Entered salary — composition unconfirmed")
-      : reference ? (pt ? "Referência salarial — composição não confirmada" : "Salary reference — composition unconfirmed")
-      : (pt ? "Salário estimado — composição não confirmada" : "Estimated salary — composition unconfirmed"),
+    title: wage.simulationOnly ? (pt ? (weeklyTitle ? "Estimativa salarial semanal para simulação" : "Estimativa salarial para simulação")
+      : (weeklyTitle ? "Weekly salary estimate for simulation" : "Salary estimate for simulation"))
+      : classification.taxType === "NET" ? (pt ? `${salaryTitlePt} líquido` : weeklyTitle ? "Net weekly salary" : "Net salary")
+      : classification.taxType === "GROSS" ? (pt ? `${salaryTitlePt} bruto` : weeklyTitle ? "Gross weekly salary" : "Gross salary")
+      : researched ? `${referenceTitle} — ${pt ? "base tributária não confirmada" : "tax basis unconfirmed"}`
+      : manual ? (pt ? `${salaryTitlePt} cadastrado — composição não confirmada`
+        : weeklyTitle ? "Entered weekly salary — composition unconfirmed" : "Entered salary — composition unconfirmed")
+      : reference ? `${referenceTitle} — ${pt ? "composição não confirmada" : "composition unconfirmed"}`
+      : (pt ? `${salaryTitlePt} estimado — composição não confirmada`
+        : weeklyTitle ? "Estimated weekly salary — composition unconfirmed" : "Estimated salary — composition unconfirmed"),
     value: `€ ${value}/${pt ? "semana" : "week"}`,
     label: wage.simulationOnly ? (pt ? "Simulação GAME — baixa confiança" : "GAME simulation — low confidence")
       : manual ? (pt ? "Valor cadastrado — contrato não verificado" : "Entered value — contract unverified")

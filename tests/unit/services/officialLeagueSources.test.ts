@@ -152,7 +152,7 @@ test("actual reader includes ISL negative history; UI uses controlled img, never
       assert.ok(JSON.stringify(query).includes(I.entityId)); return rows
     } } } },
   })
-  assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [I.entityId] })).leagues.get(I.entityId)?.identity.provider, I.provider)
+  assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [I.entityId] })).leagues.get(I.entityId)?.identity.provider, undefined)
   rows = [official, { ...official, provider: "api-football", status: "BLOCKED", assets: [] }]
   assert.equal((await reader.getBrandAssetsForEntities({ leagueIds: [I.entityId] })).leagues.size, 0)
   const { default: Logo } = loadCatalogModule<typeof import("../../../app/components/LeagueLogo")>("app/components/LeagueLogo.tsx", { react: React })

@@ -28,14 +28,14 @@ test("selected squad changes only GAME and retains original snapshot, REAL loan 
   assert.equal(view.game?.evidence?.snapshot?.contentHash, "e".repeat(64))
   assert.equal(selectedGameMembership(p, false).club?.id, benfica.id)
 })
-test("explicit free agency keeps the previous economic display policy and never zeros REAL", () => {
+test("explicit Game free agency has zero economics independently of the previous snapshot and Real", () => {
   const p = fixture(), s = p.gameClubSnapshot!
   s.membership.state = "FREE_AGENT"; s.membership.club = null
   s.nativeTeamIds = ["111592"]; s.nativeClubTeamIds = []
   for (const before of [false, true]) {
     s.economicsZeroBefore = before
     const transferContexts = jointTransferViews(p, "2026-11-27")
-    assert.equal(zeroGameFreeAgentEconomics({ transferContexts }), before)
+    assert.equal(zeroGameFreeAgentEconomics({ transferContexts }), true)
     assert.equal(zeroGameFreeAgentEconomics({ transferContexts }, "REAL"), false)
   }
 })

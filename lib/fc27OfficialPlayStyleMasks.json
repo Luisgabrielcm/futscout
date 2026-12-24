@@ -1,0 +1,506 @@
+[
+  {
+    "id": "icontrait1_1",
+    "label": "Finesse Shot+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_1024",
+    "label": "Long Ball Pass+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_1048576",
+    "label": "Technical+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_128",
+    "label": "Gamechanger+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_131072",
+    "label": "Anticipate+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_134217728",
+    "label": "Long Throw+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_16",
+    "label": "Precision Header+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_16384",
+    "label": "Jockey+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_16777216",
+    "label": "Press Proven+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_2",
+    "label": "Chip Shot+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_2048",
+    "label": "Tiki Taka+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_2097152",
+    "label": "Rapid+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_256",
+    "label": "Incisive Pass+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_262144",
+    "label": "Slide Tackle+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_268435456",
+    "label": "Bruiser+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_32",
+    "label": "Acrobatic+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_32768",
+    "label": "Block+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_33554432",
+    "label": "Quick Step+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_4",
+    "label": "Power Shot+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_4096",
+    "label": "Whipped Pass+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_4194304",
+    "label": "First Touch+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_512",
+    "label": "Pinged Pass+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_524288",
+    "label": "Aerial Fortress+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_536870912",
+    "label": "Enforcer+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_64",
+    "label": "Low Driven Shot+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_65536",
+    "label": "Intercept+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_67108864",
+    "label": "Relentless+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_8",
+    "label": "Dead Ball+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_8192",
+    "label": "Inventive+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait1_8388608",
+    "label": "Trickster+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_1",
+    "label": "Far Throw+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_16",
+    "label": "Far Reach+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_2",
+    "label": "Footwork+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_32",
+    "label": "Deflector+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_4",
+    "label": "Cross Claimer+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "icontrait2_8",
+    "label": "Rush Out+",
+    "type": {
+      "id": "playStylePlus"
+    }
+  },
+  {
+    "id": "trait1_1",
+    "label": "Finesse Shot",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_1024",
+    "label": "Long Ball Pass",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_1048576",
+    "label": "Technical",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_128",
+    "label": "Gamechanger",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_131072",
+    "label": "Anticipate",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_134217728",
+    "label": "Long Throw",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_16",
+    "label": "Precision Header",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_16384",
+    "label": "Jockey",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_16777216",
+    "label": "Press Proven",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_2",
+    "label": "Chip Shot",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_2048",
+    "label": "Tiki Taka",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_2097152",
+    "label": "Rapid",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_256",
+    "label": "Incisive Pass",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_262144",
+    "label": "Slide Tackle",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_268435456",
+    "label": "Bruiser",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_32",
+    "label": "Acrobatic",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_32768",
+    "label": "Block",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_33554432",
+    "label": "Quick Step",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_4",
+    "label": "Power Shot",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_4096",
+    "label": "Whipped Pass",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_4194304",
+    "label": "First Touch",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_512",
+    "label": "Pinged Pass",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_524288",
+    "label": "Aerial Fortress",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_536870912",
+    "label": "Enforcer",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_64",
+    "label": "Low Driven Shot",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_65536",
+    "label": "Intercept",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_67108864",
+    "label": "Relentless",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_8",
+    "label": "Dead Ball",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_8192",
+    "label": "Inventive",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait1_8388608",
+    "label": "Trickster",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_1",
+    "label": "Far Throw",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_16",
+    "label": "Far Reach",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_2",
+    "label": "Footwork",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_32",
+    "label": "Deflector",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_4",
+    "label": "Cross Claimer",
+    "type": {
+      "id": "playStyle"
+    }
+  },
+  {
+    "id": "trait2_8",
+    "label": "Rush Out",
+    "type": {
+      "id": "playStyle"
+    }
+  }
+]

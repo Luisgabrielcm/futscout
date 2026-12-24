@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { cache } from "react"
 import type { Prisma } from "../../../app/generated/prisma/client"
+import { calculateClubRating } from "../../../lib/clubRating"
 import * as directory from "../../../lib/directoryCatalogParams"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
@@ -22,6 +23,8 @@ function fixture(missing = false, emptyLeague = false) {
   const clubLookups: Prisma.ClubFindUniqueArgs[] = []
   const leagueLookups: Prisma.LeagueFindUniqueArgs[] = []
   const counts: unknown[] = []
+  const membership = {playerIds: ["fixture-player"], rating: calculateClubRating([], 1)}
+  const membershipService = {getClubMembershipIndex:async()=>new Map([[club.id,membership]]),getClubMembership:async()=>membership,readDirectoryJointSelections:async()=>new Map()}
   const prisma = {
     club: {
       count: async (args: unknown) => { counts.push(args); return 25 },
@@ -43,17 +46,20 @@ function fixture(missing = false, emptyLeague = false) {
   const playerService = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", {
     "server-only": {}, "../lib/prisma": { prisma }, "../lib/playerCatalogParams": params,
     "../lib/playerCatalogOrder": order, "../mappers/mapDatabasePlayer": mapper,
+    "./clubMembershipCatalog.server": membershipService,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const clubService = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService,
+    "./clubMembershipCatalog.server": membershipService,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
     "./clubIdentityAliases": clubIdentityAliases,
   })
   const leagueService = loadCatalogModule<typeof import("../../../services/leagueService")>("services/leagueService.ts", {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService, "./clubService": clubService,
+    "./clubMembershipCatalog.server": membershipService,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   return { clubService, leagueService, playerService, clubs, leagues, players, clubLookups, leagueLookups, counts }
@@ -73,9 +79,9 @@ test("clubs pagination uses take 24, skip and stable name/id order", async () =>
 test("clubs search and league use identical count/list predicates with relation count", async () => {
   const f = fixture()
   await f.clubService.getClubs({ search: " Teste ", league: " liga-teste " })
-  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", name: { contains: "Teste", mode: "insensitive" }, league: { is: { slug: "liga-teste" } } })
+  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", OR:[{name: { contains: "Teste", mode: "insensitive" }}], league: { is: { slug: "liga-teste" } },id:{in:[club.id]} })
   assert.deepEqual(plain(f.counts[0]), { where: plain(f.clubs[0].where) })
-  assert.deepEqual(plain(f.clubs[0].select?._count), { select: { players: { where: { eaImportVisibility: "PUBLIC" } } } })
+  assert.equal(f.clubs[0].select?._count, undefined);assert.equal((await f.clubService.getClubs()).clubs[0]._count.players,1)
   assert.deepEqual(plain(f.clubs[0].select?.league), { select: { id: true, name: true, slug: true } })
   assert.equal(f.clubs[0].select?.apiFootballId, undefined)
   assert.equal(f.clubs[0].select?.players, undefined)
@@ -86,12 +92,12 @@ test("club service validates malformed navigation independently", async () => {
   const result = await f.clubService.getClubs({ page: "not-a-page", search: {}, league: [] })
   assert.equal(result.page, 1)
   assert.equal(f.clubs[0].skip, 0)
-  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC" })
+  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC",id:{in:[club.id]} })
 })
 
 test("club detail uses the unique slug and returns null for absent records", async () => {
   const f = fixture()
-  assert.deepEqual(plain(await f.clubService.getClubBySlug("clube-teste")), plain({ ...club, asset: null,
+  assert.deepEqual(plain(await f.clubService.getClubBySlug("clube-teste")), plain({ ...club, _count:{players:1}, asset: null,
     league: { ...club.league, asset: null } }))
   assert.deepEqual(plain(f.clubLookups[0].where), { slug: "clube-teste", eaImportVisibility: "PUBLIC" })
   assert.equal(await fixture(true).clubService.getClubBySlug("absent"), null)
@@ -101,8 +107,10 @@ test("club roster keeps scope, pagination and the existing catalog attribute con
   const f = fixture()
   const result = await f.clubService.getClubPlayers("club-id", { page: 2 })
   assert.equal(result.players[0].slug, "fixture-player")
-  assert.equal(f.players[0].where?.clubId, "club-id")
-  assert.deepEqual(plain(f.players[0].where?.attributes), { isNot: null })
+  assert.deepEqual(plain(f.players[0].where?.id),{in:["fixture-player"]})
+  assert.deepEqual(plain(f.players[0].where?.AND), [
+    { OR: [{ attributes: { isNot: null } }, { position: "GOL", goalkeeperAttributes: { isNot: null } }] },
+  ])
   assert.equal(f.players[0].take, 24)
   assert.equal(f.players[0].skip, 24)
   assert.deepEqual(f.players[0].orderBy, order.getPlayerOrderBy("overall-desc"))
@@ -117,8 +125,8 @@ test("league listing is paginated with stable order and club counts, without loa
   assert.equal(f.leagues[0].take, 24)
   assert.equal(f.leagues[0].skip, 24)
   assert.deepEqual(plain(f.leagues[0].orderBy), [{ name: "asc" }, { id: "asc" }])
-  assert.deepEqual(plain(f.leagues[0].select?._count), { select: { clubs: { where: { eaImportVisibility: "PUBLIC" } } } })
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } } })
+  assert.deepEqual(plain(f.leagues[0].select?._count), { select: { clubs: { where: {id:{in:[club.id]}} } } })
+  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: {id:{in:[club.id]}} } })
   assert.equal(f.leagues[0].select?.clubs, undefined)
 })
 
@@ -126,7 +134,7 @@ test("league search is case insensitive and malformed page falls back", async ()
   const f = fixture()
   const result = await f.leagueService.getLeagueCatalog({ search: " Liga ", page: Infinity })
   assert.equal(result.page, 1)
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } }, name: { contains: "Liga", mode: "insensitive" } })
+  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { id:{in:[club.id]} } }, name: { contains: "Liga", mode: "insensitive" } })
   assert.deepEqual(plain(f.counts[0]), { where: plain(f.leagues[0].where) })
 })
 
@@ -135,13 +143,13 @@ test("league unique slug lookup returns null for missing league", async () => {
   assert.deepEqual(plain(await f.leagueService.getLeagueBySlug("liga-teste")), plain({ ...league, asset: null }))
   assert.deepEqual(plain(f.leagueLookups[0].where), { slug: "liga-teste" })
   assert.equal(await fixture(true).leagueService.getLeagueBySlug("absent"), null)
-  assert.equal(await fixture(false, true).leagueService.getLeagueBySlug("hidden-empty"), null)
+  assert.deepEqual(plain(await fixture(false, true).leagueService.getLeagueBySlug("hidden-empty")),plain({...league,_count:{clubs:0},asset:null}))
 })
 
 test("league selectors exclude staged clubs and their empty league", async () => {
   const f = fixture()
   await f.leagueService.getLeagueCatalog()
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } } })
+  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { id:{in:[club.id]} } } })
   await f.playerService.getLeagues()
   assert.deepEqual(plain(f.leagues[1].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } } })
 })
@@ -151,13 +159,13 @@ test("league clubs delegate to the same bounded club query with league scope", a
   await f.leagueService.getLeagueClubs("liga-teste", { page: 2 })
   assert.equal(f.clubs[0].take, 24)
   assert.equal(f.clubs[0].skip, 24)
-  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", league: { is: { slug: "liga-teste" } } })
+  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", league: { is: { slug: "liga-teste" } },id:{in:[club.id]} })
 })
 
 test("league players traverse club relation with matching count and stable roster order", async () => {
   const f = fixture()
   await f.leagueService.getLeaguePlayers("liga-teste", { page: 2 })
-  assert.deepEqual(plain(f.players[0].where?.club), { is: { league: { is: { slug: "liga-teste" } } } })
+  assert.deepEqual(plain(f.players[0].where?.id),{in:["fixture-player"]})
   assert.equal(f.players[0].take, 24)
   assert.equal(f.players[0].skip, 24)
   assert.deepEqual(f.players[0].orderBy, order.getPlayerOrderBy("overall-desc"))

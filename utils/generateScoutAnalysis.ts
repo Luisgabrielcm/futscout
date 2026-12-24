@@ -11,6 +11,7 @@ export function generateScoutAnalysis(
   player: Player,
   locale: Locale = "pt"
 ): ScoutAnalysis {
+  if (!player.attributes) return { strengths: [], weaknesses: [], roles: [] }
   const {
     pace,
     shooting,
@@ -27,6 +28,21 @@ export function generateScoutAnalysis(
   /* =========================
      PONTOS FORTES
   ========================= */
+
+  if (player.position === "ATA") {
+    if (pace.sprintSpeed >= 87 && shooting.positioning >= 86) {
+      strengths.push(t(locale, "Ataca o espaço nas costas da defesa"))
+    }
+    if (shooting.positioning >= 88 && shooting.finishing >= 88) {
+      strengths.push(t(locale, "Encontra espaço na área e finaliza bem"))
+    }
+    if (physical.strength >= 85) {
+      strengths.push(t(locale, "Tem força para proteger a bola"))
+    }
+    if (player.playStyles?.some(style => style.id === "quick-step" || style.name === "Quick Step")) {
+      strengths.push(t(locale, "Arranca rápido nos primeiros metros"))
+    }
+  }
 
   if (dribbling.overall >= 88) {
     strengths.push(t(locale, "Drible de elite"))
@@ -173,7 +189,7 @@ export function generateScoutAnalysis(
     if (
       shooting.finishing >= 84
     ) {
-      roles.push(t(locale, "Atacante móvel"))
+      roles.push(t(locale, "Finalizador"))
     }
   }
 

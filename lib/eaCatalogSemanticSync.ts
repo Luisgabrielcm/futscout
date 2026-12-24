@@ -94,6 +94,11 @@ function canonical(value: unknown): unknown {
   return value
 }
 
+/** Shared deterministic serialization for source manifests and semantic snapshots. */
+export function eaCanonicalJson(value: unknown): string {
+  return JSON.stringify(canonical(value))
+}
+
 export function eaSemanticHash(snapshot: EaSemanticSnapshot): string {
   return createHash("sha256")
     .update(JSON.stringify(canonical(snapshot)))

@@ -10,7 +10,7 @@ import { mapDatabasePlayer, type PlayerProfile } from "../../../mappers/mapDatab
 import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from "../../../lib/connectedNavigation"
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import type { Locale } from "../../../lib/i18n"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 
 const player = mapDatabasePlayer(catalogPlayer({ slug: "synthetic-player", name: "Synthetic Player" }))
 const applied = { search: "João & synthetic", position: "VOL", minPace: "80", sort: "value-asc", page: "3" }
@@ -20,10 +20,8 @@ const hrefs = (html: string) => [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].m
 const marker = () => null
 
 type ControlProps = {
-  children?: React.ReactNode; id?: string; className?: string; type?: string; "aria-label"?: string
-  onChange?: (event: { target: { value: string } }) => void
-  onKeyDown?: (event: { key: string }) => void
-  onClick?: () => void
+  children?: React.ReactNode; id?: string; name?: string; href?: string
+  onSubmit?: (event: { preventDefault: () => void; currentTarget: object }) => void
 }
 function controls(node: React.ReactNode): React.ReactElement<ControlProps>[] {
   if (Array.isArray(node)) return node.flatMap(controls)
@@ -31,51 +29,30 @@ function controls(node: React.ReactNode): React.ReactElement<ControlProps>[] {
   return [node, ...controls(node.props.children)]
 }
 
-// Exercise the existing handlers with persistent state across rerenders. This
-// is a UI integration harness, not a DOM/browser or a real database simulation.
 function searchControls(locale: Locale, url: URL) {
   const navigations: string[] = []
-  const state: unknown[] = []
-  let cursor = 0
+  const values = new URLSearchParams(url.search)
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
-    react: { ...React,
-      useState: (initial: unknown) => {
-        const index = cursor++
-        if (index >= state.length) state[index] = initial
-        return [state[index], (next: unknown) => {
-          state[index] = typeof next === "function" ? (next as (previous: unknown) => unknown)(state[index]) : next
-        }]
-      },
-      useTransition: () => [false, (callback: () => void) => callback()],
-    },
-    "next/navigation": { usePathname: () => url.pathname, useRouter: () => ({ push: (href: string) => navigations.push(href) }) },
-    "./PlayerCard": marker,
-  })
-  function render() {
-    cursor = 0
-    return Search({ locale, players: [], leagues: [], initialSearch: url.searchParams.get("search") ?? "",
-      initialPosition: url.searchParams.get("position") ?? "", initialMinOverall: url.searchParams.get("minOverall") ?? "" })
-  }
+    react: { ...React, useState: (initial: unknown) => [initial, () => {}],
+      useTransition: () => [false, (callback: () => void) => callback()] },
+    "next/navigation": { useRouter: () => ({ push: (href: string) => navigations.push(href) }) },
+  }, { FormData: class { [Symbol.iterator]() { return values.entries() } } })
+  const tree = Search({ locale, playerCount: 0, leagues: [], applied: parsePlayerCatalogParams(Object.fromEntries(values)) })
   function find(predicate: (node: React.ReactElement<ControlProps>) => boolean) {
-    const node = controls(render()).find(predicate)
+    const node = controls(tree).find(predicate)
     assert.ok(node)
     return node
   }
-  return { render, navigations,
-    change: (id: string, value: string) => {
-      const node = find(node => node.props.id === id)
-      assert.ok(node.props.onChange)
-      node.props.onChange({ target: { value } })
-    },
+  return { navigations,
+    change: (name: string, value: string) => { find(node => node.props.name === name); values.set(name, value) },
     submit: () => {
-      const input = find(node => node.type === "input" && Boolean(node.props["aria-label"]))
-      assert.ok(input.props.onKeyDown)
-      input.props.onKeyDown({ key: "Enter" })
+      const form = find(node => node.type === "form")
+      assert.ok(form.props.onSubmit)
+      form.props.onSubmit({ preventDefault: () => {}, currentTarget: {} })
     },
     clear: () => {
-      const button = find(node => node.props.className?.split(" ").includes("clearFiltersButton") ?? false)
-      assert.ok(button.props.onClick)
-      button.props.onClick()
+      const clear = find(node => node.props.href === `/${locale}/jogadores`)
+      navigations.push(clear.props.href!)
     },
   }
 }
@@ -95,6 +72,7 @@ async function home(locale: Locale) {
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
   return loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/navigation": { notFound: (): never => { throw Error("NOT_FOUND") } },
+    "../../../components/PlayerGameProfileProvenance": marker,
     "../../../../services/playerService": { getPlayerBySlug: async () => profile },
     ...Object.fromEntries(["PlayerActions", "PlayerHeader", "PlayerQuickProfile", "PlayerPositions", "PlayerAttributes",
       "PlayerGoalkeeperAttributes", "PlayerPlayStyles", "ScoutAnalysis", "GoalkeeperScoutAnalysis"].map(name => [`../../../components/${name}`, marker])),
@@ -103,24 +81,27 @@ function profilePage(profile: PlayerProfile = { status: "ready", player }) {
 
 async function listing(locale: Locale, input: CatalogSearchParams = applied, rows = [player]) {
   const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", {
-    "./PlayerActions": marker, "../../utils/formatCurrency": { formatCurrency },
+    "./PlayerActions": marker, "../../utils/formatCurrency": { formatCurrency, formatCompactCurrency },
   })
-  let stateIndex = 0
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
-    react: { ...React, useState: (value: unknown) => [stateIndex++ === 0 ? "unsaved draft" : value, () => {}],
+    react: { ...React, useState: (value: unknown) => [typeof input.search === "string" && input.search.length > 0 && value === input.search ? "unsaved draft" : value, () => {}],
       useTransition: () => [false, () => {}] },
     "next/navigation": { usePathname: () => `/${locale}/jogadores`, useRouter: () => ({ push: marker }) },
     "./PlayerCard": Card,
   })
+  const cards = loadCatalogModule<typeof import("../../../app/components/CatalogPlayerCards")>("app/components/CatalogPlayerCards.tsx", {
+    "server-only": {}, "./PlayerCard": Card,
+  })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/page")>("app/[locale]/jogadores/page.tsx", {
     react: React,
-    "../../../services/playerService": { getLeagues: async () => [], getPlayers: async (filters: Record<string, unknown>) => {
+    "../../../services/playerService": { getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
       const expected = parsePlayerCatalogParams(input)
       // Verify all URL filters reach the service boundary, not only the cards.
       for (const [key, value] of Object.entries(expected)) assert.equal(filters[key], value, key)
       return { players: rows, total: rows.length ? 49 : 0, page: expected.page, totalPages: rows.length ? 3 : 1 }
     } },
     "../../components/PlayersSearch": Search,
+    "../../components/CatalogPlayerCards": cards.default,
   })
   const shell = await page.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(input) })
   const child = shell.props.children as React.ReactElement<{ locale: Locale; searchParams: Promise<CatalogSearchParams> }>
@@ -141,13 +122,13 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")
-    filter.change("minOverall", "70")
+    filter.change("clubState", "FREE_AGENT")
     filter.submit()
     assert.equal(filter.navigations.length, 1)
     const filtered = new URL(filter.navigations[0], destination)
     assert.equal(filtered.searchParams.get("search"), player.name)
     assert.equal(filtered.searchParams.get("position"), "MC")
-    assert.equal(filtered.searchParams.get("minOverall"), "70")
+    assert.equal(filtered.searchParams.get("clubState"), "FREE_AGENT")
     assert.equal(filtered.searchParams.has("page"), false)
     const first = await listing(locale, Object.fromEntries(filtered.searchParams))
     const next = first.match(/<a\b[^>]*rel="next"[^>]*href="([^"]+)"/)?.[1]
@@ -156,7 +137,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(second.searchParams.get("page"), "2")
     for (const [key, value] of filtered.searchParams) assert.equal(second.searchParams.get(key), value)
     const results = await listing(locale, Object.fromEntries(second.searchParams))
-    const card = results.match(/<a\b[^>]*class="playerCardLink"[^>]*>/)?.[0]
+    const card = results.match(/<a\b[^>]*class="playerCardProfileLink"[^>]*>/)?.[0]
     assert.ok(card)
     const profile = new URL(hrefs(card)[0], destination)
     const detail = renderToStaticMarkup(await profilePage().default({
@@ -186,8 +167,8 @@ for (const locale of ["pt", "en"] as const) {
 
   test(`${locale}: catalog card → EA profile → real life → original results retains applied search, filters, sort and page`, async () => {
     const html = await listing(locale)
-    assert.match(html, /unsaved draft/)
-    const card = html.match(/<a\b[^>]*class="playerCardLink"[^>]*>/)?.[0]
+    assert.match(html, /João &amp; synthetic/)
+    const card = html.match(/<a\b[^>]*class="playerCardProfileLink"[^>]*>/)?.[0]
     assert.ok(card)
     const cardUrl = new URL(hrefs(card)[0], "https://example.invalid")
     assert.equal(cardUrl.pathname, `/${locale}/jogadores/synthetic-player`)

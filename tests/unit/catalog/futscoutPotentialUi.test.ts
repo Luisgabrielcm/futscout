@@ -8,27 +8,27 @@ import { readFutscoutPotential } from "../../../lib/futscoutPotential/read"
 import { createOfficialLineupReadStore } from "../../../services/officialLineupReadRepository"
 import type { PrismaClient } from "../../../app/generated/prisma/client"
 
-// Audited M3/M7 values, not targets for calibration.
+// Authoritative values from the verified native fallback roster.
 const cases = [
-  ["Lamine Yamal", 89, 95.89096342097743, 96], ["Pedri", 89, 91.38979545750449, 91],
-  ["Jude Bellingham", 90, 92.83268596270206, 93], ["Kylian Mbappé", 91, 90.83334164506691, 91],
-  ["Robert Lewandowski", 88, 86.57169692490992, 88], ["Wojciech Szczęsny", 84, 83.18890006929247, 84],
-  ["Virgil van Dijk", 90, 88.70598121590186, 90],
+  ["Lamine Yamal", "277643", 95], ["Pedri", "251854", 93],
+  ["Jude Bellingham", "252371", 93], ["Kylian Mbappé", "239085", 93],
+  ["Robert Lewandowski", "188545", 92], ["Wojciech Szczęsny", "186153", 87],
+  ["Virgil van Dijk", "203376", 91],
 ] as const
 
 function assertPotential(html: string, displayed: string) {
   assert.match(html, new RegExp(`(?:Potencial|POTENCIAL)</(?:span|dt|th)>[\\s\\S]*?(?:<strong>|<dd>|<td[^>]*>)(?:<a[^>]*>)?${displayed}(?:</a>)?(?:</strong>|</dd>|</td>)`))
   assert.doesNotMatch(html, /legacyPotential|potentialReadState|futurePeak|MISSING_CURRENT|EXPERIMENTAL/)
 }
-for (const [name, overall, raw, expected] of cases) {
-  test(`${name}: every existing display receives careerCeiling ${overall}/${expected}`, () => {
-    const row = catalogPlayer({ name, officialOverall: overall, potential: 17, currentFutscoutPotential: {
-      estimate: { status: "EXPERIMENTAL", modelVersion: "potential-model-e-v1", inputOverall: overall, potentialRaw: raw },
+for (const [name, externalId, expected] of cases) {
+  test(`${name}: every existing display receives native potential ${expected}`, () => {
+    const row = catalogPlayer({ name, externalId, potential: 17, currentFutscoutPotential: {
+      estimate: { status: "EXPERIMENTAL", modelVersion: "potential-model-e-v1", inputOverall: 80, potentialRaw: 98 },
     } })
     const player = { ...mapDatabasePlayer(row), ...readFutscoutPotential(row) }
     for (const html of Object.values(potentialUiViews(player))) {
       assertPotential(html, String(expected))
-      assert.doesNotMatch(html, />17</)
+      assert.doesNotMatch(html, />17<|>98</)
     }
   })
 }
@@ -46,16 +46,16 @@ test("visual sources cannot read legacyPotential/futurePeak/technical state", ()
     assert.doesNotMatch(readFileSync(`app/components/${file}.tsx`, "utf8"), /legacyPotential|futurePeak|potentialReadState/)
   }
 })
-test("official bench repository projects current in one batched read, with no legacy fallback", async () => {
+test("official bench repository reads native potential and preserves stored fallback in one batched read", async () => {
   let reads = 0
   const db = { player: { findMany: async (args: { select: Record<string, unknown> }) => {
-    reads++; assert.ok(args.select.currentFutscoutPotential)
-    return [{ id: "fixture", potential: 97, currentFutscoutPotential: { estimate: {
+    reads++; assert.ok(args.select.externalId); assert.ok(args.select.potential)
+    return [{ id: "fixture", externalId: "188545", potential: 97, currentFutscoutPotential: { estimate: {
       status: "EXPERIMENTAL", modelVersion: "potential-model-e-v1", inputOverall: 88, potentialRaw: 86.57,
     } } }, { id: "absent", potential: 99, currentFutscoutPotential: null }]
   } } } as unknown as PrismaClient
   const rows = await createOfficialLineupReadStore(db, new Date("2026-09-30T00:00:00Z")).readPlayersByApiIds([1, 2])
   assert.equal(reads, 1)
-  assert.equal(rows[0].potential, 88)
-  assert.equal(rows[1].potential, null)
+  assert.equal(rows[0].potential, 92)
+  assert.equal(rows[1].potential, 99)
 })

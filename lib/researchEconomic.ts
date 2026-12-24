@@ -144,15 +144,7 @@ export function prepareResearchCommand(input: ResearchCommand) {
   return { ...input, payload, requestHash: researchHash({ ...input, payload }) }
 }
 
-export function formatResearchContract(contract: ResearchContract, locale: "pt" | "en") {
-  if (contract.precision === "YEAR") return contract.until
-  if (contract.precision === "MONTH") {
-    const [year, month] = contract.until.split("-")
-    return locale === "pt" ? `${month}/${year}` : `${year}-${month}`
-  }
-  return new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-GB", { timeZone: "UTC",
-    day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${contract.until}T00:00:00Z`))
-}
+export { formatResearchContract } from "./researchContractPresentation"
 
 export function researchWage(playerId: string, research: { salary?: { value: SalaryPayload | ResearchSalaryReference; sourceUrl: string;
   sourcePublishedOn: string | null } } | undefined): PublishedWage | undefined {
@@ -184,7 +176,7 @@ export function researchFixedSalary(research: { salary?: { value: SalaryPayload 
   const fixed = salary.value.taxType === "GROSS" && salary.value.composition === "BASE"
   return { title: fixed ? pt ? "Salário bruto fixo estimado" : "Estimated gross base salary"
       : pt ? "Salário semanal estimado" : "Estimated weekly salary",
-    value: `${symbol} ${new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(amount)}/${pt ? "semana" : "week"}`,
+    value: `${symbol} ${new Intl.NumberFormat(pt ? "pt-BR" : "en-GB", { maximumFractionDigits: 0 }).format(amount)}${fixed ? (pt ? "/semana" : "/week") : ""}`,
     detail: fixed ? pt ? "Estimativa da fonte; bônus excluídos" : "Source estimate; bonuses excluded"
       : pt ? "Estimativa da fonte; moeda original, sem conversão" : "Source estimate; original currency, no conversion",
     sourceUrl: salary.sourceUrl }

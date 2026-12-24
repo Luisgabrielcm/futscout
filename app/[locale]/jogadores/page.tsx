@@ -1,86 +1,51 @@
 import { t, localizedHref, localeTags, type Locale } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
-import Link from "next/link"
 import { Suspense } from "react"
-import { getLeagues, getPlayers } from "../../../services/playerService"
-import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../lib/playerCatalogParams"
-import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
+import { getPlayerSearchOptions, getPlayers } from "../../../services/playerService"
+import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
+import CatalogPlayerCards from "../../components/CatalogPlayerCards"
 import CatalogPagination from "../../components/CatalogPagination"
-import JointTransferFilters from "../../components/JointTransferFilters"
-import RecentPlayers from "../../components/RecentPlayers"
 
 type PlayersPageProps = { params?: Promise<{ locale: string }>; searchParams: Promise<CatalogSearchParams> }
 
-// Local Suspense is intentional: a route-level loading file would also stream
-// the player detail before its existence check, preventing an HTTP 404.
+// Keep the detail route's existence check independent of the listing's loading state.
 export default async function PlayersPage(props: PlayersPageProps) {
   const locale = requireLocale((await props.params)?.locale ?? "pt")
   return (
-    <Suspense fallback={
-      <main className="playersPage" aria-busy="true">
-        <div className="playersEmpty" role="status">
-          <h1>{t(locale, "Carregando jogadores…")}</h1>
-          <p>{t(locale, "Preparando o catálogo FutScout.")}</p>
-        </div>
-      </main>
-    }>
+    <Suspense fallback={<main className="playersPage" aria-busy="true"><div className="playersEmpty" role="status">{t(locale, "Carregando jogadores…")}</div></main>}>
       <PlayersResults {...props} locale={locale} />
     </Suspense>
   )
 }
 
 async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps & { locale?: Locale }) {
-  const params = parsePlayerCatalogParams(await searchParams)
-  const [result, leagues] = await Promise.all([
-    getPlayers({ ...params, pageSize: 24 }),
-    getLeagues(),
+  const { economicContext, ...parsed } = parsePlayerCatalogParams(await searchParams)
+  const params = { ...parsed, membershipContext: parsed.membershipContext ?? economicContext }
+  const context = params.membershipContext ?? "GAME"
+  const [result, options] = await Promise.all([
+    getPlayers({ ...params, pageSize: 24 }, { locale, publicSearch: true }),
+    getPlayerSearchOptions(context),
   ])
   const query = playerCatalogQuery(params)
   function createPageHref(page: number) {
-    return localizedHref(locale, `/jogadores?${playerCatalogQuery({ ...params, page })}`)
+    const suffix = playerCatalogQuery({ ...params, page })
+    const path = localizedHref(locale, "/jogadores")
+    return suffix ? `${path}?${suffix}` : path
   }
 
   return (
-    <main className="playersPage">
-      <Link href={localizedHref(locale, "/")} className="backButton">{t(locale, "← Voltar")}</Link>
-      <header className="playersPageHeader">
-        <span>DATABASE</span>
-        <h1>{t(locale, "Jogadores")}</h1>
-        <p>{t(locale, "Explore os jogadores disponíveis no FutScout e encontre a melhor opção para seu elenco.")}</p>
-      </header>
+    <main className="playersPage playerSearchPage">
+      <header className="playersPageHeader"><h1>{t(locale, "Jogadores")}</h1></header>
+      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} {...options}>
+        <CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />
+      </PlayersSearch>
       <div className="playersResultsSummary">
         <strong>{result.total.toLocaleString(localeTags[locale])}</strong>{" "}
         {result.total === 1 ? t(locale, "jogador encontrado") : t(locale, "jogadores encontrados")}
       </div>
-      {result.jointFilterClubs && <JointTransferFilters locale={locale} params={params} clubs={result.jointFilterClubs} nations={result.jointFilterNations ?? []} />}
-      <PlayersSearch locale={locale}
-        jointFilters={{ membershipContext: params.membershipContext, currentClub: params.currentClub, parentClub: params.parentClub, clubState: params.clubState, nationalTeam: params.nationalTeam }}
-        catalogContext={query}
-        key={query}
-        players={result.players}
-        leagues={leagues}
-        initialSearch={params.search ?? ""}
-        initialPosition={params.position ?? ""}
-        initialLeague={params.league ?? ""}
-        initialPlayStyle={params.playStyle ?? ""}
-        initialPlayStyleLevel={params.playStyleLevel ?? ""}
-        initialMaxAge={String(params.maxAge ?? "")}
-        initialMinOverall={String(params.minOverall ?? "")}
-        initialMinPotential={String(params.minPotential ?? "")}
-        initialMaxValue={String(params.maxValue ?? "")}
-        initialMinValue={String(params.minValue ?? "")}
-        initialMinPace={String(params.minPace ?? "")}
-        initialMinShooting={String(params.minShooting ?? "")}
-        initialMinPassing={String(params.minPassing ?? "")}
-        initialMinDribbling={String(params.minDribbling ?? "")}
-        initialMinDefending={String(params.minDefending ?? "")}
-        initialMinPhysical={String(params.minPhysical ?? "")}
-        initialSort={params.sort}
-      />
       <CatalogPagination locale={locale} {...result} href={createPageHref} label={t(locale, "Paginação de jogadores")} />
-      <RecentPlayers locale={locale} />
     </main>
   )
 }

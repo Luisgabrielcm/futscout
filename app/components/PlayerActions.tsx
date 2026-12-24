@@ -1,20 +1,23 @@
 "use client"
 
-import { t, localizedHref, type Locale } from "../../lib/i18n"
+import { t, type Locale } from "../../lib/i18n"
 
 
-import Link from "next/link"
 import { useState } from "react"
-import { usePlayerSelections } from "./usePlayerSelections"
-import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
+import PlayerFavoriteLists from "./PlayerFavoriteLists"
+import PlayerSquads from "./PlayerSquads"
+import { usePlayerMarked } from "./usePlayerSelections"
+import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
 
-export default function PlayerActions({ locale = "pt", slug, name }: { locale?: Locale; slug: string; name: string }) {
-  const favorites = usePlayerSelections("favorites")
-  const comparison = usePlayerSelections("comparison")
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean }) {
+  const favorites = usePlayerMarked("favorites", slug, !comparisonOnly)
+  const comparison = usePlayerMarked("comparison", slug)
+  const dislikes = usePlayerMarked("dislikes", slug, showDislike)
+  const disliked = dislikes.marked
   const [message, setMessage] = useState("")
-  const favorite = favorites.slugs.includes(slug)
-  const comparing = comparison.slugs.includes(slug)
+  const favorite = favorites.marked
+  const comparing = comparison.marked
   function toggle(kind: "favorites" | "comparison") {
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
     if (result.status === "full") {
@@ -30,20 +33,31 @@ export default function PlayerActions({ locale = "pt", slug, name }: { locale?: 
   }
   return <div className="playerActions">
     <div className="playerActionButtons">
-      <button type="button" disabled={!favorites.ready} aria-pressed={favorite}
+      {!comparisonOnly && <button type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
         title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")} onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
-      </button>
+      </button>}
       <button type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
       </button>
+      {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
+      {showLists && !comparisonOnly && <PlayerSquads locale={locale} slug={slug} name={name} />}
+      {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
+        onClick={() => {
+          const result = dislikes.toggle(slug)
+          if (result.status === "full" || result.status === "invalid") {
+            setMessage(locale === "pt" ? "Não foi possível registrar a reação." : "Could not record the reaction.")
+          } else {
+            setMessage(disliked ? (locale === "pt" ? "Reação removida." : "Reaction removed.") :
+              (locale === "pt" ? "Reação registrada neste navegador." : "Reaction recorded in this browser."))
+          }
+        }}>
+        {locale === "pt" ? "Não gostei" : "Dislike"}
+      </button>}
     </div>
-    {comparison.slugs.length > 0 && <Link href={localizedHref(locale, playersHref("/comparar", comparison.slugs))} data-growth-event="compare_open">
-      {comparison.slugs.length === 2 ? t(locale, "Comparar agora →") : t(locale, "Seleção: 1/2 →")}
-    </Link>}
     <span className="playerActionFeedback" role="status">{message}</span>
   </div>
 }

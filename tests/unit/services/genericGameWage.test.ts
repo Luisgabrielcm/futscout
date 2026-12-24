@@ -101,7 +101,7 @@ test("catalog GAME, EA profile, comparison and favorites receive fallback; REAL 
     position: player.position, dateOfBirth: player.dateOfBirth, officialOverall: player.officialOverall, club: null })
   const dependencies = {
     "server-only": {}, "../lib/prisma": { prisma: { player: {
-      findMany: async () => [row], count: async () => 1, findUnique: async () => row,
+      findMany: async () => [row], count: async () => 1, findFirst: async () => row,
     } } }, "../mappers/mapDatabasePlayer": mapper,
     "../lib/playerCatalogParams": catalogParams, "../lib/playerCatalogOrder": catalogOrder,
     "../lib/playerSelections": playerSelections,

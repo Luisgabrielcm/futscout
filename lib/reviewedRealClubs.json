@@ -1,0 +1,613 @@
+[
+  {
+    "playerId": "7fdfcd70-5f0d-4705-ad40-3d1206cdea4a",
+    "eaId": "72295",
+    "birthDate": "2005-01-05",
+    "club": "1. FC Saarbrücken",
+    "source": "https://www.fc-saarbruecken.de/fcs-verpflichtet-noel-bigo-atom/",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/noel-bigo-atom/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "cd21e5b4-18aa-42b6-bb24-d92c75bac4e6",
+    "eaId": "72304",
+    "birthDate": "2005-03-05",
+    "club": "Sparta Rotterdam",
+    "source": "https://www.sparta-rotterdam.nl/veerkrachtig-sparta-pakt-punt-in-leeuwarden/",
+    "identitySource": "https://eredivisie.nl/clubs/sparta-rotterdam/spelers/djomar-giersthove/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
+    "eaId": "268657",
+    "birthDate": "2004-01-16",
+    "club": "Palmeiras",
+    "source": "https://www.palmeiras.com.br/jogo/?idjogo=5369",
+    "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 10750000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q112854266"
+    }
+  },
+  {
+    "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
+    "eaId": "75355",
+    "birthDate": "2000-02-01",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.ukrinform.ua/amp/rubric-sports/4189518-fk-polissa-podovziv-kontrakti-iz-dvoma-liderami-komandi.html",
+    "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 2600000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q58495493"
+    }
+  },
+  {
+    "playerId": "7c369373-da6b-429b-867f-be5e560313a2",
+    "eaId": "281179",
+    "birthDate": "1999-01-08",
+    "club": "FK Jablonec",
+    "source": "https://www.fkjablonec.cz/article/11784-Jiri-Slama-novou-posilou-Jablonce",
+    "identitySource": "https://www.chanceliga.cz/hrac/3568-jiri-slama",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "22aca982-3f8c-47c9-9292-186cdf32bf94",
+    "eaId": "80520",
+    "birthDate": "2008-06-26",
+    "club": "Parma",
+    "source": "https://www.parmacalcio1913.com/news/thomas-de-martis-e-un-nuovo-calciatore-del-parma-calcio/",
+    "identitySource": "https://www.legaseriea.it/players/thomas-de-martis-de-la-rosa/index",
+    "loan": {
+      "lender": "Lanús",
+      "endsAt": "2027-06-30"
+    },
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "bbc912f2-6d62-4cc8-a28a-af983cbd469e",
+    "eaId": "231062",
+    "birthDate": "1997-03-21",
+    "club": "Phnom Penh Crown FC",
+    "source": "https://www.cpl-cambodia.com/club/phnom-penh-crown-fc",
+    "identitySource": "https://cpl-cambodia.com/player/dyer-moses-john",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "92c9d878-a90a-42e9-8901-65db62f18f1d",
+    "eaId": "246316",
+    "birthDate": "1997-02-25",
+    "club": "FC Machida Zelvia",
+    "source": "https://www.jleague.jp/player/1604777/?mode=pc",
+    "identitySource": "https://www.zelvia.co.jp/club/clubteam/335792/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "7e76746e-461e-4bd9-9032-1ef0a7eb9b0d",
+    "eaId": "281168",
+    "birthDate": "1999-05-12",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.upl.ua/en/report/export-pdf/15994#page=1",
+    "identitySource": "https://upl.ua/en/people/view/58609",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 1570000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q107651370"
+    }
+  },
+  {
+    "playerId": "d64d23a9-b570-4d88-ad01-1e483c0b0377",
+    "eaId": "281172",
+    "birthDate": "2002-12-01",
+    "club": "Polissya Zhytomyr",
+    "source": "https://www.upl.ua/en/people/view/69355",
+    "identitySource": "https://www.zhitomir.info/news_232429.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 1400000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q115136146"
+    }
+  },
+  {
+    "playerId": "3d73c3d9-3504-4add-9c15-6d2da8bd586c",
+    "eaId": "281162",
+    "birthDate": "2002-11-11",
+    "club": "Paksi FC",
+    "source": "https://paksifc.hu/news/view/13076/klub/szalai",
+    "identitySource": "https://adatbank.mlsz.hu/player/457851.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 710000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q138387658"
+    }
+  },
+  {
+    "playerId": "42dfa2a0-177c-4a63-9138-5a21c5025536",
+    "eaId": "281174",
+    "birthDate": "2005-01-25",
+    "club": "Paksi FC",
+    "source": "https://en.valogatott.mlsz.hu/ferfi-a-valogatott/hir/bajnoksag-kupak/ketgolos-hatranybol-dontetlenezett-az-mtk-nyert-a-paks-es-a-puskas-akademia",
+    "identitySource": "https://www.starsandfriends.hu/hu/jatekos/167/peto-milan/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 330000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q134533488"
+    }
+  },
+  {
+    "playerId": "f434fb4b-4556-4c03-83cf-a061b7b3cf28",
+    "eaId": "281176",
+    "birthDate": "2003-01-23",
+    "club": "Debreceni VSC",
+    "source": "https://dvsc.hu/dzsudzsak-laszlo-lang-adam-es-szendrei-akos-is-a-legjobbak-kozott/",
+    "identitySource": "https://dvsc.hu/player/szendrei-akos/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "market": {
+      "amount": 190000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q86093167"
+    }
+  },
+  {
+    "playerId": "b850fad4-73bd-4a19-a005-ead78ef5d6b3",
+    "eaId": "82085",
+    "birthDate": "2006-07-18",
+    "club": "Stade Rennais FC",
+    "source": "https://www.staderennais.com/actualites/equipe-pro/kilian-belazzoug-prolonge-jusquen-2030",
+    "identitySource": "https://www.staderennais.com/actualites/equipe-pro/premier-contrat-pro-pour-kilian-belazzoug",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "130f4c88-7c15-48ee-9225-a59a585465a4",
+    "eaId": "88759",
+    "birthDate": "2005-11-07",
+    "club": "Villarreal CF",
+    "source": "https://villarrealcf.es/es/el-villarreal-renueva-a-cheikh-hasta-2031/",
+    "identitySource": "https://www.laliga.com/es-GB/jugador/cheikh-thiam",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "6a75bb97-14f1-4fe7-80f7-21fc7fba7f35",
+    "eaId": "80583",
+    "birthDate": "2009-12-15",
+    "club": "PEC Zwolle",
+    "source": "https://peczwolle.nl/nieuws/contract-jadiel-pereira-da-gama-opengebroken-en-verlengd",
+    "identitySource": "https://eredivisie.nl/clubs/pec-zwolle/spelers/jadiel-pereira-da-gama/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "09e94c0f-6ac7-4304-b23f-d0b94d557f21",
+    "eaId": "87861",
+    "birthDate": "2008-05-09",
+    "club": "Como 1907",
+    "source": "https://comofootball.com/match-preview-como-1907-bologna-fc/",
+    "identitySource": "https://en.legaseriea.it/players/matteo-papaccioli",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e4eea3fd-b7e6-4bfc-834f-8f7632d70a27",
+    "eaId": "89073",
+    "birthDate": "2006-11-08",
+    "club": "Auckland FC",
+    "source": "https://aucklandfc.co.nz/news/auckland-fc-reserves-round-up/",
+    "identitySource": "https://theanalyst.com/players/7286/marley-leuluai",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "945c5c37-5ee9-4827-a5bb-4aec5667136c",
+    "eaId": "276570",
+    "birthDate": "1999-01-31",
+    "club": "Corinthians",
+    "source": "https://www.soccerway.com/player/hugo-souza/nRSWS1UF/",
+    "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/376228",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "clause": {
+      "amount": 100000000,
+      "currency": "EUR",
+      "scope": "INTERNATIONAL",
+      "evidenceDate": "2026-05-16",
+      "source": "https://ge.globo.com/futebol/times/corinthians/noticia/2026/05/16/nao-e-so-yuri-alberto-corinthians-tambem-tem-acordo-com-hugo-souza-para-negociacao.ghtml",
+      "corroboration": "https://br.bolavip.com/corinthians/fora-da-selecao-hugo-souza-ve-saida-do-corinthians-perder-forca-no-meio-do-ano"
+    }
+  },
+  {
+    "playerId": "3ed7aa96-2df4-4108-bba9-85247b8cca47",
+    "eaId": "280897",
+    "birthDate": "2006-06-20",
+    "club": "Corinthians",
+    "source": "https://ge.globo.com/futebol/times/corinthians/noticia/2026/12/11/corinthians-consegue-liminar-para-suspender-liberacao-imediata-do-volante-andre.ghtml",
+    "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/694372",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2026-12-25",
+    "provisional": true,
+    "market": {
+      "amount": 5750000,
+      "currency": "EUR",
+      "provider": "OpenFootballBase",
+      "season": "2026/27",
+      "snapshotDate": "2026-12-17",
+      "playerQid": "Q136393833"
+    }
+  },
+  {
+    "eaId": "75166",
+    "playerId": "dd88ae92-7ed2-4b0c-8add-df70b70d6458",
+    "birthDate": "2006-04-05",
+    "club": "Le Havre AC",
+    "source": "https://hac.football/fr/posts/rc-lens-hac-0-1-enfin",
+    "identitySource": "https://fbref.com/en/players/8928c746/louis-moussier",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "04691209-4e8a-4d99-9d4c-9427e6dd28ae",
+    "eaId": "232110",
+    "birthDate": "1997-12-24",
+    "club": "RB Omiya Ardija",
+    "source": "https://www.rbomiya.com/jp-ja/news/omiya-46943",
+    "identitySource": "https://www.jleague.jp/player/1634951/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-08"
+  },
+  {
+    "playerId": "c08dbd90-3919-4059-9e21-6fa364a88119",
+    "eaId": "72786",
+    "birthDate": "2007-04-14",
+    "club": "Shelbourne FC",
+    "source": "https://shelbournefc.ie/update-from-tolka-park/",
+    "identitySource": "https://www.transfermarkt.com/taylor-mccarthy/profil/spieler/1138970",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "5fc51495-ccdd-4d1d-b5bf-4112dd233c93",
+    "eaId": "83254",
+    "birthDate": "2008-01-17",
+    "club": "FC Augsburg",
+    "source": "https://www.fcaugsburg.de/article/fur-die-u23-fca-holt-mittelfeldtalent-loris-husic-23374",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/loris-husic/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0c91ab2b-bb22-40c4-abd9-6adc51666074",
+    "eaId": "83567",
+    "birthDate": "2006-09-25",
+    "club": "Estrela da Amadora",
+    "source": "https://www.ligaportugal.pt/jogador/84436/henrique-poniewas/20262027/112",
+    "identitySource": "https://estrelamadora.pt/jogador/henrique-poniewas/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "b8259a9b-e8ca-4987-91d0-2c89dfde3f6f",
+    "eaId": "76130",
+    "birthDate": "2006-10-28",
+    "club": "Cardiff City",
+    "source": "https://www.soccerbase.com/players/player.sd?player_id=200872",
+    "identitySource": "https://www.transfermarkt.co.uk/troy-perrett/profil/spieler/955330",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1a5cd886-4deb-45a3-8dd3-0b6c027ccb67",
+    "eaId": "81748",
+    "birthDate": "2006-07-08",
+    "club": "Austria Wien",
+    "source": "https://fk-austria.at/en/news/dominik-ni%C5%A1and%C5%BEi%C4%87-verl%C3%A4ngert-seinen-vertrag",
+    "identitySource": "https://www.transfermarkt.at/dominik-nisandzic/profil/spieler/915899",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "08a19d8a-1bbe-424e-a11e-365537293da7",
+    "eaId": "86769",
+    "birthDate": "2005-06-02",
+    "club": "Wigan Athletic",
+    "source": "https://wiganathletic.com/news/2026/december/08/team-news-Latics-V-Doncaster-Rovers/",
+    "identitySource": "https://www.wiganathleticheritage.co.uk/player-profile/10509/adam-moseley",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "ba214d0b-9b45-46c1-814b-6d9bd6c07f19",
+    "eaId": "81969",
+    "birthDate": "2009-11-23",
+    "club": "FC Metz",
+    "source": "https://www.fcmetz.com/fr/Squad/Player?id=1157&web-page-id=309",
+    "identitySource": "https://www.unfp.org/joueur/believe-munongo-29032/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "cb111f34-7d04-4df8-961a-f5c3c1e5978d",
+    "eaId": "87910",
+    "birthDate": "2009-05-29",
+    "club": "Borussia Dortmund",
+    "source": "https://www.bundesliga.com/en/bundesliga/news/who-is-jan-luca-riedl-borussia-dortmund-breakthrough-defender-schlotterbeck-40367",
+    "identitySource": "https://www.bvb.de/de/en/news/news-overview/news.html/2026/11/9/BVB-Youth-Academy-Sends-Numerous-Talents-to-National-Teams.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "8205dc08-2c73-4ca6-b0b3-5389af226efb",
+    "eaId": "87186",
+    "birthDate": "2007-08-24",
+    "club": "Borussia Dortmund",
+    "source": "https://www.gamba-osaka.net/english/news/index/no/20502/",
+    "identitySource": "https://www.bundesliga.com/en/bundesliga/news/takato-yamamoto-who-is-borussia-dortmund-japanese-midfielder-38313",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17",
+    "loan": {
+      "lender": "Gamba Osaka",
+      "endsAt": "2027-06-30"
+    }
+  },
+  {
+    "playerId": "6cdbbd69-697e-4e74-a406-c191b1a5cb6b",
+    "eaId": "88246",
+    "birthDate": "2009-12-11",
+    "club": "Gimnasia y Esgrima La Plata",
+    "source": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+    "identitySource": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e0c86475-92f8-42e6-aef5-6f9f616204b5",
+    "eaId": "77447",
+    "birthDate": "2004-01-04",
+    "club": "Los Angeles FC",
+    "source": "https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez",
+    "identitySource": "https://www.fotmob.com/players/1741921/sergio-vasquez",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "63809f9d-09ec-47dd-8906-7b26125e8034",
+    "eaId": "87283",
+    "birthDate": "2009-11-17",
+    "club": "Oțelul Galați",
+    "source": "https://lpf.ro/jucator/aftene-dragos-andrei/2743",
+    "identitySource": "https://lpf2.ro/en/jucatori/dragos-aftene-114",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "46873db4-9c8f-4f56-86ba-0c80902530f4",
+    "eaId": "76542",
+    "birthDate": "2005-02-20",
+    "club": "Eibar B",
+    "source": "https://www.sdeibar.com/noticias/carlos-lumbreras-se-suma-al-ataque-del-eibar-b",
+    "identitySource": "https://www.bdfutbol.com/es/j/j111164.html",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1124ce29-63c1-4727-a0fd-a245a0d62148",
+    "eaId": "78751",
+    "birthDate": "2006-05-11",
+    "club": "Cobh Ramblers FC",
+    "source": "https://cobhramblers.ie/cobh-ramblers-sign-defender-callum-honohan-from-shamrock-rovers/",
+    "identitySource": "https://cobhramblers.ie/player/callum-honohan-2/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "8539c0e2-939d-4871-8ba6-afb58a21e87f",
+    "eaId": "77510",
+    "birthDate": "2007-11-19",
+    "club": "Cobh Ramblers FC",
+    "source": "https://cobhramblers.ie/cobh-ramblers-sign-defender-alan-zborowski-from-waterford/",
+    "identitySource": "https://extratime.com/player/11143433/alan_zborowski/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0e00441d-10a1-4b26-8c02-a848a416988e",
+    "eaId": "81543",
+    "birthDate": "2007-05-09",
+    "club": "Norwich City",
+    "source": "https://www.canaries.co.uk/content/adelusi-signs-new-contract-at-norwich-city",
+    "identitySource": "https://www.youthhawk.co.uk/wiki/Norwich_City_Under-23s",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "93d0a2be-c4bc-4e5b-91b1-602a4b89e0a8",
+    "eaId": "281121",
+    "birthDate": "2007-08-16",
+    "club": "Bayern München",
+    "source": "https://fcbayern.com/de/news/2026/11/fc-bayern-verlaengert-mit-sturm-talent-noah-codjo-evora",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/noah-codjo-evora/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "e99d669c-a87b-430e-897c-4263aad7bd93",
+    "eaId": "281110",
+    "birthDate": "2008-05-12",
+    "club": "AS Monaco",
+    "source": "https://www.asmonaco.com/en/academy/groupe-elite/players",
+    "identitySource": "https://www.fotmob.com/players/2472043/ilies-belmokhtar",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "52ed091e-994a-4fa4-8296-733152b30950",
+    "eaId": "281101",
+    "birthDate": "2009-04-17",
+    "club": "Eintracht Braunschweig",
+    "source": "https://www.eintracht.com/news/artikel/abdel-awali-zwei-wochen-zwei-besondere-meilensteine",
+    "identitySource": "https://www.bundesliga.com/en/player/abdel-haq-awali",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "91eceae2-b88c-428c-8eba-84b6ee281db2",
+    "eaId": "281077",
+    "birthDate": "2009-09-30",
+    "club": "Austria Wien",
+    "source": "https://fk-austria.at/news/kader-update-f%C3%BCr-die-neue-saison",
+    "identitySource": "https://www.transfermarkt.at/bruno-jerabek/profil/spieler/1263535",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "0425829c-cb96-463c-a3ec-459fc58a0a6b",
+    "eaId": "281103",
+    "birthDate": "2005-02-02",
+    "club": "FC Metz",
+    "source": "https://www.fcmetz.com/fr/Squad/Player?id=1242",
+    "identitySource": "https://www.fcmetz.com/fr/Squad/Player?id=1242",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "dcc14531-1244-417b-8c50-f0d8c614afbe",
+    "eaId": "88540",
+    "birthDate": "2008-07-07",
+    "club": "Fulham",
+    "source": "https://www.fulhamfc.com/news/2026/july/13/macaulay-zepa-signs-first-professional-contract/",
+    "identitySource": "https://www.mundodeportivo.com/resultados/futbol/premier-league/equipo/fulham/plantilla",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "b2b200ba-f64d-4f72-9893-23ef6e304e1d",
+    "eaId": "281124",
+    "birthDate": "2007-02-04",
+    "club": "FC Red Bull Salzburg",
+    "source": "https://www.redbullsalzburg.at/kader/rbs-men/kenneth-adejenughure",
+    "identitySource": "https://www.redbullsalzburg.at/kader/rbs-men/kenneth-adejenughure",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "7f56f683-7608-45ba-ad28-50cc214e3ce6",
+    "eaId": "281376",
+    "birthDate": "2009-01-25",
+    "club": "FC Luzern",
+    "source": "https://www.football.ch/portaldata/27/Resources/dokumente/nationalteams/u-18_m18/2026-09-25-Spielerliste-U18-Liste-des-joueurs-M18.pdf?v=202609101628#page=1",
+    "identitySource": "https://www.football.ch/portaldata/27/Resources/dokumente/nationalteams/u-18_m18/2026-09-25-Spielerliste-U18-Liste-des-joueurs-M18.pdf?v=202609101628#page=1",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1ce02529-0b73-4d7d-8659-d5ffda85d815",
+    "eaId": "281366",
+    "birthDate": "2009-07-14",
+    "club": "Servette FC",
+    "source": "https://www.football.ch/portaldata/27/Resources/dokumente/nationalteams/u-18_m18/2026-09-25-Spielerliste-U18-Liste-des-joueurs-M18.pdf?v=202609101628#page=1",
+    "identitySource": "https://www.credit-suisse-cup.ch/sfv/nationalteams/u-18/team.aspx/t-41645/p-1141700/sfv/nationalteams/a-team/sfv/nationalteams/footuro-footura/news.aspx",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "37808479-c68c-4f36-8f2b-01c4c550345e",
+    "eaId": "87312",
+    "birthDate": "2007-03-12",
+    "club": "Wieczysta Kraków",
+    "source": "https://www.kswieczysta.com/kadra",
+    "identitySource": "https://ie.soccerway.com/player/stechnij-patryk/tG9kcpjn/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "4b53bfd3-caf4-40fb-9289-a68dd1e30c53",
+    "eaId": "88873",
+    "birthDate": "2009-09-11",
+    "club": "Oțelul Galați",
+    "source": "https://lpf.ro/buletin-informativ/pdf/347.pdf#page=4",
+    "identitySource": "https://lpf2.ro/jucatori/robert-cojoc-5",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "1988af2f-ef87-424e-8b7d-6f8d04b50b20",
+    "eaId": "281311",
+    "birthDate": "2009-03-06",
+    "club": "FC Argeș",
+    "source": "https://argesfc.ro/sapte-juniori-au-debutat-pentru-prima-echipa-in-cupa-romaniei/",
+    "identitySource": "https://www.soccerway.com/player/lica-david/ATYIcOLr/",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "03ea0256-4645-4996-b791-8a9854fc6692",
+    "eaId": "281134",
+    "birthDate": "2008-01-01",
+    "club": "Dynamo Dresden",
+    "source": "https://www.dynamo-dresden.de/sport/profis/spieler",
+    "identitySource": "https://www.dynamo-dresden.de/sport/profis/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "13e8ef2c-4234-4d17-bcbd-24cc02d0a75c",
+    "eaId": "281128",
+    "birthDate": "2005-09-24",
+    "club": "Fortuna Düsseldorf",
+    "source": "https://datencenter.dfb.de/datencenter/personen/giovanni-nkowa/spieler",
+    "identitySource": "https://datencenter.dfb.de/datencenter/personen/giovanni-nkowa/spieler",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  },
+  {
+    "playerId": "6fb60246-2b87-49d0-8eba-acca2910bb74",
+    "eaId": "280647",
+    "birthDate": "2009-09-30",
+    "club": "Universitatea Cluj",
+    "source": "https://lpf.ro/buletin-informativ/pdf/347.pdf#page=4",
+    "identitySource": "https://www.fotmob.com/ro/players/2405078/eduardo-bodnar",
+    "checkedOn": "2026-12-18",
+    "reviewAfter": "2027-01-17"
+  }
+]

@@ -48,29 +48,42 @@ export function createPlayerSelectionStore(
   storage: () => StoragePort | undefined, key: string, limit: number,
 ) {
   let fallback: string | null = null
+  let lastRaw: string | null | undefined
+  let lastSnapshot = "[]"
   const listeners = new Set<() => void>()
   function getSnapshot() {
     if (fallback !== null) return fallback
-    try { return JSON.stringify(parseStoredPlayers(storage()?.getItem(key), limit)) }
-    catch { return "[]" }
+    try {
+      const raw = storage()?.getItem(key)
+      if (raw !== lastRaw) {
+        lastSnapshot = JSON.stringify(parseStoredPlayers(raw, limit))
+        lastRaw = raw
+      }
+      return lastSnapshot
+    } catch { return "[]" }
   }
   function notify() { listeners.forEach((listener) => listener()) }
+  function persist(slugs: string[]) {
+    const next = JSON.stringify(slugs)
+    if (next === getSnapshot()) return true
+    let persisted = false
+    try {
+      const target = storage()
+      if (target) { target.setItem(key, next); persisted = true }
+    } catch { /* Keep the selection in memory. */ }
+    fallback = persisted ? null : next
+    notify()
+    return persisted
+  }
   return {
     getSnapshot,
+    replace: (slugs: unknown) => persist(normalizePlayerSlugs(slugs, limit)),
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
     notify,
     toggle(slug: string) {
       const result = togglePlayer(parseStoredPlayers(getSnapshot(), limit), slug, limit)
       if (result.status === "full" || result.status === "invalid") return { ...result, persisted: false }
-      const next = JSON.stringify(result.slugs)
-      let persisted = false
-      try {
-        const target = storage()
-        if (target) { target.setItem(key, next); persisted = true }
-      } catch { /* Session fallback below; never fail the interaction. */ }
-      fallback = persisted ? null : next
-      notify()
-      return { ...result, persisted }
+      return { ...result, persisted: persist(result.slugs) }
     },
   }
 }

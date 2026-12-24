@@ -1,3 +1,4 @@
+import { validateGameShirtEvidence, verifiedGameShirts, type GameShirtEvidence1199 } from "./gameShirtEvidence1199"
 import { createHash } from "node:crypto"
 import { canonicalJson, validateClubContexts, validOwnerDecision, type ClubContexts, type OwnerDecision } from "./clubContexts"
 import { classifyMovement, projectLoanMembership, validateLoanObservation, type LoanObservation, type MovementKind, type LoanPresentation, type MembershipState, type RealMembershipQualifiers } from "./jointTransferLoanSync"
@@ -17,7 +18,9 @@ export type JointMovement = { eaId: string; context: "REAL" | "GAME"; kind: Move
   ownerDecisionHash?: string;
   ownerDecision?: OwnerDecision;
   route?: { fromState: "CLUB" | "FREE_AGENT"; fromClub: BoundClub | null; toClub: BoundClub } }
-export type JointTransferPayload = ClubContexts & { gameClubSnapshot?: GameClubSnapshot; jointTransfer: {
+export type TeamAssignment1199 = { teamId: string; shirt: number | null; position: import("../types/player").PlayerPosition | null; rawPosition: number; positionReason: string | null }
+export type GameTeamAssignments1199 = { version: 1; eaPlayerId: string; snapshotId: string; snapshotHash: string; rosterVersion: string; club: TeamAssignment1199[]; national: TeamAssignment1199[] }
+export type JointTransferPayload = ClubContexts & { gameShirtEvidence1199?: GameShirtEvidence1199; gameTeamAssignments?: GameTeamAssignments1199; gameClubSnapshot?: GameClubSnapshot; jointTransfer: {
   version: 1; game: BoundMembership; real: BoundMembership | null; history: readonly LoanObservation[];
   movements: readonly JointMovement[]; projected: false
   futscoutProjection?: RealGameProjection
@@ -98,6 +101,7 @@ export function validateJointTransferPayload(payload: JointTransferPayload, eaId
   }
   validateRealGameProjection(payload)
   validateGameClubSnapshot(payload)
+  validateGameShirtEvidence(payload)
 }
 
 /** Source observations retain their original IDs/hashes. Only the display adapter binds database club IDs. */
@@ -122,14 +126,19 @@ export function jointTransferViews(payload: JointTransferPayload, asOf: string, 
   const projectionSelected = selected?.projectionSelected === true
   if (projectionSelected && mode !== "FUTSCOUT_PROJECTED") throw new Error("GAME_CLUB_SNAPSHOT_PROJECTION_SCOPE_REQUIRED")
   const game = selected && !projectionSelected ? view(selected.membership, selected.snapshot, selected.evidenceHash) : mode === "FUTSCOUT_PROJECTED" ? realGameProjectionView(payload, asOf) : original
-  return { game,
+  const assignment = payload.gameTeamAssignments
+  const gameWithAssignments = game && assignment && selected && assignment.version === 1 && assignment.eaPlayerId === payload.eaPlayerId &&
+    assignment.snapshotId === selected.snapshot.id && assignment.snapshotHash === selected.snapshot.contentHash && assignment.rosterVersion === selected.snapshot.rosterVersion
+    ? { ...game, teamAssignments: assignment } : game
+  const fieldShirts = verifiedGameShirts(payload, gameWithAssignments)
+  return { game: gameWithAssignments && fieldShirts ? { ...gameWithAssignments, fieldShirts } : gameWithAssignments,
     real: payload.jointTransfer.real ? view(payload.jointTransfer.real) : null,
     ...(selected && (!projectionSelected || selected.economicsZeroBefore) ? { gameEconomicsZero: selected.economicsZeroBefore } : {}),
     ...(mode === "FUTSCOUT_PROJECTED" || selected ? { snapshotGame: original,
       projectedRealLoanRoute: game?.loanStatus !== "PENDING_VERIFICATION" && payload.jointTransfer.futscoutProjection?.representation === "FREE_AGENT" ? payload.jointTransfer.futscoutProjection.realLoanRoute : null } : {}),
   }
 }
-export type JointTransferViews = { game: LoanPresentation | null; real: LoanPresentation | null; snapshotGame?: LoanPresentation | null;
+export type JointTransferViews = { game: (LoanPresentation & { teamAssignments?: GameTeamAssignments1199; fieldShirts?: GameTeamAssignments1199 }) | null; real: LoanPresentation | null; snapshotGame?: LoanPresentation | null;
   gameEconomicsZero?: boolean;
   projectedRealLoanRoute?: RealGameProjection["realLoanRoute"] }
 
@@ -156,9 +165,9 @@ export function jointReadManifest(env: Readonly<Record<string, string | undefine
 export type JointReadConfiguration = { source: "INLINE"; manifest: JointReadManifest } | {
   source: "DATABASE"; eaIds: string[]; selectionVersion: number; manifestHash: string
 } | {
-  source: "DATABASE_INDEX"; eaIds: string[]; manifestHash: string; transitionHashes?: readonly [string, string]
+  source: "DATABASE_INDEX"; eaIds: string[]; manifestHash: string; transitionHashes?: readonly string[]; transitionFileHash?: string
 } | {
-  source: "DATABASE_INDEX_FILE"; scopeHash: string; manifestHash: string; transitionHashes?: readonly [string, string]
+  source: "DATABASE_INDEX_FILE"; scopeHash: string; manifestHash: string; transitionHashes?: readonly string[]; transitionFileHash?: string
 }
 
 export const jointReadIndexLimit = jointReadIdLimit
@@ -195,8 +204,10 @@ export function jointReadConfiguration(env: Readonly<Record<string, string | und
   if (!jointReadEnvironmentEnabled(env)) return null
   const transitionEnabled = env.JOINT_TRANSFER_READ_TRANSITION_ENABLED
   const transitionRaw = env.JOINT_TRANSFER_READ_TRANSITION_SHA256S
+  const transitionFileHash = env.JOINT_TRANSFER_READ_TRANSITION_FILE_SHA256
   if (transitionEnabled !== undefined && transitionEnabled !== "0" && transitionEnabled !== "1" ||
     transitionRaw !== undefined && transitionEnabled !== "1" ||
+    transitionFileHash !== undefined && (transitionEnabled !== "1" || transitionRaw !== undefined || !sha.test(transitionFileHash)) ||
     transitionEnabled === "1" && env.JOINT_TRANSFER_READ_MANIFEST_SOURCE !== "DATABASE_INDEX") return null
   if (env.JOINT_TRANSFER_READ_MANIFEST_SOURCE === undefined) {
     if (env.JOINT_TRANSFER_READ_EA_IDS !== undefined || env.JOINT_TRANSFER_READ_SELECTION_VERSION !== undefined) return null
@@ -210,10 +221,10 @@ export function jointReadConfiguration(env: Readonly<Record<string, string | und
   if (env.JOINT_TRANSFER_READ_MANIFEST_SOURCE === "DATABASE_INDEX") {
     if (env.JOINT_TRANSFER_READ_SELECTION_VERSION !== undefined) return null
     const hashes = transitionEnabled === "1" ? (transitionRaw ?? "").split(",") : []
-    if (transitionEnabled === "1" && (hashes.length !== 2 || hashes.some(h => !sha.test(h)) ||
+    if (transitionEnabled === "1" && !transitionFileHash && (hashes.length !== 2 || hashes.some(h => !sha.test(h)) ||
       new Set([env.JOINT_TRANSFER_READ_MANIFEST_SHA256!, ...hashes]).size !== 3)) return null
     const pins = { manifestHash: env.JOINT_TRANSFER_READ_MANIFEST_SHA256!,
-      ...(transitionEnabled === "1" ? { transitionHashes: hashes as [string, string] } : {}) }
+      ...(transitionFileHash ? { transitionFileHash } : transitionEnabled === "1" ? { transitionHashes: hashes as [string, string] } : {}) }
     if (rawIds.startsWith("file:v1:")) {
       const scopeHash = rawIds.slice(8)
       if (!sha.test(scopeHash) || scopeHash.length !== 64) throw new Error("JOINT_INVALID_SCOPE_FILE_REFERENCE")

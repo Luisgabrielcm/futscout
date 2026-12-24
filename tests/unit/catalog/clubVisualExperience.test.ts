@@ -32,16 +32,14 @@ test("unknown position stays in full panel; invalid OVR does not outrank valid z
   assert.ok(groups.find(g => g.key === "otherPositions")!.players.some(p => p.id === "unknown"))
   assert.deepEqual(organizeClubPitch([]).selected, [])
 })
-test("shared link styling removes permanent underline without erasing hover/focus or anchor semantics", () => {
+test("shared link styling removes all underlines while keeping keyboard focus and anchor semantics", () => {
   const css = readFileSync("app/globals.css", "utf8")
-  // Corrective design permits subtle underline on hover, never permanent text decoration.
   const underlineRules = [...css.matchAll(/([^{}]+)\{([^{}]*text-decoration(?:-line)?\s*:\s*underline[^{}]*)\}/g)]
-  assert.ok(underlineRules.length > 0)
-  for (const rule of underlineRules) assert.match(rule[1], /:hover/)
+  assert.deepEqual(underlineRules, [])
   assert.match(css, /a\[href\]\s*\{[^}]*text-decoration:\s*none/)
-  assert.match(css, /a\[href\]:focus-visible\s*\{[^}]*outline:\s*2px solid/)
+  assert.match(css, /:where\(a\[href\][^)]*\):focus-visible\s*\{[^}]*outline:\s*2px solid/)
   assert.match(css, /a\[href\]:hover\s*\{[^}]*background-color:/)
-  assert.match(css, /\.clubSquadIdentity::after\s*\{[^}]*inset:\s*0/)
+  assert.match(css, /\[data-profile-card-link\]::after\s*\{[^}]*inset:\s*0/)
   assert.match(css, /\.clubSquadContext a\s*\{[^}]*z-index:\s*2/)
   assert.match(css, /@media \(max-width: 600px\)/)
   assert.match(css, /\.clubTabs\s*\{[^}]*overflow-x:\s*auto/)
@@ -60,9 +58,9 @@ for (const locale of ["pt", "en"] as const) {
     }
     assert.match(html, /OVR EA/)
     assert.match(html, /<dd>92<\/dd>/)
-    assert.match(html, /<dd>€80M<\/dd>/)
+    assert.match(html, /<dd class="economicValue cardMoney">€ 80M<\/dd>/)
     assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd>€0<\/dd>/)
+    assert.match(html, /<dd class="economicValue cardMoney">€ 0<\/dd>/)
     assert.match(html, /<dd>—<\/dd>/)
     assert.match(html, locale === "pt" ? /playerPositionSecondary">MC<\/span>/ : /playerPositionSecondary">CM<\/span>/)
     assert.match(html, locale === "pt" ? /playerPositionSecondary">VOL<\/span>/ : /playerPositionSecondary">CDM<\/span>/)
@@ -92,7 +90,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /playerPositionPrimary/)
     assert.equal((html.match(/playerPositionSecondary/g) ?? []).length, 2)
     for (const position of ["MC", "VOL", "MEI"]) assert.equal((html.match(new RegExp(`position=${position}"`, "g")) ?? []).length, 1)
-    assert.ok(html.includes(`href="/${locale}/selecoes/fr"`))
+    assert.ok(html.includes(`href="/${locale}/selecoes/fr?economicContext=GAME&amp;membershipContext=GAME"`))
     assert.match(html, /<dd>0<\/dd>/)
     assert.match(html, /<dd>—<\/dd>/)
     let depth = 0

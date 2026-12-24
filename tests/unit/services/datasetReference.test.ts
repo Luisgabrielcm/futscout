@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { approvedDatasetReference, datasetReferenceScope, datasetReferenceSqlBindings, DATASET_REFERENCE_POLICY as policy, DATASET_REFERENCE_PROVIDER as provider } from '../../../lib/economicData/datasetReference'
+import { readEconomicMarketValue } from '../../../lib/economicData/read'
+import { marketValueSql, marketValueWhere } from '../../../lib/economicData/catalog'
+import { publicationHoldFor } from '../../../lib/economicData/publicationHolds'
+import { economicFingerprint, type EconomicStateInput } from '../../../lib/economicData/value'
+import { createPlayerEconomicWriter } from '../../../services/playerEconomicPersistence'
+import EstimatedValueNote from '../../../app/components/EstimatedValueNote'
+
+const first=datasetReferenceScope[0]
+function state(r=first):EconomicStateInput{return{playerId:r.playerId,provider,providerPlayerId:r.sourceUrl.split('/').at(-1)!,field:'MARKET_VALUE',context:'REAL_WORLD',snapshotVersion:'dcaribou-snapshot-20260706-v1',presence:'VALUE',amount:r.amount,currency:'EUR',period:null,contractUntil:null,datePrecision:null,providerEffectiveAt:null,confidence:'HIGH',matchState:'MATCHED',status:'VALID',metadata:{source:'dcaribou/transfermarkt-datasets',sourceVersion:'snapshot-through-20260706',evidenceRef:'owner/dcaribou-20261208'}}}
+function person(r=first){return{id:r.playerId,externalId:r.eaId,economicCurrents:[{policyVersion:policy,observation:{observedAt:new Date('2026-12-08T23:36:49.340Z'),state:{...state(r),amount:{toString:()=>r.amount},contentHash:r.contentHash}}}]}}
+
+test('1595 deduplicated exact dataset references read in both contexts without guessed valuation dates',()=>{
+ assert.equal(datasetReferenceScope.length,1595);assert.equal(new Set(datasetReferenceScope.map(x=>x.eaId)).size,1595)
+ for(const r of datasetReferenceScope){assert(!['191856','238263'].includes(r.eaId));assert.equal(economicFingerprint(state(r)),r.contentHash);assert.equal(state(r).providerEffectiveAt,null)
+  for(const currencyScope of ['EUR_ONLY','SOURCE'] as const){const p=readEconomicMarketValue(person(r) as never,currencyScope);assert.equal(p.marketValue,Number(r.amount));assert.equal(p.marketValueReadState,'READY');assert.equal(p.economicMarketValue?.provider,provider)}
+ }
+})
+test('wrong identity, policy, amount, hash or currency cannot display a dataset value',()=>{
+ for(const modify of [(p:ReturnType<typeof person>)=>{p.id='other'},(p:ReturnType<typeof person>)=>{p.externalId='191856'},(p:ReturnType<typeof person>)=>{p.economicCurrents[0].policyVersion='other'},(p:ReturnType<typeof person>)=>{p.economicCurrents[0].observation.state.contentHash='0'.repeat(64)},(p:ReturnType<typeof person>)=>{p.economicCurrents[0].observation.state.amount={toString:()=>'1.00'}},(p:ReturnType<typeof person>)=>{p.economicCurrents[0].observation.state.currency='USD'}]){const p=person();modify(p);assert.equal(readEconomicMarketValue(p as never).marketValue,null)}
+ assert.equal(approvedDatasetReference('other',first.eaId,first.contentHash,policy),null)
+})
+test('filters and ordering require exact tuple with bounded SQL parameter growth',()=>{
+ const bindings=JSON.parse(datasetReferenceSqlBindings);assert.equal(bindings.length,1595);assert(marketValueSql.sql.includes('jsonb_to_recordset'));assert.equal(marketValueSql.values.filter(x=>x===datasetReferenceSqlBindings).length,1)
+ const where=JSON.stringify(marketValueWhere(100,2000000));assert(where.includes(provider)&&where.includes(policy)&&where.includes(first.contentHash));for(const x of datasetReferenceScope)assert(bindings.some((b:{playerId:string,eaId:string,contentHash:string})=>b.playerId===x.playerId&&b.eaId===x.eaId&&b.contentHash===x.contentHash))
+})
+function harness(existing=false,failReadBack=false){const saved:unknown[]=[];const db={$transaction:async(work:(tx:unknown)=>Promise<unknown>)=>{const pending:unknown[]=[];let current:unknown=existing?{revision:2,observationId:'prior'}:null;const tx={$queryRaw:async()=>[{admitted:true}],player:{findUnique:async()=>({externalId:first.eaId,dateOfBirth:new Date(first.birthDate)})},playerEconomicState:{findUnique:async()=>null,create:async({data}:{data:unknown})=>{pending.push(data);return{id:'state',...(data as object)}}},playerEconomicObservation:{create:async()=>{pending.push('observation');return{id:'observation'}}},playerEconomicCurrent:{findUnique:async()=>current,create:async({data}:{data:unknown})=>{current=failReadBack?{observationId:'wrong'}:data;pending.push(current);return current}}};const result=await work(tx);saved.push(...pending);return result}};const command={state:state(),observedAt:'2026-12-08T23:36:49.340Z',requestId:'DATASET_TEST',selectCurrent:true,expectedRevision:null,selectionReason:'OWNER_DATASET_REFERENCE',policyVersion:policy,expectedEaId:first.eaId,expectedBirthDate:first.birthDate};return{writer:createPlayerEconomicWriter(db as never,[{provider,context:'REAL_WORLD',field:'MARKET_VALUE',evidenceRef:'owner/dcaribou-20261208'}]),command,saved}}
+test('writer commits exact approved reference atomically and refuses existing Current or mutated input',async()=>{const h=harness();await h.writer(h.command);assert.equal(h.saved.length,3);const conflict=harness(true);await assert.rejects(conflict.writer(conflict.command),/CAS_CONFLICT/);assert.equal(conflict.saved.length,0);for(const change of [{expectedRevision:1},{selectCurrent:false},{expectedBirthDate:'1900-01-01'},{state:{...h.command.state,amount:'1.00'}},{state:{...h.command.state,providerEffectiveAt:'2026-12-08T00:00:00Z'}}]){const x=harness();await assert.rejects(x.writer({...x.command,...change}),/DATASET_REFERENCE_SCOPE/);assert.equal(x.saved.length,0)}})
+test('late read-back failure rolls back all writes',async()=>{const h=harness(false,true);await assert.rejects(h.writer(h.command),/READ_BACK_CONFLICT/);assert.equal(h.saved.length,0)})
+test('the single legacy estimate review is superseded only for its exact authorized dataset hash',()=>{const r=datasetReferenceScope.find(x=>x.eaId==='76886')!;assert.equal(publicationHoldFor(r.playerId,r.eaId)?.reviewRequired,true);assert.equal(publicationHoldFor(r.playerId,r.eaId,{provider,contentHash:r.contentHash})?.reviewRequired,false);for(const ref of [{provider:'LIVE_FOOTBALL',contentHash:r.contentHash},{provider,contentHash:'other'}])assert.equal(publicationHoldFor(r.playerId,r.eaId,ref)?.reviewRequired,true);for(const id of ['191856','238263'])assert.equal(publicationHoldFor(undefined,id)?.reviewRequired,true)})
+test('public notice states historical external origin, unknown date and no native FC27 claim in both languages',()=>{for(const locale of ['pt','en'] as const){const html=renderToStaticMarkup(React.createElement(EstimatedValueNote,{provider,value:100000,locale}));assert(html.includes('dcaribou')&&html.includes('CC0')&&html.includes('2026'));assert(html.includes(locale==='pt'?'data individual de avaliação desconhecida':'individual valuation date unknown'));assert(html.includes(locale==='pt'?'Não é valor nativo FC27':'Not a native FC27 value'))}})

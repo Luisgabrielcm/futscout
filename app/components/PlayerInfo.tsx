@@ -1,6 +1,6 @@
+import CountryFlag from './CountryFlag'
 import { t, type Locale } from "../../lib/i18n"
 import { displayFoot } from "../../lib/i18n/presentation"
-import { displayNationality } from "../../lib/i18n/countries"
 
 import type { Player } from "../../types/player"
 
@@ -24,7 +24,7 @@ export default function PlayerInfo({ locale = "pt",
           <span>{t(locale, "NACIONALIDADE")}</span>
 
           <strong>
-            {displayNationality(player.nationality, locale)}
+            <CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} navigation={player.transferContext ?? "GAME"} />
           </strong>
         </div>
 

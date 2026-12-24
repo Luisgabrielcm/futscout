@@ -34,9 +34,15 @@ test("the Bayer legacy club URL reads the populated roster without changing eith
     league: { id: "bundesliga", name: "Bundesliga", slug: "bundesliga" }, _count: { players: 26 } }
   const lookups: unknown[] = []
   const rosterQueries: unknown[] = []
-  const populatedRoster = Array.from({ length: 26 }, (_, index) => ({ id: `player-${index + 1}`, clubId: "populated" }))
+  const populatedRoster = Array.from({ length: 26 }, (_, index) => ({
+    id: `player-${index + 1}`, clubId: "populated", externalId: String(index + 1), position: "MC", overall: 70,
+  }))
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma: {
+      $queryRaw: async (sql: TemplateStringsArray) => {
+        assert.match(sql.join("?"), /c.id=p\."clubId" AND c\."eaImportVisibility"='PUBLIC'/)
+        return populatedRoster
+      },
       club: { findUnique: async (args: unknown) => {
         lookups.push(args)
         const where = (args as { where: Record<string, unknown> }).where
@@ -53,8 +59,10 @@ test("the Bayer legacy club URL reads the populated roster without changing eith
   assert.equal(result?._count.players, 26)
   const roster = await service.getClubRoster(result!.id)
   assert.equal(roster.length, 26)
-  assert.equal((rosterQueries[0] as { where: { clubId: string } }).where.clubId, "populated")
+  assert.deepEqual(JSON.parse(JSON.stringify((rosterQueries[0] as { where: unknown }).where)), {
+    eaImportVisibility: "PUBLIC", id: { in: populatedRoster.map(row => row.id) },
+  })
   assert.deepEqual(JSON.parse(JSON.stringify(lookups.map(args => (args as { where: unknown }).where))), [
-    { slug: "bayer-leverkusen", eaImportVisibility: "PUBLIC" }, { apiFootballId: 168 },
+    { slug: "bayer-leverkusen", eaImportVisibility: "PUBLIC" }, { apiFootballId: 168, eaImportVisibility: "PUBLIC" },
   ])
 })

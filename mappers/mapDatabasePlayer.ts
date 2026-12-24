@@ -5,6 +5,8 @@ import type {
   PlayerPosition,
 } from "../types/player"
 import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
+import{readPlayStyleSnapshot}from'../lib/playStyleSnapshot'
+import { nativeProfile } from '../lib/nativeFc27Profile.server'
 
 /* ========================================
    DATABASE PLAYER
@@ -13,6 +15,7 @@ import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
 export type DatabasePlayer = {
   id: string
   externalId?: string | null
+  eaFreeAgentEvidence?: string
   slug: string
   name: string
 
@@ -80,6 +83,7 @@ export type DatabasePlayer = {
     | null
 
   club: {
+    externalId?: string | null
     id?: string
     slug?: string
     name: string
@@ -149,6 +153,8 @@ export type DatabasePlayer = {
   } | null
 
   playStyles: {
+    id?:string
+    playerId?:string
     level: string
 
     playStyle: {
@@ -351,7 +357,7 @@ function mapForm(
    PLAYSTYLES
 ======================================== */
 
-function mapPlayStyles(
+export function mapPlayStyles(
   playStyles:
     DatabasePlayer["playStyles"]
 ): PlayerPlayStyle[] {
@@ -367,6 +373,7 @@ function mapPlayStyles(
         playerPlayStyle
           .playStyle.name,
 
+      ...(playerPlayStyle.id&&playerPlayStyle.playerId&&readPlayStyleSnapshot({id:playerPlayStyle.id,playerId:playerPlayStyle.playerId,code:playerPlayStyle.playStyle.code,level:playerPlayStyle.level})?{sourceSnapshot:readPlayStyleSnapshot({id:playerPlayStyle.id,playerId:playerPlayStyle.playerId,code:playerPlayStyle.playStyle.code,level:playerPlayStyle.level})!}:{}),
       level:
         playerPlayStyle
           .level === "plus"
@@ -382,7 +389,7 @@ function mapPlayStyles(
 
 export type PlayerProfile =
   | { status: "ready"; player: Player }
-  | { status: "incomplete"; id: string; name: string }
+  | { status: "incomplete"; id: string; name: string; eaAvailability?: Player["eaAvailability"] }
 
 function mapGoalkeeperAttributes(
   attributes: DatabasePlayer["goalkeeperAttributes"],
@@ -399,9 +406,9 @@ function mapGoalkeeperAttributes(
   }
 }
 
-// Keep the complete catalog DTO strict; do not invent attributes for a partial row.
+// Outfield requires its groups; GK may use only its dedicated native statistics.
 export function mapDatabasePlayerProfile(databasePlayer: DatabasePlayer): PlayerProfile {
-  if (!databasePlayer.attributes) {
+  if (!databasePlayer.attributes && !(databasePlayer.position === 'GOL' && databasePlayer.goalkeeperAttributes)) {
     return { status: "incomplete", id: databasePlayer.id, name: databasePlayer.name }
   }
   return { status: "ready", player: mapDatabasePlayer(databasePlayer) }
@@ -414,7 +421,7 @@ export function mapDatabasePlayer(
   const attributes =
     databasePlayer.attributes
 
-  if (!attributes) {
+  if (!attributes && !(databasePlayer.position === 'GOL' && databasePlayer.goalkeeperAttributes)) {
     throw new Error(
       `Jogador ${databasePlayer.name} não possui atributos cadastrados`
     )
@@ -423,6 +430,10 @@ export function mapDatabasePlayer(
   return {
     id:
       databasePlayer.id,
+    dateOfBirth: databasePlayer.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+    nativeGameProfile: nativeProfile(databasePlayer.externalId, databasePlayer),
+    leagueId: databasePlayer.club?.league.id ?? null,
+    ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 
     slug:
       databasePlayer.slug,
@@ -494,6 +505,7 @@ export function mapDatabasePlayer(
       databasePlayer.club
         ? {
             id: databasePlayer.club.id,
+            eaId: databasePlayer.club.externalId ?? null,
             slug: databasePlayer.club.slug ?? null,
             name:
               databasePlayer
@@ -563,7 +575,7 @@ export function mapDatabasePlayer(
        ATRIBUTOS
     ====================================== */
 
-    attributes: {
+    attributes: attributes ? {
       pace: {
         overall:
           attributes.pace,
@@ -682,7 +694,7 @@ export function mapDatabasePlayer(
         aggression:
           attributes.aggression,
       },
-    },
+    } : null,
 
     goalkeeperAttributes:
       mapGoalkeeperAttributes(databasePlayer.goalkeeperAttributes),

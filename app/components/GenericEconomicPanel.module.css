@@ -26,7 +26,7 @@
 .details summary { color: #a7d9b5; cursor: pointer; padding: 6px 0; min-height: 36px; }
 .details summary:focus-visible, .details a:focus-visible { outline: 2px solid #d6b56d; outline-offset: 4px; border-radius: 3px; }
 .details p { color: #c2cbc4; }
-.details a { color: #a7d9b5; text-decoration: underline; }
+.details a { color: #a7d9b5; }
 .hypotheses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .hypotheses dd { margin: 6px 0; font-size: 20px; }
 .hypotheses small { color: #c2cbc4; }

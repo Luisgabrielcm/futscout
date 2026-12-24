@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { calculateClubRating, compareRatedClubs } from "../../../lib/clubRating"
-import { countryName, entityHref, nationalityHref, nationalityKey, relatedPlayersHref } from "../../../lib/connectedNavigation"
+import { countryCatalogQuery, countryName, entityHref, nationalityHref, nationalTeamHref, nationalityKey, relatedPlayersHref } from "../../../lib/connectedNavigation"
 import { parsePlayerCatalogParams, playerCatalogQuery, removePlayerCatalogFilter } from "../../../lib/playerCatalogParams"
 import { directoryHref, parseDirectoryParams } from "../../../lib/directoryCatalogParams"
 
@@ -58,4 +58,27 @@ test("PlayStyle allowlist accepts all supported codes and rejects arbitrary inpu
 test("directory URL preserves league, search, page and allowlisted sorting", () => {
   assert.equal(parseDirectoryParams({ sort: "arbitrary" }).sort, "name-asc")
   assert.equal(directoryHref("/en/clubes", { search: "City", league: "premier", sort: "best", page: 2 }), "/en/clubes?search=City&league=premier&page=2&sort=best")
+})
+
+test("country and confirmed-team links preserve context without inferring call-ups", () => {
+  for (const locale of ["pt", "en"] as const) {
+    for (const context of ["GAME", "REAL"] as const) {
+      const country = new URL(nationalityHref(locale, "France", context)!, "https://example.com")
+      const squad = new URL(nationalTeamHref(locale, "France", context, "1335")!, "https://example.com")
+      assert.equal(country.pathname, `/${locale}/selecoes/fr`)
+      assert.equal(squad.pathname, country.pathname)
+      assert.equal(country.searchParams.has("squad"), false)
+      assert.equal(squad.searchParams.get("squad"), context === "GAME" ? "1335" : "real")
+      for (const url of [country, squad]) {
+        assert.equal(url.searchParams.get("membershipContext"), context)
+        assert.equal(url.searchParams.get("economicContext"), context)
+      }
+      const filtered = new URLSearchParams(countryCatalogQuery(context, squad.searchParams.get("squad")!, { search: "Mbappé", page: 2 }))
+      assert.equal(filtered.get("search"), "Mbappé")
+      assert.equal(filtered.get("page"), "2")
+      assert.equal(filtered.get("squad"), squad.searchParams.get("squad"))
+    }
+  }
+  assert.equal(nationalTeamHref("pt", "France", "GAME", "invalid"), null)
+  assert.equal(nationalityHref("pt", "Não informada", "REAL"), null)
 })

@@ -1,12 +1,13 @@
 import "server-only"
 import { cache } from "react"
 import { prisma } from "../lib/prisma"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { nationalityKey } from "../lib/connectedNavigation"
 import { getPlayers, type GetPlayersParams } from "./playerService"
 
 // A few hundred grouped values, not the 16k player records. Exact persisted
 // variants remain the query scope; never rewrite Player.nationality.
-export const getCountries = cache(async () => {
+async function readCountries() {
   const groups = await prisma.player.groupBy({ by: ["nationality"], where: { eaImportVisibility: "PUBLIC" }, _count: { _all: true } })
   const countries = new Map<string, { slug: string; name: string; nationalities: string[]; total: number }>()
   for (const group of groups) {
@@ -19,9 +20,12 @@ export const getCountries = cache(async () => {
     countries.set(slug, country)
   }
   return [...countries.values()].sort((a, b) => a.slug.localeCompare(b.slug))
-})
+}
+
+const readConcurrentCountries = concurrentCatalogueReads<"countries", Awaited<ReturnType<typeof readCountries>>>(1)
+export const getCountries = cache(() => readConcurrentCountries("countries", readCountries))
 
 export const getCountry = cache(async (slug: string) => (await getCountries()).find(country => country.slug === slug) ?? null)
-export function getCountryPlayers(nationalities: string[], input: GetPlayersParams) {
-  return getPlayers(input, { nationalities })
+export function getCountryPlayers(nationalities: string[], input: GetPlayersParams, locale: "pt" | "en" = "pt") {
+  return getPlayers(input, { nationalities, locale })
 }

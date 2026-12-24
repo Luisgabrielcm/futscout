@@ -4,7 +4,7 @@ import { createElement, isValidElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 
-type Props = { children?: ReactNode; onClick?: () => void; onKeyDown?: (event: { key: string }) => void;
+type Props = { children?: ReactNode; prefetch?: boolean; onClick?: () => void; onKeyDown?: (event: { key: string }) => void;
   "aria-expanded"?: boolean; "aria-current"?: string; href?: string }
 function elements(node: ReactNode): React.ReactElement<Props>[] {
   if (Array.isArray(node)) return node.flatMap(elements)
@@ -16,21 +16,31 @@ function fixture(path = "/pt/jogadores/fixture") {
   let state: string | null = null
   let focused = 0
   const { default: Nav } = loadCatalogModule<typeof import("../../../app/components/SiteNav")>("app/components/SiteNav.tsx", {
-    "next/link": ({ children, ...props }: Props) => createElement("a", props, children),
+    "next/link": ({ children, ...props }: Props) => {
+      delete props.prefetch
+      return createElement("a", props, children)
+    },
     "next/navigation": { usePathname: () => pathname, useSearchParams: () => new URLSearchParams() },
     react: {
+      useEffect: () => {},
+      useMemo: (compute: () => unknown) => compute(),
       useState: () => [state, (value: string | null) => { state = value }],
       useRef: () => ({ current: { focus: () => { focused++ } } }),
     },
   })
   return { Nav, route: (value: string) => { pathname = value }, focused: () => focused }
 }
-test("shared navigation has six real destinations, nested-route active state and inert future features", () => {
+test("shared navigation exposes catalog destinations and history, nested-route active state and inert future features", () => {
   const { Nav } = fixture()
   const html = renderToStaticMarkup(Nav())
-  for (const href of ["/pt", "/pt/jogadores", "/pt/clubes", "/pt/ligas", "/pt/comparar", "/pt/favoritos"]) assert.ok(html.includes(`href="${href}"`))
+  for (const href of ["/pt", "/pt/jogadores?membershipContext=GAME", "/pt/clubes?membershipContext=GAME", "/pt/ligas?membershipContext=GAME", "/pt/favoritos?context=GAME", "/pt/historico"]) assert.ok(html.includes(`href="${href}"`))
+  const comparison = html.match(/href="(\/pt\/comparar\?[^"]+)"/)?.[1]
+  assert(comparison)
+  const compareQuery = new URL(comparison.replaceAll("&amp;", "&"), "https://futscout.invalid").searchParams
+  assert.equal(compareQuery.get("context"), "GAME")
+  assert.equal(compareQuery.get("catalog"), "membershipContext=GAME")
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1)
-  assert.match(html, /href="\/pt\/jogadores" aria-current="page"/)
+  assert.match(html, /href="\/pt\/jogadores\?membershipContext=GAME" aria-current="page"/)
   assert.match(html, /Em breve/)
   assert.doesNotMatch(html, /href="#"|href="\/scout|href="\/elencos/)
 })
@@ -49,7 +59,7 @@ test("navigation closes on a destination click or a changed route, without prefi
   const f = fixture("/pt/clubes")
   const open = () => elements(f.Nav()).find((el) => el.type === "button")!.props.onClick!()
   open()
-  elements(f.Nav()).find((el) => el.props.href === "/pt/ligas")!.props.onClick!()
+  elements(f.Nav()).find((el) => el.props.href === "/pt/ligas?membershipContext=GAME")!.props.onClick!()
   assert.doesNotMatch(renderToStaticMarkup(f.Nav()), /siteNavLinks isOpen/)
   open()
   f.route("/pt/clubes-extra")

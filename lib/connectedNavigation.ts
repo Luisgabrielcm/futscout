@@ -40,6 +40,21 @@ export function nationalityKey(name: string | null) {
     .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 }
 
-export function nationalityHref(locale: Locale, name: string | null) {
-  return entityHref(locale, "selecoes", nationalityKey(name))
+export type PlayerNationalityContext = "GAME" | "REAL"
+
+export function nationalityHref(locale: Locale, name: string | null, context?: PlayerNationalityContext, verifiedCode?: string) {
+  const href = entityHref(locale, "selecoes", nationalityKey(verifiedCode ?? name))
+  return href && context ? `${href}?${countryCatalogQuery(context)}` : href
+}
+
+export function nationalTeamHref(locale: Locale, name: string, context: PlayerNationalityContext, teamId: string, verifiedCode?: string) {
+  const href = entityHref(locale, "selecoes", nationalityKey(verifiedCode ?? name))
+  const team = context === "REAL" ? "real" : /^\d{1,12}$/.test(teamId) ? teamId : null
+  return href && team ? `${href}?${countryCatalogQuery(context, team)}` : null
+}
+
+export function countryCatalogQuery(context: PlayerNationalityContext, team?: string, params?: GetPlayersParams) {
+  const query = new URLSearchParams(playerCatalogQuery({ ...params, membershipContext: context, economicContext: context }))
+  if (team) query.set("squad", team)
+  return query.toString()
 }

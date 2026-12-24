@@ -2,30 +2,48 @@ import type { PlayerPlayStyle } from "../types/player"
 import type { Locale } from "./i18n/config"
 import { getVisualAssetSrc } from "./visualAssets"
 
-// Central registry for original FutScout artwork. No URL derivation from providers.
+// Central registry for authorized original EA FC27 artwork. No provider URL derivation.
 export type PlayStyleArtwork = Readonly<Record<string, { normal?: string; plus?: string }>>
 
-// Original FutScout glyphs. These are conceptual symbols, not EA artwork.
-const glyph = (name: string) => `/playstyles/${name}.svg`
+// Original normal and gold EA textures; supplier permission reported by the owner.
+// Original FutScout SVGs remain on disk as a preserved alternative.
 export const playStyleArtwork: PlayStyleArtwork = {
-  anticipate: { normal: glyph("defense"), plus: glyph("defense") }, block: { normal: glyph("defense"), plus: glyph("defense") },
-  "cross-claimer": { normal: glyph("passing"), plus: glyph("passing") }, "dead-ball": { normal: glyph("passing"), plus: glyph("passing") },
-  deflector: { normal: glyph("defense"), plus: glyph("defense") }, "far-reach": { normal: glyph("speed"), plus: glyph("speed") },
-  "far-throw": { normal: glyph("passing"), plus: glyph("passing") }, footwork: { normal: glyph("speed"), plus: glyph("speed") },
-  "incisive-pass": { normal: glyph("passing"), plus: glyph("passing") }, intercept: { normal: glyph("defense"), plus: glyph("defense") },
-  jockey: { normal: glyph("defense"), plus: glyph("defense") }, "long-throw": { normal: glyph("passing"), plus: glyph("passing") },
-  "pinged-pass": { normal: glyph("passing"), plus: glyph("passing") }, "rush-out": { normal: glyph("speed"), plus: glyph("speed") },
-  trickster: { normal: glyph("control"), plus: glyph("control") }, "power-shot": { normal: glyph("finishing"), plus: glyph("finishing") },
-  "long-ball-pass": { normal: glyph("passing"), plus: glyph("passing") }, "aerial-fortress": { normal: glyph("defense"), plus: glyph("defense") },
-  "press-proven": { normal: glyph("stamina"), plus: glyph("stamina") }, bruiser: { normal: glyph("physical"), plus: glyph("physical") },
-  "tiki-taka": { normal: glyph("control"), plus: glyph("control") }, "chip-shot": { normal: glyph("finishing"), plus: glyph("finishing") },
-  enforcer: { normal: glyph("defense"), plus: glyph("defense") }, "precision-header": { normal: glyph("finishing"), plus: glyph("finishing") },
-  "low-driven-shot": { normal: glyph("finishing"), plus: glyph("finishing") }, acrobatic: { normal: glyph("finishing"), plus: glyph("finishing") },
-  gamechanger: { normal: glyph("stamina"), plus: glyph("stamina") }, "first-touch": { normal: glyph("control"), plus: glyph("control") },
-  inventive: { normal: glyph("control"), plus: glyph("control") }, technical: { normal: glyph("control"), plus: glyph("control") },
-  relentless: { normal: glyph("stamina"), plus: glyph("stamina") }, "slide-tackle": { normal: glyph("defense"), plus: glyph("defense") },
-  "finesse-shot": { normal: glyph("finishing"), plus: glyph("finishing") }, rapid: { normal: glyph("speed"), plus: glyph("speed") },
-  "quick-step": { normal: glyph("speed"), plus: glyph("speed") }, "whipped-pass": { normal: glyph("passing"), plus: glyph("passing") },
+  "anticipate": { normal: "/playstyles/ea-fc27/anticipate.png", plus: "/playstyles/ea-fc27/anticipate-plus.png" },
+  "block": { normal: "/playstyles/ea-fc27/block.png", plus: "/playstyles/ea-fc27/block-plus.png" },
+  "cross-claimer": { normal: "/playstyles/ea-fc27/cross-claimer.png", plus: "/playstyles/ea-fc27/cross-claimer-plus.png" },
+  "dead-ball": { normal: "/playstyles/ea-fc27/dead-ball.png", plus: "/playstyles/ea-fc27/dead-ball-plus.png" },
+  "deflector": { normal: "/playstyles/ea-fc27/deflector.png", plus: "/playstyles/ea-fc27/deflector-plus.png" },
+  "far-reach": { normal: "/playstyles/ea-fc27/far-reach.png", plus: "/playstyles/ea-fc27/far-reach-plus.png" },
+  "far-throw": { normal: "/playstyles/ea-fc27/far-throw.png", plus: "/playstyles/ea-fc27/far-throw-plus.png" },
+  "footwork": { normal: "/playstyles/ea-fc27/footwork.png", plus: "/playstyles/ea-fc27/footwork-plus.png" },
+  "incisive-pass": { normal: "/playstyles/ea-fc27/incisive-pass.png", plus: "/playstyles/ea-fc27/incisive-pass-plus.png" },
+  "intercept": { normal: "/playstyles/ea-fc27/intercept.png", plus: "/playstyles/ea-fc27/intercept-plus.png" },
+  "jockey": { normal: "/playstyles/ea-fc27/jockey.png", plus: "/playstyles/ea-fc27/jockey-plus.png" },
+  "long-throw": { normal: "/playstyles/ea-fc27/long-throw.png", plus: "/playstyles/ea-fc27/long-throw-plus.png" },
+  "pinged-pass": { normal: "/playstyles/ea-fc27/pinged-pass.png", plus: "/playstyles/ea-fc27/pinged-pass-plus.png" },
+  "rush-out": { normal: "/playstyles/ea-fc27/rush-out.png", plus: "/playstyles/ea-fc27/rush-out-plus.png" },
+  "trickster": { normal: "/playstyles/ea-fc27/trickster.png", plus: "/playstyles/ea-fc27/trickster-plus.png" },
+  "power-shot": { normal: "/playstyles/ea-fc27/power-shot.png", plus: "/playstyles/ea-fc27/power-shot-plus.png" },
+  "long-ball-pass": { normal: "/playstyles/ea-fc27/long-ball-pass.png", plus: "/playstyles/ea-fc27/long-ball-pass-plus.png" },
+  "aerial-fortress": { normal: "/playstyles/ea-fc27/aerial-fortress.png", plus: "/playstyles/ea-fc27/aerial-fortress-plus.png" },
+  "press-proven": { normal: "/playstyles/ea-fc27/press-proven.png", plus: "/playstyles/ea-fc27/press-proven-plus.png" },
+  "bruiser": { normal: "/playstyles/ea-fc27/bruiser.png", plus: "/playstyles/ea-fc27/bruiser-plus.png" },
+  "tiki-taka": { normal: "/playstyles/ea-fc27/tiki-taka.png", plus: "/playstyles/ea-fc27/tiki-taka-plus.png" },
+  "chip-shot": { normal: "/playstyles/ea-fc27/chip-shot.png", plus: "/playstyles/ea-fc27/chip-shot-plus.png" },
+  "enforcer": { normal: "/playstyles/ea-fc27/enforcer.png", plus: "/playstyles/ea-fc27/enforcer-plus.png" },
+  "precision-header": { normal: "/playstyles/ea-fc27/precision-header.png", plus: "/playstyles/ea-fc27/precision-header-plus.png" },
+  "low-driven-shot": { normal: "/playstyles/ea-fc27/low-driven-shot.png", plus: "/playstyles/ea-fc27/low-driven-shot-plus.png" },
+  "acrobatic": { normal: "/playstyles/ea-fc27/acrobatic.png", plus: "/playstyles/ea-fc27/acrobatic-plus.png" },
+  "gamechanger": { normal: "/playstyles/ea-fc27/gamechanger.png", plus: "/playstyles/ea-fc27/gamechanger-plus.png" },
+  "first-touch": { normal: "/playstyles/ea-fc27/first-touch.png", plus: "/playstyles/ea-fc27/first-touch-plus.png" },
+  "inventive": { normal: "/playstyles/ea-fc27/inventive.png", plus: "/playstyles/ea-fc27/inventive-plus.png" },
+  "technical": { normal: "/playstyles/ea-fc27/technical.png", plus: "/playstyles/ea-fc27/technical-plus.png" },
+  "relentless": { normal: "/playstyles/ea-fc27/relentless.png", plus: "/playstyles/ea-fc27/relentless-plus.png" },
+  "slide-tackle": { normal: "/playstyles/ea-fc27/slide-tackle.png", plus: "/playstyles/ea-fc27/slide-tackle-plus.png" },
+  "finesse-shot": { normal: "/playstyles/ea-fc27/finesse-shot.png", plus: "/playstyles/ea-fc27/finesse-shot-plus.png" },
+  "rapid": { normal: "/playstyles/ea-fc27/rapid.png", plus: "/playstyles/ea-fc27/rapid-plus.png" },
+  "quick-step": { normal: "/playstyles/ea-fc27/quick-step.png", plus: "/playstyles/ea-fc27/quick-step-plus.png" },
+  "whipped-pass": { normal: "/playstyles/ea-fc27/whipped-pass.png", plus: "/playstyles/ea-fc27/whipped-pass-plus.png" },
 }
 export function getPlayStyleIcon(key: string, isPlus: boolean, artwork: PlayStyleArtwork = playStyleArtwork): string | null {
   const src = artwork[key]?.[isPlus ? "plus" : "normal"]
@@ -47,7 +65,7 @@ export function normalizePlayStyleKey(value: string): string {
 }
 
 // Central registry; aliases are exact, never fuzzy. Provider artwork is never
-// synthesized or substituted for these original FutScout glyphs.
+// synthesized. Native identity bindings are recorded in the publication manifest.
 export const styles: { key: string; name: string; aliases?: string[] }[] = [
   ...["anticipate", "block", "cross-claimer", "dead-ball", "deflector", "far-reach", "far-throw", "footwork", "incisive-pass", "intercept", "jockey", "long-throw", "pinged-pass", "rush-out", "trickster"].map(key => ({ key, name: key.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ") })),
   { key: "power-shot", name: "Power Shot", aliases: ["powershot"] },

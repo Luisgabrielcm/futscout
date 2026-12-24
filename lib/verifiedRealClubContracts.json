@@ -1,0 +1,434 @@
+[
+  {
+    "eaId": "264002",
+    "playerId": "b1a62d3b-cdde-4303-8636-2071f39076ce",
+    "birthDate": "2001-09-29",
+    "contract": {
+      "expiresYear": 2029,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.botafogo.com.br/noticias/bem-vindo-lucas-monzon",
+      "sourceDate": "2026-07-20",
+      "identitySource": "https://www.botafogo.com.br/elenco/futebol/lucas-monzon",
+      "club": "Botafogo de Futebol e Regatas"
+    }
+  },
+  {
+    "eaId": "255578",
+    "playerId": "4eb2269c-3910-4d4d-a9cd-273fa6b73602",
+    "birthDate": "1994-10-11",
+    "contract": {
+      "expiresYear": 2028,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://atletico.com.br/junior-santos-e-do-galo/",
+      "sourceDate": "2025-01-24",
+      "identitySource": "https://atletico.com.br/junior-santos-e-do-galo/",
+      "club": "Clube Atlético Mineiro"
+    }
+  },
+  {
+    "eaId": "225720",
+    "playerId": "cmtaeo34306uy9guc1sg7v5g9",
+    "birthDate": "1995-07-13",
+    "contract": {
+      "expiresYear": 2027,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://excelsiorrotterdam.nl/2026/12/excelsior-rotterdam-versterkt-zich-met-glenn-bijl/",
+      "sourceDate": "2026-12-04",
+      "identitySource": "https://eredivisie.tv/en/player/glenn-bijl",
+      "club": "Excelsior Rotterdam"
+    }
+  },
+  {
+    "eaId": "251431",
+    "playerId": "cmtadlx5704f29guczy3jsn23",
+    "birthDate": "2000-08-17",
+    "contract": {
+      "expiresYear": 2030,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.mnufc.com/news/minnesota-united-signs-forward-maurice-malone",
+      "sourceDate": null,
+      "identitySource": "https://www.mnufc.com/players/maurice-malone/",
+      "club": "Minnesota United FC"
+    }
+  },
+  {
+    "eaId": "257892",
+    "playerId": "cmtbplp6f0136pkuc6fpg9u5a",
+    "birthDate": "2002-07-30",
+    "contract": {
+      "expiresYear": 2027,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://macarthurfc.com.au/news/adam-pavlesic-joins-the-bulls-ranks/",
+      "sourceDate": "2026-12-09",
+      "identitySource": "https://www.australiafootball.com/players/adam-pavlesic/",
+      "club": "Macarthur FC"
+    }
+  },
+  {
+    "eaId": "87864",
+    "playerId": "3483f106-9b38-4ea9-9b27-3ef4ed3000ed",
+    "birthDate": "2007-10-22",
+    "contract": {
+      "expiresYear": 2028,
+      "precision": "YEAR",
+      "context": "REAL",
+      "source": "https://www.ssjuvestabia.it/daniel-perin-in-gialloblu-fino-al-30-giugno-2028/",
+      "sourceDate": null,
+      "identitySource": "https://www.legab.it/seriebkt/squadra/juve-stabia",
+      "club": "SS Juve Stabia"
+    }
+  },
+  {
+    "eaId": "80520",
+    "playerId": "22aca982-3f8c-47c9-9292-186cdf32bf94",
+    "birthDate": "2008-06-26",
+    "contract": {
+      "expiresYear": 2027,
+      "expiresMonth": 12,
+      "precision": "MONTH",
+      "context": "REAL",
+      "club": "Club Atlético Lanús",
+      "source": "https://clublanus.com/renovacion-contractual-de-thomas-de-martis/",
+      "sourceDate": "2025-04-18",
+      "identitySource": "https://www.parmacalcio1913.com/en/main-news/thomas-de-martis-joins-parma-calcio/",
+      "loanLender": true
+    }
+  },
+  {
+    "eaId": "72295",
+    "playerId": "7fdfcd70-5f0d-4705-ad40-3d1206cdea4a",
+    "birthDate": "2005-01-05",
+    "contract": {
+      "expiresYear": 2028,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY",
+      "context": "REAL",
+      "source": "https://www.fc-saarbruecken.de/fcs-verpflichtet-noel-bigo-atom/",
+      "sourceDate": "2026-12-03",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/noel-bigo-atom/spieler",
+      "club": "1. FC Saarbrücken"
+    }
+  },
+  {
+    "eaId": "75355",
+    "playerId": "b8d5c418-c60c-471c-85c9-cd11559661d5",
+    "birthDate": "2000-02-01",
+    "contract": {
+      "expiresYear": 2030,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY",
+      "context": "REAL",
+      "source": "https://sportbusiness.media/2026/11/28/polissya-prodovzhylo-kontrakty-z-borysom-krushynskym-ta-oleksandrom-nazarenkom/",
+      "sourceDate": "2026-11-28",
+      "identitySource": "https://upl.ua/en/people/view/58939?id=58939",
+      "club": "Polissya Zhytomyr"
+    }
+  },
+  {
+    "playerId": "7e76746e-461e-4bd9-9032-1ef0a7eb9b0d",
+    "eaId": "281168",
+    "birthDate": "1999-05-12",
+    "contract": {
+      "context": "REAL",
+      "club": "Polissya Zhytomyr",
+      "source": "https://sport.ua/uk/amp/news/823461-ofitsiyno-polissya-prodovzhilo-kontrakt-iz-klyuchovim-futbolistom",
+      "identitySource": "https://upl.ua/en/people/view/58609",
+      "reported": true,
+      "expiresYear": 2030,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
+  },
+  {
+    "playerId": "d64d23a9-b570-4d88-ad01-1e483c0b0377",
+    "eaId": "281172",
+    "birthDate": "2002-12-01",
+    "contract": {
+      "context": "REAL",
+      "club": "Polissya Zhytomyr",
+      "source": "https://www.transfermarkt.co.uk/igor-krasnopir/profil/spieler/1045187",
+      "identitySource": "https://www.upl.ua/en/people/view/69355",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "expiresDay": 30,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "cmtawgibb07j0zsuc38ja04q0",
+    "eaId": "253669",
+    "birthDate": "2000-08-28",
+    "contract": {
+      "context": "REAL",
+      "club": "East Bengal",
+      "source": "https://khelnow.com/football/indian-football-anwar-ali-salary-east-bengal",
+      "identitySource": "https://www.sofascore.com/football/player/anwar-ali/905200",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 5,
+      "expiresDay": 31,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "f434fb4b-4556-4c03-83cf-a061b7b3cf28",
+    "eaId": "281176",
+    "birthDate": "2003-01-23",
+    "contract": {
+      "context": "REAL",
+      "club": "Debreceni VSC",
+      "source": "https://dvsc.hu/fiatal-magyar-csatart-igazolt-a-dvsc/",
+      "identitySource": "https://dvsc.hu/player/szendrei-akos/",
+      "reported": false,
+      "expiresYear": 2029,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "42dfa2a0-177c-4a63-9138-5a21c5025536",
+    "eaId": "281174",
+    "birthDate": "2005-01-25",
+    "contract": {
+      "context": "REAL",
+      "club": "Paksi FC",
+      "source": "https://www.sofascore.com/football/player/milan-peto/1462735",
+      "identitySource": "https://www.starsandfriends.hu/hu/jatekos/167/peto-milan/",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
+  },
+  {
+    "playerId": "b850fad4-73bd-4a19-a005-ead78ef5d6b3",
+    "eaId": "82085",
+    "birthDate": "2006-07-18",
+    "contract": {
+      "context": "REAL",
+      "club": "Stade Rennais FC",
+      "source": "https://www.staderennais.com/actualites/equipe-pro/kilian-belazzoug-prolonge-jusquen-2030",
+      "identitySource": "https://www.staderennais.com/actualites/equipe-pro/premier-contrat-pro-pour-kilian-belazzoug",
+      "sourceDate": "2026-12-02",
+      "reported": false,
+      "expiresYear": 2030,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "130f4c88-7c15-48ee-9225-a59a585465a4",
+    "eaId": "88759",
+    "birthDate": "2005-11-07",
+    "contract": {
+      "context": "REAL",
+      "club": "Villarreal CF",
+      "source": "https://villarrealcf.es/es/el-villarreal-renueva-a-cheikh-hasta-2031/",
+      "identitySource": "https://www.laliga.com/es-GB/jugador/cheikh-thiam",
+      "sourceDate": "2026-07-14",
+      "reported": false,
+      "expiresYear": 2031,
+      "precision": "DAY",
+      "expiresMonth": 6,
+      "expiresDay": 30
+    }
+  },
+  {
+    "playerId": "6a75bb97-14f1-4fe7-80f7-21fc7fba7f35",
+    "eaId": "80583",
+    "birthDate": "2009-12-15",
+    "contract": {
+      "context": "REAL",
+      "club": "PEC Zwolle",
+      "source": "https://peczwolle.nl/nieuws/contract-jadiel-pereira-da-gama-opengebroken-en-verlengd",
+      "identitySource": "https://eredivisie.nl/clubs/pec-zwolle/spelers/jadiel-pereira-da-gama/",
+      "sourceDate": "2026-01-27",
+      "reported": false,
+      "expiresYear": 2029,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "eaId": "276570",
+    "playerId": "945c5c37-5ee9-4827-a5bb-4aec5667136c",
+    "birthDate": "1999-01-31",
+    "contract": {
+      "context": "REAL",
+      "club": "Corinthians",
+      "source": "https://www.transfermarkt.com.br/hugo-souza/profil/spieler/574901",
+      "identitySource": "https://www.cbf.com.br/futebol-brasileiro/atletas/supercopa-do-brasil/masculino/2026/376228",
+      "corroboration": "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/04/hugo-souza-yuri-alberto-corinthians.ghtm",
+      "reported": true,
+      "expiresYear": 2030,
+      "expiresMonth": 12,
+      "expiresDay": 31,
+      "precision": "DAY"
+    }
+  },
+  {
+    "eaId": "281162",
+    "playerId": "3d73c3d9-3504-4add-9c15-6d2da8bd586c",
+    "birthDate": "2002-11-11",
+    "contract": {
+      "context": "REAL",
+      "club": "Paksi FC",
+      "source": "https://www.sofascore.com/hu/football/player/jozsef-szalai/1147934",
+      "identitySource": "https://adatbank.mlsz.hu/player/457851.html",
+      "corroboration": "https://www.legalsport.pl/zawodnicy/pilka-nozna/jozsef-szalai-17051719199/",
+      "reported": true,
+      "expiresYear": 2029,
+      "expiresMonth": 6,
+      "precision": "MONTH"
+    }
+  },
+  {
+    "playerId": "3f0b1c18-8fa3-43d2-a0f2-9a736f15fb0a",
+    "eaId": "268657",
+    "birthDate": "2004-01-16",
+    "contract": {
+      "context": "REAL",
+      "club": "Palmeiras",
+      "source": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/16/palmeiras-renova-contratos-de-giay-e-mauricio-lucas-evangelista-deve-ser-o-proximo.ghtml",
+      "identitySource": "https://www.palmeiras.com.br/jogador/?jogador=258174",
+      "corroboration": "https://www.terra.com.br/esportes/palmeiras/manchester-united-mira-contratacao-de-dois-titulares-do-palmeiras%2C83b88f74dcc0e188cff9173b39670b03m9ckbur6.html",
+      "sourceDate": "2026-11-16",
+      "reported": true,
+      "expiresYear": 2031,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "c08dbd90-3919-4059-9e21-6fa364a88119",
+    "eaId": "72786",
+    "birthDate": "2007-04-14",
+    "contract": {
+      "context": "REAL",
+      "club": "Shelbourne FC",
+      "source": "https://www.transfermarkt.com/taylor-mccarthy/profil/spieler/1138970",
+      "identitySource": "https://shelbournefc.ie/update-from-tolka-park/",
+      "expiresYear": 2027,
+      "expiresMonth": 11,
+      "expiresDay": 30,
+      "reported": true,
+      "precision": "DAY"
+    }
+  },
+  {
+    "playerId": "5fc51495-ccdd-4d1d-b5bf-4112dd233c93",
+    "eaId": "83254",
+    "birthDate": "2008-01-17",
+    "contract": {
+      "context": "REAL",
+      "club": "FC Augsburg",
+      "source": "https://www.fcaugsburg.de/article/fur-die-u23-fca-holt-mittelfeldtalent-loris-husic-23374",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/loris-husic/spieler",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "cmtbohcwh003980ucsvxfx9ym",
+    "eaId": "72124",
+    "birthDate": "2006-03-18",
+    "contract": {
+      "context": "REAL",
+      "club": "Bristol City",
+      "source": "https://sports.yahoo.com/articles/morrison-extends-bristol-city-stay-075038702.html",
+      "identitySource": "https://www.soccerbase.com/players/player.sd?player_id=169922",
+      "expiresYear": 2028,
+      "reported": true,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "1a5cd886-4deb-45a3-8dd3-0b6c027ccb67",
+    "eaId": "81748",
+    "birthDate": "2006-07-08",
+    "contract": {
+      "context": "REAL",
+      "club": "Austria Wien",
+      "source": "https://fk-austria.at/en/news/dominik-ni%C5%A1and%C5%BEi%C4%87-verl%C3%A4ngert-seinen-vertrag",
+      "identitySource": "https://www.transfermarkt.at/dominik-nisandzic/profil/spieler/915899",
+      "expiresYear": 2028,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "6cdbbd69-697e-4e74-a406-c191b1a5cb6b",
+    "eaId": "88246",
+    "birthDate": "2009-12-11",
+    "contract": {
+      "context": "REAL",
+      "club": "Gimnasia y Esgrima La Plata",
+      "source": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+      "identitySource": "https://www.gimnasia.org.ar/un-zaguero-de-primera-lucas-lamella-es-profesional/",
+      "expiresYear": 2029,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "e0c86475-92f8-42e6-aef5-6f9f616204b5",
+    "eaId": "77447",
+    "birthDate": "2004-01-04",
+    "contract": {
+      "context": "REAL",
+      "club": "Los Angeles FC",
+      "source": "https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez",
+      "identitySource": "https://www.fotmob.com/players/1741921/sergio-vasquez",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "0e00441d-10a1-4b26-8c02-a848a416988e",
+    "eaId": "81543",
+    "birthDate": "2007-05-09",
+    "contract": {
+      "context": "REAL",
+      "club": "Norwich City",
+      "source": "https://www.canaries.co.uk/content/adelusi-signs-new-contract-at-norwich-city",
+      "identitySource": "https://www.youthhawk.co.uk/wiki/Norwich_City_Under-23s",
+      "expiresYear": 2028,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "93d0a2be-c4bc-4e5b-91b1-602a4b89e0a8",
+    "eaId": "281121",
+    "birthDate": "2007-08-16",
+    "contract": {
+      "context": "REAL",
+      "club": "Bayern München",
+      "source": "https://fcbayern.com/de/news/2026/11/fc-bayern-verlaengert-mit-sturm-talent-noah-codjo-evora",
+      "identitySource": "https://datencenter.dfb.de/datencenter/personen/noah-codjo-evora/spieler",
+      "expiresYear": 2030,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  },
+  {
+    "playerId": "91eceae2-b88c-428c-8eba-84b6ee281db2",
+    "eaId": "281077",
+    "birthDate": "2009-09-30",
+    "contract": {
+      "context": "REAL",
+      "club": "Austria Wien",
+      "source": "https://fk-austria.at/news/kader-update-f%C3%BCr-die-neue-saison",
+      "identitySource": "https://www.transfermarkt.at/bruno-jerabek/profil/spieler/1263535",
+      "expiresYear": 2029,
+      "reported": false,
+      "precision": "YEAR"
+    }
+  }
+]

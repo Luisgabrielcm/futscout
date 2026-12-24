@@ -40,6 +40,18 @@ test("accepts intact manifest and refuses tampered attributes or special squads"
   special.batches[0].clubStatus = "SPECIAL_OR_UNKNOWN_TEAM"
   assert.throws(() => validateEaMaleManifest(special), /BATCH_MEMBERSHIP_INVALID/)
 })
+test('priority v2 leaves FutScout potential unknown while retaining source EA potential',()=>{
+ const m=fixture(),c=m.candidates[0];m.priorityManifestHash='b'.repeat(64);c.potential=null;c.gamePotential=90;c.priorityCategory='ACTIVE_CLUB';c.priorityEvidenceHash=m.priorityManifestHash
+ const refresh=()=>{const {contentHash:old,...body}=c;void old;c.contentHash=hash(JSON.stringify(body));m.selectionHash=hash(c.contentHash);m.batches[0].batchHash=hash(c.contentHash)}
+ refresh();assert.equal(validateEaMaleManifest(m).get(c.eaPlayerId)?.potential,null)
+ c.priorityEvidenceHash='c'.repeat(64);refresh();assert.throws(()=>validateEaMaleManifest(m),/CANDIDATE_DATA_INVALID/)
+})
+test('explicit NG-FA is Game membership, never a fabricated professional club or Real free agency',()=>{
+ const m=fixture(),c=m.candidates[0];m.priorityManifestHash='b'.repeat(64);c.potential=null;c.gamePotential=80;c.priorityCategory='ACTIVE_GAME_CLUB_UNAVAILABLE';c.priorityEvidenceHash=m.priorityManifestHash;c.clubStatus='FREE_AGENT_EA';c.club=null;c.sourceTeamLinks=[{eaTeamId:'111592',classification:'EA_NG_FA'}];c.gameRosterMembership={kind:'EA_NG_FA',eaTeamId:'111592',eaLeagueId:'382',sourceSha256:m.source.binarySha256,realClubState:'UNKNOWN'};m.batches[0].clubStatus='FREE_AGENT_EA'
+ const refresh=()=>{const{contentHash:old,...body}=c;void old;c.contentHash=hash(JSON.stringify(body));m.selectionHash=hash(c.contentHash);m.batches[0].batchHash=hash(c.contentHash)}
+ refresh();assert.equal(validateEaMaleManifest(m).size,1);c.gameRosterMembership.sourceSha256='c'.repeat(64);refresh();assert.throws(()=>validateEaMaleManifest(m),/NG_FA_SOURCE/)
+ c.gameRosterMembership.sourceSha256=m.source.binarySha256;c.club={eaTeamId:'999'};refresh();assert.throws(()=>validateEaMaleManifest(m),/NG_FA_SOURCE/)
+})
 
 test("native EA club evidence blocks real-club substitution and unresolved NG-FA before any insert", async () => {
   for (const status of ["KNOWN_CLUB", "FREE_AGENT_EA"] as const) {

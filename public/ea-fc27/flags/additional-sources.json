@@ -1,0 +1,17 @@
+{
+  "attribution": "EA SPORTS FC",
+  "assets": [
+    {
+      "name": "São Tomé e Príncipe",
+      "src": "/ea-fc27/flags/135.png"
+    },
+    {
+      "name": "New Caledonia",
+      "src": "/ea-fc27/flags/215.png"
+    },
+    {
+      "name": "Puerto Rico",
+      "src": "/ea-fc27/flags/88.png"
+    }
+  ]
+}

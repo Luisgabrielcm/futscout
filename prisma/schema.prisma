@@ -355,6 +355,9 @@ model League {
   country String
 
   clubs Club[]
+  standingsSnapshots LeagueStandingsSnapshot[]
+  competitionPublications ClubCompetitionPublication[]
+  competitionCurrent ClubCompetitionCurrent?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -367,6 +370,9 @@ model League {
  */
 
 model Club {
+  realCompetitionSnapshots ClubRealCompetitionSnapshot[]
+  realSeasonPublications ClubRealSeasonPublication[]
+  realSeasonCurrents ClubRealSeasonCurrent[]
   id         String  @id @default(cuid())
   externalId String? @unique
   eaImportVisibility String @default("PUBLIC")
@@ -393,6 +399,7 @@ model Club {
   eaMaleClubImportEntry EaMaleClubImportEntry?
 
   officialLineupSnapshots ClubOfficialLineupSnapshot[]
+  fixtureSnapshots ClubFixtureSnapshot[]
   currentClubStates      PlayerCurrentClubState[]
   approvedCurrentClubs   PlayerApprovedCurrentClub[]
   currentClubProposals   PlayerCurrentClubProposal[]
@@ -402,6 +409,41 @@ model Club {
 
   @@index([leagueId])
   @@index([apiFootballId])
+}
+
+// Source snapshots are selected only after a separate identity/season review.
+// The public reader never calls API-Football during page rendering.
+model LeagueStandingsSnapshot {
+  id String @id @default(cuid())
+  leagueId String
+  league League @relation(fields: [leagueId], references: [id], onDelete: Restrict)
+  provider String
+  providerLeagueId Int
+  season Int
+  payload Json
+  contentHash String
+  fetchedAt DateTime @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([leagueId, provider, providerLeagueId, season, contentHash], map: "LeagueStandingsSnapshot_identity")
+  @@index([leagueId, season(sort: Desc), fetchedAt(sort: Desc)], map: "LeagueStandingsSnapshot_latest")
+}
+
+model ClubFixtureSnapshot {
+  id String @id @default(cuid())
+  clubId String
+  club Club @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  provider String
+  providerLeagueId Int
+  providerTeamId Int
+  season Int
+  payload Json
+  contentHash String
+  fetchedAt DateTime @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([clubId, provider, providerLeagueId, providerTeamId, season, contentHash], map: "ClubFixtureSnapshot_identity")
+  @@index([clubId, season(sort: Desc), fetchedAt(sort: Desc)], map: "ClubFixtureSnapshot_latest")
 }
 
 /**
@@ -1616,4 +1658,62 @@ model PlayerClubContextSelection {
   revision PlayerClubContextRevision @relation(fields: [eaPlayerId, revisionId], references: [eaPlayerId, id], onDelete: Restrict, onUpdate: Restrict)
   decisionReference String
   version Int @default(1)
+}
+
+model ClubCompetitionPublication {
+  id String @id
+  leagueId String
+  league League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  manifest Json
+  sourceEvidence Json
+  previousPublicationId String?
+  previousPublication ClubCompetitionPublication? @relation("CompetitionPrevious", fields: [previousPublicationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  successors ClubCompetitionPublication[] @relation("CompetitionPrevious")
+  current ClubCompetitionCurrent?
+  publishedAt DateTime @db.Timestamptz(3)
+  @@index([leagueId])
+}
+
+model ClubCompetitionCurrent {
+  leagueId String @id
+  league League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  publicationId String? @unique
+  publication ClubCompetitionPublication? @relation(fields: [publicationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revision Int
+}
+
+
+model ClubRealCompetitionSnapshot {
+  id String @id
+  clubId String
+  club Club @relation(fields:[clubId], references:[id], onDelete:Restrict, onUpdate:Cascade)
+  providerLeagueId Int
+  season Int
+  payload Json
+  contentHash String
+  fetchedAt DateTime @db.Timestamptz(3)
+  publishedAt DateTime @db.Timestamptz(3)
+  @@unique([clubId,providerLeagueId,season,contentHash], map:"ClubRealCompetitionSnapshot_identity")
+}
+model ClubRealSeasonPublication {
+  id String @id
+  clubId String
+  club Club @relation(fields:[clubId], references:[id], onDelete:Restrict, onUpdate:Cascade)
+  season Int
+  manifest Json
+  previousPublicationId String?
+  previous ClubRealSeasonPublication? @relation("ClubRealSeasonPrevious",fields:[previousPublicationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  successors ClubRealSeasonPublication[] @relation("ClubRealSeasonPrevious")
+  current ClubRealSeasonCurrent?
+  publishedAt DateTime @db.Timestamptz(3)
+  @@index([clubId,season])
+}
+model ClubRealSeasonCurrent {
+  clubId String
+  club Club @relation(fields:[clubId], references:[id],onDelete:Restrict,onUpdate:Cascade)
+  season Int
+  publicationId String? @unique
+  publication ClubRealSeasonPublication? @relation(fields:[publicationId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  revision Int
+  @@id([clubId,season])
 }

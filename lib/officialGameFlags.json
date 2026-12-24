@@ -1,0 +1,412 @@
+{
+  "flags": [
+    {
+      "eaId": "218",
+      "name": "South Sudan",
+      "src": "/ea-fc27/flags/218.png",
+      "sha256": "dabb2c53e1be13db96ac6dc5800bb60b63f3a214098fcee7603f178a0c139808",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE",
+      "aliases": [
+        "South Sudan",
+        "Sudão do Sul"
+      ]
+    },
+    {
+      "eaId": "91",
+      "name": "St. Vincent and the Grenadines",
+      "src": "/ea-fc27/flags/91.png",
+      "sha256": "a62148f7e8f8a578fafd062d72a097176e939be8c2581d0db18b5a66589ba23b",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE",
+      "aliases": [
+        "St. Vincent and the Grenadines",
+        "Saint Vincent and the Grenadines",
+        "São Vicente e Granadinas"
+      ]
+    },
+    {
+      "eaId": "94",
+      "name": "Turks and Caicos Islands",
+      "src": "/ea-fc27/flags/94.png",
+      "sha256": "c4a91dca3d881d621d50235fd93139d1739273bd8f5fb22fc1b157adfe769434",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE",
+      "aliases": [
+        "Turks and Caicos Islands",
+        "Turks and Caicos",
+        "Turcas e Caicos"
+      ]
+    },
+    {
+      "eaId": "192",
+      "name": "Vietnam",
+      "src": "/ea-fc27/flags/192.png",
+      "sha256": "a946bd5363303574b218a740efba11d83065c122cd87047e7950d9077ba46429",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "Vietnam",
+        "Viet Nam",
+        "Vietnã",
+        "Vietname"
+      ]
+    },
+    {
+      "eaId": "141",
+      "name": "Sudan",
+      "src": "/ea-fc27/flags/141.png",
+      "sha256": "74219ad869c51dae213e3f916d862c995c0cf4baebf305b1beedeb3e74700806",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "Sudan",
+        "Sudão"
+      ]
+    },
+    {
+      "eaId": "135",
+      "name": "São Tomé e Príncipe",
+      "src": "/ea-fc27/flags/135.png",
+      "sha256": "91fabcb369fb8791dae9a89b70fd73d483cbd4b4ea47b36310d6c1be21a9f4f3",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "São Tomé e Príncipe",
+        "Sao Tome and Principe",
+        "São Tomé and Príncipe"
+      ]
+    },
+    {
+      "eaId": "215",
+      "name": "New Caledonia",
+      "src": "/ea-fc27/flags/215.png",
+      "sha256": "df6aa6923126068d9e493f1a5f5a8f79f50314866bd3fe6c114a8f2f10092fbc",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "New Caledonia",
+        "Nova Caledônia",
+        "Nova Caledónia"
+      ]
+    },
+    {
+      "eaId": "88",
+      "name": "Puerto Rico",
+      "src": "/ea-fc27/flags/88.png",
+      "sha256": "e58d068b7cf30c5ac3bea33eda3781fc545a098ca2d3a1c552767f611e6e7a6a",
+      "width": 512,
+      "height": 512,
+      "origin": "EXISTING_ORIGINAL_FC27_EXPORT",
+      "aliases": [
+        "Puerto Rico",
+        "Porto Rico"
+      ]
+    },
+    {
+      "eaId": "213",
+      "name": "Chinese Taipei",
+      "src": "/game-flags/chinese-taipei-sporting.svg",
+      "sha256": "306f1f59251d937410e8f982a3f84a9cfe15f84bd8d99404a38f3b1cce7e6010",
+      "width": 900,
+      "height": 600,
+      "origin": "AUTHORIZED_EXTERNAL_SPORTING_REPRESENTATION",
+      "aliases": [
+        "Chinese Taipei",
+        "Taipei Chinesa",
+        "Taipé Chinesa"
+      ],
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flag_of_Chinese_Taipei_for_Olympic_Games.svg",
+      "authorization": "OWNER_ATTESTED_SUPPLIER_AUTHORIZATION_20261215",
+      "licenseUrl": "/brand-assets/licenses/authorized-sporting-20261215.txt"
+    }
+  ],
+  "nationalTeams": {
+    "1318": {
+      "eaId": "1318",
+      "name": "England",
+      "src": "/ea-fc27/national-teams/1318.png",
+      "sha256": "e1c13654168a4d6af324de248b63a715ed9f5ff80d12965158bad73493581e86",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1328": {
+      "eaId": "1328",
+      "name": "Croatia",
+      "src": "/ea-fc27/national-teams/1328.png",
+      "sha256": "cadfd3ba5d0f2373db62d71be93e2ffc61c0a04a3f6ec22672b74f071202a318",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1330": {
+      "eaId": "1330",
+      "name": "Czech Republic",
+      "src": "/ea-fc27/national-teams/1330.png",
+      "sha256": "64fcf70e8220ff298ff972d509bdef9122a5c2495887790b7b98cb528189f9db",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1331": {
+      "eaId": "1331",
+      "name": "Denmark",
+      "src": "/ea-fc27/national-teams/1331.png",
+      "sha256": "e6190d1c30b57ac5affd37b249c17fa3f1f5c1d802af7e04ab04c0e300114a30",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1334": {
+      "eaId": "1334",
+      "name": "Finland",
+      "src": "/ea-fc27/national-teams/1334.png",
+      "sha256": "bd7499af0decdea0163662121fff0cb82733f0c7524b7dd9c7be0e129a6be4a2",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1335": {
+      "eaId": "1335",
+      "name": "France",
+      "src": "/ea-fc27/national-teams/1335.png",
+      "sha256": "073060e2c7163ff22c4fee83e12ac0e40ddad809747a0605a6623f7500fe805e",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1337": {
+      "eaId": "1337",
+      "name": "Germany",
+      "src": "/ea-fc27/national-teams/1337.png",
+      "sha256": "55795b5f82d1753fd18cdb1f6afb3c730d324132aba79a20b43226e7e937982f",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1341": {
+      "eaId": "1341",
+      "name": "Iceland",
+      "src": "/ea-fc27/national-teams/1341.png",
+      "sha256": "51a3b71dbe8847584742409588a7d12ac2a8300b6a717488ae25edbded2ed0ab",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1343": {
+      "eaId": "1343",
+      "name": "Italy",
+      "src": "/ea-fc27/national-teams/1343.png",
+      "sha256": "0d813b6742e71d3fad90b5d2878f3ca747c25aa3c390fcd1ed65c9ec36cfdff1",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1352": {
+      "eaId": "1352",
+      "name": "Norway",
+      "src": "/ea-fc27/national-teams/1352.png",
+      "sha256": "ff8356cf7f8370b6fb667834d8042325ebea00835f1a5e39cd4ecb5c782c520b",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1353": {
+      "eaId": "1353",
+      "name": "Poland",
+      "src": "/ea-fc27/national-teams/1353.png",
+      "sha256": "4bf58bc82fb47443b06758018fbbbdaa61880729d645a33262257cbeb02c33c8",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1354": {
+      "eaId": "1354",
+      "name": "Portugal",
+      "src": "/ea-fc27/national-teams/1354.png",
+      "sha256": "d5a238bdb467480b42981c9f62982a1c0238bc43b57135416428c6359e436eaa",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1356": {
+      "eaId": "1356",
+      "name": "Romania",
+      "src": "/ea-fc27/national-teams/1356.png",
+      "sha256": "1501b2a3b65e52ab2bf82a43c45ff4c533f8a223554461b68207d8a7812770da",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1359": {
+      "eaId": "1359",
+      "name": "Scotland",
+      "src": "/ea-fc27/national-teams/1359.png",
+      "sha256": "fed6ef74fecd938d56ec8aff19148c6ff7be55ca59d75b9bf48b9b394a9a2a1c",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1362": {
+      "eaId": "1362",
+      "name": "Spain",
+      "src": "/ea-fc27/national-teams/1362.png",
+      "sha256": "dce0e624b11ec1784eb5cdb54de9f3c79ffc5f0338661bce5d3389ccd05445c0",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1363": {
+      "eaId": "1363",
+      "name": "Sweden",
+      "src": "/ea-fc27/national-teams/1363.png",
+      "sha256": "0f5e197d12bff459bd140633571cbf3d8e4d22ba5b5b091c29a40b7f4ef85a15",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1365": {
+      "eaId": "1365",
+      "name": "Türkiye",
+      "src": "/ea-fc27/national-teams/1365.png",
+      "sha256": "c5d4a9224bb2b65e7ac7812e084ac3e648745ada676f1aaa56b9075646014646",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1366": {
+      "eaId": "1366",
+      "name": "Ukraine",
+      "src": "/ea-fc27/national-teams/1366.png",
+      "sha256": "8d03d45be45ef7a2dab6a3dfbded949d235de3c715009cb87169e833d4b96f88",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1367": {
+      "eaId": "1367",
+      "name": "Wales",
+      "src": "/ea-fc27/national-teams/1367.png",
+      "sha256": "ab8644837c17682d0d7c3250aba65a5524450403e8f3fe9b3309b6e4e6a215f8",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1369": {
+      "eaId": "1369",
+      "name": "Argentina",
+      "src": "/ea-fc27/national-teams/1369.png",
+      "sha256": "6631290c80709a7d496a694683b8504c78da4c8c7cc5a8d83ee7925b5cdbaa20",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1370": {
+      "eaId": "1370",
+      "name": "Brazil",
+      "src": "/ea-fc27/national-teams/1370.png",
+      "sha256": "a61d7fe139a61f33b189194aef36e3377f9025e5039df074f7e1a5228cc41716",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1386": {
+      "eaId": "1386",
+      "name": "Mexico",
+      "src": "/ea-fc27/national-teams/1386.png",
+      "sha256": "469a12e55b89bcca98a89a7c9eb95eca12aa74a6a054ae8a239560179dcc80fb",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1387": {
+      "eaId": "1387",
+      "name": "United States",
+      "src": "/ea-fc27/national-teams/1387.png",
+      "sha256": "1721933c1f69f49c418d8bbeea638f91787f9914eaccb0ad2dcc0934c1857b0a",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "1886": {
+      "eaId": "1886",
+      "name": "Hungary",
+      "src": "/ea-fc27/national-teams/1886.png",
+      "sha256": "6a4b68647028d3ac1f6fab3bf1d36711f4b6a18601b12b33f5c7511c2c46429b",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "105035": {
+      "eaId": "105035",
+      "name": "Netherlands",
+      "src": "/ea-fc27/national-teams/105035.png",
+      "sha256": "3e4149a5889ca09253bbffdc3fd1203f5c0513d27ddfc6de0c72ee22cb8dd880",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "110081": {
+      "eaId": "110081",
+      "name": "Northern Ireland",
+      "src": "/ea-fc27/national-teams/110081.png",
+      "sha256": "a066e87aa033f5bb813989e98ff35bce51740212fc642aecade3ee9e3b19eae2",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "111111": {
+      "eaId": "111111",
+      "name": "Morocco",
+      "src": "/ea-fc27/national-teams/111111.png",
+      "sha256": "14cfb3ce6837d0ffc3d0b629789f9da9d407cb680da9e9c15ef52adaa2a6e698",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "111114": {
+      "eaId": "111114",
+      "name": "Saudi Arabia",
+      "src": "/ea-fc27/national-teams/111114.png",
+      "sha256": "724af499441dc9a8937cc724af09c1dfa4a9a929c6c161df7bc47437fdba7aaf",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "111462": {
+      "eaId": "111462",
+      "name": "Ghana",
+      "src": "/ea-fc27/national-teams/111462.png",
+      "sha256": "2308fe457e31769eaae07a11456b0586c9666bc1928f2e4814a5faa193711ba2",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "111510": {
+      "eaId": "111510",
+      "name": "Indonesia",
+      "src": "/ea-fc27/national-teams/111510.png",
+      "sha256": "79e118ccc85483d2d3dde118e3df12b9d9995716b5b02f12778ee8e93089aa5d",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    },
+    "111527": {
+      "eaId": "111527",
+      "name": "Qatar",
+      "src": "/ea-fc27/national-teams/111527.png",
+      "sha256": "8783e2c9cbc46407d12d74c7ef0ca9efb4bbccfc0af753a02d08d26a8961ae10",
+      "width": 256,
+      "height": 256,
+      "origin": "EXISTING_NATIVE_VISUALLY_VALIDATED_RESOURCE"
+    }
+  }
+}

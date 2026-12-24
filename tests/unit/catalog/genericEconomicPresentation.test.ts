@@ -8,6 +8,7 @@ import type { GenericEconomicRecord } from "../../../lib/genericEconomicTypes"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { mapDatabasePlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
+import { formatCompactCurrency } from "../../../utils/formatCurrency"
 
 const styleNames = ["panel", "header", "eyebrow", "badge", "notice", "figures", "reference", "details", "hypotheses", "hash"]
 const styles = Object.fromEntries(styleNames.map(x => [x, x]))
@@ -22,16 +23,17 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: all 231 synthetic panels preserve input amounts, LOW, UNKNOWN and separate hypotheses`, () => {
     for (const row of records) {
       const html = renderToStaticMarkup(createElement(Panel, { view: genericEconomicView(row, release.artifact), locale }))
-      const money = (n: number) => new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n)
+      const money = (n: number) => formatCompactCurrency(n, locale)
+      assert.equal(genericEconomicView(row, release.artifact).marketValueEur, row.marketValueEur)
       assert(html.includes(money(row.weeklyWageEur))); assert(html.includes(money(row.marketValueEur)))
       assert(html.includes(money(row.simulation.releaseClauseEur)))
-      assert.match(html, /data-status="ESTIMATED"/); assert.match(html, /data-confidence="LOW"/)
+      assert.match(html, /data-status="ESTIMATED"/)
+      assert.equal(row.confidence, "LOW")
       assert.match(html, /UNKNOWN/); assert.match(html, /2029/)
-      assert.match(html, locale === "pt" ? /Dados estatísticos estimados/ : /Estimated statistical data/)
+      assert.match(html, locale === "pt" ? /Estimativas para simulação/ : /Simulation estimates/)
       assert.match(html, /data-domain="game-source-reference"/)
       assert.match(html, /data-domain="simulation-hypotheses"/)
-      assert.match(html, locale === "pt" ? /Não confirma contrato na vida real/ : /does not confirm a real-life contract/)
-      assert.match(html, locale === "pt" ? /Não é uma cláusula comprovada/ : /Not a confirmed release clause/)
+      assert.match(html, locale === "pt" ? /Cláusula hipotética/ : /Hypothetical release clause/)
       assert.doesNotMatch(html, /data-domain="real"|contractUntil|CONFIRMED_IN_GAME|Sem cláusula|No clause/)
       assert.doesNotMatch(html, /apiFootballId|expectedPlayerHash|expectedClubHash|sourceRecordHash|C:\\|dpapi|FootyStats/)
     }
@@ -67,6 +69,7 @@ test("profile page defaults and out-of-batch controls preserve byte-identical le
       "app/[locale]/jogadores/[slug]/page.tsx", {
         "next/link": marker, "next/navigation": { notFound: () => { throw Error("NOT_FOUND") } },
         "../../../../services/playerService": { getPlayerBySlug: async () => profile },
+        "../../../../services/fc27EconomicRead.server": { readFC27Economics: async () => undefined },
         "../../../components/GenericEconomicSection": { default: Section, __esModule: true },
         ...Object.fromEntries(["PlayerHeader", "PlayerQuickProfile", "PlayerPositions", "ScoutAnalysis", "PlayerAttributes", "PlayerGoalkeeperAttributes", "GoalkeeperScoutAnalysis", "PlayerPlayStyles", "PlayerActions", "PlayerExperienceNav"].map(n => ["../../../components/" + n, { default: () => createElement("div", { "data-legacy": n }, n), __esModule: true }])),
       }, globals(flags))

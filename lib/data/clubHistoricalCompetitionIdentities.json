@@ -1,0 +1,327 @@
+[
+  {
+    "version": 1,
+    "id": "api-football-323-2025-jamshedpur-final-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-323-2025-jamshedpur",
+    "providerLeagueId": 323,
+    "season": 2025,
+    "expectedLocalCountry": "India",
+    "country": {
+      "name": "India",
+      "code": "IN"
+    },
+    "seasonStart": "2026-02-14",
+    "seasonEnd": "2026-05-17",
+    "observedAt": "2026-12-24T03:45:14.896Z",
+    "evidence": {
+      "kind": "LAST_PROVED_FINAL_NO_CURRENT_PARTICIPATION",
+      "sourceSeasonUnchanged": 2025,
+      "sourceHashes": {
+        "leagues": "a090f823748cc32db1ce85350604ee4cca9c7bb6e07134e25bf50c1158f12f16",
+        "teams": "fa2cfbc000036d71c35a321fdf10eb55d89747ae802354a8adb2227f8cff9454",
+        "standings": "4e7879be2b80bde9e226adcd37e6c6f76f5585971b3cd6fb9a887b85f56af621",
+        "fixtures": "7a876b1fe3824e7737b07f4021636dc2d97eb830037c50fc4ae20b991116a968"
+      },
+      "references": [
+        "https://www.tatasteel.com/newsroom/press-releases/india/2026/tata-steel-transfers-ownership-of-jamshedpur-football-sporting-pvt-ltd-to-churchill-brothers-fc/",
+        "https://nsearchives.nseindia.com/corporate/NIDHIFADNAVIS_31082026224027_BSENSE_Signed.pdf"
+      ],
+      "noChurchillIdentityTransfer": true
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 3466,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3472,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3473,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3475,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3476,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3477,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3478,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3479,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 7177,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15516,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15585,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 21137,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 22595,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 26963,
+        "country": "India",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmtafm5ob098u9gucdbf2zysj",
+        "slug": "jamshedpur-fc",
+        "providerTeamId": 3476,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "114168"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-323-2025-jamshedpur",
+      "slug": "api-football-323-2025-jamshedpur-real",
+      "name": "Indian Super League",
+      "country": "India"
+    },
+    "historicalFinalOnly": true,
+    "sourceIdentityAnchorId": "real-competition-api-football-323"
+  },
+  {
+    "version": 1,
+    "id": "api-football-239-2026-atletico-nacional-official-final-v1",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-239-2026-atletico-nacional",
+    "providerLeagueId": 239,
+    "season": 2026,
+    "expectedLocalCountry": "Colombia",
+    "country": {
+      "name": "Colombia",
+      "code": "CO"
+    },
+    "seasonStart": "2026-01-16",
+    "seasonEnd": "2026-12-16",
+    "observedAt": "2026-12-16T17:04:21.877Z",
+    "evidence": {
+      "leagueHash": "1d633583d88b157b0e87237d949d7e781a41f02d2537b0c2932da7eeccc18b4b",
+      "teamsHash": "e210879ef889b0fe826d23a225819614c2174f8b5c24326f6d2e1078568c3a0c",
+      "sourceHash": "99331ed0827bc1f153affb2da14ee75beb3c5c39d573530655871613768dd85f",
+      "sourceParticipantsHash": "cc1089e13b8042385789e8cd97f0aa2e5aa4bc1ec2fbf479e55dfba8c6c163da",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=239&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=239&season=2026",
+      "kind": "DIMAYOR_239_2026_FINAL_V1",
+      "officialSource": "https://dimayor.com.co/liga-betplay-dimayor/",
+      "officialCaptureHashes": [
+        {
+          "key": "official-annual-table",
+          "sha256": "dbd380e0b8a792952839468236b68691db9b6ab6fbcc8536699d08b3cc1821e1"
+        },
+        {
+          "key": "official-apertura-table",
+          "sha256": "1511a13fcfff372cfe7913f1accbc26708f0e17aca9fdc485ab7c5564c4763d4"
+        },
+        {
+          "key": "official-clausura-table",
+          "sha256": "44c495327df696822da492c8143f22006705fc67f0fe4a5dfc18363f0d06805c"
+        },
+        {
+          "key": "official-clausura-groups",
+          "sha256": "6f68cb3fae7b1e92d740f534488c6aff01b033ca150b59143969abdaee06134b"
+        },
+        {
+          "key": "official-clausura-final-table",
+          "sha256": "3d11278cf93bbde3ea8f046c7112e077ebccf549000db35437029355cbc9140e"
+        },
+        {
+          "key": "official-apertura-regular-matches",
+          "sha256": "f9083a2dbbd3eebcd2099a68725bec7675f1d62f91897b255c2f1306ffc7d085"
+        },
+        {
+          "key": "official-apertura-quarters-matches",
+          "sha256": "66e161bb5b00ef03a0812057160033af6295e52a271285cc87c84638fa5fb1bf"
+        },
+        {
+          "key": "official-apertura-semis-matches",
+          "sha256": "51cbd0707b970251986b49882e38c34a3b764bba4a10c142fbf83d582b818e53"
+        },
+        {
+          "key": "official-apertura-final-matches",
+          "sha256": "f7ce509de0fee470cd64ff9d14883bbaaace0bfec50dfe7951d6ddcf0a9eddd5"
+        },
+        {
+          "key": "official-clausura-regular-matches",
+          "sha256": "be99ed788cd39642bc9d6d7f6b44baf5c55fbb92cd340286c0d056be89aa6b93"
+        },
+        {
+          "key": "official-clausura-quadrangular-matches",
+          "sha256": "89e9bf705289d181c8ef047290adde92ad59c6fde36b7b9ddf963de24d98faf6"
+        },
+        {
+          "key": "official-clausura-final-matches",
+          "sha256": "5d80da54403885841dffaea3fb6645d257d337758502a96746f809656cc3c346"
+        }
+      ],
+      "rawApiUnchanged": true,
+      "scope": "ONE_PUBLIC_CLUB_PRESERVE_HIDDEN_PREDECESSOR",
+      "previousIdentity": {
+        "leagueHash": "1d633583d88b157b0e87237d949d7e781a41f02d2537b0c2932da7eeccc18b4b",
+        "teamsHash": "e210879ef889b0fe826d23a225819614c2174f8b5c24326f6d2e1078568c3a0c",
+        "sourceHash": "99331ed0827bc1f153affb2da14ee75beb3c5c39d573530655871613768dd85f",
+        "sourceParticipantsHash": "cc1089e13b8042385789e8cd97f0aa2e5aa4bc1ec2fbf479e55dfba8c6c163da",
+        "providerLeague": "https://v3.football.api-sports.io/leagues?id=239&season=2026",
+        "providerTeams": "https://v3.football.api-sports.io/teams?league=239&season=2026"
+      }
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 1125,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1126,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1127,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1128,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1131,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1132,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1133,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1134,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1135,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1136,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1137,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1138,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1139,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1141,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1142,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1144,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1147,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1462,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1464,
+        "country": "Colombia",
+        "national": false
+      },
+      {
+        "providerTeamId": 1470,
+        "country": "Colombia",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "cmt9d64k404qrukuciefnks2l",
+        "slug": "atl-nacional",
+        "providerTeamId": 1137,
+        "expectedCatalogLeagueId": "cmt9c3i3502dgukuc28vz7prp",
+        "eaClubId": "101100"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-239-2026-atletico-nacional",
+      "slug": "api-football-239-2026-atletico-nacional-real",
+      "name": "Primera A",
+      "country": "Colombia"
+    },
+    "sourceIdentityAnchorId": "real-competition-api-football-239",
+    "historicalFinalOnly": true
+  }
+]

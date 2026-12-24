@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { cache } from "react"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 
 test("real-life reader selects only approved Current Club V2 and performs no writes", async () => {
@@ -14,7 +15,8 @@ test("real-life reader selects only approved Current Club V2 and performs no wri
     } },
   }
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
-    "server-only": {},
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
+    "server-only": {}, react: { cache },
     "../lib/prisma": { prisma: { player: {
       findUnique: async (args: unknown) => { query = args; return row },
       create: () => writes.push("create"), update: () => writes.push("update"),
@@ -32,11 +34,43 @@ test("real-life reader selects only approved Current Club V2 and performs no wri
 test("real-life reader returns null approved club and null player honestly", async () => {
   let result: unknown = { approvedCurrentClub: { approvedClub: null } }
   const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
-    "server-only": {}, "../lib/prisma": { prisma: { player: { findUnique: async () => result } } },
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
+    "server-only": {}, react: { cache }, "../lib/prisma": { prisma: { player: { findUnique: async () => result } } },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   result = { id: "p", slug: "salah", name: "Salah", imageUrl: null, nationality: null, club: null, approvedCurrentClub: null, eaImportVisibility: "PUBLIC" }
   assert.equal((await service.getPlayerRealLifeBySlug("salah"))?.approvedCurrentClub, null)
   result = null
   assert.equal(await service.getPlayerRealLifeBySlug("missing"), null)
+})
+
+test("page and metadata share one real-life profile read within a request", async () => {
+  let dbReads = 0
+  let assetReads = 0
+  const memoize = <T extends (slug: string) => Promise<unknown>>(fn: T): T => {
+    const results = new Map<string, ReturnType<T>>()
+    return ((slug: string) => {
+      if (!results.has(slug)) results.set(slug, fn(slug) as ReturnType<T>)
+      return results.get(slug)!
+    }) as unknown as T
+  }
+  const service = loadCatalogModule<typeof import("../../../services/playerRealLifeService")>("services/playerRealLifeService.ts", {
+    "../lib/realStatisticDigest.server": { verifyRealStatisticEvidence: () => false },
+    "server-only": {}, react: { cache: memoize },
+    "../lib/prisma": { prisma: { player: { findUnique: async () => {
+      dbReads++
+      return { id: "p", slug: "player", name: "Player", imageUrl: null, nationality: null, eaImportVisibility: "PUBLIC",
+        realLifeStats: [], club: null, approvedCurrentClub: null }
+    } } } },
+    "./brandAssetReadService": { getBrandAssetsForEntities: async () => {
+      assetReads++
+      return { clubs: new Map(), leagues: new Map() }
+    } },
+  })
+  const [page, metadata] = await Promise.all([
+    service.getPlayerRealLifeBySlug("player"), service.getPlayerRealLifeBySlug("player"),
+  ])
+  assert.equal(page, metadata)
+  assert.equal(dbReads, 1)
+  assert.equal(assetReads, 1)
 })

@@ -30,14 +30,14 @@ for (const locale of ["pt", "en"] as const) {
     const previous = globalThis.fetch
     globalThis.fetch = () => { throw Error("UNEXPECTED_NETWORK") }
     try {
-      const rows = projectRealStatistics([row, { ...row, id: "b", competitionName: "Cup B" }])
+      const rows = projectRealStatistics([row, { ...row, id: "b", apiLeagueId: 3, competitionName: "Cup B" }])
       const html = renderToStaticMarkup(createElement(Statistics, { locale, rows }))
       assert.match(html, /Cup A/); assert.match(html, /Cup B/)
-      assert.match(html, /<dd>0<\/dd>/); assert.match(html, /<dd>—<\/dd>/)
-      assert.doesNotMatch(html, /2025\/26/)
+      assert.match(html, /<td>0<\/td>/); assert.match(html, /<td>—<\/td>/)
+      assert.match(html, /2025\/26/)
       const gk = renderToStaticMarkup(createElement(Statistics, { locale, rows: projectRealStatistics([{ ...row, position: "Goalkeeper" }]) }))
       assert.doesNotMatch(gk, /<dt>Gols|<dt>Goals|Reflex/)
-      assert.match(gk, /cobertura|coverage/)
+      assert.doesNotMatch(gk, /Cobertura|coverage/)
       const empty = renderToStaticMarkup(createElement(Statistics, { locale, rows: [] }))
       assert.match(empty, /indisponíveis|unavailable/)
     } finally { globalThis.fetch = previous }

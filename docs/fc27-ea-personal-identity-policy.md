@@ -1,0 +1,13 @@
+# EA personal-consistency salary policy
+
+Owner authorization: USER_AUTHORIZED_EA_PERSONAL_COMPATIBILITY_2026-12-04, recorded 2026-12-04T21:32:24.182Z (America/Cuiaba). Exact EA ID with compatible personal data is sufficient for the FC27 salary reference in Real. External linkage/additional documents are not mandatory. This changes neither canonical identity/DOB nor verification of real contracts. Existing commercial declaration and USER_CONFIRMED EUR/WEEK remain unchanged.
+
+Artifact 224ec52bf201254e02356f5db91ddc1ddc8658f42ad870b750297a3e7f1cf4e2 reviews only 4,047 held identities and admits 3,771: 3,717 ordinary compatible matches and 54 same-person secondary day/month discrepancies with the same birth year. Original dates and documentary discrepancies are preserved. The 231 generic economic-projection and 45 separate simulation-salary records retain their explicit Game-only scope; they are not asserted to be real persons. No further generated-person classification is inferred. The previous 14 canonical save/catalogue birth conflicts remain held and are outside this amendment.
+
+Persistence retains the v3 source wire format. Eligibility is separately versioned fc27-ea-personal-consistency-v1. Stage 11,313 append-only fields through the existing writer with selectCurrent=false, exact artifact authorization, EA/DOB preconditions, durable intents, idempotency and independent confirmation. No old states/current selections, players, external IDs or markets are updated. No migration is required.
+
+FUTSCOUT_FC27_EA_IDENTITY_ENABLED=1 is a separate server-only switch, disabled by default. The reader accepts the exact complete delta only in Real; Game reads the original artifact. Invalid/partial deltas fall back to valid base data. Retirement zero, real contract/clause precedence and UNKNOWN clauses remain intact. Every FC27 reference is visibly distinguished from a verified real contract.
+
+Before staging: targeted fresh preflight, exact candidate tests/build and original compatible protected hashes. After each transaction: independent read; stop and reconcile uncertain results without retry. Publish the exact validated SHA in a protected deployment, preserving recovered private configuration and adding only this activation flag. Preview is not an isolated database. Verify the complete target set through exact readers and public samples before promotion.
+
+Rollback promotes retained Production a030abded0629eea71957f2cc7eaa3bd884fa85b, which ignores the delta. Keep immutable history; never delete wages/markets. Do not package private names, raw exports, receipts, connections or DPAPI files.

@@ -2,6 +2,16 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import type {PrismaClient} from "../../../app/generated/prisma/client"
 import {withPrismaReadOnly} from "../../../lib/prismaReadOnly"
+import {localReadPoolOptions} from "../../../lib/localReadPoolDiagnostics"
+
+test('bounded pool is restricted to explicit readonly local review, never raises acquisition wait',()=>{
+  const local={VERCEL_ENV:'preview',CLUB_CONTEXTS_PREVIEW_READ_ONLY:'1',FUTSCOUT_LOCAL_PROFILE_REVIEW:'1'}
+  assert.deepEqual(localReadPoolOptions(local),{max:4,connectionTimeoutMillis:1500,idleTimeoutMillis:5000,maxLifetimeSeconds:30,keepAlive:true,keepAliveInitialDelayMillis:1000})
+  assert.deepEqual(localReadPoolOptions({...local,VERCEL_ENV:'production'}),{})
+  assert.deepEqual(localReadPoolOptions({...local,CLUB_CONTEXTS_PREVIEW_READ_ONLY:'0'}),{})
+  assert.deepEqual(localReadPoolOptions({...local,FUTSCOUT_LOCAL_PROFILE_REVIEW:undefined}),{})
+  assert.deepEqual(localReadPoolOptions({}),{})
+})
 for(const mode of ["success","early","error"] as const)test(`READ ONLY ${mode} ends ROLLBACK, never COMMIT`,async()=>{
   const events:string[]=[]
   const db={$transaction:async(fn:(tx:unknown)=>Promise<unknown>)=>{

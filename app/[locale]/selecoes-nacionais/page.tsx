@@ -33,7 +33,7 @@ export default async function NationalTeamsPage({ params, searchParams }: Props)
     </form>
     <p role="status">{teams.length} {locale === "pt" ? "seleções" : "teams"}</p>
     <div className="directoryGrid">{teams.map(team =>
-      <Link key={team.eaTeamId} className="directoryCard" href={localizedHref(locale, `/selecoes-nacionais/${team.eaTeamId}`)}>
+      <Link key={team.eaTeamId} className="directoryCard countryNavigationLink" href={localizedHref(locale, `/selecoes-nacionais/${team.eaTeamId}`)}>
         <CountryFlag locale={locale} country={team.countryName} /><h2>{team.name}</h2>
         <p>{team.countryName ?? (locale === "pt" ? "País não vinculado" : "Country pending")}</p>
         <span>{team.playerCount} {locale === "pt" ? "jogadores vinculados" : "linked players"}</span>

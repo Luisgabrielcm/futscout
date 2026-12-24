@@ -1,4 +1,7 @@
+import { historicalReference, historicalProviders } from './historicalReference'
+import { approvedDatasetReference, DATASET_REFERENCE_PROVIDER, DATASET_REFERENCE_POLICY } from './datasetReference'
 import { privateEstimateMethod } from './privateEstimateScope'
+import { approvedExternalReference, EXTERNAL_REFERENCE_PROVIDER, EXTERNAL_REFERENCE_POLICY } from './externalReference'
 import type { Prisma } from "../../app/generated/prisma/client"
 import { decideValuePublication, PUBLICATION_POLICY_VERSION } from "../../experiments/futscout-value-v01/publication"
 import { publicationHoldFor } from "./publicationHolds"
@@ -38,7 +41,7 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
   const method = state?.provider === 'LIVE_FOOTBALL' ? 'LIVE_FOOTBALL_EXISTING_CURRENT' :
     own ? approvedEstimateMethod(state.contentHash, player.id, player.externalId) ?? 'UNAPPROVED_PROVIDER' : 'UNAPPROVED_PROVIDER'
   const metadata: { provider: string; observedAt: string; method?: string; publicationPolicyVersion?: string; noticeRequired?: boolean } | null = state ? {
-    noticeRequired: !!privateEstimateMethod(state.contentHash, player.id, player.externalId), provider: state.provider, observedAt: current.observation.observedAt.toISOString(),
+    noticeRequired: state.provider === DATASET_REFERENCE_PROVIDER || state.provider === EXTERNAL_REFERENCE_PROVIDER || !!privateEstimateMethod(state.contentHash, player.id, player.externalId), provider: state.provider, observedAt: current.observation.observedAt.toISOString(),
     method, publicationPolicyVersion: own ? SUPPLIER_NOTICE_POLICY : PUBLICATION_POLICY_VERSION } : null
   const base = { marketValue: null as number | null, marketCurrency: null as string | null, economicMarketValue: metadata }
   if (!state) return { ...base, marketValueReadState: "MISSING_CURRENT" as const }
@@ -47,9 +50,32 @@ export function readEconomicMarketValue(player: { id?: string; externalId?: stri
   // observed source currency without converting or relabeling it.
   if (!isStructurallyValidEconomicCurrent(player, currencyScope))
     return { ...base, marketValueReadState: "INVALID_CURRENT" as const }
+  if (historicalProviders.includes(state.provider)) {
+    const ref = historicalReference(player.id, player.externalId, state.provider, state.contentHash, current?.policyVersion)
+    const hold = publicationHoldFor(player.id, player.externalId, state)
+    if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount)) return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
+    return { ...base, marketValue: value, marketCurrency: 'EUR', marketValueReadState: 'READY' as const,
+      economicMarketValue: { ...metadata!, noticeRequired:true, method:state.provider.endsWith('_DATED') ? 'DATED_EXTERNAL_REFERENCE' : 'HISTORICAL_EXTERNAL_REFERENCE', sourceUrl:'sourceUrl' in ref && typeof ref.sourceUrl === 'string' ? ref.sourceUrl : undefined, valuationDate:ref.date, publicationPolicyVersion:current?.policyVersion } }
+  }
+  if (state.provider === DATASET_REFERENCE_PROVIDER) {
+    const ref = approvedDatasetReference(player.id, player.externalId, state.contentHash, current?.policyVersion)
+    const hold = publicationHoldFor(player.id, player.externalId, state)
+    if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount))
+      return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
+    return { ...base, economicMarketValue: { ...metadata!, method: 'DCARIBOU_HISTORICAL_EXTERNAL_REFERENCE', publicationPolicyVersion: DATASET_REFERENCE_POLICY },
+      marketValue: value, marketCurrency: 'EUR', marketValueReadState: 'READY' as const }
+  }
+  if (state.provider === EXTERNAL_REFERENCE_PROVIDER) {
+    const ref = approvedExternalReference(player.id, player.externalId, state.contentHash, current?.policyVersion)
+    const hold = publicationHoldFor(player.id, player.externalId, state)
+    if (!ref || hold?.activityHold || hold?.reviewRequired || state.currency !== 'EUR' || value !== Number(ref.amount))
+      return { ...base, marketValueReadState: 'PUBLICATION_HELD' as const }
+    return { ...base, economicMarketValue: { ...metadata!, method: 'EXTERNAL_REAL_REFERENCE', publicationPolicyVersion: EXTERNAL_REFERENCE_POLICY },
+      marketValue: value, marketCurrency: 'EUR', marketValueReadState: 'READY' as const }
+  }
   if (currencyScope === "SOURCE" && state.currency !== "EUR")
     return { ...base, marketValue: value, marketCurrency: state.currency, marketValueReadState: "READY" as const }
-  const hold = publicationHoldFor(player.id, player.externalId)
+  const hold = publicationHoldFor(player.id, player.externalId, state)
   const decision = decideValuePublication({
     playerId: player.id ?? '', eaId: player.externalId ?? null, valueEur: value, currency: 'EUR',
     type: state.provider === 'LIVE_FOOTBALL' ? 'PROVIDER' : own ? 'FUTSCOUT_ESTIMATE' : 'UNAVAILABLE', method,

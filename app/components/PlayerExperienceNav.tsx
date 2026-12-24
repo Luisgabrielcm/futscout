@@ -7,7 +7,7 @@ export default function PlayerExperienceNav({ locale, slug, active, catalogConte
   locale: Locale
   slug: string
   catalogContext?: string
-  active: "ea" | "real"
+  active: "ea" | "real" | "history"
 }) {
   return <nav className="playerExperienceNav" aria-label={playerExperienceText(locale, "navigation")}>
     <Link href={playerProfileHref(locale, slug, catalogContext)} aria-current={active === "ea" ? "page" : undefined}>EA SPORTS FC</Link>

@@ -40,6 +40,7 @@ export type PlayerPlayStyleLevel =
   | "plus"
 
 export type PlayerPlayStyle = {
+  sourceSnapshot?:import('../lib/playStyleSnapshot').PlayStyleSnapshot
   id: string
 
   name: string
@@ -52,6 +53,7 @@ export type PlayerPlayStyle = {
 ======================================== */
 
 export type PlayerClub = {
+  eaId?: string | null
   id?: string
   slug?: string | null
   name: string
@@ -177,6 +179,14 @@ export type PlayerAttributes = {
 ======================================== */
 
 export type Player = {
+  eaAvailability?: { available: boolean; edition: string; version: string }
+  dateOfBirth?: string | null
+  clubShirtNumber?: number
+  clubShirtRosterVersion?: string
+  gameMarketReference?: import("../lib/fc27Economics").EconomicCell
+  nativeGameProfile?: import('../lib/nativeFc27Profile.server').NativeFc27Profile | null
+  playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability
+  fcIq?: import('../lib/fcIq').FcIqView
   id: string
   wage?: import("../lib/wagePublication").PublishedWage
   gameSalaryZero?: boolean
@@ -240,12 +250,17 @@ export type Player = {
   ====================================== */
 
   club: PlayerClub | null
+  gameRosterMembership?: 'NG_FA' | 'CLUB'
   clubContexts?: import("../lib/clubContexts").ClubContexts
   transferContexts?: import("../lib/jointTransferContexts").JointTransferViews
   transferContext?: "GAME" | "REAL"
+  gamePreliminaryMarket?: { amount: number }
+  gameCareerManagerMarket?: import("../lib/careerManagerMarket").CareerManagerMarket
+  gameOpenFootballMarket?: import("../lib/openFootballMarket").OpenFootballMarket
 
   league: string | null
   leagueSlug?: string | null
+  leagueId?: string | null
   leagueAsset?: AssetReference | null
   leagueLogoUrl?: string | null
 
@@ -294,7 +309,9 @@ export type Player = {
      ATRIBUTOS
   ====================================== */
 
-  attributes: PlayerAttributes
+  attributes: PlayerAttributes | null
 
   goalkeeperAttributes?: PlayerGoalkeeperAttributes | null
+  careerEconomicCells?: import('../lib/fc27Economics').CareerEconomicCells
+  reviewedRealMarket?: import('../lib/fc27Economics').EconomicCell
 }

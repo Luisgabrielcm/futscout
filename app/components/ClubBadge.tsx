@@ -3,7 +3,7 @@ import { resolveAssetSource, type AssetReference } from "../../lib/assetPipeline
 import PlayerImage from "./PlayerImage"
 import BrandAssetFallback from "./BrandAssetFallback"
 
-const sizes = { small: 24, medium: 32, large: 72, hero: 96 } as const
+const sizes = { small: 24, medium: 32, list: 40, large: 72, hero: 96 } as const
 
 export default function ClubBadge({ locale = "pt", name, src, asset, size = "medium", className = "" }: {
   locale?: Locale; name: string; src?: string | null; asset?: AssetReference | null

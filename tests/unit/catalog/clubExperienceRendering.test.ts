@@ -19,12 +19,15 @@ const { default: Header } = loadCatalogModule<typeof import("../../../app/compon
 })
 const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/components/PlayerPlayStyles")>("app/components/PlayerPlayStyles.tsx", { "../../lib/playStyleAssets": styles, "./PlayStyleIcon": ({ playStyle, locale }: { playStyle: PlayerPlayStyle; locale?: "pt" | "en" }) => { const visual = styles.getPlayStyleVisual(playStyle, locale); return visual.iconSrc ? createElement("img", { src: visual.iconSrc, alt: visual.displayName }) : null } })
 
+const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
+
 for (const locale of ["pt", "en"] as const) {
-  test(`${locale}: actual header links only persisted club/league slugs and real contextual values`, () => {
+  test(`${locale}: profile sections link only persisted club/league slugs and real contextual values`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", potential: 94, club: { name: "Not the slug", slug: "real-club", imageUrl: null, league: { name: "League", slug: "real-league" } } }))
-    const html = renderToStaticMarkup(createElement(Header, { locale, player }))
-    for (const suffix of ["clubes/real-club", "ligas/real-league", "selecoes/es", "jogadores?minOverall=80", "jogadores?minPotential=94", "jogadores?position=MC"]) assert.ok(html.includes(`href="/${locale}/${suffix}"`))
-    const absent = renderToStaticMarkup(createElement(Header, { locale, player: mapDatabasePlayer(catalogPlayer()) }))
+    const html = renderToStaticMarkup(createElement(Header, { locale, player })) + renderToStaticMarkup(createElement(GameTeams, { locale, player }))
+    for (const suffix of ["clubes/real-club", "ligas/real-league", "jogadores?minOverall=80", "jogadores?minPotential=94", "jogadores?position=MC"]) assert.ok(html.includes(`href="/${locale}/${suffix}"`))
+    const missing = mapDatabasePlayer(catalogPlayer())
+    const absent = renderToStaticMarkup(createElement(Header, { locale, player: missing })) + renderToStaticMarkup(createElement(GameTeams, { locale, player: missing }))
     assert.doesNotMatch(absent, /href=""|minPotential=|\/clubes\/|\/ligas\/|\/selecoes\//)
   })
   test(`${locale}: Plus filter follows persisted level, never an inferred name suffix`, () => {
@@ -54,18 +57,17 @@ for (const locale of ["pt", "en"] as const) {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", potential: 0, marketValue: BigInt(0), club: { name: "Club", slug: "persisted-club", imageUrl: null, league: { name: "League", slug: "persisted-league" } } }))
     const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] }))
     assert.match(html, new RegExp(`href="/${locale}/clubes/persisted-club"`))
-    assert.match(html, new RegExp(`href="/${locale}/selecoes/es"`))
+    assert.match(html, new RegExp(`href="/${locale}/selecoes/es\\?economicContext=GAME&amp;membershipContext=GAME"`))
     assert.match(html, /<dd>0<\/dd>/)
     assert.match(html, /<dd>—<\/dd>/)
     assert.equal(player.club?.slug, "persisted-club")
     assert.equal(player.leagueSlug, "persisted-league")
   })
-  test(`${locale}: rating is labeled FutScout with coverage and no fabricated unavailable rating`, () => {
+  test(`${locale}: rating presents the published fields without fabricating an unavailable overall`, () => {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, rating: { overall: null, goalkeeper: 80, rated: 1, total: 2 } }))
     assert.match(html, /FutScout/)
-    assert.match(html, /1\/2/)
+    assert.match(html, locale === "pt" ? /<strong>80,0<\/strong>/ : /<strong>80\.0<\/strong>/)
     assert.match(html, /<strong>—<\/strong>/)
-    assert.match(html, locale === "pt" ? /Não é um rating oficial/ : /Not an official EA/)
-    assert.match(html, locale === "pt" ? /ao menos um jogador com OVR válido na categoria/ : /at least one player with valid OVR in its category/)
+    assert.doesNotMatch(html, /1\/2|Jogadores com OVR válido|Players with valid OVR/)
   })
 }

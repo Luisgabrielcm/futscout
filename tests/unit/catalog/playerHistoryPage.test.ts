@@ -46,13 +46,15 @@ test("missing provenance blocks prepared history data and missing counts remain 
   for (const value of [null, undefined, NaN, Infinity, -1, 1.5]) assert.equal(displayCareerCount(value), "—")
 })
 
-test("legacy history route redirects to the single localized real-life experience", async () => {
-  const targets: string[] = []
+test("Game history route no longer redirects to real-life history", async () => {
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/historico/page")>(
     "app/[locale]/jogadores/[slug]/historico/page.tsx",
-    { "next/navigation": { redirect: (href: string): never => { targets.push(href); throw new Error("REDIRECT") } } },
+    { "next/navigation": { notFound: (): never => { throw new Error("NOT_FOUND") } },
+      "../../../../../services/playerGameHistory.server": { readPlayerGameHistory: async () => ({ name: "Fixture", rows: [], roster: null }) },
+      "../../../../components/PlayerExperienceNav": () => null },
   )
-  await assert.rejects(page.default({ params: Promise.resolve({ locale: "pt", slug: "fixture" }) }), /REDIRECT/)
-  await assert.rejects(page.default({ params: Promise.resolve({ locale: "en", slug: "fixture" }) }), /REDIRECT/)
-  assert.deepEqual(targets, ["/pt/jogadores/fixture/vida-real", "/en/jogadores/fixture/vida-real"])
+  const pt = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale: "pt", slug: "fixture" }) }))
+  const en = renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale: "en", slug: "fixture" }) }))
+  assert.match(pt, /Histórico Game/); assert.match(en, /Game history/)
+  assert.doesNotMatch(pt, /career-transfers-title/)
 })
