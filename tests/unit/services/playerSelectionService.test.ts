@@ -90,6 +90,20 @@ test('identical concurrent contextual selections share work, while completed rea
   assert.equal(f.reads.length,3)
 })
 
+test('Real projection starts before the independent Game economic read completes',async()=>{
+  let release:()=>void=()=>{},realStarted=false
+  const ready=new Promise<void>(resolve=>{release=resolve})
+  const f=fixture(true,{
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{await ready;return new Map()}},
+    './playerService':{getPlayers:async()=>{realStarted=true;release();return{players:[]}}},
+  })
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+    await Promise.race([f.service.getContextualSelectedPlayers(['a','b'],2,'pt','REAL'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SERIAL_CONTEXT_PROJECTIONS')),2000)})])
+    assert(realStarted)
+  }finally{release();clearTimeout(timer)}
+})
+
 test("unknown slug is omitted without fabricating a player or filling missing attributes", async () => {
   const f = fixture()
   const result = await f.service.getSelectedPlayers(["missing", "a"], 2)

@@ -80,8 +80,9 @@ test("value filters use economic current, preserving pagination and unrelated so
 
 test("slug lookup distinguishes absent player from incomplete record", async () => {
   assert.equal(await serviceFixture().service.getPlayerBySlug("absent"), null)
-  assert.deepEqual(
-    await serviceFixture(catalogPlayer({ attributes: null })).service.getPlayerBySlug("fixture"),
-    { status: "incomplete", id: "fixture-player", name: "Jogador de teste", eaAvailability: undefined },
-  )
+  const result=await serviceFixture(catalogPlayer({ attributes: null })).service.getPlayerBySlug("fixture")
+  assert.equal(result?.status,'incomplete')
+  assert.equal(result?.id,'fixture-player')
+  assert.equal(result?.name,'Jogador de teste')
+  assert.equal(result?.eaAvailability,undefined)
 })

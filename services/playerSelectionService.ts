@@ -35,10 +35,10 @@ export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
   return readCatalogueQuery(() => readSelectedPlayers(input,limit,locale))
 }
 
-async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", includeStatistics = false): Promise<SelectedPlayer[]> {
+async function readSelectedPlayerRows(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, includeStatistics: boolean) {
   const slugs = normalizePlayerSlugs(input, limit)
   if (!slugs.length) return []
-  const rows = await prisma.player.findMany({
+  return prisma.player.findMany({
     where: { eaImportVisibility: "PUBLIC", slug: { in: slugs } }, take: slugs.length,
     select: {
       id: true, apiFootballId: true, ...(includeStatistics?{realLifeStats:{orderBy:[{season:"desc" as const},{id:"asc" as const}]}}:{}), externalId: true, slug: true, name: true, position: true, dateOfBirth: true,
@@ -51,6 +51,14 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
     },
   })
+}
+
+async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", includeStatistics = false): Promise<SelectedPlayer[]> {
+  const slugs=normalizePlayerSlugs(input,limit)
+  return projectSelectedPlayers(await readSelectedPlayerRows(slugs,limit,includeStatistics),slugs,locale,includeStatistics)
+}
+
+async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelectedPlayerRows>>,slugs:string[],locale:'pt'|'en',includeStatistics:boolean):Promise<SelectedPlayer[]> {
   if (!rows.length) return []
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
   const [selectedClubs, joint, statistics, fc27] = await Promise.all([
@@ -163,11 +171,18 @@ export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | t
 }
 
 async function readContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics: boolean): Promise<SelectedPlayer[]> {
-  const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale, includeStatistics && context === "REAL"))
-  if (context === "GAME" || !game.length) return game
-  const { getPlayers } = await import("./playerService")
-  const { players } = await getPlayers({ membershipContext: "REAL", pageSize: game.length },
-    { publicSearch: true, locale, playerIds: game.map(player => player.id) })
+  if(context==='GAME')return readCatalogueQuery(()=>readSelectedPlayers(slugs,limit,locale))
+  // Both contexts share the authoritative identity read. Their independent
+  // projections can run together; neither has to wait for the other's economics.
+  const [game,{players}]=await readCatalogueQuery(async()=>{
+    const selected=await readSelectedPlayerRows(slugs,limit,includeStatistics)
+    if(!selected.length)return [[],{players:[]}] as const
+    const {getPlayers}=await import('./playerService')
+    return Promise.all([
+      projectSelectedPlayers(selected,slugs,locale,includeStatistics),
+      getPlayers({membershipContext:'REAL',pageSize:selected.length},{publicSearch:true,locale,playerIds:selected.map(row=>row.id)}),
+    ])
+  })
   const rows = new Map(players.map(player => [player.id, player]))
   return game.map(player => {
     const real = rows.get(player.id)
