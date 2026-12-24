@@ -21,3 +21,5 @@ Temporada, competição/equipe e modo são preservados na URL e na memória de n
 ## Auditoria inicial somente leitura
 
 Em 24/12/2026 UTC: 378 registros em PlayerRealLifeStat, 133 jogadores, 332 ratings brutos, 332 registros com passes, 279 com desarmes, 249 com interceptações e 324 com duelos. Há 23 caches de elencos armazenados, com 1.156 entradas. Esses números descrevem o armazenamento, não cobertura completa nem validação de cada valor. Os recibos privados de auditoria mantêm contagens por campo e temporada, zeros, proveniência e conflitos. Nenhuma nova consulta paga foi executada.
+
+A comparação traz a relação estatística na leitura de jogadores já necessária para o par. A projeção utiliza os metadados de identidade dessa mesma consulta; não repete a busca de Player para obter estatísticas. Esse carregamento é opt-in exclusivamente para a comparação REAL, mantendo cards, favoritos e comparação Game sem a relação estatística adicional.
