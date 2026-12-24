@@ -16,6 +16,8 @@ import LeagueLogo from "../../../components/LeagueLogo"
 import { ClubLeagueLabel } from "../../../components/ClubLeagueLabel"
 import { getClubRealCompetitions } from "../../../../services/clubRealSeasonRead.server"
 import { ClubCompetitionSelector, ClubSelectedCompetition, ClubAggregateCalendar } from "../../../components/ClubMultiCompetition"
+import {getClubTrophies} from '../../../../services/clubTrophyRead.server'
+import {ClubTrophies} from '../../../components/ClubTrophies'
 
 type Props = { params: Promise<{ slug: string; locale?: string }>; searchParams: Promise<CatalogSearchParams> }
 
@@ -43,6 +45,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const contextSuffix = context ? `&membershipContext=${context}` : ""
   const officialLineup = overview && context !== "REAL" ? await getLatestOfficialClubLineup(club.id) : null
   const real = tab === "standings" || tab === "fixtures" ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId) : {primary:null,competitions:[]}
+  const trophies=tab==='trophies'?await getClubTrophies(club.id):null
   const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
   const competition=real.primary
   const rawCompetition=Array.isArray(query.competition)?query.competition[0]:query.competition
@@ -60,7 +63,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     </header>
     {overview && <ClubRatingPanel locale={locale} rating={overview[1].get(club.id)!} />}
     <nav className="clubTabs" aria-label={t(locale, "Clubes")}>{CLUB_TABS.map(value => <Link key={value}
-      prefetch={false} aria-current={tab === value ? "page" : undefined} href={`${path}?tab=${value}${contextSuffix}`}>{clubText(locale, value)}{value !== "overview" && value !== "squad" && value !== "standings" && value !== "fixtures" && <span className="tabUpcoming" aria-hidden="true">·</span>}</Link>)}</nav>
+      prefetch={false} aria-current={tab === value ? "page" : undefined} href={`${path}?tab=${value}${contextSuffix}`}>{clubText(locale, value)}{value !== "overview" && value !== "squad" && value !== "standings" && value !== "fixtures" && value !== 'trophies' && <span className="tabUpcoming" aria-hidden="true">·</span>}</Link>)}</nav>
     {overview && <ClubPitch locale={locale} players={overview[0]} officialLineup={officialLineup} squadHref={`${path}?tab=squad${contextSuffix}`} information={<section className="clubInfoPanel">
       <h2>{clubText(locale, "information")}</h2><dl>
         <div><dt>{clubText(locale, "name")}</dt><dd>{club.name}</dd></div>
@@ -78,6 +81,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     </section>}
     {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
-    {!overview && !roster && tab !== "standings" && tab !== "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
+    {trophies&&<ClubTrophies locale={locale} records={trophies.records}/>}
+    {!overview && !roster && tab !== "standings" && tab !== "fixtures" && tab !== 'trophies' && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
   </main>
 }

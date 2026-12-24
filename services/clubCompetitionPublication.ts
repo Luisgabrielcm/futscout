@@ -8,9 +8,10 @@ import { requirePublicationRootGuard, type FrozenRootGuard } from "./clubRootBas
 import { competitionFresh } from "../lib/clubCompetitionIntegrity"
 import { validateCompetitionBundle, type CompetitionBundle } from "../lib/clubCompetitionPublication"
 import { storeIndexedCompetition } from './indexedClubProjection'
+import {syncClubTrophiesAfterCompetition,syncClubTrophiesAfterSeason,revertClubTrophiesForSource} from './clubTrophyAutomation'
 
 /** Explicit offline job only. Caller owns a dedicated connection; no runtime API calls or retries. */
-export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date(), options: { incremental?: boolean; registerNewRealIdentity?: boolean; rootGuard?: FrozenRootGuard; dependents?: readonly DependentRefresh[]; gatewayTransaction?: boolean } = {}) {
+export async function publishClubCompetition(db: PoolClient, bundle: CompetitionBundle, expectedPublication: string | null, expectedRevision: number, now = new Date(), options: { incremental?: boolean; registerNewRealIdentity?: boolean; rootGuard?: FrozenRootGuard; dependents?: readonly DependentRefresh[]; gatewayTransaction?: boolean; publicScope?:readonly string[] } = {}) {
   validateCompetitionBundle(bundle)
   if (!competitionFresh(new Date(bundle.plan.fetchedAt), now)) throw Error("COMPETITION_SOURCE_EXPIRED")
   const p = bundle.plan, id = `cp-${p.contentHash}`
@@ -59,8 +60,10 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     await storeIndexedCompetition(db, bundle)
     const revision = (head.rows[0]?.revision ?? 0) + 1
     await db.query('INSERT INTO "ClubCompetitionCurrent" ("leagueId","publicationId",revision) VALUES($1,$2,$3) ON CONFLICT ("leagueId") DO UPDATE SET "publicationId"=EXCLUDED."publicationId",revision=EXCLUDED.revision', [p.leagueId,id,revision])
+    const trophies=await syncClubTrophiesAfterCompetition(db,bundle)
+    for(const dependent of options.dependents??[])await syncClubTrophiesAfterSeason(db,dependent.next,options.publicScope??p.clubs.map(c=>c.id))
     if (!options.gatewayTransaction) await db.query("COMMIT")
-    return { id, status: "PUBLISHED", previous: current, revision, clubs: p.clubs.length, sourceHash: p.sourceHash }
+    return { id, status: "PUBLISHED", previous: current, revision, clubs: p.clubs.length, sourceHash: p.sourceHash,...(trophies?{trophies}:{}) }
   } catch (error) { if (!options.gatewayTransaction) await db.query("ROLLBACK").catch(() => {}); throw error }
 }
 
@@ -85,6 +88,8 @@ export async function revertClubCompetition(db: PoolClient, leagueId: string, ex
       await swapCompetitionDependents(db, expected, options.dependents, true)
     }
     await db.query('UPDATE "ClubCompetitionCurrent" SET "publicationId"=$2,revision=revision+1 WHERE "leagueId"=$1', [leagueId,receipt.rows[0].previousPublicationId])
+    await revertClubTrophiesForSource(db,expected)
+    for(const dependent of options.dependents??[])await revertClubTrophiesForSource(db,'crsp-'+dependent.next.contentHash)
     if (!options.gatewayTransaction) await db.query("COMMIT")
     return { previous: receipt.rows[0].previousPublicationId, revision: expectedRevision + 1 }
   } catch (error) { if (!options.gatewayTransaction) await db.query("ROLLBACK").catch(() => {}); throw error }

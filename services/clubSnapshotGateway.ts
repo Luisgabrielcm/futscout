@@ -67,7 +67,7 @@ export async function clubSnapshotGatewayOperation(tx: PoolClient, call: Gateway
     if(current.rowCount) throw Error('CLUB_INITIAL_REAL_PUBLICATION_ALREADY_EXISTS')
     await registerNewRealCompetitionIdentity(tx,bundle.plan)
   }
-  const options = initial ? {gatewayTransaction:true} : { gatewayTransaction: true, dependents }
+  const options = initial ? {gatewayTransaction:true,publicScope:packet.scope.clubIds} : { gatewayTransaction: true, dependents,publicScope:packet.scope.clubIds }
   return rollback
     ? revertClubCompetition(tx,bundle.plan.leagueId,'cp-'+bundle.plan.contentHash,previousRevision+1,options)
     : publishClubCompetition(tx,bundle,previousPublication,previousRevision,now,options)

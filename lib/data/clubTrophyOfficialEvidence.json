@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "kind": "REVIEWED_OFFICIAL_CLUB_TROPHIES",
+  "cases": [
+    {
+      "id": "fa-cup-2024-final",
+      "capture": "fa-2025",
+      "provider": "THE_FA",
+      "competitionKey": "thefa-fa-cup",
+      "competitionName": "FA Cup",
+      "category": "DOMESTIC",
+      "titleKind": "CUP",
+      "season": 2024,
+      "edition": "2024/25",
+      "phase": "CHAMPIONSHIP",
+      "winnerTeamId": 52,
+      "winnerName": "Crystal Palace",
+      "runnerTeamId": 50,
+      "runnerName": "Manchester City",
+      "homeGoals": 1,
+      "awayGoals": 0,
+      "finalDate": "2025-05-17",
+      "format": "SINGLE_FINAL",
+      "identityCountry": [
+        "England",
+        "England"
+      ],
+      "extraEvidence": [
+        "https://www.thefa.com/-/media/thefacom-new/files/competitions/2024-25/efac/broadcast/efac-24-25-where-to-watch---final.ashx"
+      ],
+      "source": {
+        "url": "https://www.thefa.com/news/2025/may/17/emirates-fa-cup-final-crystal-palace-manchester-city-report-20251705",
+        "sha256": "6f24137faf6af3b404e18a0c22418f494cb2a0b4de3e1e40866e33b1c80a39ae",
+        "fetchedAt": "2026-12-24T15:27:29.048Z"
+      },
+      "clubBindings": [
+        {
+          "clubId": "cmt9b4r0o00bgukucrylbu0tx",
+          "eaClubId": "1799",
+          "providerTeamId": 52,
+          "identityPublicationId": "cp-16d2baa5ce370991e20915c7f7ad32d157012808a3451924d636f46faffbc736"
+        },
+        {
+          "clubId": "cmt94sibe001a5guc60z2rphl",
+          "eaClubId": "10",
+          "providerTeamId": 50,
+          "identityPublicationId": "cp-16d2baa5ce370991e20915c7f7ad32d157012808a3451924d636f46faffbc736"
+        }
+      ]
+    },
+    {
+      "id": "ucl-2024-final",
+      "capture": "uefa-2025",
+      "provider": "UEFA",
+      "competitionKey": "api-football-2",
+      "competitionName": "UEFA Champions League",
+      "category": "CONTINENTAL",
+      "titleKind": "CUP",
+      "season": 2024,
+      "edition": "2024/25",
+      "phase": "CHAMPIONSHIP",
+      "winnerTeamId": 85,
+      "winnerName": "Paris Saint-Germain",
+      "runnerTeamId": 505,
+      "runnerName": "FC Internazionale Milano",
+      "homeGoals": 5,
+      "awayGoals": 0,
+      "finalDate": "2025-05-31",
+      "format": "SINGLE_FINAL",
+      "officialFixtureId": "2044466",
+      "officialClubIds": [
+        "52747",
+        "50138"
+      ],
+      "identityCountry": [
+        "France",
+        "Italy"
+      ],
+      "extraEvidence": [
+        "https://www.uefa.com/uefachampionsleague/match/2044466--paris-vs-inter/"
+      ],
+      "source": {
+        "url": "https://www.uefa.com/uefachampionsleague/news/0299-1de417608530-15b01ff7b150-1000--paris-win-champions-league-desire-doue-double-helps-secure/",
+        "sha256": "45c19253966399bc0314677a9d103cf5810734add5a32dfa763fb96f98b2ab24",
+        "fetchedAt": "2026-12-24T15:27:29.154Z"
+      },
+      "clubBindings": [
+        {
+          "clubId": "cmt94s5fj000n5gucp31fdk0k",
+          "eaClubId": "73",
+          "providerTeamId": 85,
+          "identityPublicationId": "cp-3ae2cd61db46c842d7a06d8a452af92a7494e1539856bc9b780f9f410a2f09e4"
+        },
+        {
+          "clubId": "cmt987wb8005fxoucc0gdugcc",
+          "eaClubId": "131682",
+          "providerTeamId": 505,
+          "identityPublicationId": "cp-61dd56db792d6ba6ca3971b008b0b9e1a9a74addf48746be8fd18c80382b131e"
+        }
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "id": "afa-2026-format",
+      "source": "https://www.ligaprofesional.ar/?p=75487",
+      "sha256": "4b5fb641f32309f3f7442954510c9ed2a155f2ca673ef2acb1445967860480ad",
+      "fetchedAt": "2026-12-24T15:27:29.890Z"
+    },
+    {
+      "id": "mls-2026-format",
+      "source": "https://www.mlssoccer.com/about/competition-guidelines",
+      "sha256": "c49a738c9f9a0a26c4b7f64701d49660d1ffb95f5cbb74f247bdd99068413073",
+      "fetchedAt": "2026-12-24T15:27:30.264Z"
+    }
+  ]
+}
