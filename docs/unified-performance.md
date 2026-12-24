@@ -29,6 +29,11 @@ provider identity and birth date; transfer aggregation remains unchanged.
   and search-option reads, bounded per instance and separated by context/filter/
   locale. Release successes and failures immediately after completion. There is
   no TTL-result cache or cross-request reuse of a transaction's uncommitted view.
+- Hosted logs identified `CONNECTION_CLOSED` retries. Reused public Prisma
+  gateway sockets idle for at least one second are verified before caller SQL,
+  using the existing bounded SELECT 1 probe and replacement policy. Fresh/active
+  borrows add no probe. Pool size stays 10, acquisition stays 8 seconds, and no
+  application statement or transaction is replayed by the connection wrapper.
 - For ordinary native Game searches whose SQL predicate does not consume joint
   membership, page the existing indexed selection first, then authenticate and
   enrich the page identities. The shared reader still verifies the complete

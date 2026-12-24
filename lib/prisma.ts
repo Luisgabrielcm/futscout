@@ -4,6 +4,7 @@ import { clubContextPreviewReadOnly, previewPooledConnectionString } from "./clu
 import { readOnlyPgAdapter } from "./readOnlyPgAdapter"
 import { localReadPoolDiagnostics, localReadPoolOptions } from "./localReadPoolDiagnostics"
 import { localReadVerifiedPool } from "./localReadVerifiedPool"
+import { runtimeVerifiedPool } from "./runtimeVerifiedPool"
 
 const connectionString = process.env.DATABASE_URL
 
@@ -19,12 +20,13 @@ if (previewSchema && (!readOnly || previewSchema !== "squad1199_release_20261211
 const localPoolOptions = localReadPoolOptions()
 const runtimeConnection = readOnly ? previewPooledConnectionString(connectionString) : connectionString
 const localPool = localReadVerifiedPool(runtimeConnection)
-const officialAdapter = new PrismaPg(localPool ?? {
+const managedPool=localPool??runtimeVerifiedPool(runtimeConnection)
+const officialAdapter = new PrismaPg(managedPool ?? {
   connectionString: runtimeConnection,
   // Bound acquisition on the pooled runtime URL when the database is unreachable.
   connectionTimeoutMillis: 8_000,
 }, {
-  ...(previewSchema ? {schema:previewSchema} : {}), ...(localPool ? {disposeExternalPool:true} : {}),
+  ...(previewSchema ? {schema:previewSchema} : {}), ...(managedPool ? {disposeExternalPool:true} : {}),
 })
 const diagnosticAdapter = localReadPoolDiagnostics(officialAdapter, connectionString)
 const adapter = readOnly ? readOnlyPgAdapter(diagnosticAdapter, previewSchema as "squad1199_release_20261211" | undefined) : officialAdapter
