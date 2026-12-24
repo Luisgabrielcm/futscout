@@ -52,7 +52,7 @@ async function readSelectedPlayerRows(input: unknown, limit: 2 | typeof FAVORITE
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
     },
   } as const
-  const joined=await relationalReadClient()
+  const joined=await relationalReadClient(slugs.length)
   return joined ? joined.player.findMany({...args,relationLoadStrategy:'join'}) : prisma.player.findMany(args)
 }
 

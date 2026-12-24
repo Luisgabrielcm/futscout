@@ -54,3 +54,8 @@ a new persistent distributed database materialization or remote cache service.
 Preserve all failed measurements. Compare against the actual active commit;
 stop capacity progression at errors, memory pressure or the latency boundary.
 Publish only through the exclusive promoter with the journal and rollback.
+
+Hosted/laboratory load refinement: relation aggregation is limited to at most
+two requested identities. Broad pages, favorites and economic batches retain
+the primary batched relation strategy. The 250/500-client broad-join regressions
+remain in the evidence and are not accepted as a scalable configuration.

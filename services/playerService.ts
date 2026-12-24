@@ -605,7 +605,7 @@ async function readPlayersPage(
     const args = {
       where: { eaImportVisibility: "PUBLIC", id: { in: ids } }, include: playerInclude,
     } as const
-    const joined=await relationalReadClient()
+    const joined=await relationalReadClient(ids.length)
     const rows = joined ? await joined.player.findMany({...args,relationLoadStrategy:'join'}) : await prisma.player.findMany(args)
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
@@ -790,7 +790,7 @@ export function getFeaturedPlayers(locale: "pt" | "en" = "pt") {
 
 async function readFeaturedPlayers(locale: "pt" | "en"): Promise<Player[]> {
   const selectedIds = await selectFeaturedPlayerIds()
-  const joined=await relationalReadClient()
+  const joined=await relationalReadClient(selectedIds.length)
   const featuredArgs={
     where: { eaImportVisibility: "PUBLIC", id: { in: selectedIds } }, include: playerInclude,
   } as const

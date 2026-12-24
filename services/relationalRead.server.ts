@@ -7,7 +7,10 @@ const globals=globalThis as unknown as {futscoutJoinedClients?:WeakMap<object,Pr
 const clients=globals.futscoutJoinedClients??=new WeakMap()
 /** Opt-in SELECTs only. Writers and caller-owned transactions keep the original
  * client. Lateral relation aggregation avoids per-table network round trips. */
-export function relationalReadClient():Promise<PrismaClient|undefined> {
+export function relationalReadClient(batchSize=1):Promise<PrismaClient|undefined> {
+  // Small identity reads save network round trips; broad lateral aggregates
+  // cost more database CPU under load. Preserve the primary batched strategy.
+  if(!Number.isSafeInteger(batchSize)||batchSize<1||batchSize>2)return Promise.resolve(undefined)
   if (!pending) pending=(async()=>{
     const shared=joinedPublicReadAdapter()
     if (!shared) return undefined

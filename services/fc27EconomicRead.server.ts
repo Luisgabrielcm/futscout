@@ -28,7 +28,7 @@ export async function readPublishedFC27EconomicBatch(db: Parameters<typeof withP
   playerIds: readonly string[], context: 'GAME' | 'REAL') {
   if (!fc27PublicationReady(FC27_POLICY) || !playerIds.length) return new Map<string, CareerEconomicView>()
   if(playerIds.length>5000)throw Error('FC27_READ_BATCH_LIMIT')
-  const joined=isPublicReadClient(db)?await (await import('./relationalRead.server')).relationalReadClient():undefined
+  const joined=isPublicReadClient(db)?await (await import('./relationalRead.server')).relationalReadClient(new Set(playerIds).size):undefined
   const inputs = joined
     ? await withReadOnlySnapshot<Awaited<ReturnType<typeof readJoinedEconomicInputs>>,JoinedPrisma.TransactionClient>(
       run=>joined.$transaction(run,READ_ONLY_SNAPSHOT_OPTIONS),tx=>readJoinedEconomicInputs(tx,playerIds,context))

@@ -17,3 +17,8 @@ test('an unrecognized destination cannot construct a new client or physical pool
   })
   assert.equal(await reader.relationalReadClient(),undefined)
 })
+
+ test('broad and invalid batches retain the primary reader without allocating a second client',async()=>{
+ const reader=loadCatalogModule<typeof import('../../../services/relationalRead.server')>('services/relationalRead.server.ts',{'server-only':{},'../lib/prisma':{joinedPublicReadAdapter:()=>{throw Error('BROAD_JOIN_NOT_ALLOWED')}},'../app/generated/prismaJoined/client':{PrismaClient:class{constructor(){throw Error('UNEXPECTED_CLIENT')}}}});
+ for(const n of [0,3,24,5000,-1,NaN,1.5])assert.equal(await reader.relationalReadClient(n),undefined);
+ })

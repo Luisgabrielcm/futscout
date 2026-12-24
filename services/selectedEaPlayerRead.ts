@@ -30,7 +30,7 @@ export async function selectedClubBindings(rows: Identity[]) {
   const ids = [...new Set(rows.flatMap(p => selectedEaPlayer(p)?.club?.eaId ?? []))]
   if (!ids.length) return new Map<string, NonNullable<DatabasePlayer['club']>>()
   const args={ where: { eaImportVisibility: 'PUBLIC', externalId: { in: ids } }, include: { league: true } } as const
-  const joined=await relationalReadClient()
+  const joined=await relationalReadClient(ids.length)
   const clubs = joined ? await joined.club.findMany({...args,relationLoadStrategy:'join'}) : await prisma.club.findMany(args)
   const matches = new Map<string, NonNullable<DatabasePlayer['club']>>()
   const duplicates = new Set<string>()

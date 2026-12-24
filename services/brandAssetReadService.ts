@@ -82,7 +82,7 @@ async function readBrandAssets(input:BrandInput): Promise<BrandAssetMaps> {
       },
     },
   } satisfies Prisma.BrandAssetIdentityFindManyArgs
-  const joined=registryClubs.length||registryLeagues.length ? await relationalReadClient() : undefined
+  const joined=registryClubs.length||registryLeagues.length ? await relationalReadClient(registryClubs.length+registryLeagues.length) : undefined
   const identities = registryClubs.length||registryLeagues.length ? joined ? await joined.brandAssetIdentity.findMany({...args,relationLoadStrategy:'join'}) : await prisma.brandAssetIdentity.findMany(args) : []
 
   const clubs = new Map<string, AssetReference>()
