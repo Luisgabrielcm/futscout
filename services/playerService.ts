@@ -661,7 +661,11 @@ export async function getLeagues() {
   }))
 }
 
-export async function getPlayerSearchOptions(context: ClubCatalogueContext) {
+const pendingSearchOptions=concurrentCatalogueReads<ClubCatalogueContext,Awaited<ReturnType<typeof readPlayerSearchOptions>>>(2)
+export function getPlayerSearchOptions(context: ClubCatalogueContext) {
+  return pendingSearchOptions(context,()=>readPlayerSearchOptions(context))
+}
+async function readPlayerSearchOptions(context: ClubCatalogueContext) {
   const membership = await getClubMembershipIndex(context)
   const clubs = await readCatalogueQuery(() => prisma.club.findMany({
     where: { id: { in: [...membership.keys()] }, eaImportVisibility: "PUBLIC" },

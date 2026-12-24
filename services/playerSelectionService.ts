@@ -28,6 +28,8 @@ import { zeroGameFreeAgentEconomics } from "../lib/publicEconomicOverlay"
 import { confirmedEconomicFreeAgent } from "../lib/publicEconomicOverlay"
 import { realGameEconomicReference } from "../lib/realEconomicGameFallback"
 import type { ComparisonContext } from "../lib/comparisonNavigation"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
+const selectedReads=concurrentCatalogueReads<string,SelectedPlayer[]>(128)
 
 export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT = FAVORITES_LIMIT, locale: "pt" | "en" = "pt"): Promise<SelectedPlayer[]> {
   return readCatalogueQuery(() => readSelectedPlayers(input,limit,locale))
@@ -51,11 +53,26 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
   })
   if (!rows.length) return []
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
-  const [selectedClubs, joint] = await Promise.all([
+  const [selectedClubs, joint, statistics, fc27] = await Promise.all([
     selectedClubBindings(rows),
     jointReadConfiguration(globalThis.process?.env)
       ? (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(row => row.externalId))
       : Promise.resolve(new Map()),
+    (async()=>{
+      const result=new Map<string,import('../lib/publicSeasonStatistics').PublicSeasonStatistic[]>()
+      if(includeStatistics){
+        const {projectPlayerRealStatistics}=await import('./realStatisticsRead.server')
+        const {publicSeasonStatistics}=await import('../lib/publicSeasonStatistics')
+        for(const [id,values]of await projectPlayerRealStatistics(rows))result.set(id,publicSeasonStatistics(values))
+      }
+      return result
+    })(),
+    (async()=>{
+      if(!fc27PublicationReady(FC27_POLICY))return new Map<string,CareerEconomicView>()
+      const {withPrismaReadOnly}=await import('../lib/prismaReadOnly')
+      const {readFC27EconomicBatch}=await import('./fc27EconomicRead.server')
+      return withPrismaReadOnly(prisma,tx=>readFC27EconomicBatch(tx,rows.map(row=>row.id),'GAME'))
+    })(),
   ])
   const jointClubs = [...joint.values()].flatMap(selection => {
     const club = selection.views.game?.playingClub as import("../lib/jointTransferContexts").BoundClub | undefined
@@ -70,20 +87,7 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
   ])
-  const statistics = new Map<string, import('../lib/publicSeasonStatistics').PublicSeasonStatistic[]>()
-  if(includeStatistics){
-    const {projectPlayerRealStatistics}=await import('./realStatisticsRead.server')
-    const {publicSeasonStatistics}=await import('../lib/publicSeasonStatistics')
-    const projected=await projectPlayerRealStatistics(rows)
-    for(const [id,values]of projected)statistics.set(id,publicSeasonStatistics(values))
-  }
   const bySlug = new Map(rows.map((row) => [row.slug, row]))
-  let fc27 = new Map<string, CareerEconomicView>()
-  if (fc27PublicationReady(FC27_POLICY)) {
-    const { withPrismaReadOnly } = await import("../lib/prismaReadOnly")
-    const { readFC27EconomicBatch } = await import("./fc27EconomicRead.server")
-    fc27 = await withPrismaReadOnly(prisma, tx => readFC27EconomicBatch(tx, rows.map(row => row.id), "GAME"))
-  }
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)
     if (!row) return []
@@ -154,6 +158,11 @@ export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en",
 }
 
 export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
+  const normalized=normalizePlayerSlugs(slugs,limit)
+  return selectedReads(JSON.stringify([normalized,limit,locale,context,includeStatistics]),()=>readContextualSelectedPlayers(normalized,limit,locale,context,includeStatistics))
+}
+
+async function readContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics: boolean): Promise<SelectedPlayer[]> {
   const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale, includeStatistics && context === "REAL"))
   if (context === "GAME" || !game.length) return game
   const { getPlayers } = await import("./playerService")

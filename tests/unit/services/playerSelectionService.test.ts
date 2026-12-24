@@ -80,6 +80,16 @@ test("selection service avoids DB calls for an empty or invalid selection", asyn
   assert.equal(f.reads.length, 0)
 })
 
+test('identical concurrent contextual selections share work, while completed reads remain fresh',async()=>{
+  const f=fixture()
+  await Promise.all(Array.from({length:8},()=>f.service.getContextualSelectedPlayers(['a','b'],2,'pt','GAME')))
+  assert.equal(f.reads.length,1)
+  await f.service.getContextualSelectedPlayers(['a','b'],2,'pt','GAME')
+  assert.equal(f.reads.length,2)
+  await f.service.getContextualSelectedPlayers(['a','b'],2,'en','GAME')
+  assert.equal(f.reads.length,3)
+})
+
 test("unknown slug is omitted without fabricating a player or filling missing attributes", async () => {
   const f = fixture()
   const result = await f.service.getSelectedPlayers(["missing", "a"], 2)

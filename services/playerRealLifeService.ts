@@ -5,6 +5,7 @@ import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 
 import { cache } from "react"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { prisma } from "../lib/prisma"
 import type { PlayerRealLifeProfile } from "../types/playerRealLife"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
@@ -12,7 +13,9 @@ import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/e
 import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 
 // Share the profile read between the page and generateMetadata for one render.
-export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<PlayerRealLifeProfile | null> => {
+const pendingProfiles=concurrentCatalogueReads<string,PlayerRealLifeProfile|null>(64)
+export const getPlayerRealLifeBySlug = cache((slug:string)=>pendingProfiles(slug,()=>readRealLifeProfile(slug)))
+async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile | null> {
   const player = await prisma.player.findUnique({
     where: { slug },
     select: {
@@ -117,4 +120,4 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     approvedCurrentClub: realClub ? { ...realClub, eaId: realClub.externalId, asset: assets.clubs.get(realClub.id) ?? null,
       league: { ...realClub.league, asset: assets.leagues.get(realClub.league.id) ?? null } } : null,
   }
-})
+}
