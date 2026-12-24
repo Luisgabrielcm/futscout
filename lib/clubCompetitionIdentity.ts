@@ -2,7 +2,7 @@ import bindings from "./data/clubCompetitionIdentities.json"
 import { competitionHash } from "./clubCompetitionIntegrity"
 
 export type CompetitionIdentity = typeof bindings[number] & { sourceParticipants?: readonly { providerTeamId: number; country: string; national: boolean }[]; allowCurrentAfterSeasonEnd?: boolean }
-const supersededIdentityIds = new Set(["api-football-88-2026-real-v1", "api-football-141-2026-real-v1", "api-football-42-2026-real-v1", "api-football-80-2026-real-v1", "api-football-179-2026-real-v1", "api-football-218-2026-real-v1"])
+const supersededIdentityIds = new Set(["api-football-323-2026-real-v1", "api-football-307-2026-real-v1", "api-football-88-2026-real-v1", "api-football-141-2026-real-v1", "api-football-42-2026-real-v1", "api-football-80-2026-real-v1", "api-football-179-2026-real-v1", "api-football-218-2026-real-v1"])
 export type IdentityClub = { id: string; slug: string; apiFootballId: number | null; leagueId?: string; externalId?: string | null }
 export function approvedCompetitionIdentity(leagueId: string, providerLeagueId: number, season: number, historicalId?: string): CompetitionIdentity | null {
   const matches = bindings.filter(row => row.leagueId === leagueId && row.providerLeagueId === providerLeagueId && row.season === season && row.domain === "REAL_COMPETITION_SEASON" && (historicalId ? row.id === historicalId : !supersededIdentityIds.has(row.id)))
