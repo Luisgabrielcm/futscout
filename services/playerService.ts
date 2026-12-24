@@ -82,7 +82,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
     const membership = context === "GAME" ? displayedGameMembership(selection.payload, selection.views.game) : selection.payload.jointTransfer.real
     return membership?.club ? [membership.club] : []
   })
-  const [assets, manual, research, native] = await Promise.all([getBrandAssetsForEntities({
+  const [assets, manual, research, native, fc27] = await Promise.all([getBrandAssetsForEntities({
     context,
     clubIds: [...approvedClubs.map(([, club]) => club.id), ...databasePlayers.flatMap(player => player.club?.id ? [player.club.id] : []), ...jointClubs.map(club => club.id)],
     leagueIds: [...approvedClubs.map(([, club]) => club.league.id), ...databasePlayers.flatMap(player => player.club?.league.id ? [player.club.league.id] : []),
@@ -91,12 +91,11 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
     withWage ? readManualEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
     withWage ? readResearchEconomics(databasePlayers.map(player => player.id)) : Promise.resolve(new Map()),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
+    withWage && fc27PublicationReady(FC27_POLICY)
+      ? import("./fc27EconomicRead.server").then(({readPublishedFC27EconomicBatch}) =>
+        readPublishedFC27EconomicBatch(prisma, databasePlayers.map(p => p.id), context))
+      : Promise.resolve(new Map<string, CareerEconomicView>()),
   ])
-  let fc27 = new Map<string, CareerEconomicView>()
-  if (withWage && fc27PublicationReady(FC27_POLICY)) {
-    const { readPublishedFC27EconomicBatch } = await import("./fc27EconomicRead.server")
-    fc27 = await readPublishedFC27EconomicBatch(prisma, databasePlayers.map(p => p.id), context)
-  }
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
   return databasePlayers.map(databasePlayer => {
     const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null

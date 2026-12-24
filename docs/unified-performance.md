@@ -23,6 +23,9 @@ provider identity and birth date; transfer aggregation remains unchanged.
 - Real profile alternatives request the shared reference projection without
   loading season statistics a second time. Only the statistical comparison opts
   into that relation; the profile retains its own complete statistical section.
+- Card batches start their independent published Career economic read alongside
+  assets and manual/research economics, avoiding an extra serial network phase
+  while preserving source precedence and the bounded pool.
 - Resolve published Game brand references before querying the mutable registry:
   those exact references already superseded registry results. Real still reads
   its own registry; unknown/blocked references retain the original policy.

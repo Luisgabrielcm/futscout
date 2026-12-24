@@ -38,3 +38,27 @@ test('membership-sensitive and Real searches retain the complete authenticated m
   assert.equal(f.events[0],'directory',JSON.stringify(params));assert.equal(f.scopes.length,0)
  }
 })
+
+test('featured cards start independent published economics before brand assets finish, preserving identity',async()=>{
+ const player=catalogPlayer();let releaseAssets!:()=>void,started!:()=>void,calls=0
+ const assetsPending=new Promise<void>(resolve=>{releaseAssets=resolve})
+ const economicsStarted=new Promise<void>(resolve=>{started=resolve})
+ const service=loadCatalogModule<typeof import('../../../services/playerService')>('services/playerService.ts',{
+  'server-only':{},'../lib/prisma':{prisma:{$queryRaw:async()=>++calls===1?[{ids:[player.id]}]:[],player:{findMany:async()=>[player]}}},
+  '../mappers/mapDatabasePlayer':mapper,'../lib/playerCatalogOrder':order,'../lib/jointTransferCatalog':jointCatalog,
+  '../lib/selectedEaCatalog.server':{selectedEaCatalog:()=>null,selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined},
+  '../lib/jointTransferContexts':{jointReadConfiguration:()=>null},
+  '../lib/futscoutPotential/catalog':{featuredPlayerIdsSql:()=>Prisma.sql`SELECT ids FROM fixture`,potentialPageSql:()=>Prisma.sql`SELECT id FROM fixture`},
+  '../lib/fc27Economics':{FC27_POLICY:fc27ReleaseGate(true),fc27PublicationReady:()=>true},
+  '../lib/fc27PublicProjection':{projectFC27PublicEconomics:()=>({cells:{}})},
+  './fc27EconomicRead.server':{readPublishedFC27EconomicBatch:async(_db:unknown,ids:string[],context:string)=>{
+    assert.equal(context,'GAME');assert(ids.includes(player.id));started();return new Map()
+  }},
+  './brandAssetReadService':{getBrandAssetsForEntities:async()=>{await assetsPending;return{clubs:new Map(),leagues:new Map()}}},
+ })
+ const pending=service.getFeaturedPlayers('pt')
+ let timer:ReturnType<typeof setTimeout>|undefined
+ try{await Promise.race([economicsStarted,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SERIAL_ECONOMIC_READ')),1000)})])}
+ finally{if(timer)clearTimeout(timer);releaseAssets()}
+ const rows=await pending;assert.equal(rows[0].id,player.id);assert.equal(rows[0].name,player.name)
+})
