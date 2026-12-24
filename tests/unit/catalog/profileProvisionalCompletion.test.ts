@@ -24,7 +24,7 @@ test('2145 calculated goalkeeper results are identity bound and remain unconfirm
  const counts={Controlled:0,Lengthy:0,Explosive:0};assert.equal(goalkeepers.players.length,2145);assert.equal(new Set(goalkeepers.players.map(r=>r[0])).size,2145)
  for(const row of goalkeepers.players){const p=nativeProfile(String(row[0]))!;assert(p.goalkeeperGeneralAttributes);const result=accelerate1199(p)!;counts[result.kind]++;assert.equal(result.goalkeeper,true);assert.equal(result.provenance,'FUTSCOUT_CALCULATED_NOT_NATIVE');assert.equal(result.nativeCareerApplicability,'UNKNOWN')}
  assert.deepEqual(counts,{Controlled:1872,Lengthy:273,Explosive:0})
- for(const [file,hash]of Object.entries({'lib/accelerate1199.json':'057ceffe923624cbb8c58d857fd3a605594c49f9bd71127ee116d372365e58c9','lib/bodyTypes1199.json':'bef177f9e25495cba25299dfdf0d4968058926ada8c54504480e95725250c4d8'}))assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash)
+ for(const [file,hash]of Object.entries({'lib/accelerate1199.json':'47e718fa1972e0b26031e2e99a23dff63f00a434356c447be2959a4eab484f3d','lib/bodyTypes1199.json':'bef177f9e25495cba25299dfdf0d4968058926ada8c54504480e95725250c4d8'}))assert.equal(createHash('sha256').update(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')).digest('hex'),hash)
 })
 test('PT/EN identify provisional Body Type and calculated AcceleRATE without technical copy in the header',()=>{
  for(const locale of ['pt','en'] as const){const p={transferContext:'GAME',nativeGameProfile:nativeProfile('232278')} as Player;const h=renderToStaticMarkup(createElement(Quick,{locale,player:p}));assert(h.includes(locale==='pt'?'Único · provisório':'Unique · provisional'));assert.doesNotMatch(h,/fifacm|dicionário validado|validated dictionary/);
