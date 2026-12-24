@@ -31,8 +31,8 @@ export async function validateTrophyMembers(db:Db,bundle:TrophyBundle,publicIds:
 async function validateTrophySource(db:Db,bundle:TrophyBundle){
   if(bundle.source.kind==='SEASON'){
     const source=bundle.source.plan
-    const row=(await db.query('SELECT p.manifest,c."publicationId",m."publicationId" primary FROM "ClubRealSeasonPublication" p JOIN "ClubRealSeasonCurrent" c ON c."publicationId"=p.id JOIN "ClubCompetitionPublication" b ON b.id=p.manifest->>\'primaryPublicationId\' JOIN "ClubCompetitionCurrent" m ON m."leagueId"=b."leagueId" WHERE p.id=$1 FOR SHARE OF p,c,m',['crsp-'+source.contentHash])).rows[0]
-    if(!row||row.primary!==source.primaryPublicationId||competitionHash(row.manifest)!==competitionHash(source))throw Error('TROPHY_SELECTED_CUP_SOURCE_CHANGED')
+    const row=(await db.query('SELECT p.manifest,c."publicationId",m."publicationId" "primaryPublication" FROM "ClubRealSeasonPublication" p JOIN "ClubRealSeasonCurrent" c ON c."publicationId"=p.id JOIN "ClubCompetitionPublication" b ON b.id=(p.manifest->>\'primaryPublicationId\') JOIN "ClubCompetitionCurrent" m ON m."leagueId"=b."leagueId" WHERE p.id=$1 FOR SHARE OF p,c,m',['crsp-'+source.contentHash])).rows[0]
+    if(!row||row.primaryPublication!==source.primaryPublicationId||competitionHash(row.manifest)!==competitionHash(source))throw Error('TROPHY_SELECTED_CUP_SOURCE_CHANGED')
     return
   }
   if(bundle.source.kind!=='COMPETITION')return
