@@ -1,3 +1,4 @@
+import {nacionalFinalIdentity} from './clubDimayorAuthority'
 import { realTeamProviderId } from './clubRealTeamIdentity'
 import currentBindings from "./data/clubCompetitionIdentities.json"
 import historicalBindings from "./data/clubHistoricalCompetitionIdentities.json"
@@ -44,7 +45,7 @@ export function competitionIdentityByRef(ref?: { id: string; hash: string } | nu
 export function realCompetitionLeagueForClub(clubId: string, providerTeamId: number, catalogLeagueId: string, now = new Date()) {
   const day = now.toISOString().slice(0,10)
   // The newly reviewed Brazilian final routes after season end; the selected reader still proves finality.
-  const candidates = bindings.filter(binding => !supersededIdentityIds.has(binding.id) && binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true) || binding.providerLeagueId === 71 && binding.season === 2026 && binding.leagueId === 'real-competition-api-football-71' || binding.id === jamshedpurFinalIdentity) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId && row.expectedCatalogLeagueId === catalogLeagueId))
+  const candidates = bindings.filter(binding => !supersededIdentityIds.has(binding.id) && binding.seasonStart <= day && (day <= binding.seasonEnd || ('allowCurrentAfterSeasonEnd' in binding && binding.allowCurrentAfterSeasonEnd === true) || binding.providerLeagueId === 71 && binding.season === 2026 && binding.leagueId === 'real-competition-api-football-71' || (binding.id === jamshedpurFinalIdentity || binding.id===nacionalFinalIdentity)) && binding.members.some(row => row.clubId === clubId && row.providerTeamId === providerTeamId && row.expectedCatalogLeagueId === catalogLeagueId))
   const latest = candidates.length ? Math.max(...candidates.map(binding => binding.season)) : null
   const current = candidates.filter(binding => binding.season === latest)
   if (current.length > 1) throw Error("COMPETITION_CLUB_SEASON_AMBIGUOUS")

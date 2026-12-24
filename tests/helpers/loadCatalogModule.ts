@@ -141,6 +141,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/generated/prisma/client')) return { Prisma }
     if (name.endsWith('/prismaReadOnly')) return catalogueReadOnly
     if (name.endsWith('/concurrentCatalogueReads')) return catalogueConcurrency
     if (name.endsWith('/fc27CareerTraits')) return careerTraits

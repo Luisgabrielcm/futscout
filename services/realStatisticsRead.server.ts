@@ -2,19 +2,35 @@ import 'server-only'
 import { cache } from 'react'
 import { createHash } from 'node:crypto'
 import { prisma } from '../lib/prisma'
+import { Prisma } from '../app/generated/prisma/client'
+import { concurrentCatalogueReads } from '../lib/concurrentCatalogueReads'
 import { projectRealStatistics, type RealStatisticRow, type RealStatisticView } from '../lib/realStatistics'
 import { verifyRealStatisticEvidence } from '../lib/realStatisticDigest.server'
 import { REAL_STAT_METRICS } from '../lib/realStatisticComparison'
 import { cachedRealStatistics, mergeRealStatisticObservations } from '../lib/realStatisticCache'
 
 type SourcePlayer={id:string;apiFootballId?:number|null;dateOfBirth?:Date|null;realLifeStats:RealStatisticRow[]}
+const rosterReads=concurrentCatalogueReads<string,{players:unknown[];fetchedAt:Date}[]>(64)
+/** Filter before transport: never download other players' roster payloads. No TTL
+ * result cache: a completed request cannot hide a provider refresh or rollback. */
+async function readRosterEntries(pairs:{apiTeamId:number;season:number}[],ids:number[]) {
+  const teams=[...pairs].sort((a,b)=>a.apiTeamId-b.apiTeamId||a.season-b.season)
+  const players=[...new Set(ids)].sort((a,b)=>a-b).map(String)
+  return rosterReads(JSON.stringify([teams,players]),()=>prisma.$queryRaw<{players:unknown[];fetchedAt:Date}[]>(Prisma.sql`
+    SELECT c."fetchedAt", jsonb_agg(entry.value) AS players
+    FROM "ApiFootballTeamRosterCache" c
+    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(c.players)='array' THEN c.players ELSE '[]'::jsonb END) entry(value)
+    WHERE (${Prisma.join(teams.map(pair=>Prisma.sql`(c."apiTeamId"=${pair.apiTeamId} AND c.season=${pair.season})`),' OR ')})
+      AND entry.value->'player'->>'id'=ANY(${players}::text[])
+    GROUP BY c.id,c."fetchedAt"`))
+}
 /** No network access. Cache reads use the existing team/season unique index and are bounded. */
 export async function projectPlayerRealStatistics(players:readonly SourcePlayer[]):Promise<Map<string,RealStatisticView[]>> {
   if(players.length>24)throw Error('REAL_STATISTIC_BATCH_LIMIT')
   const pairs=new Map<string,{apiTeamId:number;season:number}>()
   for(const player of players)if(player.apiFootballId&&player.dateOfBirth)for(const row of player.realLifeStats??[])if(row.apiTeamId!=null)pairs.set(row.apiTeamId+':'+row.season,{apiTeamId:row.apiTeamId,season:row.season})
   let caches:{players:unknown;fetchedAt:Date}[]=[]
-  if(pairs.size&&pairs.size<=128)try{caches=await prisma.apiFootballTeamRosterCache.findMany({where:{OR:[...pairs.values()]},select:{players:true,fetchedAt:true}})}catch{console.warn('REAL_STATISTIC_CACHE_READ_UNAVAILABLE')}
+  if(pairs.size&&pairs.size<=128)try{caches=await readRosterEntries([...pairs.values()],players.flatMap(p=>p.apiFootballId&&p.dateOfBirth?[p.apiFootballId]:[]))}catch{console.warn('REAL_STATISTIC_CACHE_READ_UNAVAILABLE')}
   return new Map(players.map(player=>{
     const base=projectRealStatistics((player.realLifeStats??[]).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)})))
     const observations:RealStatisticView[]=[]

@@ -1,0 +1,33 @@
+[
+  {
+    "version": 1,
+    "kind": "GAME_ONLY_NO_REAL_COMPETITION",
+    "clubId": "1cf11f0f-60fe-483c-ae2e-5be8c64bc4f5",
+    "eaClubId": "132681",
+    "slug": "united-tigers-sc-132681",
+    "expectedCatalogApiFootballId": null,
+    "edition": "FC27",
+    "build": "1202",
+    "reviewedClassification": "IDENTIDADE GENÉRICA DO JOGO",
+    "reviewedRoster": "FICTÍCIO DOCUMENTADO",
+    "nativeExportHash": "068e21bd7adff40fdc2f4b7f15dd892aad3e97f1c46db8421bb574f2818f60a5",
+    "gameCrestHash": "36a4c04a8742bc5a2490a8b7c2ecb21c105c9d1d1be60019c5cbb1c2089a9589",
+    "reviewedRowHash": "577b8861f1fc3a0088000cb8269973bb763b1c4309d9dc5a4822738d0c8b1a06",
+    "nativeTeamId": 132681,
+    "nativeLeagueId": 2149,
+    "nativeRosterCount": 18,
+    "otherInterKashiEaId": "131461",
+    "references": [
+      "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
+      "https://www.ea.com/pt-br/games/ea-sports-fc/news/fc-27-authenticity",
+      "https://www.ndtvprofit.com/sports/isl-in-ea-sports-fc-27-new-four-year-deal-signed-east-bengal-to-miss-official-licensing-12066355/amp/1"
+    ],
+    "independentReferences": [
+      "https://www.fifacm.com/27/team/132681/united-tigers-sc",
+      "https://fcscoutdb.com/clubs/united-tigers-sc"
+    ],
+    "doesNotAssignRealProviderId": true,
+    "nativeRosterVersion": "1202",
+    "nativeRosterHash": "970513498cafc50334ca33ac6932bb045812c9f0406b01b942ed5c9f82e4fdc1"
+  }
+]

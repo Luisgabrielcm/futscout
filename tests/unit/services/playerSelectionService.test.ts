@@ -80,6 +80,40 @@ test("selection service avoids DB calls for an empty or invalid selection", asyn
   assert.equal(f.reads.length, 0)
 })
 
+test('identical concurrent contextual selections share work, while completed reads remain fresh',async()=>{
+  const f=fixture()
+  await Promise.all(Array.from({length:8},()=>f.service.getContextualSelectedPlayers(['a','b'],2,'pt','GAME')))
+  assert.equal(f.reads.length,1)
+  await f.service.getContextualSelectedPlayers(['a','b'],2,'pt','GAME')
+  assert.equal(f.reads.length,2)
+  await f.service.getContextualSelectedPlayers(['a','b'],2,'en','GAME')
+  assert.equal(f.reads.length,3)
+})
+
+test('Real projection starts before the independent Game economic read completes',async()=>{
+  let release:()=>void=()=>{},realStarted=false
+  const ready=new Promise<void>(resolve=>{release=resolve})
+  const f=fixture(true,{
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{await ready;return new Map()}},
+    './playerService':{getPlayers:async()=>{realStarted=true;release();return{players:[]}}},
+  })
+  let timer:ReturnType<typeof setTimeout>|undefined
+  try{
+    await Promise.race([f.service.getContextualSelectedPlayers(['a','b'],2,'pt','REAL'),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SERIAL_CONTEXT_PROJECTIONS')),2000)})])
+    assert(realStarted)
+  }finally{release();clearTimeout(timer)}
+})
+
+test('Game retains its established asset/economic acquisition order without statistical fan-out',async()=>{
+  let assetsRead=false
+  const f=fixture(true,{
+    './brandAssetReadService':{getBrandAssetsForEntities:async()=>{assetsRead=true;return{clubs:new Map(),leagues:new Map()}}},
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{assert(assetsRead);return new Map()}},
+  })
+  await f.service.getComparisonPlayers(['a','b'],'pt','GAME')
+  assert(assetsRead);assert.equal(f.reads[0].select?.realLifeStats,undefined)
+})
+
 test("unknown slug is omitted without fabricating a player or filling missing attributes", async () => {
   const f = fixture()
   const result = await f.service.getSelectedPlayers(["missing", "a"], 2)

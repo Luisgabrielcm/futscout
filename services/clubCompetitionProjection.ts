@@ -93,7 +93,7 @@ async function loadProjection(tx: Prisma.TransactionClient, publicationId: strin
     tx.leagueStandingsSnapshot.findUnique({ where: { id: plan.standingsId } }),
     tx.clubFixtureSnapshot.findUnique({ where: { id: member.fixturesId } }),
   ])
-  if (!standing?.publishedAt || !fixture?.publishedAt || standing.provider !== "API_FOOTBALL" || fixture.provider !== "API_FOOTBALL" ||
+  if (!standing?.publishedAt || !fixture?.publishedAt || standing.provider !== (plan.standingsAuthority?.kind==='DIMAYOR_239_2026_FINAL_V1'?'DIMAYOR':'API_FOOTBALL') || fixture.provider !== "API_FOOTBALL" ||
       standing.leagueId !== leagueId || fixture.clubId !== clubId || standing.providerLeagueId !== plan.providerLeagueId || fixture.providerLeagueId !== plan.providerLeagueId ||
       standing.season !== plan.season || fixture.season !== plan.season || fixture.providerTeamId !== providerTeamId ||
       standing.contentHash !== plan.standingsHash || fixture.contentHash !== member.fixtureHash ||

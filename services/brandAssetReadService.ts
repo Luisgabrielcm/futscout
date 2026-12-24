@@ -7,28 +7,45 @@ import { PUNJAB_SOURCE } from "../lib/punjabBrandSource"
 import { officialGameClubAsset } from "../lib/officialGameVisuals"
 import { publishedGameBrand } from "../lib/sharedCatalogueVisuals"
 import { gameLeagueAlternative } from "../lib/gameLeagueAlternatives"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 
 export type BrandAssetMaps = Readonly<{
   clubs: ReadonlyMap<string, AssetReference>
   leagues: ReadonlyMap<string, AssetReference>
 }>
 
-export async function getBrandAssetsForEntities(input: Readonly<{
+type BrandInput=Readonly<{
   clubIds?: readonly string[]
   leagueIds?: readonly string[]
   context?: "GAME" | "REAL"
-}>): Promise<BrandAssetMaps> {
+}>
+const pendingBrandReads=concurrentCatalogueReads<string,BrandAssetMaps>(128)
+export function getBrandAssetsForEntities(input:BrandInput):Promise<BrandAssetMaps>{
+  const normalized={...input,clubIds:[...new Set(input.clubIds??[])].sort(),leagueIds:[...new Set(input.leagueIds??[])].sort()}
+  return pendingBrandReads(JSON.stringify([normalized.context,normalized.clubIds,normalized.leagueIds]),()=>readBrandAssets(normalized))
+}
+async function readBrandAssets(input:BrandInput): Promise<BrandAssetMaps> {
   const clubIds = [...new Set(input.clubIds ?? [])]
   const leagueIds = [...new Set(input.leagueIds ?? [])]
   if (!clubIds.length && !leagueIds.length) return { clubs: new Map(), leagues: new Map() }
 
-  const identities = await prisma.brandAssetIdentity.findMany({
+  // Published Game artwork already has precedence over registry rows below.
+  // Resolve it first, avoiding a redundant DB round trip on every card/page.
+  const publishedClubs = new Map<string, AssetReference>()
+  const publishedLeagues = new Map<string, AssetReference>()
+  if (input.context === 'GAME') {
+    for (const id of clubIds) { const asset=publishedGameBrand('club',id); if(asset)publishedClubs.set(id,asset) }
+    for (const id of leagueIds) { const asset=publishedGameBrand('league',id); if(asset)publishedLeagues.set(id,asset) }
+  }
+  const registryClubs=clubIds.filter(id=>!publishedClubs.has(id))
+  const registryLeagues=leagueIds.filter(id=>!publishedLeagues.has(id))
+  const identities = registryClubs.length||registryLeagues.length ? await prisma.brandAssetIdentity.findMany({
     where: {
       AND: [{ OR: [{ status: "VERIFIED" }, { entityType: "LEAGUE", entityId: { in: OFFICIAL_LEAGUE_SOURCES.map(source => source.entityId) } },
         { entityType: "CLUB", entityId: PUNJAB_SOURCE.entityId, provider: PUNJAB_SOURCE.provider }] }],
       OR: [
-        ...(clubIds.length ? [{ entityType: "CLUB" as const, entityId: { in: clubIds } }] : []),
-        ...(leagueIds.length ? [{ entityType: "LEAGUE" as const, entityId: { in: leagueIds } }] : []),
+        ...(registryClubs.length ? [{ entityType: "CLUB" as const, entityId: { in: registryClubs } }] : []),
+        ...(registryLeagues.length ? [{ entityType: "LEAGUE" as const, entityId: { in: registryLeagues } }] : []),
       ],
     },
     select: {
@@ -62,7 +79,7 @@ export async function getBrandAssetsForEntities(input: Readonly<{
         },
       },
     },
-  })
+  }) : []
 
   const clubs = new Map<string, AssetReference>()
   const leagues = new Map<string, AssetReference>()
@@ -108,7 +125,7 @@ export async function getBrandAssetsForEntities(input: Readonly<{
   if(input.context === 'GAME'){
     for(const [kind, ids, target] of [['club',clubIds,clubs],['league',leagueIds,leagues]] as const){
       for(const id of ids){
-        const published = publishedGameBrand(kind,id)
+        const published = (kind==='club'?publishedClubs:publishedLeagues).get(id)
         if (published) {
           target.set(id, published)
           continue
