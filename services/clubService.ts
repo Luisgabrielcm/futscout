@@ -3,6 +3,7 @@ import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
 import { cache } from "react"
+import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { prisma } from "../lib/prisma"
 import { Prisma } from "../app/generated/prisma/client"
 import { directoryPagination, parseDirectoryParams, type DirectoryInput } from "../lib/directoryCatalogParams"
@@ -23,8 +24,10 @@ const clubSelect = {
   league: { select: { id: true, name: true, slug: true } },
 } satisfies Prisma.ClubSelect
 
+const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
 export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
-  return readCatalogueQuery(() => readClubs(input, careerDirectory, gameLeaguePage))
+  const params=parseDirectoryParams(input)
+  return pendingClubPages(JSON.stringify([params,careerDirectory,gameLeaguePage]),()=>readCatalogueQuery(() => readClubs(params, careerDirectory, gameLeaguePage)))
 }
 
 async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLeaguePage: boolean) {
