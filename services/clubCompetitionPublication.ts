@@ -30,7 +30,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     const identity = await db.query('SELECT "providerEntityId" FROM "BrandAssetIdentity" WHERE "entityType"=\'LEAGUE\' AND "entityId"=$1 AND provider=\'api-football\' AND status=\'VERIFIED\' FOR SHARE', [p.leagueId])
     if (league.rows[0]?.country !== p.leagueCountry || identity.rowCount !== 1 || identity.rows[0].providerEntityId !== String(p.providerLeagueId)) throw Error("COMPETITION_LEAGUE_BINDING_CHANGED")
     const clubs = await db.query('SELECT id,slug,"externalId","apiFootballId","leagueId","eaImportVisibility" FROM "Club" WHERE id=ANY($1::text[]) ORDER BY id FOR SHARE', [p.clubs.map(c => c.id)])
-    if (clubs.rowCount !== p.clubs.length || p.clubs.some(c => !clubs.rows.some(r => r.id === c.id && r.slug === c.slug && r.apiFootballId === c.apiFootballId && (binding ? sameCompetitionClub(binding, r) : r.leagueId === p.leagueId) && r.eaImportVisibility === "PUBLIC"))) throw Error("COMPETITION_CLUB_BINDING_CHANGED")
+    if (clubs.rowCount !== p.clubs.length || p.clubs.some(c => !clubs.rows.some(r => r.id === c.id && r.slug === c.slug && (binding ? sameCompetitionClub(binding, r) && binding.members.some(m => m.clubId === r.id && m.providerTeamId === c.apiFootballId) : r.apiFootballId === c.apiFootballId && r.leagueId === p.leagueId) && r.eaImportVisibility === "PUBLIC"))) throw Error("COMPETITION_CLUB_BINDING_CHANGED")
     if (options.gatewayTransaction) await db.query('LOCK TABLE "ClubRealSeasonCurrent" IN SHARE ROW EXCLUSIVE MODE')
     const head = await db.query('SELECT "publicationId",revision FROM "ClubCompetitionCurrent" WHERE "leagueId"=$1 FOR UPDATE', [p.leagueId])
     const current = head.rows[0]?.publicationId ?? null

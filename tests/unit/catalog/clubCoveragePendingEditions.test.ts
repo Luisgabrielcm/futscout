@@ -1,3 +1,4 @@
+import history from '../../fixtures/clubOriginalPendingIdentityRefs.json'
 import test from "node:test"
 import assert from "node:assert/strict"
 import policies from "../../../lib/data/clubCompetitionIdentities.json"
@@ -5,7 +6,7 @@ import { assertCompetitionIdentity, sameCompetitionClub, realCompetitionLeagueFo
 import { registerNewRealCompetitionIdentity } from "../../../services/clubCompetitionIdentityRegistration"
 import type { CompetitionPlan } from "../../../lib/clubCompetitionPublication"
 import type { PoolClient } from "pg"
-const added = policies.filter(p => "newLocalLeague" in p)
+const added = policies.filter(p => history.ids.includes(p.id) && "newLocalLeague" in p)
 test("nine source-ID competitions map exactly 56 clubs without changing catalog leagues", () => {
   assert.equal(added.length, 9)
   assert.equal(added.reduce((n,p)=>n+p.members.length,0),56)

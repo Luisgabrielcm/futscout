@@ -15,7 +15,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
     try {
       if (previewFingerprint) {
         const allowed = ['clubRenewalPreflight','runtimeProof','observeClubSnapshot','admitClubSnapshot','clubSnapshotPublish',
-          'clubSnapshotRollback','claim','owns','step','finish']
+          'clubSnapshotRollback','claim','owns','step','finish','fence','reconcile']
         if (!allowed.includes(op)) throw Error('CLUB_PREVIEW_OPERATION_FORBIDDEN')
         const {rows:[identity]} = await db.query(
           'SELECT (pg_control_system()).system_identifier::text cluster, oid::text FROM pg_database WHERE datname=current_database()',

@@ -1,3 +1,4 @@
+import {clubRealUnavailableText} from '../../../../lib/clubRealAvailability'
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
@@ -74,8 +75,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <SquadList locale={locale} players={roster.players} catalog={playerCatalogQuery({ ...filters, currentClub: club.id })} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
-    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/><ClubSelectedCompetition locale={locale} competition={selected} teamId={club.apiFootballId??0}/></section>}
-    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={club.apiFootballId??0}/></section>}
+    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale)}</p>}</section>}
+    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale)}</p>}</section>}
     {!overview && !roster && tab !== "standings" && tab !== "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
   </main>
 }

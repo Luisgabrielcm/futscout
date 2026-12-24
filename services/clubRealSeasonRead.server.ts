@@ -1,3 +1,4 @@
+import {realTeamProviderId,hasRealTeamAdmission} from '../lib/clubRealTeamIdentity';
 import 'server-only';
 import { prisma } from '../lib/prisma';
 import { realCompetitionLeagueForClub } from '../lib/clubCompetitionIdentity';
@@ -7,13 +8,17 @@ import { readClubRealSeason } from './clubRealSeasonProjection';
 import type { VerifiedClubCompetition } from '../lib/clubRealSeason';
 /** Only persisted, identity-checked snapshots. Neither this reader nor rendering imports an API collector. */
 export async function getClubRealCompetitions(leagueId: string, clubId: string, apiTeamId: number | null) {
-    if (!apiTeamId)
+    if (!apiTeamId && !hasRealTeamAdmission(clubId))
         return { primary: null, competitions: [] as VerifiedClubCompetition[] };
     try {
         const result = await prisma.$transaction(async (tx) => {
-            const realLeagueId = realCompetitionLeagueForClub(clubId, apiTeamId, leagueId);
+            const catalogueClub = await tx.club.findUnique({where:{id:clubId},select:{id:true,slug:true,externalId:true,apiFootballId:true,leagueId:true,eaImportVisibility:true}});
+            if (!catalogueClub || catalogueClub.eaImportVisibility !== 'PUBLIC' || catalogueClub.leagueId !== leagueId || catalogueClub.apiFootballId !== apiTeamId) return {primary:null,competitions:[] as VerifiedClubCompetition[]};
+            const realTeamId = realTeamProviderId(catalogueClub);
+            if (!realTeamId) return {primary:null,competitions:[] as VerifiedClubCompetition[]};
+            const realLeagueId = realCompetitionLeagueForClub(clubId, realTeamId, leagueId);
             const now = new Date();
-            const selected = await readPublishedClubCompetition(tx, realLeagueId, clubId, apiTeamId, now);
+            const selected = await readPublishedClubCompetition(tx, realLeagueId, clubId, realTeamId, now);
             if (!selected)
                 return { primary: null, competitions: [] as VerifiedClubCompetition[] };
             const { publicationId, clubBinding, ...base } = selected;

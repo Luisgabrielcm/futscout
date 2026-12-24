@@ -1,3 +1,4 @@
+import {realTeamProviderId} from './clubRealTeamIdentity'
 import {proveReviewedMultiPhaseFinal} from './clubCompetitionFinalityFormats'
 import { proveEliteserien2026Final, proveFinalLeagueTable, proveReviewedRegularSeasonFinal } from "./clubCompetitionFinality"
 import { clubCompetitionEdition } from "./clubCompetitionEdition"
@@ -10,7 +11,7 @@ import { prepareClubCompetition, type LocalClub } from "./clubCompetitionImport"
 export type CompetitionPlan = {
   version: 1; leagueId: string; leagueCountry: string; providerLeagueId: number; season: number;
   seasonStart: string; seasonEnd: string; fetchedAt: string; sourceHash: string;
-  clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string; catalogLeagueId?: string; eaClubId?: string | null }[];
+  clubs: { id: string; slug: string; apiFootballId: number; standingsId: string; fixturesId: string; fixtureHash: string; catalogLeagueId?: string; eaClubId?: string | null; catalogApiFootballId?: number | null }[];
   standingsId: string; standingsHash: string; contentHash: string;
   identityBinding?: { id: string; hash: string };
   finality?: "VERIFIED_FINAL_V1";
@@ -21,7 +22,7 @@ export function prepareCompetitionPublication(input: {
   confirmFinal?: boolean; historicalIdentityId?: string;
   league: unknown; teams: unknown; standings: unknown; fixtures: unknown; clubs: readonly LocalClub[];
 }) {
-  const prepared = prepareClubCompetition(input)
+  const prepared = prepareClubCompetition({...input, clubs: input.clubs.map(club => ({...club, apiFootballId: realTeamProviderId(club, input.season)}))})
   const leagueResponse = (input.league as { response: { country: { name: string; code?: string }; seasons: { year: number; start: string; end: string; current: boolean; coverage: { standings?: boolean } }[] }[] }).response[0]
   const binding = approvedCompetitionIdentity(input.leagueId, input.providerLeagueId, input.season, input.historicalIdentityId)
   if (binding) assertCompetitionTeamContexts(binding, (input.teams as {response:{team:{id:number;national?:boolean;country?:string}}[]}).response)
@@ -33,9 +34,9 @@ export function prepareCompetitionPublication(input: {
   const day = input.fetchedAt.toISOString().slice(0, 10)
   const finalEvidence = season && { ...input, seasonEnd: season.end, sourceCurrent: season.current, observedAt: input.fetchedAt }
   const final = input.confirmFinal === true && !!finalEvidence && (
-    binding?.id === 'api-football-103-2026-real-v1'
+    binding?.providerLeagueId === 103 && input.season === 2026
       ? proveEliteserien2026Final(finalEvidence)
-      : proveReviewedMultiPhaseFinal(finalEvidence) || proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' })
+      : proveReviewedMultiPhaseFinal(finalEvidence) || proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' || binding?.providerLeagueId === 71 && input.season === 2026 })
   )
   if (input.confirmFinal && !final) throw Error("COMPETITION_FINALITY_UNVERIFIED")
   if (!season || (!final && season.current !== true) || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
@@ -53,7 +54,7 @@ export function prepareCompetitionPublication(input: {
   const base = { ...(final ? { finality: "VERIFIED_FINAL_V1" as const } : {}), ...(identityBinding ? { identityBinding } : {}), ...(!final && season.end < day ? {editionState: "SOURCE_CURRENT_AFTER_SCHEDULED_END" as const} : {}), version: 1 as const, leagueId: input.leagueId, leagueCountry: input.leagueCountry,
     providerLeagueId: input.providerLeagueId, season: input.season, seasonStart: season.start, seasonEnd: season.end,
     fetchedAt: input.fetchedAt.toISOString(), sourceHash: competitionHash([input.league, input.teams, input.standings, input.fixtures]),
-    clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash, ...(binding ? {catalogLeagueId: binding.members.find(member => member.clubId === row.clubId)!.expectedCatalogLeagueId, eaClubId: binding.members.find(member => member.clubId === row.clubId)!.eaClubId} : {}) })).sort((a, b) => a.id.localeCompare(b.id)),
+    clubs: fixtures.map(row => ({ id: row.clubId, slug: row.slug, apiFootballId: row.providerTeamId, ...(input.clubs.find(c=>c.id===row.clubId)!.apiFootballId !== row.providerTeamId ? {catalogApiFootballId: input.clubs.find(c=>c.id===row.clubId)!.apiFootballId} : {}), standingsId, fixturesId: row.fixturesId, fixtureHash: row.fixtureHash, ...(binding ? {catalogLeagueId: binding.members.find(member => member.clubId === row.clubId)!.expectedCatalogLeagueId, eaClubId: binding.members.find(member => member.clubId === row.clubId)!.eaClubId} : {}) })).sort((a, b) => a.id.localeCompare(b.id)),
     standingsId, standingsHash }
   return { plan: { ...base, contentHash: competitionHash(base) } satisfies CompetitionPlan, standings: prepared.standings.payload, fixtures, sourceEvidence: { league: input.league, teams: input.teams, standings: input.standings, fixtures: input.fixtures } }
 }
@@ -61,7 +62,7 @@ export type CompetitionBundle = ReturnType<typeof prepareCompetitionPublication>
 export function validateCompetitionBundle(bundle: CompetitionBundle) {
   const { contentHash, ...base } = bundle.plan
   const source = bundle.sourceEvidence
-  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs.map(club => ({...club, leagueId: club.catalogLeagueId, externalId: club.eaClubId})), ...source, historicalIdentityId: bundle.plan.identityBinding?.id, confirmFinal: bundle.plan.finality === "VERIFIED_FINAL_V1" })
+  const rebuilt = prepareCompetitionPublication({ leagueId: bundle.plan.leagueId, leagueCountry: bundle.plan.leagueCountry, providerLeagueId: bundle.plan.providerLeagueId, season: bundle.plan.season, fetchedAt: new Date(bundle.plan.fetchedAt), clubs: bundle.plan.clubs.map(club => ({...club, apiFootballId: Object.hasOwn(club,"catalogApiFootballId") ? club.catalogApiFootballId! : club.apiFootballId, leagueId: club.catalogLeagueId, externalId: club.eaClubId})), ...source, historicalIdentityId: bundle.plan.identityBinding?.id, confirmFinal: bundle.plan.finality === "VERIFIED_FINAL_V1" })
   if (competitionHash(rebuilt.plan) !== competitionHash(bundle.plan)) throw Error("COMPETITION_PLAN_MISMATCH")
   if (competitionHash([source.league, source.teams, source.standings, source.fixtures]) !== bundle.plan.sourceHash) throw Error("COMPETITION_SOURCE_DIGEST_MISMATCH")
   if (new Set(bundle.plan.clubs.map(c => c.id)).size !== bundle.plan.clubs.length || new Set(bundle.plan.clubs.map(c => c.apiFootballId)).size !== bundle.plan.clubs.length) throw Error("COMPETITION_DUPLICATE_MEMBER")
