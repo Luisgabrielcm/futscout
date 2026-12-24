@@ -27,7 +27,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
         },[src,id]);return null}`,
   }
   const result = await build({
-    absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', target: 'es2020', jsx: 'automatic', logLevel: 'silent',
+    absWorkingDir: root, bundle: true, write: false, outfile: 'fixture.js', platform: 'browser', format: 'iife', target: 'es2020', jsx: 'automatic', logLevel: 'silent',
     define: { 'process.env.NODE_ENV': '"development"' },
     plugins: [{ name: 'offline-growth-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
@@ -54,8 +54,8 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
   })
   const css = (await readFile(resolve(root, 'app/globals.css'), 'utf8')).replace(/^@(?:import|source)[^;]+;/gm, '')
   return {
-    script: result.outputFiles[0].text,
-    css: css + '\n.growthFixture{max-width:1180px;margin:auto;padding:24px;min-width:0}.growthFixture nav{display:flex;flex-wrap:wrap;gap:16px}.growthFixture nav a{color:var(--beige-light)}',
+    script: result.outputFiles.find(file => file.path.endsWith('.js')).text,
+    css: css + '\n' + (result.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '') + '\n.growthFixture{max-width:1180px;margin:auto;padding:24px;min-width:0}.growthFixture nav{display:flex;flex-wrap:wrap;gap:16px}.growthFixture nav a{color:var(--beige-light)}',
     html: '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="fixture"></div><script src="/fixture.js"></script></body></html>',
   }
 }

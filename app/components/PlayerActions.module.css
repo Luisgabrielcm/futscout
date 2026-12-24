@@ -1,0 +1,13 @@
+/* Disclosures may grow without stretching the profile's primary actions. */
+:global(.playerPage) > :global(.playerActions) > :global(.playerActionButtons) > .primaryAction {
+  align-self: start;
+}
+
+/* Keep equal-width profile actions, without a reserved shortcut column. */
+:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)),
+:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> details) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

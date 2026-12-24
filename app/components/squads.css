@@ -99,19 +99,6 @@
 
 .squadReserveCard[draggable="true"] { cursor: grab; }
 
-.squadPositionDialog { width: min(720px,calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--white); }
-.squadPositionDialog::backdrop { background: #000b; }
-.squadPositionDialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
-.squadPositionDialog h3 { margin:0; }
-.squadPositionDialog .scoutInlineForm { margin:16px 0; }
-.squadPositionDialog .squadReserveCard { flex-wrap:wrap; }
-.squadPositionDialog .squadReserveCard > .uiButton { width:100%; min-height:40px; }
-.squadPositionDialog .squadReserveIdentity { flex:1; }
-@media(max-width:480px) { .squadPositionDialog {padding:12px;} }
-
-.squadPositionChoice { min-width:0; }
-.squadPositionChoice > .uiButton { width:100%; margin-top:6px; white-space:normal; }
-
 /* Squad editing: pitch first, contextual tools and progressive disclosure. */
 .squadHeader { align-items: center; gap: 10px 16px; margin: 8px 0 14px; }
 .squadContext { color: var(--beige-light); font-size: 12px; white-space: nowrap; }
@@ -167,11 +154,6 @@
 .squadCandidateSelect > span:last-child { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
 .squadCandidateSelect small { display: block; margin-top: 5px; color: var(--gray); font-size: 11px; }
 .squadCandidateSelect:disabled { opacity: .55; cursor: default; }
-.squadPositionDialog .squadReserveCard { flex-wrap: nowrap; }
-.squadPositionDialog .squadReserveSelect { min-height: 64px; }
-.squadPositionDialog .squadReserveIdentity { overflow-wrap: anywhere; }
-.squadCandidateAction { position: sticky; bottom: -20px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--surface); }
-.squadCandidateAction p { margin: 0 0 10px; font-size: 13px; overflow-wrap: anywhere; }
 .squadFinance { padding: 12px 0; margin: 24px 0 0; }
 .squadFinance > details { margin: 0; }
 .squadFinance .squadMetrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
