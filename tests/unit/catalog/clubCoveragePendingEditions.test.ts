@@ -16,7 +16,12 @@ test("nine source-ID competitions map exactly 56 clubs without changing catalog 
       assert(!seen.has(m.clubId)); seen.add(m.clubId)
       const club={id:m.clubId,slug:m.slug,apiFootballId:m.providerTeamId,leagueId:m.expectedCatalogLeagueId,externalId:m.eaClubId}
       assert(sameCompetitionClub(p,club))
-      assert.equal(realCompetitionLeagueForClub(club.id,club.apiFootballId,club.leagueId,new Date("2026-12-16T20:00:00Z")),p.leagueId)
+      // The later published Nacional final overlaps this historical broad
+      // binding. The current router must fail closed, never choose arbitrarily.
+      const current = () => realCompetitionLeagueForClub(club.id,club.apiFootballId,club.leagueId,new Date("2026-12-16T20:00:00Z"))
+      if (p.id === 'api-football-239-2026-real-v1' && m.eaClubId === '101100')
+        assert.throws(current, /COMPETITION_CLUB_SEASON_AMBIGUOUS/)
+      else assert.equal(current(),p.leagueId)
       assert(!sameCompetitionClub(p,{...club,apiFootballId:club.apiFootballId+1000000}))
       assert(!sameCompetitionClub(p,{...club,externalId:"unexpected"}))
     }

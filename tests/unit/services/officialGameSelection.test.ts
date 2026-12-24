@@ -8,6 +8,7 @@ import data from '../../../lib/officialGameVisuals.json'
 import * as nativeProfile from '../../../lib/nativeFc27Profile'
 import * as economicFallback from '../../../lib/realEconomicGameFallback'
 import * as readOnly from '../../../lib/prismaReadOnly'
+import * as concurrency from '../../../lib/concurrentCatalogueReads'
 import {normalizePlayerSlugs,FAVORITES_LIMIT} from '../../../lib/playerSelections'
 function fixture(existing?:string,birth='1991-04-23',game=true){
  const crest=Object.values(data.clubs)[0];const calls:unknown[]=[]
@@ -17,6 +18,7 @@ function fixture(existing?:string,birth='1991-04-23',game=true){
   '../mappers/mapDatabasePlayer':{calculateAge:()=>35,mapPlayStyles:()=>[]},'../lib/playerSelections':{normalizePlayerSlugs,FAVORITES_LIMIT},
   './fcIqRead.server':{readFcIq:()=>undefined},'./playStyleAvailabilityRead.server':{readPlayStyleAvailability:()=>undefined},
   './selectedGameStyles':{selectedGameStyles:()=>[]},
+  '../lib/concurrentCatalogueReads':concurrency,
   '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined},
   './selectedEaPlayerRead':{selectedAvailability:()=>undefined,selectedClubBindings:async()=>new Map()},
   './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map([[crest.entityId,official.officialGameClubAsset({id:crest.entityId,eaId:crest.eaId})]]),leagues:new Map()})},
