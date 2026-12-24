@@ -1,3 +1,4 @@
+import {nacionalFinalLeague} from './clubDimayorAuthority'
 import { clubCompetitionEdition } from './clubCompetitionEdition'
 import { clubSourceResponse } from './clubCompetitionImport'
 
@@ -5,7 +6,7 @@ import { clubSourceResponse } from './clubCompetitionImport'
 export const jamshedpurFinalLeague = 'real-competition-api-football-323-2025-jamshedpur'
 export const jamshedpurFinalIdentity = 'api-football-323-2025-jamshedpur-final-v1'
 export function competitionSourceIdentityEntity(leagueId: string) {
-  return leagueId === jamshedpurFinalLeague ? 'real-competition-api-football-323' : leagueId
+  return leagueId === jamshedpurFinalLeague ? 'real-competition-api-football-323' : leagueId===nacionalFinalLeague?'real-competition-api-football-239':leagueId
 }
 export function competitionEditionLabel(plan: {leagueId:string;providerLeagueId:number;season:number;seasonStart:string;seasonEnd:string}) {
   if (plan.leagueId === jamshedpurFinalLeague && plan.providerLeagueId === 323 && plan.season === 2025 &&

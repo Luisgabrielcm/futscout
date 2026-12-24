@@ -1,4 +1,4 @@
-import {clubRealUnavailableText} from '../../../../lib/clubRealAvailability'
+import {clubRealUnavailableText,clubRealApplicability} from '../../../../lib/clubRealAvailability'
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
@@ -43,6 +43,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const contextSuffix = context ? `&membershipContext=${context}` : ""
   const officialLineup = overview && context !== "REAL" ? await getLatestOfficialClubLineup(club.id) : null
   const real = tab === "standings" || tab === "fixtures" ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId) : {primary:null,competitions:[]}
+  const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
   const competition=real.primary
   const rawCompetition=Array.isArray(query.competition)?query.competition[0]:query.competition
   const selected=rawCompetition===undefined?real.competitions[0]:real.competitions.find(c=>String(c.providerLeagueId)===rawCompetition)
@@ -53,7 +54,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available") : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
+        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (noRealCompetition ? (locale === "pt" ? "Sem competição Real aplicável" : "No applicable real-world competition") : (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available")) : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>
@@ -75,8 +76,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <SquadList locale={locale} players={roster.players} catalog={playerCatalogQuery({ ...filters, currentClub: club.id })} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
-    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale)}</p>}</section>}
-    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale)}</p>}</section>}
+    {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
+    {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {!overview && !roster && tab !== "standings" && tab !== "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><p className="playersEmpty">{clubText(locale, "soon")}</p></section>}
   </main>
 }

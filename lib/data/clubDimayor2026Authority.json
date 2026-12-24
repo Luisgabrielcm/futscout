@@ -1,0 +1,411 @@
+{
+  "version": 1,
+  "kind": "DIMAYOR_239_2026_FINAL_V1",
+  "leagueId": "real-competition-api-football-239-2026-atletico-nacional",
+  "providerLeagueId": 239,
+  "season": 2026,
+  "country": "Colombia",
+  "source": "https://dimayor.com.co/liga-betplay-dimayor/",
+  "endpoint": "https://dimayor.com.co/wp-admin/admin-ajax.php",
+  "sourceSeasonId": "169678",
+  "sourceCompetitionIds": [
+    "169679",
+    "186027"
+  ],
+  "reviewedAt": "2026-12-24T13:47:32.721Z",
+  "teams": [
+    {
+      "providerTeamId": 1125,
+      "providerName": "Millonarios",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Millonarios F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0002_MILLONARIOS-FC-5.png"
+    },
+    {
+      "providerTeamId": 1126,
+      "providerName": "Deportivo Pasto",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Deportivo Pasto",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/IMG_7724.png"
+    },
+    {
+      "providerTeamId": 1127,
+      "providerName": "Deportivo Cali",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Deportivo Cali",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0012_DEPORTIVO-CALI-5.png"
+    },
+    {
+      "providerTeamId": 1128,
+      "providerName": "Independiente Medellin",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Independiente Medellín",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2026/06/dim-nuevop.png"
+    },
+    {
+      "providerTeamId": 1131,
+      "providerName": "Bucaramanga",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Atlético Bucaramanga",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0016_ATLETICO-BUCARAMANGA-5.png"
+    },
+    {
+      "providerTeamId": 1132,
+      "providerName": "Chico",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Boyacá Chicó F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0014_BOYACA-CHICO-5.png"
+    },
+    {
+      "providerTeamId": 1133,
+      "providerName": "Jaguares",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Jaguares F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p-copia_0012_JAGUARES-FC-5.png"
+    },
+    {
+      "providerTeamId": 1134,
+      "providerName": "Internacional de Bogota",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Internacional de Bogotá",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2026/01/Escudo-Internacional-de-Bogota.png"
+    },
+    {
+      "providerTeamId": 1135,
+      "providerName": "Junior",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Junior F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/ESCUDO-JUNIOR-SIN-ESTRELLAS-5.png"
+    },
+    {
+      "providerTeamId": 1136,
+      "providerName": "Once Caldas",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Once Caldas DAF",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0001_ONCE-CALDAS-DAF-5.png"
+    },
+    {
+      "providerTeamId": 1137,
+      "providerName": "Atletico Nacional",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Atlético Nacional",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0015_ATLETICO-NACIONAL-5.png"
+    },
+    {
+      "providerTeamId": 1138,
+      "providerName": "America de Cali",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "América de Cali",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0017_Objeto-inteligente-vectorial-5.png"
+    },
+    {
+      "providerTeamId": 1139,
+      "providerName": "Santa Fe",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Independiente Santa Fe",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0007_INDEPENDIENTE-SANTA-FE-5.png"
+    },
+    {
+      "providerTeamId": 1141,
+      "providerName": "Alianza Valledupar",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Alianza Valledupar F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2026/01/Alianza-fx-4.png"
+    },
+    {
+      "providerTeamId": 1142,
+      "providerName": "Deportes Tolima",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Deportes Tolima",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0013_DEPORTES-TOLIMA-FONDO-OSCURO-5.png"
+    },
+    {
+      "providerTeamId": 1144,
+      "providerName": "Águilas Doradas",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Águilas Doradas",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0019_AGUILAS-DORADAS-5.png"
+    },
+    {
+      "providerTeamId": 1147,
+      "providerName": "Fortaleza FC",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Fortaleza",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0008_Fortaleza-nuevo-3-5.png"
+    },
+    {
+      "providerTeamId": 1462,
+      "providerName": "Deportivo Pereira",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Deportivo Pereira",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0009_Escudo-Pereira-1-5.png"
+    },
+    {
+      "providerTeamId": 1464,
+      "providerName": "Llaneros",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Llaneros F.C.",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p_0003_LLANEROS-FC-5.png"
+    },
+    {
+      "providerTeamId": 1470,
+      "providerName": "Cucuta",
+      "country": "Colombia",
+      "national": false,
+      "officialName": "Cúcuta Deportivo",
+      "officialCrest": "http://dimayor.com.co/wp-content/uploads/2025/11/escudos-1080p-copia_0015_CUCUTA-DEPORTIVO-5.png"
+    }
+  ],
+  "captures": [
+    {
+      "key": "official-annual-table",
+      "sha256": "dbd380e0b8a792952839468236b68691db9b6ab6fbcc8536699d08b3cc1821e1",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "186027",
+        "phase_id": "194998",
+        "type": "reclasificacion"
+      }
+    },
+    {
+      "key": "official-apertura-table",
+      "sha256": "1511a13fcfff372cfe7913f1accbc26708f0e17aca9fdc485ab7c5564c4763d4",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "169679",
+        "phase_id": "180742",
+        "type": "posiciones"
+      }
+    },
+    {
+      "key": "official-clausura-table",
+      "sha256": "44c495327df696822da492c8143f22006705fc67f0fe4a5dfc18363f0d06805c",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "186027",
+        "phase_id": "186219",
+        "type": "posiciones"
+      }
+    },
+    {
+      "key": "official-clausura-groups",
+      "sha256": "6f68cb3fae7b1e92d740f534488c6aff01b033ca150b59143969abdaee06134b",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "186027",
+        "phase_id": "group-FASE+II+CUADRANGULARES-186027",
+        "type": "posiciones"
+      }
+    },
+    {
+      "key": "official-clausura-final-table",
+      "sha256": "3d11278cf93bbde3ea8f046c7112e077ebccf549000db35437029355cbc9140e",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "186027",
+        "phase_id": "194998",
+        "type": "posiciones"
+      }
+    },
+    {
+      "key": "official-apertura-regular-matches",
+      "sha256": "f9083a2dbbd3eebcd2099a68725bec7675f1d62f91897b255c2f1306ffc7d085",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "169679",
+        "phase_id": "180742",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-apertura-quarters-matches",
+      "sha256": "66e161bb5b00ef03a0812057160033af6295e52a271285cc87c84638fa5fb1bf",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "169679",
+        "phase_id": "177351",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-apertura-semis-matches",
+      "sha256": "51cbd0707b970251986b49882e38c34a3b764bba4a10c142fbf83d582b818e53",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "169679",
+        "phase_id": "184867",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-apertura-final-matches",
+      "sha256": "f7ce509de0fee470cd64ff9d14883bbaaace0bfec50dfe7951d6ddcf0a9eddd5",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "169679",
+        "phase_id": "185488",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-clausura-regular-matches",
+      "sha256": "be99ed788cd39642bc9d6d7f6b44baf5c55fbb92cd340286c0d056be89aa6b93",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "186027",
+        "phase_id": "186219",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-clausura-quadrangular-matches",
+      "sha256": "89e9bf705289d181c8ef047290adde92ad59c6fde36b7b9ddf963de24d98faf6",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_id": "186027",
+        "phase_id": "group-FASE+II+CUADRANGULARES-186027",
+        "competition_type": "Liga BetPlay",
+        "type": "partidos",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet"
+      }
+    },
+    {
+      "key": "official-clausura-final-matches",
+      "sha256": "5d80da54403885841dffaea3fb6645d257d337758502a96746f809656cc3c346",
+      "parameters": {
+        "action": "get_dynamic_content_v5",
+        "competition_type": "Liga BetPlay",
+        "matchday": "0",
+        "is_live": "0",
+        "live_provider": "comet",
+        "competition_id": "186027",
+        "phase_id": "194998",
+        "type": "partidos"
+      }
+    }
+  ],
+  "phaseCounts": [
+    {
+      "source": "official-apertura-regular-matches",
+      "count": 190
+    },
+    {
+      "source": "official-apertura-quarters-matches",
+      "count": 8
+    },
+    {
+      "source": "official-apertura-semis-matches",
+      "count": 4
+    },
+    {
+      "source": "official-apertura-final-matches",
+      "count": 2
+    },
+    {
+      "source": "official-clausura-regular-matches",
+      "count": 190
+    },
+    {
+      "source": "official-clausura-quadrangular-matches",
+      "count": 24
+    },
+    {
+      "source": "official-clausura-final-matches",
+      "count": 2
+    }
+  ],
+  "sourceDifferences": [
+    {
+      "apiFixtureId": 1505959,
+      "officialId": 341329150,
+      "reason": "SOURCE_TIME_DISAGREEMENT",
+      "apiDate": "2026-02-02T20:00:00+00:00",
+      "officialDate": "2026-02-02T01:10:00.000Z"
+    },
+    {
+      "apiFixtureId": 1506065,
+      "officialId": 341329248,
+      "reason": "SOURCE_TIME_DISAGREEMENT",
+      "apiDate": "2026-03-30T15:00:00+00:00",
+      "officialDate": "2026-03-30T01:30:00.000Z"
+    },
+    {
+      "apiFixtureId": 1549689,
+      "officialId": 371461935,
+      "reason": "OFFICIAL_AWARDED_RESULT",
+      "apiDate": "2026-07-26T19:00:00+00:00",
+      "officialDate": "2026-07-26T19:00:00.000Z"
+    },
+    {
+      "apiFixtureId": 1549841,
+      "officialId": 371462083,
+      "reason": "SOURCE_TIME_DISAGREEMENT",
+      "apiDate": "2026-10-25T00:15:00+00:00",
+      "officialDate": "2026-10-25T01:15:00.000Z"
+    }
+  ],
+  "ownCalendarAll50MatchOfficial": true,
+  "pointsImportedFromOfficialTable": true,
+  "rawApiPreserved": true
+}

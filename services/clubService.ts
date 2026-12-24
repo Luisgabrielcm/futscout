@@ -164,7 +164,7 @@ export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueCo
     getBrandAssetsForEntities({ context, clubIds: [club.id], leagueIds: [club.league.id] }),
     membership ?? getClubMembership(context, club.id),
   ])
-  return { id: club.id, name: displayCatalogueClubName(club), slug: club.slug, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
+  return { id: club.id, name: displayCatalogueClubName(club), slug: club.slug, externalId: club.externalId, imageUrl: club.imageUrl, apiFootballId: club.apiFootballId,
     _count: { players: members?.playerIds.length ?? 0 }, asset: assets.clubs.get(club.id) ?? null,
     league: { ...club.league, asset: assets.leagues.get(club.league.id) ?? null } }
 })

@@ -48,7 +48,7 @@ export async function publishClubCompetition(db: PoolClient, bundle: Competition
     if (current !== expectedPublication || (head.rows[0]?.revision ?? 0) !== expectedRevision) throw Error("COMPETITION_REVISION_CHANGED")
     if (options.dependents) await swapCompetitionDependents(db, current!, options.dependents)
     else await assertIndependentCompetitionRefresh(db, current)
-    await db.query('INSERT INTO "LeagueStandingsSnapshot" (id,"leagueId",provider,"providerLeagueId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,\'API_FOOTBALL\',$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [p.standingsId,p.leagueId,p.providerLeagueId,p.season,JSON.stringify(bundle.standings),p.standingsHash,p.fetchedAt,now])
+    await db.query('INSERT INTO "LeagueStandingsSnapshot" (id,"leagueId",provider,"providerLeagueId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,$9,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING', [p.standingsId,p.leagueId,p.providerLeagueId,p.season,JSON.stringify(bundle.standings),p.standingsHash,p.fetchedAt,now,p.standingsAuthority?'DIMAYOR':'API_FOOTBALL'])
     for (const club of p.clubs) {
       const fixture = bundle.fixtures.find(f => f.clubId === club.id)!
       await db.query('INSERT INTO "ClubFixtureSnapshot" (id,"clubId",provider,"providerLeagueId","providerTeamId",season,payload,"contentHash","fetchedAt","publishedAt") VALUES($1,$2,\'API_FOOTBALL\',$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING', [club.fixturesId,club.id,p.providerLeagueId,club.apiFootballId,p.season,JSON.stringify(fixture.payload),club.fixtureHash,p.fetchedAt,now])

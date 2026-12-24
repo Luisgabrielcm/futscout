@@ -1,3 +1,5 @@
+import {nacionalFinalIdentity,nacionalFinalLeague} from '../lib/clubDimayorAuthority'
+import {competitionSourceIdentityEntity} from '../lib/clubHistoricalCompetition'
 import {jamshedpurFinalIdentity,jamshedpurFinalLeague} from '../lib/clubHistoricalCompetition'
 import type { PoolClient } from "pg"
 import { approvedCompetitionIdentity, type CompetitionIdentity } from "../lib/clubCompetitionIdentity"
@@ -7,9 +9,9 @@ import type { CompetitionPlan } from "../lib/clubCompetitionPublication"
 export async function registerNewRealCompetitionIdentity(db: PoolClient, plan: CompetitionPlan) {
   const binding = approvedCompetitionIdentity(plan.leagueId, plan.providerLeagueId, plan.season)
   const local = (binding as CompetitionIdentity & { newLocalLeague?: { id: string; slug: string; name: string; country: string } } | null)?.newLocalLeague
-  if (binding?.id===jamshedpurFinalIdentity && plan.leagueId===jamshedpurFinalLeague && local && plan.finality==='VERIFIED_FINAL_V1') {
-    const anchor=(await db.query('SELECT l.country,l."externalId",i."providerEntityId",i.status FROM "League" l JOIN "BrandAssetIdentity" i ON i."entityId"=l.id WHERE l.id=$1 AND i."entityType"=\'LEAGUE\' AND i.provider=\'api-football\' FOR SHARE OF l,i',['real-competition-api-football-323'])).rows
-    if(anchor.length!==1||anchor[0].country!=='India'||anchor[0].externalId!==null||anchor[0].providerEntityId!=='323'||anchor[0].status!=='VERIFIED')throw Error('REAL_HISTORICAL_IDENTITY_ANCHOR_CHANGED')
+  if (((binding?.id===jamshedpurFinalIdentity && plan.leagueId===jamshedpurFinalLeague)||(binding?.id===nacionalFinalIdentity&&plan.leagueId===nacionalFinalLeague&&plan.standingsAuthority?.kind==='DIMAYOR_239_2026_FINAL_V1')) && local && plan.finality==='VERIFIED_FINAL_V1') {
+    const anchor=(await db.query('SELECT l.country,l."externalId",i."providerEntityId",i.status FROM "League" l JOIN "BrandAssetIdentity" i ON i."entityId"=l.id WHERE l.id=$1 AND i."entityType"=\'LEAGUE\' AND i.provider=\'api-football\' FOR SHARE OF l,i',[competitionSourceIdentityEntity(plan.leagueId)])).rows
+    if(anchor.length!==1||anchor[0].country!==plan.leagueCountry||anchor[0].externalId!==null||anchor[0].providerEntityId!==String(plan.providerLeagueId)||anchor[0].status!=='VERIFIED')throw Error('REAL_HISTORICAL_IDENTITY_ANCHOR_CHANGED')
     const existing=(await db.query('SELECT id,slug,name,country,"externalId" FROM "League" WHERE id=$1 FOR SHARE',[local.id])).rows
     if(existing.length){if(Object.entries(local).some(([k,v])=>existing[0][k]!==v)||existing[0].externalId!==null)throw Error('REAL_NEW_COMPETITION_IDENTITY_COLLISION');return}
     await db.query('INSERT INTO "League"(id,slug,name,country,"externalId","createdAt","updatedAt") VALUES($1,$2,$3,$4,NULL,now(),now())',[local.id,local.slug,local.name,local.country])
