@@ -76,6 +76,10 @@ export function workspaceRoute(input: string) {
     if (q) filters.set("q", q)
   }
   if (area === "/comparar") {
+    const season=incoming.get("statSeason"),mode=incoming.get("statMode")
+    if(season&&/^[12]\d{3}:(CROSS_YEAR|SOURCE_YEAR)$/.test(season))filters.set("statSeason",season)
+    if(mode==="total"||mode==="per90")filters.set("statMode",mode)
+    for(const key of ["statA","statB"] as const){const value=incoming.get(key);if(value&&/^[a-zA-Z0-9:._-]{1,320}$/.test(value))filters.set(key,value)}
     const players = parsePlayersParam(incoming.get("players"))
     if (incoming.has("players")) filters.set("players", players.join(","))
     if (incoming.get("slot") === "1") filters.set("slot", "1")

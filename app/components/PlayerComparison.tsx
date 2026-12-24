@@ -21,14 +21,15 @@ import LeagueLogo from "./LeagueLogo"
 import FcIqRoleLinks from "./FcIqRoleLinks"
 import PlayStyleIcon from "./PlayStyleIcon"
 import ComparisonRadar from "./ComparisonRadar"
+import RealComparisonStatistics from "./RealComparisonStatistics"
 import EaAvailability from "./EaAvailability"
 
 export default function PlayerComparison({ locale = "pt", players, context = "GAME", catalog }: {
   locale?: Locale; players: [SelectedPlayer, SelectedPlayer]; context?: ComparisonContext; catalog?: string
 }) {
   const language = locale === "pt" ? 0 : 1
-  const attributes = players.some(player => player.position !== "GOL") ? OUTFIELD_GROUPS : []
-  const keepers = players.some(player => player.position === "GOL") ? KEEPER_FIELDS : []
+  const attributes = context === "GAME" && players.some(player => player.position !== "GOL") ? OUTFIELD_GROUPS : []
+  const keepers = context === "GAME" && players.some(player => player.position === "GOL") ? KEEPER_FIELDS : []
   const freeAgents = players.map(player => confirmedEconomicFreeAgent(player, context))
   const colors = ["var(--green)", "var(--beige-light)"]
   const fields: { key: string; label: string; value: (p: SelectedPlayer) => number | null }[] = [
@@ -67,7 +68,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
   const compareAttributes = locale === "pt" ? "Atributos individuais" : "Individual attributes"
 
   return <section className="comparisonPanel" aria-label={t(locale, "Comparação de dois jogadores")}>
-    <div className="comparisonRadarGrid">{radar(false)}{radar(true)}</div>
+    {context === "GAME" && <div className="comparisonRadarGrid">{radar(false)}{radar(true)}</div>}
     <table className="comparisonTable">
       <thead><tr><th scope="col">{t(locale, "Indicador")}</th>
         {players.map((player, index) => <th scope="col" key={player.id}>
@@ -80,16 +81,16 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
           {!freeAgents[index] && player.league && <div className="cardTeamLeague"><LeagueLogo locale={locale} name={player.league} asset={player.leagueAsset} size="small" />{player.league}</div>}
         </th>)}</tr></thead>
       <tbody>
-        {valueRow("age", t(locale,"Idade"), players.map(player => player.age))}
-        {valueRow("overall", "OVR EA", players.map(player => player.baseOverall))}
+        {context === "GAME" ? valueRow("age", t(locale,"Idade"), players.map(player => player.age)) : economicRow(t(locale,"Idade"),players.map(player=>player.age))}
+        {context === "GAME" && <>{valueRow("overall", "OVR EA", players.map(player => player.baseOverall))}
         {players.some(player => player.dynamicOverall !== null) && valueRow("dynamic", "OVR FutScout", players.map(player => player.dynamicOverall))}
-        {valueRow("potential", t(locale,"Potencial"), players.map(player => player.potential))}
+        {valueRow("potential", t(locale,"Potencial"), players.map(player => player.potential))}</>}
         {economicRow(visualText(locale, "marketValue"), players.map((player,index) => economic(player,index,"market")))}
         {economicRow(visualText(locale, "weeklySalary"), players.map((player,index) => economic(player,index,"salary")))}
         {economicRow(visualText(locale, "contractUntil"), players.map((player,index) => economic(player,index,"contract")))}
         {economicRow(visualText(locale, "releaseClause"), players.map((player,index) => economic(player,index,"clause")))}
         {fields.map(field => valueRow(field.key, field.label, players.map(field.value)))}
-        <tr><th scope="row">PlayStyles · EA FC</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ?
+        {context === "GAME" && <><tr><th scope="row">PlayStyles · EA FC</th>{players.map(player => <td key={player.id}>{player.playStyles?.length ?
           <ul className="comparisonTacticalList">{player.playStyles.map(style => {
             const visual = getPlayStyleVisual(style, locale)
             const label = visual.displayName + (visual.isPlus ? " · PlayStyle+" : "")
@@ -106,8 +107,10 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
             {!!role.availableFocuses?.length && <small>{role.availableFocuses.map(focus => language ? englishFcIqFocus(focus) : focus).join(" · ")}</small>}
           </li>)}</ul> : player.fcIq?.status === "NO_SPECIALIZATION" ? (language ? "No specialization" : "Sem especialização")
             : player.fcIq?.status === "WITHHELD_CONFLICT" ? (language ? "Identity under review" : "Identidade em revisão") : "—"}</td>)}</tr>
+        </>}
       </tbody>
     </table>
+    {context === "REAL" && <RealComparisonStatistics locale={locale} players={[{id:players[0].id,name:players[0].name,position:players[0].position,rows:players[0].realStatistics??[]},{id:players[1].id,name:players[1].name,position:players[1].position,rows:players[1].realStatistics??[]}]} />}
     {attributes.length > 0 && players.some(player => player.individualAttributes) && <details className="comparisonDetails">
       <summary>{compareAttributes} · EA FC</summary>
       <table className="comparisonTable">

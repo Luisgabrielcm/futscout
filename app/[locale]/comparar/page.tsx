@@ -32,7 +32,8 @@ export default async function ComparePage({ searchParams, params: routeParams }:
   const query = scalar(params.q)?.trim().slice(0, 120) ?? ""
   const slot = params.slot === "1" ? 1 : 0
   const mode = ALTERNATIVE_MODES.find(item => item === scalar(params.alternatives)) ?? "similar"
-  const state = { catalog, context, query, slot, alternatives: mode } as const
+  const statistics = {statSeason:scalar(params.statSeason),statA:scalar(params.statA),statB:scalar(params.statB),statMode:scalar(params.statMode)}
+  const state = { catalog, context, query, slot, alternatives: mode, ...statistics } as const
   const [players, results] = await Promise.all([
     getComparisonPlayers(requested, locale, context),
     query.length >= 2 ? getPlayers({ ...filters, search: query, membershipContext: context,
@@ -66,6 +67,7 @@ export default async function ComparePage({ searchParams, params: routeParams }:
     <form action={path} method="get" id="comparison-picker" className="comparisonPicker">
       <input type="hidden" name="players" value={slugs.join(",")} />
       <input type="hidden" name="context" value={context} />
+      {Object.entries(statistics).map(([key,value])=>value?<input key={key} type="hidden" name={key} value={value} />:null)}
       {catalog && <input type="hidden" name="catalog" value={catalog} />}
       {mode !== "similar" && <input type="hidden" name="alternatives" value={mode} />}
       <label className="playerSearchField">{en ? "Find a player" : "Buscar jogador"}
@@ -81,7 +83,7 @@ export default async function ComparePage({ searchParams, params: routeParams }:
     {results && <ul className="comparisonPickerResults" aria-label={en ? "Search results" : "Resultados da busca"}>
       {results.players.filter(player => !slugs.includes(player.slug)).map(player => <li key={player.id}>
         <Link prefetch={false} href={compareHref(locale, replaceComparisonPlayer(slugs, selectedSlot, player.slug), state)}>
-          <strong>{player.name}</strong> <span>{displayPosition(player.position, locale)} · {player.baseOverall}{player.club ? " · " + player.club.name : ""}</span>
+          <strong>{player.name}</strong> <span>{displayPosition(player.position, locale)} {context === "GAME" ? " · "+player.baseOverall : ""}{player.club ? " · " + player.club.name : ""}</span>
         </Link>
       </li>)}
       {results.players.every(player => slugs.includes(player.slug)) && <li>{t(locale,"Nenhum jogador encontrado")}</li>}
@@ -91,7 +93,7 @@ export default async function ComparePage({ searchParams, params: routeParams }:
       : players.length === 1 ? <div className="comparisonSingle"><PlayerCard locale={locale} {...players[0]} catalogContext={catalog} /></div> : null}
     {reference && <Suspense fallback={null}>
       <PlayerAlternatives reference={reference} locale={locale} context={context} catalog={catalog}
-        mode={mode} selection={slugs} slot={players.length === 2 ? slot : 0} query={query} />
+        statistics={statistics} mode={mode} selection={slugs} slot={players.length === 2 ? slot : 0} query={query} />
     </Suspense>}
   </main>
 }

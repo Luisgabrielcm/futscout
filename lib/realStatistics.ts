@@ -1,6 +1,7 @@
 import{readRealStatisticEvidence}from'./realStatisticEvidence'
 /** Public projection: deliberately excludes metrics with unresolved units. */
 export type RealStatisticRow = {
+  rating?: number | null
   evidenceVerified?:boolean
   id: string
   season: number
@@ -19,7 +20,11 @@ export type RealStatisticRow = {
 export type RealStatisticView = RealStatisticRow & {
   source: "API-Football"
   observedAt: string | null
+  substituteIn?: number | null; substituteOut?: number | null; benchAppearances?: number | null; dribbledPast?: number | null; penaltiesWon?: number | null; penaltiesCommitted?: number | null
+  aggregationKey?: string
+  scopeKind?: "TEAM" | "COMPETITION_TOTAL"
   coverage: "unknown" | "partial"
+  saves?: number | null; goalsConceded?: number | null; penaltiesSaved?: number | null; blocks?: number | null; yellowRedCards?: number | null; penaltiesScored?: number | null; penaltiesMissed?: number | null
 }
 
 const count = (value: number | null) =>
@@ -33,6 +38,7 @@ export function projectRealStatistics(rows: RealStatisticRow[]): RealStatisticVi
     appearances: count(row.appearances), minutes: count(row.minutes),
     goals: count(row.goals), assists: count(row.assists),
     source: "API-Football", observedAt: evidence?.observedAt??null, coverage: evidence?.coverage??"unknown",
+    ...(evidence?{aggregationKey:["af",evidence.apiPlayerId,evidence.sourceSha256,evidence.observedAt].join(":"),rating:typeof row.rating === "number" && Number.isFinite(row.rating) && row.rating>=0 && row.rating<=10 && (row.appearances!==0 && (row.rating>0 || (row.appearances??0)>0)) ? row.rating : null}:{}),
     ...(evidence?Object.fromEntries((['lineups','shots','shotsOnTarget','passes','keyPasses','tackles','interceptions','duels','duelsWon','dribbles','dribblesSuccess','foulsDrawn','foulsCommitted','yellowCards','redCards'] as const).map(k=>[k,count(row[k]??null)])):{}),
   })})
 }

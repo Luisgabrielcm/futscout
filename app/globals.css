@@ -4649,3 +4649,12 @@ img[src^="/player-portraits/commons/"] { object-position:center top; }
 :where(a[href], button, summary, [role="link"], [role="button"]) {
   text-decoration-line: none !important;
 }
+
+.comparisonStatisticFilters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0 16px; }
+.comparisonStatisticFilters select { width:100%; min-width:0; min-height:44px; }
+.realComparisonTable td { position:relative; vertical-align:middle; }
+.realComparisonTable .realComparisonGroup th { background:var(--surface-light); text-align:left; }
+.realComparisonValue { position:relative; z-index:1; white-space:nowrap; }
+.comparisonStatBar { position:absolute; bottom:3px; left:0; max-width:100%; height:3px; background:var(--beige-light); opacity:.35; pointer-events:none; }
+.comparisonHigher .comparisonStatBar { background:var(--green); opacity:.6; }
+@media(max-width:480px) { .comparisonStatisticFilters { gap:10px; } .comparisonStatisticFilters label { min-width:0; overflow-wrap:anywhere; } .comparisonStatisticFilters select { font-size:12px; } }

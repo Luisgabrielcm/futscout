@@ -40,7 +40,7 @@ const cases = [
   ['clubs','/pt/clubes?membershipContext=GAME',/Clubes/], ['clubs','/en/clubes?membershipContext=REAL&search=Paris',/directoryFilters/],
   ['roster',`/pt/clubes/${team.slug}?membershipContext=GAME&tab=squad`,/clubSquadList|clubProfile/],
   ['leagues','/en/ligas?membershipContext=GAME',/Leagues/], ['countries','/pt/selecoes?membershipContext=GAME',/Países|Seleções/],
-  ['comparison',`/en/comparar?context=REAL&players=${pair}`,/comparisonRadar/],
+  ['comparison',`/en/comparar?context=REAL&players=${pair}`,/realComparisonStatistics/],
   ['favorites',`/pt/favoritos?context=GAME&players=${first.slug}`,/Favoritos/],
   ['profile',`/pt/jogadores/${first.slug}`,/OVR EA|Dados do jogador/],
   ['profile',`/en/jogadores/${second.slug}/vida-real`,/OVR EA|Real life|Real-world/],

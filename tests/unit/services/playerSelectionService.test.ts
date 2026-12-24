@@ -114,3 +114,14 @@ test("selected cards receive existing nationality and alternate positions in the
   assert.equal(result[1].nationality, null)
   assert.equal(result[1].clubAsset, null)
 })
+
+test('Real statistics reuse the selected player query and Game never loads statistical relations',async()=>{
+ let playerQueries=0,projections=0;const scopes:Prisma.PlayerFindManyArgs[]=[]
+ const f=fixture(false,{
+  '../lib/prisma':{prisma:{player:{findMany:async(args:Prisma.PlayerFindManyArgs)=>{playerQueries++;scopes.push(args);return[row('a'),row('b')].map(p=>({...p,realLifeStats:[{id:p.id,season:2026,apiTeamId:1,apiLeagueId:39,teamName:'Club',competitionName:'League',position:'Midfielder',appearances:2,minutes:180,goals:3,assists:null}]}))}}}},
+  './playerService':{getPlayers:async()=>({players:[]})},
+  './realStatisticsRead.server':{readPlayerRealStatistics:()=>{throw Error('DUPLICATE_PLAYER_QUERY')},projectPlayerRealStatistics:async(players:{id:string;realLifeStats:unknown[]}[])=>{projections++;assert.equal(players.length,2);return new Map(players.map(p=>[p.id,p.realLifeStats]))}}
+ })
+ const real=await f.service.getComparisonPlayers(['a','b'],'en','REAL');assert.equal(playerQueries,1);assert.equal(projections,1);assert(scopes[0].select?.realLifeStats);assert.equal(real[0].realStatistics?.[0].goals,3)
+ await f.service.getComparisonPlayers(['a','b'],'en','GAME');assert.equal(playerQueries,2);assert.equal(projections,1);assert.equal(scopes[1].select?.realLifeStats,undefined)
+})

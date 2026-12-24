@@ -33,13 +33,13 @@ export function getSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
   return readCatalogueQuery(() => readSelectedPlayers(input,limit,locale))
 }
 
-async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en"): Promise<SelectedPlayer[]> {
+async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", includeStatistics = false): Promise<SelectedPlayer[]> {
   const slugs = normalizePlayerSlugs(input, limit)
   if (!slugs.length) return []
   const rows = await prisma.player.findMany({
     where: { eaImportVisibility: "PUBLIC", slug: { in: slugs } }, take: slugs.length,
     select: {
-      id: true, externalId: true, slug: true, name: true, position: true, dateOfBirth: true,
+      id: true, apiFootballId: true, ...(includeStatistics?{realLifeStats:{orderBy:[{season:"desc" as const},{id:"asc" as const}]}}:{}), externalId: true, slug: true, name: true, position: true, dateOfBirth: true,
       nationality: true, secondaryPosition: true, secondaryPositions: true,
       imageUrl: true, officialOverall: true, dynamicOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
@@ -70,6 +70,13 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
   ])
+  const statistics = new Map<string, import('../lib/publicSeasonStatistics').PublicSeasonStatistic[]>()
+  if(includeStatistics){
+    const {projectPlayerRealStatistics}=await import('./realStatisticsRead.server')
+    const {publicSeasonStatistics}=await import('../lib/publicSeasonStatistics')
+    const projected=await projectPlayerRealStatistics(rows)
+    for(const [id,values]of projected)statistics.set(id,publicSeasonStatistics(values))
+  }
   const bySlug = new Map(rows.map((row) => [row.slug, row]))
   let fc27 = new Map<string, CareerEconomicView>()
   if (fc27PublicationReady(FC27_POLICY)) {
@@ -92,6 +99,7 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
       clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")
     const market = readEconomicMarketValue(row)
     return [{
+      ...(includeStatistics?{realStatistics:statistics.get(row.id)??[]}:{}),
       id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: game?.position ?? row.position,
       individualAttributes: (game?.position ?? row.position) === "GOL" ? undefined :
         game?.gameAttributesAuthoritative ? game.attributes :
@@ -142,11 +150,11 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
 }
 
 export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
-  return getContextualSelectedPlayers(slugs, 2, locale, context)
+  return getContextualSelectedPlayers(slugs, 2, locale, context, context === "REAL")
 }
 
-export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
-  const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale))
+export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
+  const game = await readCatalogueQuery(() => readSelectedPlayers(slugs, limit, locale, includeStatistics && context === "REAL"))
   if (context === "GAME" || !game.length) return game
   const { getPlayers } = await import("./playerService")
   const { players } = await getPlayers({ membershipContext: "REAL", pageSize: game.length },
