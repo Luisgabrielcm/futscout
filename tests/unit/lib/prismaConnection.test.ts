@@ -1,3 +1,4 @@
+import * as publicReadIdentity from '../../../lib/publicReadClientIdentity'
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -16,6 +17,7 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
   })
   const compiledModule = { exports: {} as Record<string, unknown> }
   const dependencies: Record<string, unknown> = {
+    "./publicReadClientIdentity": publicReadIdentity,
     "./localReadPoolDiagnostics": { localReadPoolOptions: () => ({}), localReadPoolDiagnostics: (adapter: unknown) => adapter },
     "./localReadVerifiedPool": { localReadVerifiedPool: () => undefined },
     "./runtimeVerifiedPool": { runtimeVerifiedPool: () => undefined },
