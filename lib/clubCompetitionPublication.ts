@@ -1,7 +1,7 @@
 import {realTeamProviderId} from './clubRealTeamIdentity'
 import {proveReviewedMultiPhaseFinal} from './clubCompetitionFinalityFormats'
 import { proveEliteserien2026Final, proveFinalLeagueTable, proveReviewedRegularSeasonFinal } from "./clubCompetitionFinality"
-import { clubCompetitionEdition } from "./clubCompetitionEdition"
+import { competitionEditionLabel, proveJamshedpurLastFinal } from "./clubHistoricalCompetition"
 import { assertLaLiga2026Calendar } from "./clubCompetitionCalendar"
 import { approvedCompetitionIdentity, assertCompetitionIdentity, assertCompetitionTeamContexts } from "./clubCompetitionIdentity"
 import { competitionHash } from "./clubCompetitionIntegrity"
@@ -36,12 +36,12 @@ export function prepareCompetitionPublication(input: {
   const final = input.confirmFinal === true && !!finalEvidence && (
     binding?.providerLeagueId === 103 && input.season === 2026
       ? proveEliteserien2026Final(finalEvidence)
-      : proveReviewedMultiPhaseFinal(finalEvidence) || proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' || binding?.providerLeagueId === 71 && input.season === 2026 })
+      : proveJamshedpurLastFinal(finalEvidence) || proveReviewedMultiPhaseFinal(finalEvidence) || proveReviewedRegularSeasonFinal(finalEvidence) || proveFinalLeagueTable({ ...finalEvidence, reviewedDoubleRoundRobin: binding?.id === 'api-football-140-2026-real-v1' || binding?.providerLeagueId === 71 && input.season === 2026 })
   )
   if (input.confirmFinal && !final) throw Error("COMPETITION_FINALITY_UNVERIFIED")
   if (!season || (!final && season.current !== true) || !/^\d{4}-\d{2}-\d{2}$/.test(season.start) || !/^\d{4}-\d{2}-\d{2}$/.test(season.end) ||
       season.start > day || (season.end < day && !final && binding?.allowCurrentAfterSeasonEnd !== true) || season.coverage?.standings !== true) throw Error("CURRENT_SEASON_COVERAGE_UNVERIFIED")
-  clubCompetitionEdition(input.season, season.start, season.end)
+  competitionEditionLabel({...input,seasonStart:season.start,seasonEnd:season.end})
   const standingGroups = (prepared.standings.payload as {league:{standings:{all:{played:number}}[][]}}).league.standings
   const sourceFixtures = (input.fixtures as {response:{teams:{home:{id:number};away:{id:number}};fixture:{status:{short:string}}}[]}).response
   assertLaLiga2026Calendar(binding?.id, {groupSizes:standingGroups.map(group=>group.length),matches:sourceFixtures.map(row=>({homeId:row.teams.home.id,awayId:row.teams.away.id})),standingsPlayed:standingGroups.flat().reduce((sum,row)=>sum+row.all.played,0),completed:sourceFixtures.filter(row=>["FT","AET","PEN"].includes(row.fixture.status.short)).length})
