@@ -1,6 +1,6 @@
 import "server-only"
 import type { BoundClub } from "../lib/jointTransferContexts"
-import{verifyRealStatisticEvidence}from'../lib/realStatisticDigest.server'
+import { projectPlayerRealStatistics } from './realStatisticsRead.server'
 import { canReadClubContexts } from "../lib/clubContextReadGate"
 import { jointReadConfiguration } from "../lib/jointTransferContexts"
 
@@ -8,7 +8,6 @@ import { cache } from "react"
 import { prisma } from "../lib/prisma"
 import type { PlayerRealLifeProfile } from "../types/playerRealLife"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
-import { projectRealStatistics } from "../lib/realStatistics"
 import { economicMarketValueReadSelect, readEconomicMarketValue } from "../lib/economicData/read"
 import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 
@@ -111,7 +110,7 @@ export const getPlayerRealLifeBySlug = cache(async (slug: string): Promise<Playe
     dateOfBirth: player.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     nationality: player.nationality,
     realMarketValue: readEconomicMarketValue(player, "SOURCE"),
-    statistics: projectRealStatistics((player.realLifeStats ?? []).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)}))),
+    statistics: (await projectPlayerRealStatistics([{...player,realLifeStats:player.realLifeStats??[]}])).get(player.id) ?? [],
     eaCatalogClub: player.club ? { ...player.club, asset: assets.clubs.get(player.club.id) ?? null,
       league: player.club.league ? { ...player.club.league, asset: assets.leagues.get(player.club.league.id) ?? null } : null } : null,
     approvedCurrentClub: realClub ? { ...realClub, eaId: realClub.externalId, asset: assets.clubs.get(realClub.id) ?? null,

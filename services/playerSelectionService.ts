@@ -142,7 +142,12 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
 }
 
 export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {
-  return getContextualSelectedPlayers(slugs, 2, locale, context)
+  const players=await getContextualSelectedPlayers(slugs, 2, locale, context)
+  if(context!=="REAL"||!players.length)return players
+  const {readPlayerRealStatistics}=await import("./realStatisticsRead.server")
+  const {publicSeasonStatistics}=await import("../lib/publicSeasonStatistics")
+  const rows=await readPlayerRealStatistics(players.map(player=>player.id))
+  return players.map(player=>({...player,realStatistics:publicSeasonStatistics(rows.get(player.id)??[])}))
 }
 
 export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext): Promise<SelectedPlayer[]> {

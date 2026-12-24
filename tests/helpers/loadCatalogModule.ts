@@ -45,6 +45,10 @@ import * as playerProfilePositions from "../../lib/playerProfilePositions"
 import * as visualRevision from "../../lib/i18n/visualRevision"
 import * as playerHistory from "../../lib/i18n/playerHistory"
 import * as playerExperience from "../../lib/i18n/playerExperience"
+import * as realStatisticComparison from "../../lib/realStatisticComparison"
+import * as realStatisticCache from "../../lib/realStatisticCache"
+import * as realStatisticDigest from "../../lib/realStatisticDigest.server"
+import * as nodeCrypto from "node:crypto"
 import * as realStatistics from "../../lib/realStatistics"
 import * as nationalityDirectory from "../../lib/nationalityDirectory"
 import * as nationalitySearch from "../../lib/nationalitySearch"
@@ -294,6 +298,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     }, globals)
     if (name === "next/image" && !Object.hasOwn(allowed, name)) return { __esModule: true,
       default: ({ src, ...props }: { src: string; [key: string]: unknown }) => createElement("img", { ...props, src }) }
+    if(name.endsWith('/realStatisticComparison'))return realStatisticComparison
+    if(name.endsWith('/realStatisticCache'))return realStatisticCache
+    if(name.endsWith('/realStatisticDigest.server'))return realStatisticDigest
+    if(name==='node:crypto')return nodeCrypto
+    if(name==='./realStatisticsRead.server'&&allowed['../lib/prisma'])return loadCatalogModule('services/realStatisticsRead.server.ts',{'server-only':{},react:React,'../lib/prisma':allowed['../lib/prisma']})
+    if(component==='RealComparisonStatistics'&&!Object.hasOwn(allowed,name))return loadCatalogModule('app/components/RealComparisonStatistics.tsx',{react:React,'next/navigation':{useRouter:()=>({replace:()=>{}}),useSearchParams:()=>new URLSearchParams()}})
     if (name.endsWith("/publicSeasonStatistics")) return publicSeasonStatistics
     if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
