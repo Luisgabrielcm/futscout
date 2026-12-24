@@ -276,10 +276,17 @@ async function readPlayersPage(
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
+  // These native page queries do not consume a joint membership predicate.
+  // Read the indexed page first, then authenticate/enrich only its identities.
+  // Membership/loan/national-side and economic filters keep the full reader.
+  const pageBeforeJoint=!!selection&&!scope?.playerIds&&!scope?.verifiedClubRoster&&
+    !params.clubState&&!params.parentClub&&!params.nationalTeam&&!hasEconomicFilters(params)
   // ID-scoped consumers need only these bodies and views. The shared reader
   // still authenticates the entire approved index before resolving the subset.
   let joint: Map<string, JointSelection>
-  if (scope?.playerIds && jointReadConfiguration(globalThis.process?.env)) {
+  if(pageBeforeJoint){
+    joint=new Map()
+  } else if (scope?.playerIds && jointReadConfiguration(globalThis.process?.env)) {
     const scopedIdentities = await prisma.player.findMany({
       where: { eaImportVisibility: "PUBLIC", id: { in: scope.playerIds } },
       select: { externalId: true },
@@ -625,6 +632,10 @@ async function readPlayersPage(
       ),
       1
     )
+
+  if(pageBeforeJoint&&databasePlayers.length&&jointReadConfiguration(globalThis.process?.env)){
+    joint=await (await import('./jointTransferRead.server')).readJointTransferSelections(databasePlayers.map(player=>player.externalId))
+  }
 
   return {
     players: await mapPlayersWithBrandAssets(

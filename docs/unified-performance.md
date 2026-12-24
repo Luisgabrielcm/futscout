@@ -26,6 +26,11 @@ provider identity and birth date; transfer aggregation remains unchanged.
   and search-option reads, bounded per instance and separated by context/filter/
   locale. Release successes and failures immediately after completion. There is
   no TTL-result cache or cross-request reuse of a transaction's uncommitted view.
+- For ordinary native Game searches whose SQL predicate does not consume joint
+  membership, page the existing indexed selection first, then authenticate and
+  enrich the page identities. The shared reader still verifies the complete
+  approved root. Real, loan/national/parent-club and economic-filter paths retain
+  their complete membership reader; no predicate or displayed field is omitted.
 
 This reduces duplicated work without requiring new cache services. Existing
 immutable indexed generations continue handling publication and rollback. A
