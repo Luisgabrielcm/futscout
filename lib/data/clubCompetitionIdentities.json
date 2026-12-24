@@ -10515,5 +10515,425 @@
         "expectedCatalogLeagueId": "cmt9f4vwv01c91suc25b5ctd1"
       }
     ]
+  },
+  {
+    "version": 1,
+    "id": "api-football-323-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-323",
+    "providerLeagueId": 323,
+    "season": 2026,
+    "expectedLocalCountry": "India",
+    "country": {
+      "name": "India",
+      "code": "IN"
+    },
+    "seasonStart": "2026-10-10",
+    "seasonEnd": "2027-04-18",
+    "observedAt": "2026-12-16T17:05:01.864Z",
+    "evidence": {
+      "leagueHash": "186a9aabd67aa2273d798907605d2c922d432f01bda4caa7cfecebeafa1a27e4",
+      "teamsHash": "7e7cdd401bf6c56bf40714d405f53de5af5e7489db1f68e5f4a877094aed934e",
+      "sourceHash": "77a0d68f33fe5e510624603cc17bfc76af75eaf67d2ad5f480dfa89aadf64c7e",
+      "sourceParticipantsHash": "f4199e2f6d8605ccf167ab84332fe424a1a6d982d694de1d9f9d5f5da41c303e",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=323&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=323&season=2026",
+      "reviewedAt": "2026-12-24T00:04:21.297Z",
+      "reviewMethod": "EXACT_EXISTING_EA_API_IDS_SOURCE_PARTICIPANTS_TABLE_FIXTURES",
+      "previousIdentityHash": "413ca07b42e9e30e63852d1ed3e8e564dce916f5712dc1531820a602c02d4ad7",
+      "addedClubTuplesHash": "c0b0fadabafb9b647d2796f29d405b6277f771215568d961a50c5265779d2d85",
+      "sourceObservationUnchanged": true,
+      "punjabCorrection": "FUTSCOUT-REMAINING-CLUBS-20260925-v1:115202:7179->3466",
+      "excludedClubIds": [
+        "cmtauvmrq02wlzsuceruvv04b",
+        "cmtafm5ob098u9gucdbf2zysj"
+      ]
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 3462,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3466,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3472,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3473,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3475,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3477,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3478,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 3479,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 7177,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 15516,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 21137,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 22595,
+        "country": "India",
+        "national": false
+      },
+      {
+        "providerTeamId": 26963,
+        "country": "India",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "2a513290-6730-4fcc-a323-25652024bb52",
+        "slug": "odisha-fc-113257",
+        "providerTeamId": 7177,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113257"
+      },
+      {
+        "clubId": "949615e5-0a08-4d0c-9297-d9f6603285b7",
+        "slug": "inter-kashi-131461",
+        "providerTeamId": 22595,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "131461"
+      },
+      {
+        "clubId": "cmtacvyx002r69gucvb2s04lf",
+        "slug": "mohun-bagan-sg",
+        "providerTeamId": 15516,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113146"
+      },
+      {
+        "clubId": "cmtadx0r7056x9guc9ksl857a",
+        "slug": "northeast-united",
+        "providerTeamId": 3479,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113040"
+      },
+      {
+        "clubId": "cmtaellgh06pb9gucy1lpdj6k",
+        "slug": "bengaluru-fc",
+        "providerTeamId": 3472,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113302"
+      },
+      {
+        "clubId": "cmtaeqqm507169gucj4t3uz7c",
+        "slug": "fc-goa",
+        "providerTeamId": 3475,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113298"
+      },
+      {
+        "clubId": "cmtaj7s9501kpq0ucenrlswot",
+        "slug": "kerala-blasters",
+        "providerTeamId": 3477,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113299"
+      },
+      {
+        "clubId": "cmtajv0g3038eq0ucjj68fixe",
+        "slug": "mumbai-city-fc",
+        "providerTeamId": 3478,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113300"
+      },
+      {
+        "clubId": "cmtantmat03w1twucsi5qnfg2",
+        "slug": "chennaiyin-fc",
+        "providerTeamId": 3473,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "113297"
+      },
+      {
+        "clubId": "cmtbpdgt2009zpkuc9j70jvc8",
+        "slug": "punjab-fc",
+        "providerTeamId": 3466,
+        "expectedCatalogLeagueId": "cmtacvytc02r59guc438hbrlo",
+        "eaClubId": "115202"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-323",
+      "slug": "api-football-323-real",
+      "name": "Indian Super League",
+      "country": "India"
+    }
+  },
+  {
+    "version": 1,
+    "id": "api-football-307-2026-real-v2",
+    "domain": "REAL_COMPETITION_SEASON",
+    "leagueId": "real-competition-api-football-307",
+    "providerLeagueId": 307,
+    "season": 2026,
+    "expectedLocalCountry": "Saudi-Arabia",
+    "country": {
+      "name": "Saudi-Arabia",
+      "code": "SA"
+    },
+    "seasonStart": "2026-08-13",
+    "seasonEnd": "2027-05-29",
+    "observedAt": "2026-12-16T17:04:55.879Z",
+    "evidence": {
+      "leagueHash": "92347d5c14bd9bafc31f6b3b2f018c6b4c982107b5c7acfdc295bd2cae2aa699",
+      "teamsHash": "69d2e6025f0097d41c531ad41440c096a3d1af6e1479c6b045b6d731bb4e8e36",
+      "sourceHash": "30a00f2255642f915e00b309f4a9d7f24c8ae038b1ab1da677684430b12fbdbf",
+      "sourceParticipantsHash": "8ceb3e0e4122a2b7acfbf1a4b0ad23210ded7354cf6a94375935ffc7e5cd42f5",
+      "providerLeague": "https://v3.football.api-sports.io/leagues?id=307&season=2026",
+      "providerTeams": "https://v3.football.api-sports.io/teams?league=307&season=2026",
+      "reviewedAt": "2026-12-24T00:04:21.304Z",
+      "reviewMethod": "EXACT_EXISTING_EA_API_IDS_SOURCE_PARTICIPANTS_TABLE_FIXTURES",
+      "previousIdentityHash": "c6ca6e271ace0c4e77aa3363fd94b0e6d5f4f7a334998aebed3914f7d7293c29",
+      "addedClubTuplesHash": "26b6f5ba1aeacf8b4276b91f738df70d9dbbbbcc14bfff5777dd49155d20c55a",
+      "sourceObservationUnchanged": true
+    },
+    "sourceParticipants": [
+      {
+        "providerTeamId": 2928,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2929,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2930,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2931,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2932,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2933,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2934,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2936,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2938,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2939,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2940,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2944,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2945,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 2951,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10509,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10511,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 10513,
+        "country": "Saudi-Arabia",
+        "national": false
+      },
+      {
+        "providerTeamId": 26738,
+        "country": "Saudi-Arabia",
+        "national": false
+      }
+    ],
+    "members": [
+      {
+        "clubId": "a1129482-4f25-4e2c-b4f9-88a2850b1dbd",
+        "slug": "abha-club-113058",
+        "providerTeamId": 2951,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113058"
+      },
+      {
+        "clubId": "cmt99f9dq005hvsucqle83b8e",
+        "slug": "al-ittihad",
+        "providerTeamId": 2938,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "607"
+      },
+      {
+        "clubId": "cmt99gv4g008uvsucw9u6v6hs",
+        "slug": "al-nassr",
+        "providerTeamId": 2939,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112139"
+      },
+      {
+        "clubId": "cmt99ho3e00aivsuchz4fddri",
+        "slug": "al-hilal",
+        "providerTeamId": 2932,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "605"
+      },
+      {
+        "clubId": "cmt99pcss0081ugucjtiubogy",
+        "slug": "al-ahli",
+        "providerTeamId": 2929,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112387"
+      },
+      {
+        "clubId": "cmt9argto00852kuc9swyyo6x",
+        "slug": "al-qadsiah",
+        "providerTeamId": 2933,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112391"
+      },
+      {
+        "clubId": "cmt9b9m7b00l9ukucxxbqpido",
+        "slug": "al-shabab",
+        "providerTeamId": 2940,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "111674"
+      },
+      {
+        "clubId": "cmt9bmhg601duukucz3f2n9mp",
+        "slug": "al-khaleej",
+        "providerTeamId": 2928,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112883"
+      },
+      {
+        "clubId": "cmt9bq38n01leukucgv6yeof7",
+        "slug": "al-fayha",
+        "providerTeamId": 2944,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113057"
+      },
+      {
+        "clubId": "cmt9c03by0265ukuccdam2vem",
+        "slug": "neom",
+        "providerTeamId": 10513,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "131798"
+      },
+      {
+        "clubId": "cmt9c5hpn02h3ukucu99bhbxk",
+        "slug": "al-ettifaq",
+        "providerTeamId": 2934,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112096"
+      },
+      {
+        "clubId": "cmt9cb3kh02tkukucoauzq3ze",
+        "slug": "al-riyadh",
+        "providerTeamId": 10511,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113037"
+      },
+      {
+        "clubId": "cmt9ceuqx031fukucr1ciwv4v",
+        "slug": "al-taawoun",
+        "providerTeamId": 2936,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112393"
+      },
+      {
+        "clubId": "cmt9cnytl03liukuc008pm5f3",
+        "slug": "al-fateh",
+        "providerTeamId": 2931,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "112390"
+      },
+      {
+        "clubId": "cmt9g6s4v03hz1suc6hyhymy7",
+        "slug": "al-hazem",
+        "providerTeamId": 2945,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "113222"
+      },
+      {
+        "clubId": "cmt9ggcup04231sucummnbkm2",
+        "slug": "al-kholood",
+        "providerTeamId": 10509,
+        "expectedCatalogLeagueId": "cmt99f99p005gvsuclbx5elkf",
+        "eaClubId": "131735"
+      }
+    ],
+    "newLocalLeague": {
+      "id": "real-competition-api-football-307",
+      "slug": "api-football-307-real",
+      "name": "Pro League",
+      "country": "Saudi-Arabia"
+    }
   }
 ]
