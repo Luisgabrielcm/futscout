@@ -2,20 +2,22 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import type {PoolClient} from 'pg'
 import {idleVerifiedConnector,runtimeVerifiedPool} from '../../../lib/runtimeVerifiedPool'
+type Probe={text:string;query_timeout?:number}
+type FakeClient={id:number;dead?:boolean;on:()=>void;removeListener:()=>void;query:(q:string|Probe)=>Promise<{rows:unknown[]}>;release:(destroy?:Error|boolean)=>void}
 function fixture(failures:string[]=[]){
  let now=0,connects=0,replacements=0,sequence=0
  const releases:{id:number;destroy:boolean}[]=[],queries:{id:number;text:string;timeout?:number}[]=[]
- let live:any
+ let live:FakeClient|undefined
  const connect=async()=>{
   connects++
-  if(!live||live.dead){const id=++sequence;live={id,on:()=>{},removeListener:()=>{},query:async(q:any)=>{
-    queries.push({id,text:typeof q==='string'?q:q.text,timeout:q.query_timeout})
-    if(q.text==='SELECT 1'&&failures.length)throw Object.assign(Error('transport fault'),{code:failures.shift()})
+  if(!live||live.dead){const id=++sequence;live={id,on:()=>{},removeListener:()=>{},release:()=>{},query:async(q:string|Probe)=>{
+    queries.push({id,text:typeof q==='string'?q:q.text,timeout:typeof q==='string'?undefined:q.query_timeout})
+    if(typeof q!=='string'&&q.text==='SELECT 1'&&failures.length)throw Object.assign(Error('transport fault'),{code:failures.shift()})
     return{rows:[]}
   }}}
   const borrowed=live
-  borrowed.release=(destroy?:boolean)=>{releases.push({id:borrowed.id,destroy:!!destroy});if(destroy)borrowed.dead=true}
-  return borrowed as PoolClient
+  borrowed.release=(destroy?:Error|boolean)=>{releases.push({id:borrowed.id,destroy:!!destroy});if(destroy)borrowed.dead=true}
+  return borrowed as unknown as PoolClient
  }
  return{take:idleVerifiedConnector(connect,()=>now,()=>{replacements++}),advance:(n:number)=>{now+=n},queries,releases,counts:()=>({connects,replacements})}
 }
@@ -33,12 +35,12 @@ test('a dead idle socket is destroyed and replaced before application SQL runs e
 })
 test('permission failures are not retried and no application statement is attempted',async()=>{
  const f=fixture(['42501']);(await f.take()).release();f.advance(1000)
- await assert.rejects(f.take,({code}:any)=>code==='42501');assert.equal(f.counts().connects,2)
+ await assert.rejects(f.take,(error:unknown)=>(error as {code?:string}).code==='42501');assert.equal(f.counts().connects,2)
  assert.deepEqual(f.queries.map(q=>q.text),['SELECT 1']);assert.equal(f.releases.at(-1)?.destroy,true)
 })
 test('transport recovery is bounded and cleans up both failed clients',async()=>{
  const f=fixture(['ECONNRESET','ECONNRESET']);(await f.take()).release();f.advance(1000)
- await assert.rejects(f.take,({code}:any)=>code==='ECONNRESET');assert.equal(f.counts().connects,3)
+ await assert.rejects(f.take,(error:unknown)=>(error as {code?:string}).code==='ECONNRESET');assert.equal(f.counts().connects,3)
  assert.equal(f.releases.filter(r=>r.destroy).length,2);assert.equal(f.queries.length,2)
 })
 test('public runtime preserves max=10 and acquisition=8000 without touching Preview or other destinations',async()=>{

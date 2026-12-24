@@ -18,7 +18,8 @@ provider identity and birth date; transfer aggregation remains unchanged.
   PostgreSQL; return original entries and source timestamps without altering
   their digest or interpretation. The existing team/season index still bounds
   the candidate caches. No external provider request or new database index.
-- Execute independent statistical, economic and selected-club reads in parallel.
+- Execute independent statistical, economic and selected-club reads in parallel
+  for the expanded Real comparison. Preserve Game's prior acquisition order.
 - Real profile alternatives request the shared reference projection without
   loading season statistics a second time. Only the statistical comparison opts
   into that relation; the profile retains its own complete statistical section.

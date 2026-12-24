@@ -61,7 +61,13 @@ async function readSelectedPlayers(input: unknown, limit: 2 | typeof FAVORITES_L
 async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelectedPlayerRows>>,slugs:string[],locale:'pt'|'en',includeStatistics:boolean):Promise<SelectedPlayer[]> {
   if (!rows.length) return []
   const nativeIds = rows.map(row => row.externalId).filter(id => canReadClubContexts(id, globalThis.process?.env))
-  const [selectedClubs, joint, statistics, fc27] = await Promise.all([
+  const readEconomics=async()=>{
+    if(!fc27PublicationReady(FC27_POLICY))return new Map<string,CareerEconomicView>()
+    const {withPrismaReadOnly}=await import('../lib/prismaReadOnly')
+    const {readFC27EconomicBatch}=await import('./fc27EconomicRead.server')
+    return withPrismaReadOnly(prisma,tx=>readFC27EconomicBatch(tx,rows.map(row=>row.id),'GAME'))
+  }
+  const [selectedClubs, joint, statistics, concurrentEconomics] = await Promise.all([
     selectedClubBindings(rows),
     jointReadConfiguration(globalThis.process?.env)
       ? (await import("./jointTransferRead.server")).readJointTransferSelections(rows.map(row => row.externalId))
@@ -75,12 +81,7 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
       }
       return result
     })(),
-    (async()=>{
-      if(!fc27PublicationReady(FC27_POLICY))return new Map<string,CareerEconomicView>()
-      const {withPrismaReadOnly}=await import('../lib/prismaReadOnly')
-      const {readFC27EconomicBatch}=await import('./fc27EconomicRead.server')
-      return withPrismaReadOnly(prisma,tx=>readFC27EconomicBatch(tx,rows.map(row=>row.id),'GAME'))
-    })(),
+    includeStatistics?readEconomics():undefined,
   ])
   const jointClubs = [...joint.values()].flatMap(selection => {
     const club = selection.views.game?.playingClub as import("../lib/jointTransferContexts").BoundClub | undefined
@@ -95,6 +96,9 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
     readResearchEconomics(rows.map(row => row.id)),
     nativeIds.length ? (await import("./playerClubContexts")).readPlayerClubContextsBatch(nativeIds) : Promise.resolve(new Map()),
   ])
+  // Preserve Game's validated acquisition order; parallel economics is needed
+  // only by the expanded Real statistical comparison.
+  const fc27=concurrentEconomics??await readEconomics()
   const bySlug = new Map(rows.map((row) => [row.slug, row]))
   return slugs.flatMap((slug) => {
     const row = bySlug.get(slug)

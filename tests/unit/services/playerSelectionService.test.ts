@@ -104,6 +104,16 @@ test('Real projection starts before the independent Game economic read completes
   }finally{release();clearTimeout(timer)}
 })
 
+test('Game retains its established asset/economic acquisition order without statistical fan-out',async()=>{
+  let assetsRead=false
+  const f=fixture(true,{
+    './brandAssetReadService':{getBrandAssetsForEntities:async()=>{assetsRead=true;return{clubs:new Map(),leagues:new Map()}}},
+    './fc27EconomicRead.server':{readFC27EconomicBatch:async()=>{assert(assetsRead);return new Map()}},
+  })
+  await f.service.getComparisonPlayers(['a','b'],'pt','GAME')
+  assert(assetsRead);assert.equal(f.reads[0].select?.realLifeStats,undefined)
+})
+
 test("unknown slug is omitted without fabricating a player or filling missing attributes", async () => {
   const f = fixture()
   const result = await f.service.getSelectedPlayers(["missing", "a"], 2)
