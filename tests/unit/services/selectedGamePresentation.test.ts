@@ -25,7 +25,7 @@ const canonical = {
 
 test('official goalkeeper gaps never revive pre-selection skills or attributes', () => {
   const service = loadCatalogModule<typeof import('../../../services/selectedEaPlayerRead')>('services/selectedEaPlayerRead.ts', {
-    '../lib/selectedEaCatalog.server': { selectedEaPlayer: () => game },
+    '../lib/selectedEaCatalog.server': { selectedEaPlayer: () => game, selectedRosterMembership: () => undefined },
     '../lib/prisma': { prisma: {} },
     '../lib/eaRosterAttributeAdapter': attributes,
   })
@@ -43,7 +43,7 @@ test('comparison and favorites use the official Game display identity without re
     '../lib/prisma': { prisma: { player: { findMany: async () => [canonical] } } },
     '../lib/playerSelections': selections,
     '../mappers/mapDatabasePlayer': { calculateAge, mapPlayStyles },
-    '../lib/selectedEaCatalog.server': { selectedEaPlayer: () => game },
+    '../lib/selectedEaCatalog.server': { selectedEaPlayer: () => game, selectedRosterMembership: () => undefined },
     './selectedGameStyles': { selectedGameStyles: () => [] },
     '../lib/futscoutPotential/read': { futscoutPotentialReadSelect: {}, readFutscoutPotential: () => ({ potential: 88 }) },
     './brandAssetReadService': { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },

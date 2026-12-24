@@ -29,7 +29,7 @@ test('exact player identity and owner-owned absent fields remain protected', () 
 for (const locale of ['pt', 'en'] as const) test(`${locale}: frozen Game values retain original separators and are not verified Real`, () => {
   const cells = gameGapCells(reference, 'p', '12', locale)
   assert.equal(cells.salary?.value, locale === 'pt' ? '£ 95.000' : '£ 95,000')
-  assert.match(cells.salary!.source, /not verified/)
+  assert.match(cells.salary!.source, locale === 'pt' ? /dado real não confirmado/ : /real-world figure unverified/)
   assert.equal(reference.fields.salary?.verifiedReal, false)
 })
 test('release contains only exact, already-published FC27 Game values with original record provenance', () => {
@@ -57,10 +57,10 @@ test('release contains only exact, already-published FC27 Game values with origi
 for (const locale of ['pt', 'en'] as const) test(`${locale}: public markup adds no provenance, labels, components or weekly suffix`, async () => {
   const Component = loadCatalogModule<{default: (p: {playerId:string;eaId:string;locale:'pt'|'en'})=>Promise<React.ReactElement|null>}>('app/components/PlayerPublishedEconomics.tsx', {
     '../../lib/realEconomicReadGate': {canReadRealEconomics:()=>false},
-    '../../services/realEconomicGapReferences.server': {readRealEconomicGapReference:()=>gameGapCells(reference,'p','12',locale)},
+    '../../services/realEconomicGapReferences.server': {readReviewedRealClub:()=>null,readRealEconomicGapReference:()=>gameGapCells(reference,'p','12',locale)},
   }).default
   const html = renderToStaticMarkup(await Component({playerId:'p',eaId:'12',locale}))
-  assert.match(html, /£ 95[.,]000/); assert.match(html, /2029/)
+  assert.match(html, /£ 95K/); assert.match(html, /2029/)
   assert.doesNotMatch(html, /provenance|verified|source|EA SPORTS|\/semana|\/week|sourceContext/)
   assert.equal((html.match(/<section/g)??[]).length,1); assert.equal((html.match(/<dt>/g)??[]).length,3)
 })
@@ -68,14 +68,14 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: an owner update win
   const manual = { salary: {weeklyEur:'1234'}, contract:{until:'2032-06-30'}, clause:{status:'NO'} }
   const Component = (enabled:boolean) => loadCatalogModule<{default:(p:{playerId:string;eaId:string;locale:'pt'|'en'})=>Promise<React.ReactElement|null>}>('app/components/PlayerPublishedEconomics.tsx', {
     '../../lib/realEconomicReadGate': {canReadRealEconomics:()=>true},
-    '../../services/realEconomicGapReferences.server': {readRealEconomicGapReference:()=>enabled?gameGapCells(reference,'p','12',locale):empty},
+    '../../services/realEconomicGapReferences.server': {readReviewedRealClub:()=>null,readRealEconomicGapReference:()=>enabled?gameGapCells(reference,'p','12',locale):empty},
     '../../services/adminEconomic.server': {readManualEconomics:async()=>new Map([['p',manual]]), manualWage:()=>({playerId:'p',weeklyEur:1234,kind:'MANUAL',source:'FutScout',period:null,confidence:'LOW',contractVerified:false,classification:{taxType:'UNKNOWN',composition:'MIXED_UNCLASSIFIED',method:'MANUAL_ENTRY'}})},
   }).default
   const props={playerId:'p',eaId:'12',locale}
   const withReferences=renderToStaticMarkup(await Component(true)(props))
   const withoutReferences=renderToStaticMarkup(await Component(false)(props))
   assert.equal(withReferences,withoutReferences)
-  assert.match(withReferences,/1[.,]234/); assert.match(withReferences,/2032/)
+  assert.match(withReferences,locale==='pt'?/1,2K/:/1.2K/); assert.match(withReferences,/2032/)
   assert.match(withReferences,locale==='pt'?/Sem cláusula/:/No clause/)
   assert.doesNotMatch(withReferences,/95[.,]000|2029/)
 })

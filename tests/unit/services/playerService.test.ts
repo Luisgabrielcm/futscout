@@ -19,7 +19,7 @@ function serviceFixture(row: mapper.DatabasePlayer | null = null, dependencies: 
       }, player: {
         count: async () => 0,
         findMany: async (args: Prisma.PlayerFindManyArgs) => { reads.push(args); return [] },
-        findUnique: async () => row,
+        findFirst: async () => row,
       } } },
       "../mappers/mapDatabasePlayer": mapper,
       "../lib/playerCatalogParams": params,
@@ -78,7 +78,7 @@ test("value filters use economic current, preserving pagination and unrelated so
 test("slug lookup distinguishes absent player from incomplete record", async () => {
   assert.equal(await serviceFixture().service.getPlayerBySlug("absent"), null)
   assert.deepEqual(
-    await serviceFixture(catalogPlayer({ attributes: null })).service.getPlayerBySlug("fixture"),
-    { status: "incomplete", id: "fixture-player", name: "Jogador de teste" },
+    {...await serviceFixture(catalogPlayer({ attributes: null })).service.getPlayerBySlug("fixture")},
+    { status: "incomplete", id: "fixture-player", name: "Jogador de teste", eaAvailability: undefined },
   )
 })

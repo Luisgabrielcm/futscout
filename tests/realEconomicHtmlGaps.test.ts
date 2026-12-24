@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createHash} from 'node:crypto'
+import contracts from '../lib/verifiedRealClubContracts.json'
+import clubs from '../lib/reviewedRealClubs.json'
 import release from '../lib/realEconomicHtmlGapRelease.json'
 import previous from '../lib/realEconomicGapRelease.json'
 import {gameGapCells,type PublishedGameGapEntry} from '../lib/realEconomicGaps'
@@ -38,8 +40,8 @@ test('each added field has exact PT/EN public HTML evidence and an authenticated
  }
 })
 test('the production server reader preserves every previous reference and enforces exact identity',()=>{
- const reader=loadCatalogModule<{readRealEconomicGapReference:(playerId:string,eaId:string,locale:'pt'|'en')=>ReturnType<typeof gameGapCells>}>('services/realEconomicGapReferences.server.ts',{'server-only':{},'../lib/realEconomicGapRelease.json':previous,'../lib/realEconomicHtmlGapRelease.json':release,'../lib/realEconomicGaps':gaps})
- for(const entry of previous.entries as unknown as PublishedGameGapEntry[])for(const locale of ['pt','en']as const)assert.deepEqual(reader.readRealEconomicGapReference(entry.playerId,entry.eaId,locale),gameGapCells(entry,entry.playerId,entry.eaId,locale))
- const first=entries[0];assert.deepEqual(reader.readRealEconomicGapReference(first.playerId,'999999999','pt'),{salary:null,contract:null,clause:null})
- assert.throws(()=>loadCatalogModule('services/realEconomicGapReferences.server.ts',{'server-only':{},'../lib/realEconomicGapRelease.json':previous,'../lib/realEconomicHtmlGapRelease.json':{entries:[previous.entries[0]]},'../lib/realEconomicGaps':gaps}),/DUPLICATE_IDENTITY/)
+ const reader=loadCatalogModule<{readRealEconomicGapReference:(playerId:string,eaId:string,locale:'pt'|'en')=>ReturnType<typeof gameGapCells>}>('services/realEconomicGapReferences.server.ts',{'server-only':{},'../lib/verifiedRealClubContracts.json':contracts,'../lib/reviewedRealClubs.json':clubs,'../lib/realEconomicGapRelease.json':previous,'../lib/realEconomicHtmlGapRelease.json':release,'../lib/realEconomicGaps':gaps})
+ for(const entry of previous.entries as unknown as PublishedGameGapEntry[])for(const locale of ['pt','en']as const)assert.deepEqual(JSON.parse(JSON.stringify(reader.readRealEconomicGapReference(entry.playerId,entry.eaId,locale))),gameGapCells(entry,entry.playerId,entry.eaId,locale))
+ const first=entries[0];assert.deepEqual(JSON.parse(JSON.stringify(reader.readRealEconomicGapReference(first.playerId,'999999999','pt'))),{salary:null,contract:null,clause:null})
+ assert.throws(()=>loadCatalogModule('services/realEconomicGapReferences.server.ts',{'server-only':{},'../lib/verifiedRealClubContracts.json':contracts,'../lib/reviewedRealClubs.json':clubs,'../lib/realEconomicGapRelease.json':previous,'../lib/realEconomicHtmlGapRelease.json':{entries:[previous.entries[0]]},'../lib/realEconomicGaps':gaps}),/DUPLICATE_IDENTITY/)
 })

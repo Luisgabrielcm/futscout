@@ -185,7 +185,7 @@ test("league's two paginations preserve each other and provide independent page 
 test("club fixtures read only competition data, and invalid tabs fall back safely", async () => {
   const f = pageFixture("clubes", true)
   const html = renderToStaticMarkup(await f.page.default(f.props({ tab: "fixtures" })))
-  assert.match(html, /Dados desta competição ainda não disponíveis/)
+  assert.match(html, /Classificação e calendário Real ainda não publicados para esta edição/)
   assert.deepEqual(f.calls.map(call => call.name), ["competitions"])
   await f.page.default(f.props({ tab: "invalid" }))
   assert.deepEqual(f.calls.map(call => call.name), ["competitions", "overview"])

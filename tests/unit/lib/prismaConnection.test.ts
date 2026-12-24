@@ -16,6 +16,8 @@ function loadConfiguration(path: string, env: Record<string, string | undefined>
   })
   const compiledModule = { exports: {} as Record<string, unknown> }
   const dependencies: Record<string, unknown> = {
+    "./localReadPoolDiagnostics": { localReadPoolOptions: () => ({}), localReadPoolDiagnostics: (adapter: unknown) => adapter },
+    "./localReadVerifiedPool": { localReadVerifiedPool: () => undefined },
     "./clubContextPreviewPolicy": previewPolicy,
     "./readOnlyPgAdapter": readOnlyAdapter,
     "@prisma/adapter-pg": {

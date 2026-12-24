@@ -11,31 +11,29 @@ const current = (inputOverall = 89, potentialRaw = 91.38979545750449) => ({ esti
   modelVersion: "potential-model-e-v1", status: "EXPERIMENTAL" as const, inputOverall, potentialRaw,
 } })
 
-test("current projects careerCeiling, retaining futurePeak/version/status and legacy separately", () => {
+test("native catalog potential preserves legacy and never publishes an experimental estimate", () => {
   const result = readFutscoutPotential({ potential: 92, currentFutscoutPotential: current() })
-  assert.equal(result.potential, 91)
+  assert.equal(result.potential, 92)
   assert.equal(result.legacyPotential, 92)
-  assert.equal(result.futscoutPotential?.futurePeak, 91.38979545750449)
-  assert.equal(result.futscoutPotential?.modelVersion, "potential-model-e-v1")
-  assert.equal(result.futscoutPotential?.status, "EXPERIMENTAL")
+  assert.equal(result.futscoutPotential, null)
   assert.equal(result.potentialReadState, "READY")
 })
-test("absent/withdrawn current is observable absence, never EA or OVR fallback", () => {
+test("absent/withdrawn experimental estimate preserves the published EA potential", () => {
   for (const selected of [undefined, null, { estimate: null }]) {
     const result = readFutscoutPotential({ potential: 94, currentFutscoutPotential: selected })
-    assert.equal(result.potential, null)
-    assert.equal(result.potentialReadState, "MISSING_CURRENT")
+    assert.equal(result.potential, 94)
+    assert.equal(result.potentialReadState, "READY")
     assert.equal(result.legacyPotential, 94)
   }
 })
 test("mature player futurePeak below OVR preserves careerCeiling", () => {
   assert.equal(readFutscoutPotential({ potential: 88, currentFutscoutPotential: current(88, 86.57) }).potential, 88)
 })
-test("invalid status/domain and unknown version cannot become display values", () => {
+test("invalid or unknown experimental estimates cannot replace the EA potential", () => {
   const c = current()
-  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: { estimate: { ...c.estimate, status: "INVALID" } } }).potentialReadState, "INVALID_CURRENT")
-  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: current(89, NaN) }).potential, null)
-  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: { estimate: { ...c.estimate, modelVersion: "other" } } }).potentialReadState, "UNSUPPORTED_MODEL")
+  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: { estimate: { ...c.estimate, status: "INVALID" } } }).potentialReadState, "READY")
+  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: current(89, NaN) }).potential, 99)
+  assert.equal(readFutscoutPotential({ potential: 99, currentFutscoutPotential: { estimate: { ...c.estimate, modelVersion: "other" } } }).potentialReadState, "READY")
 })
 
 function fixture(size: number) {
@@ -46,7 +44,7 @@ function fixture(size: number) {
     findMany: async (args: { include?: { currentFutscoutPotential?: unknown }; select?: { currentFutscoutPotential?: unknown } }) => {
       lists++; assert.deepEqual(args.include?.currentFutscoutPotential ?? args.select?.currentFutscoutPotential, futscoutPotentialReadSelect); return rows
     },
-    findUnique: async (args: { include?: { currentFutscoutPotential: unknown }; select?: { eaImportVisibility?: boolean } }) => {
+    findFirst: async (args: { include?: { currentFutscoutPotential: unknown }; select?: { eaImportVisibility?: boolean } }) => {
       profiles++
       if (args.select) { assert.equal(args.select.eaImportVisibility, true); return { eaImportVisibility: "PUBLIC" } }
       assert.deepEqual(args.include?.currentFutscoutPotential, futscoutPotentialReadSelect)
@@ -59,6 +57,7 @@ function fixture(size: number) {
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const clubs = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
+    "./clubMembershipCatalog.server": { getClubMembership: async () => ({ playerIds: rows.map(row => row.id) }) },
     "server-only": {}, react: { cache: (fn: unknown) => fn }, "../lib/prisma": infrastructure,
     "../lib/directoryCatalogParams": {}, "./playerService": service,
     "./clubIdentityAliases": {}, "./brandAssetReadService": {},
@@ -70,10 +69,10 @@ test("catalog/search/filter and club scoped read have constant list query count"
     const f = fixture(size)
     const result = await f.service.getPlayers({ search: "Pedri", minOverall: 80 }, { clubId: "fixture" })
     assert.equal(result.players.length, size)
-    assert.ok(result.players.every(p => p.potential === 91 && p.legacyPotential === 92))
+    assert.ok(result.players.every(p => p.potential === 92 && p.legacyPotential === 92))
     assert.equal(f.counts().lists, 1)
     const roster = await f.clubs.getClubRoster("fixture")
-    assert.ok(roster.every(p => p.potential === 91))
+    assert.ok(roster.every(p => p.potential === 92))
     assert.equal(f.counts().lists, 2)
   }
 })
@@ -81,6 +80,6 @@ test("profile checks visibility before loading the same potential contract", asy
   const f = fixture(1)
   const result = await f.service.getPlayerBySlug("fixture")
   assert.equal(result?.status, "ready")
-  if (result?.status === "ready") assert.equal(result.player.potential, 91)
-  assert.deepEqual(f.counts(), { lists: 0, profiles: 2 })
+  if (result?.status === "ready") assert.equal(result.player.potential, 92)
+  assert.deepEqual(f.counts(), { lists: 0, profiles: 1 })
 })

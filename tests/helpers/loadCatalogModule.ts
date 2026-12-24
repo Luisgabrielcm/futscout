@@ -1,4 +1,6 @@
 import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
+import * as clubRealAvailability from "../../lib/clubRealAvailability"
+import * as nativeGameTournamentSlug from "../../lib/nativeGameTournamentSlug"
 import * as nativeClubAbsence from '../../lib/nativeClubAbsence1199'
 import * as accelerate1199 from '../../lib/accelerate1199'
 import * as gameLeagueAlternatives from '../../lib/gameLeagueAlternatives'
@@ -165,6 +167,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }), readReviewedRealClub: () => null }
     const presentation: Record<string, unknown> = {
+      'lib/clubRealAvailability': clubRealAvailability,
+      'lib/nativeGameTournamentSlug': nativeGameTournamentSlug,
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,
       "lib/sharedCatalogueVisuals": sharedCatalogueVisuals,
       "lib/preliminaryMarket": preliminaryMarket,

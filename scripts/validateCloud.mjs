@@ -25,7 +25,9 @@ export function validateCloud(inherited = process.env, run = spawnSync) {
   const root = fileURLToPath(new URL("../", import.meta.url))
   const commands = [
     ["next/dist/bin/next", "typegen"],
-    ["npm/bin/npm-cli.js", "test"],
+    inherited.FUTSCOUT_TEST_SCOPE === 'public'
+      ? ["../scripts/runCatalogueTests.mjs", "public"]
+      : ["npm/bin/npm-cli.js", "test"],
     ["npm/bin/npm-cli.js", "run", "test:value"],
     ["npm/bin/npm-cli.js", "run", "test:contract"],
     ["typescript/bin/tsc", "--noEmit"],

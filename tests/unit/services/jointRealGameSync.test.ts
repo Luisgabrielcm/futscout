@@ -140,7 +140,7 @@ test("projected activation requires both contexts, exact approved policy and sep
 
 test("GAME searches/current and origin filters use the projection while the historical snapshot remains City", () => {
   const p = prepared().candidate, filter = jointCatalogFilter([p], { membershipContext: "GAME", currentClub: benfica.id, parentClub: city.id, search: "Benfica" }, undefined, new Set([p.eaPlayerId]))
-  assert(filter.sql.values.includes(p.eaPlayerId)); assert.equal(selectedGameMembership(p, true).club?.id, benfica.id)
+  assert(filter.sql.values.some(value => Array.isArray(value) && value.includes(p.eaPlayerId))); assert.equal(selectedGameMembership(p, true).club?.id, benfica.id)
   assert.equal(selectedGameMembership(p, false).club?.id, city.id)
 })
 

@@ -5,17 +5,21 @@ import vm from 'node:vm'
 import ts from 'typescript'
 import * as official from '../../../lib/officialGameVisuals'
 import data from '../../../lib/officialGameVisuals.json'
+import * as nativeProfile from '../../../lib/nativeFc27Profile'
+import * as economicFallback from '../../../lib/realEconomicGameFallback'
+import * as readOnly from '../../../lib/prismaReadOnly'
 import {normalizePlayerSlugs,FAVORITES_LIMIT} from '../../../lib/playerSelections'
 function fixture(existing?:string,birth='1991-04-23',game=true){
  const crest=Object.values(data.clubs)[0];const calls:unknown[]=[]
  const row={id:'player',externalId:'187363',slug:'julio-gonzalez-187363',name:'Julio González',dateOfBirth:new Date(birth),position:'GOL',imageUrl:existing??null,club:null,officialOverall:67,potential:75,attributes:null,secondaryPositions:[],playStyles:[],goalkeeperAttributes:null}
  const deps:Record<string,unknown>={
-  'server-only':{},'../lib/officialGameVisuals':official,'../lib/prisma':{prisma:{player:{findMany:async(args:unknown)=>{calls.push(args);return[row]}}}},
+  'server-only':{},'../lib/nativeFc27Profile':nativeProfile,'../lib/realEconomicGameFallback':economicFallback,'../lib/prismaReadOnly':readOnly,'../lib/officialGameVisuals':official,'../lib/prisma':{prisma:{player:{findMany:async(args:unknown)=>{calls.push(args);return[row]}}}},
   '../mappers/mapDatabasePlayer':{calculateAge:()=>35,mapPlayStyles:()=>[]},'../lib/playerSelections':{normalizePlayerSlugs,FAVORITES_LIMIT},
   './fcIqRead.server':{readFcIq:()=>undefined},'./playStyleAvailabilityRead.server':{readPlayStyleAvailability:()=>undefined},
-  '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null},
+  './selectedGameStyles':{selectedGameStyles:()=>[]},
+  '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined},
   './selectedEaPlayerRead':{selectedAvailability:()=>undefined,selectedClubBindings:async()=>new Map()},
-  './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map(),leagues:new Map()})},
+  './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map([[crest.entityId,official.officialGameClubAsset({id:crest.entityId,eaId:crest.eaId})]]),leagues:new Map()})},
   '../lib/futscoutPotential/read':{futscoutPotentialReadSelect:{},readFutscoutPotential:()=>({potential:75})},
   '../lib/economicData/read':{economicMarketValueReadSelect:{},readEconomicMarketValue:()=>({marketValue:1000000})},
   './adminEconomic.server':{manualWage:()=>undefined,readManualEconomics:async()=>new Map()},

@@ -8,7 +8,7 @@ import * as mapper from "../../../mappers/mapDatabasePlayer"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
 import { renderToStaticMarkup } from "react-dom/server"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 import type { ReactElement } from "react"
 import publicationHolds from '../../../lib/economicData/publicationHolds.json'
@@ -95,7 +95,7 @@ test("catalog/profile and roster use bounded relation queries without N+1", asyn
     findMany: async (args: { include?: { economicCurrents?: unknown }; select?: { economicCurrents?: unknown } }) => {
       queries++; assert.deepEqual(args.include?.economicCurrents ?? args.select?.economicCurrents, economicMarketValueReadSelect); return rows
     },
-    findUnique: async (args: { select?: { eaImportVisibility?: boolean } }) => {
+    findFirst: async (args: { select?: { eaImportVisibility?: boolean } }) => {
       queries++
       if (args.select) { assert.equal(args.select.eaImportVisibility, true); return { eaImportVisibility: "PUBLIC" } }
       return rows[0]
@@ -111,11 +111,12 @@ test("catalog/profile and roster use bounded relation queries without N+1", asyn
   const profile = await service.getPlayerBySlug("fixture"); assert.equal(profile?.status, "ready")
   if (profile?.status === "ready") assert.equal(profile.player.marketValue, 220e6)
   const clubs = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
+    "./clubMembershipCatalog.server": { getClubMembership: async () => ({ playerIds: rows.map(row => row.id) }) },
     "server-only": {}, react: { cache: (fn: unknown) => fn }, "../lib/prisma": infrastructure, "./playerService": service,
     "../lib/directoryCatalogParams": {}, "./clubIdentityAliases": {}, "./brandAssetReadService": {},
   })
   assert.deepEqual((await clubs.getClubRoster("fixture")).map(p => p.marketValue), [220e6, 130e6, 200e6, 220e6, 150e6, null])
-  assert.equal(queries, 4)
+  assert.equal(queries, 3)
 })
 test("existing No jogo header displays canaries, zero and neutral absence", () => {
   const Header = loadCatalogModule<{ default: (props: unknown) => ReactElement }>("app/components/PlayerHeader.tsx", {
@@ -125,7 +126,7 @@ test("existing No jogo header displays canaries, zero and neutral absence", () =
   for (const amount of [220e6, 130e6, 200e6, 150e6, 0, null]) {
     const player = { ...mapper.mapDatabasePlayer(catalogPlayer()), marketValue: amount }
     const html = renderToStaticMarkup(Header({ player, valueContext: "career-mode", locale: "pt" }))
-    assert.ok(html.includes(amount === null ? 'playerHeaderMarketValue">—' : formatCurrency(amount)))
+    assert.ok(html.includes(amount === null ? '—' : formatCompactCurrency(amount)))
     assert.ok(!html.includes("VALOR CAREER MODE"))
   }
 })

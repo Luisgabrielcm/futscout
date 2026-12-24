@@ -38,6 +38,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Native snapshot tests run in the private gate against this exact commit.
+      # The union is checked by catalogueTestPartition.test.ts; no test is skipped.
+      FUTSCOUT_TEST_SCOPE: public
       # No database server or production credentials in CI.
       DATABASE_URL: postgresql://build:build@127.0.0.1:1/build
       DIRECT_URL: postgresql://build:build@127.0.0.1:1/build
