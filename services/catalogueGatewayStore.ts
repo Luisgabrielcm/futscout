@@ -1,6 +1,7 @@
 import {readClubRenewalPreflight} from './clubRenewalPreflight'
 import { observeClubSnapshot } from './clubSnapshotObservation'
 import { clubSnapshotGatewayOperation } from './clubSnapshotGateway'
+import {clubTrophyGatewayOperation,observeClubTrophies} from './clubTrophyGateway'
 import type { Pool } from 'pg'
 import { createHash } from 'node:crypto'
 import type { GatewayCall } from './catalogueGateway'
@@ -15,7 +16,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
     try {
       if (previewFingerprint) {
         const allowed = ['clubRenewalPreflight','runtimeProof','observeClubSnapshot','admitClubSnapshot','clubSnapshotPublish',
-          'clubSnapshotRollback','claim','owns','step','finish','fence','reconcile']
+          'clubSnapshotRollback','clubTrophyPublish','clubTrophyRollback','observeClubTrophies','claim','owns','step','finish','fence','reconcile']
         if (!allowed.includes(op)) throw Error('CLUB_PREVIEW_OPERATION_FORBIDDEN')
         const {rows:[identity]} = await db.query(
           'SELECT (pg_control_system()).system_identifier::text cluster, oid::text FROM pg_database WHERE datname=current_database()',
@@ -36,14 +37,14 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
           observeActive:async()=>({deployment:String(process.env.VERCEL_DEPLOYMENT_ID),selection:selected})})
         return {baseline,proof:{fingerprint,deployment:process.env.VERCEL_DEPLOYMENT_ID,selection:selected,scopeHash,readOnly:true}}
       }
-      if (op === 'observeClubSnapshot') {
+      if (op === 'observeClubSnapshot'||op==='observeClubTrophies') {
         await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
         await db.query("SET LOCAL statement_timeout='5s'")
-        const outcome = await observeClubSnapshot(db,{actor,nonce,bodyHash,op,scope,data})
+        const outcome = await (op==='observeClubTrophies'?observeClubTrophies:observeClubSnapshot)(db,{actor,nonce,bodyHash,op,scope,data})
         await db.query('COMMIT')
         return outcome
       }
-      await db.query((op==='writerStage'||op==='clubSnapshotPublish'||op==='clubSnapshotRollback')?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
+      await db.query((op==='writerStage'||op==='clubSnapshotPublish'||op==='clubSnapshotRollback'||op==='clubTrophyPublish'||op==='clubTrophyRollback')?'BEGIN ISOLATION LEVEL SERIALIZABLE':'BEGIN')
       await db.query("SET LOCAL statement_timeout='5s'")
       await db.query("SET LOCAL lock_timeout='3s'")
       const claimed = await db.query(
@@ -80,9 +81,9 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         await db.query('COMMIT')
         return result
       }
-      if (op === 'clubSnapshotPublish' || op === 'clubSnapshotRollback') {
+      if (op === 'clubSnapshotPublish' || op === 'clubSnapshotRollback'||op==='clubTrophyPublish'||op==='clubTrophyRollback') {
         if (!writer && !previewFingerprint) throw Error('CATALOGUE_WRITER_DISABLED')
-        const result = await clubSnapshotGatewayOperation(db, { actor, nonce, bodyHash, op, scope, data })
+        const result = await (op==='clubTrophyPublish'||op==='clubTrophyRollback'?clubTrophyGatewayOperation:clubSnapshotGatewayOperation)(db, { actor, nonce, bodyHash, op, scope, data })
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')
         return result

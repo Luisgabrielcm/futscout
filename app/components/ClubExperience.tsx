@@ -67,7 +67,6 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
   return <section className="clubOverview">
     <div className="clubFieldPanel">
       <div className="fieldHeading"><span className="sectionEyebrow">{clubText(locale, "previewLabel")}</span><h2>{clubText(locale, "organization")} {xi.formation && <span className="xiFormation">{xi.formation}</span>}</h2></div>
-      <p className="clubDisclosure">{clubText(locale, "organizationMethod")}</p>
       {xi.formation ? <div className="clubPitch clubXiPitch" aria-label={clubText(locale, "organization")}>
         <div className="pitchMarkings" aria-hidden="true"><i className="pitchHalf" /><i className="pitchCircle" /><i className="pitchBox pitchBoxTop" /><i className="pitchBox pitchBoxBottom" /></div>
         {xi.rows.map((row, index) => <div key={index} className={`clubPitchRow ${row.length === 5 ? "xiRowWide" : ""}`}>
