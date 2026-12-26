@@ -18,6 +18,7 @@ import { readPlayerRealStatistics } from './realStatisticsRead.server'
 import { parsePublicCompilationTasks, publicCompilationRootKinds, type PublicCompilationTask } from '../lib/publicReadCompilation'
 import {pruneExpiredPublicReadProjections} from '../lib/publicReadRetention'
 import {preparePublicMembershipChunk,publicMembershipChunks} from './publicMembershipDirectory.server'
+import {persistPublicReadBatch} from '../lib/publicReadPersistence'
 
 async function execute(task: PublicCompilationTask) {
   if (task.kind === 'player') {
@@ -76,14 +77,9 @@ export async function compilePublicReads(db: Pick<PoolClient,'query'>, revision:
   if (compiled.skipped.some(kind=>roots.has(kind))) throw Error('PUBLIC_COMPILE_ROOT_NOT_PREPARED')
   // Oversized optional aggregate readers use the normal bounded fallback. No fabricated truncation.
   const receipts: string[] = []
+  await persistPublicReadBatch(db,compiled.records)
   for (const entry of compiled.records) {
     const r = entry.record
-    const inserted = await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
-      VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING payload_digest`,[entry.revision,entry.kind,entry.input,r.payload,r.digest,r.validUntil])
-    if (!inserted.rowCount) {
-      const {rows:[existing]} = await db.query('SELECT payload_digest FROM futscout_read.public_projection WHERE revision=$1 AND kind=$2 AND input_hash=$3',[entry.revision,entry.kind,entry.input])
-      if (existing?.payload_digest !== r.digest) throw Error('PUBLIC_COMPILE_NONDETERMINISTIC_RESULT')
-    }
     if (roots.has(entry.kind)) receipts.push(publicReadHash(JSON.stringify([entry.revision,entry.kind,entry.input,r.digest,r.validUntil])))
   }
   if ((await currentPublicReadRevision())?.token !== revision) throw Error('PUBLIC_COMPILE_REVISION_CHANGED')

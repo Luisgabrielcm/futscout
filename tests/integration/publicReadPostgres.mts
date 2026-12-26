@@ -136,6 +136,17 @@ try {
   assert.equal(temporalResume.records.find(row=>row.kind==='test:parent')!.record.validUntil,child.record.validUntil,
     'Stored child validity must propagate without recomputing its source')
   const {pruneExpiredPublicReadProjections}=await import('../../lib/publicReadRetention')
+  const {persistPublicReadBatch}=await import('../../lib/publicReadPersistence')
+  const bulk=Array.from({length:17},(_,i)=>({revision:entry.revision,kind:'bulk:fixture',input:String(i).padStart(64,'0'),record}))
+  await persistPublicReadBatch(db,bulk);await persistPublicReadBatch(db,bulk)
+  const {rows:[bulkCount]}=await db.query(`SELECT count(*)::int n FROM futscout_read.public_projection WHERE kind='bulk:fixture'`)
+  assert.equal(bulkCount.n,17,'Bulk preparation remains idempotent')
+  const fresh={...bulk[0],input:'f'.repeat(64)}
+  await db.query('BEGIN')
+  await assert.rejects(persistPublicReadBatch(db,[fresh,{...bulk[0],record:{...record,digest:'e'.repeat(64)}}]),/NONDETERMINISTIC/)
+  await db.query('ROLLBACK')
+  const {rows:[rolledBulk]}=await db.query(`SELECT count(*)::int n FROM futscout_read.public_projection WHERE kind='bulk:fixture' AND input_hash=$1`,[fresh.input])
+  assert.equal(rolledBulk.n,0,'A conflicting digest must roll back new records in the caller transaction')
   const beforePrune=await currentPublicReadRevision()
   await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
     SELECT repeat('c',64),'retention-fixture',repeat(md5(i::text),2),'{}',repeat('d',64),now()-interval '4 days' FROM generate_series(1,201) i`)
