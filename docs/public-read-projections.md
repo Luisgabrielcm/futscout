@@ -34,6 +34,14 @@ and must not hold promotion ownership. Results are stored immutably and checked
 against their payload digest. A source race or incomplete/degraded compilation
 does not authorize promotion.
 
+The private worker preparation job is separately gated and runs against the
+published, pinned selection after candidate handoff, including no-change EA
+runs. It does not make staged players public. Until preparation finishes, the
+same authoritative readers fill cache misses. Durable task markers permit a
+bounded subsequent run to resume without recomputing completed identities;
+the root manifest is stable regardless of optional nested cache hits. Source
+changes invalidate markers. Preparation is not a substitute for release gates.
+
 The Vercel Data Cache reuses versioned results between requests/instances. Filter
 option GETs expose at most 40 choices per page and use CDN caching only with an
 exact revision URL. No filter coverage is removed. Browser navigation/focus and
@@ -47,8 +55,9 @@ cached. Full-page ISR is deliberately not asserted by this implementation.
 2. Prove a current restorable backup, compatibility and additive migration rollback.
 3. Apply `20261225090000_public_read_projections` transactionally. Its lock timeout
    aborts instead of waiting indefinitely on live writes. No player data is changed.
-4. Prepare the candidate's complete public projections through the existing
-   controlled cloud pipeline; bind coverage/checkpoints to its immutable manifest.
+4. Validate preparation through the controlled cloud pipeline; bind coverage
+   and resumable checkpoints to the immutable source and deployment manifest.
+   Measure first-visit misses separately from post-preparation reads.
 5. Verify field parity, source rights/expiry, independent enrichment, snapshots,
    replay, concurrency and rollback. Verify shared-cache hits on hosted instances.
 6. Measure cold/warm browser readiness and mixed-route capacity against the actual
@@ -60,6 +69,15 @@ Disable the feature to restore original dynamic readers. Preserve the source
 journal and prepared rows during rollback; no destructive down migration is
 required. Do not claim a hosted capacity level based on a mocked cache or on a
 saturated developer machine.
+
+## Configuration verification
+
+Vercel sensitive variables are write-only. Empty values from environment-list
+responses must never be used to claim runtime parity. Isolated tests use the
+protected approved runtime copy, substitute only a loopback disposable database,
+and keep all credentials out of artifacts. The admission-only configuration
+proof compares hashes of an explicit allowlist of public-reader policies and
+returns booleans only. It accepts neither arbitrary environment names nor SQL.
 
 ## Local verification
 

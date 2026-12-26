@@ -54,7 +54,7 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
     return () => { clearTimeout(timer); abort.current?.abort() }
     // load deliberately follows only the query/context scope, not fetched pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, query, context, kind, league])
+  }, [open, query, context, kind, league, revision])
   function choose(option?: SearchOption) {
     onChange(option?.value ?? '', option); setDraft(null); setQuery(''); setOpen(false)
   }

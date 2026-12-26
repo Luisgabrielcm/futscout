@@ -39,8 +39,8 @@ const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, 
     return cacheRecords.get(key)
   } },
   'node:async_hooks': { AsyncLocalStorage }, '../lib/publicReadProjection': projection, '../lib/publicReadCodec': codec,
-  '../lib/prisma': { prisma: { $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
-    const sql = Prisma.sql(strings, ...values as Parameters<typeof Prisma.sql>[1][])
+  '../lib/prisma': { prisma: { $queryRaw: async (strings: TemplateStringsArray | Prisma.Sql, ...values: unknown[]) => {
+    const sql = 'text' in strings ? strings : Prisma.sql(strings, ...values as Parameters<typeof Prisma.sql>[1][])
     return (await db.query(sql.text, sql.values)).rows
   } } },
 }, { Error, Buffer, process: { env: { FUTSCOUT_PUBLIC_PROJECTION_READS: '1', FUTSCOUT_PUBLIC_READ_BUILD_ID: 'isolated-public-reader-test' } } })
@@ -85,6 +85,12 @@ try {
   await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
     VALUES($1,'test',$1,'{}',$1,now()+interval '1 day')`, ['a'.repeat(64)])
   assert.equal((await currentPublicReadRevision())?.token, beforeProjection?.token, 'Materializing read results must not invalidate the sources')
+  const beforePrivateCommit=await currentPublicReadRevision(b)
+  await db.query('BEGIN');await db.query('UPDATE public."Player" SET name=\'pending-private\' WHERE id=\'a\'')
+  assert.notEqual((await currentPublicReadRevision(db))?.token,beforePrivateCommit?.token)
+  assert.equal((await currentPublicReadRevision(b))?.token,beforePrivateCommit?.token)
+  await db.query('ROLLBACK')
+  assert.equal((await currentPublicReadRevision(b))?.token,beforePrivateCommit?.token)
   let builds=0
   const computed=()=>Promise.resolve({n:++builds,missing:null,date:new Date('2026-12-25T01:02:03Z')})
   const first=await projectPublicRead('test:database',['fixture'],computed)
@@ -109,7 +115,7 @@ try {
   assert.equal((restored as typeof first).date.toISOString(),first.date.toISOString())
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
     newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
-    authenticatedRootIsGlobal:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,pass: true }
+    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,pass: true }
   fs.writeFileSync('../../audit/output/public-projections-implementation/postgres-isolation.json', JSON.stringify(receipt, null, 2))
   console.log(JSON.stringify(receipt))
 } finally {

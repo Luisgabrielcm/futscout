@@ -42,8 +42,10 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
   const [league, setLeague] = useState(applied.league ?? "")
   const [club, setClub] = useState(applied.currentClub ?? "")
   const [reset, setReset] = useState(0)
-  const [selectedLeague, setSelectedLeague] = useState<SearchOption | null>(optionSeed?.league ?? (() => { const found = leagues.find(row => row.slug === applied.league); return found ? { value: found.slug, label: found.name } : null })())
-  const [selectedClub, setSelectedClub] = useState<SearchOption | null>(optionSeed?.club ?? (() => { const found = clubs.find(row => row.id === applied.currentClub); return found ? { value: found.id, label: found.name, league: found.league } : null })())
+  const [leagueChoice, setSelectedLeague] = useState<SearchOption | null>(optionSeed?.league ?? (() => { const found = leagues.find(row => row.slug === applied.league); return found ? { value: found.slug, label: found.name } : null })())
+  const [clubChoice, setSelectedClub] = useState<SearchOption | null>(optionSeed?.club ?? (() => { const found = clubs.find(row => row.id === applied.currentClub); return found ? { value: found.id, label: found.name, league: found.league } : null })())
+  const selectedLeague = optionSeed && league === applied.league ? optionSeed.league : leagueChoice
+  const selectedClub = optionSeed && club === applied.currentClub ? optionSeed.club : clubChoice
   const en = locale === "en"
   const path = localizedHref(locale, "/jogadores")
   const context = applied.membershipContext ?? "GAME"

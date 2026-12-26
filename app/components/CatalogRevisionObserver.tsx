@@ -10,8 +10,8 @@ export default function CatalogRevisionObserver({ revision }: { revision: string
   useEffect(() => {
     const controller = new AbortController()
     let pending = false
-    async function probe() {
-      if (document.visibilityState !== 'visible' || pending || Date.now()-last.current < 3000) return
+    async function probe(force = false) {
+      if (document.visibilityState !== 'visible' || pending || !force && Date.now()-last.current < 3000) return
       pending = true; last.current = Date.now()
       try {
         const response = await fetch('/api/catalog/revision',{cache:'no-store',signal:controller.signal})
@@ -23,7 +23,7 @@ export default function CatalogRevisionObserver({ revision }: { revision: string
       } catch { /* Retain the current valid page during transient network failure. */ }
       finally { pending = false }
     }
-    void probe()
+    void probe(true)
     const timer = setInterval(() => { void probe() },60000)
     const wake = () => { void probe() }
     window.addEventListener('focus',wake); document.addEventListener('visibilitychange',wake)

@@ -57,9 +57,19 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         await db.query('COMMIT')
         return existing.rows[0]?.reply?.result ?? null
       }
+      if (op === 'publicReadConfigProof') {
+        if (!writer || previewFingerprint || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
+          throw Error('PUBLIC_READ_CONFIGURATION_DEPLOYMENT')
+        const {verifyPublicReadConfiguration}=await import('../lib/publicReadConfiguration')
+        const result={deployment:data.deployment,...verifyPublicReadConfiguration(process.env,String(data.names).split(','),String(data.expected))}
+        await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
+        await db.query('COMMIT')
+        return result
+      }
       if (op === 'publicReadPlan' || op === 'publicReadCompile') {
         if (!writer || previewFingerprint || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
           throw Error('PUBLIC_COMPILE_DEPLOYMENT_MISMATCH')
+        await (await import('./eaMaleImportBatches')).requireTarget(db,writer.target)
         // Separate from publication ownership: read preparation must never hold
         // the exclusive promotion lock while running public projection readers.
         const {rows:[lock]} = await db.query('SELECT pg_try_advisory_xact_lock(hashtextextended($1,0)) owned',[scope+':public-read-compile'])
@@ -88,9 +98,17 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
           const [generation] = await prepareIndexedCatalogue(db, selection)
           projection = { selection: verifiedEaCatalogueHash(selection), players: generation.rowCount }
         }
+        let publicProjection: {revision:string} | undefined
+        if (!previewFingerprint && process.env.FUTSCOUT_PUBLIC_PROJECTION_READS === '1' && !missing.length) {
+          await db.query('SELECT futscout_read.register_public_sources()')
+          const revision = await (await import('./publicReadProjection.server')).currentPublicReadRevision(db)
+          if (!revision) throw Error('PUBLIC_READ_SOURCE_COVERAGE_UNVERIFIED')
+          publicProjection = {revision:revision.token}
+        }
         const result={deployment,hostname,missing,
           ...(previewFingerprint ? {fingerprint:previewFingerprint, selection:process.env.CLUB_PREVIEW_SELECTION} : {}),
           ...(projection ? { projection } : {}),
+          ...(publicProjection ? {publicProjection} : {}),
           environmentHash:createHash('sha256').update(JSON.stringify([...names].filter(name=>!missing.includes(name)).sort())).digest('hex')}
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')

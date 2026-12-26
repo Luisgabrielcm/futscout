@@ -3,6 +3,8 @@ import type { PoolClient } from 'pg'
 import { prisma } from '../lib/prisma'
 import { collectPublicReadProjections, currentPublicReadRevision } from './publicReadProjection.server'
 import { publicReadHash } from '../lib/publicReadProjection'
+import { publicReadRecord } from '../lib/publicReadProjection'
+import { encodePublicRead } from '../lib/publicReadCodec'
 import { getPlayerBySlug, getPlayerSearchOptions, getFeaturedPlayers, getPlayers } from './playerService'
 import { getPlayerRealLifeBySlug } from './playerRealLifeService'
 import { getClubs, getClubBySlug, getClubRoster } from './clubService'
@@ -13,7 +15,7 @@ import { readResearchEconomics } from './researchEconomicRead.server'
 import { readFC27Economics } from './fc27EconomicRead.server'
 import { readPlayerRealStatistics } from './realStatisticsRead.server'
 
-import { parsePublicCompilationTasks, type PublicCompilationTask } from '../lib/publicReadCompilation'
+import { parsePublicCompilationTasks, publicCompilationRootKinds, type PublicCompilationTask } from '../lib/publicReadCompilation'
 
 async function execute(task: PublicCompilationTask) {
   if (task.kind === 'player') {
@@ -49,13 +51,23 @@ export async function publicCompilationPlan(revision: string, cursor: string, gr
     : group === 'club' ? await prisma.club.findMany({where,select:{slug:true},orderBy:{slug:'asc'},take:41})
     : await prisma.league.findMany({where:cursor ? {slug:{gt:cursor}} : {},select:{slug:true},orderBy:{slug:'asc'},take:41})
   const page = rows.slice(0,40)
-  return {revision,group,slugs:page.map(row=>row.slug),next:rows.length>40 ? page.at(-1)!.slug : null}
+  const identities = page.map(row=>({slug:row.slug,tasks:group === 'player' ? [{kind:'player',slug:row.slug}]
+    : ['GAME','REAL'].map(context=>({kind:group,slug:row.slug,context}))}))
+  const keys = identities.flatMap(row=>row.tasks.map(task=>publicReadHash(encodePublicRead(task))))
+  const prepared = keys.length ? await prisma.$queryRaw<{input_hash:string}[]>`
+    SELECT input_hash FROM futscout_read.public_projection WHERE revision=${revision} AND kind='compiled:task'
+      AND input_hash=ANY(${keys}::text[]) AND valid_until>now()` : []
+  const done = new Set(prepared.map(row=>row.input_hash))
+  return {revision,group,slugs:identities.filter(row=>row.tasks.some(task=>!done.has(publicReadHash(encodePublicRead(task))))).map(row=>row.slug),
+    next:rows.length>40 ? page.at(-1)!.slug : null,scanned:page.length}
 }
 
 export async function compilePublicReads(db: Pick<PoolClient,'query'>, revision: string, manifest: string) {
   const tasks = parsePublicCompilationTasks(manifest)
   const compiled = await collectPublicReadProjections(async () => { for (const task of tasks) await execute(task) })
   if (compiled.revision.token !== revision) throw Error('PUBLIC_COMPILE_REVISION_CHANGED')
+  const roots = publicCompilationRootKinds(tasks)
+  if (compiled.skipped.some(kind=>roots.has(kind))) throw Error('PUBLIC_COMPILE_ROOT_NOT_PREPARED')
   // Oversized optional aggregate readers use the normal bounded fallback. No fabricated truncation.
   const receipts: string[] = []
   for (const entry of compiled.records) {
@@ -66,8 +78,15 @@ export async function compilePublicReads(db: Pick<PoolClient,'query'>, revision:
       const {rows:[existing]} = await db.query('SELECT payload_digest FROM futscout_read.public_projection WHERE revision=$1 AND kind=$2 AND input_hash=$3',[entry.revision,entry.kind,entry.input])
       if (existing?.payload_digest !== r.digest) throw Error('PUBLIC_COMPILE_NONDETERMINISTIC_RESULT')
     }
-    receipts.push(publicReadHash(JSON.stringify([entry.revision,entry.kind,entry.input,r.digest])))
+    if (roots.has(entry.kind)) receipts.push(publicReadHash(JSON.stringify([entry.revision,entry.kind,entry.input,r.digest,r.validUntil])))
   }
   if ((await currentPublicReadRevision())?.token !== revision) throw Error('PUBLIC_COMPILE_REVISION_CHANGED')
-  return {revision,tasks:tasks.length,records:receipts.length,skipped:compiled.skipped,manifest:publicReadHash(JSON.stringify(receipts.sort()))}
+  if (!receipts.length) throw Error('PUBLIC_COMPILE_ROOT_NOT_PREPARED')
+  const manifestHash=publicReadHash(JSON.stringify([revision,tasks,receipts.sort()]))
+  for (const task of tasks) {
+    const marker=publicReadRecord({manifest:manifestHash},new Date()), input=publicReadHash(encodePublicRead(task))
+    await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
+      VALUES($1,'compiled:task',$2,$3,$4,$5) ON CONFLICT DO NOTHING`,[revision,input,marker.payload,marker.digest,marker.validUntil])
+  }
+  return {revision,tasks:tasks.length,records:compiled.records.length,skipped:compiled.skipped,manifest:manifestHash}
 }
