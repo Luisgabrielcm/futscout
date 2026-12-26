@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { playerProfileHref } from "../../lib/connectedNavigation"
-import { updateSquad, squadNeedsReplacementConfirmation, SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type Squad, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
+import { createSquadFromClub, squadNeedsReplacementConfirmation, SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
 import { parseWorkspace, type ScoutContext } from "../../lib/scoutWorkspace"
 import type { SquadMember } from "../../lib/squadPlanning"
 import { isSquadDeparture } from "../../lib/squadPlanning"
@@ -23,6 +23,7 @@ import SquadClubImport from "./SquadClubImport"
 import SquadPositionPicker from "./SquadPositionPicker"
 import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
 import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
+import SquadAllPlayers from "./SquadAllPlayers"
 
 type Result = { slug: string; name: string; position: string; baseOverall: number; club: string | null }
 
@@ -50,6 +51,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const searchInput = useRef<HTMLInputElement>(null)
   const newSquadButton = useRef<HTMLButtonElement>(null)
   const createInput = useRef<HTMLInputElement>(null)
+  const creationCommitted = useRef(false)
   const sidebar = useRef<HTMLElement>(null)
   const lastSlotButton = useRef<HTMLButtonElement | null>(null)
   const selectionKey = active?.id + ":" + active?.formation
@@ -70,12 +72,12 @@ export default function SquadsView({ locale, context, requested, players: initia
     if (favorites.ready && !routeInSync) router.replace(href, { scroll: false })
   }, [favorites.ready, routeInSync, href, router])
   useEffect(() => { if (creating) createInput.current?.focus() }, [creating])
-  function navigate(id?: string) {
+  function navigate(id?: string, nextContext = context) {
     setSlotPickerOpen(false)
     setSelectedSlot(undefined)
     setInspectedSlug("")
     setMoving(undefined)
-    const next = new URLSearchParams({ context })
+    const next = new URLSearchParams({ context: nextContext })
     if (id) next.set("squad", id)
     router.push(localizedHref(locale, "/elencos?" + next), { scroll: false })
   }
@@ -107,21 +109,25 @@ export default function SquadsView({ locale, context, requested, players: initia
     navigate(id)
   }
   function importFirst(command: SquadCommand) {
-    if (command.type !== "club") return false
+    if (command.type !== "club" || creationCommitted.current) return false
     const id = crypto.randomUUID()
-    const empty: Squad = { id, name: command.club.name, context, formation: "4-3-3", players: [], lineup: {} }
-    const imported = updateSquad(empty, command)
-    if (imported === empty || !imported.players.length) return false
+    const imported = createSquadFromClub(id, "GAME", command)
+    if (!imported) return false
     // Persist only the complete, validated import. Cancellation and network errors
     // never create a placeholder squad or alter an existing one.
-    scoutWorkspace.createSquad(id, imported.name, context, imported)
+    scoutWorkspace.createSquad(id, imported.name, "GAME", imported)
     if (!parseWorkspace(scoutWorkspace.snapshot()).squads.some(squad => squad.id === id)) {
       setMessage(en ? "Squad limit reached." : "Limite de elencos atingido.")
       return false
     }
+    creationCommitted.current = true
     setImportingFirst(false)
-    navigate(id)
+    navigate(id, "GAME")
     return true
+  }
+  function closeClubCreation() {
+    setImportingFirst(false)
+    requestAnimationFrame(() => newSquadButton.current?.focus())
   }
   function closeInspection() {
     setSelectedSlot(undefined); setInspectedSlug(""); setMoving(undefined)
@@ -191,7 +197,10 @@ export default function SquadsView({ locale, context, requested, players: initia
         {!!squads.length && <label>{en ? "Squad" : "Elenco"}<select value={active?.id ?? ""} onChange={event => navigate(event.target.value)}>
           {squads.map(squad => <option value={squad.id} key={squad.id}>{squad.name}</option>)}
         </select></label>}
-        {workspace.squads.length < SQUAD_LIMIT && <button ref={newSquadButton} type="button" className="uiButton uiButtonPrimary" aria-expanded={creating} aria-controls="squad-create" onClick={() => setCreating(value => !value)}>{en ? "New squad" : "Novo elenco"}</button>}
+        <button ref={newSquadButton} type="button" className="uiButton uiButtonPrimary" disabled={workspace.squads.length >= SQUAD_LIMIT} aria-expanded={importingFirst} aria-controls="squad-create-club" onClick={() => {
+          creationCommitted.current = false; setImportingFirst(true); setCreating(false)
+        }}>{en ? "Create squad from a club" : "Criar elenco de um clube"}</button>
+        {workspace.squads.length < SQUAD_LIMIT && <details className="scoutDisclosure"><summary>{en ? "More options" : "Mais opções"}</summary><button type="button" className="uiButton uiButtonSecondary" onClick={() => {setCreating(true);setImportingFirst(false)}}>{en ? "Create empty squad" : "Criar elenco vazio"}</button></details>}
         {active && <details className="scoutDisclosure squadManage"><summary className="uiButton uiButtonSecondary">{en ? "Manage squad" : "Gerenciar elenco"}</summary>
           <form className="scoutInlineForm" key={active.id + active.name} onSubmit={event => {
             event.preventDefault()
@@ -214,6 +223,12 @@ export default function SquadsView({ locale, context, requested, players: initia
           </div>
         </details>}
       </div>
+      {importingFirst && <section id="squad-create-club" className="squadCreateClub" aria-label={en ? "Create squad from a club" : "Criar elenco de um clube"} onKeyDown={event => {
+        if (event.key === "Escape") { event.preventDefault(); closeClubCreation() }
+      }}>
+        <div className="squadToolbar"><h2>{en ? "Create squad from a club" : "Criar elenco de um clube"}</h2><button type="button" className="uiButton uiButtonSecondary" onClick={closeClubCreation}>{en ? "Cancel" : "Cancelar"}</button></div>
+        <SquadClubImport locale={locale} context="GAME" execute={importFirst} mode="create" initiallyOpen />
+      </section>}
       {creating && <form id="squad-create" className="scoutInlineForm squadCreateForm" onSubmit={create}>
           <label htmlFor="squad-name">{en ? "New squad name" : "Nome do novo elenco"}</label>
           <input ref={createInput} id="squad-name" name="name" placeholder={en ? "Squad name" : "Nome do elenco"} required maxLength={64} />
@@ -221,12 +236,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           <button type="button" className="uiButton uiButtonSecondary" onClick={() => { setCreating(false); newSquadButton.current?.focus() }}>{en ? "Cancel" : "Cancelar"}</button>
         </form>}
       {!active && <section className="squadFirstUse">
-        <p>{en ? "Build your team or import a club to get started." : "Monte seu time ou importe um clube para começar."}</p>
-        <div className="scoutInlineForm">
-          <button type="button" className="uiButton uiButtonPrimary" onClick={() => { setCreating(true); setImportingFirst(false) }}>{en ? "Create empty squad" : "Criar elenco vazio"}</button>
-          <button type="button" className="uiButton uiButtonSecondary" aria-expanded={importingFirst} onClick={() => { setImportingFirst(value => !value); setCreating(false) }}>{en ? "Start with a club" : "Começar com um clube"}</button>
-        </div>
-        {importingFirst && <SquadClubImport locale={locale} context={context} execute={importFirst} initiallyOpen />}
+        <p>{en ? "Choose a club to create your personal squad." : "Escolha um clube para criar seu elenco pessoal."}</p>
       </section>}
       {active && <>
         <div className="squadOverview">
@@ -256,6 +266,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           }} />}
         <div className="squadBuilderGrid">
           <div className="squadTeamColumn">
+          <h2>{en ? "Starting XI" : "Titulares"}</h2>
           <div className="squadToolbar squadTacticsToolbar">
           <label>{en ? "Formation" : "Formação"}<select value={active.formation} onChange={event => execute({ type: "formation", formation: event.target.value as SquadFormation })}>
             {Object.keys(SQUAD_FORMATIONS).map(formation => <option value={formation} key={formation}>{formation.replace(/-wide$/, en ? " · wide" : " · aberto").replace(/-narrow$/, en ? " · narrow" : " · fechado").replace(/-flat$/, en ? " · flat" : " · em linha").replace(/-attack$/, en ? " · attack" : " · ataque").replace(/-defend$/, en ? " · defend" : " · defesa").replace(/-holding$/, en ? " · holding" : " · contenção")}</option>)}
@@ -264,7 +275,7 @@ export default function SquadsView({ locale, context, requested, players: initia
             onClick={() => execute({ type: "arrange", players: visiblePlayers })}>{en ? "Arrange by position" : "Organizar por posição"}</button>
           <label className="squadRolesToggle"><input type="checkbox" checked={showRoles} onChange={event => setShowRoles(event.target.checked)} />{en ? "Show roles" : "Mostrar funções"}</label>
           </div>
-          {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Suggested lineup" : "Escalação sugerida"}</small>}
+          {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Automatic organization by FutScout" : "Organização automática do FutScout"}</small>}
           {nativeCurrent && <small className="squadLineupSource">{en ? "EA FC starters" : "Titulares EA FC"}</small>}
           <section className="squadPitch" aria-label={en ? "Starting lineup" : "Escalação titular"}>
             {squadSlots(active.formation).map((row, index) => <div className="squadPitchRow" key={index}>
@@ -347,6 +358,7 @@ export default function SquadsView({ locale, context, requested, players: initia
             </>}
           </section>
         </div>
+        <SquadAllPlayers squad={active} players={players} locale={locale} loading={reading} />
         <SquadFinance key={active.id} squad={active} members={visiblePlayers} locale={locale} loading={reading} execute={execute} />
         {!inSync && <p role="status">{members.error?(en?'Could not update players.':'Não foi possível atualizar os jogadores.'):(en?'Updating players…':'Atualizando jogadores…')}{members.error&&<button type="button" className="uiButton uiButtonSecondary" onClick={members.retry}>{en?'Try again':'Tentar novamente'}</button>}</p>}
         {!scoutWorkspace.isPersistent() && <p role="status">{en ? "Saved for this session. Browser storage is unavailable." : "Salvo nesta sessão. O armazenamento do navegador está indisponível."}</p>}

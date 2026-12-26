@@ -114,6 +114,16 @@ export function fitsSquadPosition(player: SquadPlayer, position: string) {
   return [player.position, player.secondaryPosition, ...(player.secondaryPositions ?? [])].includes(position)
 }
 
+// Build off-state; only a complete validated roster may enter the workspace.
+export function createSquadFromClub(id: string, context: ScoutContext, command: SquadCommand): Squad | null {
+  if (command.type !== "club" || !isPlayerSlug(id) || !command.players.length ||
+    command.players.length > SQUAD_PLAYER_LIMIT || new Set(command.players).size !== command.players.length ||
+    command.players.some(slug => !isPlayerSlug(slug))) return null
+  const empty: Squad = { id, name: squadName(command.club.name), context, formation: "4-3-3", players: [], lineup: {} }
+  const imported = updateSquad(empty, { ...command, replace: true })
+  return imported !== empty && imported.players.length === command.players.length ? imported : null
+}
+
 export function squadRoleOptions(position: string) {
   return Object.entries(FC_IQ_CODES).filter(([, role]) => role.position === position)
     .filter(([, role], index, rows) => rows.findIndex(([, other]) => other.name === role.name) === index)

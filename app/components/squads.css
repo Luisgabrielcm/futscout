@@ -81,6 +81,11 @@
   .squadFinance .squadMetrics { gap: 18px; }
 }
 .squadTeamColumn { min-width: 0; }
+.squadCreateClub { padding: 20px; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.squadCreateClub h2 { margin: 0; font-size: 20px; }
+.squadCreateClub .squadClubImport { margin-top: 0; }
+.squadClubConfirmation { margin: 16px 0; padding: 16px; border: 1px solid var(--green); border-radius: 10px; overflow-wrap: anywhere; }
+.squadCreateClub .squadSearchResults { max-height: 360px; overflow-y: auto; }
 .squadLineupSource { display: block; margin-bottom: 10px; color: var(--beige-light); font-size: 12px; }
 .squadReserves { margin-top: 20px; }
 .squadReserves h3 { margin: 0; }

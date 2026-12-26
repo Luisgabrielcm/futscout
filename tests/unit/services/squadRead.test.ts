@@ -7,6 +7,22 @@ import * as planning from "../../../lib/squadPlanning"
 import * as builder from "../../../lib/squadBuilder"
 import * as selections from "../../../lib/playerSelections"
 
+test("club creation returns a complete roster and usable native proof without internal source digests", async () => {
+  const {GET}=loadCatalogModule<{GET:(request:Request)=>Promise<Response>}>('app/api/squads/clubs/route.ts',{
+    '../../../../services/clubService':{getClubs:async()=>({clubs:[],total:0,page:1,totalPages:1}),getClubBySlug:async()=>({id:'club',slug:'man-utd',name:'Man Utd',_count:{players:1}}),getClubRoster:async()=>[{slug:'one',position:'ATA',officialOverall:80}]},
+    '../../../../lib/prismaReadOnly':{readCatalogueQuery:(read:()=>unknown)=>read()},
+    '../../../../lib/playerSelections':selections,'../../../../lib/squadBuilder':builder,
+    '../../../../lib/selectedEaCatalog.server':{selectedEaCatalog:()=>({})},
+    '../../../../lib/squadNativeLineup':{nativeClubSquadSetup:()=>({formation:'4-3-3',lineup:{'0-1':'one'},source:{kind:'NATIVE',version:'1199',sourceSha256:'protected-source-digest',clubEaId:'native-private-id'}})},
+  },{Response,URL})
+  const data=await (await GET(new Request('https://futscout.invalid/api/squads/clubs?club=man-utd&context=GAME'))).json()
+  assert.equal(data.total,1);assert.deepEqual(data.players,['one'])
+  assert.deepEqual(data.setup.source,{kind:'NATIVE',version:'1199'})
+  assert(!JSON.stringify(data).includes('protected-source-digest'));assert(!JSON.stringify(data).includes('native-private-id'))
+  const real=await (await GET(new Request('https://futscout.invalid/api/squads/clubs?club=man-utd&context=REAL'))).json()
+  assert.equal(real.setup,null)
+})
+
 test("complete squads use bounded central readers with at most two concurrent batches and a lean ordered DTO", async () => {
   let running = 0, peak = 0
   const calls: { count: number; context: string }[] = []

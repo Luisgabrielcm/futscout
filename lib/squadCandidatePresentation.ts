@@ -11,6 +11,7 @@ export type SquadCandidatePresentation = {
   club: string
   market: CandidateMoney | null
   salary: CandidateMoney | null
+  contract?: { value: string; gameReference: boolean } | null
   clause: { state: "VALUE"; money: CandidateMoney } | { state: "NONE" | "UNKNOWN" }
 }
 type CandidateInput = Partial<Pick<SelectedPlayer, "id" | "careerEconomicCells" | "wage" | "marketValue" | "marketCurrency" | "economicMarketValue" | "gameMarketReference" | "reviewedRealMarket" | "transferContexts" | "clubContexts" | "gameRosterMembership" | "gameSalaryZero" | "eaAvailability">> & {
@@ -41,6 +42,8 @@ export function squadCandidatePresentation(player: CandidateInput, locale: "pt" 
   const salary = zero ? money(formatCompactCurrency(0, locale)) : nonWeekly ? null : money(
     withoutWeeklyUnit(salaryValue), salaryCell?.source ?? published?.title ?? "")
   const clauseCell = player.careerEconomicCells?.clause
+  const contractCell = player.careerEconomicCells?.contract
+  const contract = contractCell?.value?.trim()
   const value = clauseCell?.value?.trim()
   // Only the shared reader's explicit negative is absence. A zero, blank or
   // reported clause without a value never implies that there is no clause.
@@ -48,5 +51,7 @@ export function squadCandidatePresentation(player: CandidateInput, locale: "pt" 
   const amount = value && /^(?:[A-Z]{3}|[A-Z]{0,2}\$|[€£¥])\s*\d/.test(value)
     && Number(value.replace(/[^\d]/g, "")) > 0 ? money(value, clauseCell?.source) : null
   return { context, club: free ? (en ? "Free agent" : "Agente livre") : clubLabel ?? club ?? (en ? "Club not informed" : "Clube não informado"),
-    market, salary, clause: explicitNo ? { state: "NONE" } : amount ? { state: "VALUE", money: amount } : { state: "UNKNOWN" } }
+    market, salary, contract: contract && contract !== "—" ? { value: contract,
+      gameReference: /referência do jogo|game reference|not a verified real contract|não é contrato real/i.test(contractCell?.source ?? "") } : null,
+    clause: explicitNo ? { state: "NONE" } : amount ? { state: "VALUE", money: amount } : { state: "UNKNOWN" } }
 }
