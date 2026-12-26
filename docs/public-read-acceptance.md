@@ -177,3 +177,20 @@ Production job change was performed. The protected Main candidates retain the
 previous 94 runtime names plus their explicit candidate-only projection flag.
 Reconfirm the active deployment, journal, backup, current source hashes and
 concurrent changes after authorization; never assume the baseline stayed fixed.
+
+The final protected Main build is `dpl_cx8yotUS5YHyEWuNKQKkxrtLpHCJ`, READY,
+commit `197399e963e844df9f1632986e330ac452f4bebf`. All 3,183 source-file hashes
+match the prepared input, all 94 prior runtime names remain present, and the
+only additional name is the candidate-only projection flag. Archive-transport
+builds were retained but rejected for promotion: Vercel exposed only their two
+archive inputs, preventing the promoter's individual-file attestation. Use the
+existing ordinary file upload for Main releases; never weaken source checks to
+accept an archive-only tree. The public alias remains on `8338d81`.
+
+At 19:12 UTC, the provider revised additional laboratory usage to USD 0.5088;
+the aggregate increment across all monitored projects was USD 1.0288, including
+concurrent work. These are provisional metered figures, not a settled invoice
+or a precise allocation of every shared-project charge to this task. No further
+load testing is running. The local verification PostgreSQL cluster was stopped
+without deleting its backup or restored files. The authorized temporary cloud
+database remains private and expires at its recorded provider deadline.
