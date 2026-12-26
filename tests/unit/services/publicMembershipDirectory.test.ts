@@ -16,6 +16,7 @@ function fixture() {
     '../lib/publicMembershipProjection':{directoryJointSelection},
     './jointTransferRead.server':{readJointTransferSelections:async(batch:string[])=>{reads.push(batch);if(change)token='changed';return new Map(batch.filter((_,i)=>!missing||i>0).map(id=>[id,pairs.get(id)]))}},
     './publicReadProjection.server':{
+      withPreparedMembershipBlocks:async(_args:unknown,compute:()=>Promise<unknown>)=>compute(),
       publicReadScopeRevision:()=>({token}),currentPublicReadRevision:async()=>({token}),publicReadCompiling:()=>compiling,
       projectPublicRead:async(kind:string,args:unknown[],compute:()=>Promise<unknown>)=>{
         assert.equal(kind,'membership:directory-block');blocks.push(Number(args[1]))

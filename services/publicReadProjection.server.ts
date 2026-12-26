@@ -8,6 +8,7 @@ import type { PoolClient } from 'pg'
 import { createPublicProjectionReader, publicReadRevision, publicReadHash, publicReadRecord, publicReadValue, type PublicReadRecord, type PublicReadRevision } from '../lib/publicReadProjection'
 import { decodePublicRead, encodePublicRead } from '../lib/publicReadCodec'
 import {futureReadQueue} from '../lib/publicReadRevisionQueue'
+import {prefetchPublicRecords} from '../lib/publicReadPrefetch'
 
 type Compilation = { revision: PublicReadRevision; records: Map<string, { kind: string; input: string; record: PublicReadRecord; revision: string }>; pending: Map<string, Promise<unknown>>; skipped: string[]; healthy: boolean }
 const compilation = new AsyncLocalStorage<Compilation>()
@@ -15,6 +16,7 @@ const scopes = new AsyncLocalStorage<PublicReadRevision>()
 const entries = new AsyncLocalStorage<PublicReadRevision>()
 const health = new AsyncLocalStorage<{ healthy: boolean }>()
 const validity = new AsyncLocalStorage<{ until: number }>()
+const prefetched = new AsyncLocalStorage<{revision:string;kind:string;records:Map<string,PublicReadRecord|null>}>()
 /** Reuse authentication certificates only inside a source-bookended public read. */
 export function publicRootProofScope() { return Boolean(scopes.getStore()||compilation.getStore()) }
 export function publicReadScopeRevision() { return compilation.getStore()?.revision??scopes.getStore()??null }
@@ -72,12 +74,27 @@ const requestRevision = cache(currentPublicReadRevision)
 export const publicReadVersion = async () => (await requestRevision())?.token ?? null
 
 async function storedRecord(revision: string, kind: string, input: string) {
+  const batch=prefetched.getStore()
+  if(batch?.revision===revision&&batch.kind===kind&&batch.records.has(input))return batch.records.get(input)??null
   const [record] = await prisma.$queryRaw<{ payload: string; digest: string; validUntil: string }[]>`
     SELECT payload,payload_digest AS digest,
       to_char(valid_until AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "validUntil"
     FROM futscout_read.public_projection
     WHERE revision=${revision} AND kind=${kind} AND input_hash=${input}`
   return record ?? null
+}
+
+/** Fixed membership-block reader only. This is not a remote query interface. */
+export async function withPreparedMembershipBlocks<T>(args:readonly (readonly [string,number])[],compute:()=>Promise<T>):Promise<T>{
+  const revision=publicReadScopeRevision(),kind='membership:directory-block'
+  if(!revision)return compute()
+  const inputs=args.map(value=>publicReadHash(encodePublicRead(value)))
+  const records=await prefetchPublicRecords(inputs,async keys=>prisma.$queryRaw<(PublicReadRecord&{input:string})[]>`
+    SELECT input_hash AS input,payload,payload_digest AS digest,
+      to_char(valid_until AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "validUntil"
+    FROM futscout_read.public_projection
+    WHERE revision=${revision.token} AND kind=${kind} AND input_hash=ANY(${keys}::text[])`)
+  return prefetched.run({revision:revision.token,kind,records},compute)
 }
 
 const read = createPublicProjectionReader({
