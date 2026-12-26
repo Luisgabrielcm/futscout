@@ -9,7 +9,7 @@ import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { Image, Flag } from "../../helpers/clubExperienceFixture"
 import * as positions from "../../../lib/playerProfilePositions"
 import * as styles from "../../../lib/playStyleAssets"
-import { formatCurrency } from "../../../utils/formatCurrency"
+import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 import type { PlayerPlayStyle } from "../../../types/player"
 
@@ -56,10 +56,10 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: rich squad preserves missing/zero data and contextual destinations`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", potential: 0, marketValue: BigInt(0), club: { name: "Club", slug: "persisted-club", imageUrl: null, league: { name: "League", slug: "persisted-league" } } }))
     const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] }))
-    assert.match(html, new RegExp(`href="/${locale}/clubes/persisted-club"`))
+    assert.match(html, new RegExp(`href="/${locale}/clubes/persisted-club\\?tab=squad`))
     assert.match(html, new RegExp(`href="/${locale}/selecoes/es\\?economicContext=GAME&amp;membershipContext=GAME"`))
-    assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd>—<\/dd>/)
+    assert.match(html, /<strong>0<\/strong>/)
+    assert.match(html, /<strong(?:\s[^>]*)?>—<\/strong>/)
     assert.equal(player.club?.slug, "persisted-club")
     assert.equal(player.leagueSlug, "persisted-league")
   })
@@ -67,7 +67,47 @@ for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, rating: { overall: null, goalkeeper: 80, rated: 1, total: 2 } }))
     assert.match(html, /FutScout/)
     assert.match(html, locale === "pt" ? /<strong>80,0<\/strong>/ : /<strong>80\.0<\/strong>/)
-    assert.match(html, /<strong>—<\/strong>/)
+    assert.match(html, /<strong(?:\s[^>]*)?>—<\/strong>/)
     assert.doesNotMatch(html, /1\/2|Jogadores com OVR válido|Players with valid OVR/)
+  })
+}
+
+for (const locale of ["pt", "en"] as const) {
+  test(locale + ": shared squad cards preserve DTO economics, positions, shirt and Game/Real destinations", () => {
+    for (const context of ["GAME", "REAL"] as const) {
+      const player = mapDatabasePlayer(catalogPlayer({ nationality: "France", potential: 88,
+        imageUrl: "https://example.test/player-portraits/context.png", secondaryPositions: ["VOL", "MEI"],
+        club: { name: "Verified club", slug: "verified-club", imageUrl: null, league: { name: "League", slug: "league" } } }))
+      player.transferContext = context
+      player.clubShirtNumber = context === "GAME" ? 9 : 12
+      player.marketValue = context === "GAME" ? 1234000 : 7654000
+      player.gameMarketReference = { value: "€ 99M", source: "fixture Game reference" }
+      player.careerEconomicCells = { salary: { value: locale === "pt" ? "£ 95.000/semana" : "£ 95,000/week", source: "fixture " + context }, contract: null, clause: null }
+      const before = JSON.stringify(player)
+      const catalog = "membershipContext=" + context + "&economicContext=" + context + "&search=fixture&page=2&sort=age-asc"
+      const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player], catalog }))
+      assert.match(html, /class="playersGrid"/)
+      assert.equal((html.match(/class="playerCard"/g) ?? []).length, 1)
+      assert.ok(html.includes("Verified club"))
+      assert.ok(html.includes("#" + player.clubShirtNumber))
+      assert.ok(html.includes("player-portraits/context.png"))
+      assert.ok(html.includes("<strong>88</strong>"))
+      assert.ok(html.includes(formatCompactCurrency(player.marketValue, locale)))
+      assert.ok(html.includes(formatCompactCurrency(locale === "pt" ? "£ 95.000" : "£ 95,000", locale)))
+      assert.doesNotMatch(html, /99M|fixture Game reference|fixture REAL|fixture GAME/)
+      assert.ok(html.includes(context === "REAL" ? "/jogadores/fixture-player/vida-real" : "/jogadores/fixture-player?"))
+      assert.ok(html.includes("search%3Dfixture"))
+      for (const position of ["MC", "VOL", "MEI"]) assert.ok(html.includes("position=" + position))
+      assert.ok(html.includes("membershipContext=" + context))
+      assert.equal(JSON.stringify(player), before)
+      if (context === "REAL") {
+        const absent = { ...player, marketValue: null, salary: null, wage: undefined,
+          careerEconomicCells: { salary: null, contract: null, clause: null } }
+        const empty = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [absent], catalog }))
+        assert.doesNotMatch(empty, /99M/)
+        assert.ok((empty.match(/<strong[^>]*>—<\/strong>/g) ?? []).length >= 2)
+        assert.ok(empty.includes("/jogadores/fixture-player/vida-real"))
+      }
+    }
   })
 }
