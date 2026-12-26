@@ -194,3 +194,29 @@ or a precise allocation of every shared-project charge to this task. No further
 load testing is running. The local verification PostgreSQL cluster was stopped
 without deleting its backup or restored files. The authorized temporary cloud
 database remains private and expires at its recorded provider deadline.
+
+### Explicit authorization and transactional application — 26 December 2026
+
+The owner subsequently authorized the exact migration
+`20261225090000_public_read_projections`. The earlier approval rejection above
+is historical and no longer an outstanding permission requirement. A fresh
+four-schema backup was restored and verified before the migration committed at
+19:50 UTC. The migration SHA-256 was
+`f93426903bc5d3c0aae41b2e793e2eb17fdff868842d4d863107ecc31234d95b`.
+Before/after counts were unchanged: 24,782 Player rows and 22,808 selection
+rows. No business rows or public domain bindings were written. The durable
+receipt is `production-schema-receipt.json` in the protected audit output.
+
+The new decoded-template cache and bounded two-connection pool completed
+isolated hosted bursts through 1,000 varied HTTP requests without HTTP errors.
+At 500 requests the two p95 results were 6.04 and 7.33 seconds; at 1,000 the
+p95 was 10.80 seconds and failed the existing 10-second gate. This is not a
+claim of 1,000 complete browser sessions or approved Production capacity.
+The failed latency result is retained. Publication remains gated.
+
+Subsequent review corrected scoped invalidation when economics readers pass an
+EA ID rather than an internal ID or slug. Identity-specific revision reads now
+coalesce only callers waiting for a future SQL snapshot; completed results are
+never reused. The actual PostgreSQL integration fixture covers EA-ID updates,
+source bookends, rollback and out-of-order commits. No projection payload,
+source-integrity, provenance or publication gate was weakened.

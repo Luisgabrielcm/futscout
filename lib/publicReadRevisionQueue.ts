@@ -22,3 +22,19 @@ export function futureReadQueue<T>(read:()=>Promise<T>):()=>Promise<T> {
     return queued.promise
   }
 }
+
+/** Same future-only rule for identical identities. Idle entries are removed;
+ * excess distinct keys bypass coalescing rather than retaining an unbounded map. */
+export function keyedFutureReadQueue<T>(maxKeys=128){
+  const entries=new Map<string,{users:number;read:()=>Promise<T>}>()
+  return async(key:string,read:()=>Promise<T>):Promise<T>=>{
+    let entry=entries.get(key)
+    if(!entry){
+      if(entries.size>=maxKeys)return read()
+      entry={users:0,read:futureReadQueue(read)};entries.set(key,entry)
+    }
+    entry.users++
+    try{return await entry.read()}
+    finally{if(--entry.users===0&&entries.get(key)===entry)entries.delete(key)}
+  }
+}

@@ -7,7 +7,7 @@ import { PrismaClient } from '../../app/generated/prisma/client'
 import { loadCatalogModule } from '../helpers/loadCatalogModule'
 import * as projection from '../../lib/publicReadProjection'
 import * as codec from '../../lib/publicReadCodec'
-import {futureReadQueue} from '../../lib/publicReadRevisionQueue'
+import {futureReadQueue,keyedFutureReadQueue} from '../../lib/publicReadRevisionQueue'
 import * as prefetch from '../../lib/publicReadPrefetch'
 
 // A new, named disposable database. No inherited DSN or Production credentials.
@@ -37,7 +37,7 @@ delete process.env.VERCEL_ENV
 // imports are supplied explicitly, as in the existing offline domain fixtures.
 const cacheRecords = new Map<string,Promise<unknown>>()
 const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, collectPublicReadProjections } = loadCatalogModule<typeof import('../../services/publicReadProjection.server')>('services/publicReadProjection.server.ts', {
-  '../lib/publicReadRevisionQueue':{futureReadQueue},
+  '../lib/publicReadRevisionQueue':{futureReadQueue,keyedFutureReadQueue},
   '../lib/publicReadPrefetch':prefetch,
   'server-only': {}, 'react': { cache: (fn: unknown) => fn }, 'next/cache': { unstable_cache: (fn:()=>Promise<unknown>,parts:string[]) => async()=> {
     const key=parts.join(':')
@@ -52,16 +52,19 @@ const started = Date.now()
 try {
   const baseline = await currentPublicReadRevision(); assert(baseline)
   const playerA = await scopedPublicReadRevision(baseline,'player:game',['a'])
+  const eaPlayerA = await scopedPublicReadRevision(baseline,'economics:career',['1'])
   await a.query('BEGIN'); await a.query('UPDATE public."Player" SET name=\'A1\' WHERE id=\'a\'')
   await b.query('BEGIN'); await b.query('UPDATE public."Player" SET name=\'B1\' WHERE id=\'b\''); await b.query('COMMIT')
   const laterCommit = await currentPublicReadRevision(), e1 = await events()
   assert.notEqual(laterCommit?.token, baseline.token)
   assert.equal((await scopedPublicReadRevision(laterCommit!,'player:game',['a'])).token,playerA.token)
+  assert.equal((await scopedPublicReadRevision(laterCommit!,'economics:career',['1'])).token,eaPlayerA.token)
   await a.query('COMMIT')
   const earlierCommit = await currentPublicReadRevision(), e2 = await events()
   assert.equal(e1.high, e2.high); assert.equal(e2.n, e1.n + 1)
   assert.notEqual(earlierCommit?.token, laterCommit?.token)
   assert.notEqual((await scopedPublicReadRevision(earlierCommit!,'player:game',['a'])).token,playerA.token)
+  assert.notEqual((await scopedPublicReadRevision(earlierCommit!,'economics:career',['1'])).token,eaPlayerA.token,'EA-ID readers must invalidate when the authoritative player changes')
   await assert.rejects(scopedPublicReadRevision(baseline,'player:game',['a']),/SOURCE_CHANGED/)
   await a.query('BEGIN'); await a.query('UPDATE public."Player" SET name=\'discard\' WHERE id=\'a\''); await a.query('ROLLBACK')
   assert.equal((await currentPublicReadRevision())?.token, earlierCommit?.token)
@@ -164,7 +167,7 @@ try {
   assert.equal((await currentPublicReadRevision())?.token,beforePrune?.token,'Pruning cache never changes the source generation')
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
     newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
-    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,boundedCacheRetention:true,pass: true }
+    authenticatedRootIsGlobal:true,eaIdentityScopedInvalidation:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,boundedCacheRetention:true,pass: true }
   fs.writeFileSync('../../audit/output/public-projections-implementation/postgres-isolation.json', JSON.stringify(receipt, null, 2))
   console.log(JSON.stringify(receipt))
 } finally {

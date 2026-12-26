@@ -7,7 +7,7 @@ import { Prisma } from '../app/generated/prisma/client'
 import type { PoolClient } from 'pg'
 import { createPublicProjectionReader, publicReadRevision, publicReadHash, publicReadRecord, publicReadValue, type PublicReadRecord, type PublicReadRevision } from '../lib/publicReadProjection'
 import { decodePublicRead, encodePublicRead } from '../lib/publicReadCodec'
-import {futureReadQueue} from '../lib/publicReadRevisionQueue'
+import {futureReadQueue,keyedFutureReadQueue} from '../lib/publicReadRevisionQueue'
 import {prefetchPublicRecords,verifiedPrefetchProof,type PublicBlockProof} from '../lib/publicReadPrefetch'
 
 type Compilation = { revision: PublicReadRevision; records: Map<string, { kind: string; input: string; record: PublicReadRecord; revision: string }>; pending: Map<string, Promise<unknown>>; skipped: string[]; healthy: boolean }
@@ -52,6 +52,7 @@ const sourceRevisionSql = Prisma.sql`
           AND NOT t.tgisinternal AND t.tgenabled='O')) covered
     FROM futscout_read.source_metadata m WHERE m.id=1`
 const sharedRevisionRows=futureReadQueue(()=>prisma.$queryRaw<RevisionRows>(sourceRevisionSql))
+const sharedScopedRows=keyedFutureReadQueue<{sources:unknown;relevant:unknown}[]>()
 
 export async function currentPublicReadRevision(db?: Pick<PoolClient,'query'>): Promise<PublicReadRevision | null> {
   if (process.env.FUTSCOUT_PUBLIC_PROJECTION_READS !== '1') return null
@@ -133,19 +134,23 @@ export async function scopedPublicReadRevision(base: PublicReadRevision, kind: s
   const requested: unknown = ['player:game','player:real','economics:career'].includes(kind) ? [args[0]] : args[0]
   if (!Array.isArray(requested) || !requested.length || requested.length > 200 || requested.some(v => typeof v !== 'string')) return base
   const ids = [...new Set(requested as string[])].sort()
-  const [row] = await prisma.$queryRaw<{ sources: unknown; relevant: unknown }[]>`
-    WITH wanted AS (
-      SELECT 'player:'||p.id::text AS key FROM public."Player" p WHERE p.id::text=ANY(${ids}::text[]) OR p.slug=ANY(${ids}::text[])
-      UNION SELECT 'ea:'||(to_jsonb(p)->>'externalId') FROM public."Player" p WHERE p.id::text=ANY(${ids}::text[]) OR p.slug=ANY(${ids}::text[])
+  const [row] = await sharedScopedRows(publicReadHash(JSON.stringify([base.token,ids])),()=>prisma.$queryRaw<{ sources: unknown; relevant: unknown }[]>`
+    WITH players AS MATERIALIZED (
+      SELECT p.id,p."externalId" FROM public."Player" p
+      WHERE p.id::text=ANY(${ids}::text[]) OR p.slug=ANY(${ids}::text[]) OR p."externalId"=ANY(${ids}::text[])
+    ), wanted AS (
+      SELECT 'player:'||p.id::text AS key FROM players p
+      UNION SELECT 'ea:'||p."externalId" FROM players p
+      UNION SELECT 'ea:'||v FROM unnest(${ids}::text[]) v
       UNION SELECT 'slug:'||v FROM unnest(${ids}::text[]) v
       UNION SELECT 'player:'||v FROM unnest(${ids}::text[]) v
     ), relevant AS (
       SELECT source_table,max(id)::text high,count(*)::text n FROM futscout_read.source_event
-      WHERE cardinality(scope_keys)=0 OR scope_keys && ARRAY(SELECT key FROM wanted WHERE key IS NOT NULL)
+      WHERE scope_keys='{}'::text[] OR scope_keys && ARRAY(SELECT key FROM wanted WHERE key IS NOT NULL)
       GROUP BY source_table
     ), all_sources AS (SELECT source_table,max(id)::text high,count(*)::text n FROM futscout_read.source_event GROUP BY source_table)
     SELECT COALESCE((SELECT jsonb_object_agg(source_table,jsonb_build_array(high,n)) FROM all_sources),'{}'::jsonb) sources,
-      COALESCE((SELECT jsonb_object_agg(source_table,jsonb_build_array(high,n)) FROM relevant),'{}'::jsonb) relevant`
+      COALESCE((SELECT jsonb_object_agg(source_table,jsonb_build_array(high,n)) FROM relevant),'{}'::jsonb) relevant`)
   const [structure] = decodePublicRead<unknown[]>(base.sources)
   if (!row || encodePublicRead([structure,row.sources]) !== base.sources) throw Error('PUBLIC_READ_SOURCE_CHANGED')
   return { ...publicReadRevision(base.namespace,[structure,row.relevant],base.build,new Date(base.day+'T00:00:00Z')), basis: base.token }
