@@ -24,3 +24,13 @@
 .selector button { padding:10px 16px; border:1px solid #37ce74; border-radius:8px; color:#e6ebda; background:#12351e; }
 .selector :focus-visible { outline:2px solid #46ee83; outline-offset:3px; }
 .stage { border:1px solid #2a3932; border-radius:12px; padding:16px; margin-top:16px; }
+.fixtureIdentity, .fixtureTeams, .fixtureTeam { display: inline-flex; align-items: center; gap: 8px; }
+.fixtureTeams { gap: 12px; }
+.fixtureTeam :global(.clubBadge), .fixtureIdentity :global(.leagueLogo) { flex: none; }
+.fixtureTeam[data-own="true"] { font-weight: 700; }
+.fixtureSeparator { color: #9bad9f; }
+.fixtureStatus { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 7px 11px; border-radius: 8px; background: #203c2b; color: #e6f4e7; font-size: 14px; font-weight: 600; }
+.fixtureStatus[data-complete="true"] { background: #26332b; color: #d7e1d8; }
+.history { margin-top: 22px; }
+.history > summary { cursor: pointer; width: fit-content; padding: 11px 16px; border: 1px solid #486052; border-radius: 9px; color: #e6ebda; font-weight: 700; }
+.history > summary:focus-visible { outline: 2px solid #46ee83; outline-offset: 3px; }

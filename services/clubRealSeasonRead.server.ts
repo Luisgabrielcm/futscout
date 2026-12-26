@@ -33,12 +33,27 @@ export async function getClubRealCompetitions(leagueId: string, clubId: string, 
         }, { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 12000 });
         if (!result.primary)
             return result;
-        const assets = await getBrandAssetsForEntities({ context: 'GAME', leagueIds: [result.primary.league.id], clubIds: result.primary.members.map(member => member.clubId) });
-        const standingsCrests = Object.fromEntries(result.primary.members.flatMap(member => {
-            const asset = assets.clubs.get(member.clubId);
-            return asset ? [[member.teamId, asset] as const] : [];
+        const providerTeamIds = [...new Set(result.competitions.flatMap(competition => competition.fixtures.flatMap(row => [row.homeId, row.awayId])))];
+        const identities = await prisma.brandAssetIdentity.findMany({ where: { status: 'VERIFIED', OR: [
+            { entityType: 'CLUB', provider: 'api-football', providerEntityId: { in: providerTeamIds.map(String) } },
+            { entityType: 'LEAGUE', provider: 'api-football', providerEntityId: { in: result.competitions.map(competition => String(competition.providerLeagueId)) } },
+        ] }, select: { entityType: true, entityId: true, providerEntityId: true } });
+        const publicClubs = await prisma.club.findMany({ where: { id: { in: identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId) }, eaImportVisibility: 'PUBLIC' }, select: { id: true } });
+        const publicIds = new Set(publicClubs.map(row => row.id));
+        const clubIdsByTeam = new Map(result.primary.members.map(member => [member.teamId, member.clubId] as const));
+        const leagueIdsByProvider = new Map<number, string>([[result.primary.providerLeagueId, result.primary.league.id]]);
+        for (const identity of identities) {
+            const providerId = Number(identity.providerEntityId);
+            if (identity.entityType === 'CLUB' && publicIds.has(identity.entityId) && !clubIdsByTeam.has(providerId)) clubIdsByTeam.set(providerId, identity.entityId);
+            if (identity.entityType === 'LEAGUE' && !leagueIdsByProvider.has(providerId)) leagueIdsByProvider.set(providerId, identity.entityId);
+        }
+        const assets = await getBrandAssetsForEntities({ context: 'GAME', leagueIds: [...new Set(leagueIdsByProvider.values())], clubIds: [...new Set(clubIdsByTeam.values())] });
+        const standingsCrests = Object.fromEntries([...clubIdsByTeam].flatMap(([teamId, clubId]) => {
+            const asset = assets.clubs.get(clubId);
+            return asset ? [[teamId, asset] as const] : [];
         }));
-        return { ...result, competitions: result.competitions.map((competition, index) => index === 0 ? { ...competition, standingsCrests } : competition),
+        return { ...result, competitions: result.competitions.map(competition => ({ ...competition, standingsCrests,
+            competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? undefined })),
             primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(result.primary.league.id) ?? null } } };
     }
     catch (e) {
