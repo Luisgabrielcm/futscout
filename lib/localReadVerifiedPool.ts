@@ -1,15 +1,23 @@
 import {Pool,type PoolClient} from 'pg'
 import {localReadPoolOptions} from './localReadPoolDiagnostics'
+import {beforeTransportDeadline,transportDeadlineError} from './readTransportDeadline'
 
 // A dead idle socket can still be present in a transaction gateway's client pool.
 // Probe before BEGIN; only connection acquisition is retried, never caller SQL.
-export async function acquireVerifiedReadClient(connect:()=>Promise<PoolClient>):Promise<PoolClient> {
+export async function acquireVerifiedReadClient(connect:()=>Promise<PoolClient>,budgetMs=1500):Promise<PoolClient> {
+  const deadline=performance.now()+Math.max(0,budgetMs)
   for(let attempt=0;attempt<2;attempt++){
     let client:PoolClient|undefined
     const probeError=()=>{/* query rejection below owns this pre-BEGIN transport failure. */}
-    // pg supports the per-query timeout at runtime; QueryConfig's declarations
-    // omit it, so keep the documented driver extension on a structural variable.
-    try{client=await connect();client.on?.('error',probeError);const healthCheck={text:'SELECT 1',query_timeout:750};await client.query(healthCheck);return client}
+    try{
+      if(performance.now()>=deadline)throw transportDeadlineError()
+      client=await beforeTransportDeadline(connect(),deadline,late=>{try{late.release(true)}catch{/* Already closed. */}})
+      client.on?.('error',probeError)
+      // A separate 750-ms query timer classified queued healthy connections as
+      // dead under load. The probe now shares the existing acquisition budget.
+      await beforeTransportDeadline(client.query({text:'SELECT 1'}),deadline)
+      return client
+    }
     catch(error){if(client){try{client.release(true)}catch{/* Already closed; preserve the transport error. */}}const e=error as Error&{code?:string};const transient=['ECONNRESET','ECONNREFUSED','ETIMEDOUT','EPIPE','08006','57P01','57P02'].includes(e.code??'')||/^(?:Connection terminated|Connection timeout|timeout expired|Query read timeout)/i.test(e.message);if(attempt===1||!transient)throw error}
     finally{client?.removeListener?.('error',probeError)}
   }

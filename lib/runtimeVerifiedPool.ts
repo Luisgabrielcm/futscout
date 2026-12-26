@@ -1,20 +1,24 @@
 import {Pool,type PoolClient} from 'pg'
 import {acquireVerifiedReadClient} from './localReadVerifiedPool'
+import {transportDeadlineError} from './readTransportDeadline'
 
 /** Validate a reused idle transport before Prisma starts caller SQL. Never retry
  * caller statements: only the existing SELECT 1 probe may replace a dead socket. */
-export function idleVerifiedConnector(connect:()=>Promise<PoolClient>,clock=Date.now,onReplacement=()=>{}) {
+export function idleVerifiedConnector(connect:()=>Promise<PoolClient>,clock=Date.now,onReplacement=()=>{},budgetMs=8000) {
   const releasedAt=new WeakMap<PoolClient,number>()
   return async()=>{
+    const started=performance.now()
     const borrowed=await connect()
     const last=releasedAt.get(borrowed)
     let client=borrowed
     if(last!==undefined&&clock()-last>=1000){
+      const remaining=budgetMs-(performance.now()-started)
+      if(remaining<=0){borrowed.release(true);throw transportDeadlineError()}
       let first:PoolClient|undefined=borrowed
       client=await acquireVerifiedReadClient(async()=>{
         if(first){const value=first;first=undefined;return value}
         return connect()
-      })
+      },remaining)
       if(client!==borrowed)onReplacement()
     }
     const release=client.release
