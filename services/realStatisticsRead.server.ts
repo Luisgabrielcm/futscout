@@ -1,3 +1,4 @@
+import { projectPublicRead, markPublicReadUncacheable } from './publicReadProjection.server'
 import 'server-only'
 import { cache } from 'react'
 import { createHash } from 'node:crypto'
@@ -30,7 +31,7 @@ export async function projectPlayerRealStatistics(players:readonly SourcePlayer[
   const pairs=new Map<string,{apiTeamId:number;season:number}>()
   for(const player of players)if(player.apiFootballId&&player.dateOfBirth)for(const row of player.realLifeStats??[])if(row.apiTeamId!=null)pairs.set(row.apiTeamId+':'+row.season,{apiTeamId:row.apiTeamId,season:row.season})
   let caches:{players:unknown;fetchedAt:Date}[]=[]
-  if(pairs.size&&pairs.size<=128)try{caches=await readRosterEntries([...pairs.values()],players.flatMap(p=>p.apiFootballId&&p.dateOfBirth?[p.apiFootballId]:[]))}catch{console.warn('REAL_STATISTIC_CACHE_READ_UNAVAILABLE')}
+  if(pairs.size&&pairs.size<=128)try{caches=await readRosterEntries([...pairs.values()],players.flatMap(p=>p.apiFootballId&&p.dateOfBirth?[p.apiFootballId]:[]))}catch{markPublicReadUncacheable();console.warn('REAL_STATISTIC_CACHE_READ_UNAVAILABLE')}
   return new Map(players.map(player=>{
     const base=projectRealStatistics((player.realLifeStats??[]).map(row=>({...row,evidenceVerified:verifyRealStatisticEvidence(row)})))
     const observations:RealStatisticView[]=[]
@@ -50,9 +51,11 @@ export async function projectPlayerRealStatistics(players:readonly SourcePlayer[
   }))
 }
 /** Shared indexed reader for comparisons, club/league/statistical views and future Scout IA. */
-export const readPlayerRealStatistics=cache(async(ids:readonly string[])=>{
+const uncachedreadPlayerRealStatistics =cache(async(ids:readonly string[])=>{
   const unique=[...new Set(ids)];if(unique.length>24)throw Error('REAL_STATISTIC_BATCH_LIMIT')
   if(!unique.length)return new Map<string,RealStatisticView[]>()
   const players=await prisma.player.findMany({where:{id:{in:unique},eaImportVisibility:'PUBLIC'},select:{id:true,apiFootballId:true,dateOfBirth:true,realLifeStats:{orderBy:[{season:'desc'},{id:'asc'}]}}})
   return projectPlayerRealStatistics(players)
 })
+
+export const readPlayerRealStatistics = cache((ids: readonly string[]) => projectPublicRead('statistics:players', [ids], () => uncachedreadPlayerRealStatistics(ids)))

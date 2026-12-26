@@ -2,7 +2,9 @@ import { t, localizedHref, localeTags, type Locale } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { Suspense } from "react"
-import { getPlayerSearchOptions, getPlayers } from "../../../services/playerService"
+import { getPlayers } from "../../../services/playerService"
+import { getSearchOptionSeed } from '../../../services/playerSearchOptions.server'
+import { publicReadVersion } from '../../../services/publicReadProjection.server'
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
 import CatalogPlayerCards from "../../components/CatalogPlayerCards"
@@ -24,9 +26,10 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
   const { economicContext, ...parsed } = parsePlayerCatalogParams(await searchParams)
   const params = { ...parsed, membershipContext: parsed.membershipContext ?? economicContext }
   const context = params.membershipContext ?? "GAME"
-  const [result, options] = await Promise.all([
+  const [result, optionSeed, revision] = await Promise.all([
     getPlayers({ ...params, pageSize: 24 }, { locale, publicSearch: true }),
-    getPlayerSearchOptions(context),
+    getSearchOptionSeed(context, params),
+    publicReadVersion(),
   ])
   const query = playerCatalogQuery(params)
   function createPageHref(page: number) {
@@ -38,7 +41,7 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
   return (
     <main className="playersPage playerSearchPage">
       <header className="playersPageHeader"><h1>{t(locale, "Jogadores")}</h1></header>
-      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} {...options}>
+      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} optionSeed={optionSeed} revision={revision}>
         <CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />
       </PlayersSearch>
       <div className="playersResultsSummary">

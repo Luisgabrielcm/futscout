@@ -79,7 +79,7 @@ test("cards/profile projection changes only presentation, preserves wage/value/p
 test("filters and SQL economic sorting share bound IDs before LIMIT/OFFSET, and do not retain stale legacy club filters", () => {
   const p = jointFixture(), filters = jointCatalogFilter([p], { membershipContext: "REAL", parentClub: city.id, currentClub: benfica.id, search: "City", league: "liga-portugal" })
   assert.match(JSON.stringify(filters.where), /276528/)
-  const query = potentialPageSql({ search: "City", league: "liga-portugal", sort: "value-desc", page: 2, pageSize: 3 }, { clubId: "stale-legacy" }, undefined, filters.sql)
+  const query = potentialPageSql({ membershipContext: "REAL", search: "City", league: "liga-portugal", sort: "value-desc", page: 2, pageSize: 3 }, { clubId: "stale-legacy" }, undefined, filters.sql)
   assert(!query.values.flat().includes("stale-legacy")); assert(query.values.flat().includes("276528"))
   assert(query.text.indexOf('"externalId"') < query.text.indexOf("LIMIT"))
   const free = jointCatalogFilter([freeAgentFixture()], { clubState: "FREE_AGENT", nationalTeam: "1370" })

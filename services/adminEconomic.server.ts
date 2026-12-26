@@ -1,3 +1,4 @@
+import { projectPublicRead, markPublicReadUncacheable } from './publicReadProjection.server'
 import "server-only"
 import { createHash, randomUUID } from "node:crypto"
 import { prisma } from "../lib/prisma"
@@ -12,6 +13,11 @@ const canonical = (value: unknown): string => JSON.stringify(value, (_, item) =>
     ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item)
 
 export async function readManualEconomics(playerIds: readonly string[], strict = false, db: Pick<typeof prisma, '$queryRaw'> = prisma): Promise<Map<string, ManualEconomic>> {
+  if (strict || db !== prisma) return uncachedreadManualEconomics(playerIds,strict,db)
+  return projectPublicRead('economics:manual',[playerIds],()=>uncachedreadManualEconomics(playerIds,strict,db))
+}
+
+async function uncachedreadManualEconomics(playerIds: readonly string[], strict = false, db: Pick<typeof prisma, '$queryRaw'> = prisma): Promise<Map<string, ManualEconomic>> {
   const result = new Map<string, ManualEconomic>()
   const ids = [...new Set(playerIds)]
   if (!ids.length) return result
@@ -32,6 +38,7 @@ export async function readManualEconomics(playerIds: readonly string[], strict =
     }
   } catch (error) {
     if (strict) throw error
+    markPublicReadUncacheable()
     /* Before migration, existing public values remain available. */
   }
   return result

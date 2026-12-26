@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 import { normalizePlayerSlugs, FAVORITES_LIMIT } from "../lib/playerSelections"
 import { SQUAD_PLAYER_LIMIT } from "../lib/squadBuilder"
@@ -10,6 +11,10 @@ import { squadCandidatePresentation } from "../lib/squadCandidatePresentation"
 import { publicSquadFcIq } from "../lib/squadFcIq"
 
 export async function readSquadMembers(input: unknown, locale: "pt" | "en", context: ScoutContext, lineupVersion?: string): Promise<SquadMember[]> {
+  return projectPublicRead('squads:members', [input,locale,context,lineupVersion], () => uncachedReadSquadMembers(input,locale,context,lineupVersion))
+}
+
+async function uncachedReadSquadMembers(input: unknown, locale: "pt" | "en", context: ScoutContext, lineupVersion?: string): Promise<SquadMember[]> {
   const slugs = normalizePlayerSlugs(input, SQUAD_PLAYER_LIMIT)
   const result: SquadMember[] = []
   // Keep the existing bounded reader contract and limit connection pressure.

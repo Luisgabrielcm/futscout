@@ -1,3 +1,4 @@
+import { projectPublicRead, markPublicReadUncacheable } from './publicReadProjection.server'
 import "server-only"
 import { prisma } from "../lib/prisma"
 import { parseResearchPayload, type ResearchContract, type ResearchClassification, type ResearchSalaryReference } from "../lib/researchEconomic"
@@ -10,6 +11,11 @@ export type ResearchEconomic = {
 }
 
 export async function readResearchEconomics(playerIds: readonly string[], db: Pick<typeof prisma, '$queryRaw'> = prisma, strict = false): Promise<Map<string, ResearchEconomic>> {
+  if (strict || db !== prisma) return uncachedreadResearchEconomics(playerIds,db,strict)
+  return projectPublicRead('economics:research',[playerIds],()=>uncachedreadResearchEconomics(playerIds,db,strict))
+}
+
+async function uncachedreadResearchEconomics(playerIds: readonly string[], db: Pick<typeof prisma, '$queryRaw'> = prisma, strict = false): Promise<Map<string, ResearchEconomic>> {
   const result = new Map<string, ResearchEconomic>()
   const ids = [...new Set(playerIds)]
   if (!ids.length) return result
@@ -30,6 +36,7 @@ export async function readResearchEconomics(playerIds: readonly string[], db: Pi
       } catch { /* Invalid research stays private. */ }
     }
   } catch (error) {
+    markPublicReadUncacheable()
     if (strict) throw error
     // The site remains readable before installation of the additive research migration.
     const code = (error as { code?: string; meta?: { code?: string } }).meta?.code ?? (error as { code?: string }).code

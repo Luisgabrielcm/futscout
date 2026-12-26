@@ -15,7 +15,7 @@ import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { jointCatalogFilter } from "../../../lib/jointTransferCatalog"
 
 const date = "2026-11-17"
-function fixture(count = 361, scopeFile?: typeof import("../../../services/jointReadScopeFile.server")) {
+function fixture(count = 361, scopeFile?: typeof import("../../../services/jointReadScopeFile.server"), publicProof = false) {
   const rows = Array.from({ length: count }, (_, i) => {
     const f = projectionFixture(String(800001 + i))
     if (i >= 34) {
@@ -48,13 +48,47 @@ function fixture(count = 361, scopeFile?: typeof import("../../../services/joint
     if (query.select) afterHeaders?.()
     return result
   } }, club: { findMany: async (query: unknown) => { queries.push({ kind: "clubs", ids: [], query, bytes: 0 }); return clubRows } } }
+  let generation=0
+  const certificates=new Map<string,unknown>()
   const reader = loadCatalogModule<typeof import("../../../services/jointTransferRead.server")>("services/jointTransferRead.server.ts", {
     "server-only": {}, "../lib/prisma": { prisma: db }, "../lib/clubContexts": { canonicalJson },
     "./jointReadScopeFile.server": scopeFile,
-  })
-  return { rows, index, env, queries, clubRows, reader, setAfterHeaders: (fn: () => void) => { afterHeaders = fn },
+    './publicReadProjection.server':{publicRootProofScope:()=>publicProof,projectPublicRead:async(kind:string,args:unknown,compute:()=>Promise<unknown>)=>{
+      assert.equal(kind,'membership:root-proof')
+      const key=generation+JSON.stringify(args)
+      if(!certificates.has(key))certificates.set(key,await compute())
+      return structuredClone(certificates.get(key))
+    }},
+  },{process:{env}})
+  return { rows, index, env, queries, clubRows, reader, certificates,setPublicScope:(value:boolean)=>{publicProof=value},invalidatePublicProof:()=>{generation++},setAfterHeaders: (fn: () => void) => { afterHeaders = fn },
     db: db as unknown as NonNullable<Parameters<typeof reader.readJointTransferSelections>[1]> }
 }
+
+test('a versioned public certificate authenticates the complete root once and retains scoped identity/body checks',async()=>{
+  const f=fixture(3,undefined,true)
+  await f.reader.readJointTransferSelections([f.rows[0].eaPlayerId],f.db,f.env,date)
+  await f.reader.readJointTransferSelections([f.rows[1].eaPlayerId],f.db,f.env,date)
+  assert.deepEqual(f.queries.filter(row=>row.kind==='headers').map(row=>row.ids.length),[3,1])
+  assert.equal(f.certificates.size,1)
+  assert.deepEqual(Object.keys([...f.certificates.values()][0] as object),['authenticatedHash'],'No payload, identity dataset or private evidence is cached as a certificate')
+  f.setPublicScope(false)
+  await f.reader.readJointTransferSelections([f.rows[1].eaPlayerId],f.db,f.env,date)
+  assert.equal(f.queries.filter(row=>row.kind==='headers').at(-1)?.ids.length,3,'Standalone/audit reads must still authenticate the complete root')
+  f.setPublicScope(true)
+  f.rows[2].version++
+  f.invalidatePublicProof() // Actual PostgreSQL source-event invalidation is covered by the integration test.
+  await assert.rejects(f.reader.readJointTransferSelections([f.rows[0].eaPlayerId],f.db,f.env,date),/INDEX_CHANGED/)
+  assert.equal(f.queries.at(-1)?.kind,'headers');assert.equal(f.queries.at(-1)?.ids.length,3)
+})
+
+test('a cached public certificate does not waive payload or live club identity validation',async()=>{
+  const f=fixture(3,undefined,true)
+  await f.reader.readJointTransferSelections([f.rows[0].eaPlayerId],f.db,f.env,date)
+  f.rows[1].revision.payload.eaPlayerId='999'
+  await assert.rejects(f.reader.readJointTransferSelections([f.rows[1].eaPlayerId],f.db,f.env,date),/MISMATCH|INVALID|PROVENANCE/)
+  assert.equal(f.queries.filter(row=>row.kind==='headers').at(-1)?.ids.length,1)
+  assert.equal(f.certificates.size,1)
+})
 
 test("server scope file authenticates exact ordered IDs and existing DB pins before reading bodies", async () => {
   const ids = ["800001", "800002"], contents = Buffer.from(ids.join(","))
