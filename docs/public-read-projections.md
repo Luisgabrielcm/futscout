@@ -69,6 +69,13 @@ bounded subsequent run to resume without recomputing completed identities;
 the root manifest is stable regardless of optional nested cache hits. Source
 changes invalidate markers. Preparation is not a substitute for release gates.
 
+When a Production candidate's existing runtime attestation reports public
+projections enabled, the promotor prepares the fixed membership chunks and four
+context/locale directories before promotion admission. It reuses the existing
+candidate admission signer and target checks, has a bounded deadline, and never
+extends Preview trust. Failure blocks admission. The separately gated background
+job subsequently prepares all public player/club/league tasks and resumes markers.
+
 The Vercel Data Cache reuses versioned results between requests/instances. Filter
 option GETs expose at most 40 choices per page and use CDN caching only with an
 exact revision URL. No filter coverage is removed. Browser navigation/focus and
