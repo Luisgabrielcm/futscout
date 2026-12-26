@@ -7,6 +7,7 @@ import { PrismaClient } from '../../app/generated/prisma/client'
 import { loadCatalogModule } from '../helpers/loadCatalogModule'
 import * as projection from '../../lib/publicReadProjection'
 import * as codec from '../../lib/publicReadCodec'
+import {futureReadQueue} from '../../lib/publicReadRevisionQueue'
 
 // A new, named disposable database. No inherited DSN or Production credentials.
 const adminUrl = 'postgresql://perf@127.0.0.1:55438/perf_catalog_utf8'
@@ -35,6 +36,7 @@ delete process.env.VERCEL_ENV
 // imports are supplied explicitly, as in the existing offline domain fixtures.
 const cacheRecords = new Map<string,Promise<unknown>>()
 const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, collectPublicReadProjections } = loadCatalogModule<typeof import('../../services/publicReadProjection.server')>('services/publicReadProjection.server.ts', {
+  '../lib/publicReadRevisionQueue':{futureReadQueue},
   'server-only': {}, 'react': { cache: (fn: unknown) => fn }, 'next/cache': { unstable_cache: (fn:()=>Promise<unknown>,parts:string[]) => async()=> {
     const key=parts.join(':')
     if(!cacheRecords.has(key))cacheRecords.set(key,fn().catch(error=>{cacheRecords.delete(key);throw error}))
@@ -133,9 +135,23 @@ try {
     projectPublicRead('test:child',['temporal'],async()=>{throw Error('TEMPORAL_CHILD_MUST_REUSE_PREPARATION')},()=>expires)))
   assert.equal(temporalResume.records.find(row=>row.kind==='test:parent')!.record.validUntil,child.record.validUntil,
     'Stored child validity must propagate without recomputing its source')
+  const {pruneExpiredPublicReadProjections}=await import('../../lib/publicReadRetention')
+  const beforePrune=await currentPublicReadRevision()
+  await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
+    SELECT repeat('c',64),'retention-fixture',repeat(md5(i::text),2),'{}',repeat('d',64),now()-interval '4 days' FROM generate_series(1,201) i`)
+  await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
+    VALUES(repeat('c',64),'retention-recent',repeat('e',64),'{}',repeat('d',64),now()-interval '1 day')`)
+  await b.query('BEGIN')
+  await b.query(`SELECT 1 FROM futscout_read.public_projection WHERE kind='retention-fixture' AND input_hash=repeat(md5('1'),2) FOR UPDATE`)
+  assert.equal(await pruneExpiredPublicReadProjections(db),200,'Pruning is bounded and skips another transaction\'s locks')
+  await b.query('COMMIT')
+  assert.equal(await pruneExpiredPublicReadProjections(db),1)
+  const {rows:[retained]}=await db.query(`SELECT count(*)::int n FROM futscout_read.public_projection WHERE kind='retention-recent'`)
+  assert.equal(retained.n,1,'Recently expired cache and active preparation must remain untouched')
+  assert.equal((await currentPublicReadRevision())?.token,beforePrune?.token,'Pruning cache never changes the source generation')
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
     newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
-    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,pass: true }
+    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,boundedCacheRetention:true,pass: true }
   fs.writeFileSync('../../audit/output/public-projections-implementation/postgres-isolation.json', JSON.stringify(receipt, null, 2))
   console.log(JSON.stringify(receipt))
 } finally {

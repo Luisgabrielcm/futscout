@@ -16,6 +16,7 @@ import { readFC27Economics } from './fc27EconomicRead.server'
 import { readPlayerRealStatistics } from './realStatisticsRead.server'
 
 import { parsePublicCompilationTasks, publicCompilationRootKinds, type PublicCompilationTask } from '../lib/publicReadCompilation'
+import {pruneExpiredPublicReadProjections} from '../lib/publicReadRetention'
 
 async function execute(task: PublicCompilationTask) {
   if (task.kind === 'player') {
@@ -64,6 +65,7 @@ export async function publicCompilationPlan(revision: string, cursor: string, gr
 
 export async function compilePublicReads(db: Pick<PoolClient,'query'>, revision: string, manifest: string) {
   const tasks = parsePublicCompilationTasks(manifest)
+  await pruneExpiredPublicReadProjections(db)
   const compiled = await collectPublicReadProjections(async () => { for (const task of tasks) await execute(task) })
   if (compiled.revision.token !== revision) throw Error('PUBLIC_COMPILE_REVISION_CHANGED')
   const roots = publicCompilationRootKinds(tasks)

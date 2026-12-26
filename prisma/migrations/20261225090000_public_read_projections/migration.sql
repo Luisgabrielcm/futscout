@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS futscout_read.public_projection (
   payload_digest text NOT NULL CHECK(payload_digest ~ '^[a-f0-9]{64}$'), valid_until timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(), PRIMARY KEY(revision,kind,input_hash)
 );
+CREATE INDEX IF NOT EXISTS public_projection_expiry ON futscout_read.public_projection(valid_until);
 CREATE OR REPLACE VIEW futscout_read.public_source_tables AS
  SELECT c.oid,n.nspname,c.relname,
    -- Signed membership roots authenticate the complete selection, even on a

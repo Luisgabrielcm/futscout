@@ -23,6 +23,12 @@ reuse until registration; unknown tables are global dependencies. Only reviewed
 Player/statistic changes are scoped. Signed membership roots are global even
 when their tables contain player IDs. Identity/visibility changes are global.
 
+Concurrent version checks share only a query that has not been dispatched yet.
+A caller arriving after dispatch must wait for a new query. Completed results
+are never reused as a TTL cache, and transaction-owned checks bypass the queue.
+This reduces connection pressure without extending source staleness or enlarging
+the database pool.
+
 Authenticated membership roots are verified in full once per committed public
 generation. Only the verified root hash is cached as a certificate, never the
 provider payload or private evidence. Within a source-bookended public reader,
@@ -30,6 +36,15 @@ later requests still check the requested selection, payload, snapshot and live
 club identity. A change to any signed member invalidates the certificate, even
 if that player was not requested. Standalone, custom-environment and
 transaction-owned verification retains the original complete-root checks.
+
+Public directory filtering uses fixed blocks of 200 authenticated memberships.
+These blocks contain only the scalar club, league, loan and national-team fields
+used by the existing filter builder; they never contain provider payloads or
+private evidence. Rich membership data is loaded only for players on the current
+page. A bounded, immutable process cache reuses two complete source generations;
+compilation still visits every block to capture its manifest. Incomplete blocks,
+identity mismatches and source changes fail closed. Public rich-body reuse is
+bounded to 1,024 entries rather than retaining the entire catalogue in memory.
 
 ## Preparation and delivery
 
@@ -83,6 +98,12 @@ Disable the feature to restore original dynamic readers. Preserve the source
 journal and prepared rows during rollback; no destructive down migration is
 required. Do not claim a hosted capacity level based on a mocked cache or on a
 saturated developer machine.
+
+Each compilation prunes at most 200 derived cache entries expired for more than
+two days, using the expiry index and `SKIP LOCKED`. Source events, the recovery
+journal and business records are never pruned by this operation. Rollbacks do
+not require expired cache data: the authoritative readers rebuild it. Preparation
+must still fit the existing provider allowance before its job is enabled.
 
 ## Configuration verification
 

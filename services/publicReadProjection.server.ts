@@ -7,6 +7,7 @@ import { Prisma } from '../app/generated/prisma/client'
 import type { PoolClient } from 'pg'
 import { createPublicProjectionReader, publicReadRevision, publicReadHash, publicReadRecord, publicReadValue, type PublicReadRecord, type PublicReadRevision } from '../lib/publicReadProjection'
 import { decodePublicRead, encodePublicRead } from '../lib/publicReadCodec'
+import {futureReadQueue} from '../lib/publicReadRevisionQueue'
 
 type Compilation = { revision: PublicReadRevision; records: Map<string, { kind: string; input: string; record: PublicReadRecord; revision: string }>; pending: Map<string, Promise<unknown>>; skipped: string[]; healthy: boolean }
 const compilation = new AsyncLocalStorage<Compilation>()
@@ -27,13 +28,8 @@ export function markPublicReadUncacheable() {
   const run = compilation.getStore(); if (run) run.healthy = false
 }
 
-export async function currentPublicReadRevision(db?: Pick<PoolClient,'query'>): Promise<PublicReadRevision | null> {
-  if (process.env.FUTSCOUT_PUBLIC_PROJECTION_READS !== '1') return null
-  if (process.env.FUTSCOUT_PREVIEW_SCHEMA) return null
-  const build = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.FUTSCOUT_PUBLIC_READ_BUILD_ID
-  if (!build) return null
-  let rows: { namespace: string; schema_version: number; sources: unknown; structure: string; covered: boolean }[]
-  const sql = Prisma.sql`
+type RevisionRows={ namespace: string; schema_version: number; sources: unknown; structure: string; covered: boolean }[]
+const sourceRevisionSql = Prisma.sql`
     SELECT m.namespace::text,m.schema_version,COALESCE((SELECT jsonb_object_agg(e.source_table,jsonb_build_array(e.high,e.n))
       FROM (SELECT source_table,max(id)::text high,count(*)::text n FROM futscout_read.source_event GROUP BY source_table) e),'{}'::jsonb) sources,
       COALESCE((SELECT md5(string_agg(n.nspname||'.'||c.relname||':'||c.oid::text||':'||a.attnum::text||':'||a.attname||':'||a.atttypid::text||':'||a.atttypmod::text||':'||a.attnotnull::text,',' ORDER BY n.nspname,c.relname,a.attnum))
@@ -53,7 +49,16 @@ export async function currentPublicReadRevision(db?: Pick<PoolClient,'query'>): 
         OR c.scoped AND NOT EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND t.tgname='futscout_public_row_changed'
           AND NOT t.tgisinternal AND t.tgenabled='O')) covered
     FROM futscout_read.source_metadata m WHERE m.id=1`
-  try { rows = db ? (await db.query(sql.text,sql.values)).rows : await prisma.$queryRaw<typeof rows>(sql) } catch (error) {
+const sharedRevisionRows=futureReadQueue(()=>prisma.$queryRaw<RevisionRows>(sourceRevisionSql))
+
+export async function currentPublicReadRevision(db?: Pick<PoolClient,'query'>): Promise<PublicReadRevision | null> {
+  if (process.env.FUTSCOUT_PUBLIC_PROJECTION_READS !== '1') return null
+  if (process.env.FUTSCOUT_PREVIEW_SCHEMA) return null
+  const build = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.FUTSCOUT_PUBLIC_READ_BUILD_ID
+  if (!build) return null
+  let rows:RevisionRows
+  // Caller-owned transactions retain their own snapshot and visibility.
+  try { rows = db ? (await db.query(sourceRevisionSql.text,sourceRevisionSql.values)).rows : await sharedRevisionRows() } catch (error) {
     const text = error instanceof Error ? error.message : ''
     if (/source_(metadata|event|tables).*does not exist|relation.*source_(metadata|event|tables)/.test(text)) return null
     throw error
