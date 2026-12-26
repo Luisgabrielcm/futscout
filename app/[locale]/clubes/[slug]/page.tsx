@@ -13,6 +13,8 @@ import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../compo
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
 import LeagueLogo from "../../../components/LeagueLogo"
+import CountryFlag from "../../../components/CountryFlag"
+import { getCountryFlag } from "../../../../lib/countryFlags"
 import { ClubLeagueLabel } from "../../../components/ClubLeagueLabel"
 import { getClubRealCompetitions } from "../../../../services/clubRealSeasonRead.server"
 import { ClubCompetitionSelector, ClubSelectedCompetition, ClubAggregateCalendar } from "../../../components/ClubMultiCompetition"
@@ -68,7 +70,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <h2>{clubText(locale, "information")}</h2><dl>
         <div><dt>{clubText(locale, "name")}</dt><dd>{club.name}</dd></div>
         <div><dt>{clubText(locale, "league")}</dt><dd><Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(club.league.slug)}`)}><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></Link></dd></div>
-        <div><dt>{clubText(locale, "country")}</dt><dd>—</dd></div>
+        <div><dt>{clubText(locale, "country")}</dt><dd>{getCountryFlag(club.league.country) ? <CountryFlag locale={locale} country={club.league.country} /> : "—"}</dd></div>
         <div><dt>{clubText(locale, "registered")}</dt><dd>{club._count.players}</dd></div>
       </dl>
     </section>} />}
