@@ -48,3 +48,12 @@ for (const locale of ["pt", "en"] as const) {
     assert.doesNotMatch(mixed, /data-competition="140"/)
   })
 }
+
+for (const locale of ['pt', 'en'] as const) test(`${locale}: final standings retain edition and actual collection date`, () => {
+  const b = { ...cup, providerLeagueId: 103, type: 'League' as const, edition: '2026', final: true, standings: [{ label: 'Regular Season', rows: [{ teamId: 541, team: 'Verified', rank: 1, played: 30, wins: 20, draws: 5, losses: 5, goalsFor: 60, goalsAgainst: 25, goalDifference: 35, points: 65 }] }], standingsFetchedAt: new Date('2026-12-15T15:01:00Z') };
+  const html = renderToStaticMarkup(createElement(ui.ClubSelectedCompetition, { locale, competition: b, teamId: 541 }));
+  assert.match(html, locale === 'pt' ? /Classificação final/ : /Final standings/);
+  assert.match(html, /2026/);
+  assert.match(html, locale === 'pt' ? /15\/12\/2026/ : /12\/15\/26/);
+  assert.doesNotMatch(html, /Dados do futebol real|Real football data/);
+});

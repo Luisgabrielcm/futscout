@@ -38,3 +38,15 @@ test("standings zones only follow explicit source descriptions", () => {
   assert.equal(standingZone("Promotion - Playoffs"),null)
   assert.equal(standingZone(undefined),null)
 })
+
+for (const locale of ["pt", "en"] as const) test(`${locale}: zones stay inside their source group and never follow rank alone`, () => {
+  const b = competitionBundle()
+  const rows = readStandingsSnapshot(b.standings,39,2026,33)![0].rows
+  const groups = [{ label: "Group A", rows: rows.map((row, i) => ({ ...row, description: i === 0 ? "Qualification - UEFA Europa League (League phase)" : undefined })) },
+    { label: "Group B", rows: rows.map(row => ({ ...row, description: undefined })) }]
+  const html = renderToStaticMarkup(createElement(ui.ClubStandings,{locale,data:{season:2026,providerLeagueId:39,fetchedAt:new Date(b.plan.fetchedAt),groups},teamId:33}))
+  assert.equal((html.match(/aria-label="(?:Zonas da classificação informadas pela fonte|Standings zones reported by the source)"/g) ?? []).length,1)
+  assert.equal((html.match(/<tr[^>]*data-zone=/g) ?? []).length,1)
+  assert.doesNotMatch(html,/vaga conquistada|qualified|champions"|conference"|relegation"/i)
+  for (const description of ["Winner", "Promotion - Playoffs", "No qualification", "", undefined]) assert.equal(standingZone(description),null)
+})
