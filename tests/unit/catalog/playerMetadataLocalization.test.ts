@@ -103,13 +103,11 @@ for (const locale of ["pt", "en"] as const) {
       const card = renderToStaticMarkup(createElement(Card, { ...player, club: null, locale }))
       assert.ok(!visibleText(card).includes(locale === "pt" ? form : en))
       assert.doesNotMatch(card, /Forma|Form<\/span>/)
-      for (const html of [
-        renderToStaticMarkup(createElement(Overview, { player, locale })),
-        renderToStaticMarkup(createElement(clubComponents.SquadList, { players: [player], locale })),
-      ]) {
-        assert.ok(visibleText(html).includes(locale === "pt" ? form : en))
-        if (form !== en) assert.ok(!visibleText(html).includes(locale === "pt" ? en : form))
-      }
+      const overview = renderToStaticMarkup(createElement(Overview, { player, locale }))
+      assert.ok(visibleText(overview).includes(locale === "pt" ? form : en))
+      if (form !== en) assert.ok(!visibleText(overview).includes(locale === "pt" ? en : form))
+      const squad = renderToStaticMarkup(createElement(clubComponents.SquadList, { players: [player], locale }))
+      assert.ok(!visibleText(squad).includes(locale === "pt" ? form : en))
       assert.equal(player.form, form)
     })
   }

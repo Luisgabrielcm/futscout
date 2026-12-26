@@ -1,17 +1,15 @@
 import Link from "next/link"
 import { t, localeTags, type Locale } from "../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../lib/i18n/clubExperience"
-import { displayForm, displayPosition } from "../../lib/i18n/presentation"
-import { entityHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { displayPosition } from "../../lib/i18n/presentation"
+import { entityHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import type { Player } from "../../types/player"
 import { MarketEconomicField } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
-import PlayerActions from "./PlayerActions"
-import CountryFlag from "./CountryFlag"
+import PlayerCard from "./PlayerCard"
 import type { ReactNode } from "react"
 import { organizeClubPitch, groupClubSquad, pitchPositions, validPitchOverall, type PitchPlayer } from "../../lib/clubPitchLayout"
-import { getPlayerProfilePositions } from "../../lib/playerProfilePositions"
 import { OfficialLineupPanel } from "./OfficialLineupPanel"
 import type { OfficialLineupView } from "../../types/officialLineup"
 
@@ -96,26 +94,9 @@ export function SquadSort({ locale, sort, tab, search, query }: { locale: Locale
 
 export function SquadList({ locale, players, catalog }: { locale: Locale; players: Player[]; catalog?: string }) {
   if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
-  return <><div className="clubSquadList">{players.map(player => {
-    const clubHref = entityHref(locale, "clubes", player.club?.slug)
-    return <article className="clubSquadPlayer" data-profile-card key={player.id}>
-      <Link className="clubSquadIdentity" data-profile-card-link prefetch={false} href={playerProfileHref(locale, player.slug, catalog, player.transferContext === "REAL" ? "real" : "ea")}>
-        <PlayerImage locale={locale} src={player.image} alt={player.name} className="squadPortrait" fallbackClassName="squadPortrait portraitFallback" /><strong>{player.name}{player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</strong><span className="cardDestination" aria-hidden="true">↗</span>
-      </Link>
-      <div className="clubSquadContext">
-        {clubHref ? <Link href={clubHref}>{player.club?.name}</Link> : <span>{player.club?.name ?? t(locale, "Sem clube")}</span>}
-        <PlayerActions locale={locale} slug={player.slug} name={player.name} comparisonOnly />
-        {player.nationality && <CountryFlag locale={locale} country={player.nationality} game={player.transferContext !== "REAL"} navigation={player.transferContext ?? "GAME"} />}
-        <span className="squadPositions">{getPlayerProfilePositions(player).map((position, index) => <Link key={position} className={`positionChip ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`} href={relatedPlayersHref(locale, { position, membershipContext: player.transferContext, economicContext: player.transferContext })}>{displayPosition(position, locale)}</Link>)}</span>
-      </div>
-      <dl>
-        <div><dt>OVR EA</dt><dd>{player.baseOverall}</dd></div>
-        <div><dt>OVR FutScout</dt><dd>{player.dynamicOverall ?? "—"}</dd></div>
-        <div><dt>{clubText(locale, "potential")}</dt><dd>{player.potential ?? "—"}</dd></div>
-        <div><dt>{clubText(locale, "age")}</dt><dd>{player.age ?? "—"}</dd></div>
-        <MarketEconomicField locale={locale} value={player.marketValue ?? player.gameMarketReference?.value} />
-        <div><dt>{clubText(locale, "form")}</dt><dd>{displayForm(player.form, locale) ?? "—"}</dd></div>
-      </dl>
-    </article>
-  })}</div></>
+  return <div className="playersGrid">{players.map(player =>
+    <PlayerCard key={player.id} {...player} locale={locale} catalogContext={catalog}
+      club={player.club?.name ?? null} clubSlug={player.club?.slug}
+      clubImageUrl={player.club?.imageUrl} clubAsset={player.club?.asset} />
+  )}</div>
 }
