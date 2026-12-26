@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
@@ -170,6 +171,10 @@ export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en",
 }
 
 export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
+  return projectPublicRead('players:selected', [slugs,limit,locale,context,includeStatistics], () => uncachedGetContextualSelectedPlayers(slugs,limit,locale,context,includeStatistics))
+}
+
+async function uncachedGetContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
   const normalized=normalizePlayerSlugs(slugs,limit)
   return selectedReads(JSON.stringify([normalized,limit,locale,context,includeStatistics]),()=>readContextualSelectedPlayers(normalized,limit,locale,context,includeStatistics))
 }

@@ -68,12 +68,25 @@ test('landing server read ignores stale player-search and member parameters, and
 })
 
 
-test('editor keeps the full-width labelled search and only exposes club import in the creation flow',()=>{
+test('editor puts a labelled player search before the pitch and keeps alternatives collapsed',()=>{
   const html=fixture('context=GAME&squad=saved-team').html()
-  assert.match(html,/squadPlayerSearch/)
-  assert.match(html,/aria-describedby="squad-search-help"/)
-  assert.match(html,/Search by name, club or nationality/)
+  assert.match(html,/squadSearchBar/)
+  assert.match(html,/Add a player/)
+  assert.match(html,/Name, club or nationality/)
+  assert.ok(html.indexOf('squadSearchBar')<html.indexOf('squadPitch'))
+  assert.match(html,/<details class="scoutDisclosure squadSearchAlternatives"/)
+  assert.match(html,/Other ways to add/)
   assert.doesNotMatch(html,/Shared club search|squadSearchResults/)
   const creating=fixture('context=GAME&squad=saved-team&create=club').html()
   assert.match(creating,/Shared club search/)
+})
+
+for(const locale of ['en','pt'] as const)test(`${locale}: editor shows one clear squad menu without losing actions`,()=>{
+  const html=renderToStaticMarkup(cloneElement(fixture('context=GAME&squad=saved-team').tree,{locale}))
+  assert.match(html,locale==='en'?/Current squad/:/Elenco atual/)
+  assert.match(html,locale==='en'?/Create squad/:/Criar elenco/)
+  assert.match(html,locale==='en'?/Manage/:/Gerenciar/)
+  assert.match(html,/href="#squad-editor"/)
+  for(const action of (locale==='en'?['Rename','Duplicate squad','Create empty squad','Delete squad']:['Renomear','Duplicar elenco','Criar elenco vazio','Excluir elenco'])) assert.ok(html.includes(action),action)
+  assert.doesNotMatch(html,/More options|Mais opções|Create squad from a club|Criar elenco de um clube/)
 })

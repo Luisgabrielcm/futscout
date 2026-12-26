@@ -205,20 +205,53 @@
 .squadBackLink { display: inline-block; margin-bottom: 8px; color: var(--beige-light); text-decoration: none; }
 .squadBackLink:focus-visible, .squadSavedList a:focus-visible, .squadsPage h1:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
-/* Align editor control boxes while keeping labels above their inputs. */
+/* Keep the current squad prominent and group infrequent actions in one menu. */
 .squadEditorHeading { margin-bottom: 8px; }
-.squadHeader .squadContext { display: inline-flex; align-items: center; min-height: 44px; }
-.squadHeader > button { display: inline-flex; align-items: center; justify-content: center; }
-.squadHeader > details > summary { line-height: 22px; padding-block: 11px; }
-.squadHeader > details > summary.uiButton { padding: 10px 14px; }
-.squadPlayerSearch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.squadPlayerSearch label { font-size: 13px; }
-.squadPlayerSearch input { width: 100%; box-sizing: border-box; }
-.squadPlayerSearch small { color: var(--gray); }
-.squadPlayerSearch button { justify-self: start; }
-.squadSearchSecondary { margin-top: 18px; }
+.squadHeader { display: grid; grid-template-columns: minmax(220px, 460px) auto auto; justify-content: start; align-items: end; gap: 12px; }
+.squadHeader .squadContext { grid-column: 1 / -1; color: var(--beige-light); font-size: 14px; }
+.squadHeader > label { width: 100%; max-width: none; font-size: 14px; }
+.squadHeader select { border-color: var(--green); }
+.squadHeader > button { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.squadHeader > .squadManage { position: relative; margin: 0; }
+.squadHeader > .squadManage[open] { padding: 0; border: 0; }
+.squadsPage .squadToolbar.squadHeader > .squadManage > summary { display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; min-height: 44px; padding: 10px 14px; line-height: 22px; white-space: nowrap; list-style: none; }
+.squadManage > summary::-webkit-details-marker, .squadRename > summary::-webkit-details-marker { display: none; }
+.squadManageMenu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(300px, calc(100vw - 36px)); padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 28px #0009; }
+.squadManageMenu > :is(a, button), .squadRename > summary { display: block; width: 100%; min-height: 44px; padding: 11px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--white); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.squadManageMenu > :is(a, button):hover, .squadRename > summary:hover { background: var(--surface-light); }
+.squadManageMenu > button:disabled { opacity: .5; cursor: not-allowed; }
+.squadManageMenu > .squadDelete { color: var(--beige-light); border-top: 1px solid var(--border); border-radius: 0; }
+.squadRename[open] { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.squadRename form { display: grid; gap: 8px; padding: 4px 8px; }
+.squadRename form label { font-size: 13px; }
+.squadRename form input { width: 100%; }
+.squadRename form button { justify-self: start; }
+.squadSearchBar { max-width: 900px; margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.squadPlayerSearch { display: grid; gap: 8px; }
+.squadPlayerSearch label { font-size: 16px; font-weight: 600; }
+.squadSearchControls { display: flex; gap: 10px; }
+.squadSearchControls input { flex: 1; width: 100%; box-sizing: border-box; }
+.squadSearchControls button { flex: none; }
+.squadSearchAlternatives { margin-top: 8px; }
+.squadSearchAlternatives .scoutInlineForm { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 8px; }
+.squadBuilderGrid { grid-template-columns: minmax(0, 1fr); }
+.squadPicker { max-width: 900px; }
+.squadSelectedHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+.squadSelectedHeader > h3, .squadSelectedIdentity h3 { margin: 0 0 4px; }
+.squadSelectedIdentity { flex: 1 1 220px; min-width: 0; }
+.squadSelectedControls { display: flex; flex-wrap: wrap; gap: 10px; }
+.squadSelectedControls .squadBackToSearch { margin: 0; }
+.squadPlayerOptions, .squadPlayerTactics { border-top: 1px solid var(--border); }
+.squadPlayerOptions .scoutInlineForm { display: flex; flex-wrap: wrap; }
+.squadPlayerTactics .squadRoleControls { max-width: 520px; }
 @media (max-width: 600px) {
-  .squadHeader > .uiButtonPrimary { flex-basis: 100%; }
-  .squadHeader > details:not([open]) { flex: 1 1 auto; }
-  .squadPlayerSearch button { justify-self: stretch; }
+  .squadHeader { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .squadHeader > label { grid-column: 1 / -1; }
+  .squadHeader > button, .squadHeader > .squadManage, .squadHeader > .squadManage > summary { width: 100%; }
+  .squadSearchControls { flex-direction: column; }
+  .squadSearchControls button { width: 100%; }
+  .squadSelectedControls { width: 100%; flex-direction: column; }
+  .squadSelectedControls > button { width: 100%; }
 }
+
+.squadTacticsToolbar:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }

@@ -1,3 +1,5 @@
+import { projectPublicRead,publicRootProofScope } from './publicReadProjection.server'
+import type {DirectoryJointSelection} from '../lib/publicMembershipProjection'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference, realGameEconomicFallback } from "../lib/realEconomicGameFallback"
 import { readPublicPlayerBySlug } from './publicPlayerRead'
@@ -264,6 +266,17 @@ export async function getPlayers(
   input: GetPlayersParams = {},
   scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
+  const keyScope = {clubId:scope?.clubId,nationalities:scope?.nationalities,playerIds:scope?.playerIds,
+    verifiedClubRoster:Boolean(scope?.verifiedClubRoster),locale:scope?.locale ?? 'pt',skipEconomics:Boolean(scope?.skipEconomics),publicSearch:Boolean(scope?.publicSearch)}
+  const keyParams = parsePlayerCatalogParams(input)
+  if (!keyParams.membershipContext && keyParams.economicContext !== 'REAL') keyParams.membershipContext = 'GAME'
+  return projectPublicRead('players:page', [keyParams,keyScope], () => uncachedGetPlayers(input,scope))
+}
+
+async function uncachedGetPlayers(
+  input: GetPlayersParams = {},
+  scope?: PlayerReadScope,
+): Promise<PlayersPage> {
   const read = () => readCatalogueQuery(() => readPlayersPage(input, scope))
   return scope?.publicSearch ? readConcurrentPlayerPages(JSON.stringify([input, scope]), read) : read()
 }
@@ -283,6 +296,7 @@ async function readPlayersPage(
   // ID-scoped consumers need only these bodies and views. The shared reader
   // still authenticates the entire approved index before resolving the subset.
   let joint: Map<string, JointSelection>
+  let directory:ReadonlyMap<string,DirectoryJointSelection>|null=null
   if(pageBeforeJoint){
     joint=new Map()
   } else if (scope?.playerIds && jointReadConfiguration(globalThis.process?.env)) {
@@ -292,8 +306,12 @@ async function readPlayersPage(
     })
     joint = await (await import("./jointTransferRead.server")).readJointTransferSelections(scopedIdentities.map(player => player.externalId))
   } else {
-    joint = await readDirectoryJointSelections()
+    if(publicRootProofScope()){
+      directory=await (await import('./publicMembershipDirectory.server')).readPublicMembershipDirectory()
+      joint=new Map()
+    }else joint = await readDirectoryJointSelections()
   }
+  const views=(eaId:string|null)=>directory?.get(eaId??'')?.views??joint.get(eaId??'')?.views
   const { page, pageSize } = params
 
   const skip =
@@ -318,7 +336,7 @@ async function readPlayersPage(
     where.externalId = { in: fcIqIds }
   }
   const approvedRealSearch = scope?.publicSearch && params.membershipContext === "REAL"
-  if (!approvedRealSearch && !joint.size && !nativeNgfa && !selection && (params.currentClub || params.parentClub || params.clubState || params.nationalTeam ||
+  if (!approvedRealSearch && !joint.size && !directory?.size && !nativeNgfa && !selection && (params.currentClub || params.parentClub || params.clubState || params.nationalTeam ||
       params.membershipContext && !scope?.nationalities && !scope?.playerIds))
     return { players: [], total: 0, page: params.page, pageSize: params.pageSize, totalPages: 1 }
   if (params.playStyle) {
@@ -539,7 +557,9 @@ async function readPlayersPage(
     const loan = params.membershipContext === "REAL" ? s.views.real?.loanStatus : s.views.game?.loanStatus
     return loan === "ACTIVE" || loan === "ACTIVE_IN_SNAPSHOT" ? [id] : []
   }) : [])
-  const jointFilter = (joint.size || approvedRealSearch) && !scope?.verifiedClubRoster ? (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans, activeLoans) : null
+  const jointFilter = (joint.size || directory?.size || approvedRealSearch) && !scope?.verifiedClubRoster ? directory
+    ? (await import('../lib/jointTransferCatalog')).jointDirectoryCatalogFilter([...directory.values()],params,scope)
+    : (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans, activeLoans) : null
   if (jointFilter) {
     const nativeBranch:Prisma.PlayerWhereInput={eaFreeAgentEvidence:'CONFIRMED',clubId:null,...(search?{OR:where.OR}:{})}
     delete where.clubId; delete where.club; delete where.OR
@@ -552,7 +572,7 @@ async function readPlayersPage(
     fcIqFilterSql = FcIqSql.sql`p."externalId"=ANY(${fcIqIds}::text[])`
   }
   const realFreeAgentIds = scope?.publicSearch && params.membershipContext === "REAL" && params.sort.startsWith("value-")
-    ? [...joint].flatMap(([id, selected]) => selected.views.real?.clubState === "FREE_AGENT" ? [id] : []) : undefined
+    ? [...(directory??joint)].flatMap(([id, selected]) => selected.views.real?.clubState === "FREE_AGENT" ? [id] : []) : undefined
   const selectionQuery = (catalogParams: GetPlayersParams, count: boolean | "pageWithTotal" = false) => potentialPageSql(catalogParams, { ...scope, realFreeAgentIds },
     params.maxAge !== undefined ? getBirthDateForMaxAge(params.maxAge) : undefined, jointFilter?.sql, fcIqFilterSql, count)
   if (selection && !jointFilter && (params.parentClub || !nativeNgfa && params.clubState === 'FREE_AGENT' || params.clubState === 'UNKNOWN'))
@@ -580,11 +600,11 @@ async function readPlayersPage(
       const economicNative = economicNativeIds.length
         ? await (await import('./playerClubContexts')).readPlayerClubContextsBatch(economicNativeIds, tx) : new Map()
       const values = await readCatalogEconomics(tx, candidates.map(p => ({ ...p,
-        confirmedRealClub: joint.get(p.externalId ?? "")?.views.real?.playingClub?.name ?? economicNative.get(p.externalId ?? "")?.real?.club?.name,
-        realState: joint.get(p.externalId ?? "")?.views.real?.clubState ?? economicNative.get(p.externalId ?? "")?.real?.status,
-        retiredConfirmed: joint.get(p.externalId ?? "")?.views.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
-        gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: joint.get(p.externalId ?? "")?.views, clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
-        freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: joint.get(p.externalId ?? "")?.views,
+        confirmedRealClub: views(p.externalId)?.real?.playingClub?.name ?? economicNative.get(p.externalId ?? "")?.real?.club?.name,
+        realState: views(p.externalId)?.real?.clubState ?? economicNative.get(p.externalId ?? "")?.real?.status,
+        retiredConfirmed: views(p.externalId)?.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
+        gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: views(p.externalId), clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
+        freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: views(p.externalId),
           clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, params.economicContext ?? 'GAME'),
       })), params.economicContext ?? params.membershipContext ?? 'GAME', scope?.locale)
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
@@ -594,7 +614,7 @@ async function readPlayersPage(
       const byId = new Map(rows.map(r => [r.id, r]))
       return { total: matches.length, rows: ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []), values }
     })
-    const mapped = await mapPlayersWithBrandAssets(selected.rows, false, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale)
+    const mapped = await mapPlayersWithBrandAssets(selected.rows, false, params.membershipContext ?? params.economicContext ?? "GAME", directory?undefined:joint, scope?.locale)
     return { players: mapped.map(p => ({ ...p, careerEconomicCells: selected.values.get(p.id)?.cells })),
       total: selected.total, page, pageSize, totalPages: Math.max(1, Math.ceil(selected.total / pageSize)) }
   }
@@ -638,7 +658,7 @@ async function readPlayersPage(
 
   return {
     players: await mapPlayersWithBrandAssets(
-      databasePlayers, !scope?.skipEconomics, params.membershipContext ?? params.economicContext ?? "GAME", joint, scope?.locale,
+      databasePlayers, !scope?.skipEconomics, params.membershipContext ?? params.economicContext ?? "GAME", directory?undefined:joint, scope?.locale,
     ),
 
     total,
@@ -673,6 +693,10 @@ export async function getLeagues() {
 
 const pendingSearchOptions=concurrentCatalogueReads<ClubCatalogueContext,Awaited<ReturnType<typeof readPlayerSearchOptions>>>(2)
 export function getPlayerSearchOptions(context: ClubCatalogueContext) {
+  return projectPublicRead('search:options', [context], () => uncachedGetPlayerSearchOptions(context))
+}
+
+function uncachedGetPlayerSearchOptions(context: ClubCatalogueContext) {
   return pendingSearchOptions(context,()=>readPlayerSearchOptions(context))
 }
 async function readPlayerSearchOptions(context: ClubCatalogueContext) {
@@ -720,6 +744,10 @@ export function getTransferMarketPlayers(input: GetPlayersParams = {}) {
 ======================================== */
 
 export async function getSimilarGamePlayers(player: Pick<Player, "id" | "position" | "baseOverall" | "secondaryPosition" | "secondaryPositions">) {
+  return projectPublicRead('players:similar', [player], () => uncachedGetSimilarGamePlayers(player))
+}
+
+async function uncachedGetSimilarGamePlayers(player: Pick<Player, "id" | "position" | "baseOverall" | "secondaryPosition" | "secondaryPositions">) {
   const { positions, related } = gameComparisonPositions(player)
   const candidates = await prisma.player.findMany({
     where: {
@@ -744,7 +772,7 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
 const readConcurrentPlayerProfiles = concurrentCatalogueReads<string, PlayerProfile | null>(64)
 
 export const getPlayerBySlug = cache((slug: string) =>
-  readConcurrentPlayerProfiles(slug, () => readGameProfile(slug)))
+  projectPublicRead('player:game', [slug], () => readConcurrentPlayerProfiles(slug, () => readGameProfile(slug))))
 
 async function readGameProfile(slug: string): Promise<PlayerProfile | null> {
   const databasePlayer = await readPublicPlayerBySlug(prisma, slug, playerInclude)
@@ -780,6 +808,10 @@ async function selectFeaturedPlayerIds(): Promise<string[]> {
 const readConcurrentFeatured = concurrentCatalogueReads<"pt" | "en", Player[]>(2)
 
 export function getFeaturedPlayers(locale: "pt" | "en" = "pt") {
+  return projectPublicRead('players:featured', [locale], () => uncachedGetFeaturedPlayers(locale))
+}
+
+function uncachedGetFeaturedPlayers(locale: "pt" | "en" = "pt") {
   return readConcurrentFeatured(locale, () => readFeaturedPlayers(locale))
 }
 

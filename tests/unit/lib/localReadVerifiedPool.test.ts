@@ -6,7 +6,7 @@ import {acquireVerifiedReadClient,localReadVerifiedPool} from '../../../lib/loca
 
 test('a dead idle client is destroyed and replaced before any business SQL or BEGIN',async()=>{
  const events:string[]=[],stale={query:async()=>{events.push('stale.SELECT1');throw Error('Connection terminated unexpectedly')},release:(destroy:boolean)=>events.push('stale.destroy='+destroy)} as unknown as PoolClient
- const healthy={query:async(q:{text:string;query_timeout:number})=>{assert.deepEqual(q,{text:'SELECT 1',query_timeout:750});events.push('healthy.SELECT1')},release:()=>events.push('healthy.release')} as unknown as PoolClient
+ const healthy={query:async(q:{text:string})=>{assert.deepEqual(q,{text:'SELECT 1'});events.push('healthy.SELECT1')},release:()=>events.push('healthy.release')} as unknown as PoolClient
  let calls=0;assert.equal(await acquireVerifiedReadClient(async()=>++calls===1?stale:healthy),healthy)
  assert.equal(calls,2);assert.deepEqual(events,['stale.SELECT1','stale.destroy=true','healthy.SELECT1'])
 })

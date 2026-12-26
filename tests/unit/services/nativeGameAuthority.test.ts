@@ -12,6 +12,7 @@ test('the native presentation keeps the canonical EA and internal profile bindin
   const file = path.join(root, 'selection.json')
   const originalFile = process.env.FUTSCOUT_EA_CATALOG_FILE
   const originalSha = process.env.FUTSCOUT_EA_CATALOG_SHA256
+  const originalDirectory = process.cwd()
   try {
     const input = JSON.stringify({schemaVersion:1, edition:'FC27', version:'1202',
       snapshotId:'a'.repeat(64), sourceSha256:'b'.repeat(64),
@@ -19,6 +20,9 @@ test('the native presentation keeps the canonical EA and internal profile bindin
         gameName:'Nome EA', available:true, lastVersion:'1202', observedAt:'2026-12-17T00:00:00Z',
         potential:83, weight:75, reputation:1}}})
     fs.writeFileSync(file,input)
+    // This fixture exercises the unbundled configuration. A real immutable
+    // private binding in the checkout must never be bypassed or overwritten.
+    process.chdir(root)
     process.env.FUTSCOUT_EA_CATALOG_FILE=file
     process.env.FUTSCOUT_EA_CATALOG_SHA256=createHash('sha256').update(input).digest('hex')
     const canonical = { id:'existing-profile', externalId:'19', dateOfBirth:new Date('2000-03-01') }
@@ -28,6 +32,7 @@ test('the native presentation keeps the canonical EA and internal profile bindin
     assert.equal(selectedEaPlayer({...canonical,dateOfBirth:new Date('2000-02-29')}),null)
     assert.equal(validGameBirthDate('2026-02-31'),false)
   } finally {
+    process.chdir(originalDirectory)
     if (originalFile === undefined) delete process.env.FUTSCOUT_EA_CATALOG_FILE
     else process.env.FUTSCOUT_EA_CATALOG_FILE=originalFile
     if (originalSha === undefined) delete process.env.FUTSCOUT_EA_CATALOG_SHA256

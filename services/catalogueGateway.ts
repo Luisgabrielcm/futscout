@@ -11,6 +11,9 @@ const roles = {
   writerStage: 'admission',
   writerResolve: 'admission',
   runtimeProof: 'admission',
+  publicReadPlan: 'admission',
+  publicReadCompile: 'admission',
+  publicReadConfigProof: 'admission',
   clubRenewalPreflight: 'admission',
   writerMarketGaps: 'admission',
   writerBindPlan: 'admission',
@@ -51,6 +54,9 @@ const fields = {
   writerResolve: { eaIds:'eaIds' },
   clubRenewalPreflight: {deployment:'deployment',localLeague:'localLeague',manifest:'manifest'},
   runtimeProof: { deployment:'deployment', deploymentHost:'deploymentHost', names:'runtimeNames' },
+  publicReadPlan: { deployment:'deployment', revision:'hash', group:'projectionGroup', cursor:'projectionCursor' },
+  publicReadCompile: { deployment:'deployment', revision:'hash', manifest:'manifest' },
+  publicReadConfigProof: { deployment:'deployment', names:'runtimeNames', expected:'hash' },
   writerMarketGaps: { eaIds:'eaIds' },
   writerBindPlan: { release:'hash', previousSelection:'hash', candidateSelection:'hash', manifest:'manifest', stageNonce:'uuid', handoff:'hash' },
   writerRows: { release:'hash',owner:'uuid' },
@@ -68,6 +74,8 @@ const fields = {
   reconcile: { owner: 'uuid', live: 'deployment', evidence: 'hash' },
 } as const
 const pattern = {
+  projectionGroup: /^(player|club|league|membership)$/,
+  projectionCursor: /^(?:START|[a-z0-9-]{1,180})$/,
   trophyEdition: /^cte-[a-f0-9]{64}$/,
   trophyPublication: /^(?:ctp-[a-f0-9]{64}|ABSENT)$/,
   nonnegative: /^(?:0|[1-9]\d{0,19})$/,

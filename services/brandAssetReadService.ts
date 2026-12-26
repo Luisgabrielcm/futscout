@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 
 import { prisma } from "../lib/prisma"
@@ -22,7 +23,7 @@ type BrandInput=Readonly<{
 const pendingBrandReads=concurrentCatalogueReads<string,BrandAssetMaps>(128)
 export function getBrandAssetsForEntities(input:BrandInput):Promise<BrandAssetMaps>{
   const normalized={...input,clubIds:[...new Set(input.clubIds??[])].sort(),leagueIds:[...new Set(input.leagueIds??[])].sort()}
-  return pendingBrandReads(JSON.stringify([normalized.context,normalized.clubIds,normalized.leagueIds]),()=>readBrandAssets(normalized))
+  return projectPublicRead('assets:entities',normalized,()=>pendingBrandReads(JSON.stringify([normalized.context,normalized.clubIds,normalized.leagueIds]),()=>readBrandAssets(normalized)))
 }
 async function readBrandAssets(input:BrandInput): Promise<BrandAssetMaps> {
   const clubIds = [...new Set(input.clubIds ?? [])]
