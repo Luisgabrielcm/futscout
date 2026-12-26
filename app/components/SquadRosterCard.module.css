@@ -1,0 +1,20 @@
+.card { align-items: start; min-width: 0; }
+.identity { flex: 1; min-width: 0; align-self: start; }
+.card .identity > a { display: block; overflow: visible; -webkit-line-clamp: unset; font-size: 14px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.ratings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.ratings dt { color: var(--gray); font-size: 13px; }
+.ratings dd { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+.positions { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
+.positions > * { border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 13px; }
+.positions > strong { border-color: var(--green); color: var(--green); }
+.roles { min-width: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.roles p { margin: 6px 0; color: var(--gray); }
+.label { display: block; margin-bottom: 5px; color: var(--beige-light); }
+.roleList { list-style: none; margin: 0; padding: 0; }
+.roleList li { margin: 5px 0; }
+.roles summary { min-height: 40px; display: list-item; align-content: center; cursor: pointer; color: var(--beige-light); }
+.roles a { display: inline-block; padding: 5px 0; }
+.planned { border-top: 1px solid var(--border); padding-top: 8px; margin: 10px 0; font-size: 13px; }
+.planned > * { display: block; margin-top: 4px; }
+.planned > span { color: var(--gray); }
+.card :is(a,button,summary):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

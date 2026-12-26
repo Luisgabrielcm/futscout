@@ -33,6 +33,9 @@ const components = loadCatalogModule<typeof import("../../../app/components/Dire
   },
 )
 const competitionStyles = { __esModule: true, default: {} }
+const trophyComponents = loadCatalogModule("app/components/ClubTrophies.tsx", {
+  "./ClubTrophies.module.css": competitionStyles,
+})
 const clubCompetition = loadCatalogModule("app/components/ClubRealCompetition.tsx", {
   "./ClubRealCompetition.module.css": competitionStyles,
 })
@@ -113,6 +116,8 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "lib/directoryCatalogParams"]: directory,
     [prefix + "services/clubService"]: clubService,
     [prefix + "services/officialLineupService"]: { getLatestOfficialClubLineup: async () => null },
+    [prefix + "services/clubCountryRead.server"]: { getClubCountry: async () => { record("country", {}); return { country: null, reason: "COUNTRY_EVIDENCE_ABSENT", proofs: [] } } },
+    [prefix + "services/clubTrophyRead.server"]: { getClubTrophies: async () => { record("trophies", {}); return [] } },
     [prefix + "services/clubRealSeasonRead.server"]: { getClubRealCompetitions: async () => {
       record("competitions", {})
       return { primary: null, competitions: [] }
@@ -120,6 +125,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "services/leagueService"]: leagueService,
     [prefix + "services/playerService"]: { getLeagues: async () => [league], getPlayers: async (input: unknown) => { record("squad", input); return players } },
     "../../../components/ClubExperience": clubComponents,
+    "../../../components/ClubTrophies": trophyComponents,
     "../../../components/ClubMultiCompetition": multiCompetition,
     [detail ? "../../../components/DirectoryCatalog" : "../../components/DirectoryCatalog"]: components,
   })
@@ -188,7 +194,7 @@ test("club fixtures read only competition data, and invalid tabs fall back safel
   assert.match(html, /Classificação e calendário Real ainda não publicados para esta edição/)
   assert.deepEqual(f.calls.map(call => call.name), ["competitions"])
   await f.page.default(f.props({ tab: "invalid" }))
-  assert.deepEqual(f.calls.map(call => call.name), ["competitions", "overview"])
+  assert.deepEqual(f.calls.map(call => call.name), ["competitions", "overview", "country"])
 })
 
 test("club squad preserves sorting/search/page and avoids unopened overview queries", async () => {

@@ -15,6 +15,7 @@ export default function SquadClubImport({ locale, context, execute, initiallyOpe
   const [clubs, setClubs] = useState<Club[]>([])
   const [page, setPage] = useState(1)
   const [pages, setPages] = useState(1)
+  const [total, setTotal] = useState<number>()
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
@@ -29,7 +30,8 @@ export default function SquadClubImport({ locale, context, execute, initiallyOpe
       const response = await fetch("/api/squads/clubs?" + params, { signal: controller.signal })
       if (!response.ok) throw Error("CLUBS_READ_FAILED")
       const data = await response.json()
-      if (!controller.signal.aborted) { setClubs(data.clubs); setPage(data.page); setPages(data.totalPages); setQuery(search) }
+      if (!controller.signal.aborted) { setClubs(data.clubs); setPage(data.page); setPages(data.totalPages); setTotal(data.total); setQuery(search)
+        if (!data.clubs.length) setMessage(en ? "No clubs found." : "Nenhum clube encontrado.") }
     } catch { if (!controller.signal.aborted) setMessage(en ? "Could not load clubs. Try again." : "Não foi possível carregar os clubes. Tente novamente.") }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
@@ -67,6 +69,7 @@ export default function SquadClubImport({ locale, context, execute, initiallyOpe
       <input name="q" id="squad-club-search" type="search" placeholder={en ? "Club name" : "Nome do clube"} maxLength={120} />
       <button className="uiButton uiButtonSecondary" disabled={busy}>{en ? "Search clubs" : "Buscar clubes"}</button>
     </form>
+    {total !== undefined && <p className="mutedText">{en ? "Clubs found: " : "Clubes encontrados: "}{total}</p>}
     <ul className="squadSearchResults" aria-busy={busy}>{clubs.map(club => <li key={club.slug}>
       <div className="squadImportClubIdentity">
         <ClubBadge locale={locale} name={club.name} asset={club.asset} size="list" />

@@ -6,6 +6,8 @@ import { confirmedEconomicFreeAgent, zeroGameSalary } from "../lib/publicEconomi
 import { wagePresentation } from "../lib/wagePublication"
 import { getContextualSelectedPlayers } from "./playerSelectionService"
 import type { ScoutContext } from "../lib/scoutWorkspace"
+import { squadCandidatePresentation } from "../lib/squadCandidatePresentation"
+import { publicSquadFcIq } from "../lib/squadFcIq"
 
 export async function readSquadMembers(input: unknown, locale: "pt" | "en", context: ScoutContext): Promise<SquadMember[]> {
   const slugs = normalizePlayerSlugs(input, SQUAD_PLAYER_LIMIT)
@@ -25,7 +27,8 @@ export async function readSquadMembers(input: unknown, locale: "pt" | "en", cont
       result.push({ id: player.id, slug: player.slug, name: player.name, position: player.position,
         secondaryPosition: player.secondaryPosition, secondaryPositions: player.secondaryPositions,
         baseOverall: player.baseOverall, potential: player.potential, age: player.age, image: player.image,
-        club: player.club, fcIq: player.fcIq, eaAvailability: player.eaAvailability, market,
+        club: player.club, fcIq: publicSquadFcIq(player.fcIq), market,
+        candidatePresentation: squadCandidatePresentation(player, locale, context),
         ...(loanSalaryUnknown ? { loanSalaryUnknown: true as const } : {}),
         weeklyWage: free || zeroGameSalary(player, context) ? { amount: 0, currency: "EUR" } : squadPublishedMoney(wage, locale, true) })
     }

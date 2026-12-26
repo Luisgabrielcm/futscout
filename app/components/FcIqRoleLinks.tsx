@@ -7,7 +7,7 @@ import { displayPosition } from "../../lib/i18n/presentation"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 
 export default function FcIqRoleLinks({ role, locale, context = "GAME", showSeparator = false }: {
-  role: FcIqRole
+  role: Pick<FcIqRole, "code" | "position" | "name" | "familiarity">
   locale: Locale
   context?: "GAME" | "REAL"
   showSeparator?: boolean
