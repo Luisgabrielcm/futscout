@@ -29,12 +29,12 @@ for (const locale of ['pt', 'en'] as const) {
       locale, competitions: [{ ...cup, fixtures }], teamId: 541,
     }));
     const row = (id: number) => html.match(new RegExp('<tr[^>]*data-fixture-id="' + id + '"[^>]*>.*?</tr>'))?.[0] ?? '';
-    assert.match(row(10), /2–2/);
+    assert.match(row(10), /Real Sociedad<\/span><span[^>]*>2 × 2<\/span><span[^>]*>.*Real Madrid/);
     assert.match(row(11), locale === 'pt' ? /Adiada/ : /Postponed/);
     assert.match(row(12), locale === 'pt' ? /Cancelada/ : /Cancelled/);
     for (const id of [11, 12]) {
-      assert.match(row(id), /—/);
-      assert.doesNotMatch(row(id), /7–8|8–7/);
+      assert.match(row(id), /Real Sociedad<\/span><span[^>]*>×<\/span><span[^>]*>.*Real Madrid/);
+      assert.doesNotMatch(row(id), /7 × 8|8 × 7/);
     }
   });
 }
@@ -70,7 +70,9 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: upcoming fixtures a
     const row = html.match(new RegExp('<tr[^>]*data-fixture-id="' + id + '"[^>]*>.*?</tr>'))?.[0] ?? '';
     assert.match(row, /Bournemouth/);
     assert.match(row, /Real Madrid/);
-    if (id === 12) assert.match(row, /2–1/);
+    if (id === 12) assert.match(row, /Bournemouth<\/span><span[^>]*>2 × 1<\/span><span[^>]*>.*Real Madrid/);
+    else assert.match(row, /Real Madrid<\/span><span[^>]*>×<\/span><span[^>]*>.*Bournemouth/);
+    assert.doesNotMatch(row, /<th[^>]*>Placar<\/th>|<th[^>]*>Score<\/th>/);
   }
 });
 test('when only completed and cancelled games remain, the next-fixture message precedes the collapsed history', () => {

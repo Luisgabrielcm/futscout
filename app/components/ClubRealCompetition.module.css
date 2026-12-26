@@ -28,7 +28,7 @@
 .fixtureTeams { gap: 12px; }
 .fixtureTeam :global(.clubBadge), .fixtureIdentity :global(.leagueLogo) { flex: none; }
 .fixtureTeam[data-own="true"] { font-weight: 700; }
-.fixtureSeparator { color: #9bad9f; }
+.fixtureSeparator { color: #e6ebda; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fixtureStatus { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 7px 11px; border-radius: 8px; background: #203c2b; color: #e6f4e7; font-size: 14px; font-weight: 600; }
 .fixtureStatus[data-complete="true"] { background: #26332b; color: #d7e1d8; }
 .history { margin-top: 22px; }

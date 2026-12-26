@@ -20,7 +20,7 @@ const messages = {
   overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], standings: ["Classificação", "Standings"],
   fixtures: ["Calendário", "Fixtures"], transfers: ["Transferências", "Transfers"], trophies: ["Troféus", "Trophies"], history: ["História", "History"],
   soon: ["Em breve — dados ainda não disponíveis.", "Coming soon — data not yet available."],
-  rating: ["Rating FutScout", "FutScout rating"], goalkeeper: ["Goleiros · média EA", "Goalkeepers · EA average"],
+  rating: ["Rating FutScout", "FutScout rating"],
   method: ["Média do OVR EA dos jogadores de campo cadastrados, sem inferir titulares. Goleiros separados. Cada média exige ao menos um jogador com OVR válido na categoria; sem dados, fica indisponível. Não é um rating oficial da EA. Elencos incompletos podem afetar a comparação.", "Mean EA OVR of registered outfield players, without inferring starters. Goalkeepers are separate. Each average requires at least one player with valid OVR in its category; without data, it is unavailable. Not an official EA club rating. Incomplete squads may affect comparisons."],
   coverage: ["Jogadores com OVR válido", "Players with valid OVR"],
   positions: ["Elenco por posição", "Squad by position"],
