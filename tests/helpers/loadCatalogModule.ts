@@ -64,6 +64,8 @@ import * as wageClassification from "../../lib/wageClassification"
 import * as researchEconomic from "../../lib/researchEconomic"
 import * as researchContractPresentation from "../../lib/researchContractPresentation"
 import * as publicEconomicOverlay from "../../lib/publicEconomicOverlay"
+import * as squadCandidatePresentation from "../../lib/squadCandidatePresentation"
+import * as squadFcIq from "../../lib/squadFcIq"
 import * as moneyPresentation from "../../utils/formatCurrency"
 import * as fcIq from '../../lib/fcIq'
 import * as playStyleAvailability from '../../lib/playStyleAvailability'
@@ -171,7 +173,13 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     // Shared presentation functions run for real. This explicit allowlist has
     // no DB/env loading/network modules; operational dependencies remain fakes.
     if (name.endsWith('/realEconomicGapReferences.server')) return { readRealEconomicGapReference: () => ({ salary: null, contract: null, clause: null }), readReviewedRealClub: () => null }
+    if (name.endsWith('/catalogueClubSearch.server')) return loadCatalogModule('lib/catalogueClubSearch.server.ts', {
+      'server-only': {}, './data/clubCompetitionIdentities.json': JSON.parse(readFileSync(resolve('lib/data/clubCompetitionIdentities.json'), 'utf8')),
+      './sharedCatalogueVisuals': sharedCatalogueVisuals,
+    })
     const presentation: Record<string, unknown> = {
+      "lib/squadCandidatePresentation": squadCandidatePresentation,
+      "lib/squadFcIq": squadFcIq,
       'lib/clubRealAvailability': clubRealAvailability,
       'lib/nativeGameTournamentSlug': nativeGameTournamentSlug,
       'lib/economicData/ownerEconomicCompletion': ownerEconomicCompletion,

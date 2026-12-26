@@ -50,7 +50,7 @@ export type Squad = {
   lineupSource?: SquadLineupSource
   sourceClub?: { slug: string; name: string }
 }
-export type SquadPlayer = { slug: string; position: string; secondaryPosition?: string | null; secondaryPositions?: string[]; baseOverall?: number; fcIq?: import("./fcIq").FcIqView }
+export type SquadPlayer = { slug: string; position: string; secondaryPosition?: string | null; secondaryPositions?: string[]; baseOverall?: number; fcIq?: import("./squadFcIq").SquadFcIq }
 export type SquadCommand =
   | { type: "add"; slug: string; slot?: string }
   | { type: "remove"; slug: string }

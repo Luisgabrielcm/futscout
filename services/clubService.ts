@@ -1,4 +1,5 @@
-import { catalogueClubNameAliases, displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
+import { displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
+import { catalogueClubSearchAliases, normalizeClubSearch } from "../lib/catalogueClubSearch.server"
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
@@ -50,7 +51,7 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
   const alias = placeholder && target && directoryMembers && !directoryMembers.has(placeholder.id) &&
     isVerifiedLegacyClubAlias({ requestedSlug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug, placeholder, target })
     ? { placeholder, target } : null
-  const searchAliases = search ? catalogueClubNameAliases(search) : []
+  const searchAliases = search ? catalogueClubSearchAliases(search) : []
   if (search && alias && alias.placeholder.name.toLowerCase().includes(search.toLowerCase())) {
     searchAliases.push(alias.target.id)
   }
@@ -58,7 +59,9 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
   const where: Prisma.ClubWhereInput = {
     eaImportVisibility: "PUBLIC",
     ...(search ? { OR: [
-      { name: { contains: search, mode: "insensitive" } },
+      { name: { contains: search.trim().replace(/\s+/g, " "), mode: "insensitive" } },
+      ...(normalizeClubSearch(search) !== search.trim().replace(/\s+/g, " ").toLowerCase()
+        ? [{ name: { contains: normalizeClubSearch(search), mode: "insensitive" as const } }] : []),
       ...(searchAliases.length ? [{ id: { in: searchAliases } }] : []),
       ...(group && search.toLowerCase() === "aek atenas" ? [{ externalId: "278" }] : []),
     ] } : {}),

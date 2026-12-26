@@ -27,5 +27,5 @@ export async function GET(request: Request) {
     return Response.json(result, { headers })
   }
   const result = await getClubs({ search: query.get("q")?.slice(0, 120), page: query.get("page"), membershipContext: context }, { careerDirectory: context === "GAME" })
-  return Response.json({ clubs: result.clubs.map(club => ({ slug: club.slug, name: club.name, count: club._count.players, asset: club.asset })), page: result.page, totalPages: result.totalPages }, { headers })
+  return Response.json({ clubs: result.clubs.map(club => ({ slug: club.slug, name: club.name, count: club._count.players, asset: club.asset })), total: result.total, page: result.page, totalPages: result.totalPages }, { headers })
 }

@@ -44,7 +44,7 @@ for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubPitch, { locale, players }))
     for (const p of players) assert.equal((html.match(new RegExp(`href="/${locale}/jogadores/${p.slug}"`, "g")) ?? []).length, 1)
     assert.match(html, /player-portraits\/1.png/)
-    assert.match(html, locale === "pt" ? /Não representa escalação oficial/ : /not an official lineup/)
+    assert.doesNotMatch(html, locale === "pt" ? /Seleção visual baseada em posição e OVR/ : /Visual selection based on registered player positions/)
     assert.doesNotMatch(html, /player-shields|class="clubPitchPlayer"/)
     let anchorDepth = 0
     for (const tag of html.matchAll(/<\/?a(?:\s[^>]*|)>/g)) {

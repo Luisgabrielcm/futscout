@@ -7,7 +7,7 @@ import { playerProfileHref } from "../../lib/connectedNavigation"
 import { PLAYER_SEARCH_POSITIONS } from "../../lib/playerCatalogParams"
 import type { SquadMember } from "../../lib/squadPlanning"
 import type { ScoutContext } from "../../lib/scoutWorkspace"
-import SquadRosterCard from "./SquadRosterCard"
+import SquadCandidateCard from "./SquadCandidateCard"
 import styles from "./SquadPositionPicker.module.css"
 
 type Filters = { q: string; position: string; maxAge: string; minOverall: string; currentClub: string; league: string; free: string; sort: string }
@@ -120,7 +120,7 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
         {!busy && !error && !(!catalog && loading) && !visible.length && <div role="status"><p>{en ? "No players found." : "Nenhum jogador encontrado."}</p>
           {catalog ? <button type="button" className="uiButton uiButtonSecondary" onClick={() => apply(initialFilters(""))}>{en ? "Clear filters" : "Limpar filtros"}</button> : <button type="button" className="uiButton uiButtonSecondary" onClick={() => setSource("catalog")}>{en ? "Search catalogue" : "Buscar no catálogo"}</button>}</div>}
         <div className={styles.grid}>{visible.map(player => <div key={player.slug} className={styles.choice}>
-          <SquadRosterCard player={player} slug={player.slug} locale={locale} targetPosition={position} choosing disabled={busy || !!error || blocked.includes(player.slug) || full && !roster.includes(player.slug)} selected={player.slug === candidate?.slug} inspect={() => setCandidate(player)} edit={() => setCandidate(player)} />
+          <SquadCandidateCard player={player} locale={locale} disabled={busy || !!error || blocked.includes(player.slug) || full && !roster.includes(player.slug)} selected={player.slug === candidate?.slug} inspect={() => setCandidate(player)} />
           <Link className={styles.profileLink} href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} target="_blank" rel="noopener noreferrer" prefetch={false}>{en ? "Open profile" : "Abrir perfil"} ↗</Link>
         </div>)}</div>
         {catalog && response.pages > 1 && <nav className={styles.pagination} aria-label={en ? "Result pages" : "Páginas de resultados"}>
