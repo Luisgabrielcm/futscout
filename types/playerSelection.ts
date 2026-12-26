@@ -22,6 +22,8 @@ export type SelectedPlayer = {
   clubImageUrl?: string | null; nationality?: string | null
   clubShirtNumber?: number
   league?: string | null
+  leagueSlug?: string | null
+  leagueLogoUrl?: string | null
   leagueAsset?: AssetReference | null
   gameMarketReference?: import("../lib/fc27Economics").EconomicCell
   clubAsset?: AssetReference | null
