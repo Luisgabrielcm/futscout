@@ -4,9 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadCatalogModule } from '../../helpers/loadCatalogModule';
 import * as multi from '../../../lib/clubMultiCompetition';
+import { standingZone } from '../../../lib/clubStandingZones';
 import type { VerifiedClubCompetition } from '../../../lib/clubRealSeason';
 const css = { __esModule: true, default: new Proxy({}, { get: (_, k) => String(k) }) };
-const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css });
+const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css, '../../lib/clubStandingZones': { standingZone }, './ClubBadge': { __esModule: true, default: () => null } });
 const ui = loadCatalogModule<typeof import('../../../app/components/ClubMultiCompetition')>('app/components/ClubMultiCompetition.tsx', { './ClubRealCompetition.module.css': css, './ClubRealCompetition': legacy, '../../lib/clubMultiCompetition': multi });
 const cup: VerifiedClubCompetition = { providerLeagueId: 556, season: 2026, name: 'Super Cup', type: 'Cup', edition: '2027', snapshotId: 'snap', withheld: 0, fetchedAt: new Date('2026-12-15T15:01:00Z'), fixtures: [{ id: 1598253, date: '2027-02-03T20:00:00+01:00', sourceDate: '2027-02-02T19:00:00+00:00', homeId: 548, awayId: 541, home: 'Real Sociedad', away: 'Real Madrid', opponent: 'Real Sociedad', isHome: false, homeGoals: null, awayGoals: null, status: 'NS', round: 'Semi-finals' } as VerifiedClubCompetition['fixtures'][number]] };
 for (const locale of ['pt', 'en'] as const)

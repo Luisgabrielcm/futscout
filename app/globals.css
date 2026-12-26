@@ -4576,6 +4576,7 @@ a[href] { text-decoration: none; cursor: pointer; }
   font-variant-numeric: tabular-nums;
   overflow-wrap: normal;
 }
+.squadPanelStats .economicField > .economicValue { font-size: 14px; color: var(--beige); }
 .economicValue .careerEconomicValue,
 .economicValue .careerEconomicAmount { font: inherit; overflow-wrap: normal; }
 .economicSummary [data-economic-field]:not([data-economic-field="contractUntil"]) > .economicValue { white-space: nowrap; }

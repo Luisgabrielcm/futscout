@@ -68,6 +68,7 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       !validObservation) return null
   const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: providerTeamId, leagueId: club.leagueId }
   return { publicationId, clubBinding, league, final, providerTeamId, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
+    members: plan.clubs.map(member => ({ clubId: member.id, teamId: member.apiFootballId })),
     edition: competitionEditionLabel(plan), season: plan.season,
     providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
 }
