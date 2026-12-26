@@ -42,4 +42,3 @@ test('import preserves completeness guards and applies only an unambiguous compl
   h.click('Import');const players=Array.from({length:30},(_,i)=>'player-'+i);await h.reply(3,{club,players,total:30});h.render()
   assert.equal(h.commands.length,1);assert.equal((h.commands[0] as {players:string[]}).players.length,30)
 })
-
