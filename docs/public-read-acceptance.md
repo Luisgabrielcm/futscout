@@ -220,3 +220,38 @@ coalesce only callers waiting for a future SQL snapshot; completed results are
 never reused. The actual PostgreSQL integration fixture covers EA-ID updates,
 source bookends, rollback and out-of-order commits. No projection payload,
 source-integrity, provenance or publication gate was weakened.
+
+### Representative hosted qualification — Node.js 24
+
+The existing isolated Vercel project defaulted to Node.js 26 while Main used
+Node.js 24. This difference was discovered and corrected in the isolated project
+only. Earlier results, including failed cold bursts, remain archived and must
+not be presented as runtime-equivalent measurements.
+
+The reconciled candidate `7bc8c3853ce3e175927787614c522cf441952590` was built in
+Node.js 24, iad1, with the existing standard runtime resources and the restored
+official catalogue. Its authenticated critical preparation passed in 102.19 s.
+The actual Production baseline `4d1c84f107ba73081c466286636102eea6fa8f74`,
+reproduced separately on the same isolated database/runtime, returned 53 errors
+in a 100-request cold burst (p95 16.78 s). The prepared candidate progression:
+
+| Concurrent HTTP requests | Errors | p95 |
+| --- | --- | --- |
+| 100 | 0 | 7.80 s |
+| 250 | 0 | 3.53 s |
+| 500 | 0 | 5.67 s |
+| 1,000 | 0 | 7.07 s |
+
+These are short mixed-route bursts, not a certification of 1,000 sustained
+browser sessions. Cold baseline and prepared candidate are explicitly different
+cache conditions, as expected from the preprocessing architecture; no paired
+cold-to-cold speedup percentage is claimed. All levels passed the unchanged
+10-second latency gate. The unsuccessful Node.js 26 retest remains recorded.
+
+The complete unit suite passed: 3,390 passed, 11 skipped, zero failures,
+using the original 1,536-MB heap and serial test-file execution. The worker's
+reconciled authentication, preparation, rollback and concurrent club-admission
+fixtures passed 31 tests. Earlier resource-limited failed test attempts remain
+retained. No Production domain or project runtime flag was changed during these
+qualifications; activation still requires exact Main source/runtime attestation,
+the exclusive promoter, journal and public checks.
