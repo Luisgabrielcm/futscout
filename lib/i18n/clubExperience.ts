@@ -42,3 +42,9 @@ export type ClubMessage = keyof typeof messages
 export function clubText(locale: Locale, key: ClubMessage) { return messages[key][locale === "pt" ? 0 : 1] }
 export const CLUB_TABS = ["overview", "squad", "standings", "fixtures", "transfers", "trophies", "history"] as const
 export const SQUAD_SORTS = ["overall-desc", "potential-desc", "age-asc", "name-asc", "position-asc", "value-desc"] as const
+
+/** Removed and unknown legacy tabs reopen the overview without a soft error. */
+export function resolveClubTab(value: unknown) {
+  const tab=Array.isArray(value)?value[0]:value
+  return CLUB_TABS.find(item=>item===tab)??"overview"
+}

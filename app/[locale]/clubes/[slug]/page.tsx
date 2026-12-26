@@ -7,14 +7,14 @@ import { notFound } from "next/navigation"
 import { getClubBySlug, getClubPlayers, getClubRatings, getClubRoster } from "../../../../services/clubService"
 import { getLatestOfficialClubLineup } from "../../../../services/officialLineupService"
 import { parsePlayerCatalogParams, playerCatalogQuery } from "../../../../lib/playerCatalogParams"
-import { clubText, CLUB_TABS, SQUAD_SORTS } from "../../../../lib/i18n/clubExperience"
+import { clubText, CLUB_TABS, SQUAD_SORTS, resolveClubTab } from "../../../../lib/i18n/clubExperience"
 import { directoryHref } from "../../../../lib/directoryCatalogParams"
 import { ClubRatingPanel, ClubPitch, SquadSort, SquadList } from "../../../components/ClubExperience"
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
 import LeagueLogo from "../../../components/LeagueLogo"
 import CountryFlag from "../../../components/CountryFlag"
-import { getCountryFlag } from "../../../../lib/countryFlags"
+import {getClubCountry} from "../../../../services/clubCountryRead.server"
 import { ClubLeagueLabel } from "../../../components/ClubLeagueLabel"
 import { getClubRealCompetitions } from "../../../../services/clubRealSeasonRead.server"
 import { ClubCompetitionSelector, ClubSelectedCompetition, ClubAggregateCalendar } from "../../../components/ClubMultiCompetition"
@@ -38,11 +38,10 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const context = parsed.membershipContext
   const club = await getClubBySlug((await params).slug, context)
   if (!club) notFound()
-  const rawTab = Array.isArray(query.tab) ? query.tab[0] : query.tab
-  const tab = CLUB_TABS.find(value => value === rawTab) ?? "overview"
+  const tab = resolveClubTab(query.tab)
   const filters = { membershipContext: context, economicContext: context, search: parsed.search, page: parsed.page, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const }
   const roster = tab === "squad" ? await getClubPlayers(club.id, filters, locale) : null
-  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale, context), getClubRatings([{ id: club.id, total: club._count.players }], context)]) : null
+  const overview = tab === "overview" ? await Promise.all([getClubRoster(club.id, locale, context), getClubRatings([{ id: club.id, total: club._count.players }], context), getClubCountry(club)]) : null
   const path = localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}`)
   const contextSuffix = context ? `&membershipContext=${context}` : ""
   const officialLineup = overview && context !== "REAL" ? await getLatestOfficialClubLineup(club.id) : null
@@ -70,7 +69,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <h2>{clubText(locale, "information")}</h2><dl>
         <div><dt>{clubText(locale, "name")}</dt><dd>{club.name}</dd></div>
         <div><dt>{clubText(locale, "league")}</dt><dd><Link className="entityLeagueLink" href={localizedHref(locale, `/ligas/${encodeURIComponent(club.league.slug)}`)}><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></Link></dd></div>
-        <div><dt>{clubText(locale, "country")}</dt><dd>{getCountryFlag(club.league.country) ? <CountryFlag locale={locale} country={club.league.country} /> : "—"}</dd></div>
+        <div><dt>{clubText(locale, "country")}</dt><dd>{overview[2].country ? <CountryFlag locale={locale} country={overview[2].country} /> : "—"}</dd></div>
         <div><dt>{clubText(locale, "registered")}</dt><dd>{club._count.players}</dd></div>
       </dl>
     </section>} />}

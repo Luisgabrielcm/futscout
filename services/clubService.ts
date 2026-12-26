@@ -21,7 +21,7 @@ import { gameCareerClubIds, gameCareerLeagues, gameLeagueGroup } from "../lib/ga
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
-  league: { select: { id: true, name: true, slug: true, country: true } },
+  league: { select: { id: true, name: true, slug: true } },
 } satisfies Prisma.ClubSelect
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
