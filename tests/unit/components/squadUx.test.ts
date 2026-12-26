@@ -49,7 +49,7 @@ function hookHarness(initial: SquadMember[] = []) {
   const states: unknown[] = [], effects: { deps: unknown[]; cleanup?: () => void }[] = []
   let cursor = 0, effectCursor = 0
   const pendingEffects: (() => void)[] = []
-  const requests: { resolve: (value: unknown) => void; reject: (error: Error) => void; signal: AbortSignal }[] = []
+  const requests: { resolve: (value: unknown) => void; reject: (error: Error) => void; signal: AbortSignal; body: string }[] = []
   const listeners = new Map<string, () => void>()
   const react = {
     useState(value: unknown) {
@@ -68,13 +68,13 @@ function hookHarness(initial: SquadMember[] = []) {
   const source = ts.transpileModule(readFileSync(resolve("app/components/useSquadMembers.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   runInNewContext(source, { module: compiled, exports: compiled.exports, require: (name: string) => { assert.equal(name, "react"); return react }, AbortController,
     window: { addEventListener: (name: string, action: () => void) => listeners.set(name, action), removeEventListener: (name: string) => listeners.delete(name) },
-    fetch: (_url: string, options: { signal: AbortSignal }) => new Promise((resolve, reject) => requests.push({ resolve, reject, signal: options.signal })),
+    fetch: (_url: string, options: { signal: AbortSignal; body: string }) => new Promise((resolve, reject) => requests.push({ resolve, reject, signal: options.signal, body: options.body })),
   })
   return {
     requests, focus: () => listeners.get("focus")?.(),
-    render(slugs = ["one"], locale: "pt" | "en" = "en") {
+    render(slugs = ["one"], locale: "pt" | "en" = "en", lineupVersion?: string) {
       cursor = 0; effectCursor = 0
-      const result = compiled.exports.useSquadMembers(slugs, "GAME", locale, initial, ["one"])
+      const result = compiled.exports.useSquadMembers(slugs, "GAME", locale, initial, ["one"], lineupVersion)
       pendingEffects.splice(0).forEach(effect => effect())
       return result
     },
@@ -82,6 +82,20 @@ function hookHarness(initial: SquadMember[] = []) {
     async fail(index: number) { requests[index].reject(new Error("NETWORK")); await new Promise(resolve => setImmediate(resolve)) },
   }
 }
+
+test("changing a saved native version invalidates the member read without per-player requests", async () => {
+  const h=hookHarness([member("one")])
+  h.render(["one"],"en","1199")
+  assert.equal(JSON.parse(h.requests[0].body).lineupVersion,"1199")
+  await h.succeed(0,[{...member("one"),nativeLineupCurrent:true}])
+  assert.equal(h.render(["one"],"en","1199").loading,false)
+  assert.equal(h.render(["one"],"en","1200").loading,true)
+  assert.equal(h.requests[0].signal.aborted,true)
+  assert.equal(h.requests.length,2)
+  assert.equal(JSON.parse(h.requests[1].body).lineupVersion,"1200")
+  await h.succeed(1,[{...member("one"),nativeLineupCurrent:false}])
+  assert.equal(h.render(["one"],"en","1200").players[0].nativeLineupCurrent,false)
+})
 test("matching initial key still loads; refresh preserves known players without duplicate fetches", async () => {
   const h = hookHarness([member("one")])
   assert.equal(h.render().loading, true)

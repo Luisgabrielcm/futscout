@@ -36,7 +36,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const favorites = usePlayerSelections("favorites")
   const squads = workspace.squads.filter(squad => squad.context === context)
   const active = squads.find(squad => squad.id === params.get("squad")) ?? squads[0]
-  const members = useSquadMembers(active?.players ?? [], context, locale, initialPlayers, requested)
+  const members = useSquadMembers(active?.players ?? [], context, locale, initialPlayers, requested, active?.lineupSource?.kind === "NATIVE" ? active.lineupSource.version : undefined)
   const players = members.players
   const [selectedSlot, setSelectedSlot] = useState<{ key: string; id: string }>()
   const [inspectedSlug, setInspectedSlug] = useState("")
@@ -178,7 +178,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const selectedRoleCode = inspected && position ? plannedRole && FC_IQ_CODES[plannedRole.code]?.position === position ? plannedRole.code : preferredSquadRole(inspected,position) : undefined
   const selectedRole = selectedRoleCode === undefined ? undefined : FC_IQ_CODES[selectedRoleCode]
   const reserves = active?.players.filter(slug => !starters.includes(slug) && !isSquadDeparture(active,slug)) ?? []
-  const nativeCurrent = active?.lineupSource?.kind === "NATIVE" && Object.values(active.lineup).length === 11 && Object.values(active.lineup).every(slug => bySlug.get(slug)?.eaAvailability?.available && bySlug.get(slug)?.eaAvailability?.version === active.lineupSource?.version)
+  const nativeCurrent = !members.loading && !members.error && active?.lineupSource?.kind === "NATIVE" && Object.values(active.lineup).length === 11 && Object.values(active.lineup).every(slug => bySlug.get(slug)?.nativeLineupCurrent === true)
   const departures = active?.players.filter(slug => isSquadDeparture(active,slug)) ?? []
   const editPlayer = () => { sidebar.current?.scrollIntoView({behavior:'smooth',block:'start'}); sidebar.current?.focus({preventScroll:true}) }
   function inspectReserve(slug: string) { setSelectedSlot(undefined); setInspectedSlug(slug); setInspectedPosition(''); setMoving(undefined) }
