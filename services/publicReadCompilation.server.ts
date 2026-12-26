@@ -38,13 +38,16 @@ async function execute(task: PublicCompilationTask) {
   } else if (task.kind === 'league') {
     await getLeagueBySlug(task.slug,task.context)
   } else {
-    await getCountries(); await getPlayerSearchOptions(task.context)
-    await getFeaturedPlayers(task.locale)
-    await getClubs({membershipContext:task.context},{careerDirectory:true})
-    if (task.context === 'GAME') await getGameCareerLeagueCatalog({membershipContext:'GAME'},task.locale)
-    else await getLeagueCatalog({membershipContext:task.context})
+    if(!task.section||task.section==='countries')await getCountries()
+    if(!task.section||task.section==='options')await getPlayerSearchOptions(task.context)
+    if(!task.section||task.section==='featured')await getFeaturedPlayers(task.locale)
+    if(!task.section||task.section==='clubs')await getClubs({membershipContext:task.context},{careerDirectory:true})
+    if(!task.section||task.section==='leagues'){
+      if (task.context === 'GAME') await getGameCareerLeagueCatalog({membershipContext:'GAME'},task.locale)
+      else await getLeagueCatalog({membershipContext:task.context})
+    }
     for (const sort of ['overall-desc','potential-desc','value-desc','wage-desc','age-asc','name-asc'] as const)
-      await getPlayers({membershipContext:task.context,sort},{locale:task.locale,publicSearch:true})
+      if(!task.section||task.section===sort)await getPlayers({membershipContext:task.context,sort},{locale:task.locale,publicSearch:true})
   }
 }
 
