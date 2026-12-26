@@ -41,6 +41,8 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
 
   function destination(path: string) {
     if (path === "/") return localizedHref(locale,path)
+    // The menu opens the introduction; explicit squad links still resume editors.
+    if (path === "/elencos") return localizedHref(locale,"/elencos?context=GAME")
     if (path !== "/comparar") return localizedHref(locale,resumeWorkspaceArea(workspace,path as WorkspaceArea))
     const context = currentRoute?.context ?? workspace.context
     const scopedWorkspace = { ...workspace, context }
