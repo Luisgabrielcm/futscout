@@ -9,8 +9,9 @@ import * as jointCatalog from '../../../lib/jointTransferCatalog'
 import {fc27ReleaseGate} from '../../../lib/fc27Economics'
 import {readCatalogueQuery} from '../../../lib/prismaReadOnly'
 import type {GetPlayersParams} from '../../../lib/playerCatalogParams'
-function fixture(){
+function fixture(projectCache=false){
  const events:string[]=[],scopes:unknown[]=[]
+ const projections=new Map<string,Promise<unknown>>()
  const player=catalogPlayer()
  const service=loadCatalogModule<typeof import('../../../services/playerService')>('services/playerService.ts',{
   'server-only':{},'../lib/prisma':{prisma:{$queryRaw:async()=>{events.push('page');return[{id:player.id,total:1}]},player:{findMany:async()=>{events.push('rows');return[player]}}}},
@@ -23,9 +24,26 @@ function fixture(){
   '../lib/futscoutPotential/catalog':{readCatalogueQuery,potentialPageSql:()=>Prisma.sql`SELECT id,total FROM fixture_page`},
   '../lib/fc27Economics':{FC27_POLICY:fc27ReleaseGate(false),fc27PublicationReady:()=>false},
   './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map(),leagues:new Map()})},
+  ...(projectCache?{'./publicReadProjection.server':{
+   publicRootProofScope:()=>false,
+   projectPublicRead:(kind:string,args:unknown,compute:()=>Promise<unknown>)=>{
+    const key=kind+JSON.stringify(args);if(!projections.has(key))projections.set(key,compute());return projections.get(key)
+   },
+  }}:{}),
  })
  return{service,events,scopes,player}
 }
+
+test('cached public Real search cannot change the eligibility of an internal reader, in either call order',async()=>{
+ for(const publicFirst of [true,false]){
+  const f=fixture(true)
+  const first=await f.service.getPlayers({membershipContext:'REAL'},{publicSearch:publicFirst})
+  const second=await f.service.getPlayers({membershipContext:'REAL'},{publicSearch:!publicFirst})
+  const published=publicFirst?first:second,internal=publicFirst?second:first
+  assert.equal(published.players.length,1,'The public reader includes independently approved Real memberships')
+  assert.equal(internal.players.length,0,'The internal reader must not inherit a different membership scope')
+ }
+})
 test('ordinary native search authenticates joint bodies only for its indexed page, preserving total and player data',async()=>{
  const f=fixture(),page=await f.service.getPlayers({membershipContext:'GAME',position:'MC',search:'teste'},{publicSearch:true})
  assert.deepEqual(f.events,['page','rows','scoped'])
