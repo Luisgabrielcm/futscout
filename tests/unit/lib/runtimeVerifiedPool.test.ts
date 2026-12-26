@@ -43,12 +43,12 @@ test('transport recovery is bounded and cleans up both failed clients',async()=>
  await assert.rejects(f.take,(error:unknown)=>(error as {code?:string}).code==='ECONNRESET');assert.equal(f.counts().connects,3)
  assert.equal(f.releases.filter(r=>r.destroy).length,2);assert.equal(f.queries.length,2)
 })
-test('public runtime preserves max=10 and acquisition=8000 without touching Preview or other destinations',async()=>{
+test('public runtime bounds connections per function to two without changing acquisition=8000 or Preview destinations',async()=>{
  assert.equal(runtimeVerifiedPool('postgresql://example@127.0.0.1/db',{VERCEL_ENV:'production'}),undefined)
  assert.equal(runtimeVerifiedPool('postgresql://example@pooled.db.prisma.io/db',{VERCEL_ENV:'preview'}),undefined)
  const pool=runtimeVerifiedPool('postgresql://example@pooled.db.prisma.io/db',{VERCEL_ENV:'production'})!
  const options=(pool as unknown as {options:{max:number;connectionTimeoutMillis:number}}).options
- assert.equal(options.max,10);assert.equal(options.connectionTimeoutMillis,8000);await pool.end()
+ assert.equal(options.max,2);assert.equal(options.connectionTimeoutMillis,8000);await pool.end()
 })
 
 test('the same connector can be exercised only on the explicitly isolated loopback fixture',async()=>{

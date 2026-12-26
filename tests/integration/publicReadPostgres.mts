@@ -8,6 +8,7 @@ import { loadCatalogModule } from '../helpers/loadCatalogModule'
 import * as projection from '../../lib/publicReadProjection'
 import * as codec from '../../lib/publicReadCodec'
 import {futureReadQueue} from '../../lib/publicReadRevisionQueue'
+import * as prefetch from '../../lib/publicReadPrefetch'
 
 // A new, named disposable database. No inherited DSN or Production credentials.
 const adminUrl = 'postgresql://perf@127.0.0.1:55438/perf_catalog_utf8'
@@ -37,6 +38,7 @@ delete process.env.VERCEL_ENV
 const cacheRecords = new Map<string,Promise<unknown>>()
 const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, collectPublicReadProjections } = loadCatalogModule<typeof import('../../services/publicReadProjection.server')>('services/publicReadProjection.server.ts', {
   '../lib/publicReadRevisionQueue':{futureReadQueue},
+  '../lib/publicReadPrefetch':prefetch,
   'server-only': {}, 'react': { cache: (fn: unknown) => fn }, 'next/cache': { unstable_cache: (fn:()=>Promise<unknown>,parts:string[]) => async()=> {
     const key=parts.join(':')
     if(!cacheRecords.has(key))cacheRecords.set(key,fn().catch(error=>{cacheRecords.delete(key);throw error}))

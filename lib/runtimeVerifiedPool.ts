@@ -27,14 +27,14 @@ export function idleVerifiedConnector(connect:()=>Promise<PoolClient>,clock=Date
   }
 }
 
-/** Same pool size/acquisition limit as pg/Prisma's existing public runtime. */
+/** Bound each function's frontend connections; retain the acquisition limit. */
 export function runtimeVerifiedPool(connectionString:string,env:Readonly<Record<string,string|undefined>>=process.env):Pool|undefined {
   const url=new URL(connectionString)
   const production=env.VERCEL_ENV==='production'&&url.hostname==='pooled.db.prisma.io'
   const isolated=env.VERCEL_ENV!=='production'&&env.FUTSCOUT_PERF_LOCAL==='1'&&
     url.hostname==='127.0.0.1'&&url.port==='55438'&&url.pathname==='/perf_catalog_utf8'
   if(!production&&!isolated)return undefined
-  const pool=new Pool({connectionString,max:10,connectionTimeoutMillis:8000})
+  const pool=new Pool({connectionString,max:2,connectionTimeoutMillis:8000})
   const connect=idleVerifiedConnector(pool.connect.bind(pool) as ()=>Promise<PoolClient>,Date.now,
     ()=>console.warn('FUTSCOUT_RUNTIME_POOL_REPLACED_STALE'))
   pool.connect=((callback?:(error:Error|null,client?:PoolClient,release?:(error?:Error|boolean)=>void)=>void)=>{

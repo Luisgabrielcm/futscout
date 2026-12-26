@@ -89,9 +89,22 @@ remain eligible for static delivery, and a disabled API stops background probes.
 
 Prepared records use bounded lossless gzip only when it reduces storage by at
 least 15%; small entries remain uncompressed. Decoding has a strict output limit.
+After verifying the exact payload/expiry digest and live expiry on every access,
+the server may reuse a private decoded template. The LRU retains at most 128
+templates and 8 MiB of uncompressed transport. Native structured copies detach
+each consumer, including Dates, Maps, Sets and missing values; callers never
+receive the private template. This avoids repeatedly inflating and walking the
+same tagged transport without caching source revisions or extending validity.
 The integrity digest includes the exact UTC validity boundary as well as the
 payload. Storage reads normalize expiry explicitly in SQL, avoiding adapter
 timezone conversion changing an immutable manifest on resume.
+
+The hosted candidate bounds each function's pooled frontend connections to two
+instead of ten. Acquisition remains bounded by the same eight-second budget,
+and business statements are not replayed. This addresses aggregate connection
+pressure across separate function instances; it must pass hosted progressive
+loads before release and must not be described as a capacity improvement before
+measurement.
 
 ## Activation gates
 

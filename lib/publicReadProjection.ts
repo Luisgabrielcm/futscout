@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import { gzipSync, gunzipSync } from 'node:zlib'
 import { decodePublicRead, encodePublicRead } from './publicReadCodec'
+import {createPublicReadDecodedCache} from './publicReadDecodedCache'
 
 export type PublicReadRevision = { token: string; namespace: string; sources: string; build: string; day: string; basis?: string }
 export type PublicReadRecord = { payload: string; digest: string; validUntil: string }
+const decodedRecord=createPublicReadDecodedCache()
 export const publicReadHash = (value: string) => createHash('sha256').update(value).digest('hex')
 export function publicReadRevision(namespace: string, sources: unknown, build: string, now: Date): PublicReadRevision {
   const day = now.toISOString().slice(0, 10), serialized = encodePublicRead(sources)
@@ -26,9 +28,11 @@ export function publicReadValue<T>(record: PublicReadRecord, now: Date): { value
   if (!Number.isFinite(until)) throw Error('PUBLIC_READ_VALIDITY_INVALID')
   if (now.getTime()>=until) return null
   if (Buffer.byteLength(record.payload)>1_800_000) throw Error('PUBLIC_READ_PAYLOAD_OVERSIZED')
-  const payload=record.payload.startsWith('gzip-v1:')
-    ? gunzipSync(Buffer.from(record.payload.slice(8),'base64'),{maxOutputLength:1_800_000}).toString('utf8') : record.payload
-  return {value:decodePublicRead<T>(payload)}
+  return {value:decodedRecord<T>(record.digest,()=>{
+    const payload=record.payload.startsWith('gzip-v1:')
+      ? gunzipSync(Buffer.from(record.payload.slice(8),'base64'),{maxOutputLength:1_800_000}).toString('utf8') : record.payload
+    return {value:decodePublicRead<T>(payload),bytes:Buffer.byteLength(payload)}
+  })}
 }
 class UncachedProjection<T> extends Error {
   constructor(readonly value: T) { super('PUBLIC_READ_NOT_STORED') }
