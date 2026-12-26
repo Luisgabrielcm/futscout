@@ -73,7 +73,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /class="clubPitchPosition"/)
     assert.doesNotMatch(html, /class="pitchPosition"/)
     assert.match(html, locale === "pt" ? /Escalação FutScout/ : /FutScout XI/)
-    assert.match(html, locale === "pt" ? /Não representa escalação oficial/ : /not an official lineup/)
+    assert.doesNotMatch(html, locale === "pt" ? /Não representa escalação oficial/ : /not an official lineup/)
     assert.doesNotMatch(html, /Starting XI|Provável escalação/)
     const selected = new Set(organizeClubPitch(players).selected.map(s => s.player.id))
     for (const p of players) {
@@ -85,14 +85,14 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: rich country/squad cards retain photos, secondary links, missing values and no nested anchors`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "France", imageUrl: "https://example.test/player-portraits/real.png", secondaryPositions: ["MC", "VOL", "VOL"], secondaryPosition: "MEI", potential: 0 }))
     const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] }))
-    assert.match(html, /clubSquadPlayer|cardDestination/)
+    assert.match(html, /class="playerCard"/)
     assert.match(html, /src="https:\/\/example.test\/player-portraits\/real.png"/)
     assert.match(html, /playerPositionPrimary/)
     assert.equal((html.match(/playerPositionSecondary/g) ?? []).length, 2)
-    for (const position of ["MC", "VOL", "MEI"]) assert.equal((html.match(new RegExp(`position=${position}"`, "g")) ?? []).length, 1)
+    for (const position of ["MC", "VOL", "MEI"]) assert.equal((html.match(new RegExp(`position=${position}&amp;`, "g")) ?? []).length, 1)
     assert.ok(html.includes(`href="/${locale}/selecoes/fr?economicContext=GAME&amp;membershipContext=GAME"`))
-    assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd>—<\/dd>/)
+    assert.match(html, /<strong>0<\/strong>/)
+    assert.match(html, /<strong(?:\s[^>]*)?>—<\/strong>/)
     let depth = 0
     for (const tag of html.matchAll(/<\/?a(?:\s[^>]*|)>/g)) { depth += tag[0].startsWith("</") ? -1 : 1; assert.ok(depth >= 0 && depth <= 1) }
     assert.equal(depth, 0)
