@@ -23,7 +23,7 @@ function fixture(query:string,squads:Squad[]=[saved]){
     './PlayerImage':blank,'./PlayerActions':blank,
     '../../lib/squadPlanning':planning,
   })
-  const tree=createElement(View,{locale:'en',context:'GAME',requested:[],players:[],results:[]})
+  const tree=createElement(View,{locale:'en',context:'GAME',requested:[],players:[]})
   return{tree,html:()=>renderToStaticMarkup(tree),reads:memberReads,routes}
 }
 for(const locale of ['en','pt'] as const)test(`${locale}: entry is an introduction, not an automatically opened saved editor`,()=>{
@@ -54,7 +54,7 @@ test('creation is a URL-addressable step and does not reveal an existing editor 
   const html=fixture('context=GAME&create=club').html()
   assert.match(html,/Shared club search/);assert.doesNotMatch(html,/squadPitch|Financial editor/)
 })
-test('landing server read ignores stale player-search and member parameters, while explicit editors keep them',async()=>{
+test('landing server read ignores stale player-search and member parameters, and editors avoid a duplicate server search',async()=>{
   const calls:string[]=[]
   const {default:Page}=loadCatalogModule<typeof import('../../../app/[locale]/elencos/page')>('app/[locale]/elencos/page.tsx',{
     '../../../services/squadRead.server':{readSquadMembers:async()=>{calls.push('members');return[]}},
@@ -64,5 +64,16 @@ test('landing server read ignores stale player-search and member parameters, whi
   await Page({params:Promise.resolve({locale:'en'}),searchParams:Promise.resolve({q:'Old search',players:'one'})})
   assert.deepEqual(calls,[])
   await Page({params:Promise.resolve({locale:'en'}),searchParams:Promise.resolve({squad:'saved-team',q:'Search',players:'one'})})
-  assert.deepEqual(calls,['members','search'])
+  assert.deepEqual(calls,['members'])
+})
+
+
+test('editor keeps the full-width labelled search and only exposes club import in the creation flow',()=>{
+  const html=fixture('context=GAME&squad=saved-team').html()
+  assert.match(html,/squadPlayerSearch/)
+  assert.match(html,/aria-describedby="squad-search-help"/)
+  assert.match(html,/Search by name, club or nationality/)
+  assert.doesNotMatch(html,/Shared club search|squadSearchResults/)
+  const creating=fixture('context=GAME&squad=saved-team&create=club').html()
+  assert.match(creating,/Shared club search/)
 })

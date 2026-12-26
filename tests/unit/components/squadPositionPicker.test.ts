@@ -20,7 +20,7 @@ function text(value: unknown): string {
   return typeof value === "string" || typeof value === "number" ? String(value) : ""
 }
 const member = (slug: string): SquadMember => ({ id: slug, slug, name: slug, position: "PD", baseOverall: 80, age: 23, potential: 85, club: "Club", market: null, weeklyWage: null })
-function harness() {
+function harness(overrides: Record<string, unknown> = {}) {
   const state: unknown[] = [], effects: { deps: unknown[]; cleanup?: () => void }[] = []
   let cursor = 0, effectCursor = 0, tree: unknown
   const pending: (() => void)[] = [], selected: string[] = []
@@ -59,7 +59,7 @@ function harness() {
   })
   function render(players: SquadMember[] = [member("roster")]) {
     cursor = 0; effectCursor = 0
-    tree = compiledModule.exports.default({ locale: "en", context: "REAL", position: "PD", players, blocked: [], full: false, roster: ["roster"], select: (slug: string) => selected.push(slug), close() {} })
+    tree = compiledModule.exports.default({ locale: "en", context: "REAL", position: "PD", players, blocked: [], full: false, roster: ["roster"], select: (slug: string) => selected.push(slug), close() {}, ...overrides })
     pending.splice(0).forEach(effect => effect())
     return tree
   }
@@ -139,4 +139,34 @@ test("refresh and failure retain valid candidate cards while preventing stale as
   assert.equal(h.candidates()[0].props!.disabled,true)
   assert.match(h.content(),/Could not search/)
   assert.deepEqual(h.selected,[])
+})
+
+
+test("general search preserves query and all positions, fetching once and adding only after confirmation", async () => {
+  const h = harness({ position: undefined, initialQuery: "Club", blocked: ["roster"] })
+  h.render()
+  assert.equal(h.requests.length, 1)
+  const query = new URL(h.requests[0].url, "http://localhost").searchParams
+  assert.equal(query.get("q"), "Club")
+  assert.equal(query.get("position"), "")
+  assert.match(h.content(), /without replacing a starter/)
+  await h.succeed(0, [member("new"), member("roster")]); h.render()
+  assert.equal(h.candidates()[1].props!.disabled, true)
+  ;(h.candidates()[0].props!.inspect as () => void)(); h.render()
+  assert.deepEqual(h.selected, [])
+  assert.equal(h.requests.length, 1)
+  h.click("Add new")
+  assert.deepEqual(h.selected, ["new"])
+})
+
+test("general search preserves draft on cancellation and keeps capacity protections", async () => {
+  const queries: string[] = []
+  const h = harness({ position: undefined, full: true, onQueryChange: (query: string) => queries.push(query) })
+  h.render(); await h.succeed(0, [member("new")]); h.render()
+  assert.equal(h.candidates()[0].props!.disabled, true)
+  h.input("another club"); h.render()
+  assert.deepEqual(queries, ["another club"])
+  assert.equal(h.requests.length, 1)
+  h.click("Cancel")
+  assert.deepEqual(h.selected, [])
 })

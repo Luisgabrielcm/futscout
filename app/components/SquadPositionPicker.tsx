@@ -17,19 +17,19 @@ const positionNames: Record<string, [string, string]> = {
   MEI: ["meia ofensivo", "attacking midfielder"], MD: ["meia direita", "right midfielder"], ME: ["meia esquerda", "left midfielder"],
   PD: ["ponta direita", "right winger"], PE: ["ponta esquerda", "left winger"], SA: ["segundo atacante", "second striker"], ATA: ["atacante", "striker"],
 }
-const initialFilters = (position: string): Filters => ({ q: "", position, maxAge: "", minOverall: "", currentClub: "", league: "", free: "0", sort: "overall-desc" })
+const initialFilters = (position: string, q = ""): Filters => ({ q, position, maxAge: "", minOverall: "", currentClub: "", league: "", free: "0", sort: "overall-desc" })
 
-export default function SquadPositionPicker({ locale, context = "GAME", position, players, currentSlug, loading = false, blocked, full, roster, select, close }: {
-  locale: Locale; context?: ScoutContext; position: string; players: SquadMember[]; currentSlug?: string; loading?: boolean;
+export default function SquadPositionPicker({ locale, context = "GAME", position, initialQuery = "", onQueryChange, players, currentSlug, loading = false, blocked, full, roster, select, close }: {
+  locale: Locale; context?: ScoutContext; position?: string; initialQuery?: string; onQueryChange?: (query: string) => void; players: SquadMember[]; currentSlug?: string; loading?: boolean;
   blocked: string[]; full: boolean; roster: string[]; select: (slug: string) => void; close: () => void
 }) {
   const en = locale === "en", dialog = useRef<HTMLDialogElement>(null)
-  const [source, setSource] = useState<"auto" | "roster" | "catalog">("auto")
+  const [source, setSource] = useState<"auto" | "roster" | "catalog">(position ? "auto" : "catalog")
   const [more, setMore] = useState(false), [optionsRetry, setOptionsRetry] = useState(0)
   const [options, setOptions] = useState<{ key: string; clubs: { id: string; name: string; league: string }[]; leagues: { slug: string; name: string }[]; error: boolean }>()
   const optionsKey = context + ":" + optionsRetry
   const catalog = source === "catalog" || source === "auto" && !loading && players.length === 0
-  const [draft, setDraft] = useState(() => initialFilters(position)), [filters, setFilters] = useState(() => initialFilters(position))
+  const [draft, setDraft] = useState(() => initialFilters(position ?? "", initialQuery)), [filters, setFilters] = useState(() => initialFilters(position ?? "", initialQuery))
   const [page, setPage] = useState(1), [retry, setRetry] = useState(0)
   const [candidate, setCandidate] = useState(() => players.find(player => player.slug === currentSlug))
   const [response, setResponse] = useState<{ key: string; players: SquadMember[]; pages: number; error: boolean }>({ key: "", players: [], pages: 1, error: false })
@@ -69,9 +69,9 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
       }).catch(() => { if (!controller.signal.aborted) setOptions({ key: optionsKey, clubs: [], leagues: [], error: true }) })
     return () => controller.abort()
   }, [catalog, more, options?.key, optionsKey, context, locale])
-  function apply(next: Filters) { setDraft(next); setFilters(next); setPage(1) }
+  function apply(next: Filters) { onQueryChange?.(next.q); setDraft(next); setFilters(next); setPage(1) }
   function search(event: FormEvent<HTMLFormElement>) { event.preventDefault(); apply({ ...draft, q: draft.q.trim().slice(0, 120) }) }
-  function change(key: keyof Filters, value: string) { setDraft(previous => ({ ...previous, [key]: value })) }
+  function change(key: keyof Filters, value: string) { if (key === "q") onQueryChange?.(value); setDraft(previous => ({ ...previous, [key]: value })) }
   function trapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
@@ -86,14 +86,14 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
   const labels: Record<keyof Filters, string> = { q: en ? "Search" : "Busca", position: en ? "Position" : "Posição", maxAge: en ? "Maximum age" : "Idade máxima",
     minOverall: en ? "Minimum OVR" : "OVR mínimo", currentClub: en ? "Club" : "Clube", league: en ? "League" : "Liga", free: en ? "Free agents" : "Agentes livres", sort: en ? "Sort" : "Ordenação" }
   return <dialog ref={dialog} className={styles.dialog} aria-labelledby="squad-position-title" onKeyDown={trapFocus} onCancel={event => { event.preventDefault(); close() }}>
-    <header className={styles.header}><div><h2 id="squad-position-title">{en ? "Choose " : "Escolher "}{positionNames[position]?.[en ? 1 : 0] ?? displayPosition(position, locale)} · {displayPosition(position, locale)}</h2>
-      <small>{context === "REAL" ? (en ? "Real Life" : "Vida real") : "EA FC"} · {en ? "Destination position stays unchanged" : "A posição de destino permanece a mesma"}</small></div>
+    <header className={styles.header}><div><h2 id="squad-position-title">{position ? <>{en ? "Choose " : "Escolher "}{positionNames[position]?.[en ? 1 : 0] ?? displayPosition(position, locale)} · {displayPosition(position, locale)}</> : en ? "Add players" : "Adicionar jogadores"}</h2>
+      <small>{context === "REAL" ? (en ? "Real Life" : "Vida real") : "EA FC"} · {position ? (en ? "Destination position stays unchanged" : "A posição de destino permanece a mesma") : (en ? "Add to the squad without replacing a starter" : "Adicione ao elenco sem substituir um titular")}</small></div>
       <button type="button" className="uiButton uiButtonSecondary" onClick={close}>{en ? "Close" : "Fechar"}</button></header>
     <div className={styles.body}>
-      <div className={styles.sources} role="group" aria-label={en ? "Player source" : "Origem dos jogadores"}>
+      {position && <div className={styles.sources} role="group" aria-label={en ? "Player source" : "Origem dos jogadores"}>
         <button type="button" className="uiButton uiButtonSecondary" aria-pressed={!catalog} onClick={() => setSource("roster")}>{en ? "My squad" : "Meu elenco"} ({players.length})</button>
         <button type="button" className="uiButton uiButtonSecondary" aria-pressed={catalog} onClick={() => setSource("catalog")}>{en ? "Search catalogue" : "Buscar no catálogo"}</button>
-      </div>
+      </div>}
       {catalog && <form className={styles.search} onSubmit={search}>
         <div className={styles.searchRow}><label>{en ? "Player name, club or nationality" : "Nome do jogador, clube ou nacionalidade"}<input type="search" name="q" value={draft.q} onChange={event => change("q", event.target.value)} maxLength={120} placeholder={en ? "Find a player…" : "Encontre um jogador…"} /></label>
           <button className="uiButton uiButtonPrimary">{en ? "Search" : "Buscar"}</button></div>
@@ -128,7 +128,7 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
           <button type="button" className="uiButton uiButtonSecondary" disabled={busy || page >= response.pages} onClick={() => setPage(value => value + 1)}>{en ? "Next" : "Próxima"}</button></nav>}
       </section>
     </div>
-    <footer className={styles.footer}><p role="status">{candidate ? (en ? "Selected: " : "Selecionado: ") + candidate.name : en ? "Choose a candidate, then assign." : "Escolha um candidato e depois confirme a escalação."}</p>
-      <div><button type="button" className="uiButton uiButtonSecondary" onClick={close}>{en ? "Cancel" : "Cancelar"}</button><button type="button" className="uiButton uiButtonPrimary" disabled={!canAssign} onClick={() => candidate && select(candidate.slug)}>{candidate ? (en ? "Assign " : "Escalar ") + candidate.name : en ? "Assign selected player" : "Escalar selecionado"}</button></div></footer>
+    <footer className={styles.footer}><p role="status">{candidate ? (en ? "Selected: " : "Selecionado: ") + candidate.name : position ? (en ? "Choose a candidate, then assign." : "Escolha um candidato e depois confirme a escalação.") : (en ? "Choose a candidate, then confirm the addition." : "Escolha um candidato e depois confirme a adição.")}</p>
+      <div><button type="button" className="uiButton uiButtonSecondary" onClick={close}>{en ? "Cancel" : "Cancelar"}</button><button type="button" className="uiButton uiButtonPrimary" disabled={!canAssign} onClick={() => candidate && select(candidate.slug)}>{candidate ? (position ? (en ? "Assign " : "Escalar ") : (en ? "Add " : "Adicionar ")) + candidate.name : position ? (en ? "Assign selected player" : "Escalar selecionado") : (en ? "Add selected player" : "Adicionar selecionado")}</button></div></footer>
   </dialog>
 }
