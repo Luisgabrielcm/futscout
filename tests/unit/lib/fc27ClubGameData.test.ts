@@ -13,13 +13,14 @@ test('native FC27 base boundaries cover the entire overall scale without overlap
   const ids = new Set(leagues.flatMap(league => league.clubEaIds))
   assert.equal(ids.size, 611)
   assert.equal([...ids].filter(id => fc27ClubGameData(id).stars !== null).length, 611)
-  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 603)
+  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 605)
 })
 
 test('the supplemental evidence changes only the empty Rapid budget', () => {
   const original = structuredClone(snapshot)
   const clubs: Record<string, unknown[]> = original.clubs
   clubs['310'][1] = null
+  for (const id of ['110749', '131464']) clubs[id][1] = null
   for (const id of ['1961', '4', '149']) clubs[id][1] = null
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     'ddfb2e0cbcde2d5f419e2a8d346ec40605472d090bc7bd27b28a6da85633fa58')
@@ -31,12 +32,24 @@ test('the supplemental evidence changes only the empty Rapid budget', () => {
 test('three first-season references preserve the complete 600-budget baseline', () => {
   const original = structuredClone(snapshot)
   const clubs: Record<string, unknown[]> = original.clubs
+  for (const id of ['110749', '131464']) clubs[id][1] = null
   for (const [id, amount] of [['1961', 7_380_000], ['4', 5_610_000], ['149', 4_850_000]] as const) {
     assert.equal(fc27ClubGameData(id).budgetEur, amount)
     clubs[id][1] = null
   }
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     '03c1a7ad77212ba853c8eb6697a38ec7e80e204830a5b0f74ac3f2609f6a03b5')
+})
+
+test('two Polish starting references preserve every earlier budget and star', () => {
+  const original = structuredClone(snapshot)
+  const clubs: Record<string, unknown[]> = original.clubs
+  for (const [id, amount] of [['110749', 3_200_000], ['131464', 3_300_000]] as const) {
+    assert.equal(fc27ClubGameData(id).budgetEur, amount)
+    clubs[id][1] = null
+  }
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
+    '947a3b309ed76db4e9385d9d9a89810b83c4831c2f9497416b39bcbbbdcf8147')
 })
 
 test('star bands and reference budgets use EA team IDs, not names or club worth', () => {
