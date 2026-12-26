@@ -25,10 +25,8 @@ import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
 import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
 import SquadAllPlayers from "./SquadAllPlayers"
 
-type Result = { slug: string; name: string; position: string; baseOverall: number; club: string | null }
-
-export default function SquadsView({ locale, context, requested, players: initialPlayers, results }: {
-  locale: Locale; context: ScoutContext; requested: string[]; players: SquadMember[]; results: Result[]
+export default function SquadsView({ locale, context, requested, players: initialPlayers }: {
+  locale: Locale; context: ScoutContext; requested: string[]; players: SquadMember[]
 }) {
   const en = locale === "en"
   const router = useRouter()
@@ -43,6 +41,8 @@ export default function SquadsView({ locale, context, requested, players: initia
   const [inspectedSlug, setInspectedSlug] = useState("")
   const [inspectedPosition, setInspectedPosition] = useState("")
   const [slotPickerOpen, setSlotPickerOpen] = useState(false)
+  const [generalSearch, setGeneralSearch] = useState<{ key: string; query: string }>()
+  const [searchDraft, setSearchDraft] = useState(params.get("q") ?? "")
   const [message, setMessage] = useState("")
   const [creating, setCreating] = useState(false)
   const importingFirst = params.get("create") === "club"
@@ -78,6 +78,8 @@ export default function SquadsView({ locale, context, requested, players: initia
   useEffect(() => { if (creating) createInput.current?.focus() }, [creating])
   useEffect(() => { if (importingFirst) creationCommitted.current = false }, [importingFirst])
   function navigate(id?: string, nextContext = context) {
+    setGeneralSearch(undefined)
+    setSearchDraft("")
     setSlotPickerOpen(false)
     setSelectedSlot(undefined)
     setInspectedSlug("")
@@ -93,7 +95,7 @@ export default function SquadsView({ locale, context, requested, players: initia
     if (command.type === "club" && command.replace && squadNeedsReplacementConfirmation(fresh) &&
       !window.confirm(en ? "Replace this squad, its lineup and transfer plans?" : "Substituir este elenco, sua escalação e os planos de transferências?")) return false
     scoutWorkspace.updateSquad(active.id, command)
-    if (["club", "formation"].includes(command.type)) setSlotPickerOpen(false)
+    if (["club", "formation"].includes(command.type)) { setSlotPickerOpen(false); setGeneralSearch(undefined) }
     if (["assign", "arrange", "formation", "club", "plan", "role"].includes(command.type)) setMoving(undefined)
     if (command.type === "plan" && ["SELL", "LOAN_OUT"].includes(command.plan.kind)) setSelectedSlot(undefined)
     if (command.type === "club") { setSelectedSlot(undefined); setInspectedSlug(""); setInspectedPosition("") }
@@ -143,13 +145,16 @@ export default function SquadsView({ locale, context, requested, players: initia
   }
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const query = new FormData(event.currentTarget).get("q")
-    const next = new URLSearchParams(target)
-    next.delete("q")
-    if (typeof query === "string" && query.trim()) next.set("q", query.trim().slice(0, 120))
-    router.replace(localizedHref(locale, "/elencos?" + next), { scroll: false })
+    const query = searchDraft.trim().slice(0, 120)
+    setSearchDraft(query)
+    setGeneralSearch({ key: selectionKey, query })
+  }
+  function closeGeneralSearch() {
+    setGeneralSearch(undefined)
+    requestAnimationFrame(() => searchInput.current?.focus())
   }
   function chooseSlot(slot: string) {
+    setGeneralSearch(undefined)
     setMoving(undefined)
     setSlotPickerOpen(true)
     setSelectedSlot({ key: selectionKey, id: slot })
@@ -195,7 +200,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const reading = members.loading
   const inspectedPending = !!inspectedSlug && !inspected && reading
   return <>
-    <header className={`playersPageHeader${!active ? " squadLandingIntro" : ""}`}>
+    <header className={`playersPageHeader${!active ? " squadLandingIntro" : " squadEditorHeading"}`}>
       <h1 ref={pageHeading} tabIndex={-1}>{active || !favorites.ready && params.has("squad") ? (en ? "Squads" : "Elencos") : (en ? "Build your squad" : "Monte seu elenco")}</h1>
       {!active && !(params.has("squad") && !favorites.ready) && <p>{en ? "Start with an EA FC club, organize your starters and reserves, and find signings for your Career Mode." : "Comece com um clube do EA FC, organize titulares e reservas e encontre reforços para o seu Modo Carreira."}</p>}
     </header>
@@ -278,16 +283,20 @@ export default function SquadsView({ locale, context, requested, players: initia
               setInspectedSlug(slug);closePicker()
             }
           }} />}
+        {generalSearch?.key === selectionKey && <SquadPositionPicker key={selectionKey + ":general"} locale={locale} context={context}
+          initialQuery={generalSearch.query} onQueryChange={setSearchDraft} players={[]} blocked={[...active.players, ...departures]}
+          full={active.players.length >= SQUAD_PLAYER_LIMIT} roster={active.players} close={closeGeneralSearch}
+          select={slug => { if (execute({ type: "add", slug })) closeGeneralSearch() }} />}
         <div className="squadBuilderGrid">
           <div className="squadTeamColumn">
           <h2>{en ? "Starting XI" : "Titulares"}</h2>
           <div className="squadToolbar squadTacticsToolbar">
-          <label>{en ? "Formation" : "Formação"}<select value={active.formation} onChange={event => execute({ type: "formation", formation: event.target.value as SquadFormation })}>
+          <label className="squadFormation">{en ? "Formation" : "Formação"}<select value={active.formation} onChange={event => execute({ type: "formation", formation: event.target.value as SquadFormation })}>
             {Object.keys(SQUAD_FORMATIONS).map(formation => <option value={formation} key={formation}>{formation.replace(/-wide$/, en ? " · wide" : " · aberto").replace(/-narrow$/, en ? " · narrow" : " · fechado").replace(/-flat$/, en ? " · flat" : " · em linha").replace(/-attack$/, en ? " · attack" : " · ataque").replace(/-defend$/, en ? " · defend" : " · defesa").replace(/-holding$/, en ? " · holding" : " · contenção")}</option>)}
           </select></label>
-          <button className="uiButton uiButtonSecondary" type="button" disabled={!inSync || !visiblePlayers.length}
+          <div className="squadTacticsActions"><button className="uiButton uiButtonSecondary" type="button" disabled={!inSync || !visiblePlayers.length}
             onClick={() => execute({ type: "arrange", players: visiblePlayers })}>{en ? "Arrange by position" : "Organizar por posição"}</button>
-          <label className="squadRolesToggle"><input type="checkbox" checked={showRoles} onChange={event => setShowRoles(event.target.checked)} />{en ? "Show roles" : "Mostrar funções"}</label>
+          <label className="squadRolesToggle"><input type="checkbox" checked={showRoles} onChange={event => setShowRoles(event.target.checked)} />{en ? "Show roles" : "Mostrar funções"}</label></div>
           </div>
           {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Automatic organization by FutScout" : "Organização automática do FutScout"}</small>}
           {nativeCurrent && <small className="squadLineupSource">{en ? "EA FC starters" : "Titulares EA FC"}</small>}
@@ -352,23 +361,17 @@ export default function SquadsView({ locale, context, requested, players: initia
               </details>
               <SquadPlayerPlan key={active.id+inspected.slug+JSON.stringify(active.plans?.[inspected.slug]??{})} slug={inspected.slug} plan={active.plans?.[inspected.slug]} locale={locale} currency={active.budget?.currency} execute={execute} />
             </>}
-            {!inspected && !inspectedSlug && !currentSlot && <><form className="scoutInlineForm" onSubmit={search}>
-              <label className="srOnly" htmlFor="squad-search">{en ? "Player, club or nationality" : "Jogador, clube ou nacionalidade"}</label>
-              <input ref={searchInput} id="squad-search" name="q" type="search" defaultValue={q ?? ""} minLength={2} maxLength={120} placeholder={en ? "Player, club or nationality" : "Jogador, clube ou nacionalidade"} />
-              <button className="uiButton uiButtonSecondary">{en ? "Search" : "Buscar"}</button>
+            {!inspected && !inspectedSlug && !currentSlot && <><form className="squadPlayerSearch" onSubmit={search}>
+              <label htmlFor="squad-search">{en ? "Search player" : "Buscar jogador"}</label>
+              <input ref={searchInput} id="squad-search" name="q" type="search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} minLength={2} maxLength={120} placeholder={en ? "Search player" : "Buscar jogador"} aria-describedby="squad-search-help" />
+              <small id="squad-search-help">{en ? "Search by name, club or nationality." : "Busque por nome, clube ou nacionalidade."}</small>
+              <button className="uiButton uiButtonPrimary">{en ? "Search" : "Buscar"}</button>
             </form>
-            {results.length > 0 && <ul className="squadSearchResults">{results.map(player => <li key={player.slug}>
-              <div><Link prefetch={false} href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")}>{player.name}</Link><small>{displayPosition(player.position, locale)} · {player.baseOverall}{player.club ? " · " + player.club : ""}</small></div>
-              <button className="uiButton uiButtonSecondary" type="button" disabled={!active.players.includes(player.slug) && active.players.length >= SQUAD_PLAYER_LIMIT}
-                onClick={() => execute({ type: "add", slug: player.slug, slot: currentSlot })}>{currentSlot ? (en ? "Assign" : "Escalar") : active.players.includes(player.slug) ? "✓" : (en ? "Add" : "Adicionar")}</button>
-            </li>)}</ul>}
-            {q && !results.length && <p role="status">{en ? "No players found." : "Nenhum jogador encontrado."}</p>}
-            <div className="scoutInlineForm">
+            <div className="scoutInlineForm squadSearchSecondary">
               <Link className="uiButton uiButtonSecondary" href={localizedHref(locale, "/jogadores?membershipContext=" + context)} prefetch={false}>{en ? "Explore players" : "Explorar jogadores"}</Link>
               <button className="uiButton uiButtonSecondary" type="button" disabled={!favorites.slugs.length || active.players.length >= SQUAD_PLAYER_LIMIT}
                 onClick={() => execute({ type: "import", players: favorites.slugs })}>{en ? "Add favorites" : "Adicionar favoritos"}</button>
             </div>
-            <SquadClubImport key={active.id} locale={locale} context={context} execute={execute} />
             </>}
           </section>
         </div>
