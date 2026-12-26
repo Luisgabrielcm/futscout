@@ -3,7 +3,7 @@ const object = (value: unknown): RecordValue | null => value !== null && typeof 
 const id = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0
 
-export type StandingRow = { teamId: number; team: string; rank: number; played: number; wins: number; draws: number; losses: number; goalsFor: number; goalsAgainst: number; goalDifference: number; points: number }
+export type StandingRow = { teamId: number; team: string; rank: number; played: number; wins: number; draws: number; losses: number; goalsFor: number; goalsAgainst: number; goalDifference: number; points: number; description?: string }
 export type StandingGroup = { label?: string; rows: StandingRow[] }
 export type FixtureRow = { id: number; date: string; homeId: number; awayId: number; home: string; away: string; homeGoals: number | null; awayGoals: number | null; status: string; round: string | null; isHome: boolean; opponent: string }
 
@@ -27,7 +27,8 @@ export function readStandingsSnapshot(payload: unknown, providerLeagueId: number
       groupSeen.add(team.id)
       return { teamId: team.id, team: team.name, rank: row.rank, played: all.played,
         wins: all.win, draws: all.draw, losses: all.lose, goalsFor: goals.for, goalsAgainst: goals.against,
-        goalDifference: row.goalsDiff as number, points: row.points as number }
+        goalDifference: row.goalsDiff as number, points: row.points as number,
+        ...(typeof row.description === "string" && row.description.trim().length <= 160 ? { description: row.description.trim() } : {}) }
     })
     return rows.every((row): row is StandingRow => row !== null) ? { rows, label: typeof object(group[0])?.group === "string" ? String(object(group[0])?.group) : undefined } : null
   })
