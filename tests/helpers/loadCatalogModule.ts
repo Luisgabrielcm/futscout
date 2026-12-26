@@ -145,6 +145,16 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name === './CatalogOptionPicker') return loadCatalogModule('app/components/CatalogOptionPicker.tsx', {})
+    if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
+    // Legacy domain fixtures run with the public projection feature disabled.
+    // Projection correctness is exercised independently with real cache adapters.
+    if (name.endsWith('/publicReadProjection.server')) return {
+      projectPublicRead: async (_kind: string, _args: unknown, read: () => Promise<unknown>) => read(),
+      publicReadVersion: async () => null,
+      publicReadTemporalDeadline: () => undefined,
+      markPublicReadUncacheable: () => {},
+    }
     if (name.endsWith('/generated/prisma/client')) return { Prisma }
     if (name.endsWith('/prismaReadOnly')) return catalogueReadOnly
     if (name.endsWith('/concurrentCatalogueReads')) return catalogueConcurrency

@@ -1,3 +1,4 @@
+import { projectPublicRead, publicReadTemporalDeadline } from './publicReadProjection.server'
 import {realTeamProviderId,hasRealTeamAdmission} from '../lib/clubRealTeamIdentity';
 import 'server-only';
 import { prisma } from '../lib/prisma';
@@ -8,6 +9,10 @@ import { readClubRealSeason } from './clubRealSeasonProjection';
 import type { VerifiedClubCompetition } from '../lib/clubRealSeason';
 /** Only persisted, identity-checked snapshots. Neither this reader nor rendering imports an API collector. */
 export async function getClubRealCompetitions(leagueId: string, clubId: string, apiTeamId: number | null) {
+  return projectPublicRead('competition:season',[leagueId,clubId,apiTeamId,new Date().toISOString().slice(0,16)],()=>uncachedgetClubRealCompetitions(leagueId,clubId,apiTeamId),publicReadTemporalDeadline)
+}
+
+async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string, apiTeamId: number | null) {
     if (!apiTeamId && !hasRealTeamAdmission(clubId))
         return { primary: null, competitions: [] as VerifiedClubCompetition[] };
     try {

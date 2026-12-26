@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference, realGameEconomicFallback } from "../lib/realEconomicGameFallback"
 import { readPublicPlayerBySlug } from './publicPlayerRead'
@@ -261,6 +262,13 @@ type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: 
 const readConcurrentPlayerPages = concurrentCatalogueReads<string, PlayersPage>(128)
 
 export async function getPlayers(
+  input: GetPlayersParams = {},
+  scope?: PlayerReadScope,
+): Promise<PlayersPage> {
+  return projectPublicRead('players:page', [input,scope], () => uncachedGetPlayers(input,scope))
+}
+
+async function uncachedGetPlayers(
   input: GetPlayersParams = {},
   scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
@@ -673,6 +681,10 @@ export async function getLeagues() {
 
 const pendingSearchOptions=concurrentCatalogueReads<ClubCatalogueContext,Awaited<ReturnType<typeof readPlayerSearchOptions>>>(2)
 export function getPlayerSearchOptions(context: ClubCatalogueContext) {
+  return projectPublicRead('search:options', [context], () => uncachedGetPlayerSearchOptions(context))
+}
+
+function uncachedGetPlayerSearchOptions(context: ClubCatalogueContext) {
   return pendingSearchOptions(context,()=>readPlayerSearchOptions(context))
 }
 async function readPlayerSearchOptions(context: ClubCatalogueContext) {
@@ -720,6 +732,10 @@ export function getTransferMarketPlayers(input: GetPlayersParams = {}) {
 ======================================== */
 
 export async function getSimilarGamePlayers(player: Pick<Player, "id" | "position" | "baseOverall" | "secondaryPosition" | "secondaryPositions">) {
+  return projectPublicRead('players:similar', [player], () => uncachedGetSimilarGamePlayers(player))
+}
+
+async function uncachedGetSimilarGamePlayers(player: Pick<Player, "id" | "position" | "baseOverall" | "secondaryPosition" | "secondaryPositions">) {
   const { positions, related } = gameComparisonPositions(player)
   const candidates = await prisma.player.findMany({
     where: {
@@ -744,7 +760,7 @@ export async function getSimilarGamePlayers(player: Pick<Player, "id" | "positio
 const readConcurrentPlayerProfiles = concurrentCatalogueReads<string, PlayerProfile | null>(64)
 
 export const getPlayerBySlug = cache((slug: string) =>
-  readConcurrentPlayerProfiles(slug, () => readGameProfile(slug)))
+  projectPublicRead('player:game', [slug], () => readConcurrentPlayerProfiles(slug, () => readGameProfile(slug))))
 
 async function readGameProfile(slug: string): Promise<PlayerProfile | null> {
   const databasePlayer = await readPublicPlayerBySlug(prisma, slug, playerInclude)
@@ -780,6 +796,10 @@ async function selectFeaturedPlayerIds(): Promise<string[]> {
 const readConcurrentFeatured = concurrentCatalogueReads<"pt" | "en", Player[]>(2)
 
 export function getFeaturedPlayers(locale: "pt" | "en" = "pt") {
+  return projectPublicRead('players:featured', [locale], () => uncachedGetFeaturedPlayers(locale))
+}
+
+function uncachedGetFeaturedPlayers(locale: "pt" | "en" = "pt") {
   return readConcurrentFeatured(locale, () => readFeaturedPlayers(locale))
 }
 

@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import { catalogueClubNameAliases, displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
@@ -26,6 +27,10 @@ const clubSelect = {
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
 export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
+  return projectPublicRead('clubs:list', [input,{careerDirectory,gameLeaguePage}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage}))
+}
+
+function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
   const params=parseDirectoryParams(input)
   return pendingClubPages(JSON.stringify([params,careerDirectory,gameLeaguePage]),()=>readCatalogueQuery(() => readClubs(params, careerDirectory, gameLeaguePage)))
 }
@@ -95,6 +100,10 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
 }
 
 export async function getClubRatings(clubs: { id: string; total: number }[], context: ClubCatalogueContext = "GAME") {
+  return projectPublicRead('clubs:ratings', [clubs,context], () => uncachedGetClubRatings(clubs,context))
+}
+
+async function uncachedGetClubRatings(clubs: { id: string; total: number }[], context: ClubCatalogueContext = "GAME") {
   if (clubs.length === 1) {
     const { id } = clubs[0]
     const membership = await getClubMembership(context, id)
@@ -106,6 +115,10 @@ export async function getClubRatings(clubs: { id: string; total: number }[], con
 
 // Overview loads only one club's compact roster. No stats/PlayStyle/attribute joins.
 export async function getClubRoster(clubId: string, locale: "pt" | "en" = "pt", context: ClubCatalogueContext = "GAME") {
+  return projectPublicRead('clubs:roster', [clubId,locale,context], () => uncachedGetClubRoster(clubId,locale,context))
+}
+
+async function uncachedGetClubRoster(clubId: string, locale: "pt" | "en" = "pt", context: ClubCatalogueContext = "GAME") {
   const membership = await getClubMembership(context, clubId)
   if (!membership) return []
   const selection = context === "GAME" ? selectedEaCatalog() : null
@@ -137,7 +150,7 @@ export async function getClubRoster(clubId: string, locale: "pt" | "en" = "pt", 
 }
 
 // Request-local memoization shares the detail lookup with generateMetadata.
-export const getClubBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
+const uncachedgetClubBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
   const identitySelect = { ...clubSelect, externalId: true, apiFootballId: true, leagueId: true } satisfies Prisma.ClubSelect
   const requested = await prisma.club.findUnique({ where: { slug, eaImportVisibility: "PUBLIC" }, select: identitySelect })
   if (!requested) return null
@@ -179,3 +192,5 @@ export async function getClubPlayers(clubId: string, input: import("../lib/playe
   return getPlayers({ ...input, membershipContext: context, economicContext: context },
     { playerIds, verifiedClubRoster: true, locale })
 }
+
+export const getClubBySlug = cache((slug: string, context: ClubCatalogueContext = "GAME") => projectPublicRead('clubs:profile', [slug,context], () => uncachedgetClubBySlug(slug,context)))

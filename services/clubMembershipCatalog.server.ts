@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -65,7 +66,7 @@ const readConcurrentMembership = concurrentCatalogueReads<ClubCatalogueContext, 
 const readConcurrentClub = concurrentCatalogueReads<string, Membership | undefined>(64)
 
 export const getClubMembershipIndex = cache((context: ClubCatalogueContext) =>
-  readConcurrentMembership(context, () => readClubMembershipIndex(context)))
+  projectPublicRead('clubs:membership',[context],()=>readConcurrentMembership(context, () => readClubMembershipIndex(context))))
 
 function readSelectedClubMembers(selection: Catalogue, clubIds?: string[], playerIds?: string[]) {
   return readCatalogueQuery(() => prisma.$queryRaw<Member[]>`

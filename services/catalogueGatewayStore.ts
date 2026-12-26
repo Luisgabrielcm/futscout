@@ -57,6 +57,21 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         await db.query('COMMIT')
         return existing.rows[0]?.reply?.result ?? null
       }
+      if (op === 'publicReadPlan' || op === 'publicReadCompile') {
+        if (!writer || previewFingerprint || process.env.VERCEL_DEPLOYMENT_ID !== data.deployment)
+          throw Error('PUBLIC_COMPILE_DEPLOYMENT_MISMATCH')
+        // Separate from publication ownership: read preparation must never hold
+        // the exclusive promotion lock while running public projection readers.
+        const {rows:[lock]} = await db.query('SELECT pg_try_advisory_xact_lock(hashtextextended($1,0)) owned',[scope+':public-read-compile'])
+        if (!lock?.owned) throw Error('PUBLIC_COMPILE_BUSY')
+        const {publicCompilationPlan,compilePublicReads} = await import('./publicReadCompilation.server')
+        const result = op === 'publicReadPlan'
+          ? await publicCompilationPlan(String(data.revision),data.cursor === 'START' ? '' : String(data.cursor),data.group as 'player'|'club'|'league')
+          : await compilePublicReads(db,String(data.revision),String(data.manifest))
+        await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
+        await db.query('COMMIT')
+        return result
+      }
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[scope])
       if (op === 'runtimeProof') {
         const names=String(data.names).split(',')
