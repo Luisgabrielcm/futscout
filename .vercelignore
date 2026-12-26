@@ -14,5 +14,6 @@ private/generic-economics
 /scripts/auditFc27Licensing.mjs
 # Apply schema changes separately through the audited database migration procedure.
 /prisma/migrations/20261222120000_indexed_catalogue_read/
+/prisma/migrations/20261225090000_public_read_projections/
 /scripts/prepareIndexedCatalogue.ts
 /scripts/performance/
