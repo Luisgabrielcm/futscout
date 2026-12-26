@@ -63,6 +63,7 @@ export type VerifiedClubCompetition = ClubCompetition & {
     withheld: number;
     final?: boolean;
     standingsFetchedAt?: Date; fixturesFetchedAt?: Date;
+    standingsCrests?: Record<number, import("./assetPipeline").AssetReference>;
 };
 const object = (v: unknown): Raw => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Raw : {};
 const policyHash = () => competitionHash(SUPER_CUP_2027_DATE_DECISION);

@@ -9,7 +9,8 @@ export async function POST(request: Request) {
   let body
   try { body = JSON.parse(text) } catch { return new Response(null, { status: 400 }) }
   if (!body || !["GAME", "REAL"].includes(body.context) || !["pt", "en"].includes(body.locale) ||
-    !Array.isArray(body.players) || body.players.length > SQUAD_PLAYER_LIMIT || !body.players.every(isPlayerSlug)) return new Response(null, { status: 400 })
-  const players = await readSquadMembers(body.players, body.locale, body.context)
+    !Array.isArray(body.players) || body.players.length > SQUAD_PLAYER_LIMIT || !body.players.every(isPlayerSlug) ||
+    body.lineupVersion !== undefined && (typeof body.lineupVersion !== "string" || !body.lineupVersion.length || body.lineupVersion.length > 12)) return new Response(null, { status: 400 })
+  const players = await readSquadMembers(body.players, body.locale, body.context, body.lineupVersion)
   return Response.json({ players }, { headers: { "Cache-Control": "private, no-store" } })
 }

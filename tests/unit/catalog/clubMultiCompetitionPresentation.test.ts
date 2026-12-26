@@ -4,9 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadCatalogModule } from '../../helpers/loadCatalogModule';
 import * as multi from '../../../lib/clubMultiCompetition';
+import { standingZone } from '../../../lib/clubStandingZones';
 import type { VerifiedClubCompetition } from '../../../lib/clubRealSeason';
 const css = { __esModule: true, default: new Proxy({}, { get: (_, k) => String(k) }) };
-const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css });
+const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css, '../../lib/clubStandingZones': { standingZone }, './ClubBadge': { __esModule: true, default: () => null } });
 const ui = loadCatalogModule<typeof import('../../../app/components/ClubMultiCompetition')>('app/components/ClubMultiCompetition.tsx', { './ClubRealCompetition.module.css': css, './ClubRealCompetition': legacy, '../../lib/clubMultiCompetition': multi });
 const cup: VerifiedClubCompetition = { providerLeagueId: 556, season: 2026, name: 'Super Cup', type: 'Cup', edition: '2027', snapshotId: 'snap', withheld: 0, fetchedAt: new Date('2026-12-15T15:01:00Z'), fixtures: [{ id: 1598253, date: '2027-02-03T20:00:00+01:00', sourceDate: '2027-02-02T19:00:00+00:00', homeId: 548, awayId: 541, home: 'Real Sociedad', away: 'Real Madrid', opponent: 'Real Sociedad', isHome: false, homeGoals: null, awayGoals: null, status: 'NS', round: 'Semi-finals' } as VerifiedClubCompetition['fixtures'][number]] };
 for (const locale of ['pt', 'en'] as const)
@@ -47,3 +48,12 @@ for (const locale of ["pt", "en"] as const) {
     assert.doesNotMatch(mixed, /data-competition="140"/)
   })
 }
+
+for (const locale of ['pt', 'en'] as const) test(`${locale}: final standings retain edition and actual collection date`, () => {
+  const b = { ...cup, providerLeagueId: 103, type: 'League' as const, edition: '2026', final: true, standings: [{ label: 'Regular Season', rows: [{ teamId: 541, team: 'Verified', rank: 1, played: 30, wins: 20, draws: 5, losses: 5, goalsFor: 60, goalsAgainst: 25, goalDifference: 35, points: 65 }] }], standingsFetchedAt: new Date('2026-12-15T15:01:00Z') };
+  const html = renderToStaticMarkup(createElement(ui.ClubSelectedCompetition, { locale, competition: b, teamId: 541 }));
+  assert.match(html, locale === 'pt' ? /Classificação final/ : /Final standings/);
+  assert.match(html, /2026/);
+  assert.match(html, locale === 'pt' ? /15\/12\/2026/ : /12\/15\/26/);
+  assert.doesNotMatch(html, /Dados do futebol real|Real football data/);
+});
