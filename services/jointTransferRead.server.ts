@@ -172,6 +172,9 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     const versions = indexBodies.get(db) ?? new Map<string, Map<string, JointSelection>>()
     const bodies = versions.get(cacheKey) ?? new Map<string, JointSelection>()
     for (const [id, selection] of verifiedBodies) bodies.set(id, selection)
+    // Public bulk projections must not retain an entire catalogue of raw bodies
+    // on every instance. Eviction changes no source validation or visible data.
+    if(publicRootProofScope())while(bodies.size>1024)bodies.delete(bodies.keys().next().value!)
     versions.delete(cacheKey); versions.set(cacheKey, bodies)
     while (versions.size > 2) versions.delete(versions.keys().next().value!)
     indexBodies.set(db, versions)

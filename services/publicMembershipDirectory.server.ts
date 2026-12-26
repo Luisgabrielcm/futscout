@@ -1,0 +1,59 @@
+import 'server-only'
+import {jointHash,jointReadConfiguration} from '../lib/jointTransferContexts'
+import {directoryJointSelection,type DirectoryJointSelection} from '../lib/publicMembershipProjection'
+import {readJointTransferSelections} from './jointTransferRead.server'
+import {currentPublicReadRevision,projectPublicRead,publicReadCompiling,publicReadScopeRevision} from './publicReadProjection.server'
+
+const finished=new Map<string,ReadonlyMap<string,DirectoryJointSelection>>()
+const pending=new Map<string,Promise<ReadonlyMap<string,DirectoryJointSelection>>>()
+function freeze(value:unknown,seen=new WeakSet<object>()) {
+  if(!value||typeof value!=='object'||seen.has(value))return
+  seen.add(value);for(const child of Object.values(value))freeze(child,seen);Object.freeze(value)
+}
+function immutable(rows:DirectoryJointSelection[]):ReadonlyMap<string,DirectoryJointSelection> {
+  const map=new Map(rows.map(row=>{freeze(row);return [row.eaId,row] as const}))
+  return new Proxy(map,{get(target,key){
+    if(key==='set'||key==='clear'||key==='delete')return ()=>{throw Error('PUBLIC_DIRECTORY_READ_ONLY')}
+    const value=Reflect.get(target,key,target)
+    return typeof value==='function'?value.bind(target):value
+  }})
+}
+
+/** The filter index contains public membership scalars, never source payloads.
+ * Fixed-size verified blocks bound database transport and compilation memory.
+ * A private immutable generation cache avoids re-decoding every block per query. */
+export async function readPublicMembershipDirectory():Promise<ReadonlyMap<string,DirectoryJointSelection>> {
+  const revision=publicReadScopeRevision(),config=jointReadConfiguration(process.env)
+  if(!revision||!config)return immutable([...(await readJointTransferSelections()).values()].map(directoryJointSelection))
+  const cached=finished.get(revision.token),compiling=publicReadCompiling()
+  if(cached&&!compiling)return cached
+  if(pending.has(revision.token)&&!compiling)return pending.get(revision.token)!
+  const build=async()=>{
+    let ids:string[]|null=null
+    if(config.source==='DATABASE_INDEX_FILE')ids=(await import('./jointReadScopeFile.server')).loadJointReadScopeFile(config.scopeHash)
+    else if(config.source==='DATABASE_INDEX')ids=config.eaIds
+    const rows:DirectoryJointSelection[]=[]
+    if(ids){
+      const scope=jointHash([config.source==='INLINE'?jointHash(config.manifest):config.manifestHash,ids])
+      for(let offset=0;offset<ids.length;offset+=200){
+        const batch=ids.slice(offset,offset+200)
+        const block=await projectPublicRead('membership:directory-block',[scope,offset],async()=>{
+          if(cached)return batch.map(id=>{const row=cached.get(id);if(!row)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return row})
+          const selected=await readJointTransferSelections(batch)
+          if(selected.size!==batch.length)throw Error('PUBLIC_DIRECTORY_INCOMPLETE')
+          return batch.map(id=>{const value=selected.get(id);if(!value)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return directoryJointSelection(value)})
+        })
+        if(block.length!==batch.length||block.some((row,index)=>row.eaId!==batch[index]))throw Error('PUBLIC_DIRECTORY_IDENTITY')
+        rows.push(...block)
+      }
+    }else rows.push(...[...(await readJointTransferSelections()).values()].map(directoryJointSelection))
+    if((await currentPublicReadRevision())?.token!==revision.token)throw Error('PUBLIC_READ_SOURCE_CHANGED')
+    const value=immutable(rows)
+    finished.delete(revision.token);finished.set(revision.token,value)
+    while(finished.size>2)finished.delete(finished.keys().next().value!)
+    return value
+  }
+  const work=build()
+  if(!compiling&&pending.size<2){pending.set(revision.token,work);try{return await work}finally{pending.delete(revision.token)}}
+  return work
+}

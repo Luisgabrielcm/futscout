@@ -1,4 +1,4 @@
-import { projectPublicRead } from './publicReadProjection.server'
+import { projectPublicRead,publicRootProofScope } from './publicReadProjection.server'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -112,7 +112,7 @@ async function readClubMembershipIndex(context: ClubCatalogueContext) {
   }
 
   const [joint, players] = await Promise.all([
-    readDirectoryJointSelections(),
+    publicRootProofScope()?(await import('./publicMembershipDirectory.server')).readPublicMembershipDirectory():readDirectoryJointSelections(),
     readCatalogueQuery(() => prisma.$queryRaw<Member[]>(Prisma.sql`
       SELECT p.id,p."externalId",c.id AS "clubId",p.position,p."officialOverall" AS overall
       FROM "Player" p

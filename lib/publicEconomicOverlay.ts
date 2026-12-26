@@ -10,7 +10,11 @@ import type { JointTransferViews } from "./jointTransferContexts"
 export type PublicEconomicOverlay = { contract?: ResearchContract; clause?: ClausePayload }
 
 type MembershipEvidence = {
-  transferContexts?: JointTransferViews
+  transferContexts?: {
+    game?:Pick<NonNullable<JointTransferViews['game']>,'clubState'|'playingClub'|'displayContext'>|null
+    real?:Pick<NonNullable<JointTransferViews['real']>,'clubState'|'playingClub'>|null
+    gameEconomicsZero?:boolean
+  }
   clubContexts?: ClubContexts
   transferContext?: "GAME" | "REAL"
   gameRosterMembership?: "NG_FA" | "CLUB"

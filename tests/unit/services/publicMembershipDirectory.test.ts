@@ -1,0 +1,43 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {loadCatalogModule} from '../../helpers/loadCatalogModule'
+import {directoryJointSelection} from '../../../lib/publicMembershipProjection'
+import {jointFixture} from '../../fixtures/jointTransfer'
+import {jointTransferViews} from '../../../lib/jointTransferContexts'
+
+function fixture() {
+  const ids=Array.from({length:401},(_,i)=>String(800001+i))
+  const pairs=new Map(ids.map(id=>{const payload=jointFixture(id);return [id,{payload,views:jointTransferViews(payload,'2026-11-17','EA_SNAPSHOT')}] as const}))
+  const reads:string[][]=[],blocks:number[]=[],records=new Map<string,unknown>()
+  let token='first',compiling=false,change=false,missing=false
+  const reader=loadCatalogModule<typeof import('../../../services/publicMembershipDirectory.server')>('services/publicMembershipDirectory.server.ts',{
+    'server-only':{},
+    '../lib/jointTransferContexts':{jointHash:JSON.stringify,jointReadConfiguration:()=>({source:'DATABASE_INDEX',eaIds:ids,manifestHash:'approved'})},
+    '../lib/publicMembershipProjection':{directoryJointSelection},
+    './jointTransferRead.server':{readJointTransferSelections:async(batch:string[])=>{reads.push(batch);if(change)token='changed';return new Map(batch.filter((_,i)=>!missing||i>0).map(id=>[id,pairs.get(id)]))}},
+    './publicReadProjection.server':{
+      publicReadScopeRevision:()=>({token}),currentPublicReadRevision:async()=>({token}),publicReadCompiling:()=>compiling,
+      projectPublicRead:async(kind:string,args:unknown[],compute:()=>Promise<unknown>)=>{
+        assert.equal(kind,'membership:directory-block');blocks.push(Number(args[1]))
+        const key=token+JSON.stringify(args);if(!records.has(key))records.set(key,await compute());return structuredClone(records.get(key))
+      },
+    },
+  })
+  return {reader,reads,blocks,records,setToken:(v:string)=>{token=v},compile:()=>{compiling=true},change:()=>{change=true},missing:()=>{missing=true}}
+}
+
+test('directory bounds source reads, deduplicates concurrent work and reuses an immutable generation',async()=>{
+  const f=fixture(),[first,second]=await Promise.all([f.reader.readPublicMembershipDirectory(),f.reader.readPublicMembershipDirectory()])
+  assert.equal(first,second);assert.equal(first.size,401);assert.deepEqual(f.reads.map(r=>r.length),[200,200,1])
+  assert.doesNotMatch(JSON.stringify([...first.values()]),/evidenceHash|sourceUrl|snapshot|history/)
+  assert.throws(()=>(first as Map<string,unknown>).clear(),/READ_ONLY/)
+  assert(Object.isFrozen(first.get('800001')!.views))
+  assert.equal(await f.reader.readPublicMembershipDirectory(),first);assert.equal(f.reads.length,3)
+  f.compile();await f.reader.readPublicMembershipDirectory();assert.equal(f.blocks.length,6,'Compiler must capture all blocks even after process warming')
+  f.setToken('next');await f.reader.readPublicMembershipDirectory();assert.equal(f.reads.length,6,'Source changes must rebuild every block')
+})
+
+test('directory rejects incomplete identities and a source change during preparation',async()=>{
+  const missing=fixture();missing.missing();await assert.rejects(missing.reader.readPublicMembershipDirectory(),/INCOMPLETE/)
+  const changed=fixture();changed.change();await assert.rejects(changed.reader.readPublicMembershipDirectory(),/SOURCE_CHANGED/)
+})
