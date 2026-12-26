@@ -58,10 +58,12 @@ const requestRevision = cache(currentPublicReadRevision)
 export const publicReadVersion = async () => (await requestRevision())?.token ?? null
 
 async function storedRecord(revision: string, kind: string, input: string) {
-  const [record] = await prisma.$queryRaw<{ payload: string; digest: string; validUntil: Date }[]>`
-    SELECT payload,payload_digest AS digest,valid_until AS "validUntil" FROM futscout_read.public_projection
+  const [record] = await prisma.$queryRaw<{ payload: string; digest: string; validUntil: string }[]>`
+    SELECT payload,payload_digest AS digest,
+      to_char(valid_until AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "validUntil"
+    FROM futscout_read.public_projection
     WHERE revision=${revision} AND kind=${kind} AND input_hash=${input}`
-  return record ? { ...record, validUntil: record.validUntil.toISOString() } : null
+  return record ?? null
 }
 
 const read = createPublicProjectionReader({
