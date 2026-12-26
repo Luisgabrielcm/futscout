@@ -11,7 +11,7 @@ function elements(node: ReactNode): React.ReactElement<Props>[] {
   if (!isValidElement<Props>(node)) return []
   return [node, ...elements(node.props.children)]
 }
-function fixture(path = "/pt/jogadores/fixture") {
+function fixture(path = "/pt/jogadores/fixture", savedSquad = false) {
   let pathname = path
   let state: string | null = null
   let focused = 0
@@ -21,6 +21,7 @@ function fixture(path = "/pt/jogadores/fixture") {
       return createElement("a", props, children)
     },
     "next/navigation": { usePathname: () => pathname, useSearchParams: () => new URLSearchParams() },
+    ...(savedSquad ? { "./useScoutWorkspace": { useScoutWorkspace: () => ({context:"GAME",squads:[],searches:[],lists:[],history:[],resume:{"GAME:/elencos":"/elencos?context=GAME&squad=old-team"}}),scoutWorkspace:{} } } : {}),
     react: {
       useEffect: () => {},
       useMemo: (compute: () => unknown) => compute(),
@@ -30,6 +31,15 @@ function fixture(path = "/pt/jogadores/fixture") {
   })
   return { Nav, route: (value: string) => { pathname = value }, focused: () => focused }
 }
+
+test("Squads menu always opens the introduction instead of the saved editor, in both languages", () => {
+  const { Nav } = fixture("/pt/elencos", true)
+  for (const locale of ["pt", "en"] as const) {
+    const html = renderToStaticMarkup(Nav({locale}))
+    assert.match(html,new RegExp(`href="/${locale}/elencos\\?context=GAME"`))
+    assert.doesNotMatch(html,/squad=old-team/)
+  }
+})
 test("shared navigation exposes catalog destinations and history, nested-route active state and inert future features", () => {
   const { Nav } = fixture()
   const html = renderToStaticMarkup(Nav())
