@@ -92,3 +92,24 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: final standings ret
   assert.match(html, locale === 'pt' ? /15\/12\/2026/ : /12\/15\/26/);
   assert.doesNotMatch(html, /Dados do futebol real|Real football data/);
 });
+
+for (const locale of ['pt','en'] as const) test(`${locale}: closed editions keep completed history but never advertise residual scheduled fixtures`,()=>{
+  const ex=cup.fixtures[0];
+  const html=renderToStaticMarkup(createElement(ui.ClubAggregateCalendar,{locale,teamId:541,competitions:[{...cup,final:true,fixtures:[{...ex,id:100,status:'FT',homeGoals:1,awayGoals:3},{...ex,id:101,status:'NS'}]}]}));
+  assert.match(html,/data-fixture-id="100"/); assert.doesNotMatch(html,/data-fixture-id="101"/);
+  assert.match(html,locale==='pt'?/Próximos jogos ainda não divulgados/:/Upcoming fixtures have not been announced yet/);
+  assert.match(html,/<details[^>]*><summary>/);assert.doesNotMatch(html,/<details[^>]*open/);
+});
+
+test('calendar asset reader admits only unambiguous verified public identities by provider ID', async()=>{
+  let requested: {clubIds:string[];leagueIds:string[]};
+  const known={id:'known',slug:'known',externalId:'1',apiFootballId:541,leagueId:'primary'};
+  const identities=[{entityType:'CLUB',entityId:'opponent',providerEntityId:'50'},{entityType:'CLUB',entityId:'ambiguous-a',providerEntityId:'60'},{entityType:'CLUB',entityId:'ambiguous-b',providerEntityId:'60'},{entityType:'CLUB',entityId:'hidden',providerEntityId:'70'},{entityType:'LEAGUE',entityId:'cup',providerEntityId:'556'}];
+  const prisma={$transaction:async(fn:(tx:unknown)=>unknown)=>fn({club:{findUnique:async()=>({...known,eaImportVisibility:'PUBLIC'})},$queryRaw:async()=>[{table:'present'}]}),brandAssetIdentity:{findMany:async()=>identities},club:{findMany:async()=>['opponent','ambiguous-a','ambiguous-b'].map(id=>({id}))}};
+  const asset={entityId:'approved',status:'ACTIVE'};
+  const reader=loadCatalogModule<typeof import('../../../services/clubRealSeasonRead.server')>('services/clubRealSeasonRead.server.ts',{'server-only':{},'../lib/prisma':{prisma},'../lib/clubRealTeamIdentity':{hasRealTeamAdmission:()=>false,realTeamProviderId:()=>541},'../lib/clubCompetitionIdentity':{realCompetitionLeagueForClub:()=> 'primary'},'./clubCompetitionProjection':{readPublishedClubCompetition:async()=>({publicationId:'pub',clubBinding:known,members:[{clubId:'known',teamId:541}],providerLeagueId:39,season:2026,league:{id:'primary'},fixtures:[],groups:[],fetchedAt:new Date()})},'./clubRealSeasonProjection':{readClubRealSeason:async()=>[{...cup,fixtures:[cup.fixtures[0],{...cup.fixtures[0],id:2,homeId:50},{...cup.fixtures[0],id:3,homeId:60},{...cup.fixtures[0],id:4,homeId:70}]}]},'./brandAssetReadService':{getBrandAssetsForEntities:async(input:{clubIds:string[];leagueIds:string[]})=>{requested=input;return{clubs:new Map([['known',asset],['opponent',asset]]),leagues:new Map([['cup',asset]])}}}},{process:{env:{}}});
+  const result=await reader.getClubRealCompetitions('primary','known',541);
+  assert.deepEqual(JSON.parse(JSON.stringify(requested!)),{context:'GAME',leagueIds:['primary','cup'],clubIds:['known','opponent']});
+  assert.deepEqual(Object.keys(result.competitions[1].standingsCrests!),['50','541']);
+  assert.equal(result.competitions[1].competitionAsset,asset);
+});

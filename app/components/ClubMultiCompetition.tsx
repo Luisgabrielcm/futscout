@@ -69,19 +69,20 @@ export function ClubAggregateCalendar({ locale, competitions, teamId }: {
 }) {
     const c = text[locale];
     if (!competitions.length) return <p className="playersEmpty">{c.empty}</p>;
-    const active = competitions.filter(competition => !competition.final);
-    const matches = clubSchedule(teamId, active);
+    const matches = clubSchedule(teamId, competitions.map(competition => competition.final
+        ? { ...competition, fixtures: competition.fixtures.filter(row => finishedStatuses.has(row.status)) }
+        : competition));
     const pending = matches.filter(row => !finishedStatuses.has(row.status));
     const history = matches.filter(row => finishedStatuses.has(row.status));
     const upcomingLabel = locale === 'pt' ? 'Próximos jogos e partidas pendentes' : 'Upcoming and pending fixtures';
     const historyLabel = locale === 'pt' ? 'Resultados anteriores e partidas canceladas' : 'Previous results and cancelled fixtures';
     return <div data-domain="real" data-calendar="multi" className={styles.root}>
         {pending.length
-            ? <CalendarTable locale={locale} matches={pending} competitions={active} teamId={teamId} label={upcomingLabel} />
+            ? <CalendarTable locale={locale} matches={pending} competitions={competitions} teamId={teamId} label={upcomingLabel} />
             : <p className="playersEmpty">{locale === 'pt' ? 'Próximos jogos ainda não divulgados' : 'Upcoming fixtures have not been announced yet'}</p>}
         {history.length > 0 && <details className={styles.history}>
             <summary>{historyLabel} ({history.length})</summary>
-            <CalendarTable locale={locale} matches={history} competitions={active} teamId={teamId} label={historyLabel} />
+            <CalendarTable locale={locale} matches={history} competitions={competitions} teamId={teamId} label={historyLabel} />
         </details>}
     </div>;
 }

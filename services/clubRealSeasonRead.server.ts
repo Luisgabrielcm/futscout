@@ -34,18 +34,28 @@ export async function getClubRealCompetitions(leagueId: string, clubId: string, 
         if (!result.primary)
             return result;
         const providerTeamIds = [...new Set(result.competitions.flatMap(competition => competition.fixtures.flatMap(row => [row.homeId, row.awayId])))];
-        const identities = await prisma.brandAssetIdentity.findMany({ where: { status: 'VERIFIED', OR: [
+        const identities = providerTeamIds.length ? await prisma.brandAssetIdentity.findMany({ where: { status: 'VERIFIED', OR: [
             { entityType: 'CLUB', provider: 'api-football', providerEntityId: { in: providerTeamIds.map(String) } },
             { entityType: 'LEAGUE', provider: 'api-football', providerEntityId: { in: result.competitions.map(competition => String(competition.providerLeagueId)) } },
-        ] }, select: { entityType: true, entityId: true, providerEntityId: true } });
-        const publicClubs = await prisma.club.findMany({ where: { id: { in: identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId) }, eaImportVisibility: 'PUBLIC' }, select: { id: true } });
+        ] }, select: { entityType: true, entityId: true, providerEntityId: true } }) : [];
+        const publicClubs = identities.some(row => row.entityType === 'CLUB') ? await prisma.club.findMany({ where: { id: { in: identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId) }, eaImportVisibility: 'PUBLIC' }, select: { id: true } }) : [];
         const publicIds = new Set(publicClubs.map(row => row.id));
         const clubIdsByTeam = new Map(result.primary.members.map(member => [member.teamId, member.clubId] as const));
         const leagueIdsByProvider = new Map<number, string>([[result.primary.providerLeagueId, result.primary.league.id]]);
+        const candidates = new Map<string, Set<string>>();
         for (const identity of identities) {
+            if (!/^[1-9]\d*$/.test(identity.providerEntityId)) continue;
             const providerId = Number(identity.providerEntityId);
-            if (identity.entityType === 'CLUB' && publicIds.has(identity.entityId) && !clubIdsByTeam.has(providerId)) clubIdsByTeam.set(providerId, identity.entityId);
-            if (identity.entityType === 'LEAGUE' && !leagueIdsByProvider.has(providerId)) leagueIdsByProvider.set(providerId, identity.entityId);
+            if (!Number.isSafeInteger(providerId) || (identity.entityType === 'CLUB' && !publicIds.has(identity.entityId))) continue;
+            const key = `${identity.entityType}:${providerId}`;
+            const ids = candidates.get(key) ?? new Set<string>();
+            ids.add(identity.entityId); candidates.set(key, ids);
+        }
+        for (const [key, ids] of candidates) {
+            if (ids.size !== 1) continue; // An ambiguous identity keeps the generic fallback.
+            const [kind, rawId] = key.split(':'); const providerId = Number(rawId); const [entityId] = ids;
+            if (kind === 'CLUB' && !clubIdsByTeam.has(providerId)) clubIdsByTeam.set(providerId, entityId);
+            if (kind === 'LEAGUE' && !leagueIdsByProvider.has(providerId)) leagueIdsByProvider.set(providerId, entityId);
         }
         const assets = await getBrandAssetsForEntities({ context: 'GAME', leagueIds: [...new Set(leagueIdsByProvider.values())], clubIds: [...new Set(clubIdsByTeam.values())] });
         const standingsCrests = Object.fromEntries([...clubIdsByTeam].flatMap(([teamId, clubId]) => {
