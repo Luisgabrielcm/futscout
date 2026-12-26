@@ -60,7 +60,8 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
     eaImportVisibility: "PUBLIC",
     ...(search ? { OR: [
       { name: { contains: search.trim().replace(/\s+/g, " "), mode: "insensitive" } },
-      { name: { contains: normalizeClubSearch(search), mode: "insensitive" } },
+      ...(normalizeClubSearch(search) !== search.trim().replace(/\s+/g, " ").toLowerCase()
+        ? [{ name: { contains: normalizeClubSearch(search), mode: "insensitive" as const } }] : []),
       ...(searchAliases.length ? [{ id: { in: searchAliases } }] : []),
       ...(group && search.toLowerCase() === "aek atenas" ? [{ externalId: "278" }] : []),
     ] } : {}),

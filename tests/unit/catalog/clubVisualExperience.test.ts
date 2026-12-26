@@ -73,7 +73,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, /class="clubPitchPosition"/)
     assert.doesNotMatch(html, /class="pitchPosition"/)
     assert.match(html, locale === "pt" ? /Escalação FutScout/ : /FutScout XI/)
-    assert.match(html, locale === "pt" ? /Não representa escalação oficial/ : /not an official lineup/)
+    assert.doesNotMatch(html, /Não representa escalação oficial|not an official lineup/)
     assert.doesNotMatch(html, /Starting XI|Provável escalação/)
     const selected = new Set(organizeClubPitch(players).selected.map(s => s.player.id))
     for (const p of players) {
