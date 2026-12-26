@@ -90,3 +90,90 @@ already metered. No additional charged hosted build/load was started. Additional
 consumption requires the owner's financial authorization; no new service is
 needed. The existing automatic catalogue and enrichment jobs remain untouched.
 The financial decision is pending; no approval is inferred from elapsed time.
+
+## Hosted addendum — 2026-12-26
+
+This addendum supersedes the earlier hosted-status and financial statements;
+the unsuccessful measurements above remain historical evidence. The owner
+authorized up to USD 5 of additional Vercel usage and the catalogue restore
+to temporary, isolated Prisma Postgres in us-east-1. No paid service or plan
+upgrade was provisioned.
+
+The restored catalogue contains 24,782 Player rows and 22,808 contextual
+selection rows, including retained records. These are database counts, not an
+assertion that every row is currently active in Game. The four shared honours
+tables were also restored: 491 rows, with complete canonical row hashes equal
+to the verified source. No Production business rows were written.
+
+The hosted runtime tested is `41b1df3`; the release candidate was subsequently
+reconciled with public `8338d8173be8c80a2315864be3f616b7a3311cd9` as `197399e`.
+The private worker candidate `8af4037` preserves remote `b6aed64`.
+Thirty-one tests directly affected by the latest concurrent club changes pass.
+The last complete candidate suite ran 3,370 tests: 3,357 passed, two failed,
+11 skipped. The same two failures were reproduced on the equivalent published
+baseline; they were not hidden or weakened. Later transport tests, TypeScript,
+targeted lint and protected hosted builds passed.
+
+Cold critical preparation passed in 101.7 seconds under its unchanged
+120-second aggregate deadline. After the honours restore changed the source
+revision, preparation passed again in 101.0 seconds, with 53 authenticated
+steps and a maximum step of 11.5 seconds. Fixed sections and deduplication
+prepare 34 directory tasks representing the four context/locale views.
+Completed membership proofs are reused only within the verified source
+generation; payload/expiry digests and source bookends remain mandatory.
+
+Mixed-route, short HTTP bursts in the private hosted laboratory measured:
+
+| Simultaneous requests | HTTP errors | p95 |
+| --- | --- | --- |
+| 8 | 0 | 4.76 s |
+| 25 | 0 | 4.15 s |
+| 50 | 0 | 3.03 s |
+| 100 | 0 | 2.99 s |
+| 250, two rounds | 0 | 2.97–3.23 s |
+| 500, two rounds | 0 | 6.17–6.18 s |
+| 1,000 | 153 | 9.90 s |
+
+Testing stopped on the 1,000-request errors. This tier is not homologated;
+500 is a bound observed for these short bursts, not a promise of 500 complete
+simultaneous browsing sessions or sustained Production capacity. The earlier
+baseline had two HTTP 504 responses at 25 requests under the same laboratory
+15-second page cap. Cold baseline and prepared-candidate measurements must not
+be presented as equivalent cache conditions or as measured Production gains.
+The pool remains at 10 connections with its existing 8-second acquisition
+budget. The former independent 750-ms probe timer was replaced with one
+remaining-budget deadline and late-connection cleanup, without replaying SQL.
+
+Eight candidate browser journeys passed across PT/EN, Game/Real and desktop/
+mobile. Direct, real-reader parity checked 96 complete rows against published
+reader logic, including economics, ordering and totals. External asset requests
+were blocked during browser isolation; this does not certify external image
+availability and no source asset URL was substituted.
+
+At 19:03 UTC, additional metered laboratory usage was USD 0.5272. The increment
+across all Vercel projects was USD 0.9244, including concurrent work; it is not
+an attribution of that entire amount to this task. Billing can lag. The load
+controller has already used 3,999 of its 4,000-request cap; do not bypass that
+cap or start another load wave without a justified budget review.
+
+A fresh direct-connection backup was restored into a guarded local database.
+Separating pre-data, data and indexes avoided the failed long single-transaction
+laboratory restore. Complete business/journal restore passed in 64.6 seconds;
+the honours backup has independent row-hash verification. Backup transport uses
+Prisma's documented direct hostname with physical database/cluster verification;
+the public runtime continues using only the pooled DATABASE_URL.
+
+Production remains at `8338d81`. Automatic approval review explicitly rejected
+application of `20261225090000_public_read_projections`: this is a different
+Production migration from the one previously authorized. It has not run. Do
+not bypass the rejection, indirectly execute it, enable the public feature or
+promote the candidate until the owner specifically authorizes that migration
+and the remaining real-runtime/promoter gates pass. It adds cache/source tables
+and invalidation triggers, with transactional DDL, a 2-second lock timeout and
+a 30-second statement timeout; it does not rewrite player records.
+
+No remote worker update, public feature activation, Main domain promotion or
+Production job change was performed. The protected Main candidates retain the
+previous 94 runtime names plus their explicit candidate-only projection flag.
+Reconfirm the active deployment, journal, backup, current source hashes and
+concurrent changes after authorization; never assume the baseline stayed fixed.
