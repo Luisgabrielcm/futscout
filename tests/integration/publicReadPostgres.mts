@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import pg from 'pg'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { Prisma } from '../../app/generated/prisma/client'
+import { PrismaClient } from '../../app/generated/prisma/client'
 import { loadCatalogModule } from '../helpers/loadCatalogModule'
 import * as projection from '../../lib/publicReadProjection'
 import * as codec from '../../lib/publicReadCodec'
@@ -24,6 +25,7 @@ await db.query('CREATE TABLE public."Player"(id text PRIMARY KEY,name text NOT N
 await db.query('CREATE TABLE public."PlayerClubContextSelection"("playerId" text PRIMARY KEY,version integer); INSERT INTO public."PlayerClubContextSelection" VALUES(\'b\',1)')
 await db.query(fs.readFileSync('prisma/migrations/20261225090000_public_read_projections/migration.sql', 'utf8'))
 process.env.DATABASE_URL = url.toString()
+const realPrisma=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString(),max:2})})
 delete process.env.DIRECT_URL
 process.env.FUTSCOUT_PUBLIC_PROJECTION_READS = '1'
 process.env.FUTSCOUT_PUBLIC_READ_BUILD_ID = 'isolated-public-reader-test'
@@ -39,10 +41,7 @@ const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, 
     return cacheRecords.get(key)
   } },
   'node:async_hooks': { AsyncLocalStorage }, '../lib/publicReadProjection': projection, '../lib/publicReadCodec': codec,
-  '../lib/prisma': { prisma: { $queryRaw: async (strings: TemplateStringsArray | Prisma.Sql, ...values: unknown[]) => {
-    const sql = 'text' in strings ? strings : Prisma.sql(strings, ...values as Parameters<typeof Prisma.sql>[1][])
-    return (await db.query(sql.text, sql.values)).rows
-  } } },
+  '../lib/prisma': { prisma: realPrisma },
 }, { Error, Buffer, process: { env: { FUTSCOUT_PUBLIC_PROJECTION_READS: '1', FUTSCOUT_PUBLIC_READ_BUILD_ID: 'isolated-public-reader-test' } } })
 const events = async () => (await db.query("SELECT max(id)::text high,count(*)::int n FROM futscout_read.source_event WHERE source_table='public.\"Player\"'")).rows[0]
 const started = Date.now()
@@ -121,12 +120,14 @@ try {
   const restored=await projectPublicRead('test:prepared',['fixture'],async()=>{throw Error('SOURCE_MUST_NOT_BE_REBUILT')})
   assert.equal((restored as typeof first).n,3)
   assert.equal((restored as typeof first).date.toISOString(),first.date.toISOString())
+  const resumed=await collectPublicReadProjections(()=>projectPublicRead('test:prepared',['fixture'],async()=>{throw Error('SOURCE_MUST_NOT_BE_REBUILT')}))
+  assert.equal(resumed.records[0].record.validUntil,record.validUntil,'Driver timezone conversion must not change the immutable manifest expiry')
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
     newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
-    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,pass: true }
+    authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,pass: true }
   fs.writeFileSync('../../audit/output/public-projections-implementation/postgres-isolation.json', JSON.stringify(receipt, null, 2))
   console.log(JSON.stringify(receipt))
 } finally {
   await a.query('ROLLBACK').catch(() => {}); await b.query('ROLLBACK').catch(() => {})
-  await Promise.all([db.end(), a.end(), b.end()])
+  await Promise.all([db.end(), a.end(), b.end(),realPrisma.$disconnect()])
 }
