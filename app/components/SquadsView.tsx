@@ -51,6 +51,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   const searchInput = useRef<HTMLInputElement>(null)
   const newSquadButton = useRef<HTMLButtonElement>(null)
   const manageMenu = useRef<HTMLDetailsElement>(null)
+  const editorControls = useRef<HTMLDivElement>(null)
   const pageHeading = useRef<HTMLHeadingElement>(null)
   const createInput = useRef<HTMLInputElement>(null)
   const creationCommitted = useRef(false)
@@ -144,6 +145,12 @@ export default function SquadsView({ locale, context, requested, players: initia
     setSlotPickerOpen(false)
     requestAnimationFrame(() => lastSlotButton.current?.focus())
   }
+  function closeManageMenu(restoreFocus = true) {
+    const menu = manageMenu.current
+    if (!menu) return
+    menu.open = false
+    if (restoreFocus) requestAnimationFrame(() => menu.querySelector("summary")?.focus())
+  }
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const query = searchDraft.trim().slice(0, 120)
@@ -215,14 +222,16 @@ export default function SquadsView({ locale, context, requested, players: initia
         <button ref={newSquadButton} type="button" className="uiButton uiButtonPrimary" disabled={workspace.squads.length >= SQUAD_LIMIT} aria-expanded={importingFirst} aria-controls="squad-create-club" onClick={() => {
           creationCommitted.current = false; setCreating(false); router.push(href + "&create=club", { scroll: false })
         }}>{active ? (en ? "Create squad" : "Criar elenco") : (en ? "Create squad with a club" : "Criar elenco com um clube")}</button>
-        {active && <details ref={manageMenu} className="scoutDisclosure squadManage"><summary className="uiButton uiButtonSecondary">{en ? "Manage" : "Gerenciar"}<span aria-hidden="true">⌄</span></summary>
+        {active && <details ref={manageMenu} className="scoutDisclosure squadManage" onKeyDown={event => {
+          if (event.key === "Escape") { event.preventDefault(); closeManageMenu() }
+        }}><summary className="uiButton uiButtonSecondary">{en ? "Manage" : "Gerenciar"}<span aria-hidden="true">⌄</span></summary>
           <div className="squadManageMenu">
-            <a href="#squad-editor" onClick={() => { if (manageMenu.current) manageMenu.current.open = false }}>{en ? "Edit squad" : "Editar elenco"}</a>
+            <a href="#squad-editor" onClick={() => { closeManageMenu(false); requestAnimationFrame(() => editorControls.current?.focus({ preventScroll: true })) }}>{en ? "Edit squad" : "Editar elenco"}</a>
             <details className="squadRename"><summary>{en ? "Rename" : "Renomear"}</summary>
               <form className="scoutInlineForm" key={active.id + active.name} onSubmit={event => {
                 event.preventDefault()
                 const name = new FormData(event.currentTarget).get("name")
-                if (typeof name === "string" && execute({ type: "rename", name }) && manageMenu.current) manageMenu.current.open = false
+                if (typeof name === "string" && execute({ type: "rename", name })) closeManageMenu()
               }}>
                 <label htmlFor="rename-squad">{en ? "Squad name" : "Nome do elenco"}</label>
                 <input id="rename-squad" name="name" defaultValue={active.name} maxLength={64} required />
@@ -234,7 +243,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               scoutWorkspace.createSquad(id, active.name + (en ? " copy" : " cópia"), context, active)
               navigate(id)
             }}>{en ? "Duplicate squad" : "Duplicar elenco"}</button>
-            {workspace.squads.length < SQUAD_LIMIT && <button type="button" onClick={() => { setCreating(true); if (importingFirst) router.replace(href, { scroll: false }); if (manageMenu.current) manageMenu.current.open = false }}>{en ? "Create empty squad" : "Criar elenco vazio"}</button>}
+            {workspace.squads.length < SQUAD_LIMIT && <button type="button" onClick={() => { setCreating(true); if (importingFirst) router.replace(href, { scroll: false }); closeManageMenu(false) }}>{en ? "Create empty squad" : "Criar elenco vazio"}</button>}
             <button className="squadDelete" type="button" onClick={() => {
               if (window.confirm(en ? `Delete ${active.name}?` : `Excluir ${active.name}?`)) { scoutWorkspace.removeSquad(active.id); navigate() }
             }}>{en ? "Delete squad" : "Excluir elenco"}</button>
@@ -251,7 +260,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           <label htmlFor="squad-name">{en ? "New squad name" : "Nome do novo elenco"}</label>
           <input ref={createInput} id="squad-name" name="name" placeholder={en ? "Squad name" : "Nome do elenco"} required maxLength={64} />
           <button className="uiButton uiButtonPrimary">{en ? "Create squad" : "Criar elenco"}</button>
-          <button type="button" className="uiButton uiButtonSecondary" onClick={() => { setCreating(false); newSquadButton.current?.focus() }}>{en ? "Cancel" : "Cancelar"}</button>
+          <button type="button" className="uiButton uiButtonSecondary" onClick={() => { setCreating(false); closeManageMenu() }}>{en ? "Cancel" : "Cancelar"}</button>
         </form>}
       {!active && params.has("squad") && <p role="status">{en ? "This squad is not available in this browser." : "Este elenco não está disponível neste navegador."}</p>}
       {!active && squads.length > 0 && <section className="squadSavedSection" aria-labelledby="squad-saved-title">
@@ -318,12 +327,12 @@ export default function SquadsView({ locale, context, requested, players: initia
             </div>
             {inspectedPending && <p role="status">{en ? "Loading player details…" : "Carregando detalhes do jogador…"}</p>}
             {inspected && position && <>
-              <details className="scoutDisclosure squadPlayerOptions"><summary>{en?'Position and reserves':'Posição e reservas'}</summary>
+              {currentSlot && <details className="scoutDisclosure squadPlayerOptions"><summary>{en?'Position and reserves':'Posição e reservas'}</summary>
                 <div className="scoutInlineForm">
                   {currentSlot && <button type="button" className="uiButton uiButtonSecondary" disabled={isSquadDeparture(active,inspected.slug)} onClick={()=>{setMoving({key:selectionKey,slug:inspected.slug});document.querySelector('.squadPitch')?.scrollIntoView({behavior:'smooth',block:'center'})}}>{en?'Move to another position':'Mover de posição'}</button>}
                   {currentSlot && <button type="button" className="uiButton uiButtonSecondary" onClick={()=>moveTo(undefined,inspected.slug)}>{en?'Move to reserves':'Mover à reserva'}</button>}
                 </div>
-              </details>
+              </details>}
               <details className="scoutDisclosure squadPlayerTactics"><summary>{en?'Role and focus':'Função e foco'}</summary>
               <SquadRoleBadge player={inspected} position={position} code={selectedRoleCode} locale={locale} />
               <div className="scoutInlineForm squadRoleControls">
@@ -346,7 +355,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           </section>}
           <div className="squadTeamColumn">
           <h2>{en ? "Starting XI" : "Titulares"}</h2>
-          <div id="squad-editor" className="squadToolbar squadTacticsToolbar">
+          <div ref={editorControls} id="squad-editor" tabIndex={-1} className="squadToolbar squadTacticsToolbar">
           <label className="squadFormation">{en ? "Formation" : "Formação"}<select value={active.formation} onChange={event => execute({ type: "formation", formation: event.target.value as SquadFormation })}>
             {Object.keys(SQUAD_FORMATIONS).map(formation => <option value={formation} key={formation}>{formation.replace(/-wide$/, en ? " · wide" : " · aberto").replace(/-narrow$/, en ? " · narrow" : " · fechado").replace(/-flat$/, en ? " · flat" : " · em linha").replace(/-attack$/, en ? " · attack" : " · ataque").replace(/-defend$/, en ? " · defend" : " · defesa").replace(/-holding$/, en ? " · holding" : " · contenção")}</option>)}
           </select></label>
