@@ -50,11 +50,35 @@ test("squad APIs reject malformed reads and never expose a write operation", asy
   assert.equal((await route.POST(request({ context: "ADMIN", locale: "pt", players: [] }))).status, 400)
   assert.equal((await route.POST(request({ context: "REAL", locale: "pt", players: ["../private"] }))).status, 400)
   assert.equal((await route.POST(request({ context: "GAME", locale: "pt", players: Array.from({ length: 129 }, () => "a") }))).status, 400)
+  for (const lineupVersion of [12, {}, "", "x".repeat(13)]) assert.equal((await route.POST(request({ context: "GAME", locale: "pt", players: [], lineupVersion }))).status, 400)
   assert.equal(reads, 0)
   const response = await route.POST(request({ context: "GAME", locale: "pt", players: [] }))
   assert.equal(response.status, 200)
   assert.equal(response.headers.get("Cache-Control"), "private, no-store")
   assert.equal(route.PUT, undefined)
+})
+
+test("native lineup proof is version-bound on the server and exposes only a boolean", async () => {
+  let available = true, reads = 0
+  const { readSquadMembers: read } = loadCatalogModule<{ readSquadMembers: typeof readSquadMembers }>("services/squadRead.server.ts", {
+    "server-only": {}, "../lib/squadPlanning": planning, "../lib/squadBuilder": builder, "../lib/playerSelections": selections,
+    "../lib/publicEconomicOverlay": { confirmedEconomicFreeAgent: () => false, zeroGameSalary: () => false },
+    "../lib/wagePublication": { wagePresentation: () => null },
+    "./playerSelectionService": { getContextualSelectedPlayers: async () => {
+      reads++
+      return [{ id:"one",slug:"one",name:"One",position:"ATA",baseOverall:80,potential:84,age:22,club:"Club",marketValue:null,
+        eaAvailability:{available,version:"1199",edition:"FC27",internalEvidence:"must-not-leak"} } as unknown as SelectedPlayer]
+    } },
+  })
+  const current = (await read(["one"],"pt","GAME","1199"))[0]
+  assert.equal(current.nativeLineupCurrent,true)
+  assert.equal((await read(["one"],"pt","GAME","1198"))[0].nativeLineupCurrent,false)
+  assert.equal((await read(["one"],"pt","GAME"))[0].nativeLineupCurrent,false)
+  assert.equal((await read(["one"],"pt","REAL","1199"))[0].nativeLineupCurrent,false)
+  available=false
+  assert.equal((await read(["one"],"pt","GAME","1199"))[0].nativeLineupCurrent,false)
+  assert.equal(reads,5)
+  assert.doesNotMatch(JSON.stringify(current),/eaAvailability|1199|edition|internalEvidence|must-not-leak/)
 })
 import * as catalogParams from "../../../lib/playerCatalogParams"
 
