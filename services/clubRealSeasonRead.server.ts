@@ -21,7 +21,7 @@ export async function getClubRealCompetitions(leagueId: string, clubId: string, 
             const selected = await readPublishedClubCompetition(tx, realLeagueId, clubId, realTeamId, now);
             if (!selected)
                 return { primary: null, competitions: [] as VerifiedClubCompetition[] };
-            const { publicationId, clubBinding, ...base } = selected;
+            const { publicationId, clubBinding, members, ...base } = selected;
             const primary: VerifiedClubCompetition = { providerLeagueId: base.providerLeagueId, season: base.season, name: base.league.name, type: 'League', final: base.final, fetchedAt: base.fetchedAt, fixtures: base.fixtures, standings: base.groups, edition: base.edition, snapshotId: 'legacy:' + publicationId, withheld: 0 };
             let extras: VerifiedClubCompetition[] = [];
             const schema = process.env.FUTSCOUT_PREVIEW_SCHEMA === 'squad1199_release_20261211' ? 'squad1199_release_20261211' : 'public', ref = `"${schema}"."ClubRealSeasonCurrent"`, present = await tx.$queryRaw<{
@@ -29,12 +29,17 @@ export async function getClubRealCompetitions(leagueId: string, clubId: string, 
             }[]> `SELECT to_regclass(${ref})::text AS table`;
             if (present[0]?.table)
                 extras = await readClubRealSeason(tx, clubBinding, base.season, publicationId, now);
-            return { primary: base, competitions: [primary, ...extras.filter(e => e.providerLeagueId !== base.providerLeagueId)] };
+            return { primary: { ...base, members }, competitions: [primary, ...extras.filter(e => e.providerLeagueId !== base.providerLeagueId)] };
         }, { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 12000 });
         if (!result.primary)
             return result;
-        const assets = await getBrandAssetsForEntities({ leagueIds: [result.primary.league.id] });
-        return { ...result, primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(result.primary.league.id) ?? null } } };
+        const assets = await getBrandAssetsForEntities({ context: 'GAME', leagueIds: [result.primary.league.id], clubIds: result.primary.members.map(member => member.clubId) });
+        const standingsCrests = Object.fromEntries(result.primary.members.flatMap(member => {
+            const asset = assets.clubs.get(member.clubId);
+            return asset ? [[member.teamId, asset] as const] : [];
+        }));
+        return { ...result, competitions: result.competitions.map((competition, index) => index === 0 ? { ...competition, standingsCrests } : competition),
+            primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(result.primary.league.id) ?? null } } };
     }
     catch (e) {
         if (missingClubCompetitionTable(e))

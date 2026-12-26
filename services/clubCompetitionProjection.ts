@@ -14,6 +14,29 @@ type Projection = {
   fixtures: NonNullable<ReturnType<typeof readFixtureSnapshot>>
 }
 const readProjection = immutableReadCache<Projection>(256)
+const readStandingSource = immutableReadCache<Projection["groups"]>(64)
+
+/** Older immutable projections predate description. Read it from the same
+ * authenticated snapshot, never from rank or a different publication. */
+async function projectedStandings(tx: Prisma.TransactionClient, projection: Projection) {
+  const { plan } = projection
+  const groups = await readStandingSource(JSON.stringify([plan.standingsId, plan.standingsHash]), async () => {
+    const standing = await tx.leagueStandingsSnapshot.findUnique({ where: { id: plan.standingsId } })
+    if (!standing?.publishedAt || standing.leagueId !== plan.leagueId || standing.season !== plan.season ||
+        standing.providerLeagueId !== plan.providerLeagueId || standing.contentHash !== plan.standingsHash ||
+        standing.provider !== (plan.standingsAuthority?.kind === 'DIMAYOR_239_2026_FINAL_V1' ? 'DIMAYOR' : 'API_FOOTBALL') ||
+        competitionHash(standing.payload) !== plan.standingsHash) throw Error('CLUB_STANDINGS_SOURCE_CHANGED')
+    const parsed = readStandingsSnapshot(standing.payload, plan.providerLeagueId, plan.season, plan.clubs[0].apiFootballId)
+    if (!parsed) throw Error('CLUB_STANDINGS_SOURCE_INVALID')
+    return parsed
+  })
+  if (!groups) throw Error('CLUB_STANDINGS_SOURCE_INVALID')
+  const withoutDescriptions = (value: Projection["groups"]) => value.map(group => ({ ...group,
+    rows: group.rows.map(row => { const fields = { ...row }; delete fields.description; return fields }) }))
+  if (competitionHash(withoutDescriptions(groups)) !== competitionHash(withoutDescriptions(projection.groups)))
+    throw Error('CLUB_STANDINGS_PROJECTION_CHANGED')
+  return groups
+}
 type Head = {
   publicationId: string
   revision: number
@@ -68,6 +91,7 @@ export async function readPublishedClubCompetition(tx: Prisma.TransactionClient,
       !validObservation) return null
   const clubBinding = { id: club.id, slug: club.slug, externalId: club.externalId, apiFootballId: providerTeamId, leagueId: club.leagueId }
   return { publicationId, clubBinding, league, final, providerTeamId, hasCatalogLeague: !(binding && "newLocalLeague" in binding),
+    members: plan.clubs.map(member => ({ clubId: member.id, teamId: member.apiFootballId })),
     edition: competitionEditionLabel(plan), season: plan.season,
     providerLeagueId: plan.providerLeagueId, fetchedAt, groups, fixtures }
 }
@@ -79,7 +103,7 @@ async function loadProjection(tx: Prisma.TransactionClient, publicationId: strin
     if (publicationId !== `cp-${contentHash}` || projected.plan.leagueId !== leagueId ||
         competitionHash(base) !== contentHash || !projected.plan.clubs.some(row => row.id === clubId && row.apiFootballId === providerTeamId))
       throw Error('CLUB_PROJECTION_BINDING_CHANGED')
-    return projected
+    return { ...projected, groups: await projectedStandings(tx, projected) }
   }
   const publication = await tx.clubCompetitionPublication.findUnique({ where: { id: publicationId }, select: { id: true, leagueId: true, manifest: true } })
   if (!publication || publication.leagueId !== leagueId) return null

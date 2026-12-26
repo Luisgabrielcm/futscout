@@ -43,6 +43,7 @@ import * as countries from "../../lib/i18n/countries"
 import * as profileText from "../../lib/i18n/playerProfile"
 import * as playStyleAssets from "../../lib/playStyleAssets"
 import * as clubPitchLayout from "../../lib/clubPitchLayout"
+import * as clubStandingZones from "../../lib/clubStandingZones"
 import * as playerProfilePositions from "../../lib/playerProfilePositions"
 import * as visualRevision from "../../lib/i18n/visualRevision"
 import * as playerHistory from "../../lib/i18n/playerHistory"
@@ -208,6 +209,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/playerProfile": profileText,
       "lib/playStyleAssets": playStyleAssets,
       "lib/clubPitchLayout": clubPitchLayout,
+      "lib/clubStandingZones": clubStandingZones,
       "lib/playerProfilePositions": playerProfilePositions,
       "lib/profileRating": profileRating,
       "lib/eaGameTeamAssignments": eaGameTeamAssignments,
