@@ -80,6 +80,7 @@ export default function SquadsView({ locale, context, requested, players: initia
   useEffect(() => { if (creating) createInput.current?.focus() }, [creating])
   useEffect(() => { if (importingFirst) creationCommitted.current = false }, [importingFirst])
   function navigate(id?: string, nextContext = context) {
+    closeManageMenu(false)
     setGeneralSearch(undefined)
     setSearchDraft("")
     setSlotPickerOpen(false)

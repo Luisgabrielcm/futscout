@@ -68,6 +68,14 @@ function harness(locale: Locale) {
 }
 
 for (const locale of ["pt", "en"] as const) {
+  test(`${locale}: switching squads closes Manage without stealing the destination heading focus`, () => {
+    const h = harness(locale)
+    const select = h.find(n => n.type === "select" && n.props?.value === "qa-squad")
+    ;(select.props!.onChange as (event: unknown) => void)({ target: { value: "other-squad" } })
+    assert.equal(h.menu.open, false)
+    assert.equal(h.focused(), "")
+    assert.deepEqual(h.commands, [])
+  })
   test(`${locale}: renaming preserves roster and returns focus to the collapsed Manage summary`, () => {
     const h = harness(locale), before = structuredClone(h.squad())
     const form = h.find(n => n.type === "form" && nodes(n).some(child => child.props?.id === "rename-squad"))
