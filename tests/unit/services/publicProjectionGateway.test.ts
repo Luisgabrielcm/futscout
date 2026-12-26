@@ -24,6 +24,7 @@ test('precompilation requires the admission identity, deployment/version pins an
   assert.equal((await gateway(request('admission',packet))).status,200)
   const plan={op:'publicReadPlan',deployment:packet.deployment,revision:packet.revision,group:'player',cursor:'START'}
   assert.equal((await gateway(request('admission',plan))).status,200)
+  assert.equal((await gateway(request('admission',{...plan,group:'membership'}))).status,200)
   assert.equal((await gateway(request('admission',{...plan,group:'secrets'}))).status,400)
-  assert.equal(calls.length,2)
+  assert.equal(calls.length,3)
 })

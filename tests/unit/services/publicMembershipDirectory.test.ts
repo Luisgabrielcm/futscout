@@ -41,3 +41,12 @@ test('directory rejects incomplete identities and a source change during prepara
   const missing=fixture();missing.missing();await assert.rejects(missing.reader.readPublicMembershipDirectory(),/INCOMPLETE/)
   const changed=fixture();changed.change();await assert.rejects(changed.reader.readPublicMembershipDirectory(),/SOURCE_CHANGED/)
 })
+
+test('chunk preparation uses only approved fixed offsets and creates the same reusable blocks',async()=>{
+  const f=fixture();f.compile()
+  assert.deepEqual(Array.from(await f.reader.publicMembershipChunks()),['membership-000000'])
+  await f.reader.preparePublicMembershipChunk('membership-000000')
+  assert.deepEqual(f.reads.map(r=>r.length),[200,200,1])
+  await f.reader.readPublicMembershipDirectory();assert.equal(f.reads.length,3,'Directory must consume the prepared blocks')
+  for(const slug of ['membership-000001','membership-002000','../../private'])await assert.rejects(f.reader.preparePublicMembershipChunk(slug),/CHUNK_INVALID/)
+})

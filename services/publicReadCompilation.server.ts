@@ -17,6 +17,7 @@ import { readPlayerRealStatistics } from './realStatisticsRead.server'
 
 import { parsePublicCompilationTasks, publicCompilationRootKinds, type PublicCompilationTask } from '../lib/publicReadCompilation'
 import {pruneExpiredPublicReadProjections} from '../lib/publicReadRetention'
+import {preparePublicMembershipChunk,publicMembershipChunks} from './publicMembershipDirectory.server'
 
 async function execute(task: PublicCompilationTask) {
   if (task.kind === 'player') {
@@ -28,6 +29,8 @@ async function execute(task: PublicCompilationTask) {
       await readFC27Economics(id,'GAME'); await readFC27Economics(id,'REAL')
       await readPlayerRealStatistics([id])
     }
+  } else if(task.kind==='membership'){
+    await preparePublicMembershipChunk(task.slug)
   } else if (task.kind === 'club') {
     const club = await getClubBySlug(task.slug,task.context)
     if (club) for (const locale of ['pt','en'] as const) await getClubRoster(club.id,locale,task.context)
@@ -45,14 +48,15 @@ async function execute(task: PublicCompilationTask) {
 }
 
 /** Cursor pagination includes all public historical records; no whole-catalog payload. */
-export async function publicCompilationPlan(revision: string, cursor: string, group: 'player' | 'club' | 'league') {
+export async function publicCompilationPlan(revision: string, cursor: string, group: 'player' | 'club' | 'league' | 'membership') {
   if ((await currentPublicReadRevision())?.token !== revision) throw Error('PUBLIC_COMPILE_REVISION_CHANGED')
   const where = { ...(group === 'league' ? {} : {eaImportVisibility:'PUBLIC' as const}), ...(cursor ? {slug:{gt:cursor}} : {}) }
-  const rows = group === 'player' ? await prisma.player.findMany({where,select:{slug:true},orderBy:{slug:'asc'},take:41})
+  const rows = group==='membership' ? (await publicMembershipChunks()).filter(slug=>!cursor||slug>cursor).slice(0,41).map(slug=>({slug}))
+    : group === 'player' ? await prisma.player.findMany({where,select:{slug:true},orderBy:{slug:'asc'},take:41})
     : group === 'club' ? await prisma.club.findMany({where,select:{slug:true},orderBy:{slug:'asc'},take:41})
     : await prisma.league.findMany({where:cursor ? {slug:{gt:cursor}} : {},select:{slug:true},orderBy:{slug:'asc'},take:41})
   const page = rows.slice(0,40)
-  const identities = page.map(row=>({slug:row.slug,tasks:group === 'player' ? [{kind:'player',slug:row.slug}]
+  const identities = page.map(row=>({slug:row.slug,tasks:group === 'player'||group==='membership' ? [{kind:group,slug:row.slug}]
     : ['GAME','REAL'].map(context=>({kind:group,slug:row.slug,context}))}))
   const keys = identities.flatMap(row=>row.tasks.map(task=>publicReadHash(encodePublicRead(task))))
   const prepared = keys.length ? await prisma.$queryRaw<{input_hash:string}[]>`

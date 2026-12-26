@@ -76,7 +76,7 @@ export function catalogueGatewayStore(pool: Pick<Pool,'connect'>, writer?: Catal
         if (!lock?.owned) throw Error('PUBLIC_COMPILE_BUSY')
         const {publicCompilationPlan,compilePublicReads} = await import('./publicReadCompilation.server')
         const result = op === 'publicReadPlan'
-          ? await publicCompilationPlan(String(data.revision),data.cursor === 'START' ? '' : String(data.cursor),data.group as 'player'|'club'|'league')
+          ? await publicCompilationPlan(String(data.revision),data.cursor === 'START' ? '' : String(data.cursor),data.group as 'player'|'club'|'league'|'membership')
           : await compilePublicReads(db,String(data.revision),String(data.manifest))
         await db.query('UPDATE futscout_catalog.gateway_request SET reply=$2 WHERE nonce=$1',[nonce,JSON.stringify({result})])
         await db.query('COMMIT')

@@ -45,6 +45,10 @@ page. A bounded, immutable process cache reuses two complete source generations;
 compilation still visits every block to capture its manifest. Incomplete blocks,
 identity mismatches and source changes fail closed. Public rich-body reuse is
 bounded to 1,024 entries rather than retaining the entire catalogue in memory.
+Remote preparation first visits fixed chunks of up to 2,000 approved memberships,
+one chunk per authenticated operation, before preparing directories. Callers
+cannot supply player IDs or custom ranges. This bounds the cold preparation work
+instead of increasing the existing request timeout.
 
 ## Preparation and delivery
 

@@ -74,7 +74,7 @@ const fields = {
   reconcile: { owner: 'uuid', live: 'deployment', evidence: 'hash' },
 } as const
 const pattern = {
-  projectionGroup: /^(player|club|league)$/,
+  projectionGroup: /^(player|club|league|membership)$/,
   projectionCursor: /^(?:START|[a-z0-9-]{1,180})$/,
   trophyEdition: /^cte-[a-f0-9]{64}$/,
   trophyPublication: /^(?:ctp-[a-f0-9]{64}|ABSENT)$/,

@@ -6,6 +6,40 @@ import {currentPublicReadRevision,projectPublicRead,publicReadCompiling,publicRe
 
 const finished=new Map<string,ReadonlyMap<string,DirectoryJointSelection>>()
 const pending=new Map<string,Promise<ReadonlyMap<string,DirectoryJointSelection>>>()
+type Configuration=NonNullable<ReturnType<typeof jointReadConfiguration>>
+async function membershipIds(config:Configuration):Promise<string[]|null>{
+  if(config.source==='DATABASE_INDEX_FILE')return (await import('./jointReadScopeFile.server')).loadJointReadScopeFile(config.scopeHash)
+  return config.source==='DATABASE_INDEX'?config.eaIds:null
+}
+function membershipScope(config:Configuration,ids:string[]){return jointHash([config.source==='INLINE'?jointHash(config.manifest):config.manifestHash,ids])}
+async function readBlock(ids:string[],scope:string,offset:number,cached?:ReadonlyMap<string,DirectoryJointSelection>){
+  const batch=ids.slice(offset,offset+200)
+  const block=await projectPublicRead('membership:directory-block',[scope,offset],async()=>{
+    if(cached)return batch.map(id=>{const row=cached.get(id);if(!row)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return row})
+    const selected=await readJointTransferSelections(batch)
+    if(selected.size!==batch.length)throw Error('PUBLIC_DIRECTORY_INCOMPLETE')
+    return batch.map(id=>{const value=selected.get(id);if(!value)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return directoryJointSelection(value)})
+  })
+  if(block.length!==batch.length||block.some((row,index)=>row.eaId!==batch[index]))throw Error('PUBLIC_DIRECTORY_IDENTITY')
+  return block
+}
+
+/** Fixed authenticated chunks keep one remote operation bounded. No caller IDs. */
+export async function preparePublicMembershipChunk(slug:string){
+  if(!/^membership-\d{6}$/.test(slug))throw Error('PUBLIC_DIRECTORY_CHUNK_INVALID')
+  const offset=Number(slug.slice(11)),revision=publicReadScopeRevision(),config=jointReadConfiguration(process.env)
+  if(offset%2000||offset>=100000||!revision||!config||!publicReadCompiling())throw Error('PUBLIC_DIRECTORY_CHUNK_INVALID')
+  const ids=await membershipIds(config)
+  if(!ids||offset>=ids.length)throw Error('PUBLIC_DIRECTORY_CHUNK_INVALID')
+  const scope=membershipScope(config,ids)
+  for(let start=offset;start<Math.min(offset+2000,ids.length);start+=200)await readBlock(ids,scope,start)
+  if((await currentPublicReadRevision())?.token!==revision.token)throw Error('PUBLIC_READ_SOURCE_CHANGED')
+}
+
+export async function publicMembershipChunks(){
+  const config=jointReadConfiguration(process.env),ids=config?await membershipIds(config):null
+  return ids?Array.from({length:Math.ceil(ids.length/2000)},(_,i)=>'membership-'+String(i*2000).padStart(6,'0')):[]
+}
 function freeze(value:unknown,seen=new WeakSet<object>()) {
   if(!value||typeof value!=='object'||seen.has(value))return
   seen.add(value);for(const child of Object.values(value))freeze(child,seen);Object.freeze(value)
@@ -29,22 +63,12 @@ export async function readPublicMembershipDirectory():Promise<ReadonlyMap<string
   if(cached&&!compiling)return cached
   if(pending.has(revision.token)&&!compiling)return pending.get(revision.token)!
   const build=async()=>{
-    let ids:string[]|null=null
-    if(config.source==='DATABASE_INDEX_FILE')ids=(await import('./jointReadScopeFile.server')).loadJointReadScopeFile(config.scopeHash)
-    else if(config.source==='DATABASE_INDEX')ids=config.eaIds
+    const ids=await membershipIds(config)
     const rows:DirectoryJointSelection[]=[]
     if(ids){
-      const scope=jointHash([config.source==='INLINE'?jointHash(config.manifest):config.manifestHash,ids])
+      const scope=membershipScope(config,ids)
       for(let offset=0;offset<ids.length;offset+=200){
-        const batch=ids.slice(offset,offset+200)
-        const block=await projectPublicRead('membership:directory-block',[scope,offset],async()=>{
-          if(cached)return batch.map(id=>{const row=cached.get(id);if(!row)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return row})
-          const selected=await readJointTransferSelections(batch)
-          if(selected.size!==batch.length)throw Error('PUBLIC_DIRECTORY_INCOMPLETE')
-          return batch.map(id=>{const value=selected.get(id);if(!value)throw Error('PUBLIC_DIRECTORY_INCOMPLETE');return directoryJointSelection(value)})
-        })
-        if(block.length!==batch.length||block.some((row,index)=>row.eaId!==batch[index]))throw Error('PUBLIC_DIRECTORY_IDENTITY')
-        rows.push(...block)
+        rows.push(...await readBlock(ids,scope,offset,cached))
       }
     }else rows.push(...[...(await readJointTransferSelections()).values()].map(directoryJointSelection))
     if((await currentPublicReadRevision())?.token!==revision.token)throw Error('PUBLIC_READ_SOURCE_CHANGED')
