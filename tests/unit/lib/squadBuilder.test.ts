@@ -93,3 +93,15 @@ test("squad persistence degrades safely when local storage is unavailable", () =
   store.removeSquad("local")
   assert.deepEqual(parseWorkspace(store.snapshot()).squads, [])
 })
+
+
+test("general catalogue addition preserves every starter until an explicit position assignment", () => {
+  const squad = { ...empty(), players: ["starter", "reserve"], lineup: { "0-0": "starter" } }
+  const added = updateSquad(squad, { type: "add", slug: "new-candidate" })
+  assert.deepEqual(added.lineup, squad.lineup)
+  assert.deepEqual(added.players, ["starter", "reserve", "new-candidate"])
+  assert.deepEqual(updateSquad(added, { type: "add", slug: "new-candidate" }), added)
+  const assigned = updateSquad(added, { type: "assign", slug: "new-candidate", slot: "0-0" })
+  assert.deepEqual(assigned.lineup, { "0-0": "new-candidate" })
+  assert.deepEqual(assigned.players, added.players)
+})
