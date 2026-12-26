@@ -7,6 +7,17 @@
 .table th, .table td { padding: 12px; border-bottom: 1px solid #23362d; white-space: nowrap; }
 .table thead { background: #10291c; }
 .table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.team { display: inline-flex; align-items: center; gap: 8px; }
+.team :global(.clubBadge) { flex: none; }
+.rank { position: relative; min-width: 56px; font-variant-numeric: tabular-nums; }
+.table tbody tr[data-zone] .rank { border-inline-start: 4px solid var(--zone-color); padding-inline-start: 8px; }
+.table tbody tr[data-zone="champions"], .zoneLegend li[data-zone="champions"] { --zone-color: #4b96ff; }
+.table tbody tr[data-zone="europa"], .zoneLegend li[data-zone="europa"] { --zone-color: #f3a744; }
+.table tbody tr[data-zone="conference"], .zoneLegend li[data-zone="conference"] { --zone-color: #69c884; }
+.table tbody tr[data-zone="relegation"], .zoneLegend li[data-zone="relegation"] { --zone-color: #ed7272; }
+.zoneLegend { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 14px 0 0; font-size: 12px; color: #d2ddd3; }
+.zoneLegend li { display: inline-flex; align-items: center; gap: 7px; }
+.zoneLegend li span { width: 4px; height: 16px; background: var(--zone-color); border-radius: 2px; }
 .current { background: #173b27; font-weight: 700; }
 .selector { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0; min-width:0; max-width:100%; }
 .selector select { min-width:0; max-width:100%; flex:1 1 220px; border:1px solid #486052; border-radius:8px; padding:10px; background:#0c1c13; color:#e6ebda; }

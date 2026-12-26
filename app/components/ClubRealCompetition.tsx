@@ -1,6 +1,9 @@
 import type { Locale } from "../../lib/i18n"
 import type { FixtureRow, StandingGroup } from "../../lib/clubCompetitionSnapshot"
 import { realSeasonLabel } from "../../lib/realCompetitionSeason"
+import { standingZone, type StandingZone } from "../../lib/clubStandingZones"
+import type { AssetReference } from "../../lib/assetPipeline"
+import ClubBadge from "./ClubBadge"
 import styles from "./ClubRealCompetition.module.css"
 
 const copy = {
@@ -22,16 +25,31 @@ function SourceLine({ locale, data }: { locale: Locale; data: Source }) {
   const c = copy[locale]
   return <p className={styles.source}>{c.real} · {c.season}: {data.edition ?? realSeasonLabel(data.season, data.providerLeagueId)} · {c.updated}: {data.fetchedAt.toLocaleString(locale === "pt" ? "pt-BR" : "en-US", {timeZone:"UTC",dateStyle:"short",timeStyle:"short"})} UTC</p>
 }
-export function ClubStandings({ locale, data, teamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null }) {
+const zoneNames: Record<StandingZone, [string, string]> = {
+  champions: ["Zona da Champions League", "Champions League zone"],
+  europa: ["Zona da Europa League", "Europa League zone"],
+  conference: ["Zona da Conference League", "Conference League zone"],
+  relegation: ["Zona de rebaixamento", "Relegation zone"],
+}
+function zoneLabel(locale: Locale, zone: StandingZone) { return zoneNames[zone][locale === "pt" ? 0 : 1] }
+function ZoneLegend({ locale, group }: { locale: Locale; group: StandingGroup }) {
+  const zones = [...new Set(group.rows.map(row => standingZone(row.description)).filter((zone): zone is StandingZone => zone !== null))]
+  return zones.length ? <ul className={styles.zoneLegend} aria-label={locale === "pt" ? "Zonas da classificação informadas pela fonte" : "Standings zones reported by the source"}>
+    {zones.map(zone => <li key={zone} data-zone={zone}><span aria-hidden="true" />{zoneLabel(locale, zone)}</li>)}
+  </ul> : null
+}
+export function ClubStandings({ locale, data, teamId, crestByTeamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null; crestByTeamId?: Record<number, AssetReference> }) {
   const c = copy[locale]
   if (!data) return <p className="playersEmpty">{c.unavailable}</p>
-  return <div className={styles.root} data-domain="real"><SourceLine locale={locale} data={data} />
-    {data.groups.map((group, index) => <div className={styles.scroll} key={index} tabIndex={0} role="region" aria-label={`${c.group} ${group.label ?? index + 1}`}><table className={styles.table}>
+  return <div className={styles.root} data-domain="real">
+    {data.groups.map((group, index) => <div key={index}>
+      <ZoneLegend locale={locale} group={group} />
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label={`${c.group} ${group.label ?? index + 1}`}><table className={styles.table}>
       {(group.label || data.groups.length > 1) && <caption>{group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
       <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.points}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th>
-    </tr></thead><tbody>{group.rows.map(row => <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""}>
-      <td>{row.rank}</td><th scope="row">{row.team}</th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
-    </tr>)}</tbody></table></div>)}
+    </tr></thead><tbody>{group.rows.map(row => { const zone = standingZone(row.description); return <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""} data-zone={zone ?? undefined}>
+      <td className={styles.rank} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" />{row.team}</span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
+    </tr> })}</tbody></table></div></div>)}
   </div>
 }
 export function ClubFixtures({ locale, data }: { locale: Locale; data: (Source & { fixtures: FixtureRow[] }) | null }) {
