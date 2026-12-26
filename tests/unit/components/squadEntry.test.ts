@@ -68,11 +68,14 @@ test('landing server read ignores stale player-search and member parameters, and
 })
 
 
-test('editor keeps the full-width labelled search and only exposes club import in the creation flow',()=>{
+test('editor puts a labelled player search before the pitch and keeps alternatives collapsed',()=>{
   const html=fixture('context=GAME&squad=saved-team').html()
-  assert.match(html,/squadPlayerSearch/)
-  assert.match(html,/aria-describedby="squad-search-help"/)
-  assert.match(html,/Search by name, club or nationality/)
+  assert.match(html,/squadSearchBar/)
+  assert.match(html,/Add a player/)
+  assert.match(html,/Name, club or nationality/)
+  assert.ok(html.indexOf('squadSearchBar')<html.indexOf('squadPitch'))
+  assert.match(html,/<details class="scoutDisclosure squadSearchAlternatives"/)
+  assert.match(html,/Other ways to add/)
   assert.doesNotMatch(html,/Shared club search|squadSearchResults/)
   const creating=fixture('context=GAME&squad=saved-team&create=club').html()
   assert.match(creating,/Shared club search/)
