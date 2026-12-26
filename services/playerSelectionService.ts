@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
@@ -45,7 +46,7 @@ async function readSelectedPlayerRows(input: unknown, limit: 2 | typeof FAVORITE
       nationality: true, secondaryPosition: true, secondaryPositions: true,
       imageUrl: true, officialOverall: true, dynamicOverall: true, potential: true,
       currentFutscoutPotential: futscoutPotentialReadSelect,
-      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, slug: true, league: { select: { id: true, name: true } } } },
+      economicCurrents: economicMarketValueReadSelect, form: true, club: { select: { id: true, name: true, slug: true, league: { select: { id: true, name: true, slug: true } } } },
       attributes: true,
       goalkeeperAttributes: { select: { diving: true, handling: true, kicking: true, positioning: true, reflexes: true } },
       playStyles: { select: { id: true, playerId: true, level: true, playStyle: { select: { id: true, code: true, name: true, description: true } } } },
@@ -145,7 +146,7 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
       dynamicOverall: row.dynamicOverall, ...readFutscoutPotential(row),
       ...market,
       clubShirtNumber: selectedClubShirt(game?.club, game?.club?.eaId),
-      league: league?.name ?? null, leagueAsset: league?.id ? assets.leagues?.get(league.id) ?? null : null,
+      league: league?.name ?? null, leagueSlug: league?.slug ?? null, leagueAsset: league?.id ? assets.leagues?.get(league.id) ?? null : null,
       gameMarketReference: publishedGameMarketReference(game, market.marketValueReadState, locale),
       form: row.form, valueTrend: null,
       ...(game ? {
@@ -170,6 +171,10 @@ export async function getComparisonPlayers(slugs: string[], locale: "pt" | "en",
 }
 
 export async function getContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
+  return projectPublicRead('players:selected', [slugs,limit,locale,context,includeStatistics], () => uncachedGetContextualSelectedPlayers(slugs,limit,locale,context,includeStatistics))
+}
+
+async function uncachedGetContextualSelectedPlayers(slugs: string[], limit: 2 | typeof FAVORITES_LIMIT, locale: "pt" | "en", context: ComparisonContext, includeStatistics = false): Promise<SelectedPlayer[]> {
   const normalized=normalizePlayerSlugs(slugs,limit)
   return selectedReads(JSON.stringify([normalized,limit,locale,context,includeStatistics]),()=>readContextualSelectedPlayers(normalized,limit,locale,context,includeStatistics))
 }
@@ -205,7 +210,7 @@ async function readContextualSelectedPlayers(slugs: string[], limit: 2 | typeof 
       transferContext: "REAL", transferContexts: real?.transferContexts, clubContexts: real?.clubContexts,
       club: real?.club?.name ?? null, clubAsset: real?.club?.asset ?? null, clubSlug: real?.club?.slug ?? null,
       clubImageUrl: real?.club?.imageUrl ?? null, clubShirtNumber: real?.clubShirtNumber,
-      league: real?.league ?? null, leagueAsset: real?.leagueAsset ?? null,
+      league: real?.league ?? null, leagueSlug: real?.leagueSlug ?? null, leagueLogoUrl: real?.leagueLogoUrl ?? null, leagueAsset: real?.leagueAsset ?? null,
       marketValue: real?.marketValue ?? null, marketValueReadState: real?.marketValueReadState,
       reviewedRealMarket: real?.reviewedRealMarket,
       gameMarketReference: undefined, wage: undefined, gameSalaryZero: undefined,

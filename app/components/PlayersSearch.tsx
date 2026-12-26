@@ -10,6 +10,8 @@ import { englishFcIqRole } from "../../lib/i18n/fcIq"
 import SavedSearches from "./SavedSearches"
 import { relatedPlayersHref } from "../../lib/connectedNavigation"
 import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, type GetPlayersParams } from "../../lib/playerCatalogParams"
+import CatalogOptionPicker from './CatalogOptionPicker'
+import type { SearchOption } from '../../services/playerSearchOptions.server'
 
 const roleSuffix = { normal: "", plus: "+", plusplus: "++" } satisfies Record<FcIqFilterLevel, string>
 
@@ -25,11 +27,13 @@ const sortLabels = {
   name: ["Nome", "Name"],
 } as const
 
-export default function PlayersSearch({ locale = "pt", applied = {}, leagues, clubs = [], playerCount, children }: {
+export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, children }: {
   locale?: Locale
   applied?: GetPlayersParams
-  leagues: LeagueOption[]
+  leagues?: LeagueOption[]
   clubs?: ClubOption[]
+  optionSeed?: { league: SearchOption | null; club: SearchOption | null }
+  revision?: string | null
   playerCount: number
   children?: ReactNode
 }) {
@@ -37,6 +41,11 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
   const [pending, startTransition] = useTransition()
   const [league, setLeague] = useState(applied.league ?? "")
   const [club, setClub] = useState(applied.currentClub ?? "")
+  const [reset, setReset] = useState(0)
+  const [leagueChoice, setSelectedLeague] = useState<SearchOption | null>(optionSeed?.league ?? (() => { const found = leagues.find(row => row.slug === applied.league); return found ? { value: found.slug, label: found.name } : null })())
+  const [clubChoice, setSelectedClub] = useState<SearchOption | null>(optionSeed?.club ?? (() => { const found = clubs.find(row => row.id === applied.currentClub); return found ? { value: found.id, label: found.name, league: found.league } : null })())
+  const selectedLeague = optionSeed && league === applied.league ? optionSeed.league : leagueChoice
+  const selectedClub = optionSeed && club === applied.currentClub ? optionSeed.club : clubChoice
   const en = locale === "en"
   const path = localizedHref(locale, "/jogadores")
   const context = applied.membershipContext ?? "GAME"
@@ -98,20 +107,14 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
         </select>
       </label>
       <label className="playerSearchField">{t(locale, "Liga")}
-        <select name="league" value={league} onChange={event => {
-          const next = event.currentTarget.value
-          setLeague(next)
-          if (next && !clubs.some(option => option.id === club && option.league === next)) setClub("")
-        }}>
-          <option value="">{t(locale, "Todas as ligas")}</option>
-          {leagues.map(option => <option key={option.id} value={option.slug}>{option.name}</option>)}
-        </select>
+        <CatalogOptionPicker key={`league:${context}:${reset}`} name="league" label={t(locale, 'Liga')} placeholder={t(locale, 'Todas as ligas')}
+          locale={locale} context={context} kind="leagues" value={league} selected={selectedLeague} revision={revision}
+          onChange={(next, option) => { setLeague(next); setSelectedLeague(option ?? null); if (next && selectedClub?.league !== next) { setClub(''); setSelectedClub(null) } }} />
       </label>
       <label className="playerSearchField">{en ? "Club" : "Clube"}
-        <select name="currentClub" value={club} onChange={event => setClub(event.currentTarget.value)}>
-          <option value="">{en ? "All clubs" : "Todos os clubes"}</option>
-          {clubs.filter(option => !league || option.league === league).map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select>
+        <CatalogOptionPicker key={`club:${context}:${league}:${reset}`} name="currentClub" label={en ? 'Club' : 'Clube'} placeholder={en ? 'All clubs' : 'Todos os clubes'}
+          locale={locale} context={context} kind="clubs" value={club} selected={selectedClub} league={league} revision={revision}
+          onChange={(next, option) => { setClub(next); setSelectedClub(option ?? null) }} />
       </label>
       <label className="playerSearchField">{t(locale, "Ordenar por")}
         <select id="sortBy" name="sort" defaultValue={sort}>
@@ -128,6 +131,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues, cl
             event.currentTarget.closest("form")?.reset()
             setLeague("")
             setClub("")
+            setSelectedLeague(null); setSelectedClub(null); setReset(value => value + 1)
           }}>{en ? "Clear" : "Limpar"}</Link>
       </div>
     </form>

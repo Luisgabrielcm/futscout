@@ -5,6 +5,15 @@ import snapshot from '../../../lib/data/fc27ClubGameData.json'
 import leagues from '../../../lib/fc27CareerLeagues1202.json'
 import { fc27ClubGameData } from '../../../lib/fc27ClubGameData'
 
+const sofifaIds = ["132681","1598","112638","131461","112372","264","211","280","111701","263","266","101047","393","1884","1874","267","101059","101100","110468","100135","113888","100325","110075","543","143","278"]
+function beforeSoFifa() {
+  const original = structuredClone(snapshot)
+  const clubs: Record<string, unknown[]> = original.clubs
+  for (const id of sofifaIds) clubs[id][1] = null
+  return original
+}
+
+
 test('native FC27 base boundaries cover the entire overall scale without overlaps', () => {
   assert.equal(Object.keys(snapshot.clubs).length, 870)
   for (let overall = 0; overall <= 99; overall++) {
@@ -13,13 +22,14 @@ test('native FC27 base boundaries cover the entire overall scale without overlap
   const ids = new Set(leagues.flatMap(league => league.clubEaIds))
   assert.equal(ids.size, 611)
   assert.equal([...ids].filter(id => fc27ClubGameData(id).stars !== null).length, 611)
-  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 603)
+  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 611)
 })
 
 test('the supplemental evidence changes only the empty Rapid budget', () => {
-  const original = structuredClone(snapshot)
+  const original = beforeSoFifa()
   const clubs: Record<string, unknown[]> = original.clubs
   clubs['310'][1] = null
+  for (const id of ['110749', '131464', '113301']) clubs[id][1] = null
   for (const id of ['1961', '4', '149']) clubs[id][1] = null
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     'ddfb2e0cbcde2d5f419e2a8d346ec40605472d090bc7bd27b28a6da85633fa58')
@@ -29,8 +39,9 @@ test('the supplemental evidence changes only the empty Rapid budget', () => {
 })
 
 test('three first-season references preserve the complete 600-budget baseline', () => {
-  const original = structuredClone(snapshot)
+  const original = beforeSoFifa()
   const clubs: Record<string, unknown[]> = original.clubs
+  for (const id of ['110749', '131464', '113301']) clubs[id][1] = null
   for (const [id, amount] of [['1961', 7_380_000], ['4', 5_610_000], ['149', 4_850_000]] as const) {
     assert.equal(fc27ClubGameData(id).budgetEur, amount)
     clubs[id][1] = null
@@ -39,15 +50,38 @@ test('three first-season references preserve the complete 600-budget baseline', 
     '03c1a7ad77212ba853c8eb6697a38ec7e80e204830a5b0f74ac3f2609f6a03b5')
 })
 
+test('three reviewed starting references preserve every earlier budget and star', () => {
+  const original = beforeSoFifa()
+  const clubs: Record<string, unknown[]> = original.clubs
+  for (const [id, amount] of [['110749', 3_200_000], ['131464', 3_300_000], ['113301', 680_000]] as const) {
+    assert.equal(fc27ClubGameData(id).budgetEur, amount)
+    clubs[id][1] = null
+  }
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
+    '947a3b309ed76db4e9385d9d9a89810b83c4831c2f9497416b39bcbbbdcf8147')
+})
+
 test('star bands and reference budgets use EA team IDs, not names or club worth', () => {
   assert.deepEqual(fc27ClubGameData('22'), { stars: 4.5, budgetEur: 61_620_000 })
   assert.deepEqual(fc27ClubGameData('32'), { stars: 4, budgetEur: 78_450_000 })
   assert.deepEqual(fc27ClubGameData('171'), { stars: 2.5, budgetEur: 7_470_000 })
-  assert.deepEqual(fc27ClubGameData('132681'), { stars: 0.5, budgetEur: null })
-  assert.deepEqual(fc27ClubGameData('131461'), { stars: 0.5, budgetEur: null })
+  assert.deepEqual(fc27ClubGameData('132681'), { stars: 0.5, budgetEur: 363_000 })
+  assert.deepEqual(fc27ClubGameData('131461'), { stars: 0.5, budgetEur: 627_000 })
   assert.equal(fc27ClubGameData('310').budgetEur, 3_820_000)
-  assert.equal(fc27ClubGameData('113301').budgetEur, null)
+  assert.equal(fc27ClubGameData('113301').budgetEur, 680_000)
   for (const id of ['Borussia Dortmund', '00022', '999999', '', null]) {
     assert.deepEqual(fc27ClubGameData(id), { stars: null, budgetEur: null })
   }
+})
+
+test('SoFIFA fills only the 26 empty IDs and preserves the complete 606-budget baseline', () => {
+  for (const [id, amount] of [["132681",363000],["1598",16300000],["112638",5100000],["131461",627000],["112372",3400000],["264",7600000],["211",8500000],["280",27300000],["111701",8000000],["263",6700000],["266",10300000],["101047",9700000],["393",16700000],["1884",7400000],["1874",7000000],["267",9200000],["101059",16800000],["101100",10400000],["110468",6200000],["100135",7200000],["113888",4400000],["100325",1600000],["110075",2000000],["543",1500000],["143",1400000],["278",12500000]] as const) {
+    assert.equal(fc27ClubGameData(id).budgetEur, amount)
+    const entry = (snapshot.clubs as Record<string, unknown[]>)[id][1] as { evidence: { eaTeamId: number; sourceRoster: string; sourceUrl: string } }
+    assert.equal(entry.evidence.eaTeamId, Number(id))
+    assert.equal(entry.evidence.sourceRoster, '270012')
+    assert.equal(new URL(entry.evidence.sourceUrl).pathname.split('/')[2], id)
+  }
+  assert.equal(createHash('sha256').update(JSON.stringify(beforeSoFifa())).digest('hex'),
+    '5007ea07609be9c53f67c00ca7cf3df61b941672b886444b61941731b521a617')
 })

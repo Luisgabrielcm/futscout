@@ -104,7 +104,7 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
   } else {
     candidates = await query(ids.slice(0, mode === "similar" ? 12 : 60))
   }
-  return candidates.map(player => {
+  const ranked = candidates.map(player => {
     const row = indexed.get(player.id)
     return row ? { ...player, position: row.position ?? player.position, secondaryPositions: row.positions,
       baseOverall: row.overall ?? player.baseOverall, potential: row.potential ?? player.potential } : player
@@ -118,4 +118,14 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
     if (mode === "free") return confirmedEconomicFreeAgent(player, context)
     return true
   }).sort((a,b) => distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)).slice(0, 8)
+  if (!ranked.length) return []
+  // Only hydrate the eight displayed cards, using the same economic projection
+  // as the main catalog. Keep the existing tactical ranking and query context.
+  const { players: fullCards } = await getPlayers({ membershipContext: context, pageSize: ranked.length },
+    { locale, publicSearch: true, playerIds: ranked.map(player => player.id) })
+  const byId = new Map(fullCards.map(player => [player.id, player]))
+  return ranked.flatMap(player => {
+    const card = byId.get(player.id)
+    return card ? [card] : []
+  })
 }

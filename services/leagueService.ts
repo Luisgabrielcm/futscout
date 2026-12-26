@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -24,6 +25,10 @@ const leagueSelect = {
 const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readGameCareerLeagues>>>(32)
 
 export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
+  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => uncachedGetGameCareerLeagueCatalog(input,locale))
+}
+
+function uncachedGetGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
   const { search, page, pageSize } = parseDirectoryParams(input)
   return readConcurrentCareerLeagues(JSON.stringify([locale, search, page, pageSize]),
     () => readGameCareerLeagues(locale, search, page, pageSize))
@@ -64,6 +69,10 @@ async function readGameCareerLeagues(locale: Locale, search: string | undefined,
 }
 
 export async function getLeagueCatalog(input: DirectoryInput = {}) {
+  return projectPublicRead('leagues:list', [parseDirectoryParams(input)], () => uncachedGetLeagueCatalog(input))
+}
+
+async function uncachedGetLeagueCatalog(input: DirectoryInput = {}) {
   const { search, page, pageSize, membershipContext = "GAME" } = parseDirectoryParams(input)
   const membership = await getClubMembershipIndex(membershipContext)
   const eligible = { id: { in: [...membership.keys()] } }
@@ -90,7 +99,7 @@ export async function getLeagueCatalog(input: DirectoryInput = {}) {
   }
 }
 
-export const getLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
+const uncachedgetLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
   if (context === "GAME" && isNativeGameTournament(slug)) {
     return nativeGameTournaments().find(row => row.slug === slug) ?? null
   }
@@ -126,3 +135,5 @@ export async function getLeaguePlayers(slug: string, input: Pick<DirectoryInput,
   return getPlayers({ page, pageSize, sort: "overall-desc", membershipContext, economicContext: membershipContext },
     { locale, playerIds, verifiedClubRoster: true })
 }
+
+export const getLeagueBySlug = cache((slug: string, context: ClubCatalogueContext = "GAME") => projectPublicRead('leagues:profile', [slug,context], () => uncachedgetLeagueBySlug(slug,context)))

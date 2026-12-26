@@ -13,8 +13,11 @@ import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 // datasets, source paths or proprietary raw exports enter a browser bundle.
 export async function readFC27Economics(playerId: string, context: 'GAME' | 'REAL') {
   if (!fc27PublicationReady(FC27_POLICY)) return undefined
-  const { prisma } = await import('../lib/prisma')
-  return (await readPublishedFC27EconomicBatch(prisma, [playerId], context)).get(playerId)
+  const { projectPublicRead } = await import('./publicReadProjection.server')
+  return projectPublicRead('economics:career', [playerId, context], async () => {
+    const { prisma } = await import('../lib/prisma')
+    return (await readPublishedFC27EconomicBatch(prisma, [playerId], context)).get(playerId)
+  })
 }
 
 // Release the pooled connection before applying identity, provenance and Career policies.

@@ -64,7 +64,7 @@ export type EaMalePublicationApproval = {
   undatedRosterAcknowledged: true
 }
 
-async function requireTarget(tx: PoolClient, expected: EaMaleImportTarget): Promise<void> {
+export async function requireTarget(tx: PoolClient, expected: EaMaleImportTarget): Promise<void> {
   if (expected.kind === "disposable") {
     const target = await tx.query<{ database: string; host: string }>(
       'SELECT current_database() AS database, host(inet_server_addr()) AS host')

@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 import { cache } from "react"
 import { prisma } from "../lib/prisma"
@@ -23,7 +24,7 @@ async function readCountries() {
 }
 
 const readConcurrentCountries = concurrentCatalogueReads<"countries", Awaited<ReturnType<typeof readCountries>>>(1)
-export const getCountries = cache(() => readConcurrentCountries("countries", readCountries))
+export const getCountries = cache(() => projectPublicRead('countries:list',[],()=>readConcurrentCountries("countries", readCountries)))
 
 export const getCountry = cache(async (slug: string) => (await getCountries()).find(country => country.slug === slug) ?? null)
 export function getCountryPlayers(nationalities: string[], input: GetPlayersParams, locale: "pt" | "en" = "pt") {

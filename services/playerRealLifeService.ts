@@ -1,3 +1,4 @@
+import { projectPublicRead } from './publicReadProjection.server'
 import "server-only"
 import type { BoundClub } from "../lib/jointTransferContexts"
 import { projectPlayerRealStatistics } from './realStatisticsRead.server'
@@ -14,7 +15,7 @@ import { selectedEaPlayer } from "../lib/selectedEaCatalog.server"
 
 // Share the profile read between the page and generateMetadata for one render.
 const pendingProfiles=concurrentCatalogueReads<string,PlayerRealLifeProfile|null>(64)
-export const getPlayerRealLifeBySlug = cache((slug:string)=>pendingProfiles(slug,()=>readRealLifeProfile(slug)))
+export const getPlayerRealLifeBySlug = cache((slug:string)=>projectPublicRead('player:real',[slug],()=>pendingProfiles(slug,()=>readRealLifeProfile(slug))))
 async function readRealLifeProfile(slug: string): Promise<PlayerRealLifeProfile | null> {
   const player = await prisma.player.findUnique({
     where: { slug },

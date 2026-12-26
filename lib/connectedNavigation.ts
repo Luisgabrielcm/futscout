@@ -1,10 +1,23 @@
 import { localizedHref, type Locale } from "./i18n"
 import { playerCatalogQuery, type GetPlayersParams } from "./playerCatalogParams"
 import { getCountryFlag } from "./countryFlags"
+import { REST_OF_WORLD_SLUG } from "./restOfWorldGame"
 export { displayNationality as countryName } from "./i18n/countries"
 
 export function entityHref(locale: Locale, entity: "clubes" | "ligas" | "jogadores" | "selecoes", slug?: string | null) {
   return slug?.trim() ? localizedHref(locale, `/${entity}/${encodeURIComponent(slug)}`) : null
+}
+
+// A league card opens its club directory in the same membership context.
+export function leagueClubsHref(locale: Locale, slug?: string | null, context: PlayerNationalityContext = "GAME") {
+  const href = entityHref(locale, "ligas", slug)
+  if (!href) return null
+  const query = new URLSearchParams({ membershipContext: context })
+  if (context === "GAME" && slug === REST_OF_WORLD_SLUG) {
+    query.set("league", slug)
+    return `${localizedHref(locale, "/clubes")}?${query}`
+  }
+  return `${href}?${query}#clubes`
 }
 
 export function relatedPlayersHref(locale: Locale, filters: GetPlayersParams) {
