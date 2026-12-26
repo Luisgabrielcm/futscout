@@ -27,10 +27,17 @@ export async function currentPublicReadRevision(db?: Pick<PoolClient,'query'>): 
   const sql = Prisma.sql`
     SELECT m.namespace::text,m.schema_version,COALESCE((SELECT jsonb_object_agg(e.source_table,jsonb_build_array(e.high,e.n))
       FROM (SELECT source_table,max(id)::text high,count(*)::text n FROM futscout_read.source_event GROUP BY source_table) e),'{}'::jsonb) sources,
-      COALESCE((SELECT md5(string_agg(n.nspname||'.'||c.relname||':'||c.oid::text||':'||a.attnum::text||':'||a.attname||':'||a.atttypid::text||':'||a.attnotnull::text,',' ORDER BY n.nspname,c.relname,a.attnum))
+      COALESCE((SELECT md5(string_agg(n.nspname||'.'||c.relname||':'||c.oid::text||':'||a.attnum::text||':'||a.attname||':'||a.atttypid::text||':'||a.atttypmod::text||':'||a.attnotnull::text,',' ORDER BY n.nspname,c.relname,a.attnum))
         FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
         WHERE c.relkind IN ('r','p') AND n.nspname NOT LIKE 'pg_%' AND n.nspname NOT IN ('information_schema','futscout_catalog')
-        AND NOT(n.nspname='futscout_read' AND c.relname IN ('source_event','source_metadata','public_projection'))),'') structure,
+        AND NOT(n.nspname='futscout_read' AND c.relname IN ('source_event','source_metadata','public_projection'))),'') ||
+      COALESCE((SELECT md5(string_agg(d.definition,',' ORDER BY d.identity)) FROM (
+        SELECT 'view:'||c.oid::text identity,pg_get_viewdef(c.oid,true) definition FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE c.relkind IN ('v','m') AND n.nspname NOT LIKE 'pg_%' AND n.nspname NOT IN ('information_schema','futscout_catalog')
+        UNION ALL
+        SELECT 'function:'||p.oid::text,pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+          WHERE p.prokind='f' AND n.nspname NOT LIKE 'pg_%' AND n.nspname NOT IN ('information_schema','futscout_catalog')
+      ) d),'') structure,
       NOT EXISTS(SELECT 1 FROM futscout_read.public_source_tables c
         WHERE NOT EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND t.tgname='futscout_public_source_changed'
           AND NOT t.tgisinternal AND t.tgenabled='O')
