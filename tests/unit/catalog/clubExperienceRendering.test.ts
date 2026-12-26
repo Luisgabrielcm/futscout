@@ -79,6 +79,8 @@ for (const locale of ["pt", "en"] as const) {
     const missing = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132681", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
     assert.match(missing, /0[,.]5/)
     assert.doesNotMatch(missing, /€ [0-9]/)
+    const real = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: null, rating: { overall: 66.6, goalkeeper: null, rated: 1, total: 1 } }))
+    assert.doesNotMatch(real, /FC27|transfer budget|Orçamento inicial/)
   })
 }
 

@@ -1,6 +1,7 @@
 # Estrelas e orçamento inicial dos clubes no FC27
 
-Esta publicação só lê dados pelo `Club.externalId` (ID de equipe da EA). Não
+Esta publicação só lê dados pelo `Club.externalId` (ID de equipe da EA) na
+visão Game. A visão Real mantém seu próprio painel sem valores do jogo. Não
 altera jogadores, vínculos, elencos, classificações nem saldo de um save.
 
 ## Estrelas

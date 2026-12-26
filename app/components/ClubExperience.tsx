@@ -20,11 +20,11 @@ export function ClubRatingPanel({ locale, rating, eaTeamId }: { locale: Locale; 
   const game = fc27ClubGameData(eaTeamId)
   return <section className="clubRatingPanel" aria-label={clubText(locale, "rating")}>
     <div><span>{clubText(locale, "rating")}</span><strong>{number(rating.overall)}</strong></div>
-    <div><span>{locale === "pt" ? "Estrelas FC27 · base" : "FC27 stars · base"}</span><strong className="clubGameStars" aria-label={game.stars === null ? (locale === "pt" ? "Estrelas indisponíveis" : "Stars unavailable") : `${number(game.stars)} ${locale === "pt" ? "de 5 estrelas" : "out of 5 stars"}`}>
+    {eaTeamId && <div><span>{locale === "pt" ? "Estrelas FC27 · base" : "FC27 stars · base"}</span><strong className="clubGameStars" aria-label={game.stars === null ? (locale === "pt" ? "Estrelas indisponíveis" : "Stars unavailable") : `${number(game.stars)} ${locale === "pt" ? "de 5 estrelas" : "out of 5 stars"}`}>
       {game.stars === null ? "—" : <>{Array.from({ length: Math.floor(game.stars) }, (_, i) => <span key={i} aria-hidden="true">★</span>)}{game.stars % 1 ? <span key="half" className="clubGameHalfStar" aria-hidden="true">★</span> : null}<span className="clubGameStarValue" aria-hidden="true">{number(game.stars)}/5</span></>}
-    </strong></div>
-    <div><span>{locale === "pt" ? "Orçamento inicial de transferências" : "Starting transfer budget"}</span><strong>{game.budgetEur === null ? "—" : formatCompactCurrency(game.budgetEur, locale)}</strong></div>
-    <p>{locale === "pt" ? "Estrelas do FC27 base. Orçamento de referência para nova Carreira padrão; o saldo muda durante o jogo." : "FC27 base stars. Reference budget for a new default Career; your balance changes during play."}</p>
+    </strong></div>}
+    {eaTeamId && <div><span>{locale === "pt" ? "Orçamento inicial de transferências" : "Starting transfer budget"}</span><strong>{game.budgetEur === null ? "—" : formatCompactCurrency(game.budgetEur, locale)}</strong></div>}
+    {eaTeamId && <p>{locale === "pt" ? "Estrelas do FC27 base. Orçamento de referência para nova Carreira padrão; o saldo muda durante o jogo." : "FC27 base stars. Reference budget for a new default Career; your balance changes during play."}</p>}
   </section>
 }
 
