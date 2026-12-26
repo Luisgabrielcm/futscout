@@ -49,6 +49,12 @@ a bounded visible-page poll refresh changed revisions without resetting private
 workspace state. Personalized responses and administrative routes are not CDN
 cached. Full-page ISR is deliberately not asserted by this implementation.
 
+Prepared records use bounded lossless gzip only when it reduces storage by at
+least 15%; small entries remain uncompressed. Decoding has a strict output limit.
+The integrity digest includes the exact UTC validity boundary as well as the
+payload. Storage reads normalize expiry explicitly in SQL, avoiding adapter
+timezone conversion changing an immutable manifest on resume.
+
 ## Activation gates
 
 1. Reconfirm the active commit/selection, concurrent work and restricted identities.

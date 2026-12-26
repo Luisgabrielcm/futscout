@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { gzipSync, gunzipSync } from 'node:zlib'
 import { decodePublicRead, encodePublicRead } from './publicReadCodec'
 
 export type PublicReadRevision = { token: string; namespace: string; sources: string; build: string; day: string; basis?: string }
@@ -6,18 +7,28 @@ export type PublicReadRecord = { payload: string; digest: string; validUntil: st
 export const publicReadHash = (value: string) => createHash('sha256').update(value).digest('hex')
 export function publicReadRevision(namespace: string, sources: unknown, build: string, now: Date): PublicReadRevision {
   const day = now.toISOString().slice(0, 10), serialized = encodePublicRead(sources)
-  return { namespace, sources: serialized, build, day, token: publicReadHash(encodePublicRead(['public-read-v1', namespace, serialized, build, day])) }
+  return { namespace, sources: serialized, build, day, token: publicReadHash(encodePublicRead(['public-read-v2', namespace, serialized, build, day])) }
 }
 export function publicReadRecord<T>(value: T, now: Date, deadline?: Date): PublicReadRecord {
-  const payload = encodePublicRead(value)
+  let payload = encodePublicRead(value)
+  if (Buffer.byteLength(payload)>1_800_000) throw Error('PUBLIC_READ_PAYLOAD_OVERSIZED')
+  if (Buffer.byteLength(payload)>=4096) {
+    const compressed='gzip-v1:'+gzipSync(payload,{level:3}).toString('base64')
+    if (compressed.length<payload.length*.85) payload=compressed
+  }
   const midnight = new Date(now); midnight.setUTCHours(24, 0, 0, 0)
-  return { payload, digest: publicReadHash(payload), validUntil: new Date(Math.min(midnight.getTime(), deadline?.getTime() ?? Infinity)).toISOString() }
+  const validUntil=new Date(Math.min(midnight.getTime(), deadline?.getTime() ?? Infinity)).toISOString()
+  return { payload, digest: publicReadHash(JSON.stringify([payload,validUntil])), validUntil }
 }
 export function publicReadValue<T>(record: PublicReadRecord, now: Date): { value: T } | null {
-  if (publicReadHash(record.payload) !== record.digest) throw Error('PUBLIC_READ_INTEGRITY_FAILED')
+  if (publicReadHash(JSON.stringify([record.payload,record.validUntil])) !== record.digest) throw Error('PUBLIC_READ_INTEGRITY_FAILED')
   const until = Date.parse(record.validUntil)
   if (!Number.isFinite(until)) throw Error('PUBLIC_READ_VALIDITY_INVALID')
-  return now.getTime() >= until ? null : { value: decodePublicRead<T>(record.payload) }
+  if (now.getTime()>=until) return null
+  if (Buffer.byteLength(record.payload)>1_800_000) throw Error('PUBLIC_READ_PAYLOAD_OVERSIZED')
+  const payload=record.payload.startsWith('gzip-v1:')
+    ? gunzipSync(Buffer.from(record.payload.slice(8),'base64'),{maxOutputLength:1_800_000}).toString('utf8') : record.payload
+  return {value:decodePublicRead<T>(payload)}
 }
 class UncachedProjection<T> extends Error {
   constructor(readonly value: T) { super('PUBLIC_READ_NOT_STORED') }

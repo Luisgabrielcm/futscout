@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { encodePublicRead, decodePublicRead } from '../../../lib/publicReadCodec'
-import { createPublicProjectionReader, publicReadRevision, publicReadRecord, type PublicReadRecord } from '../../../lib/publicReadProjection'
+import { createPublicProjectionReader, publicReadRevision, publicReadRecord, publicReadValue, type PublicReadRecord } from '../../../lib/publicReadProjection'
+
+test('large public records compress losslessly and integrity also binds their validity boundary',()=>{
+  const now=new Date('2026-12-25T10:00:00Z'),value={rows:Array.from({length:100},(_,id)=>({id,unknown:null,fields:'public observation '.repeat(20)}))}
+  const record=publicReadRecord(value,now)
+  assert(record.payload.startsWith('gzip-v1:'));assert(record.payload.length<encodePublicRead(value).length*.5)
+  assert.deepEqual(publicReadValue(record,now)?.value,value)
+  assert.throws(()=>publicReadValue({...record,validUntil:'2027-01-01T00:00:00.000Z'},now),/INTEGRITY/)
+  assert.throws(()=>publicReadRecord('x'.repeat(1_800_001),now),/OVERSIZED/)
+})
 
 test('projection transport preserves dates, maps, missing fields, zero and bigint without prototype injection', () => {
   const value = { date: new Date('2026-12-25'), map: new Map([[1, { zero: 0, absent: undefined, unknown: null }]]), set: new Set(['a']), n: BigInt(17) }
