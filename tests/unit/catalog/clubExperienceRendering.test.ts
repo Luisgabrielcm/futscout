@@ -56,10 +56,10 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: rich squad preserves missing/zero data and contextual destinations`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", potential: 0, marketValue: BigInt(0), club: { name: "Club", slug: "persisted-club", imageUrl: null, league: { name: "League", slug: "persisted-league" } } }))
     const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player] }))
-    assert.match(html, new RegExp(`href="/${locale}/clubes/persisted-club"`))
+    assert.match(html, new RegExp(`href="/${locale}/clubes/persisted-club\\?tab=squad`))
     assert.match(html, new RegExp(`href="/${locale}/selecoes/es\\?economicContext=GAME&amp;membershipContext=GAME"`))
-    assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd>—<\/dd>/)
+    assert.match(html, /<strong>0<\/strong>/)
+    assert.match(html, /<strong>—<\/strong>/)
     assert.equal(player.club?.slug, "persisted-club")
     assert.equal(player.leagueSlug, "persisted-league")
   })
