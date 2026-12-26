@@ -6,7 +6,7 @@ import type { CandidateMoney } from "../../lib/squadCandidatePresentation"
 import PlayerImage from "./PlayerImage"
 import styles from "./SquadCandidateCard.module.css"
 
-function Money({ money, locale }: { money: CandidateMoney | null | undefined; locale: Locale }) {
+export function SquadCandidateMoneyValue({ money, locale }: { money: CandidateMoney | null | undefined; locale: Locale }) {
   return <><strong>{money?.value ?? "—"}</strong>{money?.estimated && <small>{locale === "en" ? "Estimated" : "Estimado"}</small>}
     {money?.gameReference && <small>{locale === "en" ? "Game reference" : "Referência do jogo"}</small>}</>
 }
@@ -32,10 +32,10 @@ export default function SquadCandidateCard({ player, locale, selected, disabled,
       <span className={styles.ratings} id={`${descriptionId}-ratings`}><span><small>OVR</small><strong>{player.baseOverall ?? "—"}</strong></span><span><small>{en ? "Potential" : "Potencial"}</small><strong>{player.potential ?? "—"}</strong></span></span>
       <span className={styles.context} id={`${descriptionId}-context`}>{data?.context === "REAL" ? (en ? "Real Life · reference values" : "Vida real · valores de referência") : (en ? "GAME · reference values" : "GAME · valores de referência")}</span>
       <span className={styles.finances} id={`${descriptionId}-finances`}>
-        <span><span>{en ? "Market value" : "Valor de mercado"}</span><Money money={data?.market} locale={locale} /></span>
-        <span><span>{en ? "Weekly salary" : "Salário semanal"}</span><Money money={data?.salary} locale={locale} /></span>
+        <span><span>{en ? "Market value" : "Valor de mercado"}</span><SquadCandidateMoneyValue money={data?.market} locale={locale} /></span>
+        <span><span>{en ? "Weekly salary" : "Salário semanal"}</span><SquadCandidateMoneyValue money={data?.salary} locale={locale} /></span>
         <span className={styles.clause}><span>{en ? "Release clause" : "Cláusula de rescisão"}</span>
-          {clause?.state === "VALUE" ? <Money money={clause.money} locale={locale} /> : <strong>{clause?.state === "NONE" ? (en ? "No clause" : "Sem cláusula") : (en ? "Clause not informed" : "Cláusula não informada")}</strong>}</span>
+          {clause?.state === "VALUE" ? <SquadCandidateMoneyValue money={clause.money} locale={locale} /> : <strong>{clause?.state === "NONE" ? (en ? "No clause" : "Sem cláusula") : (en ? "Clause not informed" : "Cláusula não informada")}</strong>}</span>
       </span>
       <span className={styles.selection}>{selected ? (en ? "✓ Selected" : "✓ Selecionado") : (en ? "Select candidate" : "Selecionar candidato")}</span>
     </button>

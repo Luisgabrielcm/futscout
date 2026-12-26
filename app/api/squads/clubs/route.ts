@@ -17,9 +17,13 @@ export async function GET(request: Request) {
       const club = await getClubBySlug(slug, context)
       if (!club) return null
       const roster = await getClubRoster(club.id, query.get("locale") === "en" ? "en" : "pt", context)
+      const setup = context === "GAME" ? nativeClubSquadSetup(roster, selectedEaCatalog()) : null
       return { club: { slug: club.slug, name: club.name }, players: roster.map(player => player.slug), total: roster.length, expected: club._count.players,
         candidates: roster.map(player => ({ slug: player.slug, position: player.position, secondaryPosition: player.secondaryPosition, secondaryPositions: player.secondaryPositions, baseOverall: player.officialOverall })),
-        setup: context === "GAME" ? nativeClubSquadSetup(roster, selectedEaCatalog()) : null }
+        // Keep only the version needed by the current-lineup proof. Internal
+        // source digests and native club identifiers stay on the server.
+        setup: setup ? { formation: setup.formation, lineup: setup.lineup,
+          source: { kind: setup.source.kind, ...(setup.source.version ? {version:setup.source.version} : {}) } } : null }
     })
     if (!result) return new Response(null, { status: 404 })
     if (result.total !== result.expected) return Response.json({ code: "ROSTER_INCOMPLETE" }, { status: 409, headers })
