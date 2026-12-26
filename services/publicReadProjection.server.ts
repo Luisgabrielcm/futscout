@@ -14,6 +14,8 @@ const scopes = new AsyncLocalStorage<PublicReadRevision>()
 const entries = new AsyncLocalStorage<PublicReadRevision>()
 const health = new AsyncLocalStorage<{ healthy: boolean }>()
 const validity = new AsyncLocalStorage<{ until: number }>()
+/** Reuse authentication certificates only inside a source-bookended public read. */
+export function publicRootProofScope() { return Boolean(scopes.getStore()||compilation.getStore()) }
 function observeExpiry(date: Date) {
   const state=validity.getStore(),until=date.getTime()
   if(state&&Number.isFinite(until))state.until=Math.min(state.until,until)

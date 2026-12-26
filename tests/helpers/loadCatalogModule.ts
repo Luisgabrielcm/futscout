@@ -161,6 +161,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/publicReadProjection.server')) return {
       projectPublicRead: async (_kind: string, _args: unknown, read: () => Promise<unknown>) => read(),
       publicReadVersion: async () => null,
+      publicRootProofScope: () => false,
       publicReadTemporalDeadline: () => undefined,
       markPublicReadUncacheable: () => {},
     }

@@ -23,6 +23,14 @@ reuse until registration; unknown tables are global dependencies. Only reviewed
 Player/statistic changes are scoped. Signed membership roots are global even
 when their tables contain player IDs. Identity/visibility changes are global.
 
+Authenticated membership roots are verified in full once per committed public
+generation. Only the verified root hash is cached as a certificate, never the
+provider payload or private evidence. Within a source-bookended public reader,
+later requests still check the requested selection, payload, snapshot and live
+club identity. A change to any signed member invalidates the certificate, even
+if that player was not requested. Standalone, custom-environment and
+transaction-owned verification retains the original complete-root checks.
+
 ## Preparation and delivery
 
 `publicReadPlan` paginates public identities, including historical players.

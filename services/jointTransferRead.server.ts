@@ -1,4 +1,5 @@
 import "server-only"
+import { projectPublicRead, publicRootProofScope } from './publicReadProjection.server'
 import { prisma } from "../lib/prisma"
 import { canonicalJson } from "../lib/clubContexts"
 import { jointHash, jointReadConfiguration, jointReadManifest, jointTransferViews, validateJointTransferPayload, verifyJointReadIndex,
@@ -45,25 +46,41 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
   let cached: Map<string, JointSelection> | undefined
   if (config.source === "DATABASE_INDEX") {
     // One bounded metadata query authenticates the entire selection set. No JSON payload column is loaded here.
+    const readHeaders=async(wanted: string[])=>{
     const headers = await db.playerClubContextSelection.findMany({ where: {
-      eaPlayerId: { in: configuredIds }, player: { eaImportVisibility: "PUBLIC" },
+      eaPlayerId: { in: wanted }, player: { eaImportVisibility: "PUBLIC" },
     }, select: { eaPlayerId: true, revisionId: true, version: true, decisionReference: true,
       revision: { select: { eaPlayerId: true, contentHash: true, rosterReferenceId: true,
         rosterReference: { select: { id: true, contentHash: true } } } } } })
     const byId = new Map(headers.map(r => [r.eaPlayerId, r]))
-    if (headers.length !== configuredIds.length || byId.size !== headers.length || headers.some(r =>
+    if (headers.length !== wanted.length || byId.size !== headers.length || headers.some(r =>
       r.revision.eaPlayerId !== r.eaPlayerId || r.revision.rosterReferenceId !== r.revision.rosterReference.id)) throw new Error("JOINT_APPROVED_INDEX_SELECTIONS_CHANGED")
-    const entries = configuredIds.map(eaId => {
+    return wanted.map(eaId => {
       const r = byId.get(eaId)
       if (!r) throw new Error("JOINT_APPROVED_INDEX_SELECTIONS_CHANGED")
       return { eaId, selectionVersion: r.version, revisionId: r.revisionId, decisionReference: r.decisionReference,
         payloadHash: r.revision.contentHash, snapshotId: r.revision.rosterReferenceId, snapshotHash: r.revision.rosterReference.contentHash }
     })
-    const index = { version: 2 as const, policyHash: realGamePolicyHash, entries }
-    const authenticatedHash = config.transitionHashes ? jointHash(index) : config.manifestHash
-    if (config.transitionHashes && ![config.manifestHash, ...config.transitionHashes].includes(authenticatedHash))
-      throw new Error("JOINT_APPROVED_INDEX_CHANGED")
-    verifyJointReadIndex(index, configuredIds, authenticatedHash)
+    }
+    let entries: JointReadIndexEntry[]|undefined
+    const verifyRoot=async()=>{
+      entries=await readHeaders(configuredIds)
+      const index={version:2 as const,policyHash:realGamePolicyHash,entries}
+      const authenticatedHash=config.transitionHashes?jointHash(index):config.manifestHash
+      if(config.transitionHashes&&![config.manifestHash,...config.transitionHashes].includes(authenticatedHash))throw Error('JOINT_APPROVED_INDEX_CHANGED')
+      verifyJointReadIndex(index,configuredIds,authenticatedHash)
+      return {authenticatedHash}
+    }
+    // The certificate contains no provider payload or private evidence. Its key
+    // includes the complete committed source generation; signed membership tables
+    // are global dependencies, including changes to unrequested players. Strict
+    // and transaction-owned readers always authenticate the whole root directly.
+    const proof=db===prisma&&env===process.env&&publicRootProofScope()
+      ? await projectPublicRead('membership:root-proof',[config.manifestHash,jointHash(configuredIds),config.transitionHashes??[]],verifyRoot)
+      : await verifyRoot()
+    const authenticatedHash=proof.authenticatedHash
+    if(![config.manifestHash,...config.transitionHashes??[]].includes(authenticatedHash))throw Error('JOINT_APPROVED_INDEX_CHANGED')
+    entries??=await readHeaders(configuredIds.filter(id=>!requested||requested.has(id)))
     cacheKey = `${authenticatedHash}:${asOf}`
     indexEntries = new Map(entries.map(e => [e.eaId, e]))
     cached = indexBodies.get(db)?.get(cacheKey!)
