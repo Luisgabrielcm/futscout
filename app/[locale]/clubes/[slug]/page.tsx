@@ -62,7 +62,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
         <p>{club._count.players} {t(locale, "jogadores cadastrados")}</p>
       </div>
     </header>
-    {overview && <ClubRatingPanel locale={locale} rating={overview[1].get(club.id)!} />}
+    {overview && <ClubRatingPanel locale={locale} rating={overview[1].get(club.id)!} eaTeamId={context === "REAL" ? null : club.externalId} />}
     <nav className="clubTabs" aria-label={t(locale, "Clubes")}>{CLUB_TABS.map(value => <Link key={value}
       prefetch={false} aria-current={tab === value ? "page" : undefined} href={`${path}?tab=${value}${contextSuffix}`}>{clubText(locale, value)}{value !== "overview" && value !== "squad" && value !== "standings" && value !== "fixtures" && value !== 'trophies' && <span className="tabUpcoming" aria-hidden="true">·</span>}</Link>)}</nav>
     {overview && <ClubPitch locale={locale} players={overview[0]} officialLineup={officialLineup} squadHref={`${path}?tab=squad${contextSuffix}`} information={<section className="clubInfoPanel">

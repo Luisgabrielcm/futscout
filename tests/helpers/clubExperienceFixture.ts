@@ -3,6 +3,7 @@ import * as assets from "../../lib/visualAssets"
 import * as flags from "../../lib/countryFlags"
 import * as officialText from "../../lib/i18n/officialLineup"
 import * as currency from "../../utils/formatCurrency"
+import * as gameClubData from "../../lib/fc27ClubGameData"
 const { formatCurrency } = currency
 import { loadCatalogModule } from "./loadCatalogModule"
 
@@ -18,6 +19,7 @@ export const { default: Card } = loadCatalogModule<typeof import("../../app/comp
   "../../utils/formatCurrency": currency,
 })
 export const clubComponents = loadCatalogModule<typeof import("../../app/components/ClubExperience")>("app/components/ClubExperience.tsx", {
-  "./PlayerImage": Image, "./PlayerCard": Card, "./CountryFlag": Flag, "../../utils/formatCurrency": { formatCurrency },
+  "./PlayerImage": Image, "./PlayerCard": Card, "./CountryFlag": Flag, "../../utils/formatCurrency": currency,
+  "../../lib/fc27ClubGameData": gameClubData,
   "./OfficialLineupPanel": officialComponents,
 })

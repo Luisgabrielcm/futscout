@@ -4092,6 +4092,9 @@ a[href] { text-decoration: none; cursor: pointer; }
 .clubRatingPanel > div { gap: 4px; }
 .clubRatingPanel > div > span { color: var(--gray); font-size: 11px; }
 .clubRatingPanel strong { font-size: 28px; }
+.clubRatingPanel .clubGameStars { color: #eacb72; white-space: nowrap; }
+.clubGameHalfStar { display: inline-block; width: .55em; overflow: hidden; vertical-align: bottom; }
+.clubRatingPanel .clubGameStarValue { margin-left: 8px; color: var(--gray); font-size: 14px; font-weight: 600; }
 .clubRatingPanel > p { flex-basis: auto; margin-left: auto; }
 .ratingMethod { width: 100%; font-size: 12px; color: var(--gray); border-top: 1px solid var(--border); padding-top: 10px; }
 .ratingMethod summary { cursor: pointer; width: fit-content; color: var(--beige-light); }
