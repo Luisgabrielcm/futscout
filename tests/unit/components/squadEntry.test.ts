@@ -77,3 +77,13 @@ test('editor keeps the full-width labelled search and only exposes club import i
   const creating=fixture('context=GAME&squad=saved-team&create=club').html()
   assert.match(creating,/Shared club search/)
 })
+
+for(const locale of ['en','pt'] as const)test(`${locale}: editor shows one clear squad menu without losing actions`,()=>{
+  const html=renderToStaticMarkup(cloneElement(fixture('context=GAME&squad=saved-team').tree,{locale}))
+  assert.match(html,locale==='en'?/Current squad/:/Elenco atual/)
+  assert.match(html,locale==='en'?/Create squad/:/Criar elenco/)
+  assert.match(html,locale==='en'?/Manage/:/Gerenciar/)
+  assert.match(html,/href="#squad-editor"/)
+  for(const action of (locale==='en'?['Rename','Duplicate squad','Create empty squad','Delete squad']:['Renomear','Duplicar elenco','Criar elenco vazio','Excluir elenco'])) assert.ok(html.includes(action),action)
+  assert.doesNotMatch(html,/More options|Mais opções|Create squad from a club|Criar elenco de um clube/)
+})
