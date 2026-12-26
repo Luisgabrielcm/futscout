@@ -2,6 +2,9 @@ import type { Locale } from '../../lib/i18n';
 import { clubSchedule, competitionView } from '../../lib/clubMultiCompetition';
 import type { VerifiedClubCompetition } from '../../lib/clubRealSeason';
 import { ClubStandings } from './ClubRealCompetition';
+import ClubBadge from './ClubBadge';
+import LeagueLogo from './LeagueLogo';
+import type { ClubMatch } from '../../lib/clubMultiCompetition';
 import styles from './ClubRealCompetition.module.css';
 const text = { pt: { choose: 'Competição', show: 'Mostrar', empty: 'Dados desta competição ainda não disponíveis.', edition: 'Edição', updated: 'Última atualização', all: 'Todas as competições confirmadas', phase: 'Fase / rodada', date: 'Data', opponent: 'Adversário', venue: 'Mando', score: 'Placar', status: 'Status', home: 'Casa', away: 'Fora', live: 'Jogo em andamento', next: 'Próximo confronto conhecido', last: 'Última fase registrada', sources: 'Atualização por competição' }, en: { choose: 'Competition', show: 'Show', empty: 'Data for this competition is not available yet.', edition: 'Edition', updated: 'Last updated', all: 'All confirmed competitions', phase: 'Stage / matchday', date: 'Date', opponent: 'Opponent', venue: 'Venue', score: 'Score', status: 'Status', home: 'Home', away: 'Away', live: 'Match in progress', next: 'Next known fixture', last: 'Last reported stage', sources: 'Updates by competition' } };
 const statuses: Record<string, [
@@ -29,9 +32,57 @@ export function ClubSelectedCompetition({ locale, competition, teamId }: {
 }) { const c = text[locale]; if (!competition)
     return <p className="playersEmpty">{c.empty}</p>; const view = competitionView(competition, clubSchedule(teamId, [competition])); if (view.kind === 'STANDINGS')
     return <>{competition.final && <p className={styles.source}>{locale === 'pt' ? 'Classificação final' : 'Final standings'} · {competition.edition} · {c.updated}: {stamp(competition.standingsFetchedAt ?? competition.fetchedAt, locale)}</p>}<ClubStandings locale={locale} teamId={teamId} crestByTeamId={competition.standingsCrests} data={{ season: competition.season, edition: competition.edition, providerLeagueId: competition.providerLeagueId, fetchedAt: competition.standingsFetchedAt ?? competition.fetchedAt, groups: [...view.groups] }}/></>; return <div data-domain="real" data-competition={competition.providerLeagueId} className={styles.root}><p className={styles.source}>{competition.name} · {c.edition}: {competition.edition} · {c.updated}: {stamp(competition.fetchedAt, locale)}</p>{view.kind === 'CUP_STAGE' ? <div className={styles.stage}><strong>{view.stage.kind === 'IN_PROGRESS' ? c.live : view.stage.kind === 'NEXT_REPORTED' ? c.next : c.last}</strong><p>{competitionRound(view.stage.label, locale)}</p></div> : <p className="playersEmpty">{c.empty}</p>}</div>; }
+const finishedStatuses = new Set(['FT', 'AET', 'PEN', 'AWD', 'WO', 'CANC', 'ABD']);
+function CalendarTable({ locale, matches, competitions, teamId, label }: {
+    locale: Locale; matches: ClubMatch[]; competitions: VerifiedClubCompetition[]; teamId: number; label: string;
+}) {
+    const c = text[locale];
+    const byId = new Map(competitions.map(competition => [competition.providerLeagueId, competition]));
+    return <div className={styles.scroll} role="region" aria-label={label} tabIndex={0}><table className={styles.table}>
+        <thead><tr>{[c.choose, c.phase, c.date, locale === 'pt' ? 'Confronto' : 'Fixture', c.venue, c.score, c.status].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
+        <tbody>{matches.map(row => {
+            const competition = byId.get(row.competitionId);
+            const crests = competition?.standingsCrests;
+            const official = 'sourceDate' in row;
+            const zone = official ? 'Europe/Madrid' : 'UTC';
+            const complete = finishedStatuses.has(row.status);
+            return <tr key={row.id} data-fixture-id={row.id} data-competition={row.competitionId}>
+                <th scope="row"><span className={styles.fixtureIdentity}><LeagueLogo locale={locale} name={row.competitionName} asset={competition?.competitionAsset} size="small" />{row.competitionName}</span></th>
+                <td>{competitionRound(row.round, locale)}</td>
+                <td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })} {official ? (locale === 'pt' ? 'Espanha' : 'Spain') : 'UTC'}</time></td>
+                <td><span className={styles.fixtureTeams}>
+                    <span className={styles.fixtureTeam} data-own={row.homeId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.home} asset={crests?.[row.homeId]} size="small" />{row.home}</span>
+                    <span className={styles.fixtureSeparator} aria-hidden="true">×</span>
+                    <span className={styles.fixtureTeam} data-own={row.awayId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.away} asset={crests?.[row.awayId]} size="small" />{row.away}</span>
+                </span></td>
+                <td>{row.isHome ? c.home : c.away}</td>
+                <td>{['PST', 'CANC', 'ABD', 'TBD', 'NS'].includes(row.status) || row.homeGoals === null || row.awayGoals === null ? '—' : `${row.homeGoals}–${row.awayGoals}`}</td>
+                <td><span className={styles.fixtureStatus} data-complete={complete ? 'true' : undefined}>{statuses[row.status]?.[locale === 'pt' ? 0 : 1] ?? '—'}</span></td>
+            </tr>;
+        })}</tbody>
+    </table></div>;
+}
 export function ClubAggregateCalendar({ locale, competitions, teamId }: {
     locale: Locale;
     competitions: VerifiedClubCompetition[];
     teamId: number;
-}) { const c = text[locale]; if (!competitions.length)
-    return <p className="playersEmpty">{c.empty}</p>; const active = competitions.filter(competition => !competition.final); const matches = clubSchedule(teamId, active); if (!matches.length && competitions.some(competition => competition.final)) return <p className="playersEmpty">{locale === 'pt' ? 'Próximos jogos ainda não divulgados' : 'Upcoming fixtures have not been announced yet'}</p>; return <div data-domain="real" data-calendar="multi" className={styles.root}><p className={styles.source}>{c.all} · {c.updated}: {stamp(new Date(Math.max(...active.map(x=>(x.fixturesFetchedAt??x.fetchedAt).getTime()))),locale)}</p><details className={styles.source}><summary>{c.sources}</summary><ul>{active.map(x => <li key={x.providerLeagueId}>{x.name} · {x.edition} · {c.updated}: {stamp(x.fixturesFetchedAt??x.fetchedAt, locale)}</li>)}</ul></details><div className={styles.scroll} role="region" aria-label={c.all} tabIndex={0}><table className={styles.table}><thead><tr>{[c.choose, c.phase, c.date, c.opponent, c.venue, c.score, c.status].map(t => <th key={t} scope="col">{t}</th>)}</tr></thead><tbody>{matches.map(row => { const official = 'sourceDate' in row, zone = official ? 'Europe/Madrid' : 'UTC'; return <tr key={row.id} data-fixture-id={row.id} data-competition={row.competitionId}><th scope="row">{row.competitionName}</th><td>{competitionRound(row.round, locale)}</td><td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })} {official ? (locale === 'pt' ? 'Espanha' : 'Spain') : 'UTC'}</time></td><td>{row.opponent}</td><td>{row.isHome ? c.home : c.away}</td><td>{['NS', 'TBD', 'PST', 'CANC', 'ABD'].includes(row.status) || row.homeGoals === null || row.awayGoals === null ? '—' : row.isHome ? `${row.homeGoals}–${row.awayGoals}` : `${row.awayGoals}–${row.homeGoals}`}</td><td>{statuses[row.status]?.[locale === 'pt' ? 0 : 1] ?? '—'}</td></tr>; })}</tbody></table></div></div>; }
+}) {
+    const c = text[locale];
+    if (!competitions.length) return <p className="playersEmpty">{c.empty}</p>;
+    const matches = clubSchedule(teamId, competitions.map(competition => competition.final
+        ? { ...competition, fixtures: competition.fixtures.filter(row => finishedStatuses.has(row.status)) }
+        : competition));
+    const pending = matches.filter(row => !finishedStatuses.has(row.status));
+    const history = matches.filter(row => finishedStatuses.has(row.status));
+    const upcomingLabel = locale === 'pt' ? 'Próximos jogos e partidas pendentes' : 'Upcoming and pending fixtures';
+    const historyLabel = locale === 'pt' ? 'Resultados anteriores e partidas canceladas' : 'Previous results and cancelled fixtures';
+    return <div data-domain="real" data-calendar="multi" className={styles.root}>
+        {pending.length
+            ? <CalendarTable locale={locale} matches={pending} competitions={competitions} teamId={teamId} label={upcomingLabel} />
+            : <p className="playersEmpty">{locale === 'pt' ? 'Próximos jogos ainda não divulgados' : 'Upcoming fixtures have not been announced yet'}</p>}
+        {history.length > 0 && <details className={styles.history}>
+            <summary>{historyLabel} ({history.length})</summary>
+            <CalendarTable locale={locale} matches={history} competitions={competitions} teamId={teamId} label={historyLabel} />
+        </details>}
+    </div>;
+}
