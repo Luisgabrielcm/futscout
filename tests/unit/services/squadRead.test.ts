@@ -19,6 +19,7 @@ test("complete squads use bounded central readers with at most two concurrent ba
       calls.push({ count: slugs.length, context }); running++; peak = Math.max(peak, running)
       await new Promise(resolve => setTimeout(resolve, 2)); running--
       return slugs.map(slug => ({ id: slug, slug, name: slug, position: "GOL", baseOverall: 65, potential: 72, age: 20, club: "Club", marketValue: 500_000, marketCurrency: "EUR",
+        fcIq:{status:"SPECIALIZED",roles:[{code:1,position:"GOL",name:"Goleiro",familiarity:"+",rosterVersion:"private-version",evidence:"NATIVE_ROSTER_CODE"}],unresolved:[999]},
         careerEconomicCells: { salary: { value: "US$ 2.200/semana", source: "EA" } },
         individualAttributes: { unnecessary: 99 } } as unknown as SelectedPlayer))
     } },
@@ -29,7 +30,14 @@ test("complete squads use bounded central readers with at most two concurrent ba
   assert.equal(peak, 2)
   assert(calls.every(call => call.count <= 24 && call.context === "REAL"))
   assert.deepEqual(rows[0].weeklyWage, { amount: 2200, currency: "USD" })
+  assert.equal(rows[0].candidatePresentation?.salary?.value, "US$ 2,2K")
+  assert.equal(rows[0].candidatePresentation?.market?.value, "€ 500K")
+  assert.equal(rows[0].candidatePresentation?.clause.state, "UNKNOWN")
+  assert(!JSON.stringify(rows[0].candidatePresentation).includes('"source"'))
   assert(!("individualAttributes" in rows[0]))
+  assert.equal(rows[0].fcIq?.unresolvedCount,1)
+  assert(!JSON.stringify(rows[0]).includes('private-version'))
+  assert(!JSON.stringify(rows[0]).includes('NATIVE_ROSTER_CODE'))
 })
 
 test("squad APIs reject malformed reads and never expose a write operation", async () => {
@@ -56,12 +64,21 @@ test("position discovery respects context, stays bounded and projects only publi
     "../../../../lib/playerCatalogParams":catalogParams,
     "../../../../services/playerService":{getPlayers:async(params:catalogParams.GetPlayersParams,options:{publicSearch:boolean;locale:string})=>{
       reads++;assert.equal(params.membershipContext,"REAL");assert.equal(params.economicContext,"REAL");assert.equal(params.position,"LD");assert.equal(params.clubState,"FREE_AGENT");assert.equal(params.pageSize,12);assert.equal(options.publicSearch,true)
-      return {players:[{id:"one",slug:"one",position:"MC",secondaryPositions:["LD"],baseOverall:70,privateNotes:"hidden",individualAttributes:{hidden:99}}],page:1,totalPages:2}
+      return {players:[{id:"one",slug:"one",position:"MC",secondaryPositions:["LD"],baseOverall:70,potential:82,club:{name:"Club"},marketValue:1_500_000,
+        careerEconomicCells:{salary:{value:"€ 5.000/semana",source:"Estimado · private method",sourceUrl:"private"},contract:null,clause:{value:"Sem cláusula",source:"private receipt"}},
+        privateNotes:"hidden",individualAttributes:{hidden:99}}],page:1,totalPages:2}
     }},
   },{Response,URL})
   assert.equal((await route.GET(new Request("https://futscout.invalid/api/squads/search?position=INVALID&locale=pt"))).status,400);assert.equal(reads,0)
   const response=await route.GET(new Request("https://futscout.invalid/api/squads/search?position=LD&locale=pt&free=1&context=REAL"))
   assert.equal(response.status,200);const result=await response.json();assert.equal(result.totalPages,2);assert.deepEqual(result.players[0].secondaryPositions,["LD"]);assert(!("privateNotes" in result.players[0]));assert(!("individualAttributes" in result.players[0]));assert.equal(route.POST,undefined)
+  assert.equal(reads,1)
+  assert.equal(result.players[0].potential,82)
+  assert.equal(result.players[0].candidatePresentation.context,"REAL")
+  assert.equal(result.players[0].candidatePresentation.salary.value,"€ 5K")
+  assert.equal(result.players[0].candidatePresentation.salary.estimated,true)
+  assert.equal(result.players[0].candidatePresentation.clause.state,"NONE")
+  assert(!JSON.stringify(result).includes("private"))
 })
 
 test("discovery reuses validated catalogue filters, permits broadening position and rejects invalid context", async () => {

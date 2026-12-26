@@ -6,10 +6,12 @@ export type SquadCurrency = typeof SQUAD_CURRENCIES[number]
 export type SquadMoney = { amount: number; currency: SquadCurrency }
 export const SQUAD_PLAN_KINDS = ["KEEP", "BUY", "SELL", "LOAN_IN", "LOAN_OUT"] as const
 export type SquadPlan = { kind: typeof SQUAD_PLAN_KINDS[number]; fee: SquadMoney | null; wage: SquadMoney | null; loanMonths?: number }
-export type SquadMember = Pick<SelectedPlayer, "id" | "slug" | "name" | "position" | "secondaryPosition" | "secondaryPositions" | "baseOverall" | "potential" | "age" | "image" | "club" | "fcIq" | "eaAvailability"> & {
+export type SquadMember = Pick<SelectedPlayer, "id" | "slug" | "name" | "position" | "secondaryPosition" | "secondaryPositions" | "baseOverall" | "potential" | "age" | "image" | "club" | "eaAvailability"> & {
+  fcIq?: import("./squadFcIq").SquadFcIq
   market: SquadMoney | null
   weeklyWage: SquadMoney | null
   loanSalaryUnknown?: true
+  candidatePresentation?: import("./squadCandidatePresentation").SquadCandidatePresentation
 }
 
 export function parseSquadMoney(value: unknown): SquadMoney | null {

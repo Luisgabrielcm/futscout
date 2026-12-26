@@ -49,7 +49,7 @@ function harness() {
   const dependencies: Record<string, unknown> = {
     react, "react/jsx-runtime": jsxRuntime, "next/link": "a", "../../lib/i18n/presentation": { displayPosition: (value: string) => value },
     "../../lib/connectedNavigation": { playerProfileHref: (_locale: string, slug: string) => "/player/" + slug },
-    "../../lib/playerCatalogParams": { PLAYER_SEARCH_POSITIONS }, "./SquadRosterCard": "candidate",
+    "../../lib/playerCatalogParams": { PLAYER_SEARCH_POSITIONS }, "./SquadCandidateCard": "candidate",
     "./SquadPositionPicker.module.css": {},
   }
   runInNewContext(code, { module: compiledModule, exports: compiledModule.exports, AbortController, URLSearchParams,
@@ -124,4 +124,19 @@ test("candidate selection is staged until the single named confirmation is used"
   assert.match(h.content(), /Selected: roster/)
   h.click("Assign roster")
   assert.deepEqual(h.selected, ["roster"])
+})
+
+test("refresh and failure retain valid candidate cards while preventing stale assignment", async () => {
+  const h=harness()
+  h.render();h.click("Search catalogue");h.render()
+  await h.succeed(0,[member("valid")]);h.render()
+  h.input("updated");h.render();h.submit();h.render()
+  assert.equal((h.candidates()[0].props!.player as SquadMember).slug,"valid")
+  assert.equal(h.candidates()[0].props!.disabled,true)
+  assert.match(h.content(),/Loading players/)
+  await h.fail(1);h.render()
+  assert.equal((h.candidates()[0].props!.player as SquadMember).slug,"valid")
+  assert.equal(h.candidates()[0].props!.disabled,true)
+  assert.match(h.content(),/Could not search/)
+  assert.deepEqual(h.selected,[])
 })
