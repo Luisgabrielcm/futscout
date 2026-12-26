@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
-const [input, htmlPath, teamsPath, output] = process.argv.slice(2)
-assert(input && htmlPath && teamsPath && output, 'expected base JSON, frozen HTML, teams export, output')
+const [input, htmlPath, teamsPath, output, legacyPath, originalBudgetPath] = process.argv.slice(2)
+assert(input && htmlPath && teamsPath && output && legacyPath && originalBudgetPath,
+  'expected base JSON, Polish HTML, teams export, output, legacy identity, Original Career HTML')
 const sha = value => createHash('sha256').update(value).digest('hex')
 const htmlBytes = readFileSync(htmlPath), teamsBytes = readFileSync(teamsPath)
 const htmlSha256 = '910c7d6d9f45e995392528c01ecb87b7ff2ffa2f5012d55268c7c7bdafc6f8ca'
@@ -47,5 +48,33 @@ for (const item of [
       precision: 'ONE_DECIMAL_MILLIONS',
     },
   }
+}
+const legacyBytes = readFileSync(legacyPath), originalBytes = readFileSync(originalBudgetPath)
+assert.equal(sha(legacyBytes), '6294ccae56409e1483a2d0eaf4dcf9bc6336e9d2bb1bbf1c7c63fe05858d21c0')
+assert.equal(sha(originalBytes), 'b2cc69975599fb071953398dd44f50996fd0413ca5070856c0ba9ebc85e8a48d')
+const identity = JSON.parse(legacyBytes)
+assert.equal(identity.oldDbSha256, '8f18196a8204ae1af39b4a8f00db1a90d6d165847cb4bcc771caf6e3cdf95fdc')
+assert.deepEqual(identity.old, [{ teamid: 113301, teamname: 'Hyderabad FC', gender: 0 }])
+assert.deepEqual(identity.current, [{ teamid: 113301, teamname: 'SC Delhi', gender: 0 }])
+assert(identity.oldLeagueLinks.some(row => row.leagueid === 2149))
+assert.equal(teams.find(row => row.teamid === 113301)?.teamname, 'SC Delhi')
+const original = originalBytes.toString('utf8').replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '')
+assert.match(original, /Manager Original Career/)
+const delhiRows = [...original.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+  .filter(row => /Hyderabad/.test(row[1]) && /fc27-budget/.test(row[1]))
+assert.equal(delhiRows.length, 1)
+assert.match(delhiRows[0][1], /data-eur-current="€0,68M"/)
+assert.equal(data.clubs['113301'][1], null)
+data.clubs['113301'][1] = {
+  budgetEur: 680000, sourceName: 'Hyderabad', match: 'REVIEWED_ALIAS',
+  evidence: {
+    eaTeamId: 113301, eaName: 'SC Delhi', gender: 0, eaLeagueId: 2149,
+    previousEaName: 'Hyderabad FC', previousEaEdition: 'FC26',
+    identitySha256: sha(legacyBytes), previousEaDatabaseSha256: identity.oldDbSha256,
+    sourceUrl: 'https://fifauteam.com/transfer-budget-list-fc-27-career-mode/',
+    htmlSha256: sha(originalBytes), rawEur: '€0,68M', observedAt: '2026-12-26',
+    context: 'NEW_MANAGER_ORIGINAL_DEFAULT', precision: 'TWO_DECIMALS_MILLIONS',
+    identityUrl: 'https://www.indiansuperleague.com/news/super-sunday-double-header-jamshedpur-bengaluru-play-hosts-to-mohammedan-sporting-and-sc-delhi',
+  },
 }
 writeFileSync(output, JSON.stringify(data))
