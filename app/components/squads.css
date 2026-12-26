@@ -226,15 +226,30 @@
 .squadRename form label { font-size: 13px; }
 .squadRename form input { width: 100%; }
 .squadRename form button { justify-self: start; }
-.squadPlayerSearch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.squadPlayerSearch label { font-size: 13px; }
-.squadPlayerSearch input { width: 100%; box-sizing: border-box; }
-.squadPlayerSearch small { color: var(--gray); }
-.squadPlayerSearch button { justify-self: start; }
-.squadSearchSecondary { margin-top: 18px; }
+.squadSearchBar { max-width: 900px; margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.squadPlayerSearch { display: grid; gap: 8px; }
+.squadPlayerSearch label { font-size: 16px; font-weight: 600; }
+.squadSearchControls { display: flex; gap: 10px; }
+.squadSearchControls input { flex: 1; width: 100%; box-sizing: border-box; }
+.squadSearchControls button { flex: none; }
+.squadSearchAlternatives { margin-top: 8px; }
+.squadSearchAlternatives .scoutInlineForm { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 8px; }
+.squadBuilderGrid { grid-template-columns: minmax(0, 1fr); }
+.squadPicker { max-width: 900px; }
+.squadSelectedHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+.squadSelectedHeader > h3, .squadSelectedIdentity h3 { margin: 0 0 4px; }
+.squadSelectedIdentity { flex: 1 1 220px; min-width: 0; }
+.squadSelectedControls { display: flex; flex-wrap: wrap; gap: 10px; }
+.squadSelectedControls .squadBackToSearch { margin: 0; }
+.squadPlayerOptions, .squadPlayerTactics { border-top: 1px solid var(--border); }
+.squadPlayerOptions .scoutInlineForm { display: flex; flex-wrap: wrap; }
+.squadPlayerTactics .squadRoleControls { max-width: 520px; }
 @media (max-width: 600px) {
   .squadHeader { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .squadHeader > label { grid-column: 1 / -1; }
   .squadHeader > button, .squadHeader > .squadManage, .squadHeader > .squadManage > summary { width: 100%; }
-  .squadPlayerSearch button { justify-self: stretch; }
+  .squadSearchControls { flex-direction: column; }
+  .squadSearchControls button { width: 100%; }
+  .squadSelectedControls { width: 100%; flex-direction: column; }
+  .squadSelectedControls > button { width: 100%; }
 }
