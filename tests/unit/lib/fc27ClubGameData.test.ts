@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createHash } from 'node:crypto'
 import snapshot from '../../../lib/data/fc27ClubGameData.json'
 import leagues from '../../../lib/fc27CareerLeagues1202.json'
 import { fc27ClubGameData } from '../../../lib/fc27ClubGameData'
@@ -12,7 +13,18 @@ test('native FC27 base boundaries cover the entire overall scale without overlap
   const ids = new Set(leagues.flatMap(league => league.clubEaIds))
   assert.equal(ids.size, 611)
   assert.equal([...ids].filter(id => fc27ClubGameData(id).stars !== null).length, 611)
-  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 599)
+  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 600)
+})
+
+test('the supplemental evidence changes only the empty Rapid budget', () => {
+  const original = structuredClone(snapshot)
+  const clubs: Record<string, unknown[]> = original.clubs
+  clubs['310'][1] = null
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
+    'ddfb2e0cbcde2d5f419e2a8d346ec40605472d090bc7bd27b28a6da85633fa58')
+  const evidence = (snapshot.clubs['310'][1] as { evidence: { eaTeamId: number; htmlSha256: string } }).evidence
+  assert.equal(evidence.eaTeamId, 310)
+  assert.equal(evidence.htmlSha256, 'b2cc69975599fb071953398dd44f50996fd0413ca5070856c0ba9ebc85e8a48d')
 })
 
 test('star bands and reference budgets use EA team IDs, not names or club worth', () => {
@@ -21,6 +33,8 @@ test('star bands and reference budgets use EA team IDs, not names or club worth'
   assert.deepEqual(fc27ClubGameData('171'), { stars: 2.5, budgetEur: 7_470_000 })
   assert.deepEqual(fc27ClubGameData('132681'), { stars: 0.5, budgetEur: null })
   assert.deepEqual(fc27ClubGameData('131461'), { stars: 0.5, budgetEur: null })
+  assert.equal(fc27ClubGameData('310').budgetEur, 3_820_000)
+  assert.equal(fc27ClubGameData('113301').budgetEur, null)
   for (const id of ['Borussia Dortmund', '00022', '999999', '', null]) {
     assert.deepEqual(fc27ClubGameData(id), { stars: null, budgetEur: null })
   }
