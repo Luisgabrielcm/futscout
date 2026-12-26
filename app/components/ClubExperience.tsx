@@ -17,7 +17,6 @@ export function ClubRatingPanel({ locale, rating }: { locale: Locale; rating: Cl
   const number = (value: number | null) => value === null ? "—" : value.toLocaleString(localeTags[locale], { maximumFractionDigits: 1, minimumFractionDigits: 1 })
   return <section className="clubRatingPanel" aria-label={clubText(locale, "rating")}>
     <div><span>{clubText(locale, "rating")}</span><strong>{number(rating.overall)}</strong></div>
-    <div><span>{clubText(locale, "goalkeeper")}</span><strong>{number(rating.goalkeeper)}</strong></div>
   </section>
 }
 

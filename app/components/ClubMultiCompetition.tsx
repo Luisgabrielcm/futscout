@@ -6,7 +6,7 @@ import ClubBadge from './ClubBadge';
 import LeagueLogo from './LeagueLogo';
 import type { ClubMatch } from '../../lib/clubMultiCompetition';
 import styles from './ClubRealCompetition.module.css';
-const text = { pt: { choose: 'Competição', show: 'Mostrar', empty: 'Dados desta competição ainda não disponíveis.', edition: 'Edição', updated: 'Última atualização', all: 'Todas as competições confirmadas', phase: 'Fase / rodada', date: 'Data', opponent: 'Adversário', venue: 'Mando', score: 'Placar', status: 'Status', home: 'Casa', away: 'Fora', live: 'Jogo em andamento', next: 'Próximo confronto conhecido', last: 'Última fase registrada', sources: 'Atualização por competição' }, en: { choose: 'Competition', show: 'Show', empty: 'Data for this competition is not available yet.', edition: 'Edition', updated: 'Last updated', all: 'All confirmed competitions', phase: 'Stage / matchday', date: 'Date', opponent: 'Opponent', venue: 'Venue', score: 'Score', status: 'Status', home: 'Home', away: 'Away', live: 'Match in progress', next: 'Next known fixture', last: 'Last reported stage', sources: 'Updates by competition' } };
+const text = { pt: { choose: 'Competição', show: 'Mostrar', empty: 'Dados desta competição ainda não disponíveis.', edition: 'Edição', updated: 'Última atualização', all: 'Todas as competições confirmadas', phase: 'Fase / rodada', date: 'Data', opponent: 'Adversário', venue: 'Mando', status: 'Status', home: 'Casa', away: 'Fora', live: 'Jogo em andamento', next: 'Próximo confronto conhecido', last: 'Última fase registrada', sources: 'Atualização por competição' }, en: { choose: 'Competition', show: 'Show', empty: 'Data for this competition is not available yet.', edition: 'Edition', updated: 'Last updated', all: 'All confirmed competitions', phase: 'Stage / matchday', date: 'Date', opponent: 'Opponent', venue: 'Venue', status: 'Status', home: 'Home', away: 'Away', live: 'Match in progress', next: 'Next known fixture', last: 'Last reported stage', sources: 'Updates by competition' } };
 const statuses: Record<string, [
     string,
     string
@@ -39,24 +39,24 @@ function CalendarTable({ locale, matches, competitions, teamId, label }: {
     const c = text[locale];
     const byId = new Map(competitions.map(competition => [competition.providerLeagueId, competition]));
     return <div className={styles.scroll} role="region" aria-label={label} tabIndex={0}><table className={styles.table}>
-        <thead><tr>{[c.choose, c.phase, c.date, locale === 'pt' ? 'Confronto' : 'Fixture', c.venue, c.score, c.status].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
+        <thead><tr>{[c.choose, c.phase, c.date, locale === 'pt' ? 'Confronto' : 'Fixture', c.venue, c.status].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
         <tbody>{matches.map(row => {
             const competition = byId.get(row.competitionId);
             const crests = competition?.standingsCrests;
             const official = 'sourceDate' in row;
             const zone = official ? 'Europe/Madrid' : 'UTC';
             const complete = finishedStatuses.has(row.status);
+            const hasScore = !['PST', 'CANC', 'ABD', 'TBD', 'NS'].includes(row.status) && row.homeGoals !== null && row.awayGoals !== null;
             return <tr key={row.id} data-fixture-id={row.id} data-competition={row.competitionId}>
                 <th scope="row"><span className={styles.fixtureIdentity}><LeagueLogo locale={locale} name={row.competitionName} asset={competition?.competitionAsset} size="small" />{row.competitionName}</span></th>
                 <td>{competitionRound(row.round, locale)}</td>
                 <td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })} {official ? (locale === 'pt' ? 'Espanha' : 'Spain') : 'UTC'}</time></td>
                 <td><span className={styles.fixtureTeams}>
                     <span className={styles.fixtureTeam} data-own={row.homeId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.home} asset={crests?.[row.homeId]} size="small" />{row.home}</span>
-                    <span className={styles.fixtureSeparator} aria-hidden="true">×</span>
+                    <span className={styles.fixtureSeparator}>{hasScore ? `${row.homeGoals} × ${row.awayGoals}` : '×'}</span>
                     <span className={styles.fixtureTeam} data-own={row.awayId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.away} asset={crests?.[row.awayId]} size="small" />{row.away}</span>
                 </span></td>
                 <td>{row.isHome ? c.home : c.away}</td>
-                <td>{['PST', 'CANC', 'ABD', 'TBD', 'NS'].includes(row.status) || row.homeGoals === null || row.awayGoals === null ? '—' : `${row.homeGoals}–${row.awayGoals}`}</td>
                 <td><span className={styles.fixtureStatus} data-complete={complete ? 'true' : undefined}>{statuses[row.status]?.[locale === 'pt' ? 0 : 1] ?? '—'}</span></td>
             </tr>;
         })}</tbody>

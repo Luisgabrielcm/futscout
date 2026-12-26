@@ -66,8 +66,8 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: rating presents the published fields without fabricating an unavailable overall`, () => {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, rating: { overall: null, goalkeeper: 80, rated: 1, total: 2 } }))
     assert.match(html, /FutScout/)
-    assert.match(html, locale === "pt" ? /<strong>80,0<\/strong>/ : /<strong>80\.0<\/strong>/)
     assert.match(html, /<strong(?:\s[^>]*)?>—<\/strong>/)
+    assert.doesNotMatch(html, /Goleiros · média EA|Goalkeepers · EA average|<strong>80[,.]0<\/strong>/)
     assert.doesNotMatch(html, /1\/2|Jogadores com OVR válido|Players with valid OVR/)
   })
 }
