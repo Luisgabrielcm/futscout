@@ -8,14 +8,6 @@ import { isLocale } from "../../lib/i18n/config"
 import { Suspense } from "react"
 import GrowthMeasurement from "../components/GrowthMeasurement"
 import CatalogRevisionObserver from '../components/CatalogRevisionObserver'
-import { publicReadVersion } from '../../services/publicReadProjection.server'
-import { connection } from 'next/server'
-
-async function PublicRevision() {
-  await connection()
-  const revision = await publicReadVersion()
-  return revision ? <CatalogRevisionObserver revision={revision} /> : null
-}
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
@@ -37,7 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <SiteNav locale={locale} nationalTeamsEnabled={globalThis.process?.env.FUTSCOUT_NATIONAL_TEAMS_PUBLIC === "1"} />
         <div className="siteContent" id="main-content" tabIndex={-1}>{children}</div>
       </div>
-      {globalThis.process?.env.FUTSCOUT_PUBLIC_PROJECTION_READS === '1' && <Suspense fallback={null}><PublicRevision /></Suspense>}
+      <Suspense fallback={null}><CatalogRevisionObserver /></Suspense>
       <Suspense fallback={null}>
         <GrowthMeasurement locale={locale} measurementId={globalThis.process?.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
       </Suspense>
