@@ -13,18 +13,30 @@ test('native FC27 base boundaries cover the entire overall scale without overlap
   const ids = new Set(leagues.flatMap(league => league.clubEaIds))
   assert.equal(ids.size, 611)
   assert.equal([...ids].filter(id => fc27ClubGameData(id).stars !== null).length, 611)
-  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 600)
+  assert.equal([...ids].filter(id => fc27ClubGameData(id).budgetEur !== null).length, 603)
 })
 
 test('the supplemental evidence changes only the empty Rapid budget', () => {
   const original = structuredClone(snapshot)
   const clubs: Record<string, unknown[]> = original.clubs
   clubs['310'][1] = null
+  for (const id of ['1961', '4', '149']) clubs[id][1] = null
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     'ddfb2e0cbcde2d5f419e2a8d346ec40605472d090bc7bd27b28a6da85633fa58')
   const evidence = (snapshot.clubs['310'][1] as { evidence: { eaTeamId: number; htmlSha256: string } }).evidence
   assert.equal(evidence.eaTeamId, 310)
   assert.equal(evidence.htmlSha256, 'b2cc69975599fb071953398dd44f50996fd0413ca5070856c0ba9ebc85e8a48d')
+})
+
+test('three first-season references preserve the complete 600-budget baseline', () => {
+  const original = structuredClone(snapshot)
+  const clubs: Record<string, unknown[]> = original.clubs
+  for (const [id, amount] of [['1961', 7_380_000], ['4', 5_610_000], ['149', 4_850_000]] as const) {
+    assert.equal(fc27ClubGameData(id).budgetEur, amount)
+    clubs[id][1] = null
+  }
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
+    '03c1a7ad77212ba853c8eb6697a38ec7e80e204830a5b0f74ac3f2609f6a03b5')
 })
 
 test('star bands and reference budgets use EA team IDs, not names or club worth', () => {
