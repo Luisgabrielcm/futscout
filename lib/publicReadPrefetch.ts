@@ -1,4 +1,20 @@
-import type {PublicReadRecord} from './publicReadProjection'
+import {publicReadHash,type PublicReadRecord} from './publicReadProjection'
+export type PublicBlockProof={input:string;digest:string}
+
+/** Reuse decoded immutable data only when every previously verified block is
+ * still present, byte-identical, unexpired and bound to its integrity digest. */
+export function verifiedPrefetchProof(records:ReadonlyMap<string,PublicReadRecord|null>,proof:readonly PublicBlockProof[],now:Date){
+  const captured:{input:string;record:PublicReadRecord}[]=[]
+  for(const expected of proof){
+    const record=records.get(expected.input)
+    if(!record||record.digest!==expected.digest)return null
+    if(publicReadHash(JSON.stringify([record.payload,record.validUntil]))!==record.digest)throw Error('PUBLIC_READ_INTEGRITY_FAILED')
+    const until=Date.parse(record.validUntil)
+    if(!Number.isFinite(until)||until<=now.getTime())return null
+    captured.push({input:expected.input,record})
+  }
+  return captured
+}
 
 /** Bounded transport only: readers still validate each digest, expiry and source bookend. */
 export async function prefetchPublicRecords(inputs:readonly string[],load:(keys:string[])=>Promise<(PublicReadRecord&{input:string})[]>) {

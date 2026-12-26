@@ -2,9 +2,10 @@ import 'server-only'
 import {jointHash,jointReadConfiguration} from '../lib/jointTransferContexts'
 import {directoryJointSelection,type DirectoryJointSelection} from '../lib/publicMembershipProjection'
 import {readJointTransferSelections} from './jointTransferRead.server'
-import {currentPublicReadRevision,projectPublicRead,publicReadCompiling,publicReadScopeRevision,withPreparedMembershipBlocks} from './publicReadProjection.server'
+import {currentPublicReadRevision,projectPublicRead,publicReadCompiling,publicReadScopeRevision,withPreparedMembershipBlocks,compiledMembershipProof,captureCompiledMembership} from './publicReadProjection.server'
+import type {PublicBlockProof} from '../lib/publicReadPrefetch'
 
-const finished=new Map<string,ReadonlyMap<string,DirectoryJointSelection>>()
+const finished=new Map<string,{rows:ReadonlyMap<string,DirectoryJointSelection>;proof:PublicBlockProof[]|null}>()
 const pending=new Map<string,Promise<ReadonlyMap<string,DirectoryJointSelection>>>()
 type Configuration=NonNullable<ReturnType<typeof jointReadConfiguration>>
 async function membershipIds(config:Configuration):Promise<string[]|null>{
@@ -60,21 +61,24 @@ export async function readPublicMembershipDirectory():Promise<ReadonlyMap<string
   const revision=publicReadScopeRevision(),config=jointReadConfiguration(process.env)
   if(!revision||!config)return immutable([...(await readJointTransferSelections()).values()].map(directoryJointSelection))
   const cached=finished.get(revision.token),compiling=publicReadCompiling()
-  if(cached&&!compiling)return cached
+  if(cached&&!compiling)return cached.rows
+  if(cached?.proof&&compiling&&await captureCompiledMembership(cached.proof))return cached.rows
   if(pending.has(revision.token)&&!compiling)return pending.get(revision.token)!
   const build=async()=>{
     const ids=await membershipIds(config)
     const rows:DirectoryJointSelection[]=[]
+    let proof:PublicBlockProof[]|null=null
     if(ids){
       const scope=membershipScope(config,ids)
       const blocks=Array.from({length:Math.ceil(ids.length/200)},(_,index)=>[scope,index*200] as const)
       await withPreparedMembershipBlocks(blocks,async()=>{
-        for(const [,offset] of blocks)rows.push(...await readBlock(ids,scope,offset,cached))
+        for(const [,offset] of blocks)rows.push(...await readBlock(ids,scope,offset,cached?.rows))
       })
+      proof=compiledMembershipProof(blocks)
     }else rows.push(...[...(await readJointTransferSelections()).values()].map(directoryJointSelection))
     if((await currentPublicReadRevision())?.token!==revision.token)throw Error('PUBLIC_READ_SOURCE_CHANGED')
     const value=immutable(rows)
-    finished.delete(revision.token);finished.set(revision.token,value)
+    finished.delete(revision.token);finished.set(revision.token,{rows:value,proof})
     while(finished.size>2)finished.delete(finished.keys().next().value!)
     return value
   }

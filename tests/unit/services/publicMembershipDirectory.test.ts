@@ -9,7 +9,7 @@ function fixture() {
   const ids=Array.from({length:401},(_,i)=>String(800001+i))
   const pairs=new Map(ids.map(id=>{const payload=jointFixture(id);return [id,{payload,views:jointTransferViews(payload,'2026-11-17','EA_SNAPSHOT')}] as const}))
   const reads:string[][]=[],blocks:number[]=[],records=new Map<string,unknown>()
-  let token='first',compiling=false,change=false,missing=false
+  let token='first',compiling=false,change=false,missing=false,reusable=false
   const reader=loadCatalogModule<typeof import('../../../services/publicMembershipDirectory.server')>('services/publicMembershipDirectory.server.ts',{
     'server-only':{},
     '../lib/jointTransferContexts':{jointHash:JSON.stringify,jointReadConfiguration:()=>({source:'DATABASE_INDEX',eaIds:ids,manifestHash:'approved'})},
@@ -17,6 +17,8 @@ function fixture() {
     './jointTransferRead.server':{readJointTransferSelections:async(batch:string[])=>{reads.push(batch);if(change)token='changed';return new Map(batch.filter((_,i)=>!missing||i>0).map(id=>[id,pairs.get(id)]))}},
     './publicReadProjection.server':{
       withPreparedMembershipBlocks:async(_args:unknown,compute:()=>Promise<unknown>)=>compute(),
+      compiledMembershipProof:()=>compiling?[{input:'proof',digest:'verified'}]:null,
+      captureCompiledMembership:async()=>reusable,
       publicReadScopeRevision:()=>({token}),currentPublicReadRevision:async()=>({token}),publicReadCompiling:()=>compiling,
       projectPublicRead:async(kind:string,args:unknown[],compute:()=>Promise<unknown>)=>{
         assert.equal(kind,'membership:directory-block');blocks.push(Number(args[1]))
@@ -24,7 +26,7 @@ function fixture() {
       },
     },
   })
-  return {reader,reads,blocks,records,setToken:(v:string)=>{token=v},compile:()=>{compiling=true},change:()=>{change=true},missing:()=>{missing=true}}
+  return {reader,reads,blocks,records,setToken:(v:string)=>{token=v},compile:()=>{compiling=true},reuse:()=>{reusable=true},change:()=>{change=true},missing:()=>{missing=true}}
 }
 
 test('directory bounds source reads, deduplicates concurrent work and reuses an immutable generation',async()=>{
@@ -50,4 +52,10 @@ test('chunk preparation uses only approved fixed offsets and creates the same re
   assert.deepEqual(f.reads.map(r=>r.length),[200,200,1])
   await f.reader.readPublicMembershipDirectory();assert.equal(f.reads.length,3,'Directory must consume the prepared blocks')
   for(const slug of ['membership-000001','membership-002000','../../private'])await assert.rejects(f.reader.preparePublicMembershipChunk(slug),/CHUNK_INVALID/)
+})
+
+test('a compiler reuses an immutable directory only after capturing every already verified block',async()=>{
+  const f=fixture();f.compile();const first=await f.reader.readPublicMembershipDirectory();assert.equal(f.blocks.length,3)
+  f.reuse();assert.equal(await f.reader.readPublicMembershipDirectory(),first);assert.equal(f.blocks.length,3)
+  f.setToken('next');await f.reader.readPublicMembershipDirectory();assert.equal(f.blocks.length,6,'A different source generation cannot reuse the old proof')
 })

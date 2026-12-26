@@ -8,7 +8,7 @@ import type { PoolClient } from 'pg'
 import { createPublicProjectionReader, publicReadRevision, publicReadHash, publicReadRecord, publicReadValue, type PublicReadRecord, type PublicReadRevision } from '../lib/publicReadProjection'
 import { decodePublicRead, encodePublicRead } from '../lib/publicReadCodec'
 import {futureReadQueue} from '../lib/publicReadRevisionQueue'
-import {prefetchPublicRecords} from '../lib/publicReadPrefetch'
+import {prefetchPublicRecords,verifiedPrefetchProof,type PublicBlockProof} from '../lib/publicReadPrefetch'
 
 type Compilation = { revision: PublicReadRevision; records: Map<string, { kind: string; input: string; record: PublicReadRecord; revision: string }>; pending: Map<string, Promise<unknown>>; skipped: string[]; healthy: boolean }
 const compilation = new AsyncLocalStorage<Compilation>()
@@ -85,15 +85,32 @@ async function storedRecord(revision: string, kind: string, input: string) {
 }
 
 /** Fixed membership-block reader only. This is not a remote query interface. */
+async function preparedMembershipRecords(inputs:readonly string[],revision:string){
+  const kind='membership:directory-block'
+  return prefetchPublicRecords(inputs,async keys=>prisma.$queryRaw<(PublicReadRecord&{input:string})[]>`
+    SELECT input_hash AS input,payload,payload_digest AS digest,
+      to_char(valid_until AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "validUntil"
+    FROM futscout_read.public_projection
+    WHERE revision=${revision} AND kind=${kind} AND input_hash=ANY(${keys}::text[])`)
+}
+export function compiledMembershipProof(args:readonly (readonly [string,number])[]):PublicBlockProof[]|null{
+  const run=compilation.getStore();if(!run)return null
+  const proof:PublicBlockProof[]=[]
+  for(const value of args){const input=publicReadHash(encodePublicRead(value)),entry=run.records.get(`${run.revision.token}:membership:directory-block:${input}`);if(!entry)return null;proof.push({input,digest:entry.record.digest})}
+  return proof
+}
+export async function captureCompiledMembership(proof:readonly PublicBlockProof[]):Promise<boolean>{
+  const run=compilation.getStore(),kind='membership:directory-block';if(!run||!proof.length)return false
+  const records=await preparedMembershipRecords(proof.map(row=>row.input),run.revision.token)
+  const captured=verifiedPrefetchProof(records,proof,new Date());if(!captured)return false
+  for(const {input,record} of captured){observeExpiry(new Date(record.validUntil));run.records.set(`${run.revision.token}:${kind}:${input}`,{revision:run.revision.token,kind,input,record})}
+  return true
+}
 export async function withPreparedMembershipBlocks<T>(args:readonly (readonly [string,number])[],compute:()=>Promise<T>):Promise<T>{
   const revision=publicReadScopeRevision(),kind='membership:directory-block'
   if(!revision)return compute()
   const inputs=args.map(value=>publicReadHash(encodePublicRead(value)))
-  const records=await prefetchPublicRecords(inputs,async keys=>prisma.$queryRaw<(PublicReadRecord&{input:string})[]>`
-    SELECT input_hash AS input,payload,payload_digest AS digest,
-      to_char(valid_until AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "validUntil"
-    FROM futscout_read.public_projection
-    WHERE revision=${revision.token} AND kind=${kind} AND input_hash=ANY(${keys}::text[])`)
+  const records=await preparedMembershipRecords(inputs,revision.token)
   return prefetched.run({revision:revision.token,kind,records},compute)
 }
 
