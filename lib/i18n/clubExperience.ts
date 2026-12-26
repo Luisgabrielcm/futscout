@@ -2,7 +2,6 @@ import type { Locale } from "./config"
 
 const messages = {
   organization: ["Escalação FutScout", "FutScout XI"],
-  organizationMethod: ["Seleção visual baseada em posição e OVR dos jogadores cadastrados. Não representa escalação oficial.", "Visual selection based on registered player positions and OVR. This is not an official lineup."],
   xiMarker: ["XI FutScout", "FutScout XI"],
   xiUnavailable: ["XI completo indisponível", "Full XI unavailable"],
   xiPartial: ["Cobertura compatível: {count}/11. Não deslocamos jogadores para posições incompatíveis. Consulte o elenco completo ao lado ou abaixo.", "Compatible coverage: {count}/11. Players are never assigned incompatible positions. See the full squad beside or below the pitch."],
@@ -18,7 +17,7 @@ const messages = {
   allSquad: ["Explorar elenco completo", "Explore full squad"], methodology: ["Como o rating é calculado", "How the rating is calculated"],
   registeredFrom: ["Jogadores cadastrados: {country}", "Registered players from {country}"],
   previewLabel: ["VISÃO DO ELENCO", "SQUAD VIEW"],
-  overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], standings: ["Classificação", "Standings"], statistics: ["Estatísticas", "Statistics"],
+  overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], standings: ["Classificação", "Standings"],
   fixtures: ["Calendário", "Fixtures"], transfers: ["Transferências", "Transfers"], trophies: ["Troféus", "Trophies"], history: ["História", "History"],
   soon: ["Em breve — dados ainda não disponíveis.", "Coming soon — data not yet available."],
   rating: ["Rating FutScout", "FutScout rating"], goalkeeper: ["Goleiros · média EA", "Goalkeepers · EA average"],
@@ -41,5 +40,5 @@ const messages = {
 } as const
 export type ClubMessage = keyof typeof messages
 export function clubText(locale: Locale, key: ClubMessage) { return messages[key][locale === "pt" ? 0 : 1] }
-export const CLUB_TABS = ["overview", "squad", "standings", "statistics", "fixtures", "transfers", "trophies", "history"] as const
+export const CLUB_TABS = ["overview", "squad", "standings", "fixtures", "transfers", "trophies", "history"] as const
 export const SQUAD_SORTS = ["overall-desc", "potential-desc", "age-asc", "name-asc", "position-asc", "value-desc"] as const
