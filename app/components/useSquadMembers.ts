@@ -5,8 +5,8 @@ import type { SquadMember } from "../../lib/squadPlanning"
 import type { ScoutContext } from "../../lib/scoutWorkspace"
 import type { Locale } from "../../lib/i18n"
 
-export function useSquadMembers(slugs: readonly string[], context: ScoutContext, locale: Locale, initial: SquadMember[], requested: readonly string[]) {
-  const key = JSON.stringify({ players: slugs, context, locale })
+export function useSquadMembers(slugs: readonly string[], context: ScoutContext, locale: Locale, initial: SquadMember[], requested: readonly string[], lineupVersion?: string) {
+  const key = JSON.stringify({ players: slugs, context, locale, ...(lineupVersion ? { lineupVersion } : {}) })
   const initialKey = JSON.stringify({ players: requested, context, locale })
   const [state, setState] = useState({ key: initialKey, context, locale, players: initial, error: false, revision: -1 })
   const [retry, setRetry] = useState(0)

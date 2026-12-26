@@ -9,7 +9,7 @@ import type { ScoutContext } from "../lib/scoutWorkspace"
 import { squadCandidatePresentation } from "../lib/squadCandidatePresentation"
 import { publicSquadFcIq } from "../lib/squadFcIq"
 
-export async function readSquadMembers(input: unknown, locale: "pt" | "en", context: ScoutContext): Promise<SquadMember[]> {
+export async function readSquadMembers(input: unknown, locale: "pt" | "en", context: ScoutContext, lineupVersion?: string): Promise<SquadMember[]> {
   const slugs = normalizePlayerSlugs(input, SQUAD_PLAYER_LIMIT)
   const result: SquadMember[] = []
   // Keep the existing bounded reader contract and limit connection pressure.
@@ -28,6 +28,7 @@ export async function readSquadMembers(input: unknown, locale: "pt" | "en", cont
         secondaryPosition: player.secondaryPosition, secondaryPositions: player.secondaryPositions,
         baseOverall: player.baseOverall, potential: player.potential, age: player.age, image: player.image,
         club: player.club, fcIq: publicSquadFcIq(player.fcIq), market,
+        nativeLineupCurrent: context === "GAME" && !!lineupVersion && player.eaAvailability?.available === true && player.eaAvailability.version === lineupVersion,
         candidatePresentation: squadCandidatePresentation(player, locale, context),
         ...(loanSalaryUnknown ? { loanSalaryUnknown: true as const } : {}),
         weeklyWage: free || zeroGameSalary(player, context) ? { amount: 0, currency: "EUR" } : squadPublishedMoney(wage, locale, true) })
