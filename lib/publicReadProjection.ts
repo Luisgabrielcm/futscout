@@ -42,6 +42,7 @@ export function createPublicProjectionReader(deps: {
   stored: (revision: string, kind: string, input: string) => Promise<PublicReadRecord | null>
   now: () => Date
   cacheable?: () => boolean
+  observeExpiry?: (date: Date) => void
   maxBytes?: number
 }) {
   return async function read<T>(kind: string, args: unknown, compute: () => Promise<T>, deadline?: (value: T) => Date | undefined): Promise<T> {
@@ -54,11 +55,13 @@ export function createPublicProjectionReader(deps: {
       const existing = await deps.stored(revision.token, kind, input)
       if (existing && publicReadValue(existing, deps.now())) return existing
       const value = await compute()
+      const expires=deadline?.(value)
+      if(expires)deps.observeExpiry?.(expires)
       const after = await (deps.freshRevision ?? deps.revision)()
       if (after?.token !== (revision.basis ?? revision.token)) throw Error('PUBLIC_READ_SOURCE_CHANGED')
       if (deps.cacheable && !deps.cacheable()) throw new UncachedProjection(value)
       let record: PublicReadRecord
-      try { record = publicReadRecord(value, deps.now(), deadline?.(value)) }
+      try { record = publicReadRecord(value, deps.now(), expires) }
       catch { throw new UncachedProjection(value) }
       if (Date.parse(record.validUntil) <= deps.now().getTime()) throw new UncachedProjection(value)
       if (Buffer.byteLength(JSON.stringify(record)) > (deps.maxBytes ?? 1_800_000)) throw new UncachedProjection(value)
@@ -68,6 +71,9 @@ export function createPublicProjectionReader(deps: {
       throw error
     }
     const value = publicReadValue<T>(result, deps.now())
-    return value ? value.value : compute()
+    if(value){deps.observeExpiry?.(new Date(result.validUntil));return value.value}
+    const uncached=await compute(),expires=deadline?.(uncached)
+    if(expires)deps.observeExpiry?.(expires)
+    return uncached
   }
 }

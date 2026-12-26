@@ -122,6 +122,17 @@ try {
   assert.equal((restored as typeof first).date.toISOString(),first.date.toISOString())
   const resumed=await collectPublicReadProjections(()=>projectPublicRead('test:prepared',['fixture'],async()=>{throw Error('SOURCE_MUST_NOT_BE_REBUILT')}))
   assert.equal(resumed.records[0].record.validUntil,record.validUntil,'Driver timezone conversion must not change the immutable manifest expiry')
+  const expires=new Date(Date.now()+60000)
+  const temporal=await collectPublicReadProjections(()=>projectPublicRead('test:parent',['temporal'],()=>
+    projectPublicRead('test:child',['temporal'],async()=>({available:true}),()=>expires)))
+  const child=temporal.records.find(row=>row.kind==='test:child')!,parent=temporal.records.find(row=>row.kind==='test:parent')!
+  assert.equal(parent.record.validUntil,child.record.validUntil,'A prepared parent cannot outlive a time-sensitive child')
+  await db.query('INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until) VALUES($1,$2,$3,$4,$5,$6)',
+    [child.revision,child.kind,child.input,child.record.payload,child.record.digest,child.record.validUntil])
+  const temporalResume=await collectPublicReadProjections(()=>projectPublicRead('test:parent',['resumed-temporal'],()=>
+    projectPublicRead('test:child',['temporal'],async()=>{throw Error('TEMPORAL_CHILD_MUST_REUSE_PREPARATION')},()=>expires)))
+  assert.equal(temporalResume.records.find(row=>row.kind==='test:parent')!.record.validUntil,child.record.validUntil,
+    'Stored child validity must propagate without recomputing its source')
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
     newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
     authenticatedRootIsGlobal:true,transactionOwnedRevision:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,realPrismaDriver:true,pass: true }

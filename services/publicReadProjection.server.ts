@@ -13,6 +13,11 @@ const compilation = new AsyncLocalStorage<Compilation>()
 const scopes = new AsyncLocalStorage<PublicReadRevision>()
 const entries = new AsyncLocalStorage<PublicReadRevision>()
 const health = new AsyncLocalStorage<{ healthy: boolean }>()
+const validity = new AsyncLocalStorage<{ until: number }>()
+function observeExpiry(date: Date) {
+  const state=validity.getStore(),until=date.getTime()
+  if(state&&Number.isFinite(until))state.until=Math.min(state.until,until)
+}
 export function markPublicReadUncacheable() {
   const state = health.getStore(); if (state) state.healthy = false
   const run = compilation.getStore(); if (run) run.healthy = false
@@ -70,6 +75,7 @@ const read = createPublicProjectionReader({
   revision: async () => entries.getStore() ?? compilation.getStore()?.revision ?? scopes.getStore() ?? requestRevision(),
   freshRevision: currentPublicReadRevision,
   cacheable: () => health.getStore()?.healthy !== false,
+  observeExpiry,
   now: () => new Date(),
   stored: storedRecord,
   shared: async (key, fill) => {
@@ -104,6 +110,20 @@ export async function scopedPublicReadRevision(base: PublicReadRevision, kind: s
 
 /** Shared by all public readers, never by transaction-owned or administrative reads. */
 export async function projectPublicRead<T>(kind: string, args: unknown, compute: () => Promise<T>, deadline?: (value: T) => Date | undefined): Promise<T> {
+  const parent=validity.getStore(),own={until:Infinity}
+  return validity.run(own,async()=>{
+    const effective=(value:T)=>{
+      const explicit=deadline?.(value)
+      const until=Math.min(own.until,explicit?.getTime()??Infinity)
+      return Number.isFinite(until)?new Date(until):undefined
+    }
+    const value=await projectPublicReadWithRetry(kind,args,compute,effective)
+    if(parent)parent.until=Math.min(parent.until,own.until)
+    return value
+  })
+}
+
+async function projectPublicReadWithRetry<T>(kind: string, args: unknown, compute: () => Promise<T>, deadline?: (value: T) => Date | undefined): Promise<T> {
   const nested = Boolean(scopes.getStore() || compilation.getStore())
   try { return await projectPublicReadAttempt(kind,args,compute,deadline) }
   catch (error) {
@@ -129,20 +149,29 @@ async function projectPublicReadAttempt<T>(kind: string, args: unknown, compute:
         const existing = await storedRecord(revision.token,kind,input)
         const prepared = existing && publicReadValue<T>(existing,new Date())
         if (existing && prepared) {
+          observeExpiry(new Date(existing.validUntil))
           run.records.set(key,{kind,input,record:existing,revision:revision.token})
           return prepared.value
         }
         const value = await compute()
+        const expires=deadline?.(value)
+        if(expires)observeExpiry(expires)
         try {
-          const record = publicReadRecord(value, new Date(), deadline?.(value))
-          if (Buffer.byteLength(JSON.stringify(record)) <= 1_800_000) run.records.set(key, { kind, input, record, revision: revision.token })
+          const record = publicReadRecord(value, new Date(), expires)
+          if (Date.parse(record.validUntil)>Date.now()&&Buffer.byteLength(JSON.stringify(record)) <= 1_800_000) {
+            observeExpiry(new Date(record.validUntil))
+            run.records.set(key, { kind, input, record, revision: revision.token })
+          }
           else run.skipped.push(kind)
         } catch { run.skipped.push(kind) }
         return value
       })()
       run.pending.set(key, pending)
     }
-    return pending as Promise<T>
+    const value=await pending as T
+    const prepared=run.records.get(key)
+    if(prepared)observeExpiry(new Date(prepared.record.validUntil))
+    return value
   }
   return health.run(health.getStore() ?? { healthy: true }, () => scopes.run(base, () => entries.run(revision, () => read(kind, args, compute, deadline))))
 }
