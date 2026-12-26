@@ -145,6 +145,13 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/playerSearchOptions.server')) {
+      const dependency = Object.entries(allowed).find(([path])=>path.endsWith('/playerService'))?.[1] ?? {}
+      return loadCatalogModule('services/playerSearchOptions.server.ts', {'server-only':{},'./playerService':dependency})
+    }
+    if (name.endsWith('/CatalogRevisionObserver')) return loadCatalogModule('app/components/CatalogRevisionObserver.tsx', {
+      react:React,'next/navigation':{usePathname:()=>'/pt',useRouter:()=>({refresh:()=>{}})},
+    })
     if (name === './CatalogOptionPicker') return loadCatalogModule('app/components/CatalogOptionPicker.tsx', {})
     if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
     // Legacy domain fixtures run with the public projection feature disabled.

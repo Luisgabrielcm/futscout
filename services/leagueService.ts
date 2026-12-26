@@ -25,7 +25,7 @@ const leagueSelect = {
 const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readGameCareerLeagues>>>(32)
 
 export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
-  return projectPublicRead('leagues:game', [input,locale], () => uncachedGetGameCareerLeagueCatalog(input,locale))
+  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => uncachedGetGameCareerLeagueCatalog(input,locale))
 }
 
 function uncachedGetGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
@@ -69,7 +69,7 @@ async function readGameCareerLeagues(locale: Locale, search: string | undefined,
 }
 
 export async function getLeagueCatalog(input: DirectoryInput = {}) {
-  return projectPublicRead('leagues:list', [input], () => uncachedGetLeagueCatalog(input))
+  return projectPublicRead('leagues:list', [parseDirectoryParams(input)], () => uncachedGetLeagueCatalog(input))
 }
 
 async function uncachedGetLeagueCatalog(input: DirectoryInput = {}) {

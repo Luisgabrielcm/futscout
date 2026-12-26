@@ -21,6 +21,7 @@ const url = new URL(adminUrl); url.pathname = '/' + name
 const db = new pg.Client({ connectionString: url.toString() }), a = new pg.Client({ connectionString: url.toString() }), b = new pg.Client({ connectionString: url.toString() })
 await Promise.all([db.connect(), a.connect(), b.connect()])
 await db.query('CREATE TABLE public."Player"(id text PRIMARY KEY,name text NOT NULL,slug text,"externalId" text); INSERT INTO public."Player" VALUES(\'a\',\'A\',\'a\',\'1\'),(\'b\',\'B\',\'b\',\'2\')')
+await db.query('CREATE TABLE public."PlayerClubContextSelection"("playerId" text PRIMARY KEY,version integer); INSERT INTO public."PlayerClubContextSelection" VALUES(\'b\',1)')
 await db.query(fs.readFileSync('prisma/migrations/20261225090000_public_read_projections/migration.sql', 'utf8'))
 process.env.DATABASE_URL = url.toString()
 delete process.env.DIRECT_URL
@@ -30,14 +31,19 @@ delete process.env.VERCEL_DEPLOYMENT_ID
 delete process.env.VERCEL_ENV
 // Execute the exact service SQL against PostgreSQL. Next's server-only/cache
 // imports are supplied explicitly, as in the existing offline domain fixtures.
-const { currentPublicReadRevision, scopedPublicReadRevision } = loadCatalogModule<typeof import('../../services/publicReadProjection.server')>('services/publicReadProjection.server.ts', {
-  'server-only': {}, 'react': { cache: (fn: unknown) => fn }, 'next/cache': { unstable_cache: (fn: unknown) => fn },
+const cacheRecords = new Map<string,Promise<unknown>>()
+const { currentPublicReadRevision, scopedPublicReadRevision, projectPublicRead, collectPublicReadProjections } = loadCatalogModule<typeof import('../../services/publicReadProjection.server')>('services/publicReadProjection.server.ts', {
+  'server-only': {}, 'react': { cache: (fn: unknown) => fn }, 'next/cache': { unstable_cache: (fn:()=>Promise<unknown>,parts:string[]) => async()=> {
+    const key=parts.join(':')
+    if(!cacheRecords.has(key))cacheRecords.set(key,fn().catch(error=>{cacheRecords.delete(key);throw error}))
+    return cacheRecords.get(key)
+  } },
   'node:async_hooks': { AsyncLocalStorage }, '../lib/publicReadProjection': projection, '../lib/publicReadCodec': codec,
   '../lib/prisma': { prisma: { $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
     const sql = Prisma.sql(strings, ...values as Parameters<typeof Prisma.sql>[1][])
     return (await db.query(sql.text, sql.values)).rows
   } } },
-}, { process: { env: { FUTSCOUT_PUBLIC_PROJECTION_READS: '1', FUTSCOUT_PUBLIC_READ_BUILD_ID: 'isolated-public-reader-test' } } })
+}, { Error, Buffer, process: { env: { FUTSCOUT_PUBLIC_PROJECTION_READS: '1', FUTSCOUT_PUBLIC_READ_BUILD_ID: 'isolated-public-reader-test' } } })
 const events = async () => (await db.query("SELECT max(id)::text high,count(*)::int n FROM futscout_read.source_event WHERE source_table='public.\"Player\"'")).rows[0]
 const started = Date.now()
 try {
@@ -56,6 +62,10 @@ try {
   await assert.rejects(scopedPublicReadRevision(baseline,'player:game',['a']),/SOURCE_CHANGED/)
   await a.query('BEGIN'); await a.query('UPDATE public."Player" SET name=\'discard\' WHERE id=\'a\''); await a.query('ROLLBACK')
   assert.equal((await currentPublicReadRevision())?.token, earlierCommit?.token)
+  const beforeRootChange = await scopedPublicReadRevision(earlierCommit!,'player:game',['a'])
+  await db.query('UPDATE public."PlayerClubContextSelection" SET version=2 WHERE "playerId"=\'b\'')
+  const rootChanged = await currentPublicReadRevision(); assert(rootChanged)
+  assert.notEqual((await scopedPublicReadRevision(rootChanged,'player:game',['a'])).token,beforeRootChange.token,'A signed root depends on every member, not only the displayed player')
   await db.query('CREATE TABLE public."NewSource"(id integer PRIMARY KEY)')
   assert.equal(await currentPublicReadRevision(), null, 'Unregistered sources must disable cache reuse')
   await db.query('INSERT INTO public."NewSource" VALUES(1)')
@@ -75,8 +85,31 @@ try {
   await db.query(`INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until)
     VALUES($1,'test',$1,'{}',$1,now()+interval '1 day')`, ['a'.repeat(64)])
   assert.equal((await currentPublicReadRevision())?.token, beforeProjection?.token, 'Materializing read results must not invalidate the sources')
+  let builds=0
+  const computed=()=>Promise.resolve({n:++builds,missing:null,date:new Date('2026-12-25T01:02:03Z')})
+  const first=await projectPublicRead('test:database',['fixture'],computed)
+  const again=await projectPublicRead('test:database',['fixture'],computed)
+  assert.equal(first.n,1);assert.equal(again.n,1);assert.equal(builds,1)
+  await db.query('UPDATE public."Player" SET name=\'refreshed\' WHERE id=\'a\'')
+  assert.equal((await projectPublicRead('test:database',['fixture'],computed)).n,2)
+  let raced=0
+  await projectPublicRead('test:retry',['fixture'],async()=>{
+    raced++;if(raced===1)await db.query('UPDATE public."Player" SET name=\'race\' WHERE id=\'a\'')
+    return {n:raced}
+  })
+  assert.equal(raced,2,'A source race retries the whole public reader exactly once')
+  const prepared=await collectPublicReadProjections(()=>projectPublicRead('test:prepared',['fixture'],computed))
+  assert.equal(prepared.records.length,1)
+  const entry=prepared.records[0], record=entry.record
+  await db.query('INSERT INTO futscout_read.public_projection(revision,kind,input_hash,payload,payload_digest,valid_until) VALUES($1,$2,$3,$4,$5,$6)',
+    [entry.revision,entry.kind,entry.input,record.payload,record.digest,record.validUntil])
+  cacheRecords.clear()
+  const restored=await projectPublicRead('test:prepared',['fixture'],async()=>{throw Error('SOURCE_MUST_NOT_BE_REBUILT')})
+  assert.equal((restored as typeof first).n,3)
+  assert.equal((restored as typeof first).date.toISOString(),first.date.toISOString())
   const receipt = { database: name, isolated: true, elapsedMs: Date.now() - started, outOfOrderCommits: true, rollback: true,
-    newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true, pass: true }
+    newSourceCoverage: true, schemaChanges: true, appendOnly: true, projectionWritesDoNotInvalidate: true,
+    authenticatedRootIsGlobal:true,sourceRaceRetry:true,preparedResultRestored:true,sharedAdapterReuse:true,pass: true }
   fs.writeFileSync('../../audit/output/public-projections-implementation/postgres-isolation.json', JSON.stringify(receipt, null, 2))
   console.log(JSON.stringify(receipt))
 } finally {

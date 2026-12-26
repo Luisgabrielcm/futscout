@@ -27,7 +27,7 @@ const clubSelect = {
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
 export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
-  return projectPublicRead('clubs:list', [input,{careerDirectory,gameLeaguePage}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage}))
+  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage}))
 }
 
 function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {

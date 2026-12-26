@@ -49,6 +49,7 @@ export function createPublicProjectionReader(deps: {
       let record: PublicReadRecord
       try { record = publicReadRecord(value, deps.now(), deadline?.(value)) }
       catch { throw new UncachedProjection(value) }
+      if (Date.parse(record.validUntil) <= deps.now().getTime()) throw new UncachedProjection(value)
       if (Buffer.byteLength(JSON.stringify(record)) > (deps.maxBytes ?? 1_800_000)) throw new UncachedProjection(value)
       return record
     }) } catch (error) {

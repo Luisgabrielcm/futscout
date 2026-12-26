@@ -1,0 +1,74 @@
+# Versioned public projections
+
+Implementation branch: `codex/versioned-public-projections`. Runtime activation
+is disabled by default. This document is not a Production acceptance receipt.
+
+## Shared contract
+
+Public readers in profiles, statistics, directories, rankings, comparisons,
+favorites and squad planning use `projectPublicRead`. Administrative reads and
+caller-owned database snapshots bypass this cache. Scout IA must reuse the same
+read services; it must not create another public catalogue or provider pipeline.
+
+The key contains the deployment/code identity, database namespace, source/schema
+fingerprint, UTC date, context, locale and canonical reader arguments. Values
+preserve dates, Maps, missing fields, zero and provenance. Errors, degraded
+optional-source reads and oversized/unsupported results are not cached as
+successful projections. The original reader remains the fallback.
+
+`source_event` is append-only and records committed changes transactionally.
+Count plus maximum sequence handles transactions committing out of order.
+Rollback creates another source generation. Unregistered source tables disable
+reuse until registration; unknown tables are global dependencies. Only reviewed
+Player/statistic changes are scoped. Signed membership roots are global even
+when their tables contain player IDs. Identity/visibility changes are global.
+
+## Preparation and delivery
+
+`publicReadPlan` paginates public identities, including historical players.
+`publicReadCompile` accepts at most four fixed reader tasks; callers cannot
+submit SQL, modules, payload values or private evidence. Both require the existing
+admission signature, nonce, exact deployment and source revision. They are not
+enabled in the existing Preview trust scope. Compilation has a separate lock
+and must not hold promotion ownership. Results are stored immutably and checked
+against their payload digest. A source race or incomplete/degraded compilation
+does not authorize promotion.
+
+The Vercel Data Cache reuses versioned results between requests/instances. Filter
+option GETs expose at most 40 choices per page and use CDN caching only with an
+exact revision URL. No filter coverage is removed. Browser navigation/focus and
+a bounded visible-page poll refresh changed revisions without resetting private
+workspace state. Personalized responses and administrative routes are not CDN
+cached. Full-page ISR is deliberately not asserted by this implementation.
+
+## Activation gates
+
+1. Reconfirm the active commit/selection, concurrent work and restricted identities.
+2. Prove a current restorable backup, compatibility and additive migration rollback.
+3. Apply `20261225090000_public_read_projections` transactionally. Its lock timeout
+   aborts instead of waiting indefinitely on live writes. No player data is changed.
+4. Prepare the candidate's complete public projections through the existing
+   controlled cloud pipeline; bind coverage/checkpoints to its immutable manifest.
+5. Verify field parity, source rights/expiry, independent enrichment, snapshots,
+   replay, concurrency and rollback. Verify shared-cache hits on hosted instances.
+6. Measure cold/warm browser readiness and mixed-route capacity against the actual
+   Production baseline, within existing resource allowances.
+7. Only then activate `FUTSCOUT_PUBLIC_PROJECTION_READS=1` and promote through the
+   exclusive promoter. A failure preserves the previous public deployment.
+
+Disable the feature to restore original dynamic readers. Preserve the source
+journal and prepared rows during rollback; no destructive down migration is
+required. Do not claim a hosted capacity level based on a mocked cache or on a
+saturated developer machine.
+
+## Local verification
+
+- `tests/unit/lib/publicReadProjection.test.ts`: transport, corruption, versioning,
+  expiry, mutation isolation, source races and non-cacheable fallbacks.
+- `tests/unit/services/playerSearchOptions.test.ts`: every option across pages,
+  accent search, context and league membership, without external calls.
+- `tests/unit/services/publicProjectionGateway.test.ts`: roles, strict operation
+  schema and deployment/version pins.
+- `tests/integration/publicReadPostgres.mts`: disposable loopback-only PostgreSQL,
+  real migration/queries, out-of-order commits, rollback, schema changes and
+  global authenticated-root invalidation. Never point it at Production.

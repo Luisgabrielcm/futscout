@@ -33,11 +33,11 @@ async function execute(task: PublicCompilationTask) {
   } else {
     await getCountries(); await getPlayerSearchOptions(task.context)
     await getFeaturedPlayers(task.locale)
-    await getClubs({membershipContext:task.context},{careerDirectory:task.context === 'GAME'})
-    if (task.context === 'GAME') await getGameCareerLeagueCatalog({},task.locale)
+    await getClubs({membershipContext:task.context},{careerDirectory:true})
+    if (task.context === 'GAME') await getGameCareerLeagueCatalog({membershipContext:'GAME'},task.locale)
     else await getLeagueCatalog({membershipContext:task.context})
     for (const sort of ['overall-desc','potential-desc','value-desc','wage-desc','age-asc','name-asc'] as const)
-      await getPlayers({membershipContext:task.context,economicContext:task.context,sort},{locale:task.locale})
+      await getPlayers({membershipContext:task.context,sort},{locale:task.locale,publicSearch:true})
   }
 }
 

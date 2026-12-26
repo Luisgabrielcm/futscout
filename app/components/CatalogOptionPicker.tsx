@@ -11,13 +11,12 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
   value: string; selected?: SearchOption | null; league?: string; revision?: string | null; onChange: (value: string, option?: SearchOption) => void
 }) {
   const id = useId(), root = useRef<HTMLDivElement>(null), abort = useRef<AbortController | null>(null)
-  const [open, setOpen] = useState(false), [text, setText] = useState(selected?.label ?? ''), [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false), [draft, setDraft] = useState<string | null>(null), [query, setQuery] = useState('')
+  const text = draft ?? (selected?.value === value ? selected.label : '')
   const [items, setItems] = useState<SearchOption[]>([]), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false)
   const [page, setPage] = useState(1), [pages, setPages] = useState(1), [active, setActive] = useState(-1)
   const currentRevision = useRef(revision ?? null), generation = useRef(0)
-  const editing = useRef(false)
   useEffect(() => { currentRevision.current = revision ?? null }, [revision])
-  useEffect(() => { if (!editing.current) { if (!value) setText(''); else if (selected?.value === value) setText(selected.label) } }, [value, selected])
   useEffect(() => () => abort.current?.abort(), [])
   useEffect(() => { if (active >= 0) document.getElementById(`${id}-${active}`)?.scrollIntoView({block:'nearest'}) },[active,id])
   async function load(next = 1, retry = false) {
@@ -57,8 +56,7 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, query, context, kind, league])
   function choose(option?: SearchOption) {
-    editing.current = false
-    onChange(option?.value ?? '', option); setText(option?.label ?? ''); setQuery(''); setOpen(false)
+    onChange(option?.value ?? '', option); setDraft(null); setQuery(''); setOpen(false)
   }
   function keyboard(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') { setOpen(false); return }
@@ -67,12 +65,12 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
     }
     if (event.key === 'Enter' && open) { event.preventDefault(); if (active >= 0) choose(items[active]); else if (!text) choose() }
   }
-  return <div ref={root} className={styles.picker} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false) }}>
+  return <div ref={root} className={styles.picker} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) { setOpen(false); setDraft(null) } }}>
     <input type="hidden" name={name} value={value} />
     <input role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={open} aria-controls={id}
       aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" value={text} placeholder={placeholder}
       onFocus={() => { setQuery(''); setOpen(true) }} onKeyDown={keyboard}
-      onChange={event => { editing.current = true; setText(event.target.value); setQuery(event.target.value.slice(0, 120)); onChange(''); setOpen(true) }} />
+      onChange={event => { setDraft(event.target.value); setQuery(event.target.value.slice(0, 120)); onChange(''); setOpen(true) }} />
     {open && <ul id={id} role="listbox" aria-label={label} aria-busy={busy} className={styles.list}
       onScroll={event => { const list = event.currentTarget; if (!busy && page < pages && list.scrollHeight - list.scrollTop - list.clientHeight < 70) void load(page + 1) }}>
       <li role="option" aria-selected={!value} className={styles.option} onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); choose() }}>{placeholder}</li>

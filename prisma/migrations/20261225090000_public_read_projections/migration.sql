@@ -1,4 +1,6 @@
 BEGIN;
+SET LOCAL lock_timeout='2s';
+SET LOCAL statement_timeout='30s';
 CREATE SCHEMA IF NOT EXISTS futscout_read;
 CREATE TABLE IF NOT EXISTS futscout_read.source_metadata (
   id integer PRIMARY KEY CHECK(id=1), namespace uuid NOT NULL DEFAULT gen_random_uuid(), schema_version integer NOT NULL CHECK(schema_version=2)
@@ -18,11 +20,13 @@ CREATE TABLE IF NOT EXISTS futscout_read.public_projection (
 );
 CREATE OR REPLACE VIEW futscout_read.public_source_tables AS
  SELECT c.oid,n.nspname,c.relname,
-   (n.nspname='public' AND c.relname='Player' OR EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid
-      AND a.attnum>0 AND NOT a.attisdropped AND a.attname IN ('playerId','player_id','eaPlayerId','ea_player_id'))) AS scoped
+   -- Signed membership roots authenticate the complete selection, even on a
+   -- single profile. Unknown/new tables must stay global, never inferred as
+   -- player-local merely because they contain a playerId column.
+   (n.nspname='public' AND c.relname IN ('Player','PlayerRealLifeStat')) AS scoped
  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
  WHERE c.relkind IN ('r','p') AND n.nspname NOT LIKE 'pg_%' AND n.nspname NOT IN ('information_schema','futscout_catalog')
- AND NOT(n.nspname='public' AND c.relname IN ('_prisma_migrations','SyncState','SyncError','ApiFootballPlayerMatchAttempt'))
+ AND NOT(n.nspname='public' AND c.relname IN ('_prisma_migrations','SyncState','SyncError','ApiFootballPlayerMatchAttempt','AdminLoginAttempt','AdminSession','AdminTotpStep'))
  AND NOT(n.nspname='futscout_read' AND c.relname IN ('source_event','source_metadata','public_projection'));
 CREATE OR REPLACE FUNCTION futscout_read.keep_source_events() RETURNS trigger
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
@@ -59,6 +63,12 @@ BEGIN
   CASE WHEN TG_TABLE_SCHEMA='public' AND TG_TABLE_NAME='Player' THEN 'slug:'||(before_row->>'slug') END,
   CASE WHEN TG_TABLE_SCHEMA='public' AND TG_TABLE_NAME='Player' THEN 'slug:'||(after_row->>'slug') END
  ]) v WHERE v IS NOT NULL;
+ IF TG_TABLE_SCHEMA='public' AND TG_TABLE_NAME='Player' AND
+   (TG_OP<>'UPDATE' OR before_row->'id' IS DISTINCT FROM after_row->'id' OR
+    before_row->'externalId' IS DISTINCT FROM after_row->'externalId' OR
+    before_row->'eaImportVisibility' IS DISTINCT FROM after_row->'eaImportVisibility') THEN
+   keys:='{}'::text[];
+ END IF;
  INSERT INTO futscout_read.source_event(source_xid,source_table,scope_keys)
  VALUES(txid_current(),format('%I.%I',TG_TABLE_SCHEMA,TG_TABLE_NAME),keys) ON CONFLICT DO NOTHING;
  RETURN NULL;

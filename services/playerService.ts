@@ -265,7 +265,11 @@ export async function getPlayers(
   input: GetPlayersParams = {},
   scope?: PlayerReadScope,
 ): Promise<PlayersPage> {
-  return projectPublicRead('players:page', [input,scope], () => uncachedGetPlayers(input,scope))
+  const keyScope = {clubId:scope?.clubId,nationalities:scope?.nationalities,playerIds:scope?.playerIds,
+    verifiedClubRoster:Boolean(scope?.verifiedClubRoster),locale:scope?.locale ?? 'pt',skipEconomics:Boolean(scope?.skipEconomics)}
+  const keyParams = parsePlayerCatalogParams(input)
+  if (!keyParams.membershipContext && keyParams.economicContext !== 'REAL') keyParams.membershipContext = 'GAME'
+  return projectPublicRead('players:page', [keyParams,keyScope], () => uncachedGetPlayers(input,scope))
 }
 
 async function uncachedGetPlayers(

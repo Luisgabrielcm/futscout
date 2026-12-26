@@ -36,7 +36,7 @@ export async function currentPublicReadRevision(): Promise<PublicReadRevision | 
           AND NOT t.tgisinternal AND t.tgenabled='O')) covered
     FROM futscout_read.source_metadata m WHERE m.id=1` } catch (error) {
     const text = error instanceof Error ? error.message : ''
-    if (/source_(metadata|event).*does not exist|relation.*source_(metadata|event)/.test(text)) return null
+    if (/source_(metadata|event|tables).*does not exist|relation.*source_(metadata|event|tables)/.test(text)) return null
     throw error
   }
   const row = rows[0]
@@ -92,6 +92,19 @@ export async function scopedPublicReadRevision(base: PublicReadRevision, kind: s
 
 /** Shared by all public readers, never by transaction-owned or administrative reads. */
 export async function projectPublicRead<T>(kind: string, args: unknown, compute: () => Promise<T>, deadline?: (value: T) => Date | undefined): Promise<T> {
+  const nested = Boolean(scopes.getStore() || compilation.getStore())
+  try { return await projectPublicReadAttempt(kind,args,compute,deadline) }
+  catch (error) {
+    if (!nested && error instanceof Error && error.message === 'PUBLIC_READ_SOURCE_CHANGED') {
+      const next = await currentPublicReadRevision()
+      // Retry the whole read once, never independent children from mixed versions.
+      return next ? scopes.run(next,()=>projectPublicReadAttempt(kind,args,compute,deadline)) : compute()
+    }
+    throw error
+  }
+}
+
+async function projectPublicReadAttempt<T>(kind: string, args: unknown, compute: () => Promise<T>, deadline?: (value: T) => Date | undefined): Promise<T> {
   const base = compilation.getStore()?.revision ?? scopes.getStore() ?? await requestRevision()
   if (!base) return compute()
   const revision = await scopedPublicReadRevision(base,kind,args)
