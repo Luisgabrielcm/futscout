@@ -18,7 +18,8 @@ test('native FC27 base boundaries cover the entire overall scale without overlap
 
 test('the supplemental evidence changes only the empty Rapid budget', () => {
   const original = structuredClone(snapshot)
-  original.clubs['310'][1] = null
+  const clubs: Record<string, unknown[]> = original.clubs
+  clubs['310'][1] = null
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     'ddfb2e0cbcde2d5f419e2a8d346ec40605472d090bc7bd27b28a6da85633fa58')
   const evidence = (snapshot.clubs['310'][1] as { evidence: { eaTeamId: number; htmlSha256: string } }).evidence
