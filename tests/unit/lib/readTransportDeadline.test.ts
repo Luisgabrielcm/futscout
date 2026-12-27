@@ -10,6 +10,24 @@ test('queued socket completion wins over a timer delayed by the event loop',asyn
   const result=beforeTransportDeadline(io,performance.now()+750,undefined,{later:f=>{timer=f;return 1},afterIO:f=>{check=f;return 2},cancelLater:()=>{},cancelAfterIO:()=>{}})
   timer();resolveIO('healthy');await Promise.resolve();check();assert.equal(await result,'healthy')
 })
+
+test('an early timer wake-up rechecks the monotonic deadline instead of rejecting healthy pending I/O',async()=>{
+  const wakeups:Array<()=>void>=[],checks:Array<()=>void>=[],delays:number[]=[],cancelled:number[]=[]
+  let resolveIO!:(value:string)=>void,settled=false
+  const pending=new Promise<string>(resolve=>{resolveIO=resolve})
+  const result=beforeTransportDeadline(pending,performance.now()+60000,undefined,{
+    later:(callback,ms)=>{wakeups.push(callback);delays.push(ms);return wakeups.length},
+    afterIO:callback=>{checks.push(callback);return checks.length},
+    cancelLater:handle=>{cancelled.push(Number(handle))},cancelAfterIO:()=>{},
+  })
+  void result.then(()=>{settled=true},()=>{settled=true})
+  wakeups[0]();checks[0]();await Promise.resolve()
+  assert.equal(settled,false)
+  assert.equal(wakeups.length,2)
+  assert(delays.every(ms=>Number.isInteger(ms)&&ms>0))
+  resolveIO('healthy');assert.equal(await result,'healthy')
+  assert.deepEqual(cancelled,[2])
+})
 test('unresponsive verification is bounded across retries and destroys the owned client',async()=>{
   let connects=0,destroys=0
   await assert.rejects(acquireVerifiedReadClient(async()=>{connects++;return {query:()=>new Promise(()=>{}),release:(destroy:boolean)=>{if(destroy)destroys++}} as unknown as PoolClient},25),{code:'ETIMEDOUT'})
