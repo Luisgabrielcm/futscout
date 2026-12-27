@@ -50,20 +50,20 @@ for (const locale of ["pt", "en"] as const) {
     const entries = players.map((p, i) => i === 0 ? { ...p, potential: 92, marketValue: BigInt(80000000), secondaryPositions: ["MC", "MC"], secondaryPosition: "VOL" } : i === 1 ? { ...p, potential: 0, marketValue: BigInt(0) } : p)
     const selectedIds = new Set(organizeClubPitch(entries).selected.map(s => s.player.id))
     const html = renderToStaticMarkup(createElement(clubComponents.SquadPositionPanel, { locale, players: entries, selectedIds }))
-    assert.equal((html.match(/class="squadPositionCard"/g) ?? []).length, entries.length)
+    assert.equal((html.match(/class="playerCard"/g) ?? []).length, entries.length)
     assert.equal((html.match(/class="xiMarker"/g) ?? []).length, 11)
     for (const p of entries) {
       assert.equal((html.match(new RegExp(`href="/${locale}/jogadores/${p.slug}"`, "g")) ?? []).length, 1)
       assert.ok(html.includes(`src="${p.imageUrl}"`))
     }
     assert.match(html, /OVR EA/)
-    assert.match(html, /<dd>92<\/dd>/)
-    assert.match(html, /<dd class="economicValue cardMoney">€ 80M<\/dd>/)
-    assert.match(html, /<dd>0<\/dd>/)
-    assert.match(html, /<dd class="economicValue cardMoney">€ 0<\/dd>/)
-    assert.match(html, /<dd>—<\/dd>/)
-    assert.match(html, locale === "pt" ? /playerPositionSecondary">MC<\/span>/ : /playerPositionSecondary">CM<\/span>/)
-    assert.match(html, locale === "pt" ? /playerPositionSecondary">VOL<\/span>/ : /playerPositionSecondary">CDM<\/span>/)
+    assert.match(html, /<strong>92<\/strong>/)
+    assert.match(html, /<strong class="economicValue cardMoney">€ 80M<\/strong>/)
+    assert.match(html, /<strong>0<\/strong>/)
+    assert.match(html, /<strong class="economicValue cardMoney">€ 0<\/strong>/)
+    assert.match(html, /<strong[^>]*>—<\/strong>/)
+    assert.match(html, locale === "pt" ? /playerPositionSecondary"[^>]*>MC<\/a>/ : /playerPositionSecondary"[^>]*>CM<\/a>/)
+    assert.match(html, locale === "pt" ? /playerPositionSecondary"[^>]*>VOL<\/a>/ : /playerPositionSecondary"[^>]*>CDM<\/a>/)
     assert.doesNotMatch(html, /NaN|undefined|OVR FutScout/)
   })
   test(`${locale}: XI and entire position panel retain portraits and semantic destinations`, () => {
@@ -97,7 +97,7 @@ for (const locale of ["pt", "en"] as const) {
     for (const tag of html.matchAll(/<\/?a(?:\s[^>]*|)>/g)) { depth += tag[0].startsWith("</") ? -1 : 1; assert.ok(depth >= 0 && depth <= 1) }
     assert.equal(depth, 0)
     const missing = renderToStaticMarkup(createElement(clubComponents.ClubPitch, { locale, players: [{ ...players[0], imageUrl: null }] }))
-    assert.match(missing, /portraitFallback/)
+    assert.match(missing, /playerFallback/)
     assert.doesNotMatch(missing, /<img/)
   })
 }

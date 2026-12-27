@@ -97,7 +97,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
   const leagues = { ...pagination, leagues: filled ? [league] : [] }
   const players = { ...pagination, players: filled ? [mapDatabasePlayer(catalogPlayer())] : [] }
   const clubService = {
-    getClubRoster: async () => { record("overview", {}); return filled ? [{ ...catalogPlayer(), imageUrl: null }] : [] },
+    getClubOverviewRoster: async () => { record("overview", {}); return filled ? [{ ...catalogPlayer(), imageUrl: null }] : [] },
     getClubRatings: async () => new Map([[club.id, { overall: null, goalkeeper: null, rated: 0, total: 1 }]]),
     getClubBySlug: async () => missing ? null : club,
     getClubs: async (input: unknown) => { record("clubs", input); return clubs },
@@ -171,7 +171,7 @@ for (const kind of ["clubes", "ligas"] as const) {
     assert.match(html, kind === "clubes" ? /href="\/pt\/clubes\/clube-teste\?membershipContext=GAME"/ : /href="\/pt\/ligas\/liga-teste\?membershipContext=GAME"/)
     const f = pageFixture(kind, true, false, true)
     const detail = renderToStaticMarkup(await f.page.default(f.props()))
-    assert.match(detail, kind === "clubes" ? /href="\/pt\/jogadores\/fixture-player"/ : /href="\/pt\/jogadores\/fixture-player\?catalog=league%3Dliga-teste"/)
+    assert.match(detail, kind === "clubes" ? /href="\/pt\/jogadores\/fixture-player\?catalog=currentClub%3Dclub"/ : /href="\/pt\/jogadores\/fixture-player\?catalog=league%3Dliga-teste"/)
     assert.match(detail, kind === "clubes" ? /href="\/pt\/ligas\/liga-teste"/ : /href="\/pt\/clubes\/clube-teste"/)
   })
 }

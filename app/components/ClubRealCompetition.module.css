@@ -25,7 +25,7 @@
 .selector :focus-visible { outline:2px solid #46ee83; outline-offset:3px; }
 .stage { border:1px solid #2a3932; border-radius:12px; padding:16px; margin-top:16px; }
 .fixtureIdentity, .fixtureTeams, .fixtureTeam { display: inline-flex; align-items: center; gap: 8px; }
-.fixtureTeams { gap: 12px; }
+.fixtureTeams { display: grid; grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); gap: 8px; width: 440px; max-width: 100%; }
 .fixtureTeam :global(.clubBadge), .fixtureIdentity :global(.leagueLogo) { flex: none; }
 .fixtureTeam[data-own="true"] { font-weight: 700; }
 .fixtureSeparator { color: #e6ebda; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -34,3 +34,35 @@
 .history { margin-top: 22px; }
 .history > summary { cursor: pointer; width: fit-content; padding: 11px 16px; border: 1px solid #486052; border-radius: 9px; color: #e6ebda; font-weight: 700; }
 .history > summary:focus-visible { outline: 2px solid #46ee83; outline-offset: 3px; }
+
+.crestSlot { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; }
+.logoSlot { display: inline-grid; place-items: center; flex: 0 0 36px; width: 36px; height: 32px; }
+.logoSlot :global(.leagueLogo) { max-width: 100%; max-height: 100%; object-fit: contain; }
+.competitionIdentity { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.team { display: flex; min-width: 180px; }
+.team > span:last-child { white-space: normal; overflow-wrap: anywhere; }
+.table th:not(:nth-child(2)), .table td { font-variant-numeric: tabular-nums; }
+.table thead th:nth-child(n+3), .table tbody td:nth-child(n+3) { text-align: right; }
+.calendarTable th, .calendarTable td { text-align: left !important; }
+.fixtureIdentity { width: 150px; white-space: normal; overflow-wrap: anywhere; }
+.fixtureTeam { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.fixtureHome { flex-direction: row-reverse; text-align: right; }
+.fixtureName { min-width: 0; flex: 1; }
+.fixtureSeparator { text-align: center; }
+@media (max-width: 700px) {
+  .calendarTable { min-width: 0; display: block; }
+  .calendarTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .calendarTable tbody { display: block; }
+  .calendarTable tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 4px; border-bottom: 1px solid #23362d; }
+  .calendarTable tbody th, .calendarTable tbody td { min-width: 0; white-space: normal; padding: 7px; border: 0; overflow-wrap: anywhere; }
+  .calendarTable tbody th { grid-column: 1 / -1; }
+  .calendarTable td::before { content: attr(data-label); display: block; color: #bdcfc3; font-size: 11px; margin-bottom: 4px; }
+  .calendarTable .fixtureMatchCell { grid-column: 1 / -1; }
+  .calendarTable .fixtureMatchCell::before { display: none; }
+  .fixtureTeams { width: 100%; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); gap: 4px; }
+  .fixtureTeam { flex-wrap: wrap; justify-content: start; gap: 4px; }
+  .fixtureHome { justify-content: end; }
+  .fixtureName { flex-basis: 100%; font-size: 12px; line-height: 1.5; }
+  .fixtureIdentity { width: auto; }
+  .fixtureStatus { min-width: 0; max-width: 100%; white-space: normal; }
+}

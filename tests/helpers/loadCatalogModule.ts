@@ -1,5 +1,7 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
 import * as playerCardEconomics from '../../lib/playerCardEconomics'
+import * as clubHistoricalCompetition from '../../lib/clubHistoricalCompetition'
+import * as clubCompetitionVisualIdentity from '../../lib/clubCompetitionVisualIdentity'
 import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
 import * as clubRealAvailability from "../../lib/clubRealAvailability"
 import * as nativeGameTournamentSlug from "../../lib/nativeGameTournamentSlug"
@@ -353,6 +355,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if(component==='RealComparisonStatistics'&&!Object.hasOwn(allowed,name))return loadCatalogModule('app/components/RealComparisonStatistics.tsx',{react:React,'next/navigation':{useRouter:()=>({replace:()=>{}}),useSearchParams:()=>new URLSearchParams()}})
     if (name.endsWith("/publicSeasonStatistics")) return publicSeasonStatistics
     if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
+    if (name.endsWith("/clubHistoricalCompetition")) return clubHistoricalCompetition
+    if (name.endsWith("/clubCompetitionVisualIdentity")) return clubCompetitionVisualIdentity
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }

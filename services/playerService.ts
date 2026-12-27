@@ -214,6 +214,18 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
 }
 
 
+/** Full cards for an already authenticated club membership, in one batch.
+ * Keeps the catalogue mapper's source attributes, including dedicated keeper data in Real. */
+export async function getClubRosterCards(playerIds: readonly string[], context: "GAME" | "REAL", locale: "pt" | "en") {
+  if (!playerIds.length) return []
+  const rows = await readCatalogueQuery(() => prisma.player.findMany({
+    where: { id: { in: [...new Set(playerIds)] }, eaImportVisibility: "PUBLIC" },
+    include: playerInclude,
+    orderBy: [{ officialOverall: "desc" }, { name: "asc" }, { id: "asc" }],
+  }))
+  return mapPlayersWithBrandAssets(rows, true, context, undefined, locale)
+}
+
 /* ========================================
    INCLUDE PADRÃO
 ======================================== */
