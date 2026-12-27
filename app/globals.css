@@ -4677,3 +4677,62 @@ img[src^="/player-portraits/commons/"] { object-position:center top; }
 a.cardTeamLeague, a.cardTeamLeague:hover { color: var(--white); text-decoration: none; }
 a.cardTeamLeague:hover { color: var(--green); }
 a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+/* Catalogue evolution: preserve the PR93 card, reduce unused vertical space. */
+.playerCard { padding: 12px; }
+.playerCard > .playerCardLink { min-width: 0; gap: 0; }
+.playerCard .playerCardTop { margin: 6px 0 0; padding: 0; min-height: 28px; }
+.playerCard .playerPhotoArea { margin-top: 4px; }
+.playerCard .playerPhotoGlow { width: 96px; height: 96px; }
+.playerCard .playerIdentity { margin-top: 6px; }
+.playerCard .playerIdentity h3 { margin: 0; min-height: 2.5em; line-height: 1.25; font-size: 18px; overflow-wrap: normal; word-break: normal; }
+.playerCard .cardClub { margin-block: 4px; line-height: 1.4; }
+.playerCard .cardNationality { margin-top: 4px; }
+.playerCard .cardTeamLeague { margin-top: 4px; }
+.playerCard .playerCardMetrics { padding-top: 8px; gap: 6px; }
+.playerCard .playerCardMetrics > :is(div,p) { padding: 7px; }
+.playerCardProfileLink::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.playerCard :is(.playerActions, .cardPositions, .cardClubLink, .cardTeamLeague, .cardNationality a) { position: relative; z-index: 2; }
+.playerCardProfileLink:focus-visible::after { outline: 2px solid var(--green); outline-offset: -3px; border-radius: 16px; }
+.catalogMoreFilters { grid-column: 1/-1; min-width: 0; }
+.catalogMoreFilters > summary, .catalogColumns > summary, .realHistoryEmpty > summary { cursor: pointer; color: var(--beige-light); padding-block: 10px; min-height: 44px; }
+.catalogFilterGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); gap: 12px; padding: 12px 0; }
+.catalogActiveFilters, .catalogViewToolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
+.catalogActiveFilters a { display: inline-flex; align-items: center; min-height: 36px; border: 1px solid var(--border); border-radius: 16px; padding: 5px 12px; color: var(--beige-light); }
+.catalogViewToolbar button[aria-pressed=true] { background: #163621; color: var(--green); border-color: var(--green); }
+.catalogColumns > div { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--border); background: var(--surface); }
+.catalogColumns label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.catalogTableScroll { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
+.catalogTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.catalogTable :is(th,td) { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.catalogTable th { font-weight: 600; }
+.catalogTable th a, .catalogTable td a { color: inherit; text-decoration: none; }
+.catalogTable td { font-variant-numeric: tabular-nums; }
+.catalogRowIdentity { display: flex; align-items: center; gap: 8px; min-width: 160px; max-width: 240px; }
+.catalogRowIdentity :is(img,.playerImageFallback) { width: 36px; height: 36px; flex: 0 0 36px; object-fit: contain; border-radius: 50%; }
+.catalogRowIdentity span { overflow-wrap: normal; word-break: normal; }
+.catalogTable td :is(.clubBadge,.leagueLogo) { vertical-align: middle; margin-inline-end: 5px; }
+.catalogTable [data-column=salary], .catalogTable [data-column=market] { white-space: nowrap; }
+.catalogTableScroll:not([data-columns~=position]) [data-column=position],
+.catalogTableScroll:not([data-columns~=age]) [data-column=age],
+.catalogTableScroll:not([data-columns~=nationality]) [data-column=nationality],
+.catalogTableScroll:not([data-columns~=club]) [data-column=club],
+.catalogTableScroll:not([data-columns~=league]) [data-column=league],
+.catalogTableScroll:not([data-columns~=overall]) [data-column=overall],
+.catalogTableScroll:not([data-columns~=potential]) [data-column=potential],
+.catalogTableScroll:not([data-columns~=market]) [data-column=market],
+.catalogTableScroll:not([data-columns~=salary]) [data-column=salary],
+.catalogTableScroll:not([data-columns~=contract]) [data-column=contract] { display: none; }
+.profileQuickLinks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0; }
+.profileQuickLinks a { display: inline-flex; align-items: center; min-height: 40px; color: var(--beige-light); }
+.playerPage :is([id], summary[id]) { scroll-margin-top: 130px; }
+.playerPage > .playerExperienceNav { margin-block: 12px; }
+.catalogMobileColumns { display: none; }
+@media (max-width: 550px) {
+  .playerSearchForm { gap: 8px; }
+  .catalogFilterGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .catalogTable th, .catalogTable td { padding: 8px; }
+  .catalogTableScroll:not([data-mobile-expanded=true]) .catalogTable [data-column]:not([data-column=overall]):not([data-column=age]):not([data-column=position]) { display: none; }
+  .catalogMobileColumns { display: inline-flex; margin-bottom: 8px; }
+  .catalogRowIdentity { min-width: 115px; }
+  .catalogRowIdentity span { max-width: 130px; }
+}
