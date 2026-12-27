@@ -74,3 +74,7 @@ locais existentes. Não contornar esse bloqueio por outro executor ou serviço.
 Para encerrar a homologação HTTP é necessário um runtime privado do novo HEAD com dados e bindings
 aprovados, sem transportar a cópia de metadados para outro serviço nem extrair payloads pessoais de Production.
 Não declarar o PR pronto para publicação enquanto essa conferência não demonstrar a resolução do timeout.
+
+## Hidratação dos controles Cards/Lista
+
+A primeira homologação do código otimizado abriu Vida Real em 36,62s na leitura fria, abaixo do limite original de 45s. Um timeout posterior foi localizado na espera pela tabela depois do clique em Lista, com os cards já renderizados e a geração de dados inalterada. Os controles eram habilitados no HTML antes de a hidratação conectar seus eventos. Agora ficam desabilitados até a hidratação, sem alterar os dados ou aumentar os timeouts. Um teste em Chromium com SSR React real e JavaScript deliberadamente retido verifica PT/EN em 320/1440px: o primeiro clique aguarda a hidratação e abre a lista. A homologação integral deve ser repetida sobre o HEAD com essa correção.

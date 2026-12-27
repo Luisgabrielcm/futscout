@@ -10,6 +10,7 @@ const subscribe = (notify: () => void) => {
   window.addEventListener('storage', notify); window.addEventListener(event, notify)
   return () => { window.removeEventListener('storage', notify); window.removeEventListener(event, notify) }
 }
+const subscribeReady = () => () => {}
 const read = () => { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
 function parse(raw: string) {
   try { const value = JSON.parse(raw); return { view: value.view === 'list' ? 'list' : 'cards',
@@ -17,6 +18,7 @@ function parse(raw: string) {
   catch { return { view: 'cards', columns: defaults } }
 }
 export default function CatalogViews({ locale, cards, list }: { locale: Locale; cards: ReactNode; list: ReactNode }) {
+  const ready = useSyncExternalStore(subscribeReady, () => true, () => false)
   const [memory, setMemory] = useState('')
   const [expanded, setExpanded] = useState(false)
   const raw = useSyncExternalStore(subscribe, read, () => '')
@@ -30,15 +32,15 @@ export default function CatalogViews({ locale, cards, list }: { locale: Locale; 
   }
   return <div className="catalogViews">
     <div className="catalogViewToolbar" role="group" aria-label={pt ? 'Visualização' : 'View'}>
-      <button type="button" className="uiButton" aria-pressed={settings.view === 'cards'} onClick={() => save('cards')}>Cards</button>
-      <button type="button" className="uiButton" aria-pressed={settings.view === 'list'} onClick={() => save('list')}>{pt ? 'Lista' : 'List'}</button>
+      <button type="button" className="uiButton" disabled={!ready} aria-pressed={settings.view === 'cards'} onClick={() => save('cards')}>Cards</button>
+      <button type="button" className="uiButton" disabled={!ready} aria-pressed={settings.view === 'list'} onClick={() => save('list')}>{pt ? 'Lista' : 'List'}</button>
       {settings.view === 'list' && <details className="catalogColumns"><summary>{pt ? 'Colunas' : 'Columns'}</summary>
-        <div>{columns.map((c, i) => <label key={c}><input type="checkbox" checked={settings.columns.includes(c)}
+        <div>{columns.map((c, i) => <label key={c}><input type="checkbox" disabled={!ready} checked={settings.columns.includes(c)}
           onChange={e => save('list', e.target.checked ? [...settings.columns, c] : settings.columns.filter(item => item !== c))} />{labels[i]}</label>)}
-          <button type="button" className="uiButton" onClick={() => save('list', defaults)}>{pt ? 'Restaurar padrão' : 'Restore defaults'}</button></div>
+          <button type="button" className="uiButton" disabled={!ready} onClick={() => save('list', defaults)}>{pt ? 'Restaurar padrão' : 'Restore defaults'}</button></div>
       </details>}
     </div>
-    {settings.view === 'list' && <button type="button" className="uiButton catalogMobileColumns" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{pt ? expanded ? "Menos colunas" : "Mais colunas" : expanded ? "Fewer columns" : "More columns"}</button>}
+    {settings.view === 'list' && <button type="button" className="uiButton catalogMobileColumns" disabled={!ready} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{pt ? expanded ? "Menos colunas" : "Mais colunas" : expanded ? "Fewer columns" : "More columns"}</button>}
     {settings.view === 'cards' ? <div className="playersPageGrid">{cards}</div> :
       <div className="catalogTableScroll" data-mobile-expanded={expanded} data-columns={settings.columns.join(' ')} role="region" aria-label={pt ? 'Lista de jogadores' : 'Player list'} tabIndex={0}>{list}</div>}
   </div>
