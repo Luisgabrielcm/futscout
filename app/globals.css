@@ -4758,3 +4758,8 @@ a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset
   .catalogMobileFilters { display: inline-flex; grid-column: 1/-1; justify-content: center; padding: 8px; min-height: 40px; border: 1px solid var(--border); border-radius: 8px; }
   .playerSearchForm[data-filters-expanded=false] :is([data-secondary-filter], .catalogMoreFilters) { display: none; }
 }
+
+/* Compact list actions stay readable; horizontal overflow belongs to the table region. */
+.catalogTable .playerActions { min-width: 112px; }
+.catalogTable .playerActionButtons { flex-direction: column; align-items: stretch; }
+.catalogTable .playerActionButtons :is(button,a) { white-space: nowrap; word-break: normal; overflow-wrap: normal; min-height: 40px; }
