@@ -8,10 +8,24 @@ import { displayPosition } from "../../lib/i18n/presentation"
 import { FC_IQ_CODES, type FcIqFilterLevel } from "../../lib/fcIq"
 import { englishFcIqRole } from "../../lib/i18n/fcIq"
 import SavedSearches from "./SavedSearches"
-import { relatedPlayersHref } from "../../lib/connectedNavigation"
-import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, type GetPlayersParams } from "../../lib/playerCatalogParams"
+import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, removePlayerCatalogFilter, NUMERIC_FILTER_LIMITS, type GetPlayersParams } from "../../lib/playerCatalogParams"
+import { styles as playStyles, getPlayStyleVisual } from '../../lib/playStyleAssets'
 import CatalogOptionPicker from './CatalogOptionPicker'
 import type { SearchOption } from '../../services/playerSearchOptions.server'
+
+
+const filterLabels = {
+  minAge: ['Idade mínima', 'Minimum age'], maxAge: ['Idade máxima', 'Maximum age'],
+  minOverall: ['OVR mínimo', 'Minimum OVR'], maxOverall: ['OVR máximo', 'Maximum OVR'],
+  minPotential: ['Potencial mínimo', 'Minimum potential'], maxPotential: ['Potencial máximo', 'Maximum potential'],
+  minValue: ['Valor mínimo (€)', 'Minimum value (€)'], maxValue: ['Valor máximo (€)', 'Maximum value (€)'],
+  minWeeklyWage: ['Salário mínimo (€/semana)', 'Minimum salary (€/week)'], maxWeeklyWage: ['Salário máximo (€/semana)', 'Maximum salary (€/week)'],
+  minContractYear: ['Contrato desde o ano', 'Contract from year'], maxContractYear: ['Contrato até o ano', 'Contract to year'],
+  minReleaseClause: ['Cláusula mínima (€)', 'Minimum clause (€)'], maxReleaseClause: ['Cláusula máxima (€)', 'Maximum clause (€)'],
+  minPace: ['Ritmo mínimo', 'Minimum pace'], minShooting: ['Finalização mínima', 'Minimum shooting'],
+  minPassing: ['Passe mínimo', 'Minimum passing'], minDribbling: ['Drible mínimo', 'Minimum dribbling'],
+  minDefending: ['Defesa mínima', 'Minimum defending'], minPhysical: ['Físico mínimo', 'Minimum physical'],
+} as const
 
 const roleSuffix = { normal: "", plus: "+", plusplus: "++" } satisfies Record<FcIqFilterLevel, string>
 
@@ -27,13 +41,14 @@ const sortLabels = {
   name: ["Nome", "Name"],
 } as const
 
-export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, children }: {
+export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, total, children }: {
   locale?: Locale
   applied?: GetPlayersParams
   leagues?: LeagueOption[]
   clubs?: ClubOption[]
   optionSeed?: { league: SearchOption | null; club: SearchOption | null }
   revision?: string | null
+  total?: number
   playerCount: number
   children?: ReactNode
 }) {
@@ -75,10 +90,6 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
 
   return <>
     <form action={path} method="get" className="playerSearchForm" onSubmit={submit} aria-busy={pending}>
-      {role && <input type="hidden" name="fcIq" value={applied.fcIq} />}
-      {applied.fcIqLevel && <input type="hidden" name="fcIqLevel" value={applied.fcIqLevel} />}
-      {applied.playStyle && <input type="hidden" name="playStyle" value={applied.playStyle} />}
-      {applied.playStyleLevel && <input type="hidden" name="playStyleLevel" value={applied.playStyleLevel} />}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
         <input id="player-search" name="search" type="search" maxLength={200} defaultValue={applied.search}
@@ -124,6 +135,26 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           })}
         </select>
       </label>
+      <details className="catalogMoreFilters" open={Object.keys(NUMERIC_FILTER_LIMITS).some(key => applied[key as keyof GetPlayersParams] !== undefined) || !!applied.fcIq || !!applied.playStyle}>
+        <summary>{en ? 'More filters' : 'Mais filtros'}</summary>
+        <div className="catalogFilterGrid">
+          {Object.entries(filterLabels).map(([key, labels]) => <label key={key} className="playerSearchField">{labels[en ? 1 : 0]}
+            <input type="number" inputMode="numeric" name={key} min={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][0]}
+              max={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][1]} step="1" defaultValue={applied[key as keyof GetPlayersParams] as number | undefined} /></label>)}
+          <label className="playerSearchField">FC IQ<select name="fcIq" defaultValue={applied.fcIq ?? ''}>
+            <option value="">{en ? 'All roles' : 'Todas as funções'}</option>
+            {Object.entries(FC_IQ_CODES).map(([code, value]) => <option value={code} key={code}>{displayPosition(value.position, locale)} · {en ? englishFcIqRole(value.name, value.position) : value.name}</option>)}
+          </select></label>
+          <label className="playerSearchField">{en ? 'Role familiarity' : 'Familiaridade da função'}<select name="fcIqLevel" defaultValue={applied.fcIqLevel ?? ''}>
+            <option value="">{en ? 'Any' : 'Qualquer'}</option><option value="normal">Normal</option><option value="plus">+</option><option value="plusplus">++</option>
+          </select></label>
+          <label className="playerSearchField">PlayStyle<select name="playStyle" defaultValue={applied.playStyle ?? ''}>
+            <option value="">{en ? 'All' : 'Todos'}</option>{playStyles.map(style => <option key={style.key} value={style.key}>{getPlayStyleVisual({ id: style.key, name: style.name, level: "normal" }, locale).displayName}</option>)}
+          </select></label>
+          <label className="playerSearchField">PlayStyle+<select name="playStyleLevel" defaultValue={applied.playStyleLevel ?? ''}>
+            <option value="">{en ? 'Any level' : 'Qualquer nível'}</option><option value="plus">PlayStyle+</option></select></label>
+        </div>
+      </details>
       <div className="playerSearchActions">
         <button className="uiButton uiButtonPrimary" type="submit" disabled={pending}>{en ? "Search players" : "Buscar jogadores"}</button>
         <Link className="uiButton uiButtonSecondary" href={context === "REAL" ? `${path}?membershipContext=REAL` : path}
@@ -135,14 +166,18 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           }}>{en ? "Clear" : "Limpar"}</Link>
       </div>
     </form>
-    {roleLabel && <div className="playerSearchAppliedRole">
-      <Link href={relatedPlayersHref(locale, { ...applied, fcIq: undefined, fcIqLevel: undefined, page: 1 })}
-        aria-label={(en ? "Remove FC IQ filter: " : "Remover filtro FC IQ: ") + roleLabel}>
-        FC IQ · {roleLabel} <span aria-hidden="true">×</span>
-      </Link>
-    </div>}
+    <div className="catalogActiveFilters" aria-label={en ? 'Active filters' : 'Filtros ativos'}>
+      {Object.entries(applied).filter(([key, value]) => value !== undefined && !['page', 'pageSize', 'sort', 'membershipContext', 'economicContext', 'fcIqLevel', 'playStyleLevel'].includes(key)).map(([key, value]) => {
+        const labels = filterLabels[key as keyof typeof filterLabels]
+        const label = labels ? labels[en ? 1 : 0] : key === 'fcIq' ? 'FC IQ' : key === 'playStyle' ? 'PlayStyle' : key === 'position' ? (en ? 'Position' : 'Posição') : key === 'search' ? (en ? 'Search' : 'Busca') : key === 'league' ? (en ? 'League' : 'Liga') : key === 'currentClub' ? (en ? 'Club' : 'Clube') : (en ? 'Status' : 'Situação')
+        const shown = key === 'fcIq' ? roleLabel : key === 'league' ? selectedLeague?.label ?? value : key === 'currentClub' ? selectedClub?.label ?? value : String(value)
+        const query = removePlayerCatalogFilter({ ...applied, ...(key === 'fcIq' ? { fcIqLevel: undefined } : key === 'playStyle' ? { playStyleLevel: undefined } : {}) }, key as keyof GetPlayersParams)
+        return <Link key={key} prefetch={false} href={query ? path + '?' + query : path} aria-label={(en ? 'Remove ' : 'Remover ') + label + ': ' + shown}>{label}: {shown} ×</Link>
+      })}
+    </div>
+    <div className="playersResultsSummary" role="status"><strong>{(total ?? playerCount).toLocaleString(en ? 'en-GB' : 'pt-BR')}</strong> {en ? 'players found' : 'jogadores encontrados'}</div>
     <SavedSearches locale={locale} query={playerCatalogQuery({ ...applied, membershipContext: context })} />
-    {playerCount > 0 ? <div className="playersPageGrid">{children}</div>
+    {playerCount > 0 ? <>{children}</>
       : <p className="playersEmpty">{t(locale, "Nenhum jogador encontrado")}</p>}
   </>
 }
