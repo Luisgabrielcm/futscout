@@ -7,6 +7,35 @@ import * as mapper from "../../../mappers/mapDatabasePlayer"
 import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import type { Prisma } from "../../../app/generated/prisma/client"
+import { catalogPlayer } from "../../fixtures/catalogPlayer"
+
+for (const locale of ['pt', 'en'] as const) test(`${locale}: full Real squad cards preserve stored outfield and dedicated goalkeeper attributes`, async () => {
+  const queries: Prisma.PlayerFindManyArgs[] = []
+  const keeper = catalogPlayer({ id: 'keeper', externalId: null, position: 'GOL', attributes: null,
+    goalkeeperAttributes: { diving: 81, handling: 79, kicking: 76, positioning: 82, reflexes: 84,
+      provider: 'EA', observedAt: new Date('2026-12-01T00:00:00Z') } })
+  const outfield = catalogPlayer({ id: 'outfield', externalId: null })
+  const service = loadCatalogModule<typeof import('../../../services/playerService')>('services/playerService.ts', {
+    'server-only': {}, '../lib/prisma': { prisma: { player: {
+      findMany: async (args: Prisma.PlayerFindManyArgs) => {
+        queries.push(args)
+        return [keeper, outfield].map(row => ({ ...row,
+          attributes: args.include?.attributes === false ? null : row.attributes,
+          goalkeeperAttributes: args.include?.goalkeeperAttributes === false ? null : row.goalkeeperAttributes }))
+      },
+    } } }, '../lib/playerCatalogOrder': order, '../mappers/mapDatabasePlayer': mapper,
+    './brandAssetReadService': { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
+  })
+  const cards = await service.getClubRosterCards(['keeper', 'outfield', 'keeper'], 'REAL', locale)
+  assert.equal(queries.length, 1)
+  assert.deepEqual(JSON.parse(JSON.stringify(queries[0].where)), { id: { in: ['keeper', 'outfield'] }, eaImportVisibility: 'PUBLIC' })
+  assert.equal(cards.length, 2)
+  assert.equal(cards[0].goalkeeperAttributes?.diving, 81)
+  assert.equal(cards[0].attributes, null)
+  assert.equal(cards[1].attributes?.pace.overall, outfield.attributes!.pace)
+  assert.equal(queries[0].take, undefined)
+  assert.equal(queries[0].skip, undefined)
+})
 
 test("overview shares one compact roster query with current potential, without pagination or attribute joins", async () => {
   const queries: Prisma.PlayerFindManyArgs[] = []

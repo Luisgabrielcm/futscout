@@ -4,6 +4,7 @@ import { displayPosition } from "../../lib/i18n/presentation"
 import type { SquadMember } from "../../lib/squadPlanning"
 import type { CandidateMoney } from "../../lib/squadCandidatePresentation"
 import PlayerImage from "./PlayerImage"
+import SquadRating from "./SquadRating"
 import styles from "./SquadCandidateCard.module.css"
 
 export function SquadCandidateMoneyValue({ money, locale }: { money: CandidateMoney | null | undefined; locale: Locale }) {
@@ -29,7 +30,7 @@ export default function SquadCandidateCard({ player, locale, selected, disabled,
         <strong title={en ? "Primary position" : "Posição principal"}>{displayPosition(player.position, locale)}</strong>
         {secondary.map(position => <span key={position}>{displayPosition(position, locale)}</span>)}
       </span>
-      <span className={styles.ratings} id={`${descriptionId}-ratings`}><span><small>OVR</small><strong>{player.baseOverall ?? "—"}</strong></span><span><small>{en ? "Potential" : "Potencial"}</small><strong>{player.potential ?? "—"}</strong></span></span>
+      <span className={styles.ratings} id={`${descriptionId}-ratings`}><SquadRating label="OVR" value={player.baseOverall} /><SquadRating label={en ? "Potential" : "Potencial"} value={player.potential} /></span>
       <span className={styles.context} id={`${descriptionId}-context`}>{data?.context === "REAL" ? (en ? "Real Life · reference values" : "Vida real · valores de referência") : (en ? "GAME · reference values" : "GAME · valores de referência")}</span>
       <span className={styles.finances} id={`${descriptionId}-finances`}>
         <span><span>{en ? "Market value" : "Valor de mercado"}</span><SquadCandidateMoneyValue money={data?.market} locale={locale} /></span>

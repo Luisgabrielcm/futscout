@@ -4103,7 +4103,7 @@ a[href] { text-decoration: none; cursor: pointer; }
 .clubTabs a { white-space: nowrap; border-color: transparent; padding: 12px 14px; font-size: 13px; }
 .clubTabs a[aria-current="page"] { border-color: #287344; box-shadow: inset 0 -3px 0 var(--green); }
 .tabUpcoming { margin-left: 6px; color: var(--gray); }
-.clubOverview { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.clubOverview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .clubFieldPanel, .clubOverviewAside { min-width: 0; }
 .fieldHeading h2, .sectionTitleRow h2, .clubInfoPanel h2 { margin: 5px 0 12px; color: var(--beige-light); font-size: 20px; }
 .clubFieldPanel > .clubDisclosure { font-size: 12px; margin: 0 0 16px; }
@@ -4131,7 +4131,7 @@ a[href] { text-decoration: none; cursor: pointer; }
 .xiMethod { margin-top: 16px; line-height: 1.7; }
 .squadPositionPanel { padding: 16px; border: 1px solid var(--border); border-radius: 18px; background: #0b130e; }
 .squadPositionPanel > .clubDisclosure { font-size: 11px; margin: 0 0 14px; }
-.squadPositionGroups { max-height: 760px; overflow-y: auto; padding: 4px; margin: -4px; }
+.squadPositionGroups { min-width: 0; }
 .squadPositionGroup + .squadPositionGroup { margin-top: 20px; }
 .squadPositionGroup h3 { display: flex; justify-content: space-between; font-size: 12px; color: var(--beige); margin: 0 0 10px; }
 .squadPositionGroup h3 > span { color: var(--gray); }
@@ -4454,6 +4454,10 @@ a[href] { text-decoration: none; cursor: pointer; }
 .profileAdvertisement { text-align: center; margin-block: 12px; }
 .profileAdvertisement > span { display: block; color: var(--gray); font-size: .75rem; }
 .profileAdvertisement img { display: block; margin: auto; border-radius: 8px; max-width: 100%; height: auto; }
+.profileAdvertisement--horizontal { width: 100%; max-width: 970px; margin: 24px auto; padding: 12px; border: 1px solid rgba(34,197,94,.15); border-radius: 12px; background: rgba(12,24,17,.6); box-sizing: border-box; }
+.profileAdvertisementMedia { width: 100%; aspect-ratio: 6 / 1; overflow: hidden; }
+.profileAdvertisement--horizontal .profileAdvertisementMedia img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 600px) { .profileAdvertisementMedia { aspect-ratio: 3.2 / 1; } }
 
 @media (max-width: 720px) {
   .gameProfileHeader, .gameProfileColumns, .playerTeamGrid { grid-template-columns: minmax(0, 1fr); }
@@ -4673,3 +4677,18 @@ img[src^="/player-portraits/commons/"] { object-position:center top; }
 a.cardTeamLeague, a.cardTeamLeague:hover { color: var(--white); text-decoration: none; }
 a.cardTeamLeague:hover { color: var(--green); }
 a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+/* The club overview uses the catalogue cards, below the pitch in every context. */
+.clubAllPlayers, .clubRosterCard { min-width: 0; }
+.clubAllPlayers .playersGrid { margin-top: 12px; }
+.clubRosterCard { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.clubRosterCard .playerCard { flex: 1; }
+.clubRosterCard > .xiMarker { align-self: start; }
+.clubGameInfo { position: relative; margin-inline-start: auto; max-width: 100%; }
+.clubGameInfo > summary { cursor: pointer; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 50%; color: var(--beige); list-style: none; }
+.clubGameInfo > summary::-webkit-details-marker { display: none; }
+.clubGameInfo > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.clubGameInfo[open] { flex-basis: 100%; }
+.clubGameInfo > p { max-width: 64ch; padding-top: 10px; }
+
+.clubRosterStatus { min-height: 24px; display: flex; align-items: end; }
+.clubRosterStatus .xiMarker { margin: 0; }

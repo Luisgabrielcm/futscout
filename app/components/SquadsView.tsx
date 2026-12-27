@@ -24,6 +24,7 @@ import SquadPositionPicker from "./SquadPositionPicker"
 import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
 import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
 import SquadAllPlayers from "./SquadAllPlayers"
+import SquadRating from "./SquadRating"
 
 export default function SquadsView({ locale, context, requested, players: initialPlayers }: {
   locale: Locale; context: ScoutContext; requested: string[]; players: SquadMember[]
@@ -220,7 +221,7 @@ export default function SquadsView({ locale, context, requested, players: initia
         {active && <label>{en ? "Current squad" : "Elenco atual"}<select value={active.id} onChange={event => navigate(event.target.value)}>
           {squads.map(squad => <option value={squad.id} key={squad.id}>{squad.name}</option>)}
         </select></label>}
-        <button ref={newSquadButton} type="button" className="uiButton uiButtonPrimary" disabled={workspace.squads.length >= SQUAD_LIMIT} aria-expanded={importingFirst} aria-controls="squad-create-club" onClick={() => {
+        <button ref={newSquadButton} type="button" className={`uiButton ${active ? "uiButtonSecondary" : "uiButtonPrimary"}`} disabled={workspace.squads.length >= SQUAD_LIMIT} aria-expanded={importingFirst} aria-controls="squad-create-club" onClick={() => {
           creationCommitted.current = false; setCreating(false); router.push(href + "&create=club", { scroll: false })
         }}>{active ? (en ? "Create squad" : "Criar elenco") : (en ? "Create squad with a club" : "Criar elenco com um clube")}</button>
         {active && <details ref={manageMenu} className="scoutDisclosure squadManage" onKeyDown={event => {
@@ -382,7 +383,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                       else chooseSlot(slot.id)
                     }}>
                     <span>{displayPosition(slot.position, locale)}</span>
-                    {player ? <><PlayerImage locale={locale} src={player.image} alt={player.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><strong>{player.baseOverall}</strong></> : <span className="squadEmptySlot" data-loading={!!slug && reading}>{slug ? (reading ? "…" : "—") : "+"}</span>}
+                    {player ? <><PlayerImage locale={locale} src={player.image} alt={player.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><SquadRating label="OVR" value={player.baseOverall} compact /></> : <span className="squadEmptySlot" data-loading={!!slug && reading}>{slug ? (reading ? "…" : "—") : "+"}</span>}
                   </button>
                   {player ? <Link href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link>
                     : slug ? <span className="squadSlotState">{reading ? (en ? "Loading…" : "Carregando…") : en ? "Unavailable" : "Indisponível"}</span> : null}

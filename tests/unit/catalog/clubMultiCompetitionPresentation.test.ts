@@ -29,11 +29,11 @@ for (const locale of ['pt', 'en'] as const) {
       locale, competitions: [{ ...cup, fixtures }], teamId: 541,
     }));
     const row = (id: number) => html.match(new RegExp('<tr[^>]*data-fixture-id="' + id + '"[^>]*>.*?</tr>'))?.[0] ?? '';
-    assert.match(row(10), /Real Sociedad<\/span><span[^>]*>2 × 2<\/span><span[^>]*>.*Real Madrid/);
+    assert.match(row(10), /Real Sociedad<\/span><\/span><span[^>]*>2 × 2<\/span><span[^>]*>.*Real Madrid/);
     assert.match(row(11), locale === 'pt' ? /Adiada/ : /Postponed/);
     assert.match(row(12), locale === 'pt' ? /Cancelada/ : /Cancelled/);
     for (const id of [11, 12]) {
-      assert.match(row(id), /Real Sociedad<\/span><span[^>]*>×<\/span><span[^>]*>.*Real Madrid/);
+      assert.match(row(id), /Real Sociedad<\/span><\/span><span[^>]*>×<\/span><span[^>]*>.*Real Madrid/);
       assert.doesNotMatch(row(id), /7 × 8|8 × 7/);
     }
   });
@@ -70,8 +70,8 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: upcoming fixtures a
     const row = html.match(new RegExp('<tr[^>]*data-fixture-id="' + id + '"[^>]*>.*?</tr>'))?.[0] ?? '';
     assert.match(row, /Bournemouth/);
     assert.match(row, /Real Madrid/);
-    if (id === 12) assert.match(row, /Bournemouth<\/span><span[^>]*>2 × 1<\/span><span[^>]*>.*Real Madrid/);
-    else assert.match(row, /Real Madrid<\/span><span[^>]*>×<\/span><span[^>]*>.*Bournemouth/);
+    if (id === 12) assert.match(row, /Bournemouth<\/span><\/span><span[^>]*>2 × 1<\/span><span[^>]*>.*Real Madrid/);
+    else assert.match(row, /Real Madrid<\/span><\/span><span[^>]*>×<\/span><span[^>]*>.*Bournemouth/);
     assert.doesNotMatch(row, /<th[^>]*>Placar<\/th>|<th[^>]*>Score<\/th>/);
   }
 });
@@ -111,7 +111,7 @@ test('calendar asset reader admits only unambiguous verified public identities b
   const asset={entityId:'approved',status:'ACTIVE'};
   const reader=loadCatalogModule<typeof import('../../../services/clubRealSeasonRead.server')>('services/clubRealSeasonRead.server.ts',{'server-only':{},'../lib/prisma':{prisma},'../lib/clubRealTeamIdentity':{hasRealTeamAdmission:()=>false,realTeamProviderId:()=>541},'../lib/clubCompetitionIdentity':{realCompetitionLeagueForClub:()=> 'primary'},'./clubCompetitionProjection':{readPublishedClubCompetition:async()=>({publicationId:'pub',clubBinding:known,members:[{clubId:'known',teamId:541}],providerLeagueId:39,season:2026,league:{id:'primary'},fixtures:[],groups:[],fetchedAt:new Date()})},'./clubRealSeasonProjection':{readClubRealSeason:async()=>[{...cup,fixtures:[cup.fixtures[0],{...cup.fixtures[0],id:2,homeId:50},{...cup.fixtures[0],id:3,homeId:60},{...cup.fixtures[0],id:4,homeId:70}]}]},'./brandAssetReadService':{getBrandAssetsForEntities:async(input:{clubIds:string[];leagueIds:string[]})=>{requested=input;return{clubs:new Map([['known',asset],['opponent',asset]]),leagues:new Map([['cup',asset]])}}}},{process:{env:{}}});
   const result=await reader.getClubRealCompetitions('primary','known',541);
-  assert.deepEqual(JSON.parse(JSON.stringify(requested!)),{context:'GAME',leagueIds:['primary','cup'],clubIds:['known','opponent']});
+  assert.deepEqual(JSON.parse(JSON.stringify(requested!)),{context:'GAME',leagueIds:['primary','cup'],clubIds:['opponent','known']});
   assert.deepEqual(Object.keys(result.competitions[1].standingsCrests!),['50','541']);
   assert.equal(result.competitions[1].competitionAsset,asset);
 });

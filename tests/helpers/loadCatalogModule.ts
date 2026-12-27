@@ -1,3 +1,5 @@
+import * as clubHistoricalCompetition from '../../lib/clubHistoricalCompetition'
+import * as clubCompetitionVisualIdentity from '../../lib/clubCompetitionVisualIdentity'
 import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
 import * as clubRealAvailability from "../../lib/clubRealAvailability"
 import * as nativeGameTournamentSlug from "../../lib/nativeGameTournamentSlug"
@@ -15,7 +17,7 @@ import * as similarGamePlayers from "../../lib/similarGamePlayers"
 import * as profileRating from "../../lib/profileRating"
 import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
+import { resolve, join, sep } from "node:path"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import * as clubContextReadGate from "../../lib/clubContextReadGate"
@@ -128,6 +130,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name === "./SquadRating") return loadCatalogModule("app/components/SquadRating.tsx", { "./SquadRating.module.css": { badge: "squadRating", label: "ratingLabel", value: "ratingValue" } })
     if (name === "./PlayerActions.module.css") return { primaryAction: "primaryAction", actions: "actions", buttons: "buttons" }
     if (name === "./SquadPositionPicker.module.css") return Object.fromEntries(
       ["dialog", "header", "body", "sources", "search", "searchRow", "filters", "more", "checkbox", "applied", "results", "grid", "choice", "profileLink", "pagination", "footer"].map(key => [key, key]),
@@ -287,7 +290,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       usePlayerMarked: () => ({ ready: false, marked: false }),
     }
     if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
-    if (name.endsWith("/PlayerAlternatives") || name.endsWith("/RealPlayerAlternatives")) return { __esModule: true, default: () => null }
+    if (name.endsWith("/PlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
@@ -315,7 +318,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
     if (component && ["EconomicSummary", "PlayerTeamDetails"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, {})
-    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component === "ProfileAdSlot") {
+      const unavailable = () => { throw Error("UNMOCKED_AD_FILE") }
+      return loadCatalogModule("app/components/ProfileAdSlot.tsx", { react: React, "server-only": {},
+        "node:path": { resolve, join, sep }, "node:fs": { realpathSync: unavailable, statSync: unavailable, readFileSync: unavailable } })
+    }
+    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {
@@ -343,6 +351,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if(component==='RealComparisonStatistics'&&!Object.hasOwn(allowed,name))return loadCatalogModule('app/components/RealComparisonStatistics.tsx',{react:React,'next/navigation':{useRouter:()=>({replace:()=>{}}),useSearchParams:()=>new URLSearchParams()}})
     if (name.endsWith("/publicSeasonStatistics")) return publicSeasonStatistics
     if (name.endsWith("/realCompetitionSeason")) return realCompetitionSeason
+    if (name.endsWith("/clubHistoricalCompetition")) return clubHistoricalCompetition
+    if (name.endsWith("/clubCompetitionVisualIdentity")) return clubCompetitionVisualIdentity
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }

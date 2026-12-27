@@ -1,0 +1,12 @@
+.badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; align-self: start; gap: 2px; width: fit-content; max-width: 100%; padding: 5px 8px; border: 1px solid #ffffff24; border-radius: 7px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* Same thresholds and palette as profileScoreTier / the published profile. */
+.badge[data-tier="tierElite"] { color: #f0fff1; background: #145522; }
+.badge[data-tier="tierGood"] { color: #142509; background: #8bdf56; }
+.badge[data-tier="tierLimited"] { color: #261d00; background: #f3cb43; }
+.badge[data-tier="tierWeak"] { color: #fff; background: #b32323; }
+.badge[data-tier="unknown"] { color: var(--gray); background: var(--surface-light); border-color: var(--border); }
+.label { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.value { color: inherit; font-size: 18px; font-weight: 750; }
+.badge[data-compact="true"] { flex-direction: row; align-self: center; gap: 3px; padding: 3px; border-radius: 5px; }
+.badge[data-compact="true"] .label { font-size: 11px; }
+.badge[data-compact="true"] .value { font-size: 13px; }

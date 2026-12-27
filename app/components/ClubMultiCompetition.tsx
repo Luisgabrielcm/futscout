@@ -18,27 +18,28 @@ export function competitionRound(round: string | null, locale: Locale) { if (!ro
     string
 ]> = { 'Semi-finals': ['Semifinal', 'Semi-final'], 'Quarter-finals': ['Quartas de final', 'Quarter-final'], Final: ['Final', 'Final'], 'Round of 32': ['Dezesseisavos de final', 'Round of 32'], 'Round of 16': ['Oitavas de final', 'Round of 16'], '1st Round': ['Primeira fase', 'First round'], '2nd Round': ['Segunda fase', 'Second round'], 'Playoff round': ['Play-off', 'Play-off'] }; return known[round]?.[locale === 'pt' ? 0 : 1] ?? round; }
 function stamp(date: Date, locale: Locale) { return date.toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' }) + ' UTC'; }
-export function ClubCompetitionSelector({ locale, competitions, path, selected }: {
+export function ClubCompetitionSelector({ locale, competitions, path, selected, context }: {
     locale: Locale;
     competitions: VerifiedClubCompetition[];
     path: string;
     selected: string | undefined;
+    context?: "GAME" | "REAL";
 }) { if (!competitions.length)
-    return null; const c = text[locale]; return <form className={styles.selector} action={path} method="get"><input type="hidden" name="tab" value="standings"/><label htmlFor="club-competition">{c.choose}</label><select id="club-competition" name="competition" defaultValue={selected ?? String(competitions[0].providerLeagueId)}>{selected && !competitions.some(x => String(x.providerLeagueId) === selected) && <option value={selected}>{c.empty}</option>}{competitions.map(x => <option key={x.providerLeagueId} value={x.providerLeagueId}>{x.name} · {x.edition}</option>)}</select><button type="submit">{c.show}</button></form>; }
+    return null; const c = text[locale]; const active = competitions.find(x => String(x.providerLeagueId) === selected) ?? (selected === undefined ? competitions[0] : undefined); return <form className={styles.selector} action={path} method="get"><input type="hidden" name="tab" value="standings"/>{context && <input type="hidden" name="membershipContext" value={context}/>}<label htmlFor="club-competition" className={styles.competitionIdentity}><span className={styles.logoSlot}><LeagueLogo locale={locale} name={active?.name ?? c.choose} asset={active?.competitionAsset} size="small" /></span>{c.choose}</label><select id="club-competition" name="competition" defaultValue={selected ?? String(competitions[0].providerLeagueId)}>{selected && !competitions.some(x => String(x.providerLeagueId) === selected) && <option value={selected}>{c.empty}</option>}{competitions.map(x => <option key={x.providerLeagueId} value={x.providerLeagueId}>{x.name} · {x.edition}</option>)}</select><button type="submit">{c.show}</button></form>; }
 export function ClubSelectedCompetition({ locale, competition, teamId }: {
     locale: Locale;
     competition: VerifiedClubCompetition | undefined;
     teamId: number;
 }) { const c = text[locale]; if (!competition)
     return <p className="playersEmpty">{c.empty}</p>; const view = competitionView(competition, clubSchedule(teamId, [competition])); if (view.kind === 'STANDINGS')
-    return <>{competition.final && <p className={styles.source}>{locale === 'pt' ? 'Classificação final' : 'Final standings'} · {competition.edition} · {c.updated}: {stamp(competition.standingsFetchedAt ?? competition.fetchedAt, locale)}</p>}<ClubStandings locale={locale} teamId={teamId} crestByTeamId={competition.standingsCrests} data={{ season: competition.season, edition: competition.edition, providerLeagueId: competition.providerLeagueId, fetchedAt: competition.standingsFetchedAt ?? competition.fetchedAt, groups: [...view.groups] }}/></>; return <div data-domain="real" data-competition={competition.providerLeagueId} className={styles.root}><p className={styles.source}>{competition.name} · {c.edition}: {competition.edition} · {c.updated}: {stamp(competition.fetchedAt, locale)}</p>{view.kind === 'CUP_STAGE' ? <div className={styles.stage}><strong>{view.stage.kind === 'IN_PROGRESS' ? c.live : view.stage.kind === 'NEXT_REPORTED' ? c.next : c.last}</strong><p>{competitionRound(view.stage.label, locale)}</p></div> : <p className="playersEmpty">{c.empty}</p>}</div>; }
+    return <><h3 className={styles.competitionIdentity}><span className={styles.logoSlot}><LeagueLogo locale={locale} name={competition.name} asset={competition.competitionAsset} size="small" /></span>{competition.name}</h3>{competition.final && <p className={styles.source}>{locale === 'pt' ? 'Classificação final' : 'Final standings'} · {competition.edition} · {c.updated}: {stamp(competition.standingsFetchedAt ?? competition.fetchedAt, locale)}</p>}<ClubStandings locale={locale} teamId={teamId} crestByTeamId={competition.standingsCrests} data={{ season: competition.season, edition: competition.edition, providerLeagueId: competition.providerLeagueId, fetchedAt: competition.standingsFetchedAt ?? competition.fetchedAt, groups: [...view.groups] }}/></>; return <div data-domain="real" data-competition={competition.providerLeagueId} className={styles.root}><h3 className={styles.competitionIdentity}><span className={styles.logoSlot}><LeagueLogo locale={locale} name={competition.name} asset={competition.competitionAsset} size="small" /></span>{competition.name}</h3><p className={styles.source}>{c.edition}: {competition.edition} · {c.updated}: {stamp(competition.fetchedAt, locale)}</p>{view.kind === 'CUP_STAGE' ? <div className={styles.stage}><strong>{view.stage.kind === 'IN_PROGRESS' ? c.live : view.stage.kind === 'NEXT_REPORTED' ? c.next : c.last}</strong><p>{competitionRound(view.stage.label, locale)}</p></div> : <p className="playersEmpty">{c.empty}</p>}</div>; }
 const finishedStatuses = new Set(['FT', 'AET', 'PEN', 'AWD', 'WO', 'CANC', 'ABD']);
 function CalendarTable({ locale, matches, competitions, teamId, label }: {
     locale: Locale; matches: ClubMatch[]; competitions: VerifiedClubCompetition[]; teamId: number; label: string;
 }) {
     const c = text[locale];
     const byId = new Map(competitions.map(competition => [competition.providerLeagueId, competition]));
-    return <div className={styles.scroll} role="region" aria-label={label} tabIndex={0}><table className={styles.table}>
+    return <div className={styles.scroll} role="region" aria-label={label} tabIndex={0}><table className={`${styles.table} ${styles.calendarTable}`}>
         <thead><tr>{[c.choose, c.phase, c.date, locale === 'pt' ? 'Confronto' : 'Fixture', c.venue, c.status].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
         <tbody>{matches.map(row => {
             const competition = byId.get(row.competitionId);
@@ -48,16 +49,16 @@ function CalendarTable({ locale, matches, competitions, teamId, label }: {
             const complete = finishedStatuses.has(row.status);
             const hasScore = !['PST', 'CANC', 'ABD', 'TBD', 'NS'].includes(row.status) && row.homeGoals !== null && row.awayGoals !== null;
             return <tr key={row.id} data-fixture-id={row.id} data-competition={row.competitionId}>
-                <th scope="row"><span className={styles.fixtureIdentity}><LeagueLogo locale={locale} name={row.competitionName} asset={competition?.competitionAsset} size="small" />{row.competitionName}</span></th>
-                <td>{competitionRound(row.round, locale)}</td>
-                <td><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })} {official ? (locale === 'pt' ? 'Espanha' : 'Spain') : 'UTC'}</time></td>
-                <td><span className={styles.fixtureTeams}>
-                    <span className={styles.fixtureTeam} data-own={row.homeId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.home} asset={crests?.[row.homeId]} size="small" />{row.home}</span>
+                <th scope="row"><span className={styles.fixtureIdentity}><span className={styles.logoSlot}><LeagueLogo locale={locale} name={row.competitionName} asset={competition?.competitionAsset} size="small" /></span>{row.competitionName}</span></th>
+                <td data-label={c.phase}>{competitionRound(row.round, locale)}</td>
+                <td data-label={c.date}><time dateTime={row.date}>{new Date(row.date).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' })} {official ? (locale === 'pt' ? 'Espanha' : 'Spain') : 'UTC'}</time></td>
+                <td className={styles.fixtureMatchCell}><span className={styles.fixtureTeams}>
+                    <span className={`${styles.fixtureTeam} ${styles.fixtureHome}`} data-own={row.homeId === teamId ? 'true' : undefined}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.home} asset={crests?.[row.homeId]} size="small" /></span><span className={styles.fixtureName}>{row.home}</span></span>
                     <span className={styles.fixtureSeparator}>{hasScore ? `${row.homeGoals} × ${row.awayGoals}` : '×'}</span>
-                    <span className={styles.fixtureTeam} data-own={row.awayId === teamId ? 'true' : undefined}><ClubBadge locale={locale} name={row.away} asset={crests?.[row.awayId]} size="small" />{row.away}</span>
+                    <span className={styles.fixtureTeam} data-own={row.awayId === teamId ? 'true' : undefined}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.away} asset={crests?.[row.awayId]} size="small" /></span><span className={styles.fixtureName}>{row.away}</span></span>
                 </span></td>
-                <td>{row.isHome ? c.home : c.away}</td>
-                <td><span className={styles.fixtureStatus} data-complete={complete ? 'true' : undefined}>{statuses[row.status]?.[locale === 'pt' ? 0 : 1] ?? '—'}</span></td>
+                <td data-label={c.venue}>{row.isHome ? c.home : c.away}</td>
+                <td data-label={c.status}><span className={styles.fixtureStatus} data-complete={complete ? 'true' : undefined}>{statuses[row.status]?.[locale === 'pt' ? 0 : 1] ?? '—'}</span></td>
             </tr>;
         })}</tbody>
     </table></div>;

@@ -95,7 +95,7 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
         <button type="button" className="uiButton uiButtonSecondary" aria-pressed={catalog} onClick={() => setSource("catalog")}>{en ? "Search catalogue" : "Buscar no catálogo"}</button>
       </div>}
       {catalog && <form className={styles.search} onSubmit={search}>
-        <div className={styles.searchRow}><label>{en ? "Player name, club or nationality" : "Nome do jogador, clube ou nacionalidade"}<input type="search" name="q" value={draft.q} onChange={event => change("q", event.target.value)} maxLength={120} placeholder={en ? "Find a player…" : "Encontre um jogador…"} /></label>
+        <div className={styles.searchRow}><label><span>{en ? "Player name, club or nationality" : "Nome do jogador, clube ou nacionalidade"}</span><input type="search" name="q" value={draft.q} onChange={event => change("q", event.target.value)} maxLength={120} placeholder={en ? "Find a player…" : "Encontre um jogador…"} /></label>
           <button className="uiButton uiButtonPrimary">{en ? "Search" : "Buscar"}</button></div>
         <div className={styles.filters}>
           <label>{labels.position}<select value={draft.position} onChange={event => change("position", event.target.value)}><option value="">{en ? "All positions" : "Todas as posições"}</option>{PLAYER_SEARCH_POSITIONS.map(value => <option key={value} value={value}>{displayPosition(value, locale)}</option>)}</select></label>

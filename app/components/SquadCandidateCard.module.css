@@ -13,11 +13,10 @@
 .positions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; align-content: start; align-items: start; }
 .positions > * { padding: 3px 7px; border: 1px solid var(--border); border-radius: 5px; line-height: 1.3; }
 .positions > strong { color: var(--green); border-color: var(--green); }
-.ratings, .finances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
-.ratings > span, .finances > span { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
-.ratings { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.ratings strong { font-size: 19px; }
-.ratings small, .finances > span > span, .finances small { font-size: 13px; color: var(--gray); line-height: 1.4; }
+.finances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.finances > span { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.ratings { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; width: 100%; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.finances > span > span, .finances small { font-size: 13px; color: var(--gray); line-height: 1.4; }
 .context { color: var(--beige-light); font-size: 12px; line-height: 1.4; }
 .finances strong { font-size: 15px; line-height: 1.4; }
 .clause { grid-column: 1 / -1; }

@@ -18,6 +18,7 @@
 .positions strong { color: var(--green); }
 .table .personal { color: var(--beige-light); }
 .mobileLabel { display: none; }
+.table td:nth-child(4), .table td:nth-child(5) { padding-inline: 4px; }
 @media(max-width:1000px) {
   .table, .table tbody { display: block; }
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -26,6 +27,7 @@
   .identity { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
   .identity :global(.squadPortrait) { flex-shrink: 0; margin: 0; }
   .mobileLabel { display: block; margin-bottom: 5px; color: var(--gray); font-size: 12px; }
+  .table td:nth-child(4) > .mobileLabel, .table td:nth-child(5) > .mobileLabel { display: none; }
   .table td:last-child { grid-column: 1 / -1; }
 }
 @media(max-width:350px) { .table tbody > tr { grid-template-columns: minmax(0,1fr); } }
