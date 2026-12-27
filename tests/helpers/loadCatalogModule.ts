@@ -15,7 +15,7 @@ import * as similarGamePlayers from "../../lib/similarGamePlayers"
 import * as profileRating from "../../lib/profileRating"
 import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
+import { resolve, join, sep } from "node:path"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import * as clubContextReadGate from "../../lib/clubContextReadGate"
@@ -315,7 +315,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
     if (component && ["EconomicSummary", "PlayerTeamDetails"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, {})
-    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileAdSlot", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component === "ProfileAdSlot") {
+      const unavailable = () => { throw Error("UNMOCKED_AD_FILE") }
+      return loadCatalogModule("app/components/ProfileAdSlot.tsx", { react: React, "server-only": {},
+        "node:path": { resolve, join, sep }, "node:fs": { realpathSync: unavailable, statSync: unavailable, readFileSync: unavailable } })
+    }
+    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {
