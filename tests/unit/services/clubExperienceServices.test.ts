@@ -11,10 +11,11 @@ import { catalogPlayer } from "../../fixtures/catalogPlayer"
 
 for (const locale of ['pt', 'en'] as const) test(`${locale}: full Real squad cards preserve stored outfield and dedicated goalkeeper attributes`, async () => {
   const queries: Prisma.PlayerFindManyArgs[] = []
-  const keeper = catalogPlayer({ id: 'keeper', position: 'GOL', attributes: null,
+  // This public service test exercises stored Real attributes, not the separately gated native Game dataset.
+  const keeper = catalogPlayer({ id: 'keeper', externalId: null, position: 'GOL', attributes: null,
     goalkeeperAttributes: { diving: 81, handling: 79, kicking: 76, positioning: 82, reflexes: 84,
       provider: 'EA', observedAt: new Date('2026-12-01T00:00:00Z') } })
-  const outfield = catalogPlayer({ id: 'outfield' })
+  const outfield = catalogPlayer({ id: 'outfield', externalId: null })
   const service = loadCatalogModule<typeof import('../../../services/playerService')>('services/playerService.ts', {
     'server-only': {}, '../lib/prisma': { prisma: { player: {
       findMany: async (args: Prisma.PlayerFindManyArgs) => {
