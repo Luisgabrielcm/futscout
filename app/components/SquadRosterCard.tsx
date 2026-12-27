@@ -12,6 +12,7 @@ import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import type { SquadMember } from "../../lib/squadPlanning"
 import FcIqRoleLinks from "./FcIqRoleLinks"
 import PlayerImage from "./PlayerImage"
+import SquadRating from "./SquadRating"
 import styles from "./SquadRosterCard.module.css"
 export function availableSquadRoles(player: SquadMember): SquadFcIqRole[] {
   if (player.fcIq?.status !== "SPECIALIZED") return []
@@ -66,7 +67,7 @@ export default function SquadRosterCard({player, slug, locale, context="GAME", c
       {player ? <PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" /> : <span>{loading ? "…" : "—"}</span>}
     </button>
     <div className={`squadReserveIdentity ${styles.identity}`}>{player ? <Link href={playerProfileHref(locale,slug,undefined,context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link> : <span>{loading?(en?'Loading player…':'Carregando jogador…'):en?'Unavailable':'Indisponível'}</span>}
-      <dl className={styles.ratings}><div><dt>OVR</dt><dd>{player?.baseOverall ?? (loading ? "…" : "—")}</dd></div><div><dt>{en ? "Potential" : "Potencial"}</dt><dd>{player?.potential ?? (!player && loading ? "…" : "—")}</dd></div></dl>
+      <div className={styles.ratings}><SquadRating label="OVR" value={player?.baseOverall} loading={!player && loading} /><SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} loading={!player && loading} /></div>
       <div className={styles.positions} aria-label={en ? "Confirmed positions" : "Posições confirmadas"}>{positions.map((position,index)=>index===0
         ? <strong key={position} title={en ? "Primary position" : "Posição principal"}>{displayPosition(position,locale)}</strong>
         : <span key={position}>{displayPosition(position,locale)}</span>)}</div>

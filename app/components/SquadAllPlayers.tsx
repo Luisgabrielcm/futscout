@@ -9,6 +9,7 @@ import { isSquadDeparture, type SquadMember } from "../../lib/squadPlanning"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import PlayerImage from "./PlayerImage"
 import { SquadCandidateMoneyValue } from "./SquadCandidateCard"
+import SquadRating from "./SquadRating"
 import styles from "./SquadAllPlayers.module.css"
 
 export default function SquadAllPlayers({squad,players,locale,loading}: {
@@ -41,8 +42,8 @@ export default function SquadAllPlayers({squad,players,locale,loading}: {
           </th>
           {cell(1,<span>{status}</span>)}
           {cell(2,<span className={styles.positions}>{positions.map((p,i)=>i===0?<strong key={p}>{displayPosition(p,locale)}</strong>:<span key={p}>{displayPosition(p,locale)}</span>)}{!positions.length&&missing}</span>)}
-          {cell(3,<strong>{player?.baseOverall??missing}</strong>)}
-          {cell(4,<strong>{player?.potential??missing}</strong>)}
+          {cell(3,<SquadRating label="OVR" value={player?.baseOverall} loading={!player&&loading}/>)}
+          {cell(4,<SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} loading={!player&&loading}/>)}
           {cell(5,!player&&loading?missing:<SquadCandidateMoneyValue money={data?.market} locale={locale}/>)}
           {cell(6,<>{!player&&loading?missing:<SquadCandidateMoneyValue money={data?.salary} locale={locale}/>} {planned&&<small className={styles.personal}>{en ? "Personal scenario" : "Cenário pessoal"}: {formatCompactCurrency(planned.amount,locale,planned.currency)} / {en ? "week" : "semana"}</small>}</>)}
           {cell(7,<><strong>{data?.contract?.value??missing}</strong>{data?.contract?.gameReference&&<small>{en ? "Game reference" : "Referência do jogo"}</small>}</>)}
