@@ -48,7 +48,7 @@ export function ClubStandings({ locale, data, teamId, crestByTeamId }: { locale:
       {(group.label || data.groups.length > 1) && <caption>{group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
       <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.points}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th>
     </tr></thead><tbody>{group.rows.map(row => { const zone = standingZone(row.description); return <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""} data-zone={zone ?? undefined}>
-      <td className={styles.rank} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" />{row.team}</span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
+      <td className={styles.rank} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" /></span><span>{row.team}</span></span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
     </tr> })}</tbody></table></div></div>)}
   </div>
 }

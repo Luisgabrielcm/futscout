@@ -22,6 +22,34 @@ const { default: PlayStyles } = loadCatalogModule<typeof import("../../../app/co
 
 const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
 
+for (const locale of ['pt', 'en'] as const) test(`${locale}: full overview uses shared cards below the pitch with no pagination or duplicate reserves`, () => {
+  const players = Array.from({ length: 38 }, (_, i) => {
+    const card = mapDatabasePlayer(catalogPlayer({ id: 'roster-' + i, slug: 'roster-' + i,
+      name: 'Roster ' + i, position: i === 0 ? 'GOL' : 'MC', potential: i === 37 ? 0 : null }))
+    card.transferContext = 'REAL'
+    return { ...card, secondaryPosition: card.secondaryPosition ?? null, imageUrl: null,
+      officialOverall: card.baseOverall, card }
+  })
+  const html = renderToStaticMarkup(createElement(clubComponents.ClubPitch, { locale,
+    players: [...players, players[37]], catalog: 'membershipContext=REAL&economicContext=REAL' }))
+  assert.equal((html.match(/data-roster-player=/g) ?? []).length, 38)
+  assert.equal((html.match(/class="playerCard"/g) ?? []).length, 38)
+  assert.ok(html.indexOf('clubFieldPanel') < html.indexOf('clubAllPlayers'))
+  assert.ok(html.includes('data-roster-count="38"'))
+  assert.ok(html.includes('/jogadores/roster-37/vida-real'))
+  assert.doesNotMatch(html, /clubOverviewAside|squadPositionCard/)
+})
+
+for (const locale of ['pt', 'en'] as const) test(`${locale}: star decimal is invariant while rating and currency retain locale; explanation is an accessible disclosure`, () => {
+  const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: '278',
+    rating: { overall: 72.1, goalkeeper: null, rated: 20, total: 29 } }))
+  assert.match(html, /4\.0\/5/)
+  assert.match(html, locale === 'pt' ? /72,1/ : /72\.1/)
+  assert.match(html, locale === 'pt' ? /€ 12,5M/ : /€ 12\.5M/)
+  assert.match(html, /<details class="clubGameInfo"><summary aria-label=/)
+  assert.doesNotMatch(html, /<details[^>]*open|Estrelas FC27 · base|FC27 stars · base/)
+})
+
 for (const locale of ["pt", "en"] as const) {
   test(`${locale}: profile sections link only persisted club/league slugs and real contextual values`, () => {
     const player = mapDatabasePlayer(catalogPlayer({ nationality: "Spain", potential: 94, club: { name: "Not the slug", slug: "real-club", imageUrl: null, league: { name: "League", slug: "real-league" } } }))
@@ -74,7 +102,7 @@ for (const locale of ["pt", "en"] as const) {
   test(`${locale}: club stars and starting budget are separate from the FutScout rating`, () => {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "22", rating: { overall: 66.6, goalkeeper: 80, rated: 20, total: 24 } }))
     assert.match(html, locale === "pt" ? /66,6/ : /66\.6/)
-    assert.match(html, locale === "pt" ? /4,5 de 5 estrelas/ : /4\.5 out of 5 stars/)
+    assert.match(html, locale === "pt" ? /4\.5 de 5 estrelas/ : /4\.5 out of 5 stars/)
     assert.match(html, locale === "pt" ? /€ 61,6M/ : /€ 61\.6M/)
     assert.doesNotMatch(html, /Goleiros · média EA|Goalkeepers · EA average|80[,.]0/)
     const scDelhi = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132681", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))

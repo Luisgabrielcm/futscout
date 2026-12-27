@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     }];
   },
   outputFileTracingIncludes: {
+    "/\\[locale\\]/jogadores/\\[slug\\]/vida-real": ["./public/ads/**/*"],
     "/*": ["./private/native-profile/1199.json", "./private/ea-catalog/*.json", "./private/joint-reader-scope/*.ids", "./private/joint-transition-roots/*.json", "./private/fciq/roles1199.json", "./private/playstyles/state1199.json"],
     "/admin/api/official1199": ["./private/official1199-import/*.json"],
   },
