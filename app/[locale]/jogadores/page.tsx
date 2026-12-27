@@ -7,6 +7,8 @@ import { getSearchOptionSeed } from '../../../services/playerSearchOptions.serve
 import { publicReadVersion } from '../../../services/publicReadProjection.server'
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import PlayersSearch from "../../components/PlayersSearch"
+import CatalogViews from "../../components/CatalogViews"
+import CatalogPlayerList from "../../components/CatalogPlayerList"
 import CatalogPlayerCards from "../../components/CatalogPlayerCards"
 import CatalogPagination from "../../components/CatalogPagination"
 
@@ -41,8 +43,8 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
   return (
     <main className="playersPage playerSearchPage">
       <header className="playersPageHeader"><h1>{t(locale, "Jogadores")}</h1></header>
-      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} optionSeed={optionSeed} revision={revision}>
-        <CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />
+      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} total={result.total} optionSeed={optionSeed} revision={revision}>
+        <CatalogViews locale={locale} cards={<CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />} list={<CatalogPlayerList locale={locale} players={result.players} applied={params} />} />
       </PlayersSearch>
       <div className="playersResultsSummary">
         <strong>{result.total.toLocaleString(localeTags[locale])}</strong>{" "}
