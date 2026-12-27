@@ -1,3 +1,5 @@
+import * as realPublicEconomics from '../../lib/realPublicEconomics'
+import * as playerCardEconomics from '../../lib/playerCardEconomics'
 import * as publicSeasonStatistics from "../../lib/publicSeasonStatistics"
 import * as clubRealAvailability from "../../lib/clubRealAvailability"
 import * as nativeGameTournamentSlug from "../../lib/nativeGameTournamentSlug"
@@ -207,6 +209,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/openFootballMarket": openFootballMarket,
       "lib/playerTeamEvidence": playerTeamEvidence,
       'lib/realEconomicGaps': realEconomicGaps,
+      'lib/realPublicEconomics': realPublicEconomics, 'lib/playerCardEconomics': playerCardEconomics,
       "lib/i18n": i18n, "lib/i18n/config": i18nConfig,
       "lib/i18n/playerDiscovery": playerDiscovery,
       "lib/recentPlayers": recentPlayers,
@@ -298,6 +301,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     })
     if (component === "ClubLeagueLabel") return loadCatalogModule("app/components/ClubLeagueLabel.tsx", {})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
+    if (component === "CatalogViews") return loadCatalogModule("app/components/CatalogViews.tsx", { react: React })
+    if (component === "CatalogPlayerList") return loadCatalogModule("app/components/CatalogPlayerList.tsx", { "server-only": {} })
     if (component === "CatalogPlayerCards") {
       const card = Object.keys(dependencies).find(dependency => dependency.endsWith('/PlayerCard'))
       return loadCatalogModule("app/components/CatalogPlayerCards.tsx", {
@@ -320,7 +325,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/ProfileAdSlot.tsx", { react: React, "server-only": {},
         "node:path": { resolve, join, sep }, "node:fs": { realpathSync: unavailable, statSync: unavailable, readFileSync: unavailable } })
     }
-    if (!Object.hasOwn(allowed, name) && component && ["PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
+    if (!Object.hasOwn(allowed, name) && component && ["ProfileSectionLinks", "PlayerRealTeams", "PlayerRealHistory", "PlayerGameTeams", "ProfileRatingScale", "CareerEconomicValue", "CareerEconomicFilters", "PlayerPublishedEconomics", "EstimatedValueNote", "IndieMarketSource", "MarketValueInformation", "PlayerRealMarketValue", "PlayerImage", "CountryFlag", "CatalogPagination", "NationalityDirectory", "PlayerCareer", "PlayerHistory", "PlayerCurrentStatistics", "PlayerSeasonStatistics", "PlayerExperienceNav", "LeagueLogo", "ClubLogo", "ClubBadge", "BrandAssetFallback"].includes(component)) {
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     }
     if (name === "next/link" && !Object.hasOwn(allowed, name)) return function TestLink({ children, href, ...props }: { children: ReactNode; href: string; prefetch?: boolean }) {
