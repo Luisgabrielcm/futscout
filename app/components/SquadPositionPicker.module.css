@@ -1,7 +1,7 @@
-.dialog { width: min(1240px, calc(100vw - 40px)); height: min(900px, calc(100dvh - 40px)); max-width: none; max-height: none; box-sizing: border-box; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--white); overflow: hidden; }
+.dialog { width: min(1240px, calc(100vw - 40px)); height: min(900px, calc(100dvh - 40px)); max-width: none; max-height: none; box-sizing: border-box; margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--white); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: #000b; }
-.header { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.header { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .header h2 { margin: 0 0 6px; font-size: 20px; overflow-wrap: anywhere; }
 .header small { color: var(--gray); }
 .header > button { flex-shrink: 0; }
@@ -13,10 +13,11 @@
 .searchRow > label { flex: 1 1 260px; }
 .dialog label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; min-width: 0; }
 .dialog input, .dialog select { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--white); background: var(--surface-light); font: inherit; }
+.dialog input, .dialog select, .dialog button, .profileLink { min-height: 44px; }
 .filters { margin-top: 12px; }
 .filters > label { flex: 1 1 160px; }
 .more { flex: 1 1 100%; min-width: 0; }
-.more > summary { cursor: pointer; color: var(--beige-light); padding: 8px 0; }
+.more > summary { cursor: pointer; color: var(--beige-light); padding: 8px 0; min-height: 44px; box-sizing: border-box; }
 .dialog .checkbox { flex-direction: row; align-items: center; }
 .checkbox input { width: auto; min-height: 0; }
 .applied { margin-top: 12px; align-items: center; }
@@ -38,12 +39,23 @@
 @media (max-width: 600px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: 12px; }
-  .header { padding: 12px; gap: 8px; }
-  .header h2 { font-size: 17px; }
-  .body { padding: 12px; }
-  .footer { padding: 10px 12px; }
+  .header { padding: 10px 12px; gap: 8px; }
+  .header h2 { font-size: 17px; margin-bottom: 3px; }
+  .header small { display: block; line-height: 1.3; font-size: 12px; }
+  .body { padding: 8px 12px; }
+  .search { margin-bottom: 10px; }
+  .sources { margin-bottom: 10px; gap: 6px; }
+  .searchRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .searchRow > label { display: contents; }
+  .searchRow > label > span { grid-column: 1 / -1; font-size: 13px; }
+  .searchRow input { grid-column: 1; }
+  .searchRow > button { grid-column: 2; align-self: end; width: auto; }
+  .filters { margin-top: 8px; gap: 6px 10px; }
+  .applied { margin-top: 6px; gap: 6px; }
+  .more > summary { padding-block: 10px; }
+  .footer { padding: 8px 12px; }
+  .footer p { margin-bottom: 6px; line-height: 1.35; }
   .footer > div { align-items: stretch; }
   .footer button:last-child { flex: 1; }
   .filters > label { flex-basis: 110px; }
-  .searchRow > button { width: 100%; }
 }
