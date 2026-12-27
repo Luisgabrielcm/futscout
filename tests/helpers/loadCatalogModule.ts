@@ -140,7 +140,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/gameLeagueAlternatives')) return gameLeagueAlternatives
     if (name.endsWith('/bodyTypes1199')) return bodyTypes1199
     if (name.endsWith('/accelerate1199')) return accelerate1199
-    if (name.endsWith('/nativeFc27Profile.server')) return nativeProfileServer
+    if (name.endsWith('/nativeFc27Profile.server') && !Object.hasOwn(allowed, name)) return nativeProfileServer
     if (name.endsWith('/nativeFc27Profile')) return nativeProfile
     if (name.endsWith("/footballConfederations") && !Object.hasOwn(allowed, name)) return confederations
     if (name.endsWith("/realEconomicGameFallback") && !Object.hasOwn(allowed, name)) return realGameFallback

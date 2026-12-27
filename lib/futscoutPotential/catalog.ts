@@ -117,7 +117,9 @@ const selectedMarketValue = (market: Prisma.Sql) => Prisma.sql`CASE WHEN sel."fr
 export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const joinedSelection = selection ?? (scope?.publicSearch && (valueOrder || params.playStyle) ? selectedEaCatalog() : null)
+  // Numeric EA metrics share a roster; only `selection` projects Game identity.
+  const joinedSelection = selection ?? selectedEaCatalog()
+  const nativeStyleSelection = selection ?? (scope?.publicSearch && params.playStyle ? joinedSelection : null)
   // Keep the row shape in SQL while only transmitting native fields the query
   // can observe. The published player DTO is still hydrated from the same sources.
   const nativeAttributesUsed = [params.minPace, params.minShooting, params.minPassing, params.minDribbling,
@@ -138,7 +140,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   })))}::json) AS personal("eaId" text,id text,birth date,height int,skills int,authoritative boolean,weak int,foot int)
     ON personal."eaId"=p."externalId" AND personal.id=p.id AND personal.birth=p."dateOfBirth"::date` : Prisma.empty
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`TRUE` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
-  const overall = selection ? selectedOverall : Prisma.sql`p."officialOverall"`
+  const overall = joinedSelection ? selectedOverall : Prisma.sql`p."officialOverall"`
   const position = selection ? Prisma.sql`COALESCE(sel.position,p.position)` : Prisma.sql`p.position`
   const name = selection ? selectedName : Prisma.sql`p.name`
   const nationality = selection ? Prisma.sql`COALESCE(sel."gameNationality",p.nationality)` : Prisma.sql`p.nationality`
@@ -148,7 +150,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     return selection ? Prisma.sql`CASE WHEN sel.position='GOL' THEN NULL WHEN sel."nativeAttributes" THEN sel.${field} ELSE COALESCE(sel.${field},a.${field}) END`
       : Prisma.sql`a.${field}`
   }
-  const ceiling = selection ? selectedCeiling : careerCeilingSql
+  const ceiling = joinedSelection ? selectedCeiling : careerCeilingSql
   if (selection) conditions.push(params.clubState === 'NOT_IN_SQUAD'
     ? Prisma.sql`(sel.available=false OR (sel."eaId" IS NULL AND ${jointFilter ?? Prisma.sql`FALSE`}))`
     : Prisma.sql`sel.available IS DISTINCT FROM false`)
@@ -205,8 +207,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.playStyle) {
     const legacyMatch = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerPlayStyle" ps JOIN "PlayStyle" s ON s.id=ps."playStyleId"
       WHERE ps."playerId"=p.id AND s.code=${params.playStyle}${params.playStyleLevel ? Prisma.sql` AND ps.level=${params.playStyleLevel}` : Prisma.empty})`
-    if (joinedSelection) {
-      const nativeMatches = selectedGameStylePlayers(joinedSelection, params.playStyle, params.playStyleLevel)
+    if (nativeStyleSelection) {
+      const nativeMatches = selectedGameStylePlayers(nativeStyleSelection, params.playStyle, params.playStyleLevel)
       conditions.push(Prisma.sql`CASE WHEN sel."nativeStyles" THEN p.id=ANY(${nativeMatches}::text[])
         ELSE (sel.styles IS NULL OR sel.styles='UNCHANGED') AND ${legacyMatch} END`)
     } else conditions.push(legacyMatch)

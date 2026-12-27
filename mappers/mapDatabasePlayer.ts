@@ -7,6 +7,7 @@ import type {
 import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
 import{readPlayStyleSnapshot}from'../lib/playStyleSnapshot'
 import { nativeProfile } from '../lib/nativeFc27Profile.server'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 
 /* ========================================
    DATABASE PLAYER
@@ -419,6 +420,8 @@ export function mapDatabasePlayer(
     DatabasePlayer,
   context: "GAME" | "REAL" = "GAME",
 ): Player {
+  // OVR EA is an EA metric in either context; ownership is checked by ID and birth.
+  const ea = selectedEaPlayer(databasePlayer)
   const attributes =
     databasePlayer.attributes
 
@@ -529,8 +532,7 @@ export function mapDatabasePlayer(
     ====================================== */
 
     baseOverall:
-      databasePlayer
-        .officialOverall,
+      ea?.overall ?? databasePlayer.officialOverall,
 
     dynamicOverall:
       databasePlayer

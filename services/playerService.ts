@@ -103,7 +103,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
   const realPending = new Map<string, Parameters<typeof realPublicEconomics>[0]>()
   const mapped = databasePlayers.map(databasePlayer => {
     const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null
-    const player = { ...mapDatabasePlayer(databasePlayer, context), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+    const player = { ...mapDatabasePlayer(databasePlayer, context), ...readFutscoutPotential(baseById.get(databasePlayer.id) ?? databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
       ...(selected?.careerManagerMarket ? { gameCareerManagerMarket: selected.careerManagerMarket } : {}),
       ...(selected?.openFootballMarket ? { gameOpenFootballMarket: selected.openFootballMarket } : {}),
       ...(selected?.preliminaryMarket ? { gamePreliminaryMarket: { amount: selected.preliminaryMarket.amount } } : {}),
@@ -324,6 +324,10 @@ async function readPlayersPage(
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
+  const realEaRatings = !selection && selectedEaCatalog() !== null &&
+    (params.membershipContext === 'REAL' || params.economicContext === 'REAL') &&
+    (params.minOverall !== undefined || params.maxOverall !== undefined || params.minPotential !== undefined ||
+      params.maxPotential !== undefined || params.sort.startsWith('overall-') || params.sort.startsWith('potential-'))
   // These native page queries do not consume a joint membership predicate.
   // Read the indexed page first, then authenticate/enrich only its identities.
   // Membership/loan/national-side and economic filters keep the full reader.
@@ -641,7 +645,7 @@ async function readPlayersPage(
       const derived = params.sort.startsWith('potential-') || params.sort.startsWith('value-')
       const select = { id: true, externalId: true, name: true, position: true, dateOfBirth: true, officialOverall: true, club: { select: { id: true } } } as const
       let candidates
-      if (derived || selection || approvedRealSearch) {
+      if (derived || selection || approvedRealSearch || realEaRatings) {
         const ids = await tx.$queryRaw<{ id: string }[]>(selectionQuery({ ...params, page: 1, pageSize: limit + 1 }))
         const rows = await tx.player.findMany({ where: { id: { in: ids.map(r => r.id) } }, select })
         const byId = new Map(rows.map(r => [r.id, r]))
@@ -680,7 +684,7 @@ async function readPlayersPage(
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
-  const [total, databasePlayers] = selection || approvedRealSearch ? await (async () => {
+  const [total, databasePlayers] = selection || approvedRealSearch || realEaRatings ? await (async () => {
     // Bind Real membership sets as arrays instead of expanding every player
     // into a separate placeholder in the selected and approved-club branches.
     const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))

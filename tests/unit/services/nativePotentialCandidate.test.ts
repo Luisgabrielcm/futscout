@@ -22,7 +22,7 @@ function load<T>(file: string): T {
   const compiledModule = { exports: {} }
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
     if (name.endsWith("/nativeFc27Profile.server")) return native
-    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null }
+    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
     if (name.endsWith("/indexedCatalogueRead")) return { indexedCatalogueReadsEnabled: () => false }
     if (name.endsWith("/selectedGameStyles")) return { selectedGameStylePlayers: () => [] }
     if (name.endsWith("/realEconomicGameFallback")) return { gameMarketReferenceEur: () => undefined }
