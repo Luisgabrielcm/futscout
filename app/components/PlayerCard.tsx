@@ -5,7 +5,7 @@ import CountryFlag from "./CountryFlag"
 import { displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
-import { entityHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { entityHref, leagueClubsHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
 import { confirmedEconomicFreeAgent, zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
 
@@ -26,6 +26,8 @@ type PlayerCardProps = {
   clubShirtNumber?: number
   clubShirtRosterVersion?: string
   league?: string | null
+  leagueSlug?: string | null
+  comparisonHref?: string | null
   leagueAsset?: AssetReference | null
   leagueLogoUrl?: string | null
   gameMarketReference?: import("../../lib/fc27Economics").EconomicCell
@@ -80,7 +82,7 @@ export default function PlayerCard({ locale = "pt",
   wage,
   careerEconomicCells,
   reviewedRealMarket,
-  clubShirtNumber, league, leagueAsset, leagueLogoUrl,
+  clubShirtNumber, league, leagueSlug, leagueAsset, leagueLogoUrl, comparisonHref,
   gameMarketReference,
   name,
   slug,
@@ -132,6 +134,8 @@ export default function PlayerCard({ locale = "pt",
   const context = { membershipContext: transferContext, economicContext: transferContext }
   const clubPath = !zeroGameEconomics && club ? entityHref(locale, "clubes", clubSlug) : null
   const clubHref = clubPath ? `${clubPath}?${new URLSearchParams({ tab: "squad", ...context })}` : null
+  const leagueHref = !zeroGameEconomics && league ? leagueClubsHref(locale, leagueSlug, transferContext) : null
+  const leagueIdentity = league && <><LeagueLogo locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl} size="small" />{league}</>
   const clubIdentity = <>
     {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
     <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span>
@@ -150,7 +154,7 @@ export default function PlayerCard({ locale = "pt",
 
   return (
     <article className="playerCard" data-profile-card>
-      <PlayerActions locale={locale} slug={slug} name={name} />
+      <PlayerActions locale={locale} slug={slug} name={name} comparisonHref={comparisonHref} />
       <div className="playerCardLink">
         {/* ==================================
             TOPO
@@ -208,7 +212,10 @@ export default function PlayerCard({ locale = "pt",
           </p>
           <div className="cardNationality"><span className="smallLabel">{visualText(locale, "nationality")}</span>
             <CountryFlag locale={locale} country={nationality} game={transferContext === "GAME"} navigation={transferContext ?? "GAME"} showConfederation /></div>
-          {!zeroGameEconomics && league && <span className="cardTeamLeague"><LeagueLogo locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl} size="small" />{league}</span>}
+          {!zeroGameEconomics && league && (leagueHref
+            ? <Link className="cardTeamLeague" href={leagueHref} prefetch={false}
+              aria-label={`${locale === "pt" ? "Ver clubes de" : "View clubs in"} ${league}`}>{leagueIdentity}</Link>
+            : <span className="cardTeamLeague">{leagueIdentity}</span>)}
         </div>
 
         {transferContext === "GAME" && <EaAvailability availability={eaAvailability} locale={locale} />}

@@ -77,6 +77,9 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(html, locale === "pt" ? /4,5 de 5 estrelas/ : /4\.5 out of 5 stars/)
     assert.match(html, locale === "pt" ? /€ 61,6M/ : /€ 61\.6M/)
     assert.doesNotMatch(html, /Goleiros · média EA|Goalkeepers · EA average|80[,.]0/)
+    const scDelhi = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132681", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
+    assert.match(scDelhi, /0[,.]5/)
+    assert.match(scDelhi, /€ 363K/)
     // United Tigers (132681) now has a published budget; retain a genuinely unavailable-budget fixture.
     assert.deepEqual(fc27ClubGameData("132727"), { stars: 0.5, budgetEur: null })
     const missing = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132727", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
