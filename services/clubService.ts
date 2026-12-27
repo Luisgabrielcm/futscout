@@ -9,7 +9,7 @@ import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
 import { prisma } from "../lib/prisma"
 import { Prisma } from "../app/generated/prisma/client"
 import { directoryPagination, parseDirectoryParams, type DirectoryInput } from "../lib/directoryCatalogParams"
-import { getPlayers } from "./playerService"
+import { getPlayers, getClubRosterCards } from "./playerService"
 import { calculateClubRating, compareRatedClubs } from "../lib/clubRating"
 import { getBrandAssetsForEntities } from "./brandAssetReadService"
 import { BAYER_LEVERKUSEN_LEGACY_ALIAS, isVerifiedLegacyClubAlias } from "./clubIdentityAliases"
@@ -197,3 +197,9 @@ export async function getClubPlayers(clubId: string, input: import("../lib/playe
 }
 
 export const getClubBySlug = cache((slug: string, context: ClubCatalogueContext = "GAME") => projectPublicRead('clubs:profile', [slug,context], () => uncachedgetClubBySlug(slug,context)))
+/** Same membership as the club count and squad tab; no pagination or alternate eligibility rule. */
+export async function getClubOverviewRoster(clubId: string, locale: "pt" | "en" = "pt", context: ClubCatalogueContext = "GAME") {
+  const membership = await getClubMembership(context, clubId)
+  const players = await getClubRosterCards(membership?.playerIds ?? [], context, locale)
+  return players.map(player => ({ ...player, card: player, secondaryPosition: player.secondaryPosition ?? null, imageUrl: player.image ?? null, officialOverall: player.baseOverall }))
+}

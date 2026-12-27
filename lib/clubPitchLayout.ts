@@ -1,4 +1,5 @@
 export type PitchPlayer = {
+  card?: import("../types/player").Player
   id: string; slug: string; name: string; imageUrl: string | null
   position: string; secondaryPosition: string | null; secondaryPositions: string[]
   clubShirtNumber?: number
@@ -35,8 +36,13 @@ const identityOrder = (a: PitchPlayer, b: PitchPlayer) =>
   a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 const overall = (p: PitchPlayer) => validPitchOverall(p.officialOverall) ? p.officialOverall : -1
 
+export function uniqueClubRoster<T extends { id: string }>(players: readonly T[]) {
+  const seen = new Set<string>()
+  return players.filter(player => !seen.has(player.id) && !!seen.add(player.id))
+}
+
 export function groupClubSquad(players: readonly PitchPlayer[]) {
-  const ordered = [...players].sort((a, b) => overall(b) - overall(a) ||
+  const ordered = uniqueClubRoster(players).sort((a, b) => overall(b) - overall(a) ||
     (a.potential === null ? (b.potential === null ? 0 : 1) : b.potential === null ? -1 : b.potential - a.potential) || identityOrder(a, b))
   const known = new Set<string>(SQUAD_GROUPS.flatMap(group => [...group.positions]))
   return SQUAD_GROUPS.map(group => ({ key: group.key, players: ordered.filter(p =>
