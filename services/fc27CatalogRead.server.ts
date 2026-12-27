@@ -39,6 +39,10 @@ export async function readCatalogEconomics(tx: Prisma.TransactionClient, players
       if ('needsGameFallback' in economic && economic.needsGameFallback) pending.set(p.id, realInput)
       result.set(p.id, economic)
     }
+    if (pending.size) {
+      const fallback = await readFC27EconomicBatch(tx, [...pending.keys()], 'GAME')
+      for (const [id, input] of pending) result.set(id, realPublicEconomics({ ...input, gameFallback: fallback.get(id) }))
+    }
   }
   return result
 }
