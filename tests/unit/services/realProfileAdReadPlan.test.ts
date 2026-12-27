@@ -7,7 +7,7 @@ import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 
 for(const locale of ['pt','en'] as const)test(`${locale}: Real profile preserves transfers and replaces alternatives without selection queries`,async()=>{
  let profiles=0,alternatives=0,selections=0,slots=0
- const marker=(label:string)=>()=>createElement('p',null,label)
+ const marker=(label:string)=>function Marker(){return createElement('p',null,label)}
  const {default:Page}=loadCatalogModule<typeof import('../../../app/[locale]/jogadores/[slug]/vida-real/page')>('app/[locale]/jogadores/[slug]/vida-real/page.tsx',{
   'next/navigation':{notFound:()=>{throw Error('NOT_FOUND')}},
   '../../../../../services/playerRealLifeService':{getPlayerRealLifeBySlug:async()=>{profiles++;return{id:'profile',slug:'fixture',name:'Fixture',imageUrl:null,statistics:[]}}},
