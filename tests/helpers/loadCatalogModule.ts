@@ -287,7 +287,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       usePlayerMarked: () => ({ ready: false, marked: false }),
     }
     if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
-    if (name.endsWith("/PlayerAlternatives") || name.endsWith("/RealPlayerAlternatives")) return { __esModule: true, default: () => null }
+    if (name.endsWith("/PlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.

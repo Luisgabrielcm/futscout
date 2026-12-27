@@ -4454,6 +4454,10 @@ a[href] { text-decoration: none; cursor: pointer; }
 .profileAdvertisement { text-align: center; margin-block: 12px; }
 .profileAdvertisement > span { display: block; color: var(--gray); font-size: .75rem; }
 .profileAdvertisement img { display: block; margin: auto; border-radius: 8px; max-width: 100%; height: auto; }
+.profileAdvertisement--horizontal { width: 100%; max-width: 970px; margin: 24px auto; padding: 12px; border: 1px solid rgba(34,197,94,.15); border-radius: 12px; background: rgba(12,24,17,.6); box-sizing: border-box; }
+.profileAdvertisementMedia { width: 100%; aspect-ratio: 6 / 1; overflow: hidden; }
+.profileAdvertisement--horizontal .profileAdvertisementMedia img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 600px) { .profileAdvertisementMedia { aspect-ratio: 3.2 / 1; } }
 
 @media (max-width: 720px) {
   .gameProfileHeader, .gameProfileColumns, .playerTeamGrid { grid-template-columns: minmax(0, 1fr); }
