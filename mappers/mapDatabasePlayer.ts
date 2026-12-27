@@ -416,7 +416,8 @@ export function mapDatabasePlayerProfile(databasePlayer: DatabasePlayer): Player
 
 export function mapDatabasePlayer(
   databasePlayer:
-    DatabasePlayer
+    DatabasePlayer,
+  context: "GAME" | "REAL" = "GAME",
 ): Player {
   const attributes =
     databasePlayer.attributes
@@ -431,7 +432,7 @@ export function mapDatabasePlayer(
     id:
       databasePlayer.id,
     dateOfBirth: databasePlayer.dateOfBirth?.toISOString().slice(0, 10) ?? null,
-    nativeGameProfile: nativeProfile(databasePlayer.externalId, databasePlayer),
+    nativeGameProfile: context === "GAME" ? nativeProfile(databasePlayer.externalId, databasePlayer) : null,
     leagueId: databasePlayer.club?.league.id ?? null,
     ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 

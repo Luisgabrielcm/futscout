@@ -103,7 +103,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
   const realPending = new Map<string, Parameters<typeof realPublicEconomics>[0]>()
   const mapped = databasePlayers.map(databasePlayer => {
     const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null
-    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+    const player = { ...mapDatabasePlayer(databasePlayer, context), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
       ...(selected?.careerManagerMarket ? { gameCareerManagerMarket: selected.careerManagerMarket } : {}),
       ...(selected?.openFootballMarket ? { gameOpenFootballMarket: selected.openFootballMarket } : {}),
       ...(selected?.preliminaryMarket ? { gamePreliminaryMarket: { amount: selected.preliminaryMarket.amount } } : {}),
@@ -204,7 +204,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
     return decorate(shown)
   })
   if (realPending.size) {
-    const games = await (await import('./fc27EconomicRead.server')).readFC27EconomicBatch(prisma, [...realPending.keys()], 'GAME')
+    const games = await (await import('./fc27EconomicRead.server')).readPublishedFC27EconomicBatch(prisma, [...realPending.keys()], 'GAME')
     for (const player of mapped) {
       const input = realPending.get(player.id)
       if (input) player.careerEconomicCells = realPublicEconomics({ ...input, gameFallback: games.get(player.id) }).cells

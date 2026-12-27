@@ -93,6 +93,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
 
   return <>
     <form action={path} method="get" className="playerSearchForm" data-filters-expanded={mobileFilters} onSubmit={submit} aria-busy={pending}>
+      {(["nationalTeam", "parentClub"] as const).map(key => applied[key] ? <input key={key} type="hidden" name={key} value={applied[key]} /> : null)}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
         <input id="player-search" name="search" type="search" maxLength={200} defaultValue={applied.search}
@@ -138,7 +139,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           })}
         </select>
       </label>
-      <details className="catalogMoreFilters" open={Object.keys(NUMERIC_FILTER_LIMITS).some(key => applied[key as keyof GetPlayersParams] !== undefined) || !!applied.fcIq || !!applied.playStyle}>
+      <details className="catalogMoreFilters" open={Object.keys(NUMERIC_FILTER_LIMITS).some(key => applied[key as keyof GetPlayersParams] !== undefined) || !!applied.fcIq || !!applied.playStyle || !!applied.nationality || !!applied.preferredFoot}>
         <summary>{en ? 'More filters' : 'Mais filtros'}</summary>
         <div className="catalogFilterGrid">
           <label className="playerSearchField">{en ? "Nationality" : "Nacionalidade"}<input name="nationality" maxLength={200} defaultValue={applied.nationality} /></label>
@@ -175,7 +176,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
     <div className="catalogActiveFilters" aria-label={en ? 'Active filters' : 'Filtros ativos'}>
       {Object.entries(applied).filter(([key, value]) => value !== undefined && !['page', 'pageSize', 'sort', 'membershipContext', 'economicContext', 'fcIqLevel', 'playStyleLevel'].includes(key)).map(([key, value]) => {
         const labels = filterLabels[key as keyof typeof filterLabels]
-        const label = labels ? labels[en ? 1 : 0] : key === 'fcIq' ? 'FC IQ' : key === 'playStyle' ? 'PlayStyle' : key === 'position' ? (en ? 'Position' : 'Posição') : key === 'search' ? (en ? 'Search' : 'Busca') : key === 'league' ? (en ? 'League' : 'Liga') : key === 'currentClub' ? (en ? 'Club' : 'Clube') : (en ? 'Status' : 'Situação')
+        const label = labels ? labels[en ? 1 : 0] : key === 'nationality' ? (en ? 'Nationality' : 'Nacionalidade') : key === 'preferredFoot' ? (en ? 'Preferred foot' : 'Pé preferido') : key === 'nationalTeam' ? (en ? 'National team' : 'Seleção') : key === 'parentClub' ? (en ? 'Parent club' : 'Clube de origem') : key === 'fcIq' ? 'FC IQ' : key === 'playStyle' ? 'PlayStyle' : key === 'position' ? (en ? 'Position' : 'Posição') : key === 'search' ? (en ? 'Search' : 'Busca') : key === 'league' ? (en ? 'League' : 'Liga') : key === 'currentClub' ? (en ? 'Club' : 'Clube') : (en ? 'Status' : 'Situação')
         const shown = key === 'fcIq' ? roleLabel : key === 'league' ? selectedLeague?.label ?? value : key === 'currentClub' ? selectedClub?.label ?? value : String(value)
         const query = removePlayerCatalogFilter({ ...applied, ...(key === 'fcIq' ? { fcIqLevel: undefined } : key === 'playStyle' ? { playStyleLevel: undefined } : {}) }, key as keyof GetPlayersParams)
         return <Link key={key} prefetch={false} href={query ? path + '?' + query : path} aria-label={(en ? 'Remove ' : 'Remover ') + label + ': ' + shown}>{label}: {shown} ×</Link>

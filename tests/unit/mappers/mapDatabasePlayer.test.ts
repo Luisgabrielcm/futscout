@@ -79,3 +79,11 @@ test("dedicated goalkeeper attributes cross the database mapper without touching
   })
   assert.equal(Object.hasOwn(profile.player.attributes, "goalkeeping"), false)
 })
+
+test("Real cards preserve stored attributes without reading the private Game profile", () => {
+  const row = catalogPlayer({ externalId: "999999999" })
+  const player = mapDatabasePlayer(row, "REAL")
+  assert.equal(player.nativeGameProfile, null)
+  assert.equal(player.attributes?.pace.overall, row.attributes!.pace)
+  assert.equal(player.id, row.id)
+})
