@@ -443,6 +443,13 @@ async function readPlayersPage(
     }
   }
 
+  if (params.nationality) where.nationality = { in: [params.nationality, ...nationalitySearchAliases(params.nationality)] }
+  if (params.preferredFoot) where.preferredFoot = params.preferredFoot
+  if (params.minHeight !== undefined || params.maxHeight !== undefined) where.height = {
+    ...(params.minHeight === undefined ? {} : { gte: params.minHeight }), ...(params.maxHeight === undefined ? {} : { lte: params.maxHeight }) }
+  if (params.minSkillMoves !== undefined) where.skillMoves = { gte: params.minSkillMoves }
+  if (params.minWeakFoot !== undefined) where.weakFootAbility = { gte: params.minWeakFoot }
+
   /* ========================================
      AGE
   ======================================== */

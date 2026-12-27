@@ -130,6 +130,13 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
       AND current_market.field='MARKET_VALUE') THEN sel."gameMarketEur" END)` : marketValueSql
   const market = selection ? selectedMarketValue(currentMarket)
     : scope?.realFreeAgentIds?.length ? Prisma.sql`CASE WHEN p."externalId"=ANY(${scope.realFreeAgentIds}::text[]) THEN 0 ELSE ${currentMarket} END` : currentMarket
+  const personalFilters = params.preferredFoot || [params.minHeight, params.maxHeight, params.minSkillMoves, params.minWeakFoot].some(v => v !== undefined)
+  const personalJoin = selection && personalFilters ? Prisma.sql`LEFT JOIN json_to_recordset(${JSON.stringify(Object.entries(selection.players).map(([eaId, row]) => ({
+    eaId, id: row.playerId, birth: row.birthDate, height: row.height,
+    skills: row.gameAttributesAuthoritative ? row.skillMoves ?? null : row.skillMoves,
+    authoritative: row.gameAttributesAuthoritative ?? false, weak: row.weakFoot, foot: row.foot,
+  })))}::json) AS personal("eaId" text,id text,birth date,height int,skills int,authoritative boolean,weak int,foot int)
+    ON personal."eaId"=p."externalId" AND personal.id=p.id AND personal.birth=p."dateOfBirth"::date` : Prisma.empty
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`TRUE` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
   const overall = selection ? selectedOverall : Prisma.sql`p."officialOverall"`
   const position = selection ? Prisma.sql`COALESCE(sel.position,p.position)` : Prisma.sql`p.position`
@@ -172,6 +179,16 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (scope?.featured === 'form') conditions.push(Prisma.sql`p.form IN ('Péssima','Ruim')`)
   if (scope?.featured === 'bargain') conditions.push(Prisma.sql`${market}>0`)
   if (scope?.excludeIds?.length) conditions.push(Prisma.sql`NOT (p.id = ANY(${[...scope.excludeIds]}::text[]))`)
+  if (params.nationality) conditions.push(Prisma.sql`${nationality}=ANY(${[params.nationality, ...nationalitySearchAliases(params.nationality)]}::text[])`)
+  const height = selection && personalFilters ? Prisma.sql`COALESCE(personal.height,p.height)` : Prisma.sql`p.height`
+  const skills = selection && personalFilters ? Prisma.sql`CASE WHEN personal.authoritative THEN personal.skills ELSE COALESCE(personal.skills,p."skillMoves") END` : Prisma.sql`p."skillMoves"`
+  const weak = selection && personalFilters ? Prisma.sql`COALESCE(personal.weak,p."weakFootAbility")` : Prisma.sql`p."weakFootAbility"`
+  const foot = selection && personalFilters ? Prisma.sql`CASE personal.foot WHEN 1 THEN 'Direito' WHEN 2 THEN 'Esquerdo' ELSE p."preferredFoot" END` : Prisma.sql`p."preferredFoot"`
+  if (params.preferredFoot) conditions.push(Prisma.sql`${foot}=${params.preferredFoot}`)
+  if (params.minHeight !== undefined) conditions.push(Prisma.sql`${height}>=${params.minHeight}`)
+  if (params.maxHeight !== undefined) conditions.push(Prisma.sql`${height}<=${params.maxHeight}`)
+  if (params.minSkillMoves !== undefined) conditions.push(Prisma.sql`${skills}>=${params.minSkillMoves}`)
+  if (params.minWeakFoot !== undefined) conditions.push(Prisma.sql`${weak}>=${params.minWeakFoot}`)
   if (birthDate) conditions.push(Prisma.sql`${dob}>=${birthDate}`)
   if (params.minAge !== undefined) {
     const now = new Date()
@@ -222,6 +239,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder && needsCeiling ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
+    ${personalJoin}
     ${joinedSelection ? selectedCatalogueJoin(joinedSelection, fullProjection ? "catalog" : "listing", scope?.playerIds) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}

@@ -59,7 +59,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
   const wageDisplay = withoutWeeklyUnit(wage?.value ?? originalSalary?.value)
   const header = presentation === "header"
-  const salaryValue = cells.salary ? <CareerEconomicValue locale={locale} weekly cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
+  const salaryValue = originalSalary && !wage ? formatCompactCurrency(withoutWeeklyUnit(originalSalary.value) ?? originalSalary.value, locale) : cells.salary ? <CareerEconomicValue locale={locale} weekly cell={cells.salary} /> : wageDisplay ? formatCompactCurrency(wageDisplay, locale) : "—"
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} cell={cells.contract} />
   const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} cell={cells.clause} />
   if (header) {
@@ -71,7 +71,7 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>
     <dl className="careerFields">
-      <div><dt>{cells.salary ? visualText(locale, 'weeklySalary') : (wage ? visualText(locale, "weeklySalary") : originalSalary?.title) ?? visualText(locale, "weeklySalary")}</dt><dd>{salaryValue}</dd></div>
+      <div><dt>{originalSalary && !wage ? originalSalary.title : cells.salary ? visualText(locale, 'weeklySalary') : (wage ? visualText(locale, "weeklySalary") : originalSalary?.title) ?? visualText(locale, "weeklySalary")}</dt><dd>{salaryValue}</dd></div>
       <div><dt>{visualText(locale, "contractUntil")}</dt><dd>{contractValue}</dd></div>
       <div><dt>{visualText(locale, "releaseClause")}</dt><dd>{clauseValue}</dd></div>
     </dl>

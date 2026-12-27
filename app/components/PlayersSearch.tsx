@@ -15,6 +15,8 @@ import type { SearchOption } from '../../services/playerSearchOptions.server'
 
 
 const filterLabels = {
+  minHeight: ['Altura mínima (cm)', 'Minimum height (cm)'], maxHeight: ['Altura máxima (cm)', 'Maximum height (cm)'],
+  minSkillMoves: ['Fintas mínimas (1–5)', 'Minimum skill moves (1–5)'], minWeakFoot: ['Perna ruim mínima (1–5)', 'Minimum weak foot (1–5)'],
   minAge: ['Idade mínima', 'Minimum age'], maxAge: ['Idade máxima', 'Maximum age'],
   minOverall: ['OVR mínimo', 'Minimum OVR'], maxOverall: ['OVR máximo', 'Maximum OVR'],
   minPotential: ['Potencial mínimo', 'Minimum potential'], maxPotential: ['Potencial máximo', 'Maximum potential'],
@@ -138,6 +140,8 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       <details className="catalogMoreFilters" open={Object.keys(NUMERIC_FILTER_LIMITS).some(key => applied[key as keyof GetPlayersParams] !== undefined) || !!applied.fcIq || !!applied.playStyle}>
         <summary>{en ? 'More filters' : 'Mais filtros'}</summary>
         <div className="catalogFilterGrid">
+          <label className="playerSearchField">{en ? "Nationality" : "Nacionalidade"}<input name="nationality" maxLength={200} defaultValue={applied.nationality} /></label>
+          <label className="playerSearchField">{en ? "Preferred foot" : "Pé preferido"}<select name="preferredFoot" defaultValue={applied.preferredFoot ?? ""}><option value="">{en ? "Any" : "Qualquer"}</option><option value="Direito">{en ? "Right" : "Direito"}</option><option value="Esquerdo">{en ? "Left" : "Esquerdo"}</option></select></label>
           {Object.entries(filterLabels).map(([key, labels]) => <label key={key} className="playerSearchField">{labels[en ? 1 : 0]}
             <input type="number" inputMode="numeric" name={key} min={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][0]}
               max={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][1]} step="1" defaultValue={applied[key as keyof GetPlayersParams] as number | undefined} /></label>)}
