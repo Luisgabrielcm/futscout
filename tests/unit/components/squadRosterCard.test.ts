@@ -22,12 +22,16 @@ test('unselected reserves expose current potential and every confirmed position 
   assert.doesNotMatch(positions,/>GOL</)
   assert.equal((positions.match(/>PD</g)??[]).length,1)
   assert.match(html,/\/pt\/jogadores\/one\/vida-real/)
+  assert.match(html,/data-plain="true" aria-label="Potencial: 84"/)
+  assert.match(html,/data-position-family="midfield"/)
+  assert.match(html,/data-position-family="attack"/)
 })
 test('all available native roles retain their own position and proven familiarity, with many roles expandable',()=>{
   const p={...player,fcIq:publicSquadFcIq(fcIqView([1,2,18,21,118]))}
   assert.equal(availableSquadRoles(p).length,4)
   const html=render(p,'en')
   assert.match(html,/View roles \(4\)/);assert.match(html,/FC IQ roles · EA FC/)
+  assert.doesNotMatch(html,/>FC IQ roles · EA FC</)
   assert.match(html,/fcIqLevel=plus/);assert.match(html,/fcIqLevel=plusplus/)
   assert.match(html,/>GK</);assert.match(html,/>CM</)
   assert.doesNotMatch(html,/<details[^>]*open/)
@@ -35,13 +39,13 @@ test('all available native roles retain their own position and proven familiarit
 test('a planned role never manufactures native familiarity',()=>{
   const html=render(player,'en',121)
   assert.match(html,/Planned role/);assert.match(html,/Playmaker/)
-  assert.match(html,/FC IQ roles not informed/)
+  assert.doesNotMatch(html,/FC IQ roles not informed/)
   assert.doesNotMatch(html,/fcIqLevel=|>\+\+</)
 })
 test('withheld roles stay withheld, unknown potential never falls back to an imported number',()=>{
   const p={...player,potential:null,legacyPotential:99,fcIq:{...fcIqView([121]),status:'WITHHELD_CONFLICT' as const}}
   const html=render(p,'en')
-  assert.match(html,/identity conflict/);assert.doesNotMatch(html,/fcIqLevel=|>99</)
+  assert.doesNotMatch(html,/identity conflict|fcIqLevel=|>99</)
   assert.equal(availableSquadRoles(p).length,0)
 })
 test('loading is distinct from unavailable and selection callback remains independent of profile links',()=>{

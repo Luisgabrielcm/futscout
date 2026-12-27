@@ -7,7 +7,6 @@
 .positions > strong { border-color: var(--green); color: var(--green); }
 .roles { min-width: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .roles p { margin: 6px 0; color: var(--gray); }
-.label { display: block; margin-bottom: 5px; color: var(--beige-light); }
 .roleList { list-style: none; margin: 0; padding: 0; }
 .roleList li { margin: 5px 0; }
 .roles summary { min-height: 40px; display: list-item; align-content: center; cursor: pointer; color: var(--beige-light); }

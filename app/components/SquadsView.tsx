@@ -25,6 +25,7 @@ import SquadFinance, { SquadPlayerPlan } from "./SquadFinance"
 import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterCard"
 import SquadAllPlayers from "./SquadAllPlayers"
 import SquadRating from "./SquadRating"
+import ClubBadge from "./ClubBadge"
 
 export default function SquadsView({ locale, context, requested, players: initialPlayers }: {
   locale: Locale; context: ScoutContext; requested: string[]; players: SquadMember[]
@@ -35,6 +36,8 @@ export default function SquadsView({ locale, context, requested, players: initia
   const workspace = useScoutWorkspace()
   const favorites = usePlayerSelections("favorites")
   const squads = workspace.squads.filter(squad => squad.context === context)
+  const sourceClubSlugs = [...new Set(squads.flatMap(squad => squad.sourceClub?.slug ? [squad.sourceClub.slug] : []))].sort().join(",")
+  const [clubLogos, setClubLogos] = useState<Record<string, string | null>>({})
   const active = squads.find(squad => squad.id === params.get("squad"))
   const members = useSquadMembers(active?.players ?? [], context, locale, initialPlayers, requested, active?.lineupSource?.kind === "NATIVE" ? active.lineupSource.version : undefined)
   const players = members.players
@@ -80,6 +83,18 @@ export default function SquadsView({ locale, context, requested, players: initia
   useEffect(() => { if (favorites.ready) pageHeading.current?.focus({ preventScroll: true }) }, [favorites.ready, active?.id])
   useEffect(() => { if (creating) createInput.current?.focus() }, [creating])
   useEffect(() => { if (importingFirst) creationCommitted.current = false }, [importingFirst])
+  useEffect(() => {
+    if (!sourceClubSlugs) return
+    const controller = new AbortController()
+    const query = new URLSearchParams({ context })
+    for (const slug of sourceClubSlugs.split(",")) query.append("logo", slug)
+    fetch("/api/squads/clubs?" + query, { signal: controller.signal }).then(response => {
+      if (!response.ok) throw Error("SQUAD_LOGOS_READ_FAILED")
+      return response.json() as Promise<{ logos: { slug: string; src: string | null }[] }>
+    }).then(data => { if (!controller.signal.aborted) setClubLogos(Object.fromEntries(data.logos.map(row => [row.slug, row.src]))) })
+      .catch(() => { if (!controller.signal.aborted) setClubLogos({}) })
+    return () => controller.abort()
+  }, [context, sourceClubSlugs])
   function navigate(id?: string, nextContext = context) {
     closeManageMenu(false)
     setGeneralSearch(undefined)
@@ -268,7 +283,7 @@ export default function SquadsView({ locale, context, requested, players: initia
       {!active && squads.length > 0 && <section className="squadSavedSection" aria-labelledby="squad-saved-title">
         <h2 id="squad-saved-title">{en ? "My squads" : "Meus elencos"}</h2>
         <ul className="squadSavedList">{squads.map(squad => <li key={squad.id}>
-          <span>{squad.name}</span><Link className="uiButton uiButtonSecondary" prefetch={false} href={localizedHref(locale,"/elencos?"+new URLSearchParams({context,squad:squad.id}))}
+          <span className="squadSavedIdentity">{squad.sourceClub && <ClubBadge locale={locale} name={squad.sourceClub.name} src={clubLogos[squad.sourceClub.slug]} size="list" />}<span>{squad.name}</span></span><Link className="uiButton uiButtonSecondary" prefetch={false} href={localizedHref(locale,"/elencos?"+new URLSearchParams({context,squad:squad.id}))}
             aria-label={`${en ? "Open" : "Abrir"} ${squad.name}`}>{en ? "Open" : "Abrir"}</Link>
         </li>)}</ul>
       </section>}

@@ -40,3 +40,10 @@ test("compact pitch ratings keep an explicit label; both locales keep potential 
     assert.doesNotMatch(html, /OVR|Estimated|Estimado/)
   }
 })
+
+test("plain potential keeps its accessible label and numeric score without a visual badge label", () => {
+  const html = renderToStaticMarkup(createElement(Rating, { value: 73, label: "Potencial", plain: true }))
+  assert.match(html, /data-plain="true"/)
+  assert.match(html, /aria-label="Potencial: 73"/)
+  assert.match(html, />73<\/strong>/)
+})
