@@ -26,9 +26,9 @@ export function realPublicEconomics(input: {
   selected?: Parameters<typeof realGameEconomicFallback>[0];
   references: CareerEconomicCells; reviewed?: ReviewedRealClub | null;
   confirmedRealClub?: string | null; retired?: boolean; freeAgent?: boolean;
-}): CatalogEconomics & { needsGameFallback?: boolean } {
+}): CatalogEconomics & { needsGameFallback?: boolean; salaryEstimated: boolean } {
   const { id, locale, manual, research, wage, game, references, reviewed, confirmedRealClub, retired, freeAgent } = input
-  if (freeAgent || retired) return projectFC27PublicEconomics('REAL', undefined, manual, research, wage, id, locale, retired, false, freeAgent)
+  if (freeAgent || retired) return { ...projectFC27PublicEconomics('REAL', undefined, manual, research, wage, id, locale, retired, false, freeAgent), salaryEstimated: false }
   const existing = projectFC27PublicEconomics('REAL', undefined, manual, research, wage, id, locale).cells
   const fixed = !manual?.salary && !wage ? researchFixedSalary(research, locale) : undefined
   if (!existing.salary && fixed) existing.salary = { value: fixed.value, source: fixed.detail, sourceUrl: fixed.sourceUrl }
@@ -59,6 +59,8 @@ export function realPublicEconomics(input: {
     if (raw?.currency === 'EUR' && Number.isFinite(raw.amount)) weeklyEur = raw.amount
   }
   return { cells, weeklyEur, contractYear: year ? Number(year) : null,
+    salaryEstimated: cells.salary === existing.salary && (!!fixed || !!wagePresentation(wage, id, locale) &&
+      (wage?.kind === 'ESTIMATE' || !manual?.salary && research?.salary?.classification === 'ESTIMATED')),
     needsGameFallback: !game && !input.gameFallback && canUseGameEconomics(input.selected ?? null) &&
       (['salary', 'contract', 'clause'] as const).some(field => !protectedFields[field] && !cells[field]),
     clauseEur: economicCellEur(cells.clause?.value, locale) }

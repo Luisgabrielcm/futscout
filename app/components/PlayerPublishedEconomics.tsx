@@ -53,7 +53,8 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const input = { id: playerId, locale, manual, research, wage: selectedWage,
     game, selected, references, reviewed, confirmedRealClub, retired, freeAgent: freeAgentConfirmed }
   const initial = realPublicEconomics(input)
-  const { cells } = initial.needsGameFallback ? realPublicEconomics({ ...input, gameFallback: await readFC27Economics(playerId, "GAME") }) : initial
+  const chosen = initial.needsGameFallback ? realPublicEconomics({ ...input, gameFallback: await readFC27Economics(playerId, "GAME") }) : initial
+  const { cells } = chosen
   const marketReference = externalMarket ?? (missingMarket ? live.market : null)
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.
@@ -63,10 +64,9 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const contractValue = economic.contract ? publicContractUntil(economic, locale) : <CareerEconomicValue locale={locale} cell={cells.contract} />
   const clauseValue = economic.clause && economic.clause.status !== 'UNKNOWN' ? formatCompactCurrency(publicClause(economic, locale), locale) : <CareerEconomicValue locale={locale} cell={cells.clause} />
   if (header) {
-    const salaryEstimated = !retired && !game?.salary && !manual?.salary && (!!originalSalary || selectedWage?.kind === "ESTIMATE" || !!selectedWage && research?.salary?.classification === "ESTIMATED")
     return <RealEconomicSummary locale={locale} value={realMarketValue}
       marketReference={marketReference && formatCompactCurrency(marketReference.value, locale)}
-      salary={salaryValue} contract={contractValue} clause={clauseValue} estimatedSalary={salaryEstimated} renderHeader={renderHeader} />
+      salary={salaryValue} contract={contractValue} clause={clauseValue} estimatedSalary={chosen.salaryEstimated} renderHeader={renderHeader} />
   }
   return <section className="profileSection" data-real-economics="published">
     <h2>{locale === "pt" ? "Salário e contrato" : "Salary and contract"}</h2>

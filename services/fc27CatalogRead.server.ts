@@ -28,6 +28,10 @@ export async function readCatalogEconomics(tx: Prisma.TransactionClient, players
       const project = (career: Parameters<typeof projectFC27PublicEconomics>[1]) =>
         projectFC27PublicEconomics(context, career, manual.get(p.id), research.get(p.id), wage,
           p.id, locale, p.retiredConfirmed, p.gameEconomicsExcluded, p.freeAgentConfirmed)
+      if (context === 'GAME') {
+        result.set(p.id, project(game.get(p.id)))
+        continue
+      }
       const realInput = {
         id: p.id, locale, manual: manual.get(p.id), research: research.get(p.id), wage,
         game: game.get(p.id), selected: p.dateOfBirth ? selectedEaPlayer(p) : null,
@@ -35,9 +39,13 @@ export async function readCatalogEconomics(tx: Prisma.TransactionClient, players
         reviewed: readReviewedRealClub({ id: p.id, eaId: p.externalId, dateOfBirth: p.dateOfBirth?.toISOString().slice(0, 10) }),
         confirmedRealClub: p.confirmedRealClub, retired: p.retiredConfirmed, freeAgent: p.freeAgentConfirmed,
       }
-      const economic = context === 'REAL' ? realPublicEconomics(realInput) : project(game.get(p.id))
+      const economic = realPublicEconomics(realInput)
       if ('needsGameFallback' in economic && economic.needsGameFallback) pending.set(p.id, realInput)
       result.set(p.id, economic)
+    }
+    if (pending.size) {
+      const fallback = await readFC27EconomicBatch(tx, [...pending.keys()], 'GAME')
+      for (const [id, input] of pending) result.set(id, realPublicEconomics({ ...input, gameFallback: fallback.get(id) }))
     }
   }
   return result
