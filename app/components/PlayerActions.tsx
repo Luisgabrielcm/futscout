@@ -4,13 +4,14 @@ import { t, type Locale } from "../../lib/i18n"
 
 
 import { useState } from "react"
+import Link from "next/link"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
 import styles from "./PlayerActions.module.css"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
 
-export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true, comparisonHref }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean; comparisonHref?: string | null }) {
   const favorites = usePlayerMarked("favorites", slug, !comparisonOnly)
   const comparison = usePlayerMarked("comparison", slug)
   const dislikes = usePlayerMarked("dislikes", slug, showDislike)
@@ -38,11 +39,12 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")} onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
       </button>}
-      <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
+      {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
-      </button>
+      </button> : comparisonHref ? <Link className={`${styles.primaryAction} playerActionCompareLink`} prefetch={false}
+        href={comparisonHref} aria-label={t(locale, "compareAdd", { name })}>{t(locale, "Comparar")}</Link> : null}
       {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {

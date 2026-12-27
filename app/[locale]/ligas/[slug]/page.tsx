@@ -51,6 +51,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
     <section id="clubes" className="directorySection" aria-labelledby="clubs-title">
       <h2 id="clubs-title">{t(locale, "Clubes")}</h2>
       <form method="get" className="directoryFilters"><input type="hidden" name="page" value={page} />
+        {membershipContext && <input type="hidden" name="membershipContext" value={membershipContext} />}
         <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort}>{CLUB_SORTS.map(value => <option key={value} value={value}>{clubText(locale, value)}</option>)}</select></label>
         <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
       </form>

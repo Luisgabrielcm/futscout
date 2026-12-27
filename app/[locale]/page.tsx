@@ -10,7 +10,7 @@ import {
 } from "../../services/playerService"
 
 import HomeSearch from "../components/HomeSearch"
-import PlayerCard from "../components/PlayerCard"
+import CatalogPlayerCards from "../components/CatalogPlayerCards"
 
 export default async function Home({ params }: { params?: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params)?.locale ?? "pt")
@@ -108,40 +108,7 @@ async function FeaturedPlayers({ locale }: { locale: Locale }) {
   return <>
     {players.length === 0 && <p className="playersEmpty">{t(locale, "Nenhum jogador em destaque disponível no momento. Explore o catálogo ou tente novamente mais tarde.")}</p>}
     <div className="playersGrid">
-            {players.map(
-              (player) => (
-                <PlayerCard locale={locale}
-                  transferContexts={player.transferContexts} clubContexts={player.clubContexts} transferContext={player.transferContext}
-                  gameSalaryZero={player.gameSalaryZero} gameRosterMembership={player.gameRosterMembership}
-                  id={player.id}
-                  wage={player.wage}
-                  key={player.id}
-                  slug={player.slug}
-                  name={player.name}
-                  age={player.age}
-                  position={
-                    player.position
-                  }
-                  club={player.club?.name ?? null} clubSlug={player.club?.slug}
-                  clubAsset={player.club?.asset}
-                  nationality={player.nationality}
-                  secondaryPosition={player.secondaryPosition}
-                  secondaryPositions={player.secondaryPositions}
-                  image={player.image}
-                  baseOverall={
-                    player.baseOverall
-                  }
-                  potential={
-                    player.potential
-                  }
-                  clubShirtNumber={player.clubShirtNumber}
-                  gameMarketReference={player.gameMarketReference}
-                  marketValue={
-                    player.marketValue
-                  }
-                />
-              )
-            )}
+      <CatalogPlayerCards locale={locale} players={players} catalogContext="" />
     </div>
   </>
 }

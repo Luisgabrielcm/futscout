@@ -28,9 +28,19 @@ test('an early timer wake-up rechecks the monotonic deadline instead of rejectin
   resolveIO('healthy');assert.equal(await result,'healthy')
   assert.deepEqual(cancelled,[2])
 })
-test('unresponsive verification is bounded across retries and destroys the owned client',async()=>{
-  let connects=0,destroys=0
-  await assert.rejects(acquireVerifiedReadClient(async()=>{connects++;return {query:()=>new Promise(()=>{}),release:(destroy:boolean)=>{if(destroy)destroys++}} as unknown as PoolClient},25),{code:'ETIMEDOUT'})
+test('unresponsive verification is bounded across retries and destroys the owned client',async(t)=>{
+  let connects=0,destroys=0,now=0,started!:()=>void
+  const probing=new Promise<void>(resolve=>{started=resolve})
+  t.mock.method(performance,'now',()=>now)
+  t.mock.timers.enable({apis:['setTimeout','setImmediate']})
+  const pending=assert.rejects(acquireVerifiedReadClient(async()=>{connects++;return {query:()=>{started();return new Promise(()=>{})},release:(destroy:boolean)=>{if(destroy)destroys++}} as unknown as PoolClient},25),{code:'ETIMEDOUT'})
+  await probing
+  // Expire the shared budget exactly. Native millisecond rounding can fire an
+  // OS timer slightly early and leave enough time for the permitted retry.
+  now=25
+  t.mock.timers.tick(25)
+  t.mock.timers.runAll()
+  await pending
   assert.equal(connects,1);assert.equal(destroys,1)
 })
 test('a connection arriving after its acquisition deadline is destroyed and never used',async()=>{

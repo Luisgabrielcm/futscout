@@ -141,12 +141,13 @@ test("selected cards receive existing nationality and alternate positions in the
   assert.equal(f.reads[0].select?.nationality, true)
   assert.equal(f.reads[0].select?.secondaryPositions, true)
   assert.deepEqual(JSON.parse(JSON.stringify(f.reads[0].select?.club)), {
-    select: { id: true, name: true, slug: true, league: { select: { id: true, name: true } } },
+    select: { id: true, name: true, slug: true, league: { select: { id: true, name: true, slug: true } } },
   })
   assert.equal(result[0].nationality, "Germany")
   assert.deepEqual(Array.from(result[0].secondaryPositions ?? []), ["MEI", "VOL"])
   assert.equal(result[1].nationality, null)
   assert.equal(result[1].clubAsset, null)
+  assert.equal(result[1].leagueSlug, null)
 })
 
 test('Real statistics reuse the selected player query and Game never loads statistical relations',async()=>{
