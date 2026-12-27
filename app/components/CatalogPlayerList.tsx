@@ -31,7 +31,7 @@ export default function CatalogPlayerList({ players, locale, applied }: { player
       const href = playerProfileHref(locale, p.slug, query, context === 'REAL' ? 'real' : 'ea')
       const club = !economic.zeroGameEconomics && p.club?.name ? entityHref(locale, 'clubes', p.club.slug) : null
       const league = !economic.zeroGameEconomics && p.league ? leagueClubsHref(locale, p.leagueSlug, context) : null
-      return <tr key={p.id}><th scope="row"><Link className="catalogRowIdentity" href={href} prefetch={false} data-profile-card-link>
+      return <tr key={p.id}><th scope="row"><Link className="catalogRowIdentity" href={href} prefetch={false} data-growth-event="profile_open">
         <PlayerImage locale={locale} src={p.image} alt={p.name} /><span>{p.name}</span></Link></th>
         <td data-column="position">{[...new Set([p.position, ...p.secondaryPositions])].map(position => <Link key={position} prefetch={false}
           href={relatedPlayersHref(locale, { position, membershipContext: context })}>{displayPosition(position, locale)} </Link>)}</td>

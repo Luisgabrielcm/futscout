@@ -138,7 +138,7 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
   assert.match(html, /Nenhum jogador em destaque disponível/)
 })
 
-test("player search exposes only the compact fields, with no advanced controls", () => {
+test("player search retains compact primary fields and groups supported advanced controls", () => {
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>(
     "app/components/PlayersSearch.tsx", {
       react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
@@ -148,10 +148,12 @@ test("player search exposes only the compact fields, with no advanced controls",
   )
   const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], applied: { search: "applied", clubState: "FREE_AGENT" } }))
   const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? ""
-  assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]),
+  assert.deepEqual([...form.split('<details class="catalogMoreFilters"')[0].matchAll(/name="([^"]+)"/g)].map(match => match[1]),
     ["search", "membershipContext", "clubState", "position", "league", "currentClub", "sort"])
   assert.match(form, /value="FREE_AGENT" selected=""/)
   assert.match(form, /Buscar jogadores/)
   assert.match(form, />Limpar<\/a>/)
-  assert.doesNotMatch(form, /activeFilters|minPace|economicContext|PlayStyles|FC IQ/)
+  assert.match(form, /<details class="catalogMoreFilters"[\s\S]*?<summary>Mais filtros<\/summary>/)
+  for (const field of ["minAge", "maxAge", "minOverall", "maxOverall", "minWeeklyWage", "fcIq", "playStyle"]) assert.ok(form.includes(`name="${field}"`))
+  assert.doesNotMatch(form, /name="economicContext"/)
 })

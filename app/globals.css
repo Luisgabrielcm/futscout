@@ -4751,3 +4751,10 @@ a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset
 
 .clubRosterStatus { min-height: 24px; display: flex; align-items: end; }
 .clubRosterStatus .xiMarker { margin: 0; }
+
+.catalogViewToolbar > button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; color: var(--beige-light); background: var(--surface); }
+.catalogMobileFilters { display: none; }
+@media (max-width: 550px) {
+  .catalogMobileFilters { display: inline-flex; grid-column: 1/-1; justify-content: center; padding: 8px; min-height: 40px; border: 1px solid var(--border); border-radius: 8px; }
+  .playerSearchForm[data-filters-expanded=false] :is([data-secondary-filter], .catalogMoreFilters) { display: none; }
+}

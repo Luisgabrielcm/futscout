@@ -43,6 +43,7 @@ test('compact rows and cards share the economic presenter; filters do not load t
   const list = readFileSync('app/components/CatalogPlayerList.tsx', 'utf8')
   const card = readFileSync('app/components/PlayerCard.tsx', 'utf8')
   const views = readFileSync('app/components/CatalogViews.tsx', 'utf8')
+  assert.doesNotMatch(list, /data-profile-card-link/)
   assert.match(list, /playerCardEconomics\(p, locale\)/)
   assert.match(card, /playerCardEconomics\(/)
   assert.doesNotMatch(views, /fetch\(|Player\[\]|getPlayers\(/)

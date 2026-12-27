@@ -56,6 +56,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
+  const [mobileFilters, setMobileFilters] = useState(false)
   const [league, setLeague] = useState(applied.league ?? "")
   const [club, setClub] = useState(applied.currentClub ?? "")
   const [reset, setReset] = useState(0)
@@ -91,7 +92,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
   }
 
   return <>
-    <form action={path} method="get" className="playerSearchForm" onSubmit={submit} aria-busy={pending}>
+    <form action={path} method="get" className="playerSearchForm" data-filters-expanded={mobileFilters} onSubmit={submit} aria-busy={pending}>
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
         <input id="player-search" name="search" type="search" maxLength={200} defaultValue={applied.search}
@@ -105,7 +106,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           <option value="REAL">{en ? "Real life" : "Vida real"}</option>
         </select>
       </label>
-      <label className="playerSearchField">{en ? "Status" : "Situação"}
+      <label className="playerSearchField" data-secondary-filter>{en ? "Status" : "Situação"}
         <select name="clubState" defaultValue={applied.clubState ?? ""}>
           <option value="">{en ? "All" : "Todos"}</option>
           <option value="FREE_AGENT">{en ? "Free agents" : "Agentes livres"}</option>
@@ -119,17 +120,17 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           {PLAYER_SEARCH_POSITIONS.map(position => <option key={position} value={position}>{displayPosition(position, locale)}</option>)}
         </select>
       </label>
-      <label className="playerSearchField">{t(locale, "Liga")}
+      <label className="playerSearchField" data-secondary-filter>{t(locale, "Liga")}
         <CatalogOptionPicker key={`league:${context}:${reset}`} name="league" label={t(locale, 'Liga')} placeholder={t(locale, 'Todas as ligas')}
           locale={locale} context={context} kind="leagues" value={league} selected={selectedLeague} revision={revision}
           onChange={(next, option) => { setLeague(next); setSelectedLeague(option ?? null); if (next && selectedClub?.league !== next) { setClub(''); setSelectedClub(null) } }} />
       </label>
-      <label className="playerSearchField">{en ? "Club" : "Clube"}
+      <label className="playerSearchField" data-secondary-filter>{en ? "Club" : "Clube"}
         <CatalogOptionPicker key={`club:${context}:${league}:${reset}`} name="currentClub" label={en ? 'Club' : 'Clube'} placeholder={en ? 'All clubs' : 'Todos os clubes'}
           locale={locale} context={context} kind="clubs" value={club} selected={selectedClub} league={league} revision={revision}
           onChange={(next, option) => { setClub(next); setSelectedClub(option ?? null) }} />
       </label>
-      <label className="playerSearchField">{t(locale, "Ordenar por")}
+      <label className="playerSearchField" data-secondary-filter>{t(locale, "Ordenar por")}
         <select id="sortBy" name="sort" defaultValue={sort}>
           {PLAYER_SEARCH_SORTS.map(value => {
             const field = value.split("-")[0] as keyof typeof sortLabels
@@ -159,6 +160,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
             <option value="">{en ? 'Any level' : 'Qualquer nível'}</option><option value="plus">PlayStyle+</option></select></label>
         </div>
       </details>
+      <button type="button" className="uiButton catalogMobileFilters" aria-expanded={mobileFilters} onClick={() => setMobileFilters(!mobileFilters)}>{en ? "Filters and sorting" : "Filtros e ordenação"}</button>
       <div className="playerSearchActions">
         <button className="uiButton uiButtonPrimary" type="submit" disabled={pending}>{en ? "Search players" : "Buscar jogadores"}</button>
         <Link className="uiButton uiButtonSecondary" href={context === "REAL" ? `${path}?membershipContext=REAL` : path}
