@@ -39,6 +39,13 @@ test('entry without saved squads keeps only the primary creation path',()=>{
   const html=fixture('context=GAME',[]).html()
   assert.match(html,/Build your squad/);assert.doesNotMatch(html,/My squads|Create empty squad|squadPitch/)
 })
+test('saved club squad reserves crest space; custom squad does not invent a club crest',()=>{
+  const withClub=fixture('context=GAME',[{...saved,sourceClub:{slug:'atlanta-united',name:'Atlanta United'}}]).html()
+  assert.match(withClub,/Atlanta United/)
+  assert.match(withClub,/clubBadge/)
+  const custom=fixture('context=GAME').html()
+  assert.doesNotMatch(custom,/clubBadge/)
+})
 test('explicit saved links open the existing editor and offer a canonical return to the introduction',()=>{
   const html=fixture('context=GAME&squad=saved-team').html()
   assert.match(html,/Back to my squads/);assert.match(html,/href="\/en\/elencos\?context=GAME"/)

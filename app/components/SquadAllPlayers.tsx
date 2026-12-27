@@ -3,6 +3,7 @@
 import Link from "next/link"
 import type { Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import type { Squad } from "../../lib/squadBuilder"
 import { isSquadDeparture, type SquadMember } from "../../lib/squadPlanning"
@@ -41,9 +42,9 @@ export default function SquadAllPlayers({squad,players,locale,loading}: {
               <Link prefetch={false} href={playerProfileHref(locale,slug,undefined,squad.context==="REAL"?"real":"ea")}>{player.name}</Link></> : <span>{loading ? (en ? "Loading player…" : "Carregando jogador…") : (en ? "Player unavailable" : "Jogador indisponível")}<small>{slug}</small></span>}
           </th>
           {cell(1,<span>{status}</span>)}
-          {cell(2,<span className={styles.positions}>{positions.map((p,i)=>i===0?<strong key={p}>{displayPosition(p,locale)}</strong>:<span key={p}>{displayPosition(p,locale)}</span>)}{!positions.length&&missing}</span>)}
+          {cell(2,<span className={styles.positions}>{positions.map((p,i)=>i===0?<strong className="squadPosition" data-position-family={profilePositionFamily(p)} key={p}>{displayPosition(p,locale)}</strong>:<span className="squadPosition" data-position-family={profilePositionFamily(p)} key={p}>{displayPosition(p,locale)}</span>)}{!positions.length&&missing}</span>)}
           {cell(3,<SquadRating label="OVR" value={player?.baseOverall} loading={!player&&loading}/>)}
-          {cell(4,<SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} loading={!player&&loading}/>)}
+          {cell(4,<SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} plain loading={!player&&loading}/>)}
           {cell(5,!player&&loading?missing:<SquadCandidateMoneyValue money={data?.market} locale={locale}/>)}
           {cell(6,<>{!player&&loading?missing:<SquadCandidateMoneyValue money={data?.salary} locale={locale}/>} {planned&&<small className={styles.personal}>{en ? "Personal scenario" : "Cenário pessoal"}: {formatCompactCurrency(planned.amount,locale,planned.currency)} / {en ? "week" : "semana"}</small>}</>)}
           {cell(7,<><strong>{data?.contract?.value??missing}</strong>{data?.contract?.gameReference&&<small>{en ? "Game reference" : "Referência do jogo"}</small>}</>)}

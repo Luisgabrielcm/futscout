@@ -4,6 +4,7 @@ import { isPlayerSlug } from "../../../../lib/playerSelections"
 import { nativeClubSquadSetup } from "../../../../lib/squadNativeLineup"
 import { selectedEaCatalog } from "../../../../lib/selectedEaCatalog.server"
 import { SQUAD_PLAYER_LIMIT } from "../../../../lib/squadBuilder"
+import { resolveAssetSource } from "../../../../lib/assetPipeline"
 
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams
@@ -11,6 +12,14 @@ export async function GET(request: Request) {
   if (context !== "GAME" && context !== "REAL") return new Response(null, { status: 400 })
   const slug = query.get("club")
   const headers = { "Cache-Control": "private, no-store" }
+  const logoSlugs = query.getAll("logo")
+  if (logoSlugs.length) {
+    if (logoSlugs.length > 16 || logoSlugs.some(value => !isPlayerSlug(value))) return new Response(null, { status: 400 })
+    const unique = [...new Set(logoSlugs)]
+    const clubs = await readCatalogueQuery(() => Promise.all(unique.map(value => getClubBySlug(value, context))))
+    return Response.json({ logos: unique.map((value, index) => ({ slug: value,
+      src: resolveAssetSource(clubs[index]?.asset, "club") })) }, { headers })
+  }
   if (slug) {
     if (!isPlayerSlug(slug)) return new Response(null, { status: 400 })
     const result = await readCatalogueQuery(async () => {

@@ -23,6 +23,29 @@ test("club creation returns a complete roster and usable native proof without in
   assert.equal(real.setup,null)
 })
 
+test("saved club logos read only approved public sources and do not expose asset records", async () => {
+  const reads: string[] = []
+  const { GET } = loadCatalogModule<{ GET: (request: Request) => Promise<Response> }>("app/api/squads/clubs/route.ts", {
+    "../../../../services/clubService": {
+      getClubBySlug: async (slug: string) => { reads.push(slug); return slug === "unknown" ? null : { asset: { sourceUrl: "/approved.svg", privateEvidence: "never-expose" } } },
+    },
+    "../../../../lib/prismaReadOnly": { readCatalogueQuery: (read: () => unknown) => read() },
+    "../../../../lib/playerSelections": selections,
+    "../../../../lib/squadBuilder": builder,
+    "../../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => ({}) },
+    "../../../../lib/squadNativeLineup": { nativeClubSquadSetup: () => null },
+    "../../../../lib/assetPipeline": { resolveAssetSource: (asset: { sourceUrl: string } | undefined) => asset?.sourceUrl ?? null },
+  }, { Response, URL })
+  const response = await GET(new Request("https://futscout.invalid/api/squads/clubs?context=GAME&logo=club-one&logo=club-one&logo=unknown"))
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store")
+  assert.deepEqual(await response.json(), { logos: [{ slug: "club-one", src: "/approved.svg" }, { slug: "unknown", src: null }] })
+  assert.deepEqual(reads, ["club-one", "unknown"])
+  const tooMany = "https://futscout.invalid/api/squads/clubs?context=GAME&" + Array.from({ length: 17 }, () => "logo=club-one").join("&")
+  assert.equal((await GET(new Request(tooMany))).status, 400)
+  assert.equal((await GET(new Request("https://futscout.invalid/api/squads/clubs?context=GAME&logo=..%2Fprivate"))).status, 400)
+})
+
 test("complete squads use bounded central readers with at most two concurrent batches and a lean ordered DTO", async () => {
   let running = 0, peak = 0
   const calls: { count: number; context: string }[] = []
