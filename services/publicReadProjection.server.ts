@@ -1,3 +1,4 @@
+import { createPublicRootProofMemo } from '../lib/publicRootProofMemo'
 import 'server-only'
 import { cache } from 'react'
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -11,6 +12,7 @@ import {futureReadQueue,keyedFutureReadQueue} from '../lib/publicReadRevisionQue
 import {prefetchPublicRecords,verifiedPrefetchProof,type PublicBlockProof} from '../lib/publicReadPrefetch'
 
 type Compilation = { revision: PublicReadRevision; records: Map<string, { kind: string; input: string; record: PublicReadRecord; revision: string }>; pending: Map<string, Promise<unknown>>; skipped: string[]; healthy: boolean }
+const rootProofMemo = createPublicRootProofMemo()
 const compilation = new AsyncLocalStorage<Compilation>()
 const scopes = new AsyncLocalStorage<PublicReadRevision>()
 const entries = new AsyncLocalStorage<PublicReadRevision>()
@@ -165,7 +167,16 @@ export async function projectPublicRead<T>(kind: string, args: unknown, compute:
       const until=Math.min(own.until,explicit?.getTime()??Infinity)
       return Number.isFinite(until)?new Date(until):undefined
     }
-    const value=await projectPublicReadWithRetry(kind,args,compute,effective)
+    const revision = publicReadScopeRevision()
+    let value: T
+    if (kind === 'membership:root-proof' && revision && !publicReadCompiling()) {
+      const proof = await rootProofMemo.read(revision.token + ':' + publicReadHash(encodePublicRead(args)), async () => {
+        const value = await projectPublicReadWithRetry(kind,args,compute,effective)
+        return { value, until: own.until }
+      }, proof => Date.now() < proof.until)
+      own.until = Math.min(own.until, proof.until)
+      value = proof.value
+    } else value = await projectPublicReadWithRetry(kind,args,compute,effective)
     if(parent)parent.until=Math.min(parent.until,own.until)
     return value
   })
@@ -221,7 +232,13 @@ async function projectPublicReadAttempt<T>(kind: string, args: unknown, compute:
     if(prepared)observeExpiry(new Date(prepared.record.validUntil))
     return value
   }
-  return health.run(health.getStore() ?? { healthy: true }, () => scopes.run(base, () => entries.run(revision, () => read(kind, args, compute, deadline))))
+  const prepared = prefetched.getStore()
+  if (prepared?.revision === revision.token && prepared.kind === kind) {
+    const record = prepared.records.get(publicReadHash(encodePublicRead(args)))
+    const value = record && publicReadValue<T>(record, new Date())
+    if (value) { observeExpiry(new Date(record!.validUntil)); return value.value }
+  }
+  return rootProofMemo.run(() => health.run(health.getStore() ?? { healthy: true }, () => scopes.run(base, () => entries.run(revision, () => read(kind, args, compute, deadline)))))
 }
 
 export async function collectPublicReadProjections<T>(compute: () => Promise<T>) {
