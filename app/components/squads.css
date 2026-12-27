@@ -201,6 +201,13 @@
 .squadSavedList { display: grid; gap: 12px; list-style: none; padding: 0; }
 .squadSavedList li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .squadSavedList li > span { min-width: 0; overflow-wrap: anywhere; }
+.squadSavedList li { min-height: 80px; box-sizing: border-box; }
+.squadSavedIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.squadSavedIdentity > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.squadsPage .squadPosition[data-position-family="attack"] { color: #5aaaff; }
+.squadsPage .squadPosition[data-position-family="midfield"] { color: #68cb78; }
+.squadsPage .squadPosition[data-position-family="defense"] { color: #f5cc52; }
+.squadsPage .squadPosition[data-position-family="goalkeeper"] { color: #ee87a8; }
 .squadSavedList a { flex-shrink: 0; }
 .squadBackLink { display: inline-block; margin-bottom: 8px; color: var(--beige-light); text-decoration: none; }
 .squadBackLink:focus-visible, .squadSavedList a:focus-visible, .squadsPage h1:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }

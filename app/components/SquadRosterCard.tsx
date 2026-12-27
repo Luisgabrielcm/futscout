@@ -1,12 +1,13 @@
 "use client"
 import Link from "next/link"
 import type { Locale } from "../../lib/i18n"
-import { FC_IQ_CODES, fcIqStatusText } from "../../lib/fcIq"
+import { FC_IQ_CODES } from "../../lib/fcIq"
 import type { SquadFcIqRole } from "../../lib/squadFcIq"
 import type { ScoutContext } from "../../lib/scoutWorkspace"
 import { englishFcIqRole } from "../../lib/i18n/fcIq"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { preferredSquadRole } from "../../lib/squadBuilder"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import type { SquadMember } from "../../lib/squadPlanning"
@@ -27,12 +28,11 @@ export function availableSquadRoles(player: SquadMember): SquadFcIqRole[] {
 function ReserveRoles({ player, locale, context }: { player: SquadMember; locale: Locale; context: ScoutContext }) {
   const en = locale === "en", roles = availableSquadRoles(player)
   const list = <ul className={styles.roleList}>{roles.map(role => <li key={role.position + role.name}>
-    <strong>{displayPosition(role.position, locale)}</strong> <FcIqRoleLinks role={role} locale={locale} context={context} />
+    <strong className="squadPosition" data-position-family={profilePositionFamily(role.position)}>{displayPosition(role.position, locale)}</strong> <FcIqRoleLinks role={role} locale={locale} context={context} />
   </li>)}</ul>
+  if (!roles.length) return null
   return <section className={styles.roles} aria-label={en ? "FC IQ roles · EA FC" : "Funções FC IQ · EA FC"}>
-    <span className={styles.label}>{en ? "FC IQ roles · EA FC" : "Funções FC IQ · EA FC"}</span>
-    {roles.length > 3 ? <details><summary>{en ? "View roles" : "Ver funções"} ({roles.length})</summary>{list}</details> : roles.length ? list
-      : <p>{player.fcIq ? fcIqStatusText(player.fcIq.status, locale) : en ? "FC IQ roles not informed." : "Funções FC IQ não informadas."}</p>}
+    {roles.length > 3 ? <details><summary>{en ? "View roles" : "Ver funções"} ({roles.length})</summary>{list}</details> : list}
     {!!(player.fcIq?.unresolvedCount ?? player.fcIq?.unresolved?.length) && roles.length > 0 && <p>{en ? "Some roles are not informed." : "Algumas funções não estão informadas."}</p>}
   </section>
 }
@@ -67,10 +67,10 @@ export default function SquadRosterCard({player, slug, locale, context="GAME", c
       {player ? <PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" /> : <span>{loading ? "…" : "—"}</span>}
     </button>
     <div className={`squadReserveIdentity ${styles.identity}`}>{player ? <Link href={playerProfileHref(locale,slug,undefined,context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link> : <span>{loading?(en?'Loading player…':'Carregando jogador…'):en?'Unavailable':'Indisponível'}</span>}
-      <div className={styles.ratings}><SquadRating label="OVR" value={player?.baseOverall} loading={!player && loading} /><SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} loading={!player && loading} /></div>
+      <div className={styles.ratings}><SquadRating label="OVR" value={player?.baseOverall} loading={!player && loading} /><SquadRating label={en ? "Potential" : "Potencial"} value={player?.potential} plain loading={!player && loading} /></div>
       <div className={styles.positions} aria-label={en ? "Confirmed positions" : "Posições confirmadas"}>{positions.map((position,index)=>index===0
-        ? <strong key={position} title={en ? "Primary position" : "Posição principal"}>{displayPosition(position,locale)}</strong>
-        : <span key={position}>{displayPosition(position,locale)}</span>)}</div>
+        ? <strong className="squadPosition" data-position-family={profilePositionFamily(position)} key={position} title={en ? "Primary position" : "Posição principal"}>{displayPosition(position,locale)}</strong>
+        : <span className="squadPosition" data-position-family={profilePositionFamily(position)} key={position}>{displayPosition(position,locale)}</span>)}</div>
       {player && <ReserveRoles player={player} locale={locale} context={context} />}
       {planned && <p className={styles.planned}><span>{en ? "Planned role" : "Função no planejamento"}</span><strong>{displayPosition(planned.position,locale)} · {en ? englishFcIqRole(planned.name,planned.position) : planned.name}</strong></p>}
       {player && loading && <small role="status">{en ? "Updating player…" : "Atualizando jogador…"}</small>}
