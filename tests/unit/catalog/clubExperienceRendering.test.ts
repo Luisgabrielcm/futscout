@@ -12,6 +12,7 @@ import * as styles from "../../../lib/playStyleAssets"
 import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
 import type { PlayerPlayStyle } from "../../../types/player"
+import { fc27ClubGameData } from "../../../lib/fc27ClubGameData"
 
 const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", {
   "./PlayerImage": Image, "./CountryFlag": Flag, "../../lib/playerProfilePositions": positions,
@@ -79,7 +80,10 @@ for (const locale of ["pt", "en"] as const) {
     const scDelhi = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132681", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
     assert.match(scDelhi, /0[,.]5/)
     assert.match(scDelhi, /€ 363K/)
-    const missing = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "unbound-club-fixture", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
+    // United Tigers (132681) now has a published budget; retain a genuinely unavailable-budget fixture.
+    assert.deepEqual(fc27ClubGameData("132727"), { stars: 0.5, budgetEur: null })
+    const missing = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132727", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
+    assert.match(missing, /0[,.]5/)
     assert.doesNotMatch(missing, /€ [0-9]/)
     const real = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: null, rating: { overall: 66.6, goalkeeper: null, rated: 1, total: 1 } }))
     assert.doesNotMatch(real, /FC27|transfer budget|Orçamento inicial/)
