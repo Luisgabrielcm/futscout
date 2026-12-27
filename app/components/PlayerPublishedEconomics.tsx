@@ -2,7 +2,7 @@ import { formatCompactCurrency } from "../../utils/formatCurrency"
 import { RealEconomicSummary, type RenderEconomicHeader } from "./PlayerRealMarketValue"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { readRealEconomicGapReference, readReviewedRealClub } from '../../services/realEconomicGapReferences.server'
-import { fillRealEconomicGaps, reviewedRealClauseCell, reviewedRealMarketCell, reviewedRealSalaryCell } from '../../lib/realEconomicGaps'
+import { reviewedRealClauseCell, reviewedRealMarketCell, reviewedRealSalaryCell } from '../../lib/realEconomicGaps'
 import { connection } from "next/server"
 import { canReadRealEconomics } from "../../lib/realEconomicReadGate"
 import { visualText } from "../../lib/i18n/visualRevision"
@@ -13,10 +13,10 @@ import { manualWage, readManualEconomics } from "../../services/adminEconomic.se
 import { readResearchEconomics } from "../../services/researchEconomicRead.server"
 import { readFC27Economics } from '../../services/fc27EconomicRead.server'
 import { FC27_POLICY, fc27PublicationReady } from '../../lib/fc27Economics'
-import { projectFC27PublicEconomics } from '../../lib/fc27PublicProjection'
+import { realPublicEconomics } from '../../lib/realPublicEconomics'
 import { withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
 import CareerEconomicValue from './CareerEconomicValue'
-import { canUseGameEconomics, realGameEconomicFallback, realGameEconomicReference } from '../../lib/realEconomicGameFallback'
+import { canUseGameEconomics, realGameEconomicFallback } from '../../lib/realEconomicGameFallback'
 import { selectedEaPlayer } from '../../lib/selectedEaCatalog.server'
 
 export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfBirth, locale, retiredConfirmed = false, freeAgentConfirmed = false, presentation = "section", realMarketValue, confirmedRealClub, renderHeader }: {
@@ -48,24 +48,12 @@ export default async function PlayerPublishedEconomics({ playerId, eaId, dateOfB
   const economic = publicEconomicOverlay(manual, research)
   const selectedWage = manualWage(playerId, manual) ?? researchWage(playerId, research)
   const wage = wagePresentation(selectedWage, playerId, locale)
-  const existingCells = projectFC27PublicEconomics("REAL", undefined, manual, research, selectedWage, playerId, locale, retired).cells
   const originalSalary = !manual?.salary && !selectedWage ? researchFixedSalary(research, locale) : undefined
-  const protectedFields = {
-    salary: !!manual?.salary || !!wage || !!originalSalary,
-    contract: !!manual?.contract || !!economic.contract,
-    clause: !!economic.clause && economic.clause.status !== 'UNKNOWN',
-  }
-  const confirmedContract = references.contract?.sourceUrl ? references.contract : null
-  const trusted = fillRealEconomicGaps(existingCells, { salary: confirmedSalary, contract: confirmedContract, clause: confirmedClause }, protectedFields)
-  const needCareer = eligible && (['salary', 'contract', 'clause'] as const)
-    .some(field => !protectedFields[field] && !trusted[field])
-  const live = realGameEconomicFallback(selected, needCareer ? game ?? await readFC27Economics(playerId, 'GAME') : undefined, locale)
-  const historical = projectFC27PublicEconomics("REAL", game, undefined, undefined, undefined, playerId, locale).cells
-  const cells = fillRealEconomicGaps(trusted, {
-    salary: live.salary ?? realGameEconomicReference(historical.salary, locale) ?? references.salary,
-    contract: live.contract ?? realGameEconomicReference(historical.contract, locale) ?? references.contract,
-    clause: live.clause ?? realGameEconomicReference(historical.clause, locale) ?? references.clause,
-  }, protectedFields)
+  const live = realGameEconomicFallback(selected, game, locale)
+  const input = { id: playerId, locale, manual, research, wage: selectedWage,
+    game, selected, references, reviewed, confirmedRealClub, retired, freeAgent: freeAgentConfirmed }
+  const initial = realPublicEconomics(input)
+  const { cells } = initial.needsGameFallback ? realPublicEconomics({ ...input, gameFallback: await readFC27Economics(playerId, "GAME") }) : initial
   const marketReference = externalMarket ?? (missingMarket ? live.market : null)
   // Both layouts render the same selected Real cells, including frozen references.
   // Do not reselect Research wages here: FC27-principal/current/manual precedence is unchanged.

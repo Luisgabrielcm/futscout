@@ -173,6 +173,12 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (scope?.featured === 'bargain') conditions.push(Prisma.sql`${market}>0`)
   if (scope?.excludeIds?.length) conditions.push(Prisma.sql`NOT (p.id = ANY(${[...scope.excludeIds]}::text[]))`)
   if (birthDate) conditions.push(Prisma.sql`${dob}>=${birthDate}`)
+  if (params.minAge !== undefined) {
+    const now = new Date()
+    const end = new Date(Date.UTC(now.getUTCFullYear() - params.minAge, now.getUTCMonth(), now.getUTCDate(), 23, 59, 59, 999))
+    conditions.push(Prisma.sql`${dob}<=${end}`)
+  }
+  if (params.maxOverall !== undefined) conditions.push(Prisma.sql`${overall}<=${params.maxOverall}`)
   if (params.minOverall !== undefined) conditions.push(Prisma.sql`${overall}>=${params.minOverall}`)
   if (params.minValue !== undefined) conditions.push(Prisma.sql`${market}>=${params.minValue}`)
   if (params.maxValue !== undefined) conditions.push(Prisma.sql`${market}<=${params.maxValue}`)

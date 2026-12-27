@@ -22,8 +22,10 @@ export const PLAYER_SEARCH_POSITIONS: readonly PlayerPosition[] = [
 ]
 
 export const NUMERIC_FILTER_LIMITS = {
+  minAge: [0, 120],
   maxAge: [0, 120],
   minOverall: [0, 99],
+  maxOverall: [0, 99],
   minPotential: [0, 99],
   maxPotential: [0, 99],
   minValue: [0, Number.MAX_SAFE_INTEGER],

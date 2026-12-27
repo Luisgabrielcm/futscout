@@ -8,7 +8,9 @@ import { readResearchEconomics } from './researchEconomicRead.server'
 import { researchWage } from '../lib/researchEconomic'
 import { readGenericGameWage } from '../lib/genericGameWage.server'
 import type { GenericGameWageBinding } from '../lib/genericGameWage'
-import { applyReviewedRealCatalogEconomics } from './realEconomicGapReferences.server'
+import { readRealEconomicGapReference, readReviewedRealClub } from './realEconomicGapReferences.server'
+import { realPublicEconomics } from '../lib/realPublicEconomics'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 
 export async function readCatalogEconomics(tx: Prisma.TransactionClient, players: readonly ({ id: string; retiredConfirmed?: boolean; gameEconomicsExcluded?: boolean; freeAgentConfirmed?: boolean; confirmedRealClub?: string | null; realState?: string } & Partial<GenericGameWageBinding>)[],
   context: 'GAME' | 'REAL', locale: 'pt' | 'en' = 'pt') {
@@ -19,25 +21,22 @@ export async function readCatalogEconomics(tx: Prisma.TransactionClient, players
     const game = await readFC27EconomicBatch(tx, ids, context)
     const manual = await readManualEconomics(ids, true, tx)
     const research = await readResearchEconomics(ids, tx, true)
+    const pending = new Map<string, Parameters<typeof realPublicEconomics>[0]>()
     for (const p of batch) {
       const wage = manualWage(p.id, manual.get(p.id)) ?? researchWage(p.id, research.get(p.id)) ??
         (p.name && p.position && p.officialOverall && p.dateOfBirth && p.club !== undefined ? readGenericGameWage(p as GenericGameWageBinding, context) : undefined)
       const project = (career: Parameters<typeof projectFC27PublicEconomics>[1]) =>
         projectFC27PublicEconomics(context, career, manual.get(p.id), research.get(p.id), wage,
           p.id, locale, p.retiredConfirmed, p.gameEconomicsExcluded, p.freeAgentConfirmed)
-      const economic = project(game.get(p.id))
-      if (context === 'REAL' && !p.retiredConfirmed && !p.freeAgentConfirmed &&
-        (!p.realState || p.realState === 'UNKNOWN' || p.realState === 'CLUB')) {
-        const confirmed = project(undefined)
-        const reviewed = applyReviewedRealCatalogEconomics(confirmed,
-          { id: p.id, eaId: p.externalId, dateOfBirth: p.dateOfBirth?.toISOString().slice(0, 10) }, p.confirmedRealClub, locale)
-        for (const [field, numeric] of [['salary', 'weeklyEur'], ['contract', 'contractYear'], ['clause', 'clauseEur']] as const) {
-          if (reviewed.cells[field] && reviewed.cells[field] !== confirmed.cells[field]) {
-            economic.cells[field] = reviewed.cells[field]
-            economic[numeric] = reviewed[numeric]
-          }
-        }
+      const realInput = {
+        id: p.id, locale, manual: manual.get(p.id), research: research.get(p.id), wage,
+        game: game.get(p.id), selected: p.dateOfBirth ? selectedEaPlayer(p) : null,
+        references: readRealEconomicGapReference(p.id, p.externalId, locale, p.dateOfBirth?.toISOString().slice(0, 10)),
+        reviewed: readReviewedRealClub({ id: p.id, eaId: p.externalId, dateOfBirth: p.dateOfBirth?.toISOString().slice(0, 10) }),
+        confirmedRealClub: p.confirmedRealClub, retired: p.retiredConfirmed, freeAgent: p.freeAgentConfirmed,
       }
+      const economic = context === 'REAL' ? realPublicEconomics(realInput) : project(game.get(p.id))
+      if ('needsGameFallback' in economic && economic.needsGameFallback) pending.set(p.id, realInput)
       result.set(p.id, economic)
     }
   }
