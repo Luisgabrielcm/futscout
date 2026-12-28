@@ -14,7 +14,7 @@ export default function ClubSquad({players,locale,roles,applied,catalog,path}:{p
   const labels=locale==='pt'?{starters:'Titulares confirmados',substitutes:'Reservas confirmados',remaining:'Demais jogadores'}:{starters:'Confirmed starters',substitutes:'Confirmed substitutes',remaining:'Remaining players'}
   const section=(key:keyof typeof labels,content:ReactNode)=><section key={key} className="clubRosterGroup" aria-label={labels[key]}><h3>{labels[key]}</h3>{content}</section>
   return <CatalogViews locale={locale} grouped cards={<>{groups.map(group=>section(group.key,<SquadList locale={locale} players={group.players} catalog={catalog}/>))}</>}
-    list={<>{groups.map(group=>section(group.key,<CatalogPlayerList locale={locale} players={group.players} applied={applied} sortHref={sort=>{
+    list={<>{groups.map(group=>section(group.key,<CatalogPlayerList locale={locale} players={group.players} applied={{...applied,currentClub:new URLSearchParams(catalog).get('currentClub')??applied.currentClub}} sortHref={sort=>{
       const query=new URLSearchParams(catalog);query.set('tab','squad');query.set('sort',sort);query.delete('page');return `${path}?${query}`
     }}/>))}</>}/>
 }

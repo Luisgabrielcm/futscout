@@ -13,6 +13,9 @@ import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 import {parseDirectoryParams,directoryHref} from '../../../lib/directoryCatalogParams'
 import * as directoryParams from '../../../lib/directoryCatalogParams'
 import * as identityAliases from '../../../services/clubIdentityAliases'
+import {catalogPlayer} from '../../fixtures/catalogPlayer'
+import {mapDatabasePlayer} from '../../../mappers/mapDatabasePlayer'
+import type {ReactNode} from 'react'
 
 const selection={edition:'FC27',version:'1202'}
 test('public presence retains all proven male clubs, independently of licensed players or Career import',()=>{
@@ -110,4 +113,17 @@ test('shared player table sorts within the club and preserves its context instea
   assert.match(html,/\/en\/clubes\/test\?tab=squad&amp;membershipContext=REAL&amp;sort=overall-asc/)
   assert.match(html,/sort=wage-desc/);assert.match(html,/sort=contract-asc/)
   assert.doesNotMatch(html,/href="\/en\/jogadores/)
+})
+
+test('club table profile links retain the same club return filter as cards',()=>{
+  const {default:Squad}=loadCatalogModule<typeof import('../../../app/components/ClubSquad')>('app/components/ClubSquad.tsx',{
+    './CatalogViews':{__esModule:true,default:({list}:{list:ReactNode})=>list},
+    './ClubExperience':{SquadList:()=>null},
+  })
+  for(const context of ['GAME','REAL'] as const){
+    const player={...mapDatabasePlayer(catalogPlayer()),transferContext:context}
+    const html=renderToStaticMarkup(createElement(Squad,{players:[player],locale:'en',roles:{starters:[],substitutes:[]},applied:{membershipContext:context},catalog:`membershipContext=${context}&currentClub=verified-club`,path:'/en/clubes/test'}))
+    assert.match(html,/currentClub%3Dverified-club/)
+    assert(html.includes(`membershipContext%3D${context}`))
+  }
 })
