@@ -1,6 +1,7 @@
 import type { Dictionary } from "./pt"
 
 export const en = {
+  "favoritesIntro": "Save players you want to follow and organize your lists to plan signings in Career Mode.",
   "imageUnavailable": "{name} — image unavailable",
   "Finishing": "Finishing",
   "rightFoot": "right",
