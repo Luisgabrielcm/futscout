@@ -5,7 +5,6 @@ import { getGameCareerLeagueCatalog, getLeagueCatalog } from "../../../services/
 import { directoryHref, parseDirectoryParams } from "../../../lib/directoryCatalogParams"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import { DirectoryNav, DirectoryPagination, DirectorySearch, LeagueCard } from "../../components/DirectoryCatalog"
-import { REST_OF_WORLD_SLUG } from "../../../lib/restOfWorldGame"
 
 
 export default async function LeaguesPage({ searchParams, params: routeParams }: { searchParams: Promise<CatalogSearchParams>; params?: Promise<{ locale: string }> }) {
@@ -13,9 +12,6 @@ export default async function LeaguesPage({ searchParams, params: routeParams }:
   const parsed = parseDirectoryParams(await searchParams)
   const params = { ...parsed, membershipContext: parsed.membershipContext ?? "GAME" as const }
   const result = params.membershipContext === "GAME" ? await getGameCareerLeagueCatalog(params, locale) : await getLeagueCatalog(params)
-  const restOfWorldHref = directoryHref(localizedHref(locale, "/clubes"), {
-    league: REST_OF_WORLD_SLUG, membershipContext: "GAME",
-  })
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
     <header className="playersPageHeader">
@@ -26,8 +22,7 @@ export default async function LeaguesPage({ searchParams, params: routeParams }:
     <p className="playersResultsSummary">{result.total} {t(locale, "ligas encontradas")}</p>
     {result.leagues.length
       ? <div className="directoryGrid">{result.leagues.map((league) => <LeagueCard locale={locale} key={league.id} league={league}
-          membershipContext={params.membershipContext}
-          href={params.membershipContext === "GAME" && league.slug === REST_OF_WORLD_SLUG ? restOfWorldHref : undefined} />)}</div>
+          membershipContext={params.membershipContext} />)}</div>
       : <p className="playersEmpty">{t(locale, "Nenhuma liga encontrada para esta busca.")}</p>}
     <DirectoryPagination locale={locale} {...result} label={t(locale, "Paginação de ligas")}
       href={(page) => directoryHref(localizedHref(locale, "/ligas"), { ...params, page })} />
