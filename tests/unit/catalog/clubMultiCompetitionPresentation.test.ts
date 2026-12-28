@@ -4,10 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadCatalogModule } from '../../helpers/loadCatalogModule';
 import * as multi from '../../../lib/clubMultiCompetition';
-import { standingZone } from '../../../lib/clubStandingZones';
+import { standingZone, standingZoneStage } from '../../../lib/clubStandingZones';
 import type { VerifiedClubCompetition } from '../../../lib/clubRealSeason';
 const css = { __esModule: true, default: new Proxy({}, { get: (_, k) => String(k) }) };
-const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css, '../../lib/clubStandingZones': { standingZone }, './ClubBadge': { __esModule: true, default: () => null } });
+const legacy = loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx', { './ClubRealCompetition.module.css': css, '../../lib/clubStandingZones': { standingZone, standingZoneStage }, './ClubBadge': { __esModule: true, default: () => null } });
 const badge = ({ name, asset }: { name: string; asset?: unknown }) => createElement('span', { 'data-crest': asset ? 'approved' : 'generic' }, name);
 const logo = ({ name, asset }: { name: string; asset?: unknown }) => createElement('span', { 'data-logo': asset ? 'approved' : 'generic' }, name);
 const ui = loadCatalogModule<typeof import('../../../app/components/ClubMultiCompetition')>('app/components/ClubMultiCompetition.tsx', { './ClubRealCompetition.module.css': css, './ClubRealCompetition': legacy, '../../lib/clubMultiCompetition': multi,

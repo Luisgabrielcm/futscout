@@ -1,0 +1,30 @@
+.directory :global(.directoryGrid){grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:14px}
+.directory :global(.directoryCard){padding:18px;gap:10px;min-width:0}
+.directory :global(.directoryBadge){width:64px;height:64px}
+.directory :global(.directoryCard h3){font-size:18px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.directory :global(.directoryCard p){margin:0}
+.directory :global(.directoryCardLeague){font-size:13px}
+.directory :global(.clubCardRating){margin-top:auto}
+.directory :global(.directoryFilters){align-items:end}
+.directory :global(.catalogViewToolbar){margin-bottom:14px}
+.directory :global(.clubDirectoryTable){min-width:640px}
+.directory :global(.clubDirectoryTable th:first-child){min-width:190px}
+.directory :global(.clubDirectoryTable td){vertical-align:middle}
+.directory :global(.clubDirectoryTable .catalogRowIdentity){white-space:normal}
+.profile :global(.clubProfileHero){padding-block:12px;gap:20px;margin-bottom:12px;align-items:center}
+.profile :global(.clubProfileHero h1){margin:4px 0;font-size:clamp(26px,4vw,40px)}
+.profile :global(.clubProfileHero p){margin:6px 0}
+.profile :global(.clubRatingPanel){display:flex;flex-wrap:wrap;gap:16px 32px;padding:16px 20px;margin:0 0 18px;align-items:center}
+.profile :global(.clubRatingPanel>div){display:grid;gap:6px;min-width:0}
+.profile :global(.clubRatingPanel strong){font-size:20px}
+.profile :global(.clubTabs){gap:8px;margin:16px 0 24px;flex-wrap:wrap}
+.profile :global(.clubTabs a){padding:10px 16px}
+.profile :global(.clubGroupedCards){display:grid;gap:28px}
+.profile :global(.clubRosterGroup){min-width:0}
+.profile :global(.clubRosterGroup h3){font-size:16px;margin:0 0 12px}
+.profile :global(.clubRosterGroup .playersGrid){grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.profile :global(.clubOverview){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.profile :global(.clubFieldPanel){max-width:900px;width:100%;margin-inline:auto}
+.profile :global(.clubSecondaryTabs){margin:20px 0;color:var(--muted)}
+.profile :global(.clubSecondaryTabs nav){display:flex;gap:20px;padding:12px 0}
+@media(max-width:600px){.directory :global(.directoryFilters){display:grid;grid-template-columns:minmax(0,1fr)}.profile :global(.clubProfileHero){gap:12px}.profile :global(.clubProfileHero .directoryBadge){width:72px;height:72px}.profile :global(.clubTabs){display:flex;overflow:visible}.profile :global(.clubTabs a){flex:1 0 auto;text-align:center}.profile :global(.clubRatingPanel){padding:14px;gap:16px}.profile :global(.clubRatingPanel>div){flex:1 1 180px}.profile :global(.clubPitchPlayers){gap:4px}}

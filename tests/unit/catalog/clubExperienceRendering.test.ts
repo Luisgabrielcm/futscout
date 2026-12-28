@@ -40,11 +40,11 @@ for (const locale of ['pt', 'en'] as const) test(`${locale}: full overview uses 
   assert.doesNotMatch(html, /clubOverviewAside|squadPositionCard/)
 })
 
-for (const locale of ['pt', 'en'] as const) test(`${locale}: star decimal is invariant while rating and currency retain locale; explanation is an accessible disclosure`, () => {
+for (const locale of ['pt', 'en'] as const) test(`${locale}: official stars have an accessible score while currency retains locale; explanation is an accessible disclosure`, () => {
   const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: '278',
     rating: { overall: 72.1, goalkeeper: null, rated: 20, total: 29 } }))
-  assert.match(html, /4\.0\/5/)
-  assert.match(html, locale === 'pt' ? /72,1/ : /72\.1/)
+  assert.match(html, /aria-label="(?:Estrelas Game|Game stars): 4\/5"/)
+  assert.doesNotMatch(html,/72[,.]1|Rating FutScout|FutScout rating/)
   assert.match(html, locale === 'pt' ? /€ 12,5M/ : /€ 12\.5M/)
   assert.match(html, /<details class="clubGameInfo"><summary aria-label=/)
   assert.doesNotMatch(html, /<details[^>]*open|Estrelas FC27 · base|FC27 stars · base/)
@@ -92,17 +92,18 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(player.club?.slug, "persisted-club")
     assert.equal(player.leagueSlug, "persisted-league")
   })
-  test(`${locale}: rating presents the published fields without fabricating an unavailable overall`, () => {
+  test(`${locale}: missing official stars and budget stay unavailable without a FutScout rating`, () => {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, rating: { overall: null, goalkeeper: 80, rated: 1, total: 2 } }))
-    assert.match(html, /FutScout/)
+    assert.match(html, /GAME indicators|Indicadores GAME/)
+    assert.doesNotMatch(html,/Rating FutScout|FutScout rating/)
     assert.match(html, /<strong(?:\s[^>]*)?>—<\/strong>/)
     assert.doesNotMatch(html, /Goleiros · média EA|Goalkeepers · EA average|<strong>80[,.]0<\/strong>/)
     assert.doesNotMatch(html, /1\/2|Jogadores com OVR válido|Players with valid OVR/)
   })
-  test(`${locale}: club stars and starting budget are separate from the FutScout rating`, () => {
+  test(`${locale}: club stars and starting budget replace the FutScout rating`, () => {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "22", rating: { overall: 66.6, goalkeeper: 80, rated: 20, total: 24 } }))
-    assert.match(html, locale === "pt" ? /66,6/ : /66\.6/)
-    assert.match(html, locale === "pt" ? /4\.5 de 5 estrelas/ : /4\.5 out of 5 stars/)
+    assert.doesNotMatch(html, /66[,.]6|Rating FutScout|FutScout rating/)
+    assert.match(html, /aria-label="(?:Estrelas Game|Game stars): 4\.5\/5"/)
     assert.match(html, locale === "pt" ? /€ 61,6M/ : /€ 61\.6M/)
     assert.doesNotMatch(html, /Goleiros · média EA|Goalkeepers · EA average|80[,.]0/)
     const scDelhi = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: "132681", rating: { overall: null, goalkeeper: null, rated: 0, total: 0 } }))
@@ -114,7 +115,8 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(missing, /0[,.]5/)
     assert.doesNotMatch(missing, /€ [0-9]/)
     const real = renderToStaticMarkup(createElement(clubComponents.ClubRatingPanel, { locale, eaTeamId: null, rating: { overall: 66.6, goalkeeper: null, rated: 1, total: 1 } }))
-    assert.doesNotMatch(real, /FC27|transfer budget|Orçamento inicial/)
+    assert.match(real, /GAME/)
+    assert.doesNotMatch(real, /€ [0-9]/)
   })
 }
 

@@ -114,7 +114,7 @@ export function getLeagueClubs(slug: string, input: Pick<DirectoryInput, "page" 
   if (membershipContext !== "REAL" && isNativeGameTournament(slug)) {
     return Promise.resolve({ clubs: [], ...directoryPagination(0, page) })
   }
-  return getClubs({ ...input, league: slug }, { gameLeaguePage: membershipContext !== "REAL" })
+  return getClubs({ ...input, league: slug }, { gameLeaguePage: membershipContext !== "REAL", publicDirectory:true })
 }
 
 export async function getLeaguePlayers(slug: string, input: Pick<DirectoryInput, "page" | "membershipContext"> = {}, locale: "pt" | "en" = "pt") {

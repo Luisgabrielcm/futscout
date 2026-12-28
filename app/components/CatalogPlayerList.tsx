@@ -12,7 +12,7 @@ import CountryFlag from './CountryFlag'
 import ClubBadge from './ClubBadge'
 import LeagueLogo from './LeagueLogo'
 
-export default function CatalogPlayerList({ players, locale, applied }: { players: Player[]; locale: Locale; applied: GetPlayersParams }) {
+export default function CatalogPlayerList({ players, locale, applied, sortHref }: { players: Player[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string }) {
   const pt = locale === 'pt', query = playerCatalogQuery(applied)
   const headings: [string, string, PlayerSort?][] = [
     ['position', pt ? 'Posição' : 'Position'], ['age', pt ? 'Idade' : 'Age', 'age-asc'],
@@ -23,7 +23,7 @@ export default function CatalogPlayerList({ players, locale, applied }: { player
   ]
   return <table className="catalogTable"><thead><tr><th scope="col">{pt ? 'Jogador' : 'Player'}</th>
     {headings.map(([column, label, sort]) => <th scope="col" key={column} data-column={column} aria-sort={sort && applied.sort?.split('-')[0] === sort.split('-')[0] ? applied.sort.endsWith('asc') ? 'ascending' : 'descending' : undefined}>
-      {sort ? <Link prefetch={false} href={relatedPlayersHref(locale, { ...applied, page: 1,
+      {sort ? <Link prefetch={false} href={sortHref ? sortHref(applied.sort === sort ? sort.replace(/asc|desc$/, sort.endsWith('asc') ? 'desc' : 'asc') as PlayerSort : sort) : relatedPlayersHref(locale, { ...applied, page: 1,
         sort: applied.sort === sort ? sort.replace(/asc|desc$/, sort.endsWith('asc') ? 'desc' : 'asc') as PlayerSort : sort })}>{label}</Link> : label}</th>)}
     <th scope="col">{pt ? 'Ações' : 'Actions'}</th></tr></thead><tbody>
     {players.map(p => {

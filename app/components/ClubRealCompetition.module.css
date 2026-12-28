@@ -15,6 +15,12 @@
 .table tbody tr[data-zone="europa"], .zoneLegend li[data-zone="europa"] { --zone-color: #f3a744; }
 .table tbody tr[data-zone="conference"], .zoneLegend li[data-zone="conference"] { --zone-color: #69c884; }
 .table tbody tr[data-zone="relegation"], .zoneLegend li[data-zone="relegation"] { --zone-color: #ed7272; }
+.table tbody tr[data-zone="promotion"], .zoneLegend li[data-zone="promotion"] { --zone-color: #53d5b2; }
+.table tbody tr[data-zone="promotion-playoff"], .zoneLegend li[data-zone="promotion-playoff"] { --zone-color: #bd95ee; }
+.table tbody tr[data-zone="relegation-playoff"], .zoneLegend li[data-zone="relegation-playoff"] { --zone-color: #f4d35a; }
+.table tbody tr[data-zone="libertadores"], .zoneLegend li[data-zone="libertadores"] { --zone-color: #d5b76b; }
+.table tbody tr[data-zone="sudamericana"], .zoneLegend li[data-zone="sudamericana"] { --zone-color: #5dc6d3; }
+.table tbody tr[data-zone="continental"], .zoneLegend li[data-zone="continental"] { --zone-color: #c7a6d7; }
 .zoneLegend { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 14px 0 0; font-size: 12px; color: #d2ddd3; }
 .zoneLegend li { display: inline-flex; align-items: center; gap: 7px; }
 .zoneLegend li span { width: 4px; height: 16px; background: var(--zone-color); border-radius: 2px; }
