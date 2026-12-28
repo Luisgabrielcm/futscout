@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Locale } from '../../lib/i18n'
+import { useHydrationReady } from './useHydrationReady'
 
 const key = 'futscout:catalog-view:v1', event = 'futscout:catalog-view'
 const defaults = ['position', 'age', 'club', 'overall', 'potential', 'market', 'salary']
@@ -10,7 +11,6 @@ const subscribe = (notify: () => void) => {
   window.addEventListener('storage', notify); window.addEventListener(event, notify)
   return () => { window.removeEventListener('storage', notify); window.removeEventListener(event, notify) }
 }
-const subscribeReady = () => () => {}
 const read = () => { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
 function parse(raw: string) {
   try { const value = JSON.parse(raw); return { view: value.view === 'list' ? 'list' : 'cards',
@@ -18,7 +18,7 @@ function parse(raw: string) {
   catch { return { view: 'cards', columns: defaults } }
 }
 export default function CatalogViews({ locale, cards, list }: { locale: Locale; cards: ReactNode; list: ReactNode }) {
-  const ready = useSyncExternalStore(subscribeReady, () => true, () => false)
+  const ready = useHydrationReady()
   const [memory, setMemory] = useState('')
   const [expanded, setExpanded] = useState(false)
   const raw = useSyncExternalStore(subscribe, read, () => '')

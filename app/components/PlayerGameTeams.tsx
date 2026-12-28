@@ -2,6 +2,7 @@ import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
 import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { entityHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
@@ -57,6 +58,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
       verifiedCode: team.name === "Congo" ? nativeCongoFlag(player.nativeGameProfile?.eaId, player.dateOfBirth) : undefined,
       shirt: number == null ? undefined : { value: number, source: nativeShirt == null && olderShirt === number ? "FC27 · 1199" : undefined },
       position: { value: displayPosition(assigned?.position ?? player.position, locale),
+        positionFamily: profilePositionFamily(assigned?.position ?? player.position),
         source: assigned?.position ? undefined : pt ? "Posição principal de referência" : "Primary position reference" },
     }
   })
@@ -68,7 +70,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
       <div>
         <h3>{pt ? "Clube" : "Club"}</h3>
         <TeamIdentity href={clubHref}>{clubIdentity}</TeamIdentity>
-        <TeamFields locale={locale} position={clubPosition ? { value: displayPosition(clubPosition, locale) } : undefined}
+        <TeamFields locale={locale} position={clubPosition ? { value: displayPosition(clubPosition, locale), positionFamily: profilePositionFamily(clubPosition) } : undefined}
           shirt={shirt !== undefined ? { value: shirt } : noBaselineClub ? { value: pt ? "Não se aplica" : "Not applicable" } : undefined} />
         {loan && <dl className="gameTeamFields"><div><dt>{pt ? 'Clube cedente' : 'Loaned from'}</dt><dd>{loan.parent.name}</dd></div>
           <div><dt>{pt ? 'Empréstimo até' : 'Loan ends'}</dt><dd>{profileBirthDate(loan.until, locale)}</dd></div></dl>}

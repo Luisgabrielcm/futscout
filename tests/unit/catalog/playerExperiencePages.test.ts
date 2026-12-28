@@ -48,7 +48,8 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal((html.match(/<dt class="economicLabel">(?:Salário semanal|Weekly salary)<\/dt>/g) ?? []).length, 1)
     assert.doesNotMatch(html, /data-domain="real"|id="statistics"|id="history"/)
     assert.match(html, /Manchester City/)
-    assert.match(html, /ATTRIBUTES[\s\S]*PLAYSTYLES[\s\S]*ANALYSIS[\s\S]*PLAYER_DISCOVERY[\s\S]*<\/main>/)
+    assert.match(html, /ATTRIBUTES[\s\S]*PLAYSTYLES[\s\S]*ANALYSIS[\s\S]*<\/main>/)
+    assert.doesNotMatch(html, /PLAYER_DISCOVERY/)
   })
 
   test(`${locale}: real-life page renders approved Barcelona independently from EA Manchester City`, async () => {

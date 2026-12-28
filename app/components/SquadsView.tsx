@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { localizedHref, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { playerProfileHref } from "../../lib/connectedNavigation"
 import { createSquadFromClub, squadNeedsReplacementConfirmation, SQUAD_FORMATIONS, SQUAD_LIMIT, SQUAD_PLAYER_LIMIT, fitsSquadPosition, squadSlots, squadRoleOptions, preferredSquadRole, type SquadCommand, type SquadFormation } from "../../lib/squadBuilder"
 import { parseWorkspace, type ScoutContext } from "../../lib/scoutWorkspace"
@@ -334,8 +335,8 @@ export default function SquadsView({ locale, context, requested, players: initia
         <div className="squadBuilderGrid">
           {(inspected || inspectedSlug || currentSlot) && <section ref={sidebar} tabIndex={-1} className="squadPicker" aria-label={en ? "Player panel" : "Painel do jogador"}>
             <div className="squadSelectedHeader">
-              {inspected ? <div className="squadSelectedIdentity"><PlayerImage locale={locale} src={inspected.image} alt={inspected.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><div><h3>{inspected.name}</h3>{eligiblePositions.map(value=>displayPosition(value,locale)).join(' · ')} · OVR {inspected.baseOverall}<small>{inspected.club ?? (en?'Club unavailable':'Clube indisponível')}</small></div></div>
-                : <h3>{targetPosition ? displayPosition(targetPosition, locale) : en ? "Add players" : "Adicionar jogadores"}</h3>}
+              {inspected ? <div className="squadSelectedIdentity"><PlayerImage locale={locale} src={inspected.image} alt={inspected.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><div><h3>{inspected.name}</h3>{eligiblePositions.map(value=><span key={value} className="positionText" data-position-family={profilePositionFamily(value)}>{displayPosition(value,locale)} </span>)} · OVR {inspected.baseOverall}<small>{inspected.club ?? (en?'Club unavailable':'Clube indisponível')}</small></div></div>
+                : <h3>{targetPosition ? <span className="positionText" data-position-family={profilePositionFamily(targetPosition)}>{displayPosition(targetPosition, locale)}</span> : en ? "Add players" : "Adicionar jogadores"}</h3>}
               <div className="squadSelectedControls">
                 {inspected && position && (currentSlot ? <button type="button" className="uiButton uiButtonPrimary" onClick={()=>chooseSlot(currentSlot)}>{en?'Replace player':'Trocar jogador'}</button>
                   : <button type="button" className="uiButton uiButtonPrimary" disabled={isSquadDeparture(active,inspected.slug)} onClick={()=>{setMoving({key:selectionKey,slug:inspected.slug});document.querySelector('.squadPitch')?.scrollIntoView({behavior:'smooth',block:'center'})}}>{en?'Choose starting position':'Escolher posição titular'}</button>)}
@@ -397,7 +398,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                       if (movingSlug && movingSlug !== slug) moveTo(slot.id)
                       else chooseSlot(slot.id)
                     }}>
-                    <span>{displayPosition(slot.position, locale)}</span>
+                    <span className="positionText" data-position-family={profilePositionFamily(slot.position)}>{displayPosition(slot.position, locale)}</span>
                     {player ? <><PlayerImage locale={locale} src={player.image} alt={player.name} width={52} height={52} className="squadPortrait" fallbackClassName="squadPortrait" /><SquadRating label="OVR" value={player.baseOverall} compact /></> : <span className="squadEmptySlot" data-loading={!!slug && reading}>{slug ? (reading ? "…" : "—") : "+"}</span>}
                   </button>
                   {player ? <Link href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} prefetch={false}>{player.name}</Link>

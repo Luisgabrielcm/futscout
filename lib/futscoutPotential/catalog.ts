@@ -225,6 +225,13 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     if (params.sort === 'name-asc') return Prisma.sql`name ASC`
     if (params.sort === 'name-desc') return Prisma.sql`name DESC`
     if (params.sort === 'position-asc') return Prisma.sql`position ASC`
+    if (params.sort === 'position-desc') return Prisma.sql`position DESC`
+    if (params.sort === 'nationality-asc') return Prisma.sql`nationality ASC NULLS LAST`
+    if (params.sort === 'nationality-desc') return Prisma.sql`nationality DESC NULLS LAST`
+    if (params.sort === 'club-asc') return Prisma.sql`club ASC NULLS LAST`
+    if (params.sort === 'club-desc') return Prisma.sql`club DESC NULLS LAST`
+    if (params.sort === 'league-asc') return Prisma.sql`league ASC NULLS LAST`
+    if (params.sort === 'league-desc') return Prisma.sql`league DESC NULLS LAST`
     if (params.sort === 'age-asc') return Prisma.sql`"dateOfBirth" DESC NULLS LAST`
     if (params.sort === 'age-desc') return Prisma.sql`"dateOfBirth" ASC NULLS LAST`
     if (params.sort === 'pace-desc') return Prisma.sql`pace DESC NULLS LAST`
@@ -237,7 +244,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.minPotential !== undefined) bounds.push(Prisma.sql`${potentialColumn}>=${params.minPotential}`)
   if (params.maxPotential !== undefined) bounds.push(Prisma.sql`${potentialColumn}<=${params.maxPotential}`)
   const candidates = Prisma.sql`WITH candidates AS (
-    SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,${score} AS score,
+    SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,
+    ${nationality} AS nationality,c.name AS club,l.name AS league,${score} AS score,
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder && needsCeiling ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { t, type Locale } from "../../lib/i18n"
 import { playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
 import { OUTFIELD_GROUPS, KEEPER_FIELDS } from "../../lib/comparisonAttributes"
@@ -76,7 +77,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
           <Link prefetch={false} href={playerProfileHref(locale, player.slug, catalog, context === "REAL" ? "real" : "ea")}>{player.name}</Link>
           {context === "GAME" && <EaAvailability availability={player.eaAvailability} locale={locale} />}
           <span className="comparisonClub">{!freeAgents[index] && player.club && <ClubBadge locale={locale} name={player.club} asset={player.clubAsset} src={player.clubImageUrl} size="small" />}{freeAgents[index] ? (language ? "Free agent" : "Agente livre") : player.club ?? "—"}</span>
-          <span>{[...new Set([player.position, ...(player.secondaryPositions ?? []), ...(player.secondaryPosition ? [player.secondaryPosition] : [])])].map(position => displayPosition(position, locale)).join(" · ")}{!freeAgents[index] && player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</span>
+          <span>{[...new Set([player.position, ...(player.secondaryPositions ?? []), ...(player.secondaryPosition ? [player.secondaryPosition] : [])])].map(position => <span key={position} className="positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position, locale)} </span>)}{!freeAgents[index] && player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</span>
           <CountryFlag locale={locale} country={player.nationality ?? null} game={context === "GAME"} navigation={context} showConfederation />
           {!freeAgents[index] && player.league && <div className="cardTeamLeague"><LeagueLogo locale={locale} name={player.league} asset={player.leagueAsset} size="small" />{player.league}</div>}
         </th>)}</tr></thead>

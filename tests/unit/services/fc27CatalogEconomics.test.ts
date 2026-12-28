@@ -98,14 +98,16 @@ test('service filters the whole candidate set before pagination and preserves ma
   assert.equal(readonly, 1); assert.equal(queries, 2)
 })
 
-test('compact search uses one context and exposes both directions for all six orderings', () => {
+test('compact search uses one context and exposes both directions for every sortable column', () => {
   const { default: Search } = loadCatalogModule<typeof import('../../../app/components/PlayersSearch')>('app/components/PlayersSearch.tsx', {
     react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
     'next/navigation': { useRouter: () => ({ push: () => {} }) },
   })
-  const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en', applied: { membershipContext: 'REAL' } }))
+  const html = renderToStaticMarkup(React.createElement(Search, { playerCount: 0, leagues: [], locale: 'en', applied: { membershipContext: 'REAL' } }))
   assert.match(html, /<option value="REAL" selected="">Real life/)
-  for (const field of ['overall', 'potential', 'value', 'wage', 'age', 'name'])
+  for (const field of ['overall', 'potential', 'value', 'wage', 'age', 'name', 'position', 'nationality', 'club', 'league', 'contract'])
     for (const direction of ['asc', 'desc']) assert(html.includes(`value="${field}-${direction}"`))
-  assert.doesNotMatch(html, /name="economicContext"|Minimum weekly salary|value="contract-desc"|value="clause-desc"/)
+  // Contract sorting is now an explicit PR #100 requirement. Keep unrelated
+  // controls absent while positively checking both contract directions above.
+  assert.doesNotMatch(html, /name="economicContext"|Minimum weekly salary|value="clause-desc"|More filters|Saved searches/)
 })
