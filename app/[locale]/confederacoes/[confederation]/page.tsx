@@ -24,7 +24,7 @@ export default async function ConfederationPage({ params, searchParams }: Props)
     {!directory.available ? <p className="playersEmpty">{text(locale, 'missing')}</p> : <>
       <form action={path} method="get" className="directoryFilters"><label>{text(locale, 'search')}<input name="search" type="search" maxLength={200} defaultValue={search} /></label>
         <button type="submit" className="uiButton uiButtonPrimary">{text(locale, 'search')}</button></form>
-      <p role="status">{results.length} {text(locale, 'teams')}</p>
+      <p role="status">{results.length} {text(locale, results.length === 1 ? 'team' : 'teams')}</p>
       <div className="directoryGrid">{results.slice((page - 1) * pageSize, page * pageSize).map(team => <GameNationalTeamCard key={team.eaTeamId} locale={locale} team={team} />)}</div>
       {!results.length && <p className="playersEmpty">{text(locale, 'noTeams')}</p>}
       <DirectoryPagination locale={locale} page={page} totalPages={totalPages} label={text(locale, 'teams')}

@@ -21,7 +21,7 @@ export default async function ConfederationsPage({ params }: Props) {
       <div className="directoryGrid">{GAME_CONFEDERATIONS.map(confederation => {
         const teams = directory.teams.filter(t => t.confederation === confederation.slug)
         return <Link className="directoryCard" prefetch={false} key={confederation.slug} href={gameConfederationHref(locale, confederation.slug)}>
-          <h2>{confederation.name}</h2><p>{teams.length} {text(locale, 'teams')}</p>
+          <h2>{confederation.name}</h2><p>{teams.length} {text(locale, teams.length === 1 ? 'team' : 'teams')}</p>
           <span>{teams.reduce((n, t) => n + t.confirmedCount, 0)} {text(locale, 'native')}</span>
         </Link>
       })}</div></>}

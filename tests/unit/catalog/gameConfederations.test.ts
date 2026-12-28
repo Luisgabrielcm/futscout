@@ -9,6 +9,7 @@ import * as params from '../../../lib/playerCatalogParams'
 import { nationalityHref } from '../../../lib/connectedNavigation'
 import { createScoutWorkspace, parseWorkspace, resumeWorkspaceArea, workspaceRoute } from '../../../lib/scoutWorkspace'
 import { switchLanguageHref } from '../../../lib/i18n/config'
+import { confederationText } from '../../../lib/i18n/gameConfederations'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 
 function player(playerId: string, teams: { eaTeamId: string; name: string; shirt: number | null }[] | undefined = [{ eaTeamId: '1335', name: 'France', shirt: 10 }]) {
@@ -64,6 +65,8 @@ test('availability is complete only when both source and public coverage agree; 
   assert.equal(model.gameCallupStatus(26, 26, 0), 'UNAVAILABLE')
 })
 test('PT/EN team identity links are distinct from the all-nationalities directory', () => {
+  assert.equal(confederationText('pt', 'team'), 'Seleção no Game')
+  assert.equal(confederationText('en', 'team'), 'In-game national team')
   const france = model.gameNationalDirectory(selection()).teams.find(t => t.eaTeamId === '1335')!
   assert.equal(model.gameNationalTeamHref('pt', france), '/pt/confederacoes/uefa/1335')
   assert.equal(model.gameNationalTeamHref('en', france), '/en/confederacoes/uefa/1335')
