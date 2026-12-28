@@ -183,7 +183,7 @@ for (const locale of ["pt", "en"] as const) {
       "../../lib/playerSelections": { FAVORITES_LIMIT: 24, playersHref },
       "./PlayerCard": empty,
     })
-    const html = renderToStaticMarkup(createElement(Favorites, { locale, requested: [], availableSlugs: [], children: null }))
+    const html = renderToStaticMarkup(createElement(Favorites, { locale, requested: [], availableSlugs: [] }, null))
     assert.ok(html.includes(renderToStaticMarkup(createElement("p", null, t(locale, "favoritesEmptyList")))))
     assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
   })
