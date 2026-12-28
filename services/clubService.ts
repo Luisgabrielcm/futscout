@@ -31,11 +31,11 @@ const clubSelect = {
 } satisfies Prisma.ClubSelect
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
-export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?:boolean;gameLeaguePage?:boolean;publicDirectory?:boolean;catalogGroup?:string} = {}) {
-  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup?{catalogGroup}:{})}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup?{catalogGroup}:{})}))
+export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?: boolean; gameLeaguePage?: boolean; publicDirectory?: boolean; catalogGroup?: string} = {}) {
+  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}))
 }
 
-function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?:boolean;gameLeaguePage?:boolean;publicDirectory?:boolean;catalogGroup?:string} = {}) {
+function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?: boolean; gameLeaguePage?: boolean; publicDirectory?: boolean; catalogGroup?: string} = {}) {
   const params=parseDirectoryParams(input)
   return pendingClubPages(JSON.stringify([params,careerDirectory,gameLeaguePage,publicDirectory,catalogGroup]),()=>readCatalogueQuery(() => readClubs(params, careerDirectory, gameLeaguePage, publicDirectory, catalogGroup)))
 }
@@ -47,11 +47,11 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
   // Public discovery in both contexts uses proven club presence, independently
   // of licensed players. Career import deliberately retains its narrower scope.
   const snapshot = selectedEaCatalog()
-  const navigationGroup = catalogGroup ? eaDirectoryClubGroup(snapshot,catalogGroup) : null
-  if(catalogGroup && !navigationGroup) return {clubs:[],...directoryPagination(0,page)}
+  const navigationGroup = catalogGroup ? eaDirectoryClubGroup(snapshot, catalogGroup) : null
+  if (catalogGroup && !navigationGroup) return { clubs: [], ...directoryPagination(0, page) }
   const leagueGroup = !catalogGroup && gameLeaguePage && league ? gameLeagueGroup(snapshot, league) : null
   const group = navigationGroup?.clubEaIds ?? (publicDirectory ? publicClubsInLeague(snapshot,membershipContext === 'GAME' ? league : undefined) : leagueGroup?.clubEaIds ?? (nativeDirectory ? gameCareerClubIds(snapshot, league) : restOfWorld ? restOfWorldClubIds(membershipContext === 'GAME' ? snapshot : null) : null))
-  if ((publicDirectory || nativeDirectory || restOfWorld) && !group?.length) return { clubs: [], ...directoryPagination(0, page) }
+  if ((catalogGroup || publicDirectory || nativeDirectory || restOfWorld) && !group?.length) return { clubs: [], ...directoryPagination(0, page) }
   const nativeLeaguesByClub = new Map((publicDirectory ? gamePublicClubGroups(snapshot) : gameCareerLeagues(snapshot)).flatMap(({ clubEaIds, id, name, slug }) =>
     clubEaIds.map(clubEaId => [clubEaId, { id, name, slug }] as const)))
   const restOfWorldIds = new Set(restOfWorldClubIds(snapshot))
