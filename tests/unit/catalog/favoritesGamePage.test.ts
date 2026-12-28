@@ -158,7 +158,7 @@ for (const locale of ["pt", "en"] as const) {
       "./usePlayerSelections": { usePlayerSelections: () => ({ slugs, ready: true, toggle: favorites.toggle }) },
       "./useScoutWorkspace": { scoutWorkspace: workspace, useFavoriteLists: () => JSON.parse(workspace.listsSnapshot()) },
     })
-    const html = renderToStaticMarkup(createElement(View,{ locale, context: "REAL", requested: slugs, availableSlugs: slugs, listId: "targets", catalog: "membershipContext=REAL", children: populated ? createElement("a", { href: `/${locale}/comparar?context=GAME` }, "Comparar") : null }))
+    const html = renderToStaticMarkup(createElement(View,{ locale, context: "REAL", requested: slugs, availableSlugs: slugs, listId: "targets", catalog: "membershipContext=REAL" }, populated ? createElement("a", { href: `/${locale}/comparar?context=GAME` }, "Comparar") : null))
     assert.doesNotMatch(html, />EA FC 27</)
     assert.doesNotMatch(html, />Vida real<|>Real life</)
     assert(html.includes(populated ? `1/${FAVORITES_LIMIT}` : t(locale,"favoritesEmptyList").replaceAll("'","&#x27;")))
