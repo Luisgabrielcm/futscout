@@ -41,6 +41,7 @@ import * as comparisonNavigation from "../../lib/comparisonNavigation"
 import * as comparisonAttributes from "../../lib/comparisonAttributes"
 import * as clubRating from "../../lib/clubRating"
 import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
+import * as eaLeagueDirectory from "../../lib/eaLeagueDirectory"
 import * as restOfWorldGame from "../../lib/restOfWorldGame"
 import * as catalogParams from "../../lib/playerCatalogParams"
 import * as countries from "../../lib/i18n/countries"
@@ -227,6 +228,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/comparisonAttributes": comparisonAttributes,
       "lib/clubRating": clubRating,
       "lib/gameCareerClubDirectory": gameCareerClubDirectory,
+      "lib/eaLeagueDirectory": eaLeagueDirectory,
       "lib/restOfWorldGame": restOfWorldGame,
       "lib/playerCatalogParams": catalogParams,
       "lib/i18n/countries": countries,
