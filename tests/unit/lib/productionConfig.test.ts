@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { createElement, Suspense, type ReactNode } from "react"
 import { getSiteUrl } from "../../../lib/siteUrl"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import * as homeI18n from '../../../lib/i18n/home'
 
 test("public origin accepts HTTPS and local smoke, never credential-bearing or ambiguous URLs", () => {
   assert.equal(getSiteUrl("https://beta.example.org/"), "https://beta.example.org")
@@ -35,8 +36,11 @@ test("Home waits for a request before any catalog read", async () => {
   const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => { events.push("request") } },
     "next/link": ({ children }: { children: ReactNode }) => createElement("span", null, children),
-    "../../services/playerService": { getFeaturedPlayers: async () => { events.push("database"); return [] } },
+    react:{Suspense},'../../lib/i18n/home':homeI18n,
+    "../../services/homeDiscovery.server": { getHomeDiscovery: async () => { events.push("database"); return {featured:[],rankings:{overall:[],potential:[],market:[]},clubs:[],leagues:[],challenges:[]} } },
     "../components/HomeSearch": () => null, "../components/PlayerCard": () => null,
+    '../components/ClubBadge':()=>null,'../components/LeagueLogo':()=>null,'../components/HomeRankings':()=>null,
+    '../components/HomeDiscovery.module.css':{},
   })
   assert.deepEqual(events, [])
   const home = await Home({})
@@ -45,7 +49,7 @@ test("Home waits for a request before any catalog read", async () => {
   const visit = async (node: ReactNode): Promise<void> => {
     if (!node || typeof node !== "object" || !("type" in node)) return
     const element = node as React.ReactElement<{ children?: ReactNode }>
-    if (typeof element.type === "function" && element.type.name === "FeaturedPlayers") {
+    if (typeof element.type === "function" && element.type.name === "HomeDiscoveryContent") {
       await (element.type as (props: unknown) => Promise<ReactNode>)(element.props)
       return
     }

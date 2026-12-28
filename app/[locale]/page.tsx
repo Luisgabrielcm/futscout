@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import {connection} from 'next/server'
-import {localizedHref} from '../../lib/i18n'
+import {Suspense} from 'react'
+import {localizedHref,type Locale} from '../../lib/i18n'
 import {requireLocale} from '../../lib/i18n/server'
 import {localizedMetadata} from '../../lib/i18n/metadata'
 import {homeText} from '../../lib/i18n/home'
@@ -16,13 +17,19 @@ import styles from '../components/HomeDiscovery.module.css'
 export default async function Home({params}:{params?:Promise<{locale:string}>}) {
   const locale=requireLocale((await params)?.locale??'pt')
   await connection()
-  const data=await getHomeDiscovery(locale)
   return <main className={`homePage ${styles.page}`}>
     <header className={styles.intro}>
       <h1>{homeText(locale,'title')}</h1>
       <p>{homeText(locale,'subtitle')}</p>
       <HomeSearch locale={locale}/>
     </header>
+    <Suspense fallback={null}><HomeDiscoveryContent locale={locale}/></Suspense>
+  </main>
+}
+
+async function HomeDiscoveryContent({locale}:{locale:Locale}) {
+  const data=await getHomeDiscovery(locale)
+  return <>
     <section aria-labelledby="home-featured-title">
       <div className={styles.sectionHeader}>
         <h2 id="home-featured-title">{locale==='pt'?'Jogadores em destaque':'Featured players'}</h2>
@@ -66,7 +73,7 @@ export default async function Home({params}:{params?:Promise<{locale:string}>}) 
         </li>)}</ul>
       </section>
     </div>
-  </main>
+  </>
 }
 export async function generateMetadata({params}:{params?:Promise<{locale:string}>}) {
   const locale=requireLocale((await params)?.locale??'pt')
