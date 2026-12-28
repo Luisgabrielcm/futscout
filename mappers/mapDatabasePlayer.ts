@@ -7,6 +7,7 @@ import type {
 import type { PlayerGoalkeeperAttributes } from "../types/goalkeeperAttributes"
 import{readPlayStyleSnapshot}from'../lib/playStyleSnapshot'
 import { nativeProfile } from '../lib/nativeFc27Profile.server'
+import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
 
 /* ========================================
    DATABASE PLAYER
@@ -416,8 +417,11 @@ export function mapDatabasePlayerProfile(databasePlayer: DatabasePlayer): Player
 
 export function mapDatabasePlayer(
   databasePlayer:
-    DatabasePlayer
+    DatabasePlayer,
+  context: "GAME" | "REAL" = "GAME",
 ): Player {
+  // OVR EA is an EA metric in either context; ownership is checked by ID and birth.
+  const ea = selectedEaPlayer(databasePlayer)
   const attributes =
     databasePlayer.attributes
 
@@ -431,7 +435,7 @@ export function mapDatabasePlayer(
     id:
       databasePlayer.id,
     dateOfBirth: databasePlayer.dateOfBirth?.toISOString().slice(0, 10) ?? null,
-    nativeGameProfile: nativeProfile(databasePlayer.externalId, databasePlayer),
+    nativeGameProfile: context === "GAME" ? nativeProfile(databasePlayer.externalId, databasePlayer) : null,
     leagueId: databasePlayer.club?.league.id ?? null,
     ...(databasePlayer.eaFreeAgentEvidence==='CONFIRMED'?{gameRosterMembership:'NG_FA' as const}:{}),
 
@@ -528,8 +532,7 @@ export function mapDatabasePlayer(
     ====================================== */
 
     baseOverall:
-      databasePlayer
-        .officialOverall,
+      ea?.overall ?? databasePlayer.officialOverall,
 
     dynamicOverall:
       databasePlayer

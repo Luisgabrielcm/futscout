@@ -1,6 +1,7 @@
 "use client"
 import type { Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import type { SquadMember } from "../../lib/squadPlanning"
 import type { CandidateMoney } from "../../lib/squadCandidatePresentation"
 import PlayerImage from "./PlayerImage"
@@ -27,10 +28,10 @@ export default function SquadCandidateCard({ player, locale, selected, disabled,
           <span className={styles.club}>{data?.club ?? player.club ?? (en ? "Club not informed" : "Clube não informado")}</span></span>
       </span>
       <span className={styles.positions} id={`${descriptionId}-positions`} aria-label={en ? "Confirmed positions" : "Posições confirmadas"}>
-        <strong title={en ? "Primary position" : "Posição principal"}>{displayPosition(player.position, locale)}</strong>
-        {secondary.map(position => <span key={position}>{displayPosition(position, locale)}</span>)}
+        <strong className="squadPosition" data-position-family={profilePositionFamily(player.position)} title={en ? "Primary position" : "Posição principal"}>{displayPosition(player.position, locale)}</strong>
+        {secondary.map(position => <span className="squadPosition" data-position-family={profilePositionFamily(position)} key={position}>{displayPosition(position, locale)}</span>)}
       </span>
-      <span className={styles.ratings} id={`${descriptionId}-ratings`}><SquadRating label="OVR" value={player.baseOverall} /><SquadRating label={en ? "Potential" : "Potencial"} value={player.potential} /></span>
+      <span className={styles.ratings} id={`${descriptionId}-ratings`}><SquadRating label="OVR" value={player.baseOverall} /><SquadRating label={en ? "Potential" : "Potencial"} value={player.potential} plain /></span>
       <span className={styles.context} id={`${descriptionId}-context`}>{data?.context === "REAL" ? (en ? "Real Life · reference values" : "Vida real · valores de referência") : (en ? "GAME · reference values" : "GAME · valores de referência")}</span>
       <span className={styles.finances} id={`${descriptionId}-finances`}>
         <span><span>{en ? "Market value" : "Valor de mercado"}</span><SquadCandidateMoneyValue money={data?.market} locale={locale} /></span>

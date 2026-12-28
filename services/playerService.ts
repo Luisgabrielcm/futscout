@@ -1,4 +1,5 @@
 import { projectPublicRead,publicRootProofScope } from './publicReadProjection.server'
+import { realPublicEconomics } from '../lib/realPublicEconomics'
 import type {DirectoryJointSelection} from '../lib/publicMembershipProjection'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference, realGameEconomicFallback } from "../lib/realEconomicGameFallback"
@@ -53,7 +54,7 @@ import { confirmedEconomicFreeAgent, zeroGameSalary, zeroGameFreeAgentEconomics 
 import { selectedEaCatalog, selectedEaPlayer, selectedRosterMembership } from '../lib/selectedEaCatalog.server'
 import { selectedAvailability, selectedClubBindings, selectedDatabasePlayer } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
-import { readReviewedRealClub } from './realEconomicGapReferences.server'
+import { readRealEconomicGapReference, readReviewedRealClub } from './realEconomicGapReferences.server'
 import { reviewedRealMarketCell } from '../lib/realEconomicGaps'
 import { getClubMembershipIndex, readDirectoryJointSelections, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
 
@@ -99,9 +100,10 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
       : Promise.resolve(new Map<string, CareerEconomicView>()),
   ])
   const apply = joint.size ? (await import("./jointTransferRead.server")).applyJointPlayerPresentation : null
-  return databasePlayers.map(databasePlayer => {
+  const realPending = new Map<string, Parameters<typeof realPublicEconomics>[0]>()
+  const mapped = databasePlayers.map(databasePlayer => {
     const selected = context === 'GAME' ? selectedEaPlayer(databasePlayer) : null
-    const player = { ...mapDatabasePlayer(databasePlayer), ...readFutscoutPotential(databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
+    const player = { ...mapDatabasePlayer(databasePlayer, context), ...readFutscoutPotential(baseById.get(databasePlayer.id) ?? databasePlayer, context), ...readEconomicMarketValue(databasePlayer), transferContext:context,
       ...(selected?.careerManagerMarket ? { gameCareerManagerMarket: selected.careerManagerMarket } : {}),
       ...(selected?.openFootballMarket ? { gameOpenFootballMarket: selected.openFootballMarket } : {}),
       ...(selected?.preliminaryMarket ? { gamePreliminaryMarket: { amount: selected.preliminaryMarket.amount } } : {}),
@@ -160,6 +162,20 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
       if (withWage && fc27PublicationReady(FC27_POLICY)) shown.careerEconomicCells = projectFC27PublicEconomics(context, fc27.get(player.id), manual.get(player.id), research.get(player.id), wage, player.id, locale,
         shown.transferContexts?.real?.clubState === "RETIRED" || shown.clubContexts?.real?.status === "RETIRED",
         zeroGameFreeAgentEconomics({ transferContexts: selection?.views ?? shown.transferContexts, clubContexts: shown.clubContexts, gameRosterMembership: shown.gameRosterMembership }, "GAME"), confirmedEconomicFreeAgent(shown, context)).cells
+      if (withWage && context === 'REAL') {
+        const input = {
+        id: player.id, locale, manual: manual.get(player.id), research: research.get(player.id), wage,
+        game: fc27.get(player.id), selected: selectedEaPlayer(databasePlayer),
+        references: readRealEconomicGapReference(player.id, databasePlayer.externalId, locale, shown.dateOfBirth),
+        reviewed: readReviewedRealClub({ id: shown.id, eaId: databasePlayer.externalId, dateOfBirth: shown.dateOfBirth }),
+        confirmedRealClub: shown.club?.name,
+        retired: shown.transferContexts?.real?.clubState === 'RETIRED' || shown.clubContexts?.real?.status === 'RETIRED',
+        freeAgent: confirmedEconomicFreeAgent(shown, 'REAL'),
+        }
+        const economic = realPublicEconomics(input)
+        shown.careerEconomicCells = economic.cells
+        if (economic.needsGameFallback) realPending.set(shown.id, input)
+      }
       if (selected) {
         shown.clubShirtNumber = selectedClubShirt(selected.club, shown.club?.eaId)
         shown.gameMarketReference = publishedGameMarketReference(selected, shown.marketValueReadState ?? "", locale)
@@ -187,6 +203,14 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
     }
     return decorate(shown)
   })
+  if (realPending.size) {
+    const games = await (await import('./fc27EconomicRead.server')).readPublishedFC27EconomicBatch(prisma, [...realPending.keys()], 'GAME')
+    for (const player of mapped) {
+      const input = realPending.get(player.id)
+      if (input) player.careerEconomicCells = realPublicEconomics({ ...input, gameFallback: games.get(player.id) }).cells
+    }
+  }
+  return mapped
 }
 
 
@@ -300,6 +324,10 @@ async function readPlayersPage(
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
+  const realEaRatings = !selection && selectedEaCatalog() !== null &&
+    (params.membershipContext === 'REAL' || params.economicContext === 'REAL') &&
+    (params.minOverall !== undefined || params.maxOverall !== undefined || params.minPotential !== undefined ||
+      params.maxPotential !== undefined || params.sort.startsWith('overall-') || params.sort.startsWith('potential-'))
   // These native page queries do not consume a joint membership predicate.
   // Read the indexed page first, then authenticate/enrich only its identities.
   // Membership/loan/national-side and economic filters keep the full reader.
@@ -431,6 +459,13 @@ async function readPlayersPage(
     }
   }
 
+  if (params.nationality) where.nationality = { in: [params.nationality, ...nationalitySearchAliases(params.nationality)] }
+  if (params.preferredFoot) where.preferredFoot = params.preferredFoot
+  if (params.minHeight !== undefined || params.maxHeight !== undefined) where.height = {
+    ...(params.minHeight === undefined ? {} : { gte: params.minHeight }), ...(params.maxHeight === undefined ? {} : { lte: params.maxHeight }) }
+  if (params.minSkillMoves !== undefined) where.skillMoves = { gte: params.minSkillMoves }
+  if (params.minWeakFoot !== undefined) where.weakFootAbility = { gte: params.minWeakFoot }
+
   /* ========================================
      AGE
   ======================================== */
@@ -446,6 +481,12 @@ async function readPlayersPage(
     }
   }
 
+  if (params.minAge !== undefined) {
+    const today = new Date()
+    const end = new Date(Date.UTC(today.getUTCFullYear() - params.minAge, today.getUTCMonth(), today.getUTCDate(), 23, 59, 59, 999))
+    where.dateOfBirth = { ...(typeof where.dateOfBirth === 'object' ? where.dateOfBirth : {}), lte: end }
+  }
+
   /* ========================================
      OVERALL
   ======================================== */
@@ -457,6 +498,10 @@ async function readPlayersPage(
       gte:
         params.minOverall,
     }
+  }
+
+  if (params.maxOverall !== undefined) where.officialOverall = {
+    ...(typeof where.officialOverall === 'object' ? where.officialOverall : {}), lte: params.maxOverall,
   }
 
   /* ========================================
@@ -600,7 +645,7 @@ async function readPlayersPage(
       const derived = params.sort.startsWith('potential-') || params.sort.startsWith('value-')
       const select = { id: true, externalId: true, name: true, position: true, dateOfBirth: true, officialOverall: true, club: { select: { id: true } } } as const
       let candidates
-      if (derived || selection || approvedRealSearch) {
+      if (derived || selection || approvedRealSearch || realEaRatings) {
         const ids = await tx.$queryRaw<{ id: string }[]>(selectionQuery({ ...params, page: 1, pageSize: limit + 1 }))
         const rows = await tx.player.findMany({ where: { id: { in: ids.map(r => r.id) } }, select })
         const byId = new Map(rows.map(r => [r.id, r]))
@@ -617,7 +662,7 @@ async function readPlayersPage(
         retiredConfirmed: views(p.externalId)?.real?.clubState === "RETIRED" || economicNative.get(p.externalId ?? "")?.real?.status === "RETIRED",
         gameEconomicsExcluded: zeroGameFreeAgentEconomics({ transferContexts: views(p.externalId), clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, "GAME"),
         freeAgentConfirmed: confirmedEconomicFreeAgent({ transferContexts: views(p.externalId),
-          clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, params.economicContext ?? 'GAME'),
+          clubContexts: economicNative.get(p.externalId ?? ""), gameRosterMembership: selectedRosterMembership(selectedEaPlayer(p)) }, params.economicContext ?? params.membershipContext ?? 'GAME'),
       })), params.economicContext ?? params.membershipContext ?? 'GAME', scope?.locale)
       const matches = candidates.filter(p => matchesCatalogEconomics(values.get(p.id), params))
       if (economicSort(params.sort)) matches.sort((a, b) => compareCatalogEconomics(values.get(a.id), values.get(b.id), params.sort))
@@ -639,7 +684,7 @@ async function readPlayersPage(
     const byId = new Map(rows.map(row => [row.id, row]))
     return ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : [])
   }
-  const [total, databasePlayers] = selection || approvedRealSearch ? await (async () => {
+  const [total, databasePlayers] = selection || approvedRealSearch || realEaRatings ? await (async () => {
     // Bind Real membership sets as arrays instead of expanding every player
     // into a separate placeholder in the selected and approved-club branches.
     const pageRows = await prisma.$queryRaw<{ id: string | null; total: number }[]>(selectionQuery(params, "pageWithTotal"))

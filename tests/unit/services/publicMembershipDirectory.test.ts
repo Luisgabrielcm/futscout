@@ -59,3 +59,34 @@ test('a compiler reuses an immutable directory only after capturing every alread
   f.reuse();assert.equal(await f.reader.readPublicMembershipDirectory(),first);assert.equal(f.blocks.length,3)
   f.setToken('next');await f.reader.readPublicMembershipDirectory();assert.equal(f.blocks.length,6,'A different source generation cannot reuse the old proof')
 })
+
+test('catalogue-sized cold directory overlaps at most two transports and preserves every ordered identity', async () => {
+  const ids = Array.from({ length: 22808 }, (_, i) => String(900000 + i))
+  let active = 0, peak = 0, reads = 0, fail = false
+  const reader = loadCatalogModule<typeof import('../../../services/publicMembershipDirectory.server')>('services/publicMembershipDirectory.server.ts', {
+    'server-only': {},
+    '../lib/jointTransferContexts': { jointHash: JSON.stringify, jointReadConfiguration: () => ({ source: 'DATABASE_INDEX', eaIds: ids, manifestHash: 'synthetic' }) },
+    '../lib/publicMembershipProjection': { directoryJointSelection: (value: unknown) => value },
+    './jointTransferRead.server': { readJointTransferSelections: async (batch: string[]) => {
+      reads++; active++; peak = Math.max(peak, active)
+      try {
+        await new Promise(resolve => setImmediate(resolve))
+        if (fail) throw Error('CORRUPT_IDENTITY')
+        return new Map(batch.map(eaId => [eaId, { eaId, game: null, real: null, excludedGame: false, views: { game: null, real: null } }]))
+      } finally { active-- }
+    } },
+    './publicReadProjection.server': {
+      publicReadScopeRevision: () => ({ token: 'synthetic' }), currentPublicReadRevision: async () => ({ token: 'synthetic' }),
+      publicReadCompiling: () => false, withPreparedMembershipBlocks: async (_args: unknown, work: () => Promise<unknown>) => work(),
+      compiledMembershipProof: () => null, captureCompiledMembership: async () => false,
+      projectPublicRead: async (_kind: string, _args: unknown, work: () => Promise<unknown>) => work(),
+    },
+  })
+  fail = true
+  await assert.rejects(reader.readPublicMembershipDirectory(), /CORRUPT_IDENTITY/)
+  assert.equal(active, 0); assert.equal(reads, 2, 'Do not dispatch more blocks after a failure')
+  fail = false; reads = 0
+  const result = await reader.readPublicMembershipDirectory()
+  assert.equal(result.size, 22808); assert.deepEqual([...result.keys()], ids)
+  assert.equal(reads, Math.ceil(ids.length / 200)); assert.equal(peak, 2); assert.equal(active, 0)
+})

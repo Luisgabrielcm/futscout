@@ -22,8 +22,11 @@ export const PLAYER_SEARCH_POSITIONS: readonly PlayerPosition[] = [
 ]
 
 export const NUMERIC_FILTER_LIMITS = {
+  minHeight: [0, 300], maxHeight: [0, 300], minSkillMoves: [1, 5], minWeakFoot: [1, 5],
+  minAge: [0, 120],
   maxAge: [0, 120],
   minOverall: [0, 99],
+  maxOverall: [0, 99],
   minPotential: [0, 99],
   maxPotential: [0, 99],
   minValue: [0, Number.MAX_SAFE_INTEGER],
@@ -43,6 +46,8 @@ type NumericFilter = keyof typeof NUMERIC_FILTER_LIMITS
 export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
   fcIq?: number
   fcIqLevel?: FcIqFilterLevel
+  nationality?: string
+  preferredFoot?: "Direito" | "Esquerdo"
   search?: string
   position?: PlayerPosition
   league?: string
@@ -100,6 +105,8 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
     fcIq,
     fcIqLevel: fcIq === undefined ? undefined : fcIqLevel,
     search: textValue(input.search),
+    nationality: textValue(input.nationality),
+    preferredFoot: (["Direito", "Esquerdo"] as const).find(foot => foot === textValue(input.preferredFoot)),
     position: PLAYER_SEARCH_POSITIONS.find((item) => item === position),
     league: textValue(input.league),
     economicContext: textValue(input.economicContext) === 'REAL' ? 'REAL' as const : textValue(input.economicContext) === 'GAME' ? 'GAME' as const : undefined,

@@ -3,12 +3,16 @@ import type { Locale } from "../../lib/i18n"
 import type { PlayerHistoryData } from "../../types/playerHistory"
 import { displayCareerDate } from "../../lib/playerCareerPresentation"
 /** Receives only a provenance-validated projection. No legacy/raw observations. */
-export default function PlayerRealHistory({locale,section,data}:{locale:Locale;section:'summary'|'trophies'|'transfers';data?:PlayerHistoryData|null}) {
+export default function PlayerRealHistory({locale,section,data,collapseEmpty=false}:{locale:Locale;section:'summary'|'trophies'|'transfers';data?:PlayerHistoryData|null;collapseEmpty?:boolean}) {
   const pt=locale==='pt',verified=data?.source.trim()?data:null
   const title=section==='summary'?(pt?'Resumo da carreira':'Career summary'):section==='trophies'?(pt?'Títulos':'Honours'):(pt?'Transferências':'Transfers')
   const labels=section==='summary'?(pt?['Partidas','Gols','Assistências','Títulos','Clubes']:['Appearances','Goals','Assists','Honours','Clubs']):section==='trophies'?(pt?['Competição','Clube ou seleção','Temporada']:['Competition','Club or national team','Season']):(pt?['Data','Origem','Destino','Valor ou tipo']:['Date','From','To','Fee or type'])
   const count=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:'—'
   const transfers=[...(verified?.transfers??[])].filter(t=>Number.isFinite(Date.parse(t.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
+  const hasData = section === 'summary' ? Object.values(verified?.summary ?? {}).some(v => typeof v === 'number') : section === 'trophies' ? !!verified?.trophies?.length : !!transfers.length
+  if (collapseEmpty && !hasData) return <details className="realHistoryEmpty profileSection">
+    <summary id={'real-'+section+'-title'}>{title}</summary><p className="mutedText">{pt ? 'Nenhum registro comprovado disponível.' : 'No verified records available.'}</p>
+  </details>
   return <section className="profileSection realHistorySection" aria-labelledby={'real-'+section+'-title'}>
     <h2 id={'real-'+section+'-title'}>{title}</h2>
     <div className="realTableScroll" role="region" aria-label={title} tabIndex={0}><table className="realDataTable"><thead><tr>{labels.map(l=><th scope="col" key={l}>{l}</th>)}</tr></thead>

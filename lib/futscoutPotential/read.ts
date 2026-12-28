@@ -1,5 +1,6 @@
 import type { Prisma } from "../../app/generated/prisma/client"
 import { nativeProfile } from "../nativeFc27Profile.server"
+import { selectedEaPlayer } from '../selectedEaCatalog.server'
 
 // Compact, batched relation selection. No calculation of E, clock or DB effects.
 export const futscoutPotentialReadSelect = {
@@ -24,8 +25,10 @@ export function readFutscoutPotential(player: {
   potential: number | null
   currentFutscoutPotential?: CurrentRead | null
 }, context: 'GAME' | 'REAL' = 'GAME'): FutscoutPotentialRead {
-  const native = player.externalId ? nativeProfile(player.externalId, context === 'GAME' ? player : undefined) : null
-  const potential = native?.eaPotential ?? player.potential
+  // The published EA potential uses the same exact owner and roster in both contexts.
+  const native = player.externalId && (context === 'GAME' || context === 'REAL') ? nativeProfile(player.externalId, player) : null
+  // A missing weight/reputation must not hide an independently proven potential.
+  const potential = selectedEaPlayer(player)?.potential ?? native?.eaPotential ?? player.potential
   return {
     potential, legacyPotential: player.potential, futscoutPotential: null,
     potentialReadState: potential === null ? "MISSING_CURRENT" : "READY",

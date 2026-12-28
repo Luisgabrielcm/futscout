@@ -72,7 +72,19 @@ export async function readPublicMembershipDirectory():Promise<ReadonlyMap<string
       const scope=membershipScope(config,ids)
       const blocks=Array.from({length:Math.ceil(ids.length/200)},(_,index)=>[scope,index*200] as const)
       await withPreparedMembershipBlocks(blocks,async()=>{
-        for(const [,offset] of blocks)rows.push(...await readBlock(ids,scope,offset,cached?.rows))
+        // Two bounded workers overlap transport, never source validation or final ordering.
+        const chunks: DirectoryJointSelection[][] = new Array(blocks.length)
+        let cursor = 0, failed = false, failure: unknown
+        const worker = async () => {
+          while (!failed && cursor < blocks.length) {
+            const index = cursor++
+            try { chunks[index] = await readBlock(ids,scope,blocks[index][1],cached?.rows) }
+            catch (error) { if (!failed) { failed = true; failure = error } }
+          }
+        }
+        await Promise.all([worker(), worker()])
+        if (failed) throw failure
+        for (const chunk of chunks) rows.push(...chunk)
       })
       proof=compiledMembershipProof(blocks)
     }else rows.push(...[...(await readJointTransferSelections()).values()].map(directoryJointSelection))
