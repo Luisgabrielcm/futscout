@@ -5,28 +5,21 @@ import { useEffect, type FormEvent, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { t, localizedHref, type Locale } from "../../lib/i18n"
 import { usePlayerSelections } from "./usePlayerSelections"
-import { FAVORITES_LIMIT, playersHref } from "../../lib/playerSelections"
+import { FAVORITES_LIMIT } from "../../lib/playerSelections"
+import { gameFavoritesCatalog, gameFavoritesHref as favoritesUrl } from "../../lib/favoritesNavigation"
 import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
 import { WORKSPACE_LIMIT, type ScoutContext } from "../../lib/scoutWorkspace"
 
-function favoritesUrl(locale: Locale, slugs: string[], context: ScoutContext, list?: string, catalog?: string) {
-  const [path,search] = playersHref("/favoritos",slugs).split("?")
-  const query = new URLSearchParams(search)
-  query.set("context",context)
-  if (list) query.set("list",list)
-  if (catalog) query.set("catalog",catalog)
-  return localizedHref(locale,path + "?" + query)
-}
-
-export default function FavoritesView({ locale = "pt", requested, availableSlugs, context = "GAME", listId, catalog, children }: {
+export default function FavoritesView({ locale = "pt", requested, availableSlugs, listId, catalog: incomingCatalog, children }: {
   locale?: Locale; requested: string[]; availableSlugs: string[]; context?: ScoutContext; listId?: string; catalog?: string; children?: ReactNode
 }) {
+  const context = "GAME", catalog = gameFavoritesCatalog(incomingCatalog)
   const all = usePlayerSelections("favorites")
   const lists = useFavoriteLists()
   const active = lists.find(list => list.id === listId)
   const slugs = active?.players ?? all.slugs
   const router = useRouter()
-  const target = favoritesUrl(locale,slugs,context,active?.id,catalog)
+  const target = favoritesUrl(locale,slugs,active?.id,catalog)
   const inSync = (!listId || !!active) && slugs.join(",") === requested.join(",")
   const en = locale === "en"
   useEffect(() => {
@@ -39,7 +32,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
     if (typeof name !== "string" || !name.trim()) return
     const id = crypto.randomUUID()
     scoutWorkspace.saveList(id,name)
-    router.push(favoritesUrl(locale,[],context,id,catalog))
+    router.push(favoritesUrl(locale,[],id,catalog))
     event.currentTarget.reset()
   }
   function rename(event: FormEvent<HTMLFormElement>) {
@@ -50,12 +43,11 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
 
   return <>
     <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
-      {(["GAME","REAL"] as const).map(option => <Link key={option} href={favoritesUrl(locale,slugs,option,active?.id,catalog)}
-        aria-current={option === context ? "page" : undefined}>{option === "GAME" ? "EA FC 27" : en ? "Real life" : "Vida real"}</Link>)}
+      <Link href={target} aria-current="page">EA FC 27</Link>
     </nav>
     <nav className="comparisonTabs" aria-label={en ? "Favorite lists" : "Listas de favoritos"}>
-      <Link href={favoritesUrl(locale,all.slugs,context,undefined,catalog)} aria-current={!active ? "page" : undefined}>{en ? "Favorites" : "Favoritos"}</Link>
-      {lists.map(list => <Link key={list.id} prefetch={false} href={favoritesUrl(locale,list.players,context,list.id,catalog)}
+      <Link href={favoritesUrl(locale,all.slugs,undefined,catalog)} aria-current={!active ? "page" : undefined}>{en ? "Favorites" : "Favoritos"}</Link>
+      {lists.map(list => <Link key={list.id} prefetch={false} href={favoritesUrl(locale,list.players,list.id,catalog)}
         aria-current={list.id === active?.id ? "page" : undefined}>{list.name}</Link>)}
     </nav>
     {all.ready && (lists.length < WORKSPACE_LIMIT || active) && <details className="scoutDisclosure">
