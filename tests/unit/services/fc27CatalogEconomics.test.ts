@@ -103,7 +103,7 @@ test('compact search uses one context and exposes both directions for every sort
     react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
     'next/navigation': { useRouter: () => ({ push: () => {} }) },
   })
-  const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], locale: 'en', applied: { membershipContext: 'REAL' } }))
+  const html = renderToStaticMarkup(React.createElement(Search, { playerCount: 0, leagues: [], locale: 'en', applied: { membershipContext: 'REAL' } }))
   assert.match(html, /<option value="REAL" selected="">Real life/)
   for (const field of ['overall', 'potential', 'value', 'wage', 'age', 'name', 'position', 'nationality', 'club', 'league', 'contract'])
     for (const direction of ['asc', 'desc']) assert(html.includes(`value="${field}-${direction}"`))

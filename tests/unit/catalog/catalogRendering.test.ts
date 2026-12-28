@@ -146,7 +146,7 @@ test("player search retains compact primary fields and groups supported advanced
       "../../lib/playerCatalogParams": catalogParams,
     },
   )
-  const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], applied: { search: "applied", clubState: "FREE_AGENT" } }))
+  const html = renderToStaticMarkup(createElement(Search, { playerCount: 0, leagues: [], applied: { search: "applied", clubState: "FREE_AGENT" } }))
   const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? ""
   assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]),
     ["search", "membershipContext", "clubState", "position", "league", "currentClub", "sort"])
@@ -167,7 +167,7 @@ test('position filter chips use the locale label while preserving the canonical 
     },
   )
   for (const locale of ['pt', 'en'] as const) {
-    const html = renderToStaticMarkup(Search({ locale, playerCount: 1, applied: { position: 'ATA', membershipContext: 'REAL' } }))
+    const html = renderToStaticMarkup(createElement(Search, { locale, playerCount: 1, applied: { position: 'ATA', membershipContext: 'REAL' } }))
     assert.match(html, locale === 'en' ? /Position: ST ×/ : /Posição: ATA ×/)
     assert.match(html, locale === 'en' ? /<strong>1<\/strong> player found/ : /<strong>1<\/strong> jogador encontrado/)
     assert.match(html, /value="ATA" selected=""/)

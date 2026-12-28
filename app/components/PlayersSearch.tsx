@@ -10,6 +10,7 @@ import { englishFcIqRole } from "../../lib/i18n/fcIq"
 import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, removePlayerCatalogFilter, type GetPlayersParams } from "../../lib/playerCatalogParams"
 import CatalogOptionPicker from './CatalogOptionPicker'
 import type { SearchOption } from '../../services/playerSearchOptions.server'
+import { useHydrationReady } from './useHydrationReady'
 
 
 const filterLabels = {
@@ -54,6 +55,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
   playerCount: number
   children?: ReactNode
 }) {
+  const ready = useHydrationReady()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [mobileFilters, setMobileFilters] = useState(false)
@@ -139,7 +141,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           })}
         </select>
       </label>
-      <button type="button" className="uiButton catalogMobileFilters" aria-expanded={mobileFilters} onClick={() => setMobileFilters(!mobileFilters)}>{en ? "Filters and sorting" : "Filtros e ordenação"}</button>
+      <button type="button" className="uiButton catalogMobileFilters" disabled={!ready} aria-expanded={mobileFilters} onClick={() => setMobileFilters(!mobileFilters)}>{en ? "Filters and sorting" : "Filtros e ordenação"}</button>
       <div className="playerSearchActions">
         <button className="uiButton uiButtonPrimary" type="submit" disabled={pending}>{en ? "Search players" : "Buscar jogadores"}</button>
         <Link className="uiButton uiButtonSecondary" href={context === "REAL" ? `${path}?membershipContext=REAL` : path}

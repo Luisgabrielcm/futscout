@@ -162,6 +162,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       react:React,'next/navigation':{usePathname:()=>'/pt',useRouter:()=>({refresh:()=>{}})},
     })
     if (name === './CatalogOptionPicker') return loadCatalogModule('app/components/CatalogOptionPicker.tsx', {})
+    if (name === './useHydrationReady') return loadCatalogModule('app/components/useHydrationReady.ts', { react: React })
     if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
     // Legacy domain fixtures run with the public projection feature disabled.
     // Projection correctness is exercised independently with real cache adapters.

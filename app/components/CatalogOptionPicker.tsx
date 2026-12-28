@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { SearchOption, SearchOptionPage } from '../../services/playerSearchOptions.server'
 import styles from './CatalogOptionPicker.module.css'
+import { useHydrationReady } from './useHydrationReady'
 
 type Page = SearchOptionPage & { revision: string | null }
 const completed = new Map<string, Page>()
@@ -11,6 +12,7 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
   value: string; selected?: SearchOption | null; league?: string; revision?: string | null; onChange: (value: string, option?: SearchOption) => void
 }) {
   const id = useId(), root = useRef<HTMLDivElement>(null), abort = useRef<AbortController | null>(null)
+  const ready = useHydrationReady()
   const [open, setOpen] = useState(false), [draft, setDraft] = useState<string | null>(null), [query, setQuery] = useState('')
   const [above, setAbove] = useState(false)
   const [listHeight, setListHeight] = useState<number | null>(null)
@@ -78,10 +80,10 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
   }
   return <div ref={root} className={styles.picker} data-above={above || undefined} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) { setOpen(false); setDraft(null) } }}>
     <input type="hidden" name={name} value={value} />
-    {kind === 'leagues' ? <button type="button" className={styles.trigger} role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={id}
+    {kind === 'leagues' ? <button type="button" disabled={!ready} className={styles.trigger} role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={id}
       aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} onClick={() => open ? setOpen(false) : show()} onKeyDown={keyboard}>
       {text || placeholder}<span aria-hidden="true">⌄</span></button> : <input role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={open} aria-controls={id}
-      aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" value={text} placeholder={placeholder}
+      aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} disabled={!ready} autoComplete="off" value={text} placeholder={placeholder}
       onFocus={() => { setQuery(''); show() }} onKeyDown={keyboard}
       onChange={event => { setDraft(event.target.value); setQuery(event.target.value.slice(0, 120)); onChange(''); show() }} />}
     {open && <ul id={id} role="listbox" aria-label={label} aria-busy={busy} className={styles.list} style={listHeight === null ? undefined : { maxHeight: listHeight }}

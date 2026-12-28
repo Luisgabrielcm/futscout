@@ -15,6 +15,19 @@ test("league options are selected without a typing field while club options rema
   assert.match(league, /<button[^>]*role="combobox"[^>]*>Todas as ligas/)
   assert.doesNotMatch(league, /<input role="combobox"/)
   assert.match(club, /<input role="combobox"[^>]*aria-autocomplete="list"/)
+  assert.match(league, /<button[^>]*disabled=""[^>]*role="combobox"/)
+  assert.match(club, /<input role="combobox"[^>]*disabled=""/)
+})
+
+test("JS-only mobile filters wait for hydration without disabling the native player search", () => {
+  const Search = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>(
+    "app/components/PlayersSearch.tsx", { "next/navigation": { useRouter: () => ({ push() {} }) } }).default
+  for (const locale of ['pt', 'en'] as const) {
+    const html = renderToStaticMarkup(createElement(Search, { locale, playerCount: 0 }))
+    assert.match(html, /<button[^>]*catalogMobileFilters[^>]*disabled=""/)
+    assert.doesNotMatch(html.match(/<input[^>]*id="player-search"[^>]*>/)![0], /disabled/)
+    assert.doesNotMatch(html.match(/<button[^>]*type="submit"[^>]*>/)![0], /disabled/)
+  }
 })
 
 test("every player table heading links to a validated descending catalogue sort", () => {
