@@ -121,7 +121,9 @@ test('club table profile links retain the same club return filter as cards',()=>
     './ClubExperience':{SquadList:()=>null},
   })
   for(const context of ['GAME','REAL'] as const){
-    const player={...mapDatabasePlayer(catalogPlayer()),transferContext:context}
+    // Navigation needs the public DTO shape, not private native attributes.
+    // REAL mapping avoids loading the native snapshot; both link contexts are tested below.
+    const player={...mapDatabasePlayer(catalogPlayer(),'REAL'),transferContext:context}
     const html=renderToStaticMarkup(createElement(Squad,{players:[player],locale:'en',roles:{starters:[],substitutes:[]},applied:{membershipContext:context},catalog:`membershipContext=${context}&currentClub=verified-club`,path:'/en/clubes/test'}))
     assert.match(html,/currentClub%3Dverified-club/)
     assert(html.includes(`membershipContext%3D${context}`))
