@@ -83,7 +83,10 @@ async function readAuthenticatedSelections(ids: readonly (string | null)[] | und
     entries??=await readHeaders(configuredIds.filter(id=>!requested||requested.has(id)))
     cacheKey = `${authenticatedHash}:${asOf}`
     indexEntries = new Map(entries.map(e => [e.eaId, e]))
-    cached = indexBodies.get(db)?.get(cacheKey!)
+    // Keep this read's hits stable while another bounded request may evict
+    // entries from the shared cache during the payload query below.
+    const sharedBodies = indexBodies.get(db)?.get(cacheKey!)
+    cached = sharedBodies && new Map([...sharedBodies].filter(([id]) => !requested || requested.has(id)))
   }
   // A root hash authenticates the whole ordered set, even for a single-profile request.
   const queryIds = config.source === "DATABASE" ? configuredIds : configuredIds.filter(id => !requested || requested.has(id))
