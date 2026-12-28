@@ -4742,6 +4742,9 @@ a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset
 
 /* Shared interaction: keep every control's resting colors on hover. */
 body :is(a[href], button:not(:disabled), summary, [role="button"], [role="link"], [role="option"]):not([aria-disabled="true"]) { cursor: pointer; }
+body :is(select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)) { cursor: pointer; }
+body :is(select, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.playerSearchForm :is(input:not([type="hidden"]), select, button[role="combobox"]) { min-height: 44px; }
 :is(.siteContent, .siteNav) :is(.uiButton, .playerActionButtons button, .playerActionButtons a, .catalogTable thead a, .catalogRowIdentity, .playerExperienceNav a, .playerSectionNav a, .clubTabs a, .siteNavLinks a) { min-height: 46px; }
 .siteContent .catalogTable { font-size: 14px; }
 .siteContent .playerActionButtons :is(button, a) { font-size: 14px; padding-inline: 14px; }
