@@ -58,7 +58,7 @@ test("Real cheaper candidates use displayed Real positions instead of hidden EA 
     'candidate-3': { position: 'ATA', secondaryPositions: ['ATA'] },
   })({ ...reference, secondaryPositions: ['PE'], baseOverall: 91 }, 'pt', 'REAL', 'cheaper')
   assert.deepEqual(result.map(row => row.id), ['candidate-3', 'candidate-6', 'candidate-2'])
-  assert(result.every(row => ['ATA', 'PE'].some(position => [row.position, ...row.secondaryPositions].includes(position))))
+  assert(result.every(row => (['ATA', 'PE'] as const).some(position => [row.position, ...row.secondaryPositions].includes(position))))
 })
 
 test("final cards are checked again and ordered by the values actually published", async () => {
