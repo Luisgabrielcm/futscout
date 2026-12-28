@@ -182,7 +182,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
         return <Link key={key} prefetch={false} href={query ? path + '?' + query : path} aria-label={(en ? 'Remove ' : 'Remover ') + label + ': ' + shown}>{label}: {shown} ×</Link>
       })}
     </div>
-    <div className="playersResultsSummary" role="status"><strong>{(total ?? playerCount).toLocaleString(en ? 'en-GB' : 'pt-BR')}</strong> {en ? 'players found' : 'jogadores encontrados'}</div>
+    <div className="playersResultsSummary" role="status"><strong>{(total ?? playerCount).toLocaleString(en ? 'en-GB' : 'pt-BR')}</strong> {t(locale, (total ?? playerCount) === 1 ? 'jogador encontrado' : 'jogadores encontrados')}</div>
     <SavedSearches locale={locale} query={playerCatalogQuery({ ...applied, membershipContext: context })} />
     {playerCount > 0 ? <>{children}</>
       : <p className="playersEmpty">{t(locale, "Nenhum jogador encontrado")}</p>}

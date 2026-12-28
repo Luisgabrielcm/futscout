@@ -169,6 +169,7 @@ test('position filter chips use the locale label while preserving the canonical 
   for (const locale of ['pt', 'en'] as const) {
     const html = renderToStaticMarkup(Search({ locale, playerCount: 1, applied: { position: 'ATA', membershipContext: 'REAL' } }))
     assert.match(html, locale === 'en' ? /Position: ST ×/ : /Posição: ATA ×/)
+    assert.match(html, locale === 'en' ? /<strong>1<\/strong> player found/ : /<strong>1<\/strong> jogador encontrado/)
     assert.match(html, /value="ATA" selected=""/)
     assert.match(html, new RegExp(`href="/${locale}/jogadores\\?membershipContext=REAL"`))
     if (locale === 'en') assert.doesNotMatch(html, /Position: ATA/)
