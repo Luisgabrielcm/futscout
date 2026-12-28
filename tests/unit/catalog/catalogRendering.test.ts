@@ -157,3 +157,20 @@ test("player search retains compact primary fields and groups supported advanced
   for (const field of ["minAge", "maxAge", "minOverall", "maxOverall", "minWeeklyWage", "fcIq", "playStyle"]) assert.ok(form.includes(`name="${field}"`))
   assert.doesNotMatch(form, /name="economicContext"/)
 })
+
+test('position filter chips use the locale label while preserving the canonical query code', () => {
+  const { default: Search } = loadCatalogModule<typeof import('../../../app/components/PlayersSearch')>(
+    'app/components/PlayersSearch.tsx', {
+      react: { ...React, useState: (initial: unknown) => [initial, () => {}], useTransition: () => [false, () => {}] },
+      'next/navigation': { useRouter: () => ({ push: () => {} }) },
+      '../../lib/playerCatalogParams': catalogParams,
+    },
+  )
+  for (const locale of ['pt', 'en'] as const) {
+    const html = renderToStaticMarkup(Search({ locale, playerCount: 1, applied: { position: 'ATA', membershipContext: 'REAL' } }))
+    assert.match(html, locale === 'en' ? /Position: ST ×/ : /Posição: ATA ×/)
+    assert.match(html, /value="ATA" selected=""/)
+    assert.match(html, new RegExp(`href="/${locale}/jogadores\\?membershipContext=REAL"`))
+    if (locale === 'en') assert.doesNotMatch(html, /Position: ATA/)
+  }
+})
