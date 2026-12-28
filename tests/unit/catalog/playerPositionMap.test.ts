@@ -24,7 +24,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal((html.match(/data-position-type="secondary"/g) ?? []).length, 1)
     assert.match(html, new RegExp(`data-position="${best}" data-position-type="secondary"`))
     for (const position of ["SA", "ME", "MD"]) {
-      assert.match(html, new RegExp(`data-position="${position}"[^>]*><span>[^<]+</span><strong>\\d+</strong>`))
+      assert.match(html, new RegExp(`data-position="${position}"[^>]*><span class="positionText" data-position-family="${position === 'SA' ? 'attack' : 'midfield'}">[^<]+</span><strong>\\d+</strong>`))
     }
     for (const label of locale === "pt" ? ["SA", "ME", "MD"] : ["CF", "LM", "RM"]) assert.ok(html.includes(`>${label}<`))
     assert.doesNotMatch(render([]), /data-position-type="secondary"|positionTypeLabel secondary/)

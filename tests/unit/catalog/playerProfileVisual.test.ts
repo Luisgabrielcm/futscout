@@ -81,7 +81,7 @@ test("header and map highlight only the highest-scoring registered secondary", (
     assert.equal((pitch.match(/data-position-type="secondary"/g) ?? []).length, 1)
     assert.match(pitch, /data-position="MEI" data-position-type="secondary"/)
     for (const position of ["SA", "ME", "MD"]) {
-      assert.match(pitch, new RegExp(`data-position="${position}"[^>]*><span>[^<]+</span><strong>\\d+</strong>`))
+      assert.match(pitch, new RegExp(`data-position="${position}"[^>]*><span class="positionText" data-position-family="${position === 'SA' ? 'attack' : 'midfield'}">[^<]+</span><strong>\\d+</strong>`))
     }
     const none = { ...player, secondaryPosition: undefined, secondaryPositions: [] }
     assert.doesNotMatch(renderToStaticMarkup(createElement(PositionMap, { locale, player: none })), /data-position-type="secondary"/)
@@ -125,7 +125,7 @@ test("Game displays nationality independently and leaves the unconfirmed nationa
     assert.match(teams, new RegExp('class="teamCompetitionValue">' + confederation + '<'))
     assert.match(teams, /<dt>Shirt<\/dt><dd>—<\/dd>/)
     assert.match(teams, /<h3>National team<\/h3>/)
-    assert.match(teams, /<dt>Position<\/dt><dd>CM<\/dd>/)
+    assert.match(teams, /<dt>Position<\/dt><dd><span class="positionText" data-position-family="midfield">CM<\/span><\/dd>/)
   }
 })
 
@@ -151,7 +151,8 @@ test("Game kit and position render independently from the exact roster and team"
         locale, player: { ...player, transferContexts: { game: context, real: null } },
       }))
       const fields = (html: string) => [...html.matchAll(/<dl class="gameTeamFields teamPairedFields">[\s\S]*?<\/dl>/g)]
-        .map(([group]) => [...group.matchAll(/<dd>([^<]+)<\/dd>/g)].map(value => value[1]))
+        .map(([group]) => [...group.matchAll(/<dd>(.*?)<\/dd>/g)].map(value => value[1].replace(/<[^>]+>/g, '')))
+      assert.match(markup(game), /class="positionText" data-position-family="(?:attack|midfield|defense|goalkeeper)"/)
       assert.deepEqual(fields(markup(game)), [["10", expected[i]], ["10", expected[i + 2]]])
       const otherClub = { ...club, eaId: "999" }
       const primary = i === 0 ? "MC" : "CM"
