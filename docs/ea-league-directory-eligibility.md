@@ -1,5 +1,7 @@
 # Elegibilidade da página de Ligas — candidato para revisão
 
+> Registro histórico da regra de 34 ligas. A revisão posterior de categorias de navegação está em [ea-league-catalog-groups.md](ea-league-catalog-groups.md); ela readmite os dois grupos sem afirmar ligas completas.
+
 Base pública conferida em 28/12/2026: `c138d66c1f460f8b20a61226d27c82fcf35cb11a`, deployment `dpl_F7YZZgbtDziuJ74MugAy6D5TvJQm`. Este documento registra a preparação e os controles locais; os recibos da release registram separadamente Preview e eventual publicação.
 
 ## Origem e regra compartilhada

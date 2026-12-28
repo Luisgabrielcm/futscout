@@ -44,7 +44,7 @@ async function execute(task: PublicCompilationTask) {
     if(!task.section||task.section==='clubs')await getClubs({membershipContext:task.context},{careerDirectory:true})
     if(!task.section||task.section==='leagues'){
       if (task.context === 'GAME') await getGameCareerLeagueCatalog({membershipContext:'GAME'},task.locale)
-      else await getLeagueCatalog({membershipContext:task.context})
+      else await getLeagueCatalog({membershipContext:task.context},task.locale)
     }
     for (const sort of ['overall-desc','potential-desc','value-desc','wage-desc','age-asc','name-asc'] as const)
       if(!task.section||task.section===sort)await getPlayers({membershipContext:task.context,sort},{locale:task.locale,publicSearch:true})
