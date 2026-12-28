@@ -15,7 +15,8 @@ const rows = [
 const price: Record<string, number> = { "candidate-1": 150, "candidate-2": 90, "candidate-3": 30,
   "candidate-4": 20, "candidate-5": 220, "candidate-6": 50 }
 
-function reader() {
+type Override = { position?: string; secondaryPositions?: string[]; baseOverall?: number; marketValue?: number }
+function reader(real: Record<string, Override> = {}, published: Record<string, Override> = {}) {
   const { getPlayerAlternatives } = loadCatalogModule<typeof import("../../../services/playerAlternatives.server")>(
     "services/playerAlternatives.server.ts", {
       "server-only": {},
@@ -26,9 +27,12 @@ function reader() {
       "../lib/fc27OfficialPlayStyleMasks.json": [],
       "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => ({ players: Object.fromEntries(rows.map(row => [row.playerId, row])) }) },
       "../lib/realEconomicGameFallback": { gameMarketReferenceEur: () => undefined },
-      "./playerService": { getPlayers: async (_params: unknown, scope: { playerIds: string[] }) => ({
+      "./playerService": { getPlayers: async (params: { membershipContext: string }, scope: { playerIds: string[]; skipEconomics?: boolean }) => ({
         players: [...scope.playerIds].reverse().map(id => ({ id, slug: id, name: id, position: rows.find(row => row.playerId === id)!.position,
-          age: 25, potential: rows.find(row => row.playerId === id)!.potential, marketValue: price[id] })) }) },
+          secondaryPositions: rows.find(row => row.playerId === id)!.positions,
+          baseOverall: rows.find(row => row.playerId === id)!.overall,
+          age: 25, potential: rows.find(row => row.playerId === id)!.potential, marketValue: price[id],
+          ...(params.membershipContext === 'REAL' ? real[id] : {}), ...(!scope.skipEconomics ? published[id] : {}) })) }) },
     })
   return getPlayerAlternatives
 }
@@ -46,4 +50,27 @@ test("cheaper alternatives require shared position and comparable OVR as well as
   const result = await reader()(reference, "pt", "GAME", "cheaper")
   assert.deepEqual(result.map(row => row.id), ["candidate-6", "candidate-2", "candidate-1"])
   assert(result.every(row => row.marketValue !== null && row.marketValue < reference.marketValue))
+})
+
+test("Real cheaper candidates use displayed Real positions instead of hidden EA positions", async () => {
+  const result = await reader({
+    'candidate-1': { position: 'ZAG', secondaryPositions: ['ZAG'] },
+    'candidate-3': { position: 'ATA', secondaryPositions: ['ATA'] },
+  })({ ...reference, secondaryPositions: ['PE'], baseOverall: 91 }, 'pt', 'REAL', 'cheaper')
+  assert.deepEqual(result.map(row => row.id), ['candidate-3', 'candidate-6', 'candidate-2'])
+  assert(result.every(row => ['ATA', 'PE'].some(position => [row.position, ...row.secondaryPositions].includes(position))))
+})
+
+test("final cards are checked again and ordered by the values actually published", async () => {
+  const result = await reader({}, {
+    'candidate-1': { marketValue: 250 },
+    'candidate-6': { marketValue: 180 },
+    'candidate-2': { marketValue: 100 },
+  })(reference, 'en', 'GAME', 'cheaper')
+  assert.deepEqual(result.map(row => [row.id, row.marketValue]), [['candidate-2', 100], ['candidate-6', 180]])
+})
+
+test("a final card with an incompatible displayed position is not returned", async () => {
+  const result = await reader({}, { 'candidate-6': { position: 'ZAG', secondaryPositions: ['ZAG'] } })(reference, 'en', 'REAL', 'cheaper')
+  assert.deepEqual(result.map(row => row.id), ['candidate-2', 'candidate-1'])
 })
