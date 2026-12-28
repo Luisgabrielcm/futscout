@@ -22,7 +22,8 @@ export function DirectoryNav({ locale = "pt", children }: LocaleProps & { childr
   </nav>
 }
 
-export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext }: { locale?: Locale;
+export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext, showSort = false }: { locale?: Locale;
+  showSort?: boolean
   sort?: string
   membershipContext?: "GAME" | "REAL"
   action: string; search?: string; league?: string
@@ -39,7 +40,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
         {leagues.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
       </select>
     </label>}
-    {leagues && <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort ?? "name-asc"}>
+    {(leagues || showSort) && <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort ?? "name-asc"}>
       {CLUB_SORTS.map(value => <option key={value} value={value}>{clubText(locale, value)}</option>)}
     </select></label>}
     <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
@@ -68,12 +69,14 @@ export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: 
 
 export function LeagueCard({ locale = "pt", league, membershipContext, href }: { locale?: Locale; membershipContext?: "GAME" | "REAL"; href?: string; league: {
   id?: string; name: string; slug: string; country: string; logoUrl?: string | null; asset?: AssetReference | null; _count: { clubs: number }
+  categoryLabel?: string
 } }) {
   const country = displayCountry(league.country)
   const countryHref = nationalityHref(locale, country, membershipContext)
   return <article className="directoryCard directoryLeagueCard">
     <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl} asset={league.asset} size="medium" />
     <h3><Link className="directoryLeagueLink" href={href ?? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} prefetch={false}>{league.name}</Link></h3>
+    {league.categoryLabel && <p>{league.categoryLabel}</p>}
     {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>
   </article>

@@ -60,7 +60,11 @@ function fixture(missing = false, emptyLeague = false) {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService, "./clubService": clubService,
     "./clubMembershipCatalog.server": membershipService,
-    "../lib/eaLeagueDirectory": { eaDirectoryLeagueIdentityWhere: () => ({ OR: [{ id: league.id, slug: league.slug }] }) },
+    "../lib/eaLeagueDirectory": {
+      eaDirectoryLeagueIdentityWhere: () => ({ OR: [{ id: league.id, slug: league.slug }] }),
+      eligibleEaDirectoryLeagues: () => [{ id: league.id, slug: league.slug, name: league.name, clubEaIds: ["fixture-team"] }],
+      eligibleEaDirectoryClubGroups: () => [],
+    },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   return { clubService, leagueService, playerService, clubs, leagues, players, clubLookups, leagueLookups, counts }
@@ -118,14 +122,13 @@ test("club roster keeps scope, pagination and the existing catalog attribute con
   assert.deepEqual(plain(f.counts[0]), { where: plain(f.players[0].where) })
 })
 
-test("league listing is paginated with stable order and club counts, without loading clubs", async () => {
+test("league listing loads only bounded identities before merging categories and paginating", async () => {
   const f = fixture()
-  const result = await f.leagueService.getLeagueCatalog({ page: 2 })
+  const result = await f.leagueService.getLeagueCatalog({ page: 1, membershipContext: "REAL" })
   assert.deepEqual(plain(result.leagues[0]), plain({ ...league, asset: null }))
-  assert.equal(result.totalPages, 2)
-  assert.equal(f.leagues[0].take, 24)
-  assert.equal(f.leagues[0].skip, 24)
-  assert.deepEqual(plain(f.leagues[0].orderBy), [{ name: "asc" }, { id: "asc" }])
+  assert.equal(result.totalPages, 1)
+  assert.equal(f.leagues[0].take, undefined)
+  assert.equal(f.leagues[0].skip, undefined)
   assert.deepEqual(plain(f.leagues[0].select?._count), { select: { clubs: { where: {id:{in:[club.id]}} } } })
   assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }] })
   assert.equal(f.leagues[0].select?.clubs, undefined)
@@ -135,8 +138,9 @@ test("league search is case insensitive and malformed page falls back", async ()
   const f = fixture()
   const result = await f.leagueService.getLeagueCatalog({ search: " Liga ", page: Infinity })
   assert.equal(result.page, 1)
-  assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }], name: { contains: "Liga", mode: "insensitive" } })
-  assert.deepEqual(plain(f.counts[0]), { where: plain(f.leagues[0].where) })
+  assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }] })
+  assert.equal(result.total, 1)
+  assert.equal(f.counts.length, 0)
 })
 
 test("league unique slug lookup returns null for missing league", async () => {

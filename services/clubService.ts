@@ -20,6 +20,7 @@ import { readCatalogueQuery } from "../lib/prismaReadOnly"
 import { getClubMembership, getClubMembershipIndex, getVisibleGameClubMembership, type ClubCatalogueContext } from "./clubMembershipCatalog.server"
 import { REST_OF_WORLD_SLUG, restOfWorldClubIds } from "../lib/restOfWorldGame"
 import { gameCareerClubIds, gameCareerLeagues, gameLeagueGroup } from "../lib/gameCareerClubDirectory"
+import { eaDirectoryClubGroup } from "../lib/eaLeagueDirectory"
 
 const clubSelect = {
   id: true, name: true, slug: true, imageUrl: true,
@@ -27,27 +28,33 @@ const clubSelect = {
 } satisfies Prisma.ClubSelect
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
-export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
-  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage}))
+export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, catalogGroup }: {
+  careerDirectory?: boolean; gameLeaguePage?: boolean; catalogGroup?: string
+} = {}) {
+  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage,...(catalogGroup ? {catalogGroup} : {})}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage,catalogGroup}))
 }
 
-function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false } = {}) {
+function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, catalogGroup }: {
+  careerDirectory?: boolean; gameLeaguePage?: boolean; catalogGroup?: string
+} = {}) {
   const params=parseDirectoryParams(input)
-  return pendingClubPages(JSON.stringify([params,careerDirectory,gameLeaguePage]),()=>readCatalogueQuery(() => readClubs(params, careerDirectory, gameLeaguePage)))
+  return pendingClubPages(JSON.stringify([params,careerDirectory,gameLeaguePage,catalogGroup]),()=>readCatalogueQuery(() => readClubs(params, careerDirectory, gameLeaguePage, catalogGroup)))
 }
 
-async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLeaguePage: boolean) {
+async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLeaguePage: boolean, catalogGroup?: string) {
   const { search, league, page, pageSize, sort, membershipContext = "GAME" } = parseDirectoryParams(input)
   const restOfWorld = league === REST_OF_WORLD_SLUG
-  const nativeDirectory = careerDirectory && membershipContext === "GAME"
-  const snapshot = membershipContext === "GAME" && (nativeDirectory || restOfWorld || gameLeaguePage) ? selectedEaCatalog() : null
-  const leagueGroup = gameLeaguePage && league ? gameLeagueGroup(snapshot, league) : null
-  const group = leagueGroup?.clubEaIds ?? (nativeDirectory ? gameCareerClubIds(snapshot, league) : restOfWorldClubIds(snapshot))
+  const nativeDirectory = !catalogGroup && careerDirectory && membershipContext === "GAME"
+  const snapshot = (catalogGroup || membershipContext === "GAME" && (nativeDirectory || restOfWorld || gameLeaguePage)) ? selectedEaCatalog() : null
+  const navigationGroup = catalogGroup ? eaDirectoryClubGroup(snapshot, catalogGroup) : null
+  if (catalogGroup && !navigationGroup) return { clubs: [], ...directoryPagination(0, page) }
+  const leagueGroup = !catalogGroup && gameLeaguePage && league ? gameLeagueGroup(snapshot, league) : null
+  const group = navigationGroup?.clubEaIds ?? leagueGroup?.clubEaIds ?? (nativeDirectory ? gameCareerClubIds(snapshot, league) : restOfWorldClubIds(snapshot))
   if ((nativeDirectory || restOfWorld) && !group?.length) return { clubs: [], ...directoryPagination(0, page) }
   const nativeLeaguesByClub = new Map(gameCareerLeagues(snapshot).flatMap(({ clubEaIds, id, name, slug }) =>
     clubEaIds.map(clubEaId => [clubEaId, { id, name, slug }] as const)))
   const restOfWorldIds = new Set(restOfWorldClubIds(snapshot))
-  const directoryMembers = group && snapshot ? null : await getClubMembershipIndex(membershipContext)
+  const directoryMembers = group && snapshot && membershipContext === "GAME" ? null : await getClubMembershipIndex(membershipContext)
   const identitySelect = { id: true, name: true, externalId: true, apiFootballId: true, leagueId: true } satisfies Prisma.ClubSelect
   const [placeholder, target] = group ? [null, null] : await Promise.all([
     prisma.club.findUnique({ where: { slug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug }, select: identitySelect }),
