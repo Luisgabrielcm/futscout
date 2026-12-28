@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import * as React from "react"
 import { createElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
@@ -12,6 +13,81 @@ const link = ({ children, ...props }: { children?: ReactNode; href: string; pref
   const attributes = { ...props }
   delete attributes.prefetch
   return createElement("a", attributes, children)
+}
+
+function toolbarHarness(locale: "pt" | "en", selected?: string) {
+  const data = new Map<string,string>()
+  const storage = { getItem:(key:string)=>data.get(key)??null, setItem:(key:string,value:string)=>{data.set(key,value)} }
+  const workspace = createScoutWorkspace(()=>storage)
+  workspace.saveList("targets","Atacantes")
+  workspace.toggleListPlayer("targets","erling-haaland")
+  workspace.saveList("other","Outra lista")
+  workspace.toggleListPlayer("other","erling-haaland")
+  const favorites = createPlayerSelectionStore(()=>storage,FAVORITES_KEY,FAVORITES_LIMIT)
+  favorites.toggle("erling-haaland")
+  const comparison = createPlayerSelectionStore(()=>storage,COMPARISON_KEY,2)
+  comparison.toggle("erling-haaland")
+  const states: unknown[] = [], routes:string[] = []
+  let cursor=0
+  const {default:View}=loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx",{
+    "next/link":link,"./FavoritesView.module.css":{},
+    react:{useEffect:()=>{},useRef:()=>({current:null}),useState:(initial:unknown)=>{
+      const index=cursor++;if(!(index in states))states[index]=initial
+      return [states[index],(value:unknown)=>{states[index]=value}]
+    }},
+    "next/navigation":{useRouter:()=>({push:(url:string)=>routes.push(url),replace:(url:string)=>routes.push(url)})},
+    "./usePlayerSelections":{usePlayerSelections:()=>({slugs:["erling-haaland"],ready:true,toggle:favorites.toggle})},
+    "./useScoutWorkspace":{scoutWorkspace:workspace,useFavoriteLists:()=>JSON.parse(workspace.listsSnapshot())},
+  },{crypto:{randomUUID:()=>"new-list"},FormData:class {constructor(private target:{name:string}){}get(){return this.target.name}}})
+  function nodes(){cursor=0;const tree=View({locale,requested:["erling-haaland"],availableSlugs:["erling-haaland"],listId:selected});const result:React.ReactElement<Record<string,unknown>>[]=[]
+    function walk(value:ReactNode){if(Array.isArray(value))value.forEach(walk);else if(React.isValidElement<Record<string,unknown>>(value)){result.push(value);walk(value.props.children as ReactNode)}}
+    walk(tree);return result
+  }
+  function find(predicate:(node:React.ReactElement<Record<string,unknown>>)=>boolean){const node=nodes().find(predicate);assert(node);return node.props}
+  const click=(label:string)=>{(find(n=>n.type==="button"&&n.props.children===label).onClick as ()=>void)()}
+  const submit=(name:string)=>{(find(n=>n.type==="form").onSubmit as (e:unknown)=>void)({preventDefault(){},currentTarget:{name}})}
+  const options=()=>{(find(n=>n.props["aria-label"]===t(locale,"favoritesListOptions")&&n.type==="button").onClick as ()=>void)()}
+  return {data,workspace,nodes,find,click,submit,options,routes,favorites,comparison}
+}
+
+for(const locale of ["pt","en"] as const){
+  test(`${locale}: compact toolbar creates and renames only on submit; cancel preserves every store`,()=>{
+    const h=toolbarHarness(locale,"targets"),before=[...h.data]
+    assert(!h.nodes().some(n=>n.type==="form"))
+    h.click(t(locale,"favoritesNewList"));assert(h.nodes().some(n=>n.type==="form"))
+    h.click(t(locale,"favoritesCancel"));assert.deepEqual([...h.data],before)
+    h.click(t(locale,"favoritesNewList"));h.submit("Nova lista")
+    assert.equal(JSON.parse(h.workspace.listsSnapshot()).find((x:{id:string})=>x.id==="new-list").name,"Nova lista")
+    assert.equal(new URL(h.routes.at(-1)!,"https://test.invalid").searchParams.get("context"),"GAME")
+    h.options();h.click(t(locale,"favoritesRenameList"));h.submit("Atacantes de profundidade")
+    assert.equal(JSON.parse(h.workspace.listsSnapshot()).find((x:{id:string})=>x.id==="targets").name,"Atacantes de profundidade")
+    assert.deepEqual(h.favorites.getSnapshot(),JSON.stringify(["erling-haaland"]))
+  })
+  test(`${locale}: delete requires explicit confirmation, names the list and preserves favorites, comparison and other lists`,()=>{
+    const h=toolbarHarness(locale,"targets"),before=[...h.data]
+    h.options();h.click(t(locale,"favoritesDeleteList"))
+    assert(h.nodes().some(n=>n.props.children===t(locale,"favoritesDeleteConfirm",{name:"Atacantes"})))
+    assert(h.nodes().some(n=>n.props.children===t(locale,"favoritesDeleteEffect")))
+    assert.deepEqual([...h.data],before)
+    h.click(t(locale,"favoritesCancel"));assert.deepEqual([...h.data],before)
+    h.options();h.click(t(locale,"favoritesDeleteList"));h.click(t(locale,"favoritesDeleteList"))
+    const lists=JSON.parse(h.workspace.listsSnapshot())
+    assert.equal(lists.length,1);assert.equal(lists[0].id,"other");assert.deepEqual(lists[0].players,["erling-haaland"])
+    assert.equal(h.data.get(FAVORITES_KEY),before.find(([key])=>key===FAVORITES_KEY)?.[1])
+    assert.equal(h.data.get(COMPARISON_KEY),before.find(([key])=>key===COMPARISON_KEY)?.[1])
+    assert.equal(new URL(h.routes.at(-1)!,"https://test.invalid").searchParams.has("list"),false)
+  })
+  test(`${locale}: default list is protected and every list is selectable without truncating its stored name`,()=>{
+    const h=toolbarHarness(locale)
+    const long="Atacantes de profundidade e jogadores para a próxima temporada"
+    h.workspace.saveList("long",long)
+    assert.equal(h.find(n=>n.props["aria-label"]===t(locale,"favoritesListOptions")).disabled,true)
+    assert(h.nodes().some(n=>n.type==="option"&&Array.isArray(n.props.children)&&n.props.children[0]===long))
+    assert(!h.nodes().some(n=>n.type==="form"||n.props.role==="menu"))
+    const select=h.find(n=>n.type==="select")
+    ;(select.onChange as (e:unknown)=>void)({target:{value:"other"}})
+    assert.equal(new URL(h.routes.at(-1)!,"https://test.invalid").searchParams.get("list"),"other")
+  })
 }
 
 test("favorites navigation keeps Game filters and never relabels Real filters as Game", () => {
@@ -76,19 +152,21 @@ for (const locale of ["pt", "en"] as const) {
     const slugs = populated ? ["erling-haaland"] : []
     const { default: View } = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
       "next/link": link,
-      react: { useEffect: () => {} },
+      react: { ...React, useEffect: () => {} },
+      "./FavoritesView.module.css": {},
       "next/navigation": { useRouter: () => ({ replace: () => {}, push: () => {} }) },
       "./usePlayerSelections": { usePlayerSelections: () => ({ slugs, ready: true, toggle: favorites.toggle }) },
       "./useScoutWorkspace": { scoutWorkspace: workspace, useFavoriteLists: () => JSON.parse(workspace.listsSnapshot()) },
     })
-    const html = renderToStaticMarkup(View({ locale, context: "REAL", requested: slugs, availableSlugs: slugs, listId: "targets", catalog: "membershipContext=REAL", children: populated ? createElement("a", { href: `/${locale}/comparar?context=GAME` }, "Comparar") : null }))
-    assert.match(html, /EA FC 27/)
+    const html = renderToStaticMarkup(createElement(View,{ locale, context: "REAL", requested: slugs, availableSlugs: slugs, listId: "targets", catalog: "membershipContext=REAL", children: populated ? createElement("a", { href: `/${locale}/comparar?context=GAME` }, "Comparar") : null }))
+    assert.doesNotMatch(html, />EA FC 27</)
     assert.doesNotMatch(html, />Vida real<|>Real life</)
-    assert(html.includes(populated ? "erling-haaland" : locale === "pt" ? "Lista vazia" : "Empty list"))
-    assert(html.includes(locale === "pt" ? "Gerenciar listas" : "Manage lists"))
-    const destinations = [...html.matchAll(/href="([^"]*favoritos[^"]*)"/g)].map(x => new URL(x[1].replaceAll("&amp;", "&"), "https://example.invalid"))
-    assert(destinations.length >= 2)
-    assert(destinations.every(url => url.searchParams.get("context") === "GAME" && !url.searchParams.has("catalog")))
+    assert(html.includes(populated ? `1/${FAVORITES_LIMIT}` : t(locale,"favoritesEmptyList").replaceAll("'","&#x27;")))
+    assert(html.includes(t(locale,"favoritesNewList")))
+    assert(html.includes(t(locale,"favoritesListOptions")))
+    assert.match(html, /<select[^>]*id="favorite-list-select"/)
+    assert.match(html, /<option value="targets" selected="">Alvos \(\d\)<\/option>/)
+    assert.doesNotMatch(html, /<form|<details|Gerenciar listas|Manage lists/)
     assert.deepEqual([...data], before, "render must not migrate or rewrite favorites, Real resume entries, lists or comparison")
   })
 }
