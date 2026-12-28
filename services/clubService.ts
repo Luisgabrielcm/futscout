@@ -47,7 +47,7 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
   // of licensed players. Career import deliberately retains its narrower scope.
   const snapshot = selectedEaCatalog()
   const leagueGroup = gameLeaguePage && league ? gameLeagueGroup(snapshot, league) : null
-  const group = publicDirectory ? publicClubsInLeague(snapshot,membershipContext === 'GAME' ? league : undefined) : leagueGroup?.clubEaIds ?? (nativeDirectory ? gameCareerClubIds(snapshot, league) : restOfWorld ? restOfWorldClubIds(snapshot) : null)
+  const group = publicDirectory ? publicClubsInLeague(snapshot,membershipContext === 'GAME' ? league : undefined) : leagueGroup?.clubEaIds ?? (nativeDirectory ? gameCareerClubIds(snapshot, league) : restOfWorld ? restOfWorldClubIds(membershipContext === 'GAME' ? snapshot : null) : null)
   if ((publicDirectory || nativeDirectory || restOfWorld) && !group?.length) return { clubs: [], ...directoryPagination(0, page) }
   const nativeLeaguesByClub = new Map((publicDirectory ? gamePublicClubGroups(snapshot) : gameCareerLeagues(snapshot)).flatMap(({ clubEaIds, id, name, slug }) =>
     clubEaIds.map(clubEaId => [clubEaId, { id, name, slug }] as const)))

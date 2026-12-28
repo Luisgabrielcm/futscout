@@ -6,6 +6,7 @@ import * as directory from "../../../lib/directoryCatalogParams"
 import * as clubRating from "../../../lib/clubRating"
 import * as restOfWorld from "../../../lib/restOfWorldGame"
 import * as careerDirectory from "../../../lib/gameCareerClubDirectory"
+import {gamePublicClubGroups} from '../../../lib/gamePublicClubDirectory'
 import { eaLeagueDirectoryEvidence } from "../../../lib/eaLeagueDirectory"
 import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
 import { resolveAssetSource, type AssetReference } from "../../../lib/assetPipeline"
@@ -76,13 +77,15 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
   assert.equal(championship.league, undefined)
 })
 
-test("Clubes renders only the career leagues and Rest of World in Game, in both languages", async () => {
+test("Clubes includes every proven Game club group and keeps Real league options separate in both languages", async () => {
   const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/clubes/page")>(
     "app/[locale]/clubes/page.tsx", {
       "../../../services/clubService": { getClubs: async (input: {league?: string}) => input.league === restOfWorld.REST_OF_WORLD_SLUG
         ? { clubs: [{ id: "paok", isRestOfWorld: true }], total: 1 }
         : { clubs: [], total: 0 } },
       "../../../services/playerService": { getLeagues: async () => [{ id: "real", slug: "liga-futve", name: "Liga FUTVE" }] },
+      '../../../services/clubCountryRead.server':{getPublicClubCountries:async()=>[{id:'eligible',country:null,league:{id:'real',slug:'liga-futve',name:'Liga FUTVE'}}]},
+      '../../components/ClubDirectoryList':{__esModule:true,default:()=>null},
       "../../../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
       "../../../lib/restOfWorldGame": restOfWorld,
       "../../../lib/gameCareerClubDirectory": careerDirectory,
@@ -103,9 +106,10 @@ test("Clubes renders only the career leagues and Rest of World in Game, in both 
   for (const locale of ["pt", "en"] as const) {
     const params = Promise.resolve({ locale })
     const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ league: "liga-futve" }) }))
-    assert.equal([...game.matchAll(/<option /g)].length, 35)
+    assert.equal([...game.matchAll(/<option /g)].length, gamePublicClubGroups(snapshot).length)
     assert(game.includes(restOfWorld.restOfWorldName(locale)))
     assert(game.includes("Premier League"))
+    assert(game.includes('CONMEBOL Libertadores'));assert(game.includes('CONMEBOL Sudamericana'))
     assert(!game.includes("liga-futve"))
     assert(!game.includes("76-4477b0aff195.png"))
     const group = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ league: restOfWorld.REST_OF_WORLD_SLUG }) }))

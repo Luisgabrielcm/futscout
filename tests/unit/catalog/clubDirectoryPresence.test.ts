@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {createElement} from 'react'
+import {createElement,cache} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {gamePublicClubIds,gamePublicClubGroups,publicClubsInLeague} from '../../../lib/gamePublicClubDirectory'
 import {gameCareerClubIds} from '../../../lib/gameCareerClubDirectory'
@@ -97,7 +97,7 @@ test('country filters survive paging and locale URLs without changing the contex
 test('club country options use one bounded metadata read and one evidence batch, without inferring league country',async()=>{
   let metadata=0,evidence=0
   const {getPublicClubCountries}=loadCatalogModule<typeof import('../../../services/clubCountryRead.server')>('services/clubCountryRead.server.ts',{
-    'server-only':{},'../lib/prisma':{prisma:{club:{findMany:async()=>{metadata++;return [1,2,3].map(id=>({id:String(id),externalId:String(id),apiFootballId:id,league:{id:'l',slug:'test',name:'Test'}}))}},$queryRaw:async()=>{evidence++;return []}}},
+    'server-only':{},react:{cache},'../lib/prisma':{prisma:{club:{findMany:async()=>{metadata++;return [1,2,3].map(id=>({id:String(id),externalId:String(id),apiFootballId:id,league:{id:'l',slug:'test',name:'Test'}}))}},$queryRaw:async()=>{evidence++;return []}}},
   })
   const rows=await getPublicClubCountries()
   assert.equal(metadata,1);assert.equal(evidence,1);assert.equal(rows.length,3)

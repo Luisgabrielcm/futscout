@@ -1,11 +1,13 @@
 import presence from './fc27PublicClubs1202.json'
-import lineupSource from './fc27ClubLineups.json'
+import {eaLeagueDirectoryEvidence} from './eaLeagueDirectory'
 import competitions from './fc27NativeCompetitionVisuals.json'
 import { gameCareerLeagues, gameBrazilianClubGroup } from './gameCareerClubDirectory'
 import { REST_OF_WORLD_SLUG } from './restOfWorldGame'
 
-type Scope = { edition: string; version: string; sourceSha256?:string } | null
-const scope = (selection: Scope) => !selection || selection.edition === presence.edition && selection.version === presence.version && (!selection.sourceSha256 || selection.sourceSha256 === lineupSource.sourceSha256)
+type Scope = { edition: string; version: string; sourceSha256?:string; snapshotId?:string } | null
+const scope = (selection: Scope) => !selection || selection.edition === presence.edition && selection.version === presence.version &&
+  (!selection.sourceSha256 || selection.sourceSha256 === eaLeagueDirectoryEvidence.sourceSha256) &&
+  (!selection.snapshotId || selection.snapshotId === eaLeagueDirectoryEvidence.snapshotId)
 const current = { edition: presence.edition, version: presence.version }
 
 /** Exact male-club presence, independent of player licensing and current roster size.

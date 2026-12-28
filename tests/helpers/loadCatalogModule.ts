@@ -166,7 +166,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if(name.endsWith('/clubCountryIdentity'))return clubCountryIdentity
     if(name.endsWith('/ClubDirectory.module.css'))return {directory:'clubDirectory',profile:'clubProfile'}
     if(name==='./ClubStars.module.css')return {stars:'clubStars',icons:'starIcons',star:'star',number:'starNumber'}
-    if(name==='./clubCountryRead.server'&&allowed['../lib/prisma'])return loadCatalogModule('services/clubCountryRead.server.ts',{'server-only':{},'../lib/prisma':allowed['../lib/prisma'],'../app/generated/prisma/client':{Prisma}})
+    if(name==='./clubCountryRead.server'&&allowed['../lib/prisma'])return loadCatalogModule('services/clubCountryRead.server.ts',{'server-only':{},react:React,'../lib/prisma':allowed['../lib/prisma'],'../app/generated/prisma/client':{Prisma}})
     if (name.endsWith('/playerSearchOptions.server')) {
       const dependency = Object.entries(allowed).find(([path])=>path.endsWith('/playerService'))?.[1] ?? {}
       return loadCatalogModule('services/playerSearchOptions.server.ts', {'server-only':{},'./playerService':dependency})
