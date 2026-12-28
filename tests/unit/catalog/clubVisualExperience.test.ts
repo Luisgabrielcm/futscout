@@ -70,7 +70,7 @@ for (const locale of ["pt", "en"] as const) {
     const html = renderToStaticMarkup(createElement(clubComponents.ClubPitch, { locale, players, squadHref: `/${locale}/clubes/fixture?tab=squad` }))
     assert.match(html, /class="pitchMarkings" aria-hidden="true"/)
     assert.match(html, /class="squadPositionGroups"/)
-    assert.match(html, /class="clubPitchPosition"/)
+    assert.match(html, /class="clubPitchPosition positionText" data-position-family="(?:attack|midfield|defense|goalkeeper)"/)
     assert.doesNotMatch(html, /class="pitchPosition"/)
     assert.match(html, locale === "pt" ? /Escalação FutScout/ : /FutScout XI/)
     assert.doesNotMatch(html, /Não representa escalação oficial|not an official lineup/)

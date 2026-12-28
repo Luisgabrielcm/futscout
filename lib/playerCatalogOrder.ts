@@ -9,6 +9,14 @@ function getOrderBy(
       throw Error('FC27_ECONOMIC_REQUIRES_CONTEXT_PROJECTION')
     case "position-asc":
       return [{ position: "asc" }, { officialOverall: "desc" }, { name: "asc" }]
+    case "position-desc":
+      return [{ position: "desc" }, { officialOverall: "desc" }, { name: "asc" }]
+    case "nationality-asc": case "nationality-desc":
+      return [{ nationality: sort.endsWith("-asc") ? "asc" : "desc" }, { officialOverall: "desc" }, { name: "asc" }]
+    case "club-asc": case "club-desc":
+      return [{ club: { name: sort.endsWith("-asc") ? "asc" : "desc" } }, { officialOverall: "desc" }, { name: "asc" }]
+    case "league-asc": case "league-desc":
+      return [{ club: { league: { name: sort.endsWith("-asc") ? "asc" : "desc" } } }, { officialOverall: "desc" }, { name: "asc" }]
     /* ======================================
        OVERALL MENOR → MAIOR
     ====================================== */

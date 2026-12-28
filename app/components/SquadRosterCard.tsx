@@ -55,7 +55,7 @@ export default function SquadRosterCard({player, slug, locale, context="GAME", c
     <div className="squadCandidateIdentity">
       <button type="button" className="squadCandidateSelect" disabled={disabled} aria-pressed={selected} aria-label={(en?'Select ':'Selecionar ')+player.name} onClick={inspect}>
         <PlayerImage locale={locale} src={player.image} alt={player.name} width={44} height={44} className="squadPortrait" fallbackClassName="squadPortrait" />
-        <span><strong>{player.name}</strong><small>{(selected?positions:positions.slice(0,1)).map(position=>displayPosition(position,locale)).join(' · ')} · OVR {player.baseOverall}</small>{selected && <small>{en ? "✓ Selected" : "✓ Selecionado"}</small>}</span>
+        <span><strong>{player.name}</strong><small>{(selected?positions:positions.slice(0,1)).map(position=><span key={position} className="positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position,locale)} </span>)} · OVR {player.baseOverall}</small>{selected && <small>{en ? "✓ Selected" : "✓ Selecionado"}</small>}</span>
       </button>
       {selected && <SquadRoleBadge player={player} position={targetPosition ?? player.position} code={code} locale={locale} />}
     </div>
@@ -72,7 +72,7 @@ export default function SquadRosterCard({player, slug, locale, context="GAME", c
         ? <strong className="squadPosition" data-position-family={profilePositionFamily(position)} key={position} title={en ? "Primary position" : "Posição principal"}>{displayPosition(position,locale)}</strong>
         : <span className="squadPosition" data-position-family={profilePositionFamily(position)} key={position}>{displayPosition(position,locale)}</span>)}</div>
       {player && <ReserveRoles player={player} locale={locale} context={context} />}
-      {planned && <p className={styles.planned}><span>{en ? "Planned role" : "Função no planejamento"}</span><strong>{displayPosition(planned.position,locale)} · {en ? englishFcIqRole(planned.name,planned.position) : planned.name}</strong></p>}
+      {planned && <p className={styles.planned}><span>{en ? "Planned role" : "Função no planejamento"}</span><strong><span className="positionText" data-position-family={profilePositionFamily(planned.position)}>{displayPosition(planned.position,locale)}</span> · {en ? englishFcIqRole(planned.name,planned.position) : planned.name}</strong></p>}
       {player && loading && <small role="status">{en ? "Updating player…" : "Atualizando jogador…"}</small>}
       {selected && !choosing && <button type="button" className="squadEditPlayer" onClick={edit}>{en?'Edit':'Editar'}</button>}
     </div>

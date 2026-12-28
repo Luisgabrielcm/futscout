@@ -6,7 +6,7 @@ import { footballConfederation } from "../../lib/footballConfederations"
 import { getCountryFlag } from "../../lib/countryFlags"
 import CountryFlag from "./CountryFlag"
 
-export type TeamField = { value: ReactNode; source?: string }
+export type TeamField = { value: ReactNode; source?: string; positionFamily?: string }
 type NationalTeam = {
   id: string
   name: string
@@ -27,7 +27,7 @@ export function TeamFields({ locale, shirt, position }: { locale: Locale; shirt?
     {([[locale === "pt" ? "Camisa" : "Shirt", shirt], [locale === "pt" ? "Posição" : "Position", position]] as const).map(([label, field]) =>
       <div key={label}>
         <dt>{label}</dt>
-        <dd>{field?.value ?? "—"}</dd>
+        <dd>{field?.positionFamily ? <span className="positionText" data-position-family={field.positionFamily}>{field.value}</span> : field?.value ?? "—"}</dd>
       </div>)}
   </dl>
 }

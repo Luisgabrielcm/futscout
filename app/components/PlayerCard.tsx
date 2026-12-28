@@ -1,6 +1,7 @@
 import { t, type Locale } from "../../lib/i18n"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import CountryFlag from "./CountryFlag"
 import { playerCardEconomics } from "../../lib/playerCardEconomics"
 import { visualText } from "../../lib/i18n/visualRevision"
@@ -161,9 +162,9 @@ export default function PlayerCard({ locale = "pt",
               const className = `playerPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`
               const title = t(locale, index === 0 ? "Posição principal" : "Posição secundária")
               const label = displayPosition(value, locale)
-              return position ? <Link key={value} className={className} title={title}
+              return position ? <Link key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}
                 href={relatedPlayersHref(locale, { position, ...context })} prefetch={false}>{label}</Link>
-                : <span key={value} className={className} title={title}>{label}</span>
+                : <span key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}>{label}</span>
             })}
           </div>
 

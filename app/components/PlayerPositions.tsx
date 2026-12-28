@@ -1,6 +1,6 @@
 import { t, type Locale } from "../../lib/i18n"
 import { getBestProfileSecondary, getProfilePositionScore } from "../../lib/playerProfilePositions"
-import { profileScoreTier } from "../../lib/profileRating"
+import { profilePositionFamily, profileScoreTier } from "../../lib/profileRating"
 import { displayPosition } from "../../lib/i18n/presentation"
 
 import type { Player, PlayerPosition } from "../../types/player"
@@ -56,7 +56,7 @@ export default function PlayerPositions({ locale = "pt",
             return <div key={position} data-position={position} data-position-type={type}
               title={type === "alternative" ? undefined : t(locale, type === "primary" ? "Principal" : "Secundária")}
               className={`pitchPosition ${slot} ${profileScoreTier(score)} ${type}PitchPosition`}>
-              <span>{displayPosition(position, locale)}</span>
+              <span className="positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position, locale)}</span>
               <strong>{score}</strong>
               {type !== "alternative" && <small className="pitchPositionMarker" aria-hidden="true">{type === "primary" ? "P" : "S"}</small>}
             </div>

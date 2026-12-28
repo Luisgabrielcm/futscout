@@ -18,7 +18,6 @@ import { publicClause, publicContractUntil, publicEconomicOverlay } from "../../
 import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
-import PlayerDiscovery from "../../../components/PlayerDiscovery"
 import PlayerAttributes from "../../../components/PlayerAttributes"
 import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttributes"
 import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
@@ -139,7 +138,6 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
     <Suspense fallback={null}><PlayerAlternatives locale={locale} reference={player} catalog={catalogContext} /></Suspense>
-    <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
   </main>
 }
 

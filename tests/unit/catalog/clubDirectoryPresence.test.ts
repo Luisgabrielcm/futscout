@@ -111,7 +111,7 @@ test('shared player table sorts within the club and preserves its context instea
   const {default:List}=loadCatalogModule<typeof import('../../../app/components/CatalogPlayerList')>('app/components/CatalogPlayerList.tsx',{'server-only':{}})
   const html=renderToStaticMarkup(createElement(List,{players:[],locale:'en',applied:{membershipContext:'REAL',sort:'overall-desc'},sortHref:sort=>`/en/clubes/test?tab=squad&membershipContext=REAL&sort=${sort}`}))
   assert.match(html,/\/en\/clubes\/test\?tab=squad&amp;membershipContext=REAL&amp;sort=overall-asc/)
-  assert.match(html,/sort=wage-desc/);assert.match(html,/sort=contract-asc/)
+  assert.match(html,/sort=wage-desc/);assert.match(html,/sort=contract-desc/)
   assert.doesNotMatch(html,/href="\/en\/jogadores/)
 })
 

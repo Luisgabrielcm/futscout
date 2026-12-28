@@ -2,6 +2,7 @@ import Link from "next/link"
 import { t, type Locale } from "../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../lib/i18n/clubExperience"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import { entityHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import { fc27ClubGameData } from "../../lib/fc27ClubGameData"
@@ -29,7 +30,7 @@ export function ClubRatingPanel({ locale, rating, eaTeamId }: { locale: Locale; 
 function PitchPortrait({ locale, player, position }: { locale: Locale; player: PitchPlayer; position: string }) {
   return <Link prefetch={false} href={entityHref(locale, "jogadores", player.slug)!} className="clubPitchPlayer" data-position={position}>
     <PlayerImage locale={locale} src={player.imageUrl ?? undefined} alt={player.name} className="pitchPortrait" fallbackClassName="pitchPortrait portraitFallback" />
-    <strong>{player.name}</strong><span className="clubPitchPosition">{displayPosition(position, locale)}</span>
+    <strong>{player.name}</strong><span className="clubPitchPosition positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position, locale)}</span>
     <span className="pitchOverall"><small>EA</small> {validPitchOverall(player.officialOverall) ? player.officialOverall : "—"}</span>
   </Link>
 }

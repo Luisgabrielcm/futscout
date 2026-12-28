@@ -4,7 +4,7 @@
 .ratings { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; margin: 8px 0; }
 .positions { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
 .positions > * { border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 13px; }
-.positions > strong { border-color: var(--green); color: var(--green); }
+.positions > strong { font-weight: 700; }
 .roles { min-width: 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .roles p { margin: 6px 0; color: var(--gray); }
 .roleList { list-style: none; margin: 0; padding: 0; }
