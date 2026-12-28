@@ -1,4 +1,4 @@
-import { t, localizedHref, localeTags, type Locale, type LocaleProps } from "../../lib/i18n"
+import { t, localizedHref, type Locale, type LocaleProps } from "../../lib/i18n"
 
 import Link from "next/link"
 import ClubBadge from "./ClubBadge"
@@ -13,6 +13,8 @@ import type { ClubRating } from "../../lib/clubRating"
 import LeagueLogo from "./LeagueLogo"
 import type { AssetReference } from "../../lib/assetPipeline"
 import type { ReactNode } from "react"
+import ClubStars from './ClubStars'
+import {fc27ClubGameData} from '../../lib/fc27ClubGameData'
 export { default as DirectoryPagination } from "./CatalogPagination"
 
 export function DirectoryNav({ locale = "pt", children }: LocaleProps & { children?: ReactNode } = {}) {
@@ -22,12 +24,13 @@ export function DirectoryNav({ locale = "pt", children }: LocaleProps & { childr
   </nav>
 }
 
-export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext, showSort = false }: { locale?: Locale;
+export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext, country, countries, showSort = false }: { locale?: Locale;
   showSort?: boolean
   sort?: string
   membershipContext?: "GAME" | "REAL"
   action: string; search?: string; league?: string
   leagues?: { id: string; name: string; slug: string }[]
+  country?: string; countries?: string[]
 }) {
   return <form action={action} method="get" className="directoryFilters">
     {membershipContext && <input type="hidden" name="membershipContext" value={membershipContext} />}
@@ -40,8 +43,9 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
         {leagues.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
       </select>
     </label>}
+    {countries && <label>{locale === 'pt' ? 'País do clube' : 'Club country'}<select name="country" defaultValue={country ?? ''}><option value="">{locale === 'pt' ? 'Todos os países' : 'All countries'}</option>{country&&!countries.includes(country)&&<option value={country}>{locale==='pt'?'País não encontrado':'Country not found'}</option>}{countries.map(value=><option key={value} value={value}>{displayNationality(value,locale)}</option>)}</select></label>}
     {(leagues || showSort) && <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort ?? "name-asc"}>
-      {CLUB_SORTS.map(value => <option key={value} value={value}>{clubText(locale, value)}</option>)}
+      {CLUB_SORTS.map(value => <option key={value} value={value}>{value==='best' ? (locale==='pt'?'Estrelas GAME ↓':'GAME stars ↓') : clubText(locale, value)}</option>)}
     </select></label>}
     <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
     <Link href={membershipContext ? `${action}?membershipContext=${membershipContext}` : action} className="uiButton uiButtonSecondary" prefetch={false}>{t(locale, "Limpar filtros")}</Link>
@@ -56,14 +60,14 @@ export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: 
   name: string; slug: string; imageUrl: string | null; asset?: AssetReference | null
   league: { id?: string; name: string; asset?: AssetReference | null }; _count: { players: number }
   rating?: ClubRating
+  externalId?: string | null
 } }) {
   return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} className="directoryCard" prefetch={false}>
     <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
     <h3>{club.name}</h3>
     <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></p>
     <span>{club._count.players} {t(locale, "jogadores cadastrados")}</span>
-    {club.rating && <p className="clubCardRating">{clubText(locale, "rating")}: <strong>{club.rating.overall?.toLocaleString(localeTags[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "—"}</strong>
-    </p>}
+    <div className="clubCardRating"><ClubStars locale={locale} value={fc27ClubGameData(club.externalId).stars}/></div>
   </Link>
 }
 

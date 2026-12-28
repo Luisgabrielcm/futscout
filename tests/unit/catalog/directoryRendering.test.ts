@@ -32,6 +32,8 @@ const components = loadCatalogModule<typeof import("../../../app/components/Dire
     "next/link": link, "./PlayerImage": Image, "./PlayerCard": Card, "../../lib/directoryCatalogParams": directory,
   },
 )
+const clubSquad=loadCatalogModule<typeof import('../../../app/components/ClubSquad')>('app/components/ClubSquad.tsx',{'./ClubExperience':clubComponents})
+const clubDirectoryList=loadCatalogModule<typeof import('../../../app/components/ClubDirectoryList')>('app/components/ClubDirectoryList.tsx',{})
 const competitionStyles = { __esModule: true, default: {} }
 const trophyComponents = loadCatalogModule("app/components/ClubTrophies.tsx", {
   "./ClubTrophies.module.css": competitionStyles,
@@ -98,6 +100,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
   const players = { ...pagination, players: filled ? [mapDatabasePlayer(catalogPlayer())] : [] }
   const clubService = {
     getClubOverviewRoster: async () => { record("overview", {}); return filled ? [{ ...catalogPlayer(), imageUrl: null }] : [] },
+    getClubRoster:async()=>{record('nativeRoster',{});return []},
     getClubRatings: async () => new Map([[club.id, { overall: null, goalkeeper: null, rated: 0, total: 1 }]]),
     getClubBySlug: async () => missing ? null : club,
     getClubs: async (input: unknown) => { record("clubs", input); return clubs },
@@ -116,7 +119,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "lib/directoryCatalogParams"]: directory,
     [prefix + "services/clubService"]: clubService,
     [prefix + "services/officialLineupService"]: { getLatestOfficialClubLineup: async () => null },
-    [prefix + "services/clubCountryRead.server"]: { getClubCountry: async () => { record("country", {}); return { country: null, reason: "COUNTRY_EVIDENCE_ABSENT", proofs: [] } } },
+    [prefix + "services/clubCountryRead.server"]: {getPublicClubCountries:async()=>[{id:club.id,country:null,league}], getClubCountry: async () => { record("country", {}); return { country: null, reason: "COUNTRY_EVIDENCE_ABSENT", proofs: [] } } },
     [prefix + "services/clubTrophyRead.server"]: { getClubTrophies: async () => { record("trophies", {}); return [] } },
     [prefix + "services/clubRealSeasonRead.server"]: { getClubRealCompetitions: async () => {
       record("competitions", {})
@@ -125,6 +128,8 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "services/leagueService"]: leagueService,
     [prefix + "services/playerService"]: { getLeagues: async () => [league], getPlayers: async (input: unknown) => { record("squad", input); return players } },
     "../../../components/ClubExperience": clubComponents,
+    '../../../components/ClubSquad':clubSquad,
+    '../../components/ClubDirectoryList':clubDirectoryList,
     "../../../components/ClubTrophies": trophyComponents,
     "../../../components/ClubMultiCompetition": multiCompetition,
     [detail ? "../../../components/DirectoryCatalog" : "../../components/DirectoryCatalog"]: components,
@@ -157,7 +162,8 @@ for (const kind of ["clubes", "ligas"] as const) {
   test(`${kind}: detail empty roster and metadata use only actual entity fields`, async () => {
     const f = pageFixture(kind, true)
     const html = renderToStaticMarkup(await f.page.default(f.props()))
-    assert.match(html, kind === "clubes" ? /Nenhum jogador encontrado/ : /Nenhum jogador com atributos disponíveis/)
+    assert.match(html, kind === "clubes" ? /XI completo indisponível/ : /Nenhum jogador com atributos disponíveis/)
+    if(kind==='clubes')assert.match(renderToStaticMarkup(await f.page.default(f.props({tab:'squad'}))),/Nenhum jogador encontrado/)
     if (kind === "ligas") assert.match(html, /Nenhum clube encontrado/)
     assert.doesNotMatch(html, /Não informado|apiFootballId|Estádio|Títulos/)
     const metadata = await f.page.generateMetadata(f.props())
@@ -170,7 +176,7 @@ for (const kind of ["clubes", "ligas"] as const) {
     const html = renderToStaticMarkup(await list.page.default(list.props()))
     assert.match(html, kind === "clubes" ? /href="\/pt\/clubes\/clube-teste\?membershipContext=GAME"/ : /href="\/pt\/ligas\/liga-teste\?membershipContext=GAME"/)
     const f = pageFixture(kind, true, false, true)
-    const detail = renderToStaticMarkup(await f.page.default(f.props()))
+    const detail = renderToStaticMarkup(await f.page.default(f.props(kind==='clubes'?{tab:'squad'}:{})))
     assert.match(detail, kind === "clubes" ? /href="\/pt\/jogadores\/fixture-player\?catalog=currentClub%3Dclub"/ : /href="\/pt\/jogadores\/fixture-player\?catalog=league%3Dliga-teste"/)
     assert.match(detail, kind === "clubes" ? /href="\/pt\/ligas\/liga-teste"/ : /href="\/pt\/clubes\/clube-teste"/)
   })
@@ -192,16 +198,17 @@ test("club fixtures read only competition data, and invalid tabs fall back safel
   const f = pageFixture("clubes", true)
   const html = renderToStaticMarkup(await f.page.default(f.props({ tab: "fixtures" })))
   assert.match(html, /Classificação e calendário Real ainda não publicados para esta edição/)
-  assert.deepEqual(f.calls.map(call => call.name), ["competitions"])
+  assert.deepEqual(f.calls.map(call => call.name), ["country","competitions"])
   await f.page.default(f.props({ tab: "invalid" }))
-  assert.deepEqual(f.calls.map(call => call.name), ["competitions", "overview", "country"])
+  assert.deepEqual(f.calls.map(call => call.name), ["country","competitions", "overview", "country",'nativeRoster'])
 })
 
 test("club squad preserves sorting/search/page and avoids unopened overview queries", async () => {
   const f = pageFixture("clubes", true, false, true)
   Object.assign(f.players, { page: 2, totalPages: 3 })
   const html = renderToStaticMarkup(await f.page.default(f.props({ tab: "squad", sort: "potential-desc", search: "Player", page: "2" })))
-  assert.equal(f.calls.length, 1)
+  assert.equal(f.calls.length, 3)
+  assert.deepEqual(f.calls.map(call=>call.name),['clubPlayers','country','nativeRoster'])
   assert.equal(f.calls[0].name, "clubPlayers")
   assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0].input)), { search: "Player", page: 2, sort: "potential-desc" })
   assert.match(html, /tab=squad&amp;search=Player&amp;page=3&amp;sort=potential-desc/)

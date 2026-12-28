@@ -5,10 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { competitionBundle } from "../../fixtures/clubCompetition"
 import { readFixtureSnapshot, readStandingsSnapshot } from "../../../lib/clubCompetitionSnapshot"
-import { standingZone } from "../../../lib/clubStandingZones"
+import { standingZone, standingZoneStage } from "../../../lib/clubStandingZones"
 const ui = loadCatalogModule<typeof import("../../../app/components/ClubRealCompetition")>("app/components/ClubRealCompetition.tsx", {
   "./ClubRealCompetition.module.css": { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) },
-  "../../lib/clubStandingZones": { standingZone },
+  "../../lib/clubStandingZones": { standingZone, standingZoneStage },
   "./ClubBadge": { __esModule: true, default: ({ name, asset }: { name: string; asset?: unknown }) => createElement("span", { "data-crest": asset ? "approved" : "generic" }, name) },
 })
 for (const locale of ["pt", "en"] as const) test(`${locale}: season format, groups, negative points and postponed score are explicit`, () => {
@@ -35,7 +35,7 @@ test("standings zones only follow explicit source descriptions", () => {
   assert.equal(standingZone("Promotion - Europa League"),"europa")
   assert.equal(standingZone("Promotion - Conference League"),"conference")
   assert.equal(standingZone("Relegation - Championship"),"relegation")
-  assert.equal(standingZone("Promotion - Playoffs"),null)
+  assert.equal(standingZone("Promotion - Playoffs"),"promotion-playoff")
   assert.equal(standingZone(undefined),null)
 })
 
@@ -48,5 +48,5 @@ for (const locale of ["pt", "en"] as const) test(`${locale}: zones stay inside t
   assert.equal((html.match(/aria-label="(?:Zonas da classificação informadas pela fonte|Standings zones reported by the source)"/g) ?? []).length,1)
   assert.equal((html.match(/<tr[^>]*data-zone=/g) ?? []).length,1)
   assert.doesNotMatch(html,/vaga conquistada|qualified|champions"|conference"|relegation"/i)
-  for (const description of ["Winner", "Promotion - Playoffs", "No qualification", "", undefined]) assert.equal(standingZone(description),null)
+  for (const description of ["Winner", "No qualification", "", undefined]) assert.equal(standingZone(description),null)
 })

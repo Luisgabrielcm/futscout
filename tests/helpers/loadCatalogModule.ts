@@ -41,6 +41,11 @@ import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
 import * as comparisonNavigation from "../../lib/comparisonNavigation"
 import * as comparisonAttributes from "../../lib/comparisonAttributes"
 import * as clubRating from "../../lib/clubRating"
+import * as gamePublicClubDirectory from '../../lib/gamePublicClubDirectory'
+import * as fc27ClubGameData from '../../lib/fc27ClubGameData'
+import * as squadNativeLineup from '../../lib/squadNativeLineup'
+import * as clubRosterGroups from '../../lib/clubRosterGroups'
+import * as clubCountryIdentity from '../../lib/clubCountryIdentity'
 import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
 import * as eaLeagueDirectory from "../../lib/eaLeagueDirectory"
 import * as restOfWorldGame from "../../lib/restOfWorldGame"
@@ -155,6 +160,14 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if(name.endsWith('/gamePublicClubDirectory'))return gamePublicClubDirectory
+    if(name.endsWith('/fc27ClubGameData'))return fc27ClubGameData
+    if(name.endsWith('/squadNativeLineup'))return squadNativeLineup
+    if(name.endsWith('/clubRosterGroups'))return clubRosterGroups
+    if(name.endsWith('/clubCountryIdentity'))return clubCountryIdentity
+    if(name.endsWith('/ClubDirectory.module.css'))return {directory:'clubDirectory',profile:'clubProfile'}
+    if(name==='./ClubStars.module.css')return {stars:'clubStars',icons:'starIcons',star:'star',number:'starNumber'}
+    if(name==='./clubCountryRead.server'&&allowed['../lib/prisma'])return loadCatalogModule('services/clubCountryRead.server.ts',{'server-only':{},react:React,'../lib/prisma':allowed['../lib/prisma'],'../app/generated/prisma/client':{Prisma}})
     if (name.endsWith('/playerSearchOptions.server')) {
       const dependency = Object.entries(allowed).find(([path])=>path.endsWith('/playerService'))?.[1] ?? {}
       return loadCatalogModule('services/playerSearchOptions.server.ts', {'server-only':{},'./playerService':dependency})
@@ -308,6 +321,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
     if (component === "ClubLeagueLabel") return loadCatalogModule("app/components/ClubLeagueLabel.tsx", {})
+    if (component === 'ClubStars')return loadCatalogModule('app/components/ClubStars.tsx',{})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
     if (component === "CatalogViews") return loadCatalogModule("app/components/CatalogViews.tsx", { react: React })
     if (component === "CatalogPlayerList") return loadCatalogModule("app/components/CatalogPlayerList.tsx", { "server-only": {} })
