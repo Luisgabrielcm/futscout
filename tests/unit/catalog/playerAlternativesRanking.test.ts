@@ -16,7 +16,8 @@ const price: Record<string, number> = { "candidate-1": 150, "candidate-2": 90, "
   "candidate-4": 20, "candidate-5": 220, "candidate-6": 50 }
 
 type Override = { position?: string; secondaryPositions?: string[]; baseOverall?: number; marketValue?: number }
-function reader(real: Record<string, Override> = {}, published: Record<string, Override> = {}) {
+function reader(real: Record<string, Override> = {}, published: Record<string, Override> = {},
+  selectionRows = rows, prices: Record<string, number> = price) {
   const { getPlayerAlternatives } = loadCatalogModule<typeof import("../../../services/playerAlternatives.server")>(
     "services/playerAlternatives.server.ts", {
       "server-only": {},
@@ -25,13 +26,13 @@ function reader(real: Record<string, Override> = {}, published: Record<string, O
       "../lib/snapshotPositionIndex": { snapshotPositionIndex: (candidates: unknown[]) => () => candidates },
       "../lib/fc27PlayStyleSemantics": { FC27_TRAIT_FIELDS: [], explicitPlayStyle: () => ({}) },
       "../lib/fc27OfficialPlayStyleMasks.json": [],
-      "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => ({ players: Object.fromEntries(rows.map(row => [row.playerId, row])) }) },
+      "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => ({ players: Object.fromEntries(selectionRows.map(row => [row.playerId, row])) }) },
       "../lib/realEconomicGameFallback": { gameMarketReferenceEur: () => undefined },
       "./playerService": { getPlayers: async (params: { membershipContext: string }, scope: { playerIds: string[]; skipEconomics?: boolean }) => ({
-        players: [...scope.playerIds].reverse().map(id => ({ id, slug: id, name: id, position: rows.find(row => row.playerId === id)!.position,
-          secondaryPositions: rows.find(row => row.playerId === id)!.positions,
-          baseOverall: rows.find(row => row.playerId === id)!.overall,
-          age: 25, potential: rows.find(row => row.playerId === id)!.potential, marketValue: price[id],
+        players: [...scope.playerIds].reverse().map(id => ({ id, slug: id, name: id, position: selectionRows.find(row => row.playerId === id)!.position,
+          secondaryPositions: selectionRows.find(row => row.playerId === id)!.positions,
+          baseOverall: selectionRows.find(row => row.playerId === id)!.overall,
+          age: 25, potential: selectionRows.find(row => row.playerId === id)!.potential, marketValue: prices[id],
           ...(params.membershipContext === 'REAL' ? real[id] : {}), ...(!scope.skipEconomics ? published[id] : {}) })) }) },
     })
   return getPlayerAlternatives
@@ -50,6 +51,17 @@ test("cheaper alternatives require shared position and comparable OVR as well as
   const result = await reader()(reference, "pt", "GAME", "cheaper")
   assert.deepEqual(result.map(row => row.id), ["candidate-6", "candidate-2", "candidate-1"])
   assert(result.every(row => row.marketValue !== null && row.marketValue < reference.marketValue))
+})
+
+test("a very cheap but less similar player cannot displace the closest affordable alternatives", async () => {
+  const more = Array.from({ length: 9 }, (_, index) => ({ ...base, playerId: `candidate-${index + 7}`, overall: 88, potential: 90 }))
+  const prices = { ...price, ...Object.fromEntries(more.map(row => [row.playerId, row.playerId === 'candidate-15' ? 1 : 120])) }
+  const result = await reader({}, {}, [...rows, ...more], prices)(reference, 'pt', 'GAME', 'cheaper')
+  assert.equal(result.length, 8)
+  assert(!result.some(row => row.id === 'candidate-15'))
+  assert(result.every(row => row.marketValue !== null && row.marketValue < reference.marketValue))
+  const amounts = result.map(row => row.marketValue!)
+  assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b))
 })
 
 test("Real cheaper candidates use displayed Real positions instead of hidden EA positions", async () => {

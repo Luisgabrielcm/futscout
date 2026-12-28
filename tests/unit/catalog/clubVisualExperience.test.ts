@@ -32,13 +32,16 @@ test("unknown position stays in full panel; invalid OVR does not outrank valid z
   assert.ok(groups.find(g => g.key === "otherPositions")!.players.some(p => p.id === "unknown"))
   assert.deepEqual(organizeClubPitch([]).selected, [])
 })
-test("shared link styling removes all underlines while keeping keyboard focus and anchor semantics", () => {
+test("shared links preserve resting hover colors, keyboard focus and anchor semantics", () => {
   const css = readFileSync("app/globals.css", "utf8")
   const underlineRules = [...css.matchAll(/([^{}]+)\{([^{}]*text-decoration(?:-line)?\s*:\s*underline[^{}]*)\}/g)]
   assert.deepEqual(underlineRules, [])
   assert.match(css, /a\[href\]\s*\{[^}]*text-decoration:\s*none/)
   assert.match(css, /:where\(a\[href\][^)]*\):focus-visible\s*\{[^}]*outline:\s*2px solid/)
-  assert.match(css, /a\[href\]:hover\s*\{[^}]*background-color:/)
+  // PR #102 removes the broad recoloring rule; keyboard focus and independent
+  // card/club anchors below remain required, rather than substituting a hover fill.
+  assert.doesNotMatch(css, /\.siteContent a\[href\]:hover\s*\{[^}]*(?:background-color:|color:|border-color:)/)
+  assert.match(css, /body :is\([^\n]+\)\s*\{\s*cursor:\s*pointer/)
   assert.match(css, /\[data-profile-card-link\]::after\s*\{[^}]*inset:\s*0/)
   assert.match(css, /\.clubSquadContext a\s*\{[^}]*z-index:\s*2/)
   assert.match(css, /@media \(max-width: 600px\)/)
