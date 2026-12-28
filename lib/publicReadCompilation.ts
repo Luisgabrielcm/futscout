@@ -30,10 +30,12 @@ export function parsePublicCompilationTasks(manifest: string): PublicCompilation
 
 /** Root digests are stable whether nested caches were already prepared or not. */
 export function publicCompilationRootKinds(tasks: readonly PublicCompilationTask[]): Set<string> {
-  return new Set(tasks.flatMap(task => task.kind === 'player' ? ['player:game','player:real']
+  const roots = new Set(tasks.flatMap(task => task.kind === 'player' ? ['player:game','player:real']
     : task.kind === 'membership' ? ['membership:directory-block']
     : task.kind === 'club' ? ['clubs:profile','clubs:roster'] : task.kind === 'league' ? ['leagues:profile']
     : task.section?[task.section==='countries'?'countries:list':task.section==='options'?'search:options':task.section==='featured'?'players:featured':task.section==='clubs'?'clubs:list':task.section==='leagues'?(task.context==='GAME'?'leagues:game':'leagues:list'):'players:page']
     : ['countries:list','search:options','players:featured','players:page','clubs:list',task.context === 'GAME' ? 'leagues:game' : 'leagues:list']))
+  if(tasks.some(task=>task.kind==='directory'&&task.context==='GAME'&&(!task.section||task.section==='featured')))roots.add('home:discovery')
+  return roots
 }
 

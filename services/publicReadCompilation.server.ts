@@ -6,6 +6,7 @@ import { publicReadHash } from '../lib/publicReadProjection'
 import { publicReadRecord } from '../lib/publicReadProjection'
 import { encodePublicRead } from '../lib/publicReadCodec'
 import { getPlayerBySlug, getPlayerSearchOptions, getFeaturedPlayers, getPlayers } from './playerService'
+import {getHomeDiscovery} from './homeDiscovery.server'
 import { getPlayerRealLifeBySlug } from './playerRealLifeService'
 import { getClubs, getClubBySlug, getClubRoster } from './clubService'
 import { getGameCareerLeagueCatalog, getLeagueCatalog, getLeagueBySlug } from './leagueService'
@@ -40,7 +41,10 @@ async function execute(task: PublicCompilationTask) {
   } else {
     if(!task.section||task.section==='countries')await getCountries()
     if(!task.section||task.section==='options')await getPlayerSearchOptions(task.context)
-    if(!task.section||task.section==='featured')await getFeaturedPlayers(task.locale)
+    if(!task.section||task.section==='featured'){
+      await getFeaturedPlayers(task.locale)
+      if(task.context==='GAME')await getHomeDiscovery(task.locale)
+    }
     if(!task.section||task.section==='clubs')await getClubs({membershipContext:task.context},{careerDirectory:true})
     if(!task.section||task.section==='leagues'){
       if (task.context === 'GAME') await getGameCareerLeagueCatalog({membershipContext:'GAME'},task.locale)
