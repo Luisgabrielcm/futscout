@@ -78,17 +78,24 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
   cutoff.setUTCFullYear(cutoff.getUTCFullYear() - (reference.age ?? 0))
   const cutoffDate = cutoff.toISOString().slice(0, 10)
   const distances = new Map<string, number>()
+  const matchingPositions = new Set<string>([original.position, ...original.positions])
   for (const [id, distance] of tacticalScores(indexed, original)) {
     const row = indexed.get(id)!
     if (mode === "free" && context === "GAME" && !row.gameFreeAgent) continue
-    if (mode === "potential" && (row.potential === null || reference.potential === null || row.potential <= reference.potential)) continue
+    // Higher potential is a ranking of comparable players, not an impossible
+    // promise to exceed an already exceptional reference score.
+    if (mode === "potential" && row.potential === null) continue
+    if (mode === "cheaper" && (row.overall === null || Math.abs(row.overall - original.overall) > 8 ||
+      ![row.position, ...row.positions].some(position => matchingPositions.has(position ?? "")))) continue
     if (mode === "younger") {
       const born = context === "GAME" ? row.gameBirthDate ?? row.birthDate : row.birthDate
       if (born <= cutoffDate) continue
     }
     distances.set(id, distance)
   }
-  const ids = [...distances.keys()].sort((a,b) => distances.get(a)! - distances.get(b)! || a.localeCompare(b))
+  const ids = [...distances.keys()].sort((a,b) => mode === "potential"
+    ? (indexed.get(b)?.potential ?? -1) - (indexed.get(a)?.potential ?? -1) || distances.get(a)! - distances.get(b)! || a.localeCompare(b)
+    : distances.get(a)! - distances.get(b)! || a.localeCompare(b))
   const query = async (playerIds: string[], position?: Player["position"]) => {
     if (!playerIds.length) return []
     const { players } = await getPlayers({ membershipContext: context, position, pageSize: playerIds.length,
@@ -102,7 +109,7 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
       { locale, publicSearch: true, skipEconomics: true })
     candidates = players
   } else {
-    candidates = await query(ids.slice(0, mode === "similar" ? 12 : 60))
+    candidates = await query(ids.slice(0, mode === "similar" ? 12 : mode === "cheaper" ? 80 : 60))
   }
   const ranked = candidates.map(player => {
     const row = indexed.get(player.id)
@@ -117,7 +124,13 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
     if (mode === "younger") return reference.age !== null && player.age !== null && player.age < reference.age
     if (mode === "free") return confirmedEconomicFreeAgent(player, context)
     return true
-  }).sort((a,b) => distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)).slice(0, 8)
+  }).sort((a,b) => mode === "potential"
+    ? (b.potential ?? -1) - (a.potential ?? -1) || distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)
+    : mode === "cheaper"
+      ? (alternativeMarketEur(a, context, indexed.get(a.id)) ?? Infinity) -
+          (alternativeMarketEur(b, context, indexed.get(b.id)) ?? Infinity) ||
+        distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)
+    : distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)).slice(0, 8)
   if (!ranked.length) return []
   // Only hydrate the eight displayed cards, using the same economic projection
   // as the main catalog. Keep the existing tactical ranking and query context.

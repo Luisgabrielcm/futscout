@@ -5,7 +5,8 @@ import { FC_IQ_CODES, FC_IQ_FILTER_LEVELS, type FcIqFilterLevel } from './fcIq'
 export const PLAYER_SORTS = [
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc", "age-desc",
   "pace-desc", "passing-desc", "dribbling-desc", "value-asc",
-  "value-desc", "name-asc", "name-desc", "position-asc",
+  "value-desc", "name-asc", "name-desc", "position-asc", "position-desc",
+  "nationality-asc", "nationality-desc", "club-asc", "club-desc", "league-asc", "league-desc",
   'wage-asc', 'wage-desc', 'contract-asc', 'contract-desc', 'clause-asc', 'clause-desc',
 ] as const
 
@@ -14,7 +15,9 @@ export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
 export const PLAYER_SEARCH_SORTS = [
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "value-desc", "value-asc",
-  "wage-desc", "wage-asc", "age-asc", "age-desc", "name-asc", "name-desc",
+  "wage-desc", "wage-asc", "age-desc", "age-asc", "name-desc", "name-asc",
+  "position-desc", "position-asc", "nationality-desc", "nationality-asc",
+  "club-desc", "club-asc", "league-desc", "league-asc", "contract-desc", "contract-asc",
 ] as const satisfies readonly PlayerSort[]
 
 export const PLAYER_SEARCH_POSITIONS: readonly PlayerPosition[] = [

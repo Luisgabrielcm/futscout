@@ -7,9 +7,7 @@ import { localizedHref, t, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { FC_IQ_CODES, type FcIqFilterLevel } from "../../lib/fcIq"
 import { englishFcIqRole } from "../../lib/i18n/fcIq"
-import SavedSearches from "./SavedSearches"
-import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, removePlayerCatalogFilter, NUMERIC_FILTER_LIMITS, type GetPlayersParams } from "../../lib/playerCatalogParams"
-import { styles as playStyles, getPlayStyleVisual } from '../../lib/playStyleAssets'
+import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, removePlayerCatalogFilter, type GetPlayersParams } from "../../lib/playerCatalogParams"
 import CatalogOptionPicker from './CatalogOptionPicker'
 import type { SearchOption } from '../../services/playerSearchOptions.server'
 
@@ -41,6 +39,8 @@ const sortLabels = {
   wage: ["Salário semanal", "Weekly salary"],
   age: ["Idade", "Age"],
   name: ["Nome", "Name"],
+  position: ["Posição", "Position"], nationality: ["Nacionalidade", "Nationality"],
+  club: ["Clube", "Club"], league: ["Liga", "League"], contract: ["Contrato", "Contract"],
 } as const
 
 export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, total, children }: {
@@ -139,28 +139,6 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
           })}
         </select>
       </label>
-      <details className="catalogMoreFilters" open={Object.keys(NUMERIC_FILTER_LIMITS).some(key => applied[key as keyof GetPlayersParams] !== undefined) || !!applied.fcIq || !!applied.playStyle || !!applied.nationality || !!applied.preferredFoot}>
-        <summary>{en ? 'More filters' : 'Mais filtros'}</summary>
-        <div className="catalogFilterGrid">
-          <label className="playerSearchField">{en ? "Nationality" : "Nacionalidade"}<input name="nationality" maxLength={200} defaultValue={applied.nationality} /></label>
-          <label className="playerSearchField">{en ? "Preferred foot" : "Pé preferido"}<select name="preferredFoot" defaultValue={applied.preferredFoot ?? ""}><option value="">{en ? "Any" : "Qualquer"}</option><option value="Direito">{en ? "Right" : "Direito"}</option><option value="Esquerdo">{en ? "Left" : "Esquerdo"}</option></select></label>
-          {Object.entries(filterLabels).map(([key, labels]) => <label key={key} className="playerSearchField">{labels[en ? 1 : 0]}
-            <input type="number" inputMode="numeric" name={key} min={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][0]}
-              max={NUMERIC_FILTER_LIMITS[key as keyof typeof NUMERIC_FILTER_LIMITS][1]} step="1" defaultValue={applied[key as keyof GetPlayersParams] as number | undefined} /></label>)}
-          <label className="playerSearchField">FC IQ<select name="fcIq" defaultValue={applied.fcIq ?? ''}>
-            <option value="">{en ? 'All roles' : 'Todas as funções'}</option>
-            {Object.entries(FC_IQ_CODES).map(([code, value]) => <option value={code} key={code}>{displayPosition(value.position, locale)} · {en ? englishFcIqRole(value.name, value.position) : value.name}</option>)}
-          </select></label>
-          <label className="playerSearchField">{en ? 'Role familiarity' : 'Familiaridade da função'}<select name="fcIqLevel" defaultValue={applied.fcIqLevel ?? ''}>
-            <option value="">{en ? 'Any' : 'Qualquer'}</option><option value="normal">Normal</option><option value="plus">+</option><option value="plusplus">++</option>
-          </select></label>
-          <label className="playerSearchField">PlayStyle<select name="playStyle" defaultValue={applied.playStyle ?? ''}>
-            <option value="">{en ? 'All' : 'Todos'}</option>{playStyles.map(style => <option key={style.key} value={style.key}>{getPlayStyleVisual({ id: style.key, name: style.name, level: "normal" }, locale).displayName}</option>)}
-          </select></label>
-          <label className="playerSearchField">PlayStyle+<select name="playStyleLevel" defaultValue={applied.playStyleLevel ?? ''}>
-            <option value="">{en ? 'Any level' : 'Qualquer nível'}</option><option value="plus">PlayStyle+</option></select></label>
-        </div>
-      </details>
       <button type="button" className="uiButton catalogMobileFilters" aria-expanded={mobileFilters} onClick={() => setMobileFilters(!mobileFilters)}>{en ? "Filters and sorting" : "Filtros e ordenação"}</button>
       <div className="playerSearchActions">
         <button className="uiButton uiButtonPrimary" type="submit" disabled={pending}>{en ? "Search players" : "Buscar jogadores"}</button>
@@ -183,7 +161,6 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       })}
     </div>
     <div className="playersResultsSummary" role="status"><strong>{(total ?? playerCount).toLocaleString(en ? 'en-GB' : 'pt-BR')}</strong> {t(locale, (total ?? playerCount) === 1 ? 'jogador encontrado' : 'jogadores encontrados')}</div>
-    <SavedSearches locale={locale} query={playerCatalogQuery({ ...applied, membershipContext: context })} />
     {playerCount > 0 ? <>{children}</>
       : <p className="playersEmpty">{t(locale, "Nenhum jogador encontrado")}</p>}
   </>

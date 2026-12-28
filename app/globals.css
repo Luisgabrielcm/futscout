@@ -4763,3 +4763,23 @@ a.cardTeamLeague:focus-visible { outline: 2px solid var(--green); outline-offset
 .catalogTable .playerActions { min-width: 112px; }
 .catalogTable .playerActionButtons { flex-direction: column; align-items: stretch; }
 .catalogTable .playerActionButtons :is(button,a) { white-space: nowrap; word-break: normal; overflow-wrap: normal; min-height: 40px; }
+
+/* Position families share the profile palette across cards, lists, rosters and comparisons. */
+:is(.playerPosition, .playerHeaderPosition, .squadPosition)[data-position-family] {
+  background: transparent;
+  border-color: var(--border);
+}
+:is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family="attack"] { color: #5aaaff; }
+:is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family="midfield"] { color: #68cb78; }
+:is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family="defense"] { color: #f5cc52; }
+:is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family="goalkeeper"] { color: #ee87a8; }
+.catalogTable .positionText { display: inline-block; margin-inline-end: 8px; font-weight: 700; }
+.catalogTable td a.positionText[data-position-family="attack"] { color: #5aaaff; }
+.catalogTable td a.positionText[data-position-family="midfield"] { color: #68cb78; }
+.catalogTable td a.positionText[data-position-family="defense"] { color: #f5cc52; }
+.catalogTable td a.positionText[data-position-family="goalkeeper"] { color: #ee87a8; }
+.catalogTable td .positionText:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.catalogTable thead th a { display: inline-flex; align-items: center; min-height: 40px; }
+.catalogTable thead th[aria-sort="descending"] a::after { content: " ↓"; margin-inline-start: 4px; }
+.catalogTable thead th[aria-sort="ascending"] a::after { content: " ↑"; margin-inline-start: 4px; }
+.catalogTable thead th a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

@@ -148,13 +148,13 @@ test("player search retains compact primary fields and groups supported advanced
   )
   const html = renderToStaticMarkup(Search({ playerCount: 0, leagues: [], applied: { search: "applied", clubState: "FREE_AGENT" } }))
   const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? ""
-  assert.deepEqual([...form.split('<details class="catalogMoreFilters"')[0].matchAll(/name="([^"]+)"/g)].map(match => match[1]),
+  assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]),
     ["search", "membershipContext", "clubState", "position", "league", "currentClub", "sort"])
   assert.match(form, /value="FREE_AGENT" selected=""/)
   assert.match(form, /Buscar jogadores/)
   assert.match(form, />Limpar<\/a>/)
-  assert.match(form, /<details class="catalogMoreFilters"[\s\S]*?<summary>Mais filtros<\/summary>/)
-  for (const field of ["minAge", "maxAge", "minOverall", "maxOverall", "minWeeklyWage", "fcIq", "playStyle"]) assert.ok(form.includes(`name="${field}"`))
+  assert.doesNotMatch(form, /catalogMoreFilters|Mais filtros|Buscas salvas/)
+  for (const field of ["minAge", "maxAge", "minOverall", "maxOverall", "minWeeklyWage", "fcIq", "playStyle"]) assert.ok(!form.includes(`name="${field}"`))
   assert.doesNotMatch(form, /name="economicContext"/)
 })
 

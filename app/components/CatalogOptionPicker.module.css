@@ -1,5 +1,8 @@
 .picker { position: relative; min-width: 0; }
-.list { position: absolute; z-index: 30; inset: calc(100% + 4px) 0 auto; max-height: 260px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--surface); color: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px #0008; }
+.trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--white); text-align: left; font: inherit; cursor: pointer; }
+.trigger:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.list { position: absolute; z-index: 30; inset: calc(100% + 4px) 0 auto; max-height: min(320px, 60dvh); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin: 0; padding: 4px; list-style: none; background: var(--surface); color: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px #0008; }
+.picker[data-above="true"] .list { inset: auto 0 calc(100% + 4px); }
 .option { display: block; padding: 9px 10px; cursor: pointer; font: inherit; overflow-wrap: anywhere; }
 .option[aria-selected="true"], .option[data-active="true"], .option:hover { background: var(--surface-light); color: var(--green); }
 .status { padding: 9px 10px; font: inherit; color: var(--white); }
