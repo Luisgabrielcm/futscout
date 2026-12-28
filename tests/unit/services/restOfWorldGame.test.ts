@@ -7,7 +7,7 @@ import * as clubRating from "../../../lib/clubRating"
 import * as restOfWorld from "../../../lib/restOfWorldGame"
 import * as careerDirectory from "../../../lib/gameCareerClubDirectory"
 import {gamePublicClubGroups} from '../../../lib/gamePublicClubDirectory'
-import { eaLeagueDirectoryEvidence } from "../../../lib/eaLeagueDirectory"
+import { eaLeagueDirectoryEvidence, eligibleEaDirectoryClubGroups } from "../../../lib/eaLeagueDirectory"
 import * as clubIdentityAliases from "../../../services/clubIdentityAliases"
 import { resolveAssetSource, type AssetReference } from "../../../lib/assetPipeline"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
@@ -122,10 +122,11 @@ test("Clubes includes every proven Game club group and keeps Real league options
   }
 })
 
-test("the Game league directory excludes club-only groups without removing them from Clubes", async () => {
+test("the directory restores club-only categories with group destinations, not fake league pages", async () => {
   const leagues = loadCatalogModule<typeof import("../../../services/leagueService")>("services/leagueService.ts", {
     "server-only": {},
-    "../lib/prisma": { prisma: { league: { findMany: async () => careerDirectory.gameCareerLeagues(snapshot).map(row => ({ ...row, country: "" })) } } },
+    "../lib/prisma": { prisma: { league: { findMany: async () => careerDirectory.gameCareerLeagues(snapshot).map(row => ({ ...row, country: "", _count: { clubs: row.clubEaIds.length } })) },
+      club: { findMany: async () => [...new Set(eligibleEaDirectoryClubGroups(snapshot).flatMap(group => [...group.clubEaIds]))].map(externalId => ({ id: externalId, externalId })) } } },
     "../lib/directoryCatalogParams": directory,
     "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
     "../lib/futscoutPotential/catalog": { readCatalogueQuery: (read: () => unknown) => read() },
@@ -136,13 +137,14 @@ test("the Game league directory excludes club-only groups without removing them 
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ leagues: new Map() }) },
   })
   const [first, second] = await Promise.all([1, 2].map(page => leagues.getGameCareerLeagueCatalog({ page }, "pt")))
-  assert.equal(first.total, 34)
+  const expected = careerDirectory.gameCareerLeagues(snapshot).length + eligibleEaDirectoryClubGroups(snapshot).length
+  assert.equal(first.total, expected)
   const all = [...first.leagues, ...second.leagues]
-  assert.equal(new Set(all.map(league => league.slug)).size, 34)
-  assert.equal(all.find(league => league.slug === "brasileirao-serie-a"), undefined)
+  assert.equal(new Set(all.map(league => league.slug)).size, expected)
+  assert.equal(all.find(league => league.slug === "brasileirao-serie-a")?._count.clubs, 14)
   const rest = all.find(league => league.slug === restOfWorld.REST_OF_WORLD_SLUG)
-  assert.equal(rest, undefined)
-  assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "brasileirao" }, "pt")).total, 0)
+  assert.equal(rest?._count.clubs, 21)
+  assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "brasileirao" }, "pt")).total, 1)
   assert.equal((await leagues.getGameCareerLeagueCatalog({ search: "Carabao" }, "en")).total, 0)
 
   const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/ligas/page")>(
@@ -162,8 +164,9 @@ test("the Game league directory excludes club-only groups without removing them 
     const game = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({
       membershipContext: "GAME", search: restOfWorld.restOfWorldName(locale),
     }) }))
-    assert(!game.includes(`/${locale}/clubes?membershipContext=GAME`))
-    assert(!game.includes(restOfWorld.restOfWorldName(locale)))
+    // The page supplies an explicit group destination; it must never point to /ligas/resto-do-mundo.
+    assert(game.includes(`/${locale}/clubes/grupos/resto-do-mundo?membershipContext=GAME`))
+    assert(game.includes(restOfWorld.restOfWorldName(locale)))
     const real = renderToStaticMarkup(await Page({ params, searchParams: Promise.resolve({ membershipContext: "REAL" }) }))
     assert(!real.includes(restOfWorld.REST_OF_WORLD_SLUG))
   }

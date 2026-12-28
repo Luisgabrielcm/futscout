@@ -13,7 +13,7 @@ import { readCatalogueQuery } from "../lib/futscoutPotential/catalog"
 import { nativeGameTournaments } from "../lib/sharedCatalogueVisuals"
 import { isNativeGameTournament } from "../lib/nativeGameTournamentSlug"
 import { gameLeagueGroup } from "../lib/gameCareerClubDirectory"
-import { eligibleEaDirectoryLeagues, eaDirectoryLeagueIdentityWhere } from "../lib/eaLeagueDirectory"
+import { eligibleEaDirectoryLeagues, eligibleEaDirectoryClubGroups, eaDirectoryClubGroup, directoryClubGroupText, eaDirectoryLeagueIdentityWhere } from "../lib/eaLeagueDirectory"
 import { selectedEaCatalog } from "../lib/selectedEaCatalog.server"
 import type { Locale } from "../lib/i18n"
 
@@ -22,69 +22,74 @@ const leagueSelect = {
   _count: { select: { clubs: { where: { eaImportVisibility: "PUBLIC" } } } },
 } satisfies Prisma.LeagueSelect
 
-const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readGameCareerLeagues>>>(32)
+const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readLeagueDirectory>>>(32)
 
 export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
-  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => uncachedGetGameCareerLeagueCatalog(input,locale))
+  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => readConcurrentLeagueDirectory(input,locale,"GAME"))
 }
 
-function uncachedGetGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
+function readConcurrentLeagueDirectory(input: DirectoryInput, locale: Locale, context: ClubCatalogueContext) {
+  const params = parseDirectoryParams(input)
+  return readConcurrentCareerLeagues(JSON.stringify([locale, context, params]),
+    () => readLeagueDirectory(params, locale, context))
+}
+
+async function readLeagueDirectory(input: DirectoryInput, locale: Locale, context: ClubCatalogueContext) {
   const { search, page, pageSize } = parseDirectoryParams(input)
-  return readConcurrentCareerLeagues(JSON.stringify([locale, search, page, pageSize]),
-    () => readGameCareerLeagues(locale, search, page, pageSize))
-}
-
-async function readGameCareerLeagues(locale: Locale, search: string | undefined, page: number, pageSize: number) {
   const snapshot = selectedEaCatalog()
-  const groups = eligibleEaDirectoryLeagues(snapshot)
-  const rows = groups.length ? await readCatalogueQuery(() => prisma.league.findMany({
+  const leagues = eligibleEaDirectoryLeagues(snapshot), groups = eligibleEaDirectoryClubGroups(snapshot)
+  const members = context === "REAL" ? await getClubMembershipIndex(context) : null
+  const [rows, groupClubs] = await Promise.all([
+    leagues.length ? readCatalogueQuery(() => prisma.league.findMany({
     where: eaDirectoryLeagueIdentityWhere(snapshot),
-    select: { id: true, slug: true, country: true },
-  })) : []
+    select: { ...leagueSelect, _count: { select: { clubs: { where: { id: { in: [...(members?.keys() ?? [])] } } } } } },
+    })) : [],
+    groups.length ? readCatalogueQuery(() => prisma.club.findMany({
+      where: { eaImportVisibility: "PUBLIC", externalId: { in: [...new Set(groups.flatMap(group => [...group.clubEaIds]))] } },
+      select: { id: true, externalId: true },
+    })) : [],
+  ])
   const identities = new Map(rows.map(row => [row.id, row]))
-  const entries = groups.filter(group => identities.get(group.id)?.slug === group.slug).map(({ id, name, slug, clubEaIds }) => ({
-    id, name, slug, country: identities.get(id)?.country ?? "", _count: { clubs: clubEaIds.length },
+  const entries = leagues.filter(group => identities.get(group.id)?.slug === group.slug).map(({ id, name, slug, clubEaIds }) => ({
+    id, name: context === "REAL" ? identities.get(id)!.name : name, slug,
+    country: identities.get(id)?.country ?? "", _count: { clubs: context === "REAL" ? identities.get(id)!._count.clubs : clubEaIds.length },
+    catalogGroup: undefined as string | undefined, categoryLabel: undefined as string | undefined, assetEntityId: id,
   }))
+  for (const group of groups) {
+    const present = groupClubs.filter(club => club.externalId && group.clubEaIds.includes(club.externalId))
+    if (!present.length) continue
+    const text = directoryClubGroupText(group, locale)
+    entries.push({ id: group.id, name: text.name, slug: group.slug, country: "", _count: { clubs: present.length },
+      catalogGroup: group.slug, categoryLabel: text.label, assetEntityId: group.assetEntityId })
+  }
   const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
   const query = fold(search ?? "")
   const matched = entries.filter(entry => fold(entry.name).includes(query))
-    .sort((a, b) => a.name.localeCompare(b.name, locale))
+    .sort((a, b) => a.name.localeCompare(b.name, locale) || a.id.localeCompare(b.id))
   const start = (page - 1) * pageSize
   const visible = matched.slice(start, start + pageSize)
   const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({
-    context: "GAME", leagueIds: visible.map(entry => entry.id),
+    context, leagueIds: visible.map(entry => entry.assetEntityId),
   }))
   return {
-    leagues: visible.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })),
+    leagues: visible.map(({ assetEntityId, catalogGroup, categoryLabel, ...league }) => ({ ...league,
+      ...(catalogGroup ? { catalogGroup, categoryLabel } : {}), asset: assets.leagues.get(assetEntityId) ?? null })),
     ...directoryPagination(matched.length, page),
   }
 }
 
-export async function getLeagueCatalog(input: DirectoryInput = {}) {
-  return projectPublicRead('leagues:list', [parseDirectoryParams(input)], () => uncachedGetLeagueCatalog(input))
+export async function getLeagueCatalog(input: DirectoryInput = {}, locale: Locale = "pt") {
+  const params = parseDirectoryParams(input)
+  return projectPublicRead('leagues:list', [params,locale], () => readConcurrentLeagueDirectory(input,locale,params.membershipContext ?? "GAME"))
 }
 
-async function uncachedGetLeagueCatalog(input: DirectoryInput = {}) {
-  const { search, page, pageSize, membershipContext = "GAME" } = parseDirectoryParams(input)
-  const membership = await getClubMembershipIndex(membershipContext)
-  const eligible = { id: { in: [...membership.keys()] } }
-  const where: Prisma.LeagueWhereInput = {
-    ...eaDirectoryLeagueIdentityWhere(selectedEaCatalog()),
-    ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
-  }
-  const [total, leagues] = await Promise.all([
-    readCatalogueQuery(() => prisma.league.count({ where })),
-    readCatalogueQuery(() => prisma.league.findMany({
-      where, select: { ...leagueSelect, _count: { select: { clubs: { where: eligible } } } }, orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: pageSize, skip: (page - 1) * pageSize,
-    })),
-  ])
-  const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context: membershipContext, leagueIds: leagues.map(league => league.id) }))
-  return {
-    leagues: leagues.map(league => ({ ...league, asset: assets.leagues.get(league.id) ?? null })),
-    ...directoryPagination(total, page),
-  }
-}
+export const getCatalogueClubGroup = cache((slug: string, context: ClubCatalogueContext, locale: Locale) =>
+  projectPublicRead('clubs:catalog-group', [slug,context,locale], async () => {
+    const group = eaDirectoryClubGroup(selectedEaCatalog(), slug)
+    if (!group) return null
+    const assets = await readCatalogueQuery(() => getBrandAssetsForEntities({ context, leagueIds: [group.assetEntityId] }))
+    return { ...group, ...directoryClubGroupText(group, locale), asset: assets.leagues.get(group.assetEntityId) ?? null }
+  }))
 
 const uncachedgetLeagueBySlug = cache(async (slug: string, context: ClubCatalogueContext = "GAME") => {
   if (context === "GAME" && isNativeGameTournament(slug)) {
