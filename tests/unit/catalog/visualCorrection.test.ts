@@ -180,7 +180,7 @@ test("history belongs to real life and does not render unverified transfer evide
   assert.doesNotMatch(html, /Loan|transferTimeline/)
 })
 
-test("profile navigation exposes only EA and real-life experiences while EA sections stay inline", async () => {
+test("profile context retains two experiences and section shortcuts remain within Game", async () => {
   const marker = () => null
   const { default: Page } = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/navigation": { notFound: () => { throw new Error("unexpected") } },
@@ -197,7 +197,9 @@ test("profile navigation exposes only EA and real-life experiences while EA sect
     assert.ok(nav.includes(`href="/${locale}/jogadores/fixture"`))
     assert.ok(nav.includes(`href="/${locale}/jogadores/fixture/vida-real"`))
     for (const id of ["ea-sports-fc", "attributes", "playstyles"]) assert.equal((html.match(new RegExp(`id="${id}"`, "g")) ?? []).length, 1)
-    assert.doesNotMatch(html, /href="#(?:overview|attributes|playstyles|statistics|history)"|id="real-life"|id="statistics"|id="history"|transferTimeline/)
+    assert.doesNotMatch(html, /href="#(?:statistics|history)"|id="real-life"|id="statistics"|id="history"|transferTimeline/)
+    for (const section of ["attributes", "playstyles"]) assert.ok(html.includes(`href="#${section}"`))
+    assert.equal((html.match(/class="playerExperienceNav"/g) ?? []).length, 1)
     assert.match(html, /EA SPORTS FC/)
   }
 })

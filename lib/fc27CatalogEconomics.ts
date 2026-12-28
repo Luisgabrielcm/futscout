@@ -7,7 +7,7 @@ import { wagePresentation, type PublishedWage } from './wagePublication'
 
 export const ECONOMIC_FILTER_KEYS = ['minWeeklyWage', 'maxWeeklyWage', 'minContractYear', 'maxContractYear', 'minReleaseClause', 'maxReleaseClause'] as const
 export const economicSort = (sort?: string) => /^(wage|contract|clause)-(asc|desc)$/.test(sort ?? '')
-export function hasEconomicFilters(p: GetPlayersParams) { return p.economicContext === 'REAL' || economicSort(p.sort) || ECONOMIC_FILTER_KEYS.some(key => p[key] !== undefined) }
+export function hasEconomicFilters(p: GetPlayersParams) { return economicSort(p.sort) || ECONOMIC_FILTER_KEYS.some(key => p[key] !== undefined) }
 export function effectiveEconomicParams<T extends GetPlayersParams>(input: T, enabled: boolean): T {
   if (enabled) return input
   const result = { ...input }

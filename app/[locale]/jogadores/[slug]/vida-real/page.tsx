@@ -13,6 +13,7 @@ import PlayerRealTeams from "../../../../components/PlayerRealTeams"
 import PlayerRealHistory from "../../../../components/PlayerRealHistory"
 import PlayerSeasonStatistics from "../../../../components/PlayerSeasonStatistics"
 import { publicSeasonStatistics } from "../../../../../lib/publicSeasonStatistics"
+import ProfileSectionLinks from "../../../../components/ProfileSectionLinks"
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
@@ -40,14 +41,20 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
-    {publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}
-    <PlayerActions locale={locale} slug={slug} name={player.name} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
+    <div id="profile-summary">{publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}</div>
+    <ProfileSectionLinks locale={locale} sections={[
+      { id: "profile-summary", pt: "Resumo", en: "Summary" },
+      ...(player.statistics?.length ? [{ id: "statistics", pt: "Estatísticas", en: "Statistics" }] : []),
+      { id: "real-summary-title", pt: "Carreira", en: "Career" },
+      { id: "real-transfers-title", pt: "Transferências", en: "Transfers" },
+    ]} />
+    <PlayerActions locale={locale} slug={slug} name={player.name} />
     <PlayerRealTeams locale={locale} player={player} />
-    <PlayerRealHistory locale={locale} section="summary" />
     <PlayerSeasonStatistics locale={locale} rows={publicSeasonStatistics(player.statistics ?? [])} />
-    <PlayerRealHistory locale={locale} section="trophies" />
-    <PlayerRealHistory locale={locale} section="transfers" />
+    <PlayerRealHistory locale={locale} section="summary" collapseEmpty />
+    <PlayerRealHistory locale={locale} section="trophies" collapseEmpty />
+    <PlayerRealHistory locale={locale} section="transfers" collapseEmpty />
     <ProfileAdSlot locale={locale} slot="analysis" layout="horizontal" />
   </main>
 }

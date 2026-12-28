@@ -33,6 +33,9 @@ function searchControls(locale: Locale, url: URL) {
   const navigations: string[] = []
   const values = new URLSearchParams(url.search)
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/PlayersSearch")>("app/components/PlayersSearch.tsx", {
+    // This handler-level unit starts after hydration. Server readiness and
+    // delayed-JS first clicks are covered by the separate rendering/browser gates.
+    "./useHydrationReady": { useHydrationReady: () => true },
     react: { ...React, useState: (initial: unknown) => [initial, () => {}],
       useTransition: () => [false, (callback: () => void) => callback()] },
     "next/navigation": { useRouter: () => ({ push: (href: string) => navigations.push(href) }) },

@@ -60,6 +60,7 @@ function fixture(missing = false, emptyLeague = false) {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService, "./clubService": clubService,
     "./clubMembershipCatalog.server": membershipService,
+    "../lib/eaLeagueDirectory": { eaDirectoryLeagueIdentityWhere: () => ({ OR: [{ id: league.id, slug: league.slug }] }) },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   return { clubService, leagueService, playerService, clubs, leagues, players, clubLookups, leagueLookups, counts }
@@ -126,7 +127,7 @@ test("league listing is paginated with stable order and club counts, without loa
   assert.equal(f.leagues[0].skip, 24)
   assert.deepEqual(plain(f.leagues[0].orderBy), [{ name: "asc" }, { id: "asc" }])
   assert.deepEqual(plain(f.leagues[0].select?._count), { select: { clubs: { where: {id:{in:[club.id]}} } } })
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: {id:{in:[club.id]}} } })
+  assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }] })
   assert.equal(f.leagues[0].select?.clubs, undefined)
 })
 
@@ -134,7 +135,7 @@ test("league search is case insensitive and malformed page falls back", async ()
   const f = fixture()
   const result = await f.leagueService.getLeagueCatalog({ search: " Liga ", page: Infinity })
   assert.equal(result.page, 1)
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { id:{in:[club.id]} } }, name: { contains: "Liga", mode: "insensitive" } })
+  assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }], name: { contains: "Liga", mode: "insensitive" } })
   assert.deepEqual(plain(f.counts[0]), { where: plain(f.leagues[0].where) })
 })
 
@@ -146,10 +147,10 @@ test("league unique slug lookup returns null for missing league", async () => {
   assert.deepEqual(plain(await fixture(false, true).leagueService.getLeagueBySlug("hidden-empty")),plain({...league,_count:{clubs:0},asset:null}))
 })
 
-test("league selectors exclude staged clubs and their empty league", async () => {
+test("league directory uses EA identities while player selectors retain their own club scope", async () => {
   const f = fixture()
   await f.leagueService.getLeagueCatalog()
-  assert.deepEqual(plain(f.leagues[0].where), { clubs: { some: { id:{in:[club.id]} } } })
+  assert.deepEqual(plain(f.leagues[0].where), { OR: [{ id: league.id, slug: league.slug }] })
   await f.playerService.getLeagues()
   assert.deepEqual(plain(f.leagues[1].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } } })
 })

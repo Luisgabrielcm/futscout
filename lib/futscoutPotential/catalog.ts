@@ -117,7 +117,9 @@ const selectedMarketValue = (market: Prisma.Sql) => Prisma.sql`CASE WHEN sel."fr
 export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
-  const joinedSelection = selection ?? (scope?.publicSearch && (valueOrder || params.playStyle) ? selectedEaCatalog() : null)
+  // Numeric EA metrics share a roster; only `selection` projects Game identity.
+  const joinedSelection = selection ?? selectedEaCatalog()
+  const nativeStyleSelection = selection ?? (scope?.publicSearch && params.playStyle ? joinedSelection : null)
   // Keep the row shape in SQL while only transmitting native fields the query
   // can observe. The published player DTO is still hydrated from the same sources.
   const nativeAttributesUsed = [params.minPace, params.minShooting, params.minPassing, params.minDribbling,
@@ -130,8 +132,15 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
       AND current_market.field='MARKET_VALUE') THEN sel."gameMarketEur" END)` : marketValueSql
   const market = selection ? selectedMarketValue(currentMarket)
     : scope?.realFreeAgentIds?.length ? Prisma.sql`CASE WHEN p."externalId"=ANY(${scope.realFreeAgentIds}::text[]) THEN 0 ELSE ${currentMarket} END` : currentMarket
+  const personalFilters = params.preferredFoot || [params.minHeight, params.maxHeight, params.minSkillMoves, params.minWeakFoot].some(v => v !== undefined)
+  const personalJoin = selection && personalFilters ? Prisma.sql`LEFT JOIN json_to_recordset(${JSON.stringify(Object.entries(selection.players).map(([eaId, row]) => ({
+    eaId, id: row.playerId, birth: row.birthDate, height: row.height,
+    skills: row.gameAttributesAuthoritative ? row.skillMoves ?? null : row.skillMoves,
+    authoritative: row.gameAttributesAuthoritative ?? false, weak: row.weakFoot, foot: row.foot,
+  })))}::json) AS personal("eaId" text,id text,birth date,height int,skills int,authoritative boolean,weak int,foot int)
+    ON personal."eaId"=p."externalId" AND personal.id=p.id AND personal.birth=p."dateOfBirth"::date` : Prisma.empty
   const conditions = [selection ? Prisma.sql`(a.id IS NOT NULL OR ga.id IS NOT NULL OR sel."eaId" IS NOT NULL)` : scope?.verifiedClubRoster || scope?.publicSearch ? Prisma.sql`TRUE` : Prisma.sql`a.id IS NOT NULL`, Prisma.sql`p."eaImportVisibility"='PUBLIC'`]
-  const overall = selection ? selectedOverall : Prisma.sql`p."officialOverall"`
+  const overall = joinedSelection ? selectedOverall : Prisma.sql`p."officialOverall"`
   const position = selection ? Prisma.sql`COALESCE(sel.position,p.position)` : Prisma.sql`p.position`
   const name = selection ? selectedName : Prisma.sql`p.name`
   const nationality = selection ? Prisma.sql`COALESCE(sel."gameNationality",p.nationality)` : Prisma.sql`p.nationality`
@@ -141,7 +150,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     return selection ? Prisma.sql`CASE WHEN sel.position='GOL' THEN NULL WHEN sel."nativeAttributes" THEN sel.${field} ELSE COALESCE(sel.${field},a.${field}) END`
       : Prisma.sql`a.${field}`
   }
-  const ceiling = selection ? selectedCeiling : careerCeilingSql
+  const ceiling = joinedSelection ? selectedCeiling : careerCeilingSql
   if (selection) conditions.push(params.clubState === 'NOT_IN_SQUAD'
     ? Prisma.sql`(sel.available=false OR (sel."eaId" IS NULL AND ${jointFilter ?? Prisma.sql`FALSE`}))`
     : Prisma.sql`sel.available IS DISTINCT FROM false`)
@@ -172,7 +181,23 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (scope?.featured === 'form') conditions.push(Prisma.sql`p.form IN ('Péssima','Ruim')`)
   if (scope?.featured === 'bargain') conditions.push(Prisma.sql`${market}>0`)
   if (scope?.excludeIds?.length) conditions.push(Prisma.sql`NOT (p.id = ANY(${[...scope.excludeIds]}::text[]))`)
+  if (params.nationality) conditions.push(Prisma.sql`${nationality}=ANY(${[params.nationality, ...nationalitySearchAliases(params.nationality)]}::text[])`)
+  const height = selection && personalFilters ? Prisma.sql`COALESCE(personal.height,p.height)` : Prisma.sql`p.height`
+  const skills = selection && personalFilters ? Prisma.sql`CASE WHEN personal.authoritative THEN personal.skills ELSE COALESCE(personal.skills,p."skillMoves") END` : Prisma.sql`p."skillMoves"`
+  const weak = selection && personalFilters ? Prisma.sql`COALESCE(personal.weak,p."weakFootAbility")` : Prisma.sql`p."weakFootAbility"`
+  const foot = selection && personalFilters ? Prisma.sql`CASE personal.foot WHEN 1 THEN 'Direito' WHEN 2 THEN 'Esquerdo' ELSE p."preferredFoot" END` : Prisma.sql`p."preferredFoot"`
+  if (params.preferredFoot) conditions.push(Prisma.sql`${foot}=${params.preferredFoot}`)
+  if (params.minHeight !== undefined) conditions.push(Prisma.sql`${height}>=${params.minHeight}`)
+  if (params.maxHeight !== undefined) conditions.push(Prisma.sql`${height}<=${params.maxHeight}`)
+  if (params.minSkillMoves !== undefined) conditions.push(Prisma.sql`${skills}>=${params.minSkillMoves}`)
+  if (params.minWeakFoot !== undefined) conditions.push(Prisma.sql`${weak}>=${params.minWeakFoot}`)
   if (birthDate) conditions.push(Prisma.sql`${dob}>=${birthDate}`)
+  if (params.minAge !== undefined) {
+    const now = new Date()
+    const end = new Date(Date.UTC(now.getUTCFullYear() - params.minAge, now.getUTCMonth(), now.getUTCDate(), 23, 59, 59, 999))
+    conditions.push(Prisma.sql`${dob}<=${end}`)
+  }
+  if (params.maxOverall !== undefined) conditions.push(Prisma.sql`${overall}<=${params.maxOverall}`)
   if (params.minOverall !== undefined) conditions.push(Prisma.sql`${overall}>=${params.minOverall}`)
   if (params.minValue !== undefined) conditions.push(Prisma.sql`${market}>=${params.minValue}`)
   if (params.maxValue !== undefined) conditions.push(Prisma.sql`${market}<=${params.maxValue}`)
@@ -182,8 +207,8 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.playStyle) {
     const legacyMatch = Prisma.sql`EXISTS (SELECT 1 FROM "PlayerPlayStyle" ps JOIN "PlayStyle" s ON s.id=ps."playStyleId"
       WHERE ps."playerId"=p.id AND s.code=${params.playStyle}${params.playStyleLevel ? Prisma.sql` AND ps.level=${params.playStyleLevel}` : Prisma.empty})`
-    if (joinedSelection) {
-      const nativeMatches = selectedGameStylePlayers(joinedSelection, params.playStyle, params.playStyleLevel)
+    if (nativeStyleSelection) {
+      const nativeMatches = selectedGameStylePlayers(nativeStyleSelection, params.playStyle, params.playStyleLevel)
       conditions.push(Prisma.sql`CASE WHEN sel."nativeStyles" THEN p.id=ANY(${nativeMatches}::text[])
         ELSE (sel.styles IS NULL OR sel.styles='UNCHANGED') AND ${legacyMatch} END`)
     } else conditions.push(legacyMatch)
@@ -200,6 +225,13 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     if (params.sort === 'name-asc') return Prisma.sql`name ASC`
     if (params.sort === 'name-desc') return Prisma.sql`name DESC`
     if (params.sort === 'position-asc') return Prisma.sql`position ASC`
+    if (params.sort === 'position-desc') return Prisma.sql`position DESC`
+    if (params.sort === 'nationality-asc') return Prisma.sql`nationality ASC NULLS LAST`
+    if (params.sort === 'nationality-desc') return Prisma.sql`nationality DESC NULLS LAST`
+    if (params.sort === 'club-asc') return Prisma.sql`club ASC NULLS LAST`
+    if (params.sort === 'club-desc') return Prisma.sql`club DESC NULLS LAST`
+    if (params.sort === 'league-asc') return Prisma.sql`league ASC NULLS LAST`
+    if (params.sort === 'league-desc') return Prisma.sql`league DESC NULLS LAST`
     if (params.sort === 'age-asc') return Prisma.sql`"dateOfBirth" DESC NULLS LAST`
     if (params.sort === 'age-desc') return Prisma.sql`"dateOfBirth" ASC NULLS LAST`
     if (params.sort === 'pace-desc') return Prisma.sql`pace DESC NULLS LAST`
@@ -212,10 +244,12 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (params.minPotential !== undefined) bounds.push(Prisma.sql`${potentialColumn}>=${params.minPotential}`)
   if (params.maxPotential !== undefined) bounds.push(Prisma.sql`${potentialColumn}<=${params.maxPotential}`)
   const candidates = Prisma.sql`WITH candidates AS (
-    SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,${score} AS score,
+    SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,
+    ${nationality} AS nationality,c.name AS club,l.name AS league,${score} AS score,
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder && needsCeiling ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p
+    ${personalJoin}
     ${joinedSelection ? selectedCatalogueJoin(joinedSelection, fullProjection ? "catalog" : "listing", scope?.playerIds) : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "PlayerGoalkeeperAttributes" ga ON ga."playerId"=p.id` : Prisma.empty}
     ${selection ? Prisma.sql`LEFT JOIN "Club" sc ON sc."externalId"=sel.club AND sc."eaImportVisibility"='PUBLIC'` : Prisma.empty}

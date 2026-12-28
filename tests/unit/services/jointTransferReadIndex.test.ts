@@ -399,6 +399,31 @@ test("warm index reads reuse immutable bodies but recheck all versions and club 
   await assert.rejects(f.reader.readJointTransferSelections(["800002"], f.db, f.env, date), /READ_CLUB_IDENTITY/)
 })
 
+test('concurrent bounded cache eviction cannot remove hits from an in-flight authenticated read', async () => {
+  const f = fixture(1026, undefined, true)
+  const ids = f.rows.map(row => row.eaPlayerId)
+  await f.reader.readJointTransferSelections(ids.slice(0, 1024), f.db, f.env, date)
+  const original = f.db.playerClubContextSelection.findMany.bind(f.db.playerClubContextSelection)
+  let release!: () => void, reached!: () => void
+  const waiting = new Promise<void>(resolve => { reached = resolve })
+  const resume = new Promise<void>(resolve => { release = resolve })
+  f.db.playerClubContextSelection.findMany = (async (query: Parameters<typeof original>[0]) => {
+    const result = await original(query)
+    if (query && !('select' in query) && JSON.stringify(query).includes(ids[1024])) {
+      reached(); await resume
+    }
+    return result
+  }) as typeof original
+  const pending = f.reader.readJointTransferSelections([ids[0], ids[1024]], f.db, f.env, date)
+  await waiting
+  await f.reader.readJointTransferSelections([ids[1025]], f.db, f.env, date)
+  release()
+  assert.deepEqual([...(await pending).keys()], [ids[0], ids[1024]])
+  f.rows[0].version++
+  f.invalidatePublicProof()
+  await assert.rejects(f.reader.readJointTransferSelections([ids[0]], f.db, f.env, date), /INDEX_CHANGED/)
+})
+
 test("UTC-day changes revalidate bodies and failed reads never populate the cache", async () => {
   const f = fixture(2)
   await f.reader.readJointTransferSelections(["800001"], f.db, f.env, date)

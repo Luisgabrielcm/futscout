@@ -1,17 +1,16 @@
 import { t, type Locale } from "../../lib/i18n"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { displayPosition } from "../../lib/i18n/presentation"
+import { profilePositionFamily } from "../../lib/profileRating"
 import CountryFlag from "./CountryFlag"
-import { displaySalary, withoutWeeklyUnit } from "../../lib/playerCareerPresentation"
+import { playerCardEconomics } from "../../lib/playerCardEconomics"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
 import { entityHref, leagueClubsHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
-import { wagePresentation, type PublishedWage } from "../../lib/wagePublication"
-import { confirmedEconomicFreeAgent, zeroGameFreeAgentEconomics, zeroGameSalary } from "../../lib/publicEconomicOverlay"
+import { type PublishedWage } from "../../lib/wagePublication"
 
 import Link from "next/link"
 
-import { formatCompactCurrency } from "../../utils/formatCurrency"
 
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
@@ -109,15 +108,10 @@ export default function PlayerCard({ locale = "pt",
   marketValue,
 }: PlayerCardProps) {
   const positions = [...new Set([position, ...secondaryPositions, ...(secondaryPosition ? [secondaryPosition] : [])])]
-  const membership = { transferContexts, clubContexts, gameRosterMembership }
-  const freeAgent = confirmedEconomicFreeAgent(membership, transferContext)
-  const zeroGameEconomics = freeAgent || zeroGameFreeAgentEconomics(membership, transferContext)
-  const zeroSalary = freeAgent || !careerEconomicCells?.salary && zeroGameSalary({ ...membership, gameSalaryZero }, transferContext)
-  const observedSalary = zeroSalary ? null : displaySalary(salary, locale)
-  const publishedWage = !zeroSalary && id ? wagePresentation(wage, id, locale) : null
-  const careerSalary = freeAgent ? undefined : careerEconomicCells?.salary?.value
-  const salaryValue = careerSalary ?? (zeroSalary ? formatCompactCurrency(0, locale) : publishedWage?.value ?? observedSalary ?? "—")
-  const compactSalary = formatCompactCurrency(withoutWeeklyUnit(salaryValue) ?? salaryValue, locale)
+  const { freeAgent, zeroGameEconomics, zeroSalary, salary: compactSalary, market: compactMarket } = playerCardEconomics({
+    id, wage, careerEconomicCells, transferContexts, clubContexts, gameRosterMembership, gameSalaryZero,
+    marketValue, gameMarketReference, reviewedRealMarket, transferContext, salary,
+  }, locale)
   /* ======================================
      DADOS OPCIONAIS
   ====================================== */
@@ -140,7 +134,6 @@ export default function PlayerCard({ locale = "pt",
     {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
     <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span>
   </>
-  const marketReference = transferContext === "REAL" ? reviewedRealMarket : gameMarketReference
   const loan = transferContext === "REAL" ? transferContexts?.real : transferContexts?.game
 
   const playerPotential =
@@ -169,9 +162,9 @@ export default function PlayerCard({ locale = "pt",
               const className = `playerPosition ${index === 0 ? "playerPositionPrimary" : "playerPositionSecondary"}`
               const title = t(locale, index === 0 ? "Posição principal" : "Posição secundária")
               const label = displayPosition(value, locale)
-              return position ? <Link key={value} className={className} title={title}
+              return position ? <Link key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}
                 href={relatedPlayersHref(locale, { position, ...context })} prefetch={false}>{label}</Link>
-                : <span key={value} className={className} title={title}>{label}</span>
+                : <span key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}>{label}</span>
             })}
           </div>
 
@@ -225,8 +218,7 @@ export default function PlayerCard({ locale = "pt",
           <div><span className="smallLabel">OVR EA</span><strong>{baseOverall}</strong></div>
           <div><span>{t(locale, "Potencial")}</span><strong>{playerPotential}</strong></div>
           <div className="economicField"><span className="economicLabel">{visualText(locale, "marketValue")}</span>
-            <strong className="economicValue cardMoney">{freeAgent ? formatCompactCurrency(0, locale) : marketValue !== null ? formatCompactCurrency(marketValue, locale)
-              : marketReference ? formatCompactCurrency(marketReference.value, locale) : "—"}</strong>
+            <strong className="economicValue cardMoney">{compactMarket}</strong>
           </div>
           <p className="cardSalary economicField" data-game-salary={zeroSalary ? "zeroed" : undefined} data-game-economics={zeroGameEconomics ? "free-agent-zeroed" : undefined}><span className="economicLabel">{visualText(locale, "weeklySalary")}</span><strong className="economicValue cardMoney">{compactSalary}</strong></p>
         </div>

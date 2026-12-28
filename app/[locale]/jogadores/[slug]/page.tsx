@@ -18,10 +18,10 @@ import { publicClause, publicContractUntil, publicEconomicOverlay } from "../../
 import { withoutWeeklyUnit } from "../../../../lib/playerCareerPresentation"
 import { wagePresentation } from "../../../../lib/wagePublication"
 import PlayerActions from "../../../components/PlayerActions"
-import PlayerDiscovery from "../../../components/PlayerDiscovery"
 import PlayerAttributes from "../../../components/PlayerAttributes"
 import PlayerGoalkeeperAttributes from "../../../components/PlayerGoalkeeperAttributes"
 import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
+import ProfileSectionLinks from "../../../components/ProfileSectionLinks"
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
@@ -64,11 +64,11 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
         <Link href={returnHref} className="backButton">{returnLabel}</Link>
         <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
       </nav>
+      <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
       <div className="playersEmpty">
         <h1>{profile.name}</h1>
         <EaAvailability availability={profile.eaAvailability} locale={locale} />
         <PlayerActions locale={locale} slug={slug} name={profile.name} />
-        <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
         <EconomicSummary locale={locale} context="GAME" fields={{
           marketValue: "—", weeklySalary: formatCompactCurrency(withoutWeeklyUnit(wage?.value ?? fixedSalary?.value) ?? "—", locale),
@@ -93,18 +93,27 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
     </nav>
-    {header}
+    <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
+    <div id="profile-summary">{header}</div>
+    <ProfileSectionLinks locale={locale} sections={[
+      { id: 'profile-summary', pt: 'Resumo', en: 'Summary' },
+      { id: 'attributes', pt: 'Atributos', en: 'Attributes' },
+      ...(!isGoalkeeper ? [{ id: 'profile-positions', pt: 'Posições', en: 'Positions' }] : []),
+      { id: 'profile-roles', pt: 'Funções', en: 'Roles' },
+      { id: 'playstyles', pt: 'PlayStyles', en: 'PlayStyles' },
+      ...(!isGoalkeeper ? [{ id: 'profile-analysis', pt: 'Como joga', en: 'How they play' }] : []),
+      { id: 'alternatives', pt: 'Alternativas', en: 'Alternatives' },
+    ]} />
     <EaAvailability availability={player.eaAvailability} locale={locale} />
     <PlayerQuickProfile locale={locale} player={player} />
     <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
-    <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
     <PlayerGameTeams locale={locale} player={player} />
     <section id="ea-sports-fc" className="profileSection" data-domain="ea" aria-label="EA SPORTS FC">
       <div className={isGoalkeeper ? undefined : "gameProfileColumns"}>
-        {!isGoalkeeper && <PlayerPositions locale={locale} player={player} />}
-        <div className="gameProfileRoles">
+        {!isGoalkeeper && <div id="profile-positions"><PlayerPositions locale={locale} player={player} /></div>}
+        <div id="profile-roles" className="gameProfileRoles">
           <PlayerFcIq locale={locale} view={player.fcIq} />
           <ProfileAdSlot locale={locale} slot="roles" />
         </div>
@@ -125,11 +134,10 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     </section>
     <div id="playstyles" className="profileSection gameProfileColumns" data-domain="ea">
       <PlayerPlayStyles locale={locale} player={player} />
-      {!isGoalkeeper && <ScoutAnalysis locale={locale} player={player} />}
+      {!isGoalkeeper && <div id="profile-analysis"><ScoutAnalysis locale={locale} player={player} /></div>}
     </div>
     <ProfileAdSlot locale={locale} slot="analysis" />
     <Suspense fallback={null}><PlayerAlternatives locale={locale} reference={player} catalog={catalogContext} /></Suspense>
-    <PlayerDiscovery locale={locale} position={player.position} leagueSlug={player.leagueSlug} />
   </main>
 }
 
