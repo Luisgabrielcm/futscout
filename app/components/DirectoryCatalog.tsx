@@ -45,7 +45,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
     </label>}
     {countries && <label>{locale === 'pt' ? 'País do clube' : 'Club country'}<select name="country" defaultValue={country ?? ''}><option value="">{locale === 'pt' ? 'Todos os países' : 'All countries'}</option>{country&&!countries.includes(country)&&<option value={country}>{locale==='pt'?'País não encontrado':'Country not found'}</option>}{countries.map(value=><option key={value} value={value}>{displayNationality(value,locale)}</option>)}</select></label>}
     {(leagues || showSort) && <label>{clubText(locale, "sort")}<select name="sort" defaultValue={sort ?? "name-asc"}>
-      {CLUB_SORTS.map(value => <option key={value} value={value}>{value==='best' && leagues ? (locale==='pt'?'Estrelas GAME ↓':'GAME stars ↓') : clubText(locale, value)}</option>)}
+      {CLUB_SORTS.map(value => <option key={value} value={value}>{value==='best' ? (locale==='pt'?'Estrelas GAME ↓':'GAME stars ↓') : clubText(locale, value)}</option>)}
     </select></label>}
     <button className="uiButton uiButtonPrimary" type="submit">{t(locale, "Buscar")}</button>
     <Link href={membershipContext ? `${action}?membershipContext=${membershipContext}` : action} className="uiButton uiButtonSecondary" prefetch={false}>{t(locale, "Limpar filtros")}</Link>

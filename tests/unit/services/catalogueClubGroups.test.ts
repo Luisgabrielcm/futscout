@@ -39,6 +39,7 @@ function fixture() {
     },
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
     "./clubIdentityAliases": {},
+    "../lib/fc27ClubGameData": {fc27ClubGameData: (id:string) => ({stars:id==='280'?5:1,budgetEur:null})},
   })
   return { service, queries, contexts }
 }
@@ -71,6 +72,14 @@ test("Real navigation does not replace a club's league or read Game rosters", as
 test("unknown groups never fall back to the unfiltered club directory", async () => {
   const f = fixture(), result = await f.service.getClubs({ membershipContext: "REAL" }, { catalogGroup: "unverified" })
   assert.equal(result.total, 0); assert.equal(f.queries.length, 0)
+})
+
+test("group best order follows the official Game stars shown by its shared cards, before pagination",async()=>{
+  for(const membershipContext of ['GAME','REAL'] as const){
+    const f=fixture(),result=await f.service.getClubs({membershipContext,sort:'best'},{catalogGroup:'resto-do-mundo'})
+    assert.deepEqual(result.clubs.map(club=>club.id),['olympiacos','bahia'])
+    assert.equal(f.queries[1].take,undefined)
+  }
 })
 
 const link = ({ children, prefetch: _prefetch, ...props }: { href: string; prefetch?: boolean; children: ReactNode }) => {
