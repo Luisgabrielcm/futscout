@@ -102,7 +102,7 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
       rating: membership?.rating ?? calculateClubRating([], 0) }
   })
   const ranked = sort === "best"
-    ? rated.sort(publicDirectory ? (a,b)=>(b.game.stars??-1)-(a.game.stars??-1)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id) : compareRatedClubs)
+    ? rated.sort(publicDirectory || catalogGroup ? (a,b)=>(b.game.stars??-1)-(a.game.stars??-1)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id) : compareRatedClubs)
       .slice((page - 1) * pageSize, page * pageSize)
     : rated
   const assets = await getBrandAssetsForEntities({ context: membershipContext, clubIds: ranked.map(club => club.id), leagueIds: ranked.map(club => club.league.id) })
