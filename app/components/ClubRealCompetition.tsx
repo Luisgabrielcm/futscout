@@ -1,7 +1,7 @@
 import type { Locale } from "../../lib/i18n"
 import type { FixtureRow, StandingGroup } from "../../lib/clubCompetitionSnapshot"
 import { realSeasonLabel } from "../../lib/realCompetitionSeason"
-import { standingZone, type StandingZone } from "../../lib/clubStandingZones"
+import { standingZone, standingZoneStage, type StandingZone } from "../../lib/clubStandingZones"
 import type { AssetReference } from "../../lib/assetPipeline"
 import ClubBadge from "./ClubBadge"
 import styles from "./ClubRealCompetition.module.css"
@@ -30,12 +30,18 @@ const zoneNames: Record<StandingZone, [string, string]> = {
   europa: ["Zona da Europa League", "Europa League zone"],
   conference: ["Zona da Conference League", "Conference League zone"],
   relegation: ["Zona de rebaixamento", "Relegation zone"],
+  promotion: ["Acesso direto", "Direct promotion"],
+  "promotion-playoff": ["Playoffs de acesso", "Promotion playoffs"],
+  "relegation-playoff": ["Playoffs de rebaixamento", "Relegation playoffs"],
+  libertadores: ["Libertadores", "Libertadores"],
+  sudamericana: ["Sul-Americana", "Sudamericana"],
+  continental: ["Classificação continental", "Continental qualification"],
 }
 function zoneLabel(locale: Locale, zone: StandingZone) { return zoneNames[zone][locale === "pt" ? 0 : 1] }
 function ZoneLegend({ locale, group }: { locale: Locale; group: StandingGroup }) {
-  const zones = [...new Set(group.rows.map(row => standingZone(row.description)).filter((zone): zone is StandingZone => zone !== null))]
+  const zones = [...new Map(group.rows.flatMap(row => { const zone = standingZone(row.description), stage = standingZoneStage(row.description, locale); return zone ? [[`${zone}:${stage ?? ''}`, { zone, stage }] as const] : [] })).values()]
   return zones.length ? <ul className={styles.zoneLegend} aria-label={locale === "pt" ? "Zonas da classificação informadas pela fonte" : "Standings zones reported by the source"}>
-    {zones.map(zone => <li key={zone} data-zone={zone}><span aria-hidden="true" />{zoneLabel(locale, zone)}</li>)}
+    {zones.map(({zone,stage}) => <li key={`${zone}:${stage}`} data-zone={zone}><span aria-hidden="true" />{zoneLabel(locale, zone)}{stage ? ` · ${stage}` : ''}</li>)}
   </ul> : null
 }
 export function ClubStandings({ locale, data, teamId, crestByTeamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null; crestByTeamId?: Record<number, AssetReference> }) {
@@ -48,7 +54,7 @@ export function ClubStandings({ locale, data, teamId, crestByTeamId }: { locale:
       {(group.label || data.groups.length > 1) && <caption>{group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
       <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.points}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th>
     </tr></thead><tbody>{group.rows.map(row => { const zone = standingZone(row.description); return <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""} data-zone={zone ?? undefined}>
-      <td className={styles.rank} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" /></span><span>{row.team}</span></span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
+      <td className={styles.rank} title={row.description} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}${standingZoneStage(row.description,locale) ? ' · '+standingZoneStage(row.description,locale) : ''}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" /></span><span>{row.team}</span></span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>
     </tr> })}</tbody></table></div></div>)}
   </div>
 }

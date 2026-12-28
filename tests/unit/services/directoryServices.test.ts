@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { cache } from "react"
 import type { Prisma } from "../../../app/generated/prisma/client"
 import { calculateClubRating } from "../../../lib/clubRating"
+import {gamePublicClubIds} from '../../../lib/gamePublicClubDirectory'
 import * as directory from "../../../lib/directoryCatalogParams"
 import * as params from "../../../lib/playerCatalogParams"
 import * as order from "../../../lib/playerCatalogOrder"
@@ -155,12 +156,12 @@ test("league directory uses EA identities while player selectors retain their ow
   assert.deepEqual(plain(f.leagues[1].where), { clubs: { some: { eaImportVisibility: "PUBLIC" } } })
 })
 
-test("league clubs delegate to the same bounded club query with league scope", async () => {
+test("Real league clubs intersect EA presence before the same bounded club query", async () => {
   const f = fixture()
-  await f.leagueService.getLeagueClubs("liga-teste", { page: 2 })
+  await f.leagueService.getLeagueClubs("liga-teste", { page: 2, membershipContext:'REAL' })
   assert.equal(f.clubs[0].take, 24)
   assert.equal(f.clubs[0].skip, 24)
-  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", league: { is: { slug: "liga-teste" } },id:{in:[club.id]} })
+  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", league: { is: { slug: "liga-teste" } },externalId:{in:gamePublicClubIds(null)} })
 })
 
 test("league players traverse club relation with matching count and stable roster order", async () => {

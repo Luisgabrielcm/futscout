@@ -29,6 +29,23 @@ export function nativeClubSquadSetup(roster: readonly NativeRosterIdentity[], se
   return {formation,lineup,source:{kind:'NATIVE',version:selection.version,sourceSha256:selection.sourceSha256,clubEaId}}
 }
 
+/** SUB (28) is a confirmed bench link; RES (29) remains in the rest of the
+ * squad. Missing or incompatible evidence never turns every other player into
+ * a substitute. Reuse the complete starting-XI identity/version gates. */
+export function nativeClubRosterRoles(roster:readonly NativeRosterIdentity[],selection:SelectedEaCatalog|null,index:NativeLineupIndex=data){
+  const setup=nativeClubSquadSetup(roster,selection,index)
+  if(!setup||setup.source?.kind!=='NATIVE'||!selection)return {setup:null,starters:[] as string[],substitutes:[] as string[]}
+  const clubEaId=setup.source.clubEaId
+  if(!clubEaId)return {setup:null,starters:[] as string[],substitutes:[] as string[]}
+  const byId=new Map(roster.map(player=>[player.externalId,player]))
+  const starters=roster.filter(player=>Object.values(setup.lineup).includes(player.slug)).map(player=>player.id)
+  const substitutes=(index.clubs[clubEaId]??[]).flatMap(([id,position])=>{
+    const player=byId.get(String(id)),row=selection.players[String(id)]
+    return position===28&&player?.nativeIdentityVerified&&row?.available&&row.playerId===player.id&&row.club?.eaId===clubEaId&&!starters.includes(player.id)?[player.id]:[]
+  })
+  return {setup,starters,substitutes:[...new Set(substitutes)]}
+}
+
 export function createNativeLineupIndex(input: {version: string; sha256: string; tables: {name: string; records: Record<string,unknown>[]}[]}): NativeLineupIndex {
   if (typeof input.version !== 'string' || !/^\d+$/.test(input.version) || !/^[a-f0-9]{64}$/.test(input.sha256)) throw Error('INVALID_NATIVE_LINEUP_SOURCE')
   const teams = input.tables.find(t=>t.name==='teams'), links = input.tables.find(t=>t.name==='teamplayerlinks')

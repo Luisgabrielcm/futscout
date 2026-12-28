@@ -719,6 +719,9 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 
 ## 30. Navegação e estado compartilhados
 
+- Clubes: aplicar a presença masculina comprovada na edição vigente antes da busca, contagem e paginação, igualmente em Game e Vida Real. Não confundir presença do clube com licenciamento dos atletas ou elegibilidade de importação de Carreira. Não remover cadastros históricos por ausência na descoberta.
+- Reutilizar estrelas oficiais e orçamento inicial GAME sem derivar estrelas do Rating FutScout. Titulares e reservas exigem vínculo nativo ou escalação oficial do contexto; jogadores restantes não são presumidos reservas. Zonas da classificação exigem descrição autenticada da competição e temporada. Regras completas em `docs/club-public-directory-and-rosters.md`.
+
 - Dê a cada aba uma responsabilidade principal. Jogadores concentra busca e buscas salvas. Favoritos concentra a organização das listas. Histórico reabre páginas visitadas. Comparar mantém a seleção e a análise lado a lado.
 - As responsabilidades de cada aba devem complementar as demais. Evite duplicação desnecessária de funcionalidades. Elencos concentra a montagem de equipes, titulares e reservas, reutilizando a busca e os leitores do catálogo.
 - Todas as abas atuais e futuras devem utilizar a mesma fonte centralizada de dados e os mesmos componentes compartilhados, quando aplicável. Toda alteração de dados deve refletir automaticamente em todas as áreas dependentes do site, incluindo caches, índices e dados derivados.

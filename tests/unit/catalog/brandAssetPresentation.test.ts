@@ -38,8 +38,8 @@ function reviewRequiredRemoteAsset(entityType: "club" | "league"): AssetReferenc
     sourceTermsUrl: "https://www.api-football.com/terms", revocable: true }
 }
 
-test("club card composes crest, league logo, registered count and FutScout rating in PT/EN", () => {
-  const club = { name: "Fixture City", slug: "fixture-city", imageUrl: null, asset: asset("club"),
+test("club card composes crest, league logo, registered count and official Game stars in PT/EN", () => {
+  const club = { externalId:"22", name: "Fixture City", slug: "fixture-city", imageUrl: null, asset: asset("club"),
     league: { name: "Fixture League", asset: asset("league") }, _count: { players: 25 },
     rating: { overall: 84.5, goalkeeper: 82, rated: 25, total: 25 } }
   for (const locale of ["pt", "en"] as const) {
@@ -48,7 +48,8 @@ test("club card composes crest, league logo, registered count and FutScout ratin
     assert.match(html, /src="\/leagues\/fixture\.svg"/)
     assert.match(html, /Fixture City|Fixture League/)
     assert.ok(html.includes(locale === "pt" ? "25 jogadores cadastrados" : "25 registered players"))
-    assert.match(html, /84[,.]5/)
+    assert.match(html, /aria-label="(?:Estrelas Game|Game stars): 4\.5\/5"/)
+    assert.doesNotMatch(html,/84[,.]5|Rating FutScout|FutScout rating/)
   }
 })
 
