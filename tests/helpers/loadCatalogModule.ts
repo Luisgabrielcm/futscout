@@ -37,6 +37,7 @@ import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as favoritesNavigation from "../../lib/favoritesNavigation"
 import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
 import * as comparisonNavigation from "../../lib/comparisonNavigation"
 import * as comparisonAttributes from "../../lib/comparisonAttributes"
@@ -239,6 +240,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/clubExperience": clubExperience,
       "lib/i18n/gameConfederations": gameConfederationText,
       "lib/connectedNavigation": connectedNavigation,
+      "lib/favoritesNavigation": favoritesNavigation,
       "lib/scoutWorkspace": scoutWorkspaceModel,
       "lib/comparisonNavigation": comparisonNavigation,
       "lib/comparisonAttributes": comparisonAttributes,
