@@ -225,7 +225,6 @@
 .squadManage > summary::-webkit-details-marker, .squadRename > summary::-webkit-details-marker { display: none; }
 .squadManageMenu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(300px, calc(100vw - 36px)); padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 28px #0009; }
 .squadManageMenu > :is(a, button), .squadRename > summary { display: block; width: 100%; min-height: 44px; padding: 11px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--white); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
-.squadManageMenu > :is(a, button):hover, .squadRename > summary:hover { background: var(--surface-light); }
 .squadManageMenu > button:disabled { opacity: .5; cursor: not-allowed; }
 .squadManageMenu > .squadDelete { color: var(--beige-light); border-top: 1px solid var(--border); border-radius: 0; }
 .squadRename[open] { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
@@ -265,9 +264,7 @@
 
 /* Elencos only: hierarchy and density, with the existing interaction targets. */
 .squadsPage .uiButtonPrimary { background: #1b7135; color: #f0fff1; border-color: #409c5b; }
-.squadsPage .uiButtonPrimary:not(:disabled):not([aria-disabled="true"]):hover { background: #235c33; border-color: var(--green); }
 .squadsPage .uiButtonSecondary { background: var(--surface-light); color: var(--beige-light); border-color: var(--border); }
-.squadsPage .uiButtonSecondary:not(:disabled):not([aria-disabled="true"]):hover { background: #183222; border-color: var(--green); }
 .squadOverview { margin-bottom: 10px; }
 .squadPrimaryMetrics { padding-block: 10px; }
 .squadSearchBar { margin-block: 12px 16px; padding: 14px; border-color: #345440; }

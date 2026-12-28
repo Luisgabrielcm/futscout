@@ -4,5 +4,5 @@
 .list { position: absolute; z-index: 30; inset: calc(100% + 4px) 0 auto; max-height: min(320px, 60dvh); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin: 0; padding: 4px; list-style: none; background: var(--surface); color: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px #0008; }
 .picker[data-above="true"] .list { inset: auto 0 calc(100% + 4px); }
 .option { display: block; padding: 9px 10px; cursor: pointer; font: inherit; overflow-wrap: anywhere; }
-.option[aria-selected="true"], .option[data-active="true"], .option:hover { background: var(--surface-light); color: var(--green); }
+.option[aria-selected="true"], .option[data-active="true"] { background: var(--surface-light); color: var(--green); }
 .status { padding: 9px 10px; font: inherit; color: var(--white); }

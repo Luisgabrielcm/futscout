@@ -138,9 +138,8 @@ export async function getPlayerAlternatives(reference: Reference, locale: Locale
   }).sort((a,b) => mode === "potential"
     ? (b.potential ?? -1) - (a.potential ?? -1) || distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)
     : mode === "cheaper"
-      ? (alternativeMarketEur(a, context, indexed.get(a.id)) ?? Infinity) -
-          (alternativeMarketEur(b, context, indexed.get(b.id)) ?? Infinity) ||
-        distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)
+      ? distances.get(a.id)! - distances.get(b.id)! ||
+        (alternativeMarketEur(a, context, indexed.get(a.id)) ?? Infinity) - (alternativeMarketEur(b, context, indexed.get(b.id)) ?? Infinity) || a.id.localeCompare(b.id)
     : distances.get(a.id)! - distances.get(b.id)! || a.id.localeCompare(b.id)).slice(0, 8)
   if (!ranked.length) return []
   // Only hydrate the eight displayed cards, using the same economic projection
