@@ -1,5 +1,6 @@
 // Source messages are the stable keys; persisted entity data is never translated.
 export const pt = {
+  "favoritesIntro": "Salve os jogadores que você quer acompanhar e organize suas listas para planejar contratações no Modo Carreira.",
   "imageUnavailable": "{name} — imagem indisponível",
   "Finishing": "Finalização",
   "rightFoot": "direito",

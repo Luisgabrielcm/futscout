@@ -232,11 +232,12 @@ test("favorites renders resolved players and a removable unavailable-player stat
 test("favorites server shell requests the bounded slug set in one service call", async () => {
   const calls: unknown[] = []
   const page = loadCatalogModule<typeof import("../../../app/[locale]/favoritos/page")>("app/[locale]/favoritos/page.tsx", {
+    "next/navigation": { redirect: () => { throw new Error("unexpected favorites redirect") } },
     "../../components/DirectoryCatalog": { DirectoryNav: () => null },
     "../../components/FavoritesView": () => null, "../../components/PlayerCard": card, "../../../lib/playerSelections": selections,
     "../../../services/playerSelectionService": { getContextualSelectedPlayers: async (slugs: unknown) => { calls.push(slugs); return [] } },
   })
-  const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({ players: "a,a,b" }) }))
+  const html = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({ players: "a,a,b", context: "GAME" }) }))
   assert.match(html, /Favoritos/)
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["a", "b"]])
 })
