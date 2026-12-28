@@ -184,7 +184,7 @@ for (const locale of ["pt", "en"] as const) {
       "./PlayerCard": empty,
     })
     const html = renderToStaticMarkup(createElement(Favorites, { locale, requested: [], availableSlugs: [], children: null }))
-    assert.ok(html.includes(t(locale, "favoritesEmptyList")))
+    assert.ok(html.includes(renderToStaticMarkup(createElement("p", null, t(locale, "favoritesEmptyList")))))
     assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
   })
 }
