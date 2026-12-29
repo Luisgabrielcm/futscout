@@ -61,13 +61,14 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const real = (tab === "overview" || tab === "standings" || tab === "fixtures") ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId, context) : {primary:null,competitions:[]}
   const trophies=['overview','trophies','history','references'].includes(tab)?await getClubTrophies(club.id):null
   const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
-  const competition=real.primary
+  // Real competition summaries must not replace the Game league in the club identity.
+  const competition=context==='REAL'||tab==='standings'||tab==='fixtures'?real.primary:null
   const rawCompetition=Array.isArray(query.competition)?query.competition[0]:query.competition
   const selected=rawCompetition===undefined?real.competitions[0]:real.competitions.find(c=>String(c.providerLeagueId)===rawCompetition)
   const displayedLeague = competition?.league ?? club.league
   const tabHref=(value:string)=>`${path}?tab=${value}${contextSuffix}`
   const countryNode=country.country ? <CountryFlag locale={locale} country={country.country}/> : <span>{locale==='pt'?'País não informado':'Country not informed'}</span>
-  const leagueNode=<ClubLeagueLabel href={localizedHref(locale, `/ligas/${encodeURIComponent(club.league.slug)}${context ? '?membershipContext='+context : ''}`)}><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small"/><span>{club.league.name}</span></ClubLeagueLabel>
+  const leagueNode=<ClubLeagueLabel href={competition?.hasCatalogLeague===false?null:localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? '?membershipContext='+context : ''}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small"/><span>{displayedLeague.name}</span></ClubLeagueLabel>
   return <main className={`playersPage directoryPage clubProfilePage ${styles.profile} ${overviewStyles.page}`}>
     <DirectoryNav locale={locale} />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={directoryHref(localizedHref(locale, "/clubes"), { membershipContext: context })} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
