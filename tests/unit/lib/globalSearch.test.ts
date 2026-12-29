@@ -17,6 +17,25 @@ test('exact native league identity takes precedence over historical duplicates a
  assert.deepEqual(resolveEntityMatches(clubs,'Manchester United').map(row=>row.id),['senior'])
  assert.equal(resolveEntityMatches(clubs,'United').length,2)
 })
+test('Son is a player query, not a character-prefix club query; explicit club requests still work',()=>{
+ const clubs=[{id:'s',name:'Sønderjyske'},{id:'g',name:'SG Sonnenhof Großaspach'}],source={clubs,leagues:[]}
+ assert.equal(globalSearchTarget('Son',source).area,'jogadores')
+ assert.equal(resolvePlayerSearch({search:'Son'},source).search,'Son')
+ assert.equal(resolvePlayerSearch({search:'Son'},source).clubSearch,undefined)
+ assert.equal(resolvePlayerSearch({search:'Jogadores do Son'},source).clubSearch,'son')
+ assert.equal(searchEntityMatches(clubs,'Son').length,2)
+})
+test('position abbreviations do not consume parts of a player full name',()=>{
+ for(const query of ['José Sá','Jose Sa','jogador José Sá','Jose Sa under € 10M']){
+  const result=resolvePlayerSearch({search:query})
+  assert.equal(result.position,undefined)
+  assert.ok(result.search)
+ }
+ assert.equal(matchesPlayerSearch({name:'José Sá',position:'GOL'},'Jose Sa'),true)
+ assert.equal(planGlobalSearch('SA').filters.position,'SA')
+ assert.equal(planGlobalSearch('ST French').filters.position,'ATA')
+ assert.equal(planGlobalSearch('GK alemães').filters.position,'GOL')
+})
 test('all native countries have a read-only lexical entry; synthetic countries do not',()=>{
  const expected=Object.values(labels).filter(value=>!excluded.has(value))
  assert.equal(expected.length,212)

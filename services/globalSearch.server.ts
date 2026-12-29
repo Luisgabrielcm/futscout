@@ -2,7 +2,7 @@ import 'server-only'
 import {getSearchEntities} from './searchEntities.server'
 import {getPlayers,resolvePlayerSearchParams} from './playerService'
 import {getCountries} from './countryService'
-import {GLOBAL_SEARCH_VERSION,globalSearchTarget,planGlobalSearch,searchEntityMatches,searchRelevance,normalizeSearch} from '../lib/globalSearch'
+import {GLOBAL_SEARCH_VERSION,globalSearchTarget,planGlobalSearch,searchEntityMatches,entityIntentMatches,requestsEntityPlayers,searchRelevance,searchTokens,normalizeSearch} from '../lib/globalSearch'
 import {nationalitySearchAliases} from '../lib/nationalitySearch'
 import {parsePlayerCatalogParams,playerCatalogQuery} from '../lib/playerCatalogParams'
 import {directoryHref} from '../lib/directoryCatalogParams'
@@ -44,9 +44,10 @@ export function getGlobalSearchSuggestions(query:string,locale:Locale,context:'G
   for(const country of countryMatches.slice((page-1)*3,page*3))items.push({kind:'countries',label:displayNationality(country.name,locale),href:localizedHref(locale,'/jogadores')+'?'+catalogQuery({...appliedParams(catalog,context),nationality:country.name,search:undefined,searchKind:undefined},catalog,context)})
   // No economic scan or whole-catalog payload on typing. Structured clauses and
   // entity queries offer their ready-to-submit filter; only names need a page.
-  if(!clubMatches.length&&!leagueMatches.length&&!plan.structured&&normalizeSearch(query).length>=3){
-   const result=await getPlayers({...appliedParams(catalog,context),search:query,searchKind:plan.literal?undefined:'name',sort:'relevance',pageSize:4},{publicSearch:true,locale,skipEconomics:true})
-   for(const player of result.players)items.push({kind:'players',label:player.name,href:localizedHref(locale,'/jogadores/'+player.slug)+(context==='REAL'?'/vida-real':'')+'?catalog='+encodeURIComponent(catalogQuery({...appliedParams(catalog,context),search:query},catalog,context))})
+  const shortPosition=!!plan.filters.position&&Object.keys(plan.filters).length===1&&!plan.remainder&&searchTokens(query).length===1
+  if(!entityIntentMatches(clubMatches,term).length&&!entityIntentMatches(leagueMatches,term).length&&!requestsEntityPlayers(query)&&(!plan.structured||shortPosition)&&normalizeSearch(query).length>=(shortPosition?2:3)){
+   const result=await getPlayers({...appliedParams(catalog,context),search:plan.literal?query:plan.remainder||query,searchKind:plan.literal?undefined:'name',sort:'relevance',pageSize:4},{publicSearch:true,locale,skipEconomics:true})
+   for(const player of result.players)items.push({kind:'players',label:player.name,href:localizedHref(locale,'/jogadores/'+player.slug)+(context==='REAL'?'/vida-real':'')+'?catalog='+encodeURIComponent(catalogQuery({...appliedParams(catalog,context),search:plan.literal?query:plan.remainder||query,searchKind:'name'},catalog,context))})
   }
   const href=await globalSearchHref(query,locale,context,catalog,purpose)
   if(clubMatches.length)items.push({kind:'search',label:(locale==='en'?'Players from ':'Jogadores do ')+term,href:await globalSearchHref('jogadores do '+term,locale,context,catalog,'players')})

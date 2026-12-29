@@ -2,7 +2,7 @@ import type {GetPlayersParams} from './playerCatalogParams'
 import {nationalityQueryMatches,nationalityQueryValue,nationalitySearchAliases} from './nationalitySearch'
 import {normalizeSearch,searchRelevance,searchTokens} from './searchNormalization'
 // Data revisions invalidate observations; this version invalidates old query semantics.
-export const GLOBAL_SEARCH_VERSION='deterministic-intent-v2'
+export const GLOBAL_SEARCH_VERSION='deterministic-intent-v3'
 
 export type SearchEntities={clubs:readonly {id:string;name:string;league?:string;aliases?:readonly string[];discoverable?:boolean}[];leagues:readonly {slug:string;name:string;aliases?:readonly string[];discoverable?:boolean}[]}
 export type SearchPlan={filters:GetPlayersParams;remainder:string;players:boolean;structured:boolean;literal:boolean}
@@ -60,7 +60,10 @@ export function planGlobalSearch(raw:string):SearchPlan {
  // Protect whole country names first: St. Lucia is not the position ST.
  const countrySpan=nationalityQueryMatches(text)[0]
  const positionText=countrySpan?removePhrase(text,countrySpan.term):text
- const position=phrases.find(row=>(' '+positionText+' ').includes(' '+row.name+' '))
+ // Abbreviations inside a full name are not positional intent: José Sá is
+ // a goalkeeper, not a query for SA. Standalone/qualified codes still work.
+ const position=phrases.find(row=>(' '+positionText+' ').includes(' '+row.name+' ')&&
+   (row.name.length>3||trimConnectors(positionText)===row.name))
  if(position){if(position.values.length===1)filters.position=position.values[0] as GetPlayersParams['position'];else filters.positions=position.values.join(',');text=removePhrase(text,position.name);structured=true}
  const nations=nationalityQueryMatches(text),nation=nations[0]
  if(nation){const remaining=trimConnectors(removePhrase(text,nation.term));
@@ -83,6 +86,15 @@ export function resolveEntityMatches<T extends {name:string;aliases?:readonly st
  const canonical=exact.filter(row=>row.discoverable===true)
  return canonical.length?canonical:exact.length?exact:matches
 }
+/** Prefixes belong in suggestions, not automatic entity-intent decisions.
+ * Son must not silently become a search for Sønderjyske or Sonnenhof. */
+export function entityIntentMatches<T extends {name:string;aliases?:readonly string[];discoverable?:boolean}>(values:readonly T[],query:string):T[]{
+ const words=searchTokens(query)
+ return words.length?resolveEntityMatches(values,query).filter(row=>[row.name,...(row.aliases??[])].some(name=>{
+   const known=new Set(searchTokens(name));return words.every(word=>known.has(word))
+ })):[]
+}
+export const requestsEntityPlayers=(query:string)=>/^(?:jogadores?|players?)\s+(?:de|do|da|dos|das|from|of)\b/.test(normalizeSearch(query))
 /** A query changes only the dimensions it explicitly names; other filters stay. */
 export function resolvePlayerSearch(input:GetPlayersParams,entities?:SearchEntities,clubAliases:readonly string[]=[]):GetPlayersParams {
  if(!input.search?.trim()||input.searchKind==='name')return input
@@ -97,8 +109,9 @@ export function resolvePlayerSearch(input:GetPlayersParams,entities?:SearchEntit
  if(plan.filters.position)delete filters.positions
  let remainder=plan.remainder
  if(!plan.literal&&remainder&&entities){
-   const clubs=resolveEntityMatches(entities.clubs,remainder),leagues=resolveEntityMatches(entities.leagues,remainder)
-   if(clubs.length||clubAliases.length){filters.clubSearch=remainder;delete filters.currentClub;remainder=''}
+   const match=requestsEntityPlayers(input.search)?resolveEntityMatches:entityIntentMatches
+   const clubs=match(entities.clubs,remainder),leagues=match(entities.leagues,remainder)
+   if(clubs.length||requestsEntityPlayers(input.search)&&clubAliases.length){filters.clubSearch=remainder;delete filters.currentClub;remainder=''}
    else if(leagues.length){if(leagues.length===1){filters.league=leagues[0].slug;delete filters.leagueSearch}else{filters.leagueSearch=remainder;delete filters.league}remainder=''}
  }
  return {...filters,search:remainder||undefined,searchKind:remainder?'name':undefined}
@@ -106,8 +119,8 @@ export function resolvePlayerSearch(input:GetPlayersParams,entities?:SearchEntit
 export function globalSearchTarget(query:string,entities:SearchEntities){
  const plan=planGlobalSearch(query)
  if(!plan.players&&!plan.literal){
-   if(searchEntityMatches(entities.clubs,plan.remainder).length)return{area:'clubes' as const,filters:{search:plan.remainder}}
-   if(searchEntityMatches(entities.leagues,plan.remainder).length)return{area:'ligas' as const,filters:{search:plan.remainder}}
+   if(entityIntentMatches(entities.clubs,plan.remainder).length)return{area:'clubes' as const,filters:{search:plan.remainder}}
+   if(entityIntentMatches(entities.leagues,plan.remainder).length)return{area:'ligas' as const,filters:{search:plan.remainder}}
  }
  return{area:'jogadores' as const,filters:resolvePlayerSearch({search:query},entities)}
 }

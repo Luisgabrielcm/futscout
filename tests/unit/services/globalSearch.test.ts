@@ -16,6 +16,15 @@ function fixture(){
  })
  return{service,reads}
 }
+test('ambiguous short position/surname suggestions preserve literal names when returning from a profile',async()=>{
+ const {service,reads}=fixture(),result=await service.getGlobalSearchSuggestions('Sá','pt','GAME')
+ assert.equal(reads.length,1)
+ const input=(reads[0] as {input:{search:string;searchKind:string;position?:string}}).input
+ assert.equal(input.search,'Sá');assert.equal(input.searchKind,'name');assert.equal(input.position,undefined)
+ const item=result.items.find(row=>row.kind==='players');assert.ok(item)
+ const query=new URL(item.href,'https://test.invalid').searchParams.get('catalog')!
+ assert.equal(new URLSearchParams(query).get('searchKind'),'name')
+})
 for(const locale of ['pt','en']as const)for(const context of ['GAME','REAL']as const)test(`${locale}/${context}: navigation, structured filters and small typed suggestions share one resolver`,async()=>{
  const {service,reads}=fixture()
  const club=new URL(await service.globalSearchHref('Bayern',locale,context),'https://test.invalid')
