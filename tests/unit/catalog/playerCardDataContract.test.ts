@@ -10,6 +10,7 @@ import * as order from "../../../lib/playerCatalogOrder"
 import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 
 const link = ({ href, children, className }: { href: string; children: ReactNode; className?: string }) =>
@@ -68,7 +69,7 @@ function contractFixture(row: mapper.DatabasePlayer) {
     "app/[locale]/page.tsx", {
       "next/server": { connection: async () => {} },
       "next/link": link,
-      "../../services/playerService": service,
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture(await service.getFeaturedPlayers()) },
       "../components/HomeSearch": () => null,
       "../components/PlayerCard": Card,
     },
