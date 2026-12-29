@@ -15,6 +15,14 @@ export default function SmartSearchInput({locale,context:providedContext,purpose
  const id=useId(),wrapper=useRef<HTMLDivElement>(null),revision=useRef<string|null>(null),router=useRouter()
  const items=data.query===value.trim()?data.items:[],visible=open&&items.length>0
  useEffect(()=>{
+  if(!open)return
+  // Close after the outside click has reached its target. Closing on pointer
+  // blur moves the mobile submit button between pointerdown and pointerup.
+  const outside=(event:MouseEvent)=>{if(!wrapper.current?.contains(event.target as Node))setOpen(false)}
+  document.addEventListener('click',outside)
+  return()=>document.removeEventListener('click',outside)
+ },[open])
+ useEffect(()=>{
   if(value.trim().length<2||composing)return
   const controller=new AbortController(),query=value.trim().slice(0,200)
   const timer=setTimeout(()=>{
@@ -33,11 +41,11 @@ export default function SmartSearchInput({locale,context:providedContext,purpose
  },[value,locale,context,catalog,purpose,composing])
  function key(event:KeyboardEvent<HTMLInputElement>){
   if(event.nativeEvent.isComposing)return
-  if(event.key==='Escape'){setOpen(false);setActive(-1)}
+  if(event.key==='Escape'||event.key==='Tab'){setOpen(false);setActive(-1)}
   else if(items.length&&(event.key==='ArrowDown'||event.key==='ArrowUp')){event.preventDefault();setOpen(true);setActive(a=>a<0?(event.key==='ArrowDown'?0:items.length-1):(a+(event.key==='ArrowDown'?1:-1)+items.length)%items.length)}
   else if(visible&&active>=0&&event.key==='Enter'){event.preventDefault();setOpen(false);router.push(items[active].href)}
  }
- return <div className={styles.input} ref={wrapper} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false)}}>
+ return <div className={styles.input} ref={wrapper}>
   <input {...props} type="search" name={props.name??'search'} maxLength={200} autoComplete="off" value={value}
    onChange={event=>{setValue(event.currentTarget.value);setActive(-1);setOpen(true)}} onFocus={()=>setOpen(true)} onKeyDown={key}
    onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)}
@@ -45,7 +53,7 @@ export default function SmartSearchInput({locale,context:providedContext,purpose
   {visible&&<ul id={id} className={styles.suggestions} role="listbox" aria-label={locale==='en'?'Suggestions':'Sugestões'}>
    {items.map((item,index)=><li key={item.kind+':'+item.href} role="presentation">
     {(index===0||items[index-1].kind!==item.kind)&&<div className={styles.group} role="presentation">{categories[item.kind][locale==='en'?1:0]}</div>}
-    <Link prefetch={false} role="option" id={id+'-'+index} aria-selected={active===index} href={item.href} className={styles.option}
+    <Link prefetch={false} tabIndex={-1} role="option" id={id+'-'+index} aria-selected={active===index} href={item.href} className={styles.option}
      onClick={()=>{setOpen(false);setActive(-1)}} onFocus={()=>setActive(index)}>
      {item.kind==='clubs'&&item.image&&<ClubBadge locale={locale} name={item.label} src={item.image} size="small"/>}<span>{item.label}</span>
     </Link>
