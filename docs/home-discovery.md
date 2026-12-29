@@ -27,6 +27,13 @@ ignorando mudanças no banco. A etapa existente de compilação featured/Game pr
 também home:discovery e exige seu recibo junto ao de players:featured. Falhas não
 são armazenadas como sucesso. Nenhuma configuração global Next ou serviço novo.
 
+O preflight reaproveita tarefas já compiladas somente quando o lote canônico,
+a versão e todos os registros raiz ainda coincidem. Verifica os bytes, hashes,
+validade e cobertura das raízes antes de reutilizar o recibo. Uma mudança de
+origem durante a leitura interrompe a preparação; marcadores antigos ou raízes
+ausentes não dispensam a compilação. O prazo do marcador nunca excede a validade
+de suas dependências. Nenhum timeout ou requisito de publicação foi ampliado.
+
 Apenas o seletor de ranking adiciona estado local. Dados econômicos permanecem nos
 formatadores compartilhados e a origem permanece nas áreas de proveniência. A
 curadoria pode ser alterada no único registro homeDiscovery, com reavaliação de
