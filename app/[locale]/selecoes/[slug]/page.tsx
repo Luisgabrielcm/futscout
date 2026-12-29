@@ -45,7 +45,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
       {!squad && <p>{clubText(locale, "registeredFrom").replace("{country}", countryName(name, locale))}</p>}
       {footballConfederation(name) && <span className="sectionEyebrow">{footballConfederation(name)}</span>}
       <span className="countryTotal"><strong>{roster.total}</strong> {clubText(locale, "registered")}</span></div>
-    </header>{!squad && <p className="countryDisclaimer">{clubText(locale, "notCallup")}</p>}
+    </header>{!squad && <p className="countryDisclaimer">{clubText(locale, "notCallup")} {clubText(locale, "nationalityCoverage")}</p>}
     <SquadSort locale={locale} {...filters} query={new URLSearchParams(countryCatalogQuery(context, squad))} /><SquadList locale={locale} players={roster.players} catalog={countryCatalogQuery(context, squad, { ...filters, nationalTeam: context === "GAME" ? squad : undefined })} />
     <DirectoryPagination locale={locale} {...roster} label={clubText(locale, "registered")} href={page => `${path}?${countryCatalogQuery(context, squad, { ...filters, page })}`} />
   </main>
