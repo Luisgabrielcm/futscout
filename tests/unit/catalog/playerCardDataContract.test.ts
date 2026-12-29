@@ -1,4 +1,3 @@
-import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -11,6 +10,7 @@ import * as order from "../../../lib/playerCatalogOrder"
 import { formatCurrency, formatPublishedMoney } from "../../../utils/formatCurrency"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 
 const link = ({ href, children, className }: { href: string; children: ReactNode; className?: string }) =>

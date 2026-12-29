@@ -1,4 +1,3 @@
-import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -7,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { mapDatabasePlayerProfile, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"

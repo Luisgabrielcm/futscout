@@ -1,4 +1,3 @@
-import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -12,6 +11,7 @@ import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"

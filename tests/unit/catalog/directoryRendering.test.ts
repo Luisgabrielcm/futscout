@@ -96,7 +96,7 @@ type PageModule = {
   generateMetadata: (props: Pick<Props, "params">) => Promise<{ title: string }>
 }
 
-function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, filled = false) {
+function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, filled = false, realPrimary: {providerTeamId:number;league:{id:string;name:string;slug:string};hasCatalogLeague:boolean}|null=null) {
   const signal = new Error("NOT_FOUND")
   const calls: { name: string; input: unknown }[] = []
   const record = (name: string, input: unknown) => { calls.push({ name, input }) }
@@ -128,7 +128,7 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "services/clubTrophyRead.server"]: { getClubTrophies: async () => { record("trophies", {}); return {records:[],reviewedEditions:0} } },
     [prefix + "services/clubRealSeasonRead.server"]: { getClubRealCompetitions: async () => {
       record("competitions", {})
-      return { primary: null, competitions: [] }
+      return { primary: realPrimary, competitions: [] }
     } },
     [prefix + "services/leagueService"]: leagueService,
     [prefix + "services/playerService"]: { getLeagues: async () => [league], getPlayers: async (input: unknown) => { record("squad", input); return players } },
@@ -144,6 +144,16 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
   const props = (search: CatalogSearchParams = {}): Props => ({ params: Promise.resolve({ slug: "fixture" }), searchParams: Promise.resolve(search) })
   return { page, props, signal, calls, clubs, players }
 }
+
+test('overview keeps Game league identity separate from Real competition summaries and uses the verified league in Real',async()=>{
+  const realPrimary={providerTeamId:1,league:{id:'real-league',name:'Verified Real league',slug:'verified-real'},hasCatalogLeague:false}
+  const f=pageFixture('clubes',true,false,false,realPrimary)
+  const game=renderToStaticMarkup(await f.page.default(f.props({membershipContext:'GAME'})))
+  assert.match(game,/Liga Teste/);assert.doesNotMatch(game,/Verified Real league/)
+  const real=renderToStaticMarkup(await f.page.default(f.props({membershipContext:'REAL'})))
+  assert.match(real,/Verified Real league/)
+  assert.doesNotMatch(real,/href="[^\"]*ligas\/verified-real/)
+})
 
 for (const kind of ["clubes", "ligas"] as const) {
   test(`${kind}: missing slug stops before roster queries and has honest missing metadata`, async () => {

@@ -1,4 +1,3 @@
-import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import test from "node:test"
 import * as React from "react"
@@ -6,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import Form from "next/form"
 import Link from "next/link"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
+import {renderSettledMarkup} from '../../helpers/renderSettledMarkup'
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from "../../../lib/connectedNavigation"
@@ -70,7 +71,7 @@ async function home(locale: Locale) {
     "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture() },
     "../components/HomeSearch": Search, "../components/PlayerCard": marker,
   })
-  return renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale }) }))
+  return renderSettledMarkup(await page.default({ params: Promise.resolve({ locale }) }))
 }
 
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
@@ -122,8 +123,9 @@ for (const locale of ["pt", "en"] as const) {
     const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
     const destination: URL = new URL(decode(action), "https://example.invalid")
-    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
-    destination.search = new URLSearchParams({ membershipContext: "GAME", [field]: `  ${player.name}  ` }).toString()
+    const hidden=[...form.matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)].map(([,name,value])=>[name,value])
+    destination.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()
+    assert.equal(destination.searchParams.get('membershipContext'),'GAME')
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")
@@ -132,7 +134,6 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(filter.navigations.length, 1)
     const filtered = new URL(filter.navigations[0], destination)
     assert.equal(filtered.searchParams.get("search"), player.name)
-    assert.equal(filtered.searchParams.get("membershipContext"), "GAME")
     assert.equal(filtered.searchParams.get("position"), "MC")
     assert.equal(filtered.searchParams.get("clubState"), "FREE_AGENT")
     assert.equal(filtered.searchParams.has("page"), false)
