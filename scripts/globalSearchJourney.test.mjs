@@ -12,10 +12,10 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const context 
  const url=new URL(req.url,'http://fixture.invalid')
  if(url.pathname.startsWith('/api/search/')){
    requests.push({path:url.pathname,q:url.searchParams.get('q'),context:url.searchParams.get('context')})
-   const q=url.searchParams.get('q'),href=`/${locale}/jogadores?membershipContext=${context}&nationality=France`
+   const q=url.searchParams.get('q'),requestContext=url.searchParams.get('context'),href=`/${locale}/jogadores?membershipContext=${requestContext}&nationality=France`
    res.setHeader('Content-Type','application/json')
    if(url.pathname.endsWith('/resolve'))return res.end(JSON.stringify({href}))
-   const items=q==='Bayern'?[{kind:'clubs',label:'FC Bayern München',href:`/${locale}/clubes/bayern?membershipContext=${context}`},{kind:'search',label:locale==='pt'?'Jogadores do Bayern':'Players from Bayern',href:`/${locale}/jogadores?membershipContext=${context}&clubSearch=Bayern`}]:[{kind:'countries',label:q==='joao'?'STALE':q==='joao felix'?'João Félix':'France',href}]
+   const items=q==='Bayern'?[{kind:'clubs',label:'FC Bayern München',href:`/${locale}/clubes/bayern?membershipContext=${requestContext}`},{kind:'search',label:locale==='pt'?'Jogadores do Bayern':'Players from Bayern',href:`/${locale}/jogadores?membershipContext=${requestContext}&clubSearch=Bayern`}]:[{kind:'countries',label:q==='joao'?'STALE':q==='joao felix'?'João Félix':'France',href}]
    const send=()=>{if(!res.destroyed)res.end(JSON.stringify({items,query:q,revision:'a'.repeat(64)}))}
    if(q==='joao')setTimeout(send,900);else send()
    return
@@ -50,6 +50,13 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const context 
  await input.fill('joao');await page.waitForRequest(req=>new URL(req.url()).searchParams.get('q')==='joao')
  await input.fill('joao felix');await page.getByRole('option',{name:'João Félix',exact:true}).waitFor()
  await input.press('Escape');assert.equal(await input.getAttribute('aria-expanded'),'false')
+ await input.fill('frances');await page.getByRole('option',{name:'France',exact:true}).waitFor()
+ const changed=context==='GAME'?'REAL':'GAME'
+ await page.evaluate(value=>{localStorage.setItem('futscout:workspace:v2',JSON.stringify({context:value}));dispatchEvent(new StorageEvent('storage',{key:'futscout:workspace:v2'}))},changed)
+ await page.waitForFunction(value=>document.querySelector('input[name=context]')?.value===value,changed)
+ assert.ok((await page.getByRole('option').evaluateAll(options=>options.map(option=>option.getAttribute('href')))).every(href=>href.includes('membershipContext='+changed)),'No stale context options')
+ await page.getByRole('option',{name:'France',exact:true}).waitFor()
+ assert.ok((await page.getByRole('option',{name:'France',exact:true}).getAttribute('href')).includes('membershipContext='+changed))
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal overflow')
  assert.deepEqual(errors,[])
  }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}

@@ -11,9 +11,10 @@ const categories={clubs:['Clubes','Clubs'],leagues:['Campeonatos','Competitions'
 const allowed=(item:GlobalSuggestion,locale:Locale)=>item&&typeof item.label==='string'&&item.label.length<=220&&typeof item.href==='string'&&item.href.startsWith('/'+locale+'/')&&Object.hasOwn(categories,item.kind)
 export default function SmartSearchInput({locale,context:providedContext,purpose='players',catalog='',defaultValue='',...props}:Omit<InputHTMLAttributes<HTMLInputElement>,'value'|'onChange'|'defaultValue'> & {locale:Locale;context:'GAME'|'REAL';purpose?:'global'|'players';catalog?:string;defaultValue?:string}){
  const workspace=useScoutWorkspace(),context=purpose==='global'?workspace.context:providedContext
- const [value,setValue]=useState(defaultValue),[data,setData]=useState<{query:string;items:GlobalSuggestion[]}>({query:'',items:[]}),[open,setOpen]=useState(false),[active,setActive]=useState(-1),[composing,setComposing]=useState(false)
+ const scope=JSON.stringify([locale,context,catalog,purpose])
+ const [value,setValue]=useState(defaultValue),[data,setData]=useState<{query:string;scope:string;items:GlobalSuggestion[]}>({query:'',scope:'',items:[]}),[open,setOpen]=useState(false),[active,setActive]=useState(-1),[composing,setComposing]=useState(false)
  const id=useId(),wrapper=useRef<HTMLDivElement>(null),revision=useRef<string|null>(null),router=useRouter()
- const items=data.query===value.trim()?data.items:[],visible=open&&items.length>0
+ const items=data.query===value.trim()&&data.scope===scope?data.items:[],visible=open&&items.length>0
  useEffect(()=>{
   if(!open)return
   // Close after the outside click has reached its target. Closing on pointer
@@ -33,12 +34,12 @@ export default function SmartSearchInput({locale,context:providedContext,purpose
     if(!response.ok)throw Error('SEARCH_UNAVAILABLE')
     const result=await response.json()
     if(result.query!==query||!Array.isArray(result.items)||result.items.length>16||!result.items.every((item:GlobalSuggestion)=>allowed(item,locale)))throw Error('INVALID_SEARCH_RESULT')
-    if(!controller.signal.aborted){revision.current=typeof result.revision==='string'?result.revision:null;setData({query,items:result.items});setActive(-1)}
+    if(!controller.signal.aborted){revision.current=typeof result.revision==='string'?result.revision:null;setData({query,scope,items:result.items});setActive(-1)}
    }
-   void load().catch(()=>{if(!controller.signal.aborted)setData({query,items:[]})})
+   void load().catch(()=>{if(!controller.signal.aborted)setData({query,scope,items:[]})})
   },250)
   return()=>{clearTimeout(timer);controller.abort()}
- },[value,locale,context,catalog,purpose,composing])
+ },[value,locale,context,catalog,purpose,composing,scope])
  function key(event:KeyboardEvent<HTMLInputElement>){
   if(event.nativeEvent.isComposing)return
   if(event.key==='Escape'||event.key==='Tab'){setOpen(false);setActive(-1)}
