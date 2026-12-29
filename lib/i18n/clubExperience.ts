@@ -24,6 +24,7 @@ const messages = {
   method: ["Média do OVR EA dos jogadores de campo cadastrados, sem inferir titulares. Goleiros separados. Cada média exige ao menos um jogador com OVR válido na categoria; sem dados, fica indisponível. Não é um rating oficial da EA. Elencos incompletos podem afetar a comparação.", "Mean EA OVR of registered outfield players, without inferring starters. Goalkeepers are separate. Each average requires at least one player with valid OVR in its category; without data, it is unavailable. Not an official EA club rating. Incomplete squads may affect comparisons."],
   coverage: ["Jogadores com OVR válido", "Players with valid OVR"],
   allPlayers: ["Todos os jogadores", "All players"],
+  nationalityCoverage: ["A cobertura considera as nacionalidades documentadas no catálogo; segundas nacionalidades ainda não possuem cobertura verificada.", "Coverage uses nationalities documented in the catalogue; second nationalities do not yet have verified coverage."],
   positions: ["Elenco por posição", "Squad by position"],
   notLineup: ["Todos os jogadores cadastrados, agrupados pela posição principal. Não é uma escalação, formação ou indicação de titulares/reservas.", "All registered players, grouped by primary position. This is not a lineup, formation or designation of starters/substitutes."],
   best: ["Melhor time · Rating FutScout", "Best team · FutScout rating"],
