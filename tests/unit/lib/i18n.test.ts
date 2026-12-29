@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import * as React from "react"
 import { createElement, Suspense, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { dictionaries, t } from "../../../lib/i18n"
@@ -177,13 +178,13 @@ for (const locale of ["pt", "en"] as const) {
   test(locale + ": favorites return to the localized catalogue with the selected context", () => {
     const { default: Favorites } = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
       "next/link": link, "next/navigation": { useRouter: () => ({ replace: empty }) },
-      react: { useEffect: empty },
+      react: React,
       "./usePlayerSelections": { usePlayerSelections: () => ({ slugs: [], ready: true, toggle: empty }) },
       "../../lib/playerSelections": { FAVORITES_LIMIT: 24, playersHref },
       "./PlayerCard": empty,
     })
-    const html = renderToStaticMarkup(Favorites({ locale, requested: [], availableSlugs: [], children: null }))
-    assert.ok(html.includes(t(locale, "Nenhum favorito ainda")))
+    const html = renderToStaticMarkup(createElement(Favorites, { locale, requested: [], availableSlugs: [] }, null))
+    assert.ok(html.includes(renderToStaticMarkup(createElement("p", null, t(locale, "favoritesEmptyList")))))
     assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
   })
 }

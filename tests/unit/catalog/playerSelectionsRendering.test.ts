@@ -185,7 +185,8 @@ function favoritesView(slugs: string[], ready = true) {
   const effects: (() => void)[] = []
   const removals: string[] = []
   const view = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
-    "next/link": link, react: { useEffect: (effect: () => void) => { effects.push(effect) } },
+    "next/link": link, react: { ...React, useState:(value:unknown)=>[value,()=>{}],useRef:()=>({current:null}),useEffect: (effect: () => void) => { effects.push(effect) } },
+    "./FavoritesView.module.css": {},
     "next/navigation": { useRouter: () => ({ replace: (href: string) => { navigations.push(href) } }) },
     "./usePlayerSelections": { usePlayerSelections: () => ({ slugs, ready, toggle: (slug: string) => { removals.push(slug) } }) },
     "../../lib/playerSelections": selections, "./PlayerCard": card,
@@ -205,7 +206,7 @@ test("favorites starts SSR-safe and does not display URL results before reading 
 test("favorites empty local storage renders a real catalog link", () => {
   const f = favoritesView([])
   const html = renderToStaticMarkup(createElement(f.View, { requested: [], availableSlugs: [] }, null))
-  assert.match(html, /Nenhum favorito ainda/)
+  assert.match(html, /Esta lista ainda não tem jogadores/)
   assert.match(html, /href="\/pt\/jogadores\?membershipContext=GAME"/)
 })
 
