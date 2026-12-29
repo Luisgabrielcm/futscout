@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import Form from "next/form"
 import Link from "next/link"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
+import {renderSettledMarkup} from '../../helpers/renderSettledMarkup'
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from "../../../lib/connectedNavigation"
@@ -88,7 +90,12 @@ async function home(locale: Locale) {
     "../../lib/homeDiscovery": homeDiscovery,
     "../../lib/i18n/home": homeMessages,
   })
-  return renderToStaticMarkup(React.createElement(Search, { locale }))
+  const page = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
+    "next/server": { connection: async () => {} },
+    "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture() },
+    "../components/HomeSearch": Search, "../components/PlayerCard": marker,
+  })
+  return renderSettledMarkup(await page.default({ params: Promise.resolve({ locale }) }))
 }
 
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
@@ -142,7 +149,9 @@ for (const locale of ["pt", "en"] as const) {
     assert.ok(action && field)
     assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
     const destination: URL = new URL(decode(action), "https://example.invalid")
-    destination.search = new URLSearchParams({ membershipContext: "GAME", [field]: `  ${player.name}  ` }).toString()
+    const hidden=[...form.matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)].map(([,name,value])=>[name,value])
+    destination.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()
+    assert.equal(destination.searchParams.get('membershipContext'),'GAME')
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")

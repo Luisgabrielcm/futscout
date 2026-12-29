@@ -11,6 +11,7 @@ import { formatDate } from "../../../utils/formatDate"
 import { generateScoutAnalysis } from "../../../utils/generateScoutAnalysis"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, parsePlayersParam, playersHref } from "../../../lib/playerSelections"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { mapDatabasePlayer } from "../../../mappers/mapDatabasePlayer"
@@ -23,7 +24,7 @@ for (const locale of ["pt", "en"] as const) {
     const player = mapDatabasePlayer(catalogPlayer())
     const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
       "next/link": link, "next/server": { connection: async () => {} },
-      "../../services/playerService": { getFeaturedPlayers: async () => [player] },
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture([player]) },
       "../components/HomeSearch": ({ locale: received }: { locale: string }) => {
         assert.equal(received, locale); return null
       },
@@ -33,7 +34,7 @@ for (const locale of ["pt", "en"] as const) {
     })
     const html = await renderSettledMarkup(await Home({ params: Promise.resolve({ locale }) }))
     assert.ok(html.includes(t(locale, "Jogadores em destaque")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
     assert.ok(html.includes(player.name))
   })
 

@@ -11,6 +11,7 @@ import { formatCurrency } from "../../../utils/formatCurrency"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import * as visualAssets from "../../../lib/visualAssets"
 import * as clubMultiCompetition from "../../../lib/clubMultiCompetition"
+import * as clubOverview from "../../../lib/clubOverview"
 import { clubComponents } from "../../helpers/clubExperienceFixture"
 
 const link = ({ children, ...props }: { href: string; children: ReactNode; prefetch?: boolean }) => {
@@ -45,6 +46,10 @@ const multiCompetition = loadCatalogModule("app/components/ClubMultiCompetition.
   "./ClubRealCompetition.module.css": competitionStyles,
   "./ClubRealCompetition": clubCompetition,
   "../../lib/clubMultiCompetition": clubMultiCompetition,
+})
+const overviewComponents=loadCatalogModule('app/components/ClubOverviewPanels.tsx',{
+  '../../lib/clubOverview':clubOverview,'./ClubMultiCompetition':multiCompetition,
+  './ClubOverviewPanels.module.css':competitionStyles,
 })
 
 const club = { id: "club", name: "Clube Teste", slug: "clube-teste", imageUrl: null,
@@ -91,7 +96,7 @@ type PageModule = {
   generateMetadata: (props: Pick<Props, "params">) => Promise<{ title: string }>
 }
 
-function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, filled = false) {
+function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, filled = false, realPrimary: {providerTeamId:number;league:{id:string;name:string;slug:string};hasCatalogLeague:boolean}|null=null) {
   const signal = new Error("NOT_FOUND")
   const calls: { name: string; input: unknown }[] = []
   const record = (name: string, input: unknown) => { calls.push({ name, input }) }
@@ -119,11 +124,11 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     [prefix + "lib/directoryCatalogParams"]: directory,
     [prefix + "services/clubService"]: clubService,
     [prefix + "services/officialLineupService"]: { getLatestOfficialClubLineup: async () => null },
-    [prefix + "services/clubCountryRead.server"]: {getPublicClubCountries:async()=>[{id:club.id,country:null,league}], getClubCountry: async () => { record("country", {}); return { country: null, reason: "COUNTRY_EVIDENCE_ABSENT", proofs: [] } } },
-    [prefix + "services/clubTrophyRead.server"]: { getClubTrophies: async () => { record("trophies", {}); return [] } },
+    [prefix + "services/clubCountryRead.server"]: {getClubProfileFacts:async()=>({founded:null,stadium:null}),getPublicClubCountries:async()=>[{id:club.id,country:null,league}], getClubCountry: async () => { record("country", {}); return { country: null, reason: "COUNTRY_EVIDENCE_ABSENT", proofs: [] } } },
+    [prefix + "services/clubTrophyRead.server"]: { getClubTrophies: async () => { record("trophies", {}); return {records:[],reviewedEditions:0} } },
     [prefix + "services/clubRealSeasonRead.server"]: { getClubRealCompetitions: async () => {
       record("competitions", {})
-      return { primary: null, competitions: [] }
+      return { primary: realPrimary, competitions: [] }
     } },
     [prefix + "services/leagueService"]: leagueService,
     [prefix + "services/playerService"]: { getLeagues: async () => [league], getPlayers: async (input: unknown) => { record("squad", input); return players } },
@@ -132,11 +137,23 @@ function pageFixture(kind: "clubes" | "ligas", detail = false, missing = false, 
     '../../components/ClubDirectoryList':clubDirectoryList,
     "../../../components/ClubTrophies": trophyComponents,
     "../../../components/ClubMultiCompetition": multiCompetition,
+    '../../../components/ClubOverviewPanels':overviewComponents,
+    '../../../components/ClubOverviewPage.module.css':competitionStyles,
     [detail ? "../../../components/DirectoryCatalog" : "../../components/DirectoryCatalog"]: components,
   })
   const props = (search: CatalogSearchParams = {}): Props => ({ params: Promise.resolve({ slug: "fixture" }), searchParams: Promise.resolve(search) })
   return { page, props, signal, calls, clubs, players }
 }
+
+test('overview keeps Game league identity separate from Real competition summaries and uses the verified league in Real',async()=>{
+  const realPrimary={providerTeamId:1,league:{id:'real-league',name:'Verified Real league',slug:'verified-real'},hasCatalogLeague:false}
+  const f=pageFixture('clubes',true,false,false,realPrimary)
+  const game=renderToStaticMarkup(await f.page.default(f.props({membershipContext:'GAME'})))
+  assert.match(game,/Liga Teste/);assert.doesNotMatch(game,/Verified Real league/)
+  const real=renderToStaticMarkup(await f.page.default(f.props({membershipContext:'REAL'})))
+  assert.match(real,/Verified Real league/)
+  assert.doesNotMatch(real,/href="[^\"]*ligas\/verified-real/)
+})
 
 for (const kind of ["clubes", "ligas"] as const) {
   test(`${kind}: missing slug stops before roster queries and has honest missing metadata`, async () => {
@@ -165,7 +182,12 @@ for (const kind of ["clubes", "ligas"] as const) {
     assert.match(html, kind === "clubes" ? /XI completo indisponível/ : /Nenhum jogador com atributos disponíveis/)
     if(kind==='clubes')assert.match(renderToStaticMarkup(await f.page.default(f.props({tab:'squad'}))),/Nenhum jogador encontrado/)
     if (kind === "ligas") assert.match(html, /Nenhum clube encontrado/)
-    assert.doesNotMatch(html, /Não informado|apiFootballId|Estádio|Títulos/)
+    assert.doesNotMatch(html, /apiFootballId|sourceHash|snapshotId/)
+    if(kind==='clubes'){
+      assert.match(html, /<dt>Estádio<\/dt><dd>Não informado<\/dd>/)
+      assert.match(html, /<dt>Fundação<\/dt><dd>Não informado<\/dd>/)
+      assert.match(html, /Títulos ainda não comprovados/)
+    }else assert.doesNotMatch(html, /Não informado|Estádio|Títulos/)
     const metadata = await f.page.generateMetadata(f.props())
     assert.equal(metadata.title, kind === "clubes"
       ? "Clube Teste — jogadores e elenco" : "Liga Teste — clubes e jogadores")
@@ -200,7 +222,7 @@ test("club fixtures read only competition data, and invalid tabs fall back safel
   assert.match(html, /Classificação e calendário Real ainda não publicados para esta edição/)
   assert.deepEqual(f.calls.map(call => call.name), ["country","competitions"])
   await f.page.default(f.props({ tab: "invalid" }))
-  assert.deepEqual(f.calls.map(call => call.name), ["country","competitions", "overview", "country",'nativeRoster'])
+  assert.deepEqual(f.calls.map(call => call.name), ["country","competitions", "overview", "country",'nativeRoster', 'competitions', 'trophies'])
 })
 
 test("club squad preserves sorting/search/page and avoids unopened overview queries", async () => {
