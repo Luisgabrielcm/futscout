@@ -18,7 +18,7 @@ const messages = {
   registeredFrom: ["Jogadores cadastrados: {country}", "Registered players from {country}"],
   previewLabel: ["VISÃO DO ELENCO", "SQUAD VIEW"],
   overview: ["Visão geral", "Overview"], squad: ["Elenco", "Squad"], standings: ["Classificação", "Standings"],
-  fixtures: ["Calendário", "Fixtures"], transfers: ["Transferências", "Transfers"], trophies: ["Troféus", "Trophies"], history: ["História", "History"],
+  fixtures: ["Calendário", "Fixtures"], transfers: ["Transferências", "Transfers"], trophies: ["Títulos", "Titles"], history: ["História", "History"], references: ["Referências", "References"],
   soon: ["Em breve — dados ainda não disponíveis.", "Coming soon — data not yet available."],
   rating: ["Rating FutScout", "FutScout rating"],
   method: ["Média do OVR EA dos jogadores de campo cadastrados, sem inferir titulares. Goleiros separados. Cada média exige ao menos um jogador com OVR válido na categoria; sem dados, fica indisponível. Não é um rating oficial da EA. Elencos incompletos podem afetar a comparação.", "Mean EA OVR of registered outfield players, without inferring starters. Goalkeepers are separate. Each average requires at least one player with valid OVR in its category; without data, it is unavailable. Not an official EA club rating. Incomplete squads may affect comparisons."],
@@ -42,7 +42,7 @@ const messages = {
 } as const
 export type ClubMessage = keyof typeof messages
 export function clubText(locale: Locale, key: ClubMessage) { return messages[key][locale === "pt" ? 0 : 1] }
-export const CLUB_TABS = ["overview", "squad", "standings", "fixtures", "transfers", "trophies", "history"] as const
+export const CLUB_TABS = ["overview", "squad", "standings", "fixtures", "trophies", "history", "references"] as const
 export const SQUAD_SORTS = ["overall-desc", "potential-desc", "age-asc", "name-asc", "position-asc", "value-desc"] as const
 
 /** Removed and unknown legacy tabs reopen the overview without a soft error. */
