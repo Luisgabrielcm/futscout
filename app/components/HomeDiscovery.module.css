@@ -1,0 +1,39 @@
+.page{width:100%;max-width:1660px;margin:0 auto;padding:32px;display:grid;gap:32px;min-width:0}
+.page a:any-link{text-decoration:none}.page a:hover{color:var(--green)}
+.page a:focus-visible,.page button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.intro h1{margin:0;font-size:clamp(26px,2.6vw,36px);font-weight:700;line-height:1.2;color:var(--white)}
+.intro>p{margin:8px 0 22px;font-size:clamp(15px,1.5vw,19px);line-height:1.5;color:var(--white)}
+.page :global(.searchBox){display:flex;gap:12px;width:100%;max-width:none;margin:0;background:none;border:0;padding:0}
+.page :global(.searchBox input[type=search]){min-width:0;flex:1;width:100%;min-height:46px;margin:0;padding:10px 14px;border:1px solid #758076;border-radius:6px;background:var(--surface);font:inherit;font-size:16px;color:var(--white)}
+.page :global(.searchBox .uiButton){min-height:46px;padding:10px 24px;flex-shrink:0;margin:0;border-radius:6px;background:var(--green);border-color:var(--green);color:#041108;font:inherit;font-weight:650}
+.page :global(.searchBox .uiButton:hover){background:var(--green-dark)}
+.page :global(.homeDiscoveryShortcuts){display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
+.page :global(.homeDiscoveryShortcuts a){display:inline-flex;align-items:center;min-height:40px;color:var(--beige-light);font-size:15px;line-height:1.4}
+.page :global(.homeDiscoveryShortcuts a:hover){color:var(--green)}
+.sectionHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:16px}
+.sectionHeader h2{margin:0;color:var(--white);font-size:clamp(19px,1.8vw,24px);font-weight:700;line-height:1.3}
+.sectionHeader>a{flex-shrink:0;display:inline-flex;align-items:center;min-height:40px;color:var(--beige-light);font-size:14px}
+.featureGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.featureGrid :global(.playerCard){min-width:0;height:100%}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;min-width:0}.split>section{min-width:0}
+.brandsSplit>section+section{padding-left:24px;border-left:1px solid var(--border)}
+.clubGrid,.leagueGrid{display:grid;gap:8px;align-items:start}.clubGrid{grid-template-columns:repeat(6,minmax(0,1fr))}.leagueGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.brandLink{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--beige-light);font-size:13px;line-height:1.35;min-width:0;padding:4px 0;overflow-wrap:anywhere}
+.logoFrame{display:grid;place-items:center;width:56px;height:56px;flex-shrink:0}
+.logoFrame :global(.clubBadge),.logoFrame img{width:48px!important;height:48px!important;max-width:48px;max-height:48px;object-fit:contain}
+.rankingTabs{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:6px;margin-bottom:12px}
+.rankingTabs button{min-height:36px;padding:6px 16px;background:transparent;border:0;border-radius:5px;color:var(--white);font:inherit;font-size:14px;cursor:pointer}
+.rankingTabs button[aria-selected=true]{background:var(--green);color:#041108;font-weight:650}
+.rankingList{list-style:none;padding:0;margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.rankingRow{display:grid;grid-template-columns:18px minmax(0,1.25fr) minmax(0,1fr) max-content;align-items:center;gap:10px;padding:7px 12px;min-height:52px}.rankingRow+.rankingRow{border-top:1px solid var(--border)}
+.rankNumber{font-size:14px;color:var(--white)}
+.rankPlayer,.rankClub{display:flex;align-items:center;gap:8px;min-width:0;color:var(--white);font-size:13px;line-height:1.3}.rankPlayer{font-weight:600}
+.rankPlayer>span,.rankClub>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rankPhoto{width:36px;height:36px;object-fit:contain;border-radius:50%;flex-shrink:0}.rankClub :global(.clubBadge){flex-shrink:0}
+.rankValue{font-size:14px;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.challengeList{list-style:none;padding:0;margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}.challengeList>li+li{border-top:1px solid var(--border)}
+.challenge{display:grid;grid-template-columns:36px minmax(0,1fr) 12px;align-items:center;gap:12px;padding:9px 12px;min-height:64px;color:var(--white)}.challenge>span:first-child{display:grid;place-items:center}
+.challengeText{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;min-width:0;font-size:14px;line-height:1.4}.challengeText>span{color:var(--beige-light);font-size:13px}.challengeArrow{color:var(--beige-light);font-size:24px}
+@media(min-width:1250px){.featureGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.split{grid-template-columns:1fr}.brandsSplit>section+section{border-left:0;padding-left:0}}
+@media(max-width:600px){.page{padding:20px 16px;gap:26px}.featureGrid{grid-template-columns:1fr}.page :global(.searchBox){gap:8px}.page :global(.searchBox .uiButton){padding:10px 14px}.page :global(.homeDiscoveryShortcuts){gap:0 16px}.page :global(.homeDiscoveryShortcuts a){font-size:14px;min-height:44px}.clubGrid,.leagueGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.brandLink{font-size:13px}.rankingRow{gap:6px;padding:7px 8px;grid-template-columns:14px minmax(0,1.2fr) minmax(0,.8fr) max-content}.rankPlayer,.rankClub{gap:5px;font-size:13px;min-height:44px}.rankPhoto{width:30px;height:30px}.rankingTabs button{min-height:44px}.challengeText{flex-direction:column;gap:2px}.sectionHeader{margin-bottom:12px}.sectionHeader>a{min-height:44px}}
