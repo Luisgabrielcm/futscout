@@ -1,16 +1,19 @@
 import Form from "next/form"
 import Link from "next/link"
 import { t, localizedHref, type LocaleProps } from "../../lib/i18n"
-import { HOME_SHORTCUTS } from '../../lib/homeDiscovery'
-import { homeText } from '../../lib/i18n/home'
-import { relatedPlayersHref } from '../../lib/connectedNavigation'
+
+const shortcuts = [
+  ["Volante promissor", "/jogadores?position=VOL&maxAge=23&minPotential=85"],
+  ["Ponta rápido", "/jogadores?position=PE&minPace=90"],
+  ["Zagueiro barato", "/jogadores?position=ZAG&maxValue=20000000"],
+  ["Meia criativo", "/jogadores?position=MEI&minPassing=85&minDribbling=85"],
+] as const
 
 export default function HomeSearch({ locale = "pt" }: LocaleProps = {}) {
   return (
     <>
       <Form action={localizedHref(locale, "/jogadores")} prefetch={false}
         className="searchBox" role="search" aria-label={t(locale, "Pesquisar jogador, clube ou nacionalidade")}>
-        <input type="hidden" name="membershipContext" value="GAME" />
         <input
           type="search"
           name="search"
@@ -23,13 +26,14 @@ export default function HomeSearch({ locale = "pt" }: LocaleProps = {}) {
           {t(locale, "Buscar")}
         </button>
       </Form>
-      <nav className="homeDiscoveryShortcuts" aria-label={homeText(locale,'shortcuts')}>
-        {HOME_SHORTCUTS.map(({label,filters}) => (
-          <Link key={label} href={relatedPlayersHref(locale,filters)} prefetch={false}>
-            {homeText(locale,label)}
+      <div className="examples">
+        <span>{t(locale, "Exemplos:")}</span>
+        {shortcuts.map(([label, path]) => (
+          <Link key={path} href={localizedHref(locale, path)} prefetch={false}>
+            {t(locale, label)}
           </Link>
         ))}
-      </nav>
+      </div>
     </>
   )
 }
