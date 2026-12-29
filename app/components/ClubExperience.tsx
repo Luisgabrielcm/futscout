@@ -1,21 +1,20 @@
 import Link from "next/link"
 import { t, type Locale } from "../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../lib/i18n/clubExperience"
-import { displayPosition } from "../../lib/i18n/presentation"
-import { profilePositionFamily } from "../../lib/profileRating"
 import { entityHref } from "../../lib/connectedNavigation"
 import type { ClubRating } from "../../lib/clubRating"
 import { fc27ClubGameData } from "../../lib/fc27ClubGameData"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import type { Player } from "../../types/player"
-import PlayerImage from "./PlayerImage"
 import PlayerCard from "./PlayerCard"
 import type { ReactNode } from "react"
-import { organizeClubPitch, groupClubSquad, uniqueClubRoster, validPitchOverall, type PitchPlayer } from "../../lib/clubPitchLayout"
+import { organizeClubPitch, groupClubSquad, uniqueClubRoster, type PitchPlayer } from "../../lib/clubPitchLayout"
 import { OfficialLineupPanel } from "./OfficialLineupPanel"
 import type { OfficialLineupView } from "../../types/officialLineup"
 import ClubStars from './ClubStars'
 import {squadSlots,type SquadSetup} from '../../lib/squadBuilder'
+import TacticalPitch from './TacticalPitch'
+import TacticalPlayerCard from './TacticalPlayerCard'
 
 export function ClubRatingPanel({ locale, rating, eaTeamId }: { locale: Locale; rating?: ClubRating; eaTeamId?: string | null }) {
   void rating // Historical callers retain their contract; no FutScout rating is displayed.
@@ -25,14 +24,6 @@ export function ClubRatingPanel({ locale, rating, eaTeamId }: { locale: Locale; 
     <div><span>{locale === "pt" ? "Orçamento inicial GAME" : "Starting GAME budget"}</span><strong>{game.budgetEur === null ? "—" : formatCompactCurrency(game.budgetEur, locale)}</strong></div>
     {eaTeamId && <details className="clubGameInfo"><summary aria-label={locale === "pt" ? "Informações sobre estrelas e orçamento" : "About stars and transfer budget"}><span aria-hidden="true">ⓘ</span></summary><p>{locale === "pt" ? "Estrelas do FC27 base. Orçamento de referência para nova Carreira padrão; o saldo muda durante o jogo." : "FC27 base stars. Reference budget for a new default Career; your balance changes during play."}</p></details>}
   </section>
-}
-
-function PitchPortrait({ locale, player, position }: { locale: Locale; player: PitchPlayer; position: string }) {
-  return <Link prefetch={false} href={entityHref(locale, "jogadores", player.slug)!} className="clubPitchPlayer" data-position={position}>
-    <PlayerImage locale={locale} src={player.imageUrl ?? undefined} alt={player.name} className="pitchPortrait" fallbackClassName="pitchPortrait portraitFallback" />
-    <strong>{player.name}</strong><span className="clubPitchPosition positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position, locale)}</span>
-    <span className="pitchOverall"><small>EA</small> {validPitchOverall(player.officialOverall) ? player.officialOverall : "—"}</span>
-  </Link>
 }
 
 export function SquadPositionPanel({ locale, players, selectedIds, official = false, catalog }: { locale: Locale; players: PitchPlayer[]; selectedIds: ReadonlySet<string>; official?: boolean; catalog?: string }) {
@@ -72,12 +63,9 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
   return <section className="clubOverview">
     {officialLineup ? <OfficialLineupPanel locale={locale} lineup={officialLineup} compact={compact} /> : xi && (<div className="clubFieldPanel">
       <div className="fieldHeading"><span className="sectionEyebrow">{completeNative ? (locale==='pt'?'ESCALAÇÃO GAME':'GAME LINEUP') : (locale==='pt'?'FORMAÇÃO SUGERIDA':'SUGGESTED FORMATION')}</span><h2>{completeNative ? (locale==='pt'?'Titulares no jogo':'Game starters') : clubText(locale, "organization")} {xi.formation && <span className="xiFormation">{xi.formation}</span>}</h2></div>
-      {xi.formation ? <div className="clubPitch clubXiPitch" aria-label={clubText(locale, "organization")}>
-        <div className="pitchMarkings" aria-hidden="true"><i className="pitchHalf" /><i className="pitchCircle" /><i className="pitchBox pitchBoxTop" /><i className="pitchBox pitchBoxBottom" /></div>
-        {xi.rows.map((row, index) => <div key={index} className={`clubPitchRow ${row.length === 5 ? "xiRowWide" : ""}`}>
-          <div className="clubPitchPlayers">{row.map(slot => <PitchPortrait key={slot.player.id} locale={locale} player={slot.player} position={slot.position} />)}</div>
-        </div>)}
-      </div> : <div className="xiUnavailable"><h3>{clubText(locale, "xiUnavailable")}</h3><p>{showRoster ? clubText(locale, "xiPartial").replace("{count}", String(xi.coverage)) : (locale==='pt'?'Consulte os jogadores disponíveis na aba Elenco.':'See available players in the Squad tab.')}</p></div>}
+      {xi.formation ? <TacticalPitch label={clubText(locale,"organization")} rows={xi.rows.map(row=>row.map(slot=>({...slot,id:slot.player.id})))} renderSlot={({player,position})=>
+        <TacticalPlayerCard locale={locale} name={player.name} image={player.imageUrl} position={position} overall={player.officialOverall} href={entityHref(locale,'jogadores',player.slug)}/>
+      }/> : <div className="xiUnavailable"><h3>{clubText(locale, "xiUnavailable")}</h3><p>{showRoster ? clubText(locale, "xiPartial").replace("{count}", String(xi.coverage)) : (locale==='pt'?'Consulte os jogadores disponíveis na aba Elenco.':'See available players in the Squad tab.')}</p></div>}
     </div>)}
     {showRoster && <SquadPositionPanel locale={locale} players={players} selectedIds={selectedIds} official={!!officialLineup} catalog={catalog} />}
     {squadHref && <Link className="fullSquadLink" href={squadHref}>{clubText(locale, "allSquad")} <span aria-hidden="true">↗</span></Link>}
