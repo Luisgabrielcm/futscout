@@ -12,6 +12,8 @@ import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams 
 import type { Locale } from "../../../lib/i18n"
 import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
 import { favoriteListIntent } from "../../../lib/favoriteListNavigation"
+import * as homeDiscovery from "../../../lib/homeDiscovery"
+import * as homeMessages from "../../../lib/i18n/home"
 
 const player = mapDatabasePlayer(catalogPlayer({ slug: "synthetic-player", name: "Synthetic Player" }))
 const applied = { search: "João & synthetic", position: "VOL", minPace: "80", sort: "value-asc", page: "3" }
@@ -83,13 +85,10 @@ function searchControls(locale: Locale, url: URL) {
 async function home(locale: Locale) {
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/HomeSearch")>("app/components/HomeSearch.tsx", {
     "next/form": Form, "next/link": Link,
+    "../../lib/homeDiscovery": homeDiscovery,
+    "../../lib/i18n/home": homeMessages,
   })
-  const page = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
-    "next/server": { connection: async () => {} },
-    "../../services/playerService": { getFeaturedPlayers: async () => [] },
-    "../components/HomeSearch": Search, "../components/PlayerCard": marker,
-  })
-  return renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale }) }))
+  return renderToStaticMarkup(React.createElement(Search, { locale }))
 }
 
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
@@ -139,10 +138,11 @@ for (const locale of ["pt", "en"] as const) {
     const form = landing.match(/<form\b[^>]*>[\s\S]*?<\/form>/)?.[0]
     assert.ok(form)
     const action = form.match(/action="([^"]+)"/)?.[1]
-    const field = form.match(/<input[^>]*name="([^"]+)"/)?.[1]
+    const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
+    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
     const destination: URL = new URL(decode(action), "https://example.invalid")
-    destination.search = new URLSearchParams({ [field]: `  ${player.name}  ` }).toString()
+    destination.search = new URLSearchParams({ membershipContext: "GAME", [field]: `  ${player.name}  ` }).toString()
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")
