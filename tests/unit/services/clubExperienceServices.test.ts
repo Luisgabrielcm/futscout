@@ -114,10 +114,10 @@ test("player filters compose secondary positions, search, nationality and PlaySt
     } } }, "../lib/playerCatalogOrder": order, "../mappers/mapDatabasePlayer": mapper,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
-  await service.getPlayers({ search: "Player", position: "MC", playStyle: "tiki-taka", playStyleLevel: "plus", page: 2 }, { nationalities: ["Spain"] })
+  await service.getPlayers({ search: "Target", position: "MC", playStyle: "tiki-taka", playStyleLevel: "plus", page: 2 }, { nationalities: ["Spain"] })
   const where = JSON.parse(JSON.stringify(lists[0].where))
   assert.deepEqual(where, JSON.parse(JSON.stringify(counts[0].where)))
-  assert.equal(where.OR[0].name.contains, "Player")
+  assert.equal(where.OR[0].name.contains, "Target")
   assert.deepEqual(where.AND, [
     { OR: [{ position: "MC" }, { secondaryPositions: { has: "MC" } }, { secondaryPosition: "MC" }] },
     { OR: [{ attributes: { isNot: null } }, { position: "GOL", goalkeeperAttributes: { isNot: null } }] },

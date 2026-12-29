@@ -1,6 +1,7 @@
 import "server-only"
 import identities from "./data/clubCompetitionIdentities.json"
-import { catalogueClubNameAliases } from "./sharedCatalogueVisuals"
+import { catalogueClubNameAliases,catalogueClubNameAliasEntries } from "./sharedCatalogueVisuals"
+import {searchRelevance} from './searchNormalization'
 
 export const normalizeClubSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ")
 
@@ -12,5 +13,6 @@ const aliases = identities.flatMap(competition => competition.members.flatMap(cl
 export function catalogueClubSearchAliases(search: string): string[] {
   const term = normalizeClubSearch(search)
   if (!term) return []
-  return [...new Set([...catalogueClubNameAliases(term), ...aliases.filter(alias => alias.name.includes(term)).map(alias => alias.id)])]
+  return [...new Set([...catalogueClubNameAliases(term), ...aliases.filter(alias => searchRelevance(alias.name,term)>0).map(alias => alias.id)])]
 }
+export const catalogueClubAliasEntries=()=>[...aliases.map(row=>({...row})),...catalogueClubNameAliasEntries()]

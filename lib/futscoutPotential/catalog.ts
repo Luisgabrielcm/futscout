@@ -3,7 +3,8 @@ import type { GetPlayersParams } from "../playerCatalogParams"
 import { marketValueSql } from "../economicData/catalog"
 import { nativePotentialIds, nativePotentialJson } from "../nativeFc27Profile.server"
 import { selectedEaCatalog, verifiedEaCatalogueHash } from '../selectedEaCatalog.server'
-import { nationalitySearchAliases } from '../nationalitySearch'
+import { nationalityFilterAliases } from '../nationalitySearch'
+import {searchNameSql,searchRankSql} from '../searchSql'
 import { selectedGameStylePlayers } from '../../services/selectedGameStyles'
 import { gameMarketReferenceEur } from '../realEconomicGameFallback'
 import { catalogueDigest, indexedCatalogueReadsEnabled, indexedReferenceRows } from '../indexedCatalogueRead'
@@ -114,7 +115,7 @@ const selectedName = Prisma.sql`COALESCE(sel."gameName",p.name)`
 const selectedCeiling = Prisma.sql`COALESCE(sel.potential,${careerCeilingSql})`
 const selectedMarketValue = (market: Prisma.Sql) => Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${market} END`
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; searchClubIds?:string[];searchLeagueSlugs?:string[]; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   // Numeric EA metrics share a roster; only `selection` projects Game identity.
@@ -156,18 +157,17 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     : Prisma.sql`sel.available IS DISTINCT FROM false`)
   if (scope?.clubId && (!jointFilter || selection)) conditions.push(Prisma.sql`c.id=${scope.clubId}`)
   if (scope?.playerIds) conditions.push(Prisma.sql`p.id = ANY(${scope.playerIds}::text[])`)
+  if(scope?.searchClubIds&&(!jointFilter||selection))conditions.push(Prisma.sql`c.id=ANY(${scope.searchClubIds}::text[])`)
+  if(scope?.searchLeagueSlugs&&(!jointFilter||selection))conditions.push(Prisma.sql`l.slug=ANY(${scope.searchLeagueSlugs}::text[])`)
   if (scope?.nationalities) conditions.push(scope.nationalities.length
-    ? Prisma.sql`${nationality}=ANY(${[...new Set(scope.nationalities.flatMap(value => [value, ...nationalitySearchAliases(value)]))]}::text[])` : Prisma.sql`FALSE`)
-  if (params.search && (!jointFilter || selection)) {
-    // Match the existing Prisma contains/ILIKE semantics, including %/_ patterns.
-    const pattern = `%${params.search}%`
-    const aliases = nationalitySearchAliases(params.search)
-    conditions.push(Prisma.sql`(${name} ILIKE ${pattern} OR ${nationality} ILIKE ${pattern} OR c.name ILIKE ${pattern}
-      OR ${nationality}=ANY(${aliases}::text[]))`)
+    ? Prisma.sql`${nationality}=ANY(${[...new Set(scope.nationalities.flatMap(value => [value, ...nationalityFilterAliases(value)]))]}::text[])` : Prisma.sql`FALSE`)
+  if (params.search) {
+    conditions.push(Prisma.sql`(${searchNameSql(name,params.search)} OR ${searchNameSql(Prisma.sql`p.name`,params.search)})`)
   }
   if (params.position) conditions.push(selection ? Prisma.sql`(${position}=${params.position} OR
     CASE WHEN sel.position IS NULL THEN (p."secondaryPosition"=${params.position} OR ${params.position}=ANY(p."secondaryPositions"))
     ELSE ${params.position}=ANY(sel.positions) END)` : Prisma.sql`(p.position=${params.position} OR p."secondaryPosition"=${params.position} OR ${params.position}=ANY(p."secondaryPositions"))`)
+  if(params.positions){const wanted=params.positions.split(',');conditions.push(selection?Prisma.sql`(${position}=ANY(${wanted}::text[]) OR CASE WHEN sel.position IS NULL THEN (p."secondaryPosition"=ANY(${wanted}::text[]) OR p."secondaryPositions" && ${wanted}::text[]) ELSE sel.positions && ${wanted}::text[] END)`:Prisma.sql`(p.position=ANY(${wanted}::text[]) OR p."secondaryPosition"=ANY(${wanted}::text[]) OR p."secondaryPositions" && ${wanted}::text[])`)}
   if (params.league && (!jointFilter || selection)) conditions.push(Prisma.sql`l.slug=${params.league}`)
   if (selection && params.clubState === 'FREE_AGENT') conditions.push(Prisma.sql`CASE
     WHEN sel."freeAgent" THEN TRUE WHEN sel.club IS NOT NULL THEN FALSE ELSE ${jointFilter ?? Prisma.sql`FALSE`} END`)
@@ -181,7 +181,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   if (scope?.featured === 'form') conditions.push(Prisma.sql`p.form IN ('Péssima','Ruim')`)
   if (scope?.featured === 'bargain') conditions.push(Prisma.sql`${market}>0`)
   if (scope?.excludeIds?.length) conditions.push(Prisma.sql`NOT (p.id = ANY(${[...scope.excludeIds]}::text[]))`)
-  if (params.nationality) conditions.push(Prisma.sql`${nationality}=ANY(${[params.nationality, ...nationalitySearchAliases(params.nationality)]}::text[])`)
+  if (params.nationality) conditions.push(Prisma.sql`${nationality}=ANY(${[params.nationality, ...nationalityFilterAliases(params.nationality)]}::text[])`)
   const height = selection && personalFilters ? Prisma.sql`COALESCE(personal.height,p.height)` : Prisma.sql`p.height`
   const skills = selection && personalFilters ? Prisma.sql`CASE WHEN personal.authoritative THEN personal.skills ELSE COALESCE(personal.skills,p."skillMoves") END` : Prisma.sql`p."skillMoves"`
   const weak = selection && personalFilters ? Prisma.sql`COALESCE(personal.weak,p."weakFootAbility")` : Prisma.sql`p."weakFootAbility"`
@@ -220,6 +220,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     params.minPotential !== undefined || params.maxPotential !== undefined
   const score = valueOrder ? market : needsCeiling ? ceiling : Prisma.sql`NULL::integer`
   const order = (() => {
+    if(params.sort==='relevance')return Prisma.sql`"searchRank" DESC`
     if (scope?.featured === 'bargain') return Prisma.sql`"officialOverall" DESC, score ASC`
     if (params.sort === 'overall-asc') return Prisma.sql`"officialOverall" ASC`
     if (params.sort === 'name-asc') return Prisma.sql`name ASC`
@@ -246,6 +247,7 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   const candidates = Prisma.sql`WITH candidates AS (
     SELECT p.id,${name} AS name,${overall} AS "officialOverall",${dob} AS "dateOfBirth",${position} AS position,
     ${nationality} AS nationality,c.name AS club,l.name AS league,${score} AS score,
+    ${params.search&&params.sort==='relevance'?Prisma.sql`GREATEST(${searchRankSql(name,params.search)},${searchRankSql(Prisma.sql`p.name`,params.search)})`:Prisma.sql`0`} AS "searchRank",
     ${attribute('pace')} AS pace,${attribute('passing')} AS passing,${attribute('dribbling')} AS dribbling
     ${valueOrder && needsCeiling ? Prisma.sql`,${ceiling} AS "potentialScore"` : Prisma.empty}
     FROM "Player" p

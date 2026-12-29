@@ -2,7 +2,7 @@ import { t, localizedHref, localeTags, type Locale } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { Suspense } from "react"
-import { getPlayers } from "../../../services/playerService"
+import { getPlayers,resolvePlayerSearchParams } from "../../../services/playerService"
 import { getSearchOptionSeed } from '../../../services/playerSearchOptions.server'
 import { publicReadVersion } from '../../../services/publicReadProjection.server'
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
@@ -26,7 +26,7 @@ export default async function PlayersPage(props: PlayersPageProps) {
 
 async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps & { locale?: Locale }) {
   const { economicContext, ...parsed } = parsePlayerCatalogParams(await searchParams)
-  const params = { ...parsed, membershipContext: parsed.membershipContext ?? economicContext }
+  const params = await resolvePlayerSearchParams({ ...parsed, membershipContext: parsed.membershipContext ?? economicContext })
   const context = params.membershipContext ?? "GAME"
   const [result, optionSeed, revision] = await Promise.all([
     getPlayers({ ...params, pageSize: 24 }, { locale, publicSearch: true }),

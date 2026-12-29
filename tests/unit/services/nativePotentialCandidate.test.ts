@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import { Prisma } from "../../../app/generated/prisma/client"
+import * as searchSql from '../../../lib/searchSql'
 
 const entries = [{ eaId: "native90", potential: 90 }, { eaId: "native75", potential: 75 }]
 const native = {
@@ -21,13 +22,14 @@ function load<T>(file: string): T {
   }).outputText
   const compiledModule = { exports: {} }
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
+    if (name.endsWith('/searchSql')) return searchSql
     if (name.endsWith("/nativeFc27Profile.server")) return native
     if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
     if (name.endsWith("/indexedCatalogueRead")) return { indexedCatalogueReadsEnabled: () => false }
     if (name.endsWith("/selectedGameStyles")) return { selectedGameStylePlayers: () => [] }
     if (name.endsWith("/realEconomicGameFallback")) return { gameMarketReferenceEur: () => undefined }
     if (name.endsWith("/prismaReadOnly")) return {}
-    if (name.endsWith("/nationalitySearch")) return { nationalitySearchAliases: () => [] }
+    if (name.endsWith("/nationalitySearch")) return { nationalitySearchAliases: () => [],nationalityFilterAliases:()=>[] }
     if (name.endsWith("/prisma/client")) return { Prisma }
     if (name.endsWith("/economicData/catalog")) return { marketValueSql: Prisma.sql`market_value` }
     throw new Error(`Unexpected dependency ${name}`)
@@ -98,7 +100,7 @@ test("SQL binds native JSON once, preserves search, range before page, null orde
     assert.match(q.sql, /COALESCE\(nativep\.potential,p\.potential\)/)
     assert.doesNotMatch(q.sql, /PlayerFutscoutPotential|potentialRaw|modelVersion|a%'/)
     assert.equal(q.values.filter(v => v === native.nativePotentialJson()).length, 1)
-    assert.ok(q.values.includes("%a%'%"))
+    assert.ok(q.values.includes("% a%"))
     assert.match(q.sql, /WHERE (?:score|"potentialScore")>=\? AND (?:score|"potentialScore")<=\?\s+ORDER BY/)
     assert.match(q.sql, new RegExp(`ORDER BY score ${sort.endsWith("asc") ? "ASC" : "DESC"} NULLS LAST`))
     assert.match(q.sql, /"officialOverall" DESC,name ASC,id ASC\s+LIMIT \? OFFSET \?/)

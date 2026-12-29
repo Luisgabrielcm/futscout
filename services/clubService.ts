@@ -1,6 +1,8 @@
 import { projectPublicRead } from './publicReadProjection.server'
 import { displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
-import { catalogueClubSearchAliases, normalizeClubSearch } from "../lib/catalogueClubSearch.server"
+import { catalogueClubSearchAliases } from "../lib/catalogueClubSearch.server"
+import { getSearchEntities } from './searchEntities.server'
+import { searchEntityMatches, searchRelevance } from '../lib/globalSearch'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
@@ -66,24 +68,18 @@ async function readClubs(input: DirectoryInput, careerDirectory: boolean, gameLe
     isVerifiedLegacyClubAlias({ requestedSlug: BAYER_LEVERKUSEN_LEGACY_ALIAS.slug, placeholder, target })
     ? { placeholder, target } : null
   const searchAliases = search ? catalogueClubSearchAliases(search) : []
-  if (search && alias && alias.placeholder.name.toLowerCase().includes(search.toLowerCase())) {
+  if (search && alias && searchRelevance(alias.placeholder.name,search)>0) {
     searchAliases.push(alias.target.id)
   }
+  const searchIds=search ? [...new Set([...searchEntityMatches((await getSearchEntities(membershipContext)).clubs,search).map(club=>club.id),...searchAliases])] : null
   // Apply the same eligible roster before count, ordering and pagination.
   const where: Prisma.ClubWhereInput = {
     eaImportVisibility: "PUBLIC",
-    ...(search ? { OR: [
-      { name: { contains: search.trim().replace(/\s+/g, " "), mode: "insensitive" } },
-      ...(normalizeClubSearch(search) !== search.trim().replace(/\s+/g, " ").toLowerCase()
-        ? [{ name: { contains: normalizeClubSearch(search), mode: "insensitive" as const } }] : []),
-      ...(searchAliases.length ? [{ id: { in: searchAliases } }] : []),
-      ...(group && search.toLowerCase() === "aek atenas" ? [{ externalId: "278" }] : []),
-    ] } : {}),
     ...(group ? { externalId: { in: [...group] } } : {
       ...(league ? { league: { is: { slug: league } } } : {}),
       id: { in: [...(directoryMembers?.keys() ?? [])].filter(id => id !== alias?.placeholder.id) },
     }),
-    ...(countryIds ? { AND:[{id:{in:countryIds}}] } : {}),
+    ...(countryIds||searchIds ? {AND:[...(countryIds ? [{id:{in:countryIds}}] : []),...(searchIds ? [{id:{in:searchIds}}] : [])]} : {}),
     ...(publicDirectory && membershipContext === 'REAL' && league ? {league:{is:{slug:league}}} : {}),
   }
   const [total, clubs] = await Promise.all([

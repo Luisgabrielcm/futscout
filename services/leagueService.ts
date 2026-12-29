@@ -1,4 +1,5 @@
 import { projectPublicRead } from './publicReadProjection.server'
+import { searchEntityMatches } from '../lib/globalSearch'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -62,9 +63,7 @@ async function readLeagueDirectory(input: DirectoryInput, locale: Locale, contex
     entries.push({ id: group.id, name: text.name, slug: group.slug, country: "", _count: { clubs: present.length },
       catalogGroup: group.slug, categoryLabel: text.label, assetEntityId: group.assetEntityId })
   }
-  const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
-  const query = fold(search ?? "")
-  const matched = entries.filter(entry => fold(entry.name).includes(query))
+  const matched = (search ? searchEntityMatches(entries.map(entry=>({...entry,aliases:[identities.get(entry.id)?.name??'',leagues.find(l=>l.id===entry.id)?.name??'']})),search) : entries)
     .sort((a, b) => a.name.localeCompare(b.name, locale) || a.id.localeCompare(b.id))
   const start = (page - 1) * pageSize
   const visible = matched.slice(start, start + pageSize)

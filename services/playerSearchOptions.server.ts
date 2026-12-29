@@ -1,6 +1,8 @@
 import 'server-only'
 import { getPlayerSearchOptions } from './playerService'
 import { projectPublicRead } from './publicReadProjection.server'
+import { searchRelevance } from '../lib/searchNormalization'
+import { catalogueClubSearchAliases } from '../lib/catalogueClubSearch.server'
 
 export type SearchOption = { value: string; label: string; league?: string }
 export type SearchOptionPage = { items: SearchOption[]; page: number; totalPages: number; total: number }
@@ -23,7 +25,8 @@ export async function getSearchOptionPage(context: 'GAME' | 'REAL', kind: 'clubs
   const all: SearchOption[] = kind === 'clubs'
     ? source.clubs.filter(row => !league || row.league === league).map(row => ({ value: row.id, label: row.name, league: row.league }))
     : source.leagues.map(row => ({ value: row.slug, label: row.name }))
-  const matched = q ? all.filter(row => normalized(row.label).includes(q)) : all
+  const aliases=new Set(kind==='clubs'&&q?catalogueClubSearchAliases(q):[])
+  const matched = q ? all.filter(row => searchRelevance(row.label,q)>0||aliases.has(row.value)) : all
   const totalPages = Math.max(1, Math.ceil(matched.length / 40)), selectedPage = Math.max(1, Math.min(page, totalPages))
   return { items: matched.slice((selectedPage - 1) * 40, selectedPage * 40), page: selectedPage, totalPages, total: matched.length }
 }

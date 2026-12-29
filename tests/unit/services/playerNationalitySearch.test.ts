@@ -20,13 +20,12 @@ for (const [search, persisted] of cases) {
     const row = catalogPlayer({ nationality: persisted })
     const matches = (where: Prisma.PlayerWhereInput) => {
       filters.push(where)
-      const alternatives = where.OR as Prisma.PlayerWhereInput[]
-      return alternatives.some(clause => {
-        const nationality = clause.nationality
+      {
+        const nationality = where.nationality
         if (!nationality || typeof nationality === "string") return false
         const values = nationality.in
         return Array.isArray(values) && values.includes(persisted)
-      })
+      }
     }
     const service = loadCatalogModule<typeof import("../../../services/playerService")>("services/playerService.ts", {
       "server-only": {}, "../lib/prisma": { prisma: { player: {
@@ -42,17 +41,17 @@ for (const [search, persisted] of cases) {
     assert.equal(result.players[0].nationality, persisted)
     assert.equal(filters[0], filters[1])
     assert.equal(JSON.stringify(filters[0].officialOverall), '{"gte":70}')
-    const alternatives = filters[0].OR as Prisma.PlayerWhereInput[]
-    assert.ok(alternatives.some(clause => JSON.stringify(clause) === JSON.stringify({ name: { contains: search.trim(), mode: "insensitive" } })))
-    assert.ok(alternatives.some(clause => JSON.stringify(clause).includes('"club"')))
+    assert.equal(filters[0].OR,undefined)
+    assert.equal(filters[0].name,undefined)
   })
 }
 
 test("partial, unknown and ambiguous country names do not invent registry aliases", () => {
-  for (const term of ["", "Aleman", "Congo", "Synthetic Player", "'); DROP TABLE Player; --"]) {
+  for (const term of ["", "Aleman", "Synthetic Player", "'); DROP TABLE Player; --"]) {
     assert.deepEqual(nationalitySearchAliases(term), [])
   }
   assert.ok(nationalitySearchAliases("Congo DR").includes("Congo DR"))
+  assert.ok(nationalitySearchAliases("Congo").includes("Congo DR"))
   assert.ok(!nationalitySearchAliases("Congo DR").includes("Congo"))
 })
 

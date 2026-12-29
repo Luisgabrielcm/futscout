@@ -7,6 +7,7 @@ import { publicReadRecord,publicReadValue,type PublicReadRecord } from '../lib/p
 import { encodePublicRead } from '../lib/publicReadCodec'
 import { getPlayerBySlug, getPlayerSearchOptions, getFeaturedPlayers, getPlayers } from './playerService'
 import {getHomeDiscovery} from './homeDiscovery.server'
+import {getSearchEntities} from './searchEntities.server'
 import { getPlayerRealLifeBySlug } from './playerRealLifeService'
 import { getClubs, getClubBySlug, getClubRoster } from './clubService'
 import { getGameCareerLeagueCatalog, getLeagueCatalog, getLeagueBySlug } from './leagueService'
@@ -40,7 +41,7 @@ async function execute(task: PublicCompilationTask) {
     await getLeagueBySlug(task.slug,task.context)
   } else {
     if(!task.section||task.section==='countries')await getCountries()
-    if(!task.section||task.section==='options')await getPlayerSearchOptions(task.context)
+    if(!task.section||task.section==='options'){await getPlayerSearchOptions(task.context);await getSearchEntities(task.context,task.locale)}
     if(!task.section||task.section==='featured'){
       await getFeaturedPlayers(task.locale)
       if(task.context==='GAME')await getHomeDiscovery(task.locale)
