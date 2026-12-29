@@ -58,6 +58,7 @@ import * as countries from "../../lib/i18n/countries"
 import * as profileText from "../../lib/i18n/playerProfile"
 import * as playStyleAssets from "../../lib/playStyleAssets"
 import * as clubPitchLayout from "../../lib/clubPitchLayout"
+import * as tacticalPitch from '../../lib/tacticalPitch'
 import * as clubStandingZones from "../../lib/clubStandingZones"
 import * as playerProfilePositions from "../../lib/playerProfilePositions"
 import * as visualRevision from "../../lib/i18n/visualRevision"
@@ -146,6 +147,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name.endsWith('/tacticalPitch')) return tacticalPitch
+    if (name === './TacticalPitch.module.css') return {pitch:'tacticalPitch',markings:'tacticalMarkings',band:'tacticalBand',slot:'tacticalSlot'}
+    if (name === './TacticalPitch') return loadCatalogModule('app/components/TacticalPitch.tsx',{})
+    if (name === './TacticalPlayerCard') return loadCatalogModule('app/components/TacticalPlayerCard.tsx',{})
     if (name === "./SquadRating") return loadCatalogModule("app/components/SquadRating.tsx", { "./SquadRating.module.css": { badge: "squadRating", label: "ratingLabel", value: "ratingValue" } })
     if (name === "./FavoritesView.module.css") return Object.fromEntries(
       ["toolbar", "selection", "newList", "options", "optionsButton", "menu", "editor", "explanation", "formActions", "form", "empty", "count"].map(key => [key, key]),
