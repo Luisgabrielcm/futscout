@@ -11,6 +11,7 @@ import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, remov
 import CatalogOptionPicker from './CatalogOptionPicker'
 import type { SearchOption } from '../../services/playerSearchOptions.server'
 import { useHydrationReady } from './useHydrationReady'
+import { withFavoriteList, type FavoriteListIntent } from '../../lib/favoriteListNavigation'
 
 
 const filterLabels = {
@@ -44,7 +45,7 @@ const sortLabels = {
   club: ["Clube", "Club"], league: ["Liga", "League"], contract: ["Contrato", "Contract"],
 } as const
 
-export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, total, children }: {
+export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [], clubs = [], optionSeed, revision, playerCount, total, children, favoriteListId }: {
   locale?: Locale
   applied?: GetPlayersParams
   leagues?: LeagueOption[]
@@ -54,6 +55,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
   total?: number
   playerCount: number
   children?: ReactNode
+  favoriteListId?: FavoriteListIntent
 }) {
   const ready = useHydrationReady()
   const router = useRouter()
@@ -69,6 +71,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
   const en = locale === "en"
   const path = localizedHref(locale, "/jogadores")
   const context = applied.membershipContext ?? "GAME"
+  const clearQuery = withFavoriteList(context === "REAL" ? "membershipContext=REAL" : "", favoriteListId)
   const sort = PLAYER_SEARCH_SORTS.find(value => value === applied.sort) ?? "overall-desc"
 
   const role = applied.fcIq === undefined ? undefined : FC_IQ_CODES[applied.fcIq]
@@ -84,7 +87,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       delete fields.league
       delete fields.currentClub
     }
-    const query = playerCatalogQuery(fields)
+    const query = withFavoriteList(playerCatalogQuery(fields), favoriteListId)
     startTransition(() => router.push(query ? `${path}?${query}` : path))
   }
 
@@ -95,6 +98,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
 
   return <>
     <form action={path} method="get" className="playerSearchForm" data-filters-expanded={mobileFilters} onSubmit={submit} aria-busy={pending}>
+      {favoriteListId !== undefined && <input type="hidden" name="list" value={favoriteListId ?? ""} />}
       {(["nationalTeam", "parentClub"] as const).map(key => applied[key] ? <input key={key} type="hidden" name={key} value={applied[key]} /> : null)}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
@@ -144,7 +148,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       <button type="button" className="uiButton catalogMobileFilters" disabled={!ready} aria-expanded={mobileFilters} onClick={() => setMobileFilters(!mobileFilters)}>{en ? "Filters and sorting" : "Filtros e ordenação"}</button>
       <div className="playerSearchActions">
         <button className="uiButton uiButtonPrimary" type="submit" disabled={pending}>{en ? "Search players" : "Buscar jogadores"}</button>
-        <Link className="uiButton uiButtonSecondary" href={context === "REAL" ? `${path}?membershipContext=REAL` : path}
+        <Link className="uiButton uiButtonSecondary" href={path + (clearQuery ? "?" + clearQuery : "")}
           onClick={event => {
             event.currentTarget.closest("form")?.reset()
             setLeague("")
@@ -158,7 +162,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
         const labels = filterLabels[key as keyof typeof filterLabels]
         const label = labels ? labels[en ? 1 : 0] : key === 'nationality' ? (en ? 'Nationality' : 'Nacionalidade') : key === 'preferredFoot' ? (en ? 'Preferred foot' : 'Pé preferido') : key === 'nationalTeam' ? (en ? 'National team' : 'Seleção') : key === 'parentClub' ? (en ? 'Parent club' : 'Clube de origem') : key === 'fcIq' ? 'FC IQ' : key === 'playStyle' ? 'PlayStyle' : key === 'position' ? (en ? 'Position' : 'Posição') : key === 'search' ? (en ? 'Search' : 'Busca') : key === 'league' ? (en ? 'League' : 'Liga') : key === 'currentClub' ? (en ? 'Club' : 'Clube') : (en ? 'Status' : 'Situação')
         const shown = key === 'position' ? displayPosition(String(value), locale) : key === 'fcIq' ? roleLabel : key === 'league' ? selectedLeague?.label ?? value : key === 'currentClub' ? selectedClub?.label ?? value : String(value)
-        const query = removePlayerCatalogFilter({ ...applied, ...(key === 'fcIq' ? { fcIqLevel: undefined } : key === 'playStyle' ? { playStyleLevel: undefined } : {}) }, key as keyof GetPlayersParams)
+        const query = withFavoriteList(removePlayerCatalogFilter({ ...applied, ...(key === 'fcIq' ? { fcIqLevel: undefined } : key === 'playStyle' ? { playStyleLevel: undefined } : {}) }, key as keyof GetPlayersParams), favoriteListId)
         return <Link key={key} prefetch={false} href={query ? path + '?' + query : path} aria-label={(en ? 'Remove ' : 'Remover ') + label + ': ' + shown}>{label}: {shown} ×</Link>
       })}
     </div>

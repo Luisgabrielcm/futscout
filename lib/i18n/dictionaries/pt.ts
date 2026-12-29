@@ -361,6 +361,19 @@ export const pt = {
   "leagueDetailTitle": "{name} — clubes e jogadores",
   "playerDetailTitle": "{name} — perfil do jogador",
   "pageMissing": "Página não encontrada",
+  "favoriteListDestination": "Adicionando à lista: {name}",
+  "favoriteListReturn": "Voltar para {name}",
+  "favoriteListAdd": "Adicionar à lista",
+  "favoriteListSaved": "Na lista",
+  "favoriteListAddPlayer": "Adicionar {player} à lista {name}",
+  "favoriteListRemovePlayer": "Remover {player} da lista {name}",
+  "favoriteListAdded": "Adicionado à lista {name}.",
+  "favoriteListRemoved": "Removido da lista {name}.",
+  "favoriteListFull": "A lista {name} atingiu o limite de {count} jogadores.",
+  "favoriteListUnavailable": "Lista indisponível neste navegador ou contexto. Selecione uma lista válida em Favoritos.",
+  "favoriteListLoading": "Carregando a lista de destino…",
+  "favoriteListWriteFailed": "Não foi possível salvar na lista. Verifique o armazenamento deste navegador e tente novamente.",
+  "favoriteListChoose": "Voltar a Favoritos",
   "selectLanguage": "Selecionar idioma"
 } as const
 export type MessageKey = keyof typeof pt

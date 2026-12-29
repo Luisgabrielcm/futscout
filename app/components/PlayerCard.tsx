@@ -7,6 +7,7 @@ import { playerCardEconomics } from "../../lib/playerCardEconomics"
 import { visualText } from "../../lib/i18n/visualRevision"
 import type { VerifiedSalary } from "../../types/playerCareer"
 import { entityHref, leagueClubsHref, playerProfileHref, relatedPlayersHref } from "../../lib/connectedNavigation"
+import { catalogFavoriteList } from "../../lib/favoriteListNavigation"
 import { type PublishedWage } from "../../lib/wagePublication"
 
 import Link from "next/link"
@@ -147,7 +148,7 @@ export default function PlayerCard({ locale = "pt",
 
   return (
     <article className="playerCard" data-profile-card>
-      <PlayerActions locale={locale} slug={slug} name={name} comparisonHref={comparisonHref} />
+      <PlayerActions locale={locale} slug={slug} name={name} comparisonHref={comparisonHref} favoriteListId={catalogFavoriteList(catalogContext, transferContext)} />
       <div className="playerCardLink">
         {/* ==================================
             TOPO
@@ -163,7 +164,7 @@ export default function PlayerCard({ locale = "pt",
               const title = t(locale, index === 0 ? "Posição principal" : "Posição secundária")
               const label = displayPosition(value, locale)
               return position ? <Link key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}
-                href={relatedPlayersHref(locale, { position, ...context })} prefetch={false}>{label}</Link>
+                href={relatedPlayersHref(locale, { position, ...context }, catalogContext)} prefetch={false}>{label}</Link>
                 : <span key={value} className={className} title={title} data-position-family={profilePositionFamily(value)}>{label}</span>
             })}
           </div>
