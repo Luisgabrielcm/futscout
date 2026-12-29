@@ -113,7 +113,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <option value="">{t(locale,"Favoritos")} ({all.slugs.length})</option>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name} ({list.players.length})</option>)}
         </select>
-        <Link className={styles.explore} href={gameFavoritesExploreHref(locale, catalog, active?.id ?? (missingList ? null : undefined))}>{t(locale,"Explorar jogadores")}</Link>
+        <Link className={styles.explore} href={gameFavoritesExploreHref(locale, catalog, listId)}>{t(locale,"Explorar jogadores")}</Link>
         <button type="button" className={styles.newList} ref={newButton} disabled={!all.ready || lists.length >= WORKSPACE_LIMIT}
           title={lists.length >= WORKSPACE_LIMIT ? t(locale,"favoritesListLimit",{count:WORKSPACE_LIMIT}) : undefined}
           aria-expanded={panel === "create"} aria-controls="favorite-list-editor" onClick={() => panel === "create" ? close() : open("create")}>

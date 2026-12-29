@@ -192,3 +192,15 @@ test("toolbar exploration keeps the same authorized catalog route without invent
   assert.equal(href.replaceAll("&amp;","&"),"/en/jogadores?"+gameFavoritesCatalog(catalog))
   assert.doesNotMatch(href,/context=REAL|list=|returnTo=/)
 })
+
+for (const locale of ["pt", "en"] as const) test(`${locale}: exploration preserves the requested list before local hydration without writing storage`, () => {
+  const { default: View } = loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx", {
+    "next/link": link, "./FavoritesView.module.css": {}, react: { ...React, useEffect: () => {} },
+    "next/navigation": { useRouter: () => ({ replace: () => { throw new Error("unexpected navigation") }, push: () => { throw new Error("unexpected navigation") } }) },
+    "./usePlayerSelections": { usePlayerSelections: () => ({ slugs: [], ready: false }) },
+    "./useScoutWorkspace": { scoutWorkspace: {}, useFavoriteLists: () => [] },
+  })
+  const html = renderToStaticMarkup(createElement(View, { locale, requested: [], availableSlugs: [], listId: "targets" }))
+  const href = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].find(match => match[2] === t(locale, "Explorar jogadores"))?.[1]
+  assert.equal(href?.replaceAll("&amp;", "&"), `/${locale}/jogadores?membershipContext=GAME&list=targets`)
+})
