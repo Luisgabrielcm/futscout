@@ -11,7 +11,11 @@ function nodes(value: unknown): Node[] {
   if (Array.isArray(value)) return value.flatMap(nodes)
   if (!value || typeof value !== "object") return []
   const n = value as Node
-  return [n, ...nodes(n.props?.children)]
+  // The shared, stateless pitch now owns the slot render callback. Traverse
+  // its real output so the original focus/commands checks still reach buttons.
+  const children = typeof n.type === 'function' && n.type.name === 'TacticalPitch'
+    ? (n.type as (props: Record<string, unknown>) => unknown)(n.props ?? {}) : n.props?.children
+  return [n, ...nodes(children)]
 }
 function text(value: unknown): string {
   if (Array.isArray(value)) return value.map(text).join("")

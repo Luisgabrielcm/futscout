@@ -7,10 +7,13 @@ import { entityHref } from "../../lib/connectedNavigation"
 import { validPitchOverall } from "../../lib/clubPitchLayout"
 import { MarketEconomicField } from "./EconomicSummary"
 import PlayerImage from "./PlayerImage"
+import TacticalPitch from './TacticalPitch'
+import TacticalPlayerCard from './TacticalPlayerCard'
 
 function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedLineupPlayer; locale: Locale; bench?: boolean }) {
   const catalog = player.catalog
   const position = player.position && ["G", "D", "M", "F"].includes(player.position) ? lineupText(locale, `position${player.position}` as "positionG" | "positionD" | "positionM" | "positionF") : "—"
+  if (!bench) return <TacticalPlayerCard className="officialStarter" locale={locale} name={player.name + (player.number !== null && player.number > 0 ? ` · #${player.number}` : '')} image={catalog?.imageUrl} position={player.position ?? ''} positionLabel={position} overall={catalog?.officialOverall} href={catalog ? entityHref(locale,'jogadores',catalog.slug) : null} note={!catalog ? lineupText(locale,'unresolved') : undefined}/>
   const content = <>
     <PlayerImage locale={locale} src={catalog?.imageUrl ?? undefined} alt={player.name} className="pitchPortrait" fallbackClassName="pitchPortrait portraitFallback" />
     <strong>{player.name}{player.number !== null && player.number > 0 && (" · #" + player.number)}</strong><span>{position}</span>
@@ -34,10 +37,8 @@ export function OfficialLineupPanel({ lineup, locale, compact = false }: { lineu
     <p>{lineupText(locale, "formation")}: {lineup.formation ?? "—"}</p>
     <p className="clubDisclosure">{lineupText(locale, "date")}: {displayDate}. {lineupText(locale, "rating")}</p>
     {lineup.stale && <p role="status">{lineupText(locale, "stale")}</p>}
-    {lineup.rows ? <div className="clubPitch clubXiPitch" aria-label={lineupText(locale, "title")}>
-      <div className="pitchMarkings" aria-hidden="true"><i className="pitchHalf" /><i className="pitchCircle" /><i className="pitchBox pitchBoxTop" /><i className="pitchBox pitchBoxBottom" /></div>
-      {lineup.rows.map((row, i) => <div className={`clubPitchRow ${row.length === 5 ? "xiRowWide" : ""}`} key={i}><div className="clubPitchPlayers">{row.map((p, j) => <OfficialPlayer key={j} locale={locale} player={p} />)}</div></div>)}
-    </div> : <div><p>{lineupText(locale, "placement")}</p><div className="officialUnplaced">{lineup.startXI.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} />)}</div></div>}
+    {lineup.rows ? <TacticalPitch label={lineupText(locale,'title')} rows={lineup.rows.map((row,i)=>row.map((player,j)=>({id:`${i}-${j}`,position:player.position ?? '',player})))} renderSlot={({player})=><OfficialPlayer locale={locale} player={player}/>}/>
+    : <div><p>{lineupText(locale, "placement")}</p><div className="officialUnplaced">{lineup.startXI.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} />)}</div></div>}
     {!compact && <section className="officialBench" aria-label={lineupText(locale, "substitutes")}><h2>{lineupText(locale, "substitutes")}</h2>
       {lineup.substitutes?.length ? <div className="officialBenchGrid">{lineup.substitutes.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} bench />)}</div> : <p>{lineupText(locale, "unavailable")}</p>}
     </section>}

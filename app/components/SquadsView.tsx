@@ -27,6 +27,7 @@ import SquadRosterCard, { SquadRoleBadge, nativeSquadRole } from "./SquadRosterC
 import SquadAllPlayers from "./SquadAllPlayers"
 import SquadRating from "./SquadRating"
 import ClubBadge from "./ClubBadge"
+import TacticalPitch from './TacticalPitch'
 
 export default function SquadsView({ locale, context, requested, players: initialPlayers }: {
   locale: Locale; context: ScoutContext; requested: string[]; players: SquadMember[]
@@ -383,9 +384,7 @@ export default function SquadsView({ locale, context, requested, players: initia
           </div>
           {active.lineupSource?.kind === "SUGGESTED" && <small className="squadLineupSource">{en ? "Automatic organization by FutScout" : "Organização automática do FutScout"}</small>}
           {nativeCurrent && <small className="squadLineupSource">{en ? "EA FC starters" : "Titulares EA FC"}</small>}
-          <section className="squadPitch" aria-label={en ? "Starting lineup" : "Escalação titular"}>
-            {squadSlots(active.formation).map((row, index) => <div className="squadPitchRow" key={index}>
-              {row.map(slot => {
+          <TacticalPitch className="squadPitch" label={en ? "Starting lineup" : "Escalação titular"} rows={squadSlots(active.formation)} renderSlot={slot => {
                 const slug = active.lineup[slot.id]
                 const player = bySlug.get(slug)
                 return <article key={slot.id} className="squadPitchSlot" data-player-slug={slug} data-selected={slot.id === currentSlot || slug === movingSlug}
@@ -407,9 +406,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                   {player && showRoles && <SquadRoleBadge player={player} position={slot.position} code={active.roles?.[slug]?.code} locale={locale} />}
                   {player && slot.id === currentSlot && <button className="squadEditPlayer" type="button" onClick={editPlayer}>{en?'Edit':'Editar'}</button>}
                 </article>
-              })}
-            </div>)}
-          </section>
+              }}/>
           <section className="squadReserves" aria-label={en?'Reserves':'Reservas'}><h3>{en?'Reserves':'Reservas'} <small>{reserves.length}</small></h3>
             <button type="button" className="uiButton uiButtonSecondary squadBenchTarget" aria-disabled={!movingSlug} onClick={()=>moveTo()} onDragOver={event=>event.preventDefault()} onDrop={event=>dropPlayer(event)}>{en?'Move to reserves':'Mover para reservas'}</button>
             <div className="squadReserveGrid">{reserves.map(slug=><SquadRosterCard key={slug} player={bySlug.get(slug)} slug={slug} locale={locale} context={context} loading={reading} code={active.roles?.[slug]?.code} selected={inspectedSlug===slug} inspect={()=>inspectReserve(slug)} edit={editPlayer} />)}</div>
