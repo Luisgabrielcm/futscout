@@ -10,16 +10,31 @@ import styles from "./PlayerActions.module.css"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
+import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
+import type { FavoriteListIntent } from "../../lib/favoriteListNavigation"
 
-export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true, comparisonHref }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean; comparisonHref?: string | null }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true, comparisonHref, favoriteListId }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean; comparisonHref?: string | null; favoriteListId?: FavoriteListIntent }) {
   const favorites = usePlayerMarked("favorites", slug, !comparisonOnly)
   const comparison = usePlayerMarked("comparison", slug)
   const dislikes = usePlayerMarked("dislikes", slug, showDislike)
   const disliked = dislikes.marked
   const [message, setMessage] = useState("")
-  const favorite = favorites.marked
+  const lists = useFavoriteLists()
+  const destination = favoriteListId !== undefined
+  const list = lists.find(item => item.id === favoriteListId)
+  const favorite = destination ? !!list?.players.includes(slug) : favorites.marked
   const comparing = comparison.marked
   function toggle(kind: "favorites" | "comparison") {
+    if (kind === "favorites" && destination) {
+      if (!list) { setMessage(t(locale, "favoriteListUnavailable")); return }
+      const result = scoutWorkspace.setListPlayer(list.id, slug, !favorite)
+      setMessage(result.status === "added" || result.status === "removed"
+        ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })
+        : result.status === "full" ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT })
+        : result.status === "error" ? t(locale, "favoriteListWriteFailed")
+        : result.status === "unchanged" ? "" : t(locale, "favoriteListUnavailable"))
+      return
+    }
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
     if (result.status === "full") {
       setMessage(kind === "favorites" ? t(locale, "favoriteLimit", { count: FAVORITES_LIMIT })
@@ -34,10 +49,12 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   }
   return <div className={`playerActions ${styles.actions}`}>
     <div className={`playerActionButtons ${styles.buttons}`}>
-      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready} aria-pressed={favorite}
-        aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
-        title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")} onClick={() => toggle("favorites")}>
-        {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
+      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready || destination && !list} aria-pressed={favorite}
+        aria-label={destination ? list ? t(locale, favorite ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")
+          : t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
+        title={destination ? list?.name : favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")}
+        onClick={event => { if (destination && event?.detail > 1) return; toggle("favorites") }}>
+        {destination ? t(locale, favorite ? "favoriteListSaved" : "favoriteListAdd") : favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
       </button>}
       {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
@@ -59,6 +76,6 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
-    <span className="playerActionFeedback" role="status">{message}</span>
+    <span className="playerActionFeedback" role="status">{destination && !list ? "" : message}</span>
   </div>
 }

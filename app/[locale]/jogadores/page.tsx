@@ -11,6 +11,8 @@ import CatalogViews from "../../components/CatalogViews"
 import CatalogPlayerList from "../../components/CatalogPlayerList"
 import CatalogPlayerCards from "../../components/CatalogPlayerCards"
 import CatalogPagination from "../../components/CatalogPagination"
+import FavoriteListDestination from "../../components/FavoriteListDestination"
+import { favoriteListIntent, withFavoriteList } from "../../../lib/favoriteListNavigation"
 
 type PlayersPageProps = { params?: Promise<{ locale: string }>; searchParams: Promise<CatalogSearchParams> }
 
@@ -25,7 +27,8 @@ export default async function PlayersPage(props: PlayersPageProps) {
 }
 
 async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps & { locale?: Locale }) {
-  const { economicContext, ...parsed } = parsePlayerCatalogParams(await searchParams)
+  const incoming = await searchParams
+  const { economicContext, ...parsed } = parsePlayerCatalogParams(incoming)
   const params = await resolvePlayerSearchParams({ ...parsed, membershipContext: parsed.membershipContext ?? economicContext })
   const context = params.membershipContext ?? "GAME"
   const [result, optionSeed, revision] = await Promise.all([
@@ -33,9 +36,10 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
     getSearchOptionSeed(context, params),
     publicReadVersion(),
   ])
-  const query = playerCatalogQuery(params)
+  const listId = favoriteListIntent(incoming.list, economicContext === "REAL" ? "REAL" : context)
+  const query = withFavoriteList(playerCatalogQuery(params), listId)
   function createPageHref(page: number) {
-    const suffix = playerCatalogQuery({ ...params, page })
+    const suffix = withFavoriteList(playerCatalogQuery({ ...params, page }), listId)
     const path = localizedHref(locale, "/jogadores")
     return suffix ? `${path}?${suffix}` : path
   }
@@ -43,8 +47,9 @@ async function PlayersResults({ searchParams, locale = "pt" }: PlayersPageProps 
   return (
     <main className="playersPage playerSearchPage">
       <header className="playersPageHeader"><h1>{t(locale, "Jogadores")}</h1></header>
-      <PlayersSearch locale={locale} key={query} applied={params} playerCount={result.players.length} total={result.total} optionSeed={optionSeed} revision={revision}>
-        <CatalogViews locale={locale} cards={<CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />} list={<CatalogPlayerList locale={locale} players={result.players} applied={params} />} />
+      <FavoriteListDestination locale={locale} listId={listId} catalog={playerCatalogQuery(params)} />
+      <PlayersSearch locale={locale} key={query} applied={params} favoriteListId={listId} playerCount={result.players.length} total={result.total} optionSeed={optionSeed} revision={revision}>
+        <CatalogViews locale={locale} cards={<CatalogPlayerCards locale={locale} players={result.players} catalogContext={query} />} list={<CatalogPlayerList locale={locale} players={result.players} applied={params} catalogContext={query} />} />
       </PlayersSearch>
       <div className="playersResultsSummary">
         <strong>{result.total.toLocaleString(localeTags[locale])}</strong>{" "}

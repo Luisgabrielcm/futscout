@@ -12,9 +12,10 @@ import PlayerActions from './PlayerActions'
 import CountryFlag from './CountryFlag'
 import ClubBadge from './ClubBadge'
 import LeagueLogo from './LeagueLogo'
+import { catalogFavoriteList, withFavoriteList } from '../../lib/favoriteListNavigation'
 
-export default function CatalogPlayerList({ players, locale, applied, sortHref }: { players: Player[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string }) {
-  const pt = locale === 'pt', query = playerCatalogQuery(applied)
+export default function CatalogPlayerList({ players, locale, applied, sortHref, catalogContext }: { players: Player[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string; catalogContext?: string }) {
+  const pt = locale === 'pt', query = withFavoriteList(playerCatalogQuery(applied), catalogFavoriteList(catalogContext, applied.membershipContext ?? 'GAME'))
   const headings: [string, string, PlayerSort][] = [
     ['position', pt ? 'Posição' : 'Position', 'position-desc'], ['age', pt ? 'Idade' : 'Age', 'age-desc'],
     ['nationality', pt ? 'Nacionalidade' : 'Nationality', 'nationality-desc'], ['club', pt ? 'Clube' : 'Club', 'club-desc'], ['league', pt ? 'Liga' : 'League', 'league-desc'],
@@ -25,7 +26,7 @@ export default function CatalogPlayerList({ players, locale, applied, sortHref }
   const currentSort = applied.sort ?? 'overall-desc'
   const sortedHref = (sort: PlayerSort) => {
     const nextSort = currentSort === sort ? sort.replace(/asc|desc$/, sort.endsWith('asc') ? 'desc' : 'asc') as PlayerSort : sort
-    return sortHref ? sortHref(nextSort) : relatedPlayersHref(locale, { ...applied, page: 1, sort: nextSort })
+    return sortHref ? sortHref(nextSort) : relatedPlayersHref(locale, { ...applied, page: 1, sort: nextSort }, query)
   }
   return <table className="catalogTable"><thead><tr><th scope="col" aria-sort={currentSort.startsWith('name-') ? currentSort.endsWith('asc') ? 'ascending' : 'descending' : undefined}><Link prefetch={false} href={sortedHref('name-desc')}>{pt ? 'Jogador' : 'Player'}</Link></th>
     {headings.map(([column, label, sort]) => <th scope="col" key={column} data-column={column} aria-sort={currentSort.split('-')[0] === sort.split('-')[0] ? currentSort.endsWith('asc') ? 'ascending' : 'descending' : undefined}>
@@ -39,7 +40,7 @@ export default function CatalogPlayerList({ players, locale, applied, sortHref }
       return <tr key={p.id}><th scope="row"><Link className="catalogRowIdentity" href={href} prefetch={false} data-growth-event="profile_open">
         <PlayerImage locale={locale} src={p.image} alt={p.name} /><span>{p.name}</span></Link></th>
         <td data-column="position">{[...new Set([p.position, ...p.secondaryPositions])].map(position => <Link key={position} prefetch={false} className="positionText" data-position-family={profilePositionFamily(position)}
-          href={relatedPlayersHref(locale, { position, membershipContext: context })}>{displayPosition(position, locale)} </Link>)}</td>
+          href={relatedPlayersHref(locale, { position, membershipContext: context }, query)}>{displayPosition(position, locale)} </Link>)}</td>
         <td data-column="age">{p.age ?? '—'}</td><td data-column="nationality"><CountryFlag locale={locale} country={p.nationality} navigation={context} game={context === 'GAME'} /></td>
         <td data-column="club">{club ? <Link href={`${club}?membershipContext=${context}&economicContext=${context}&tab=squad`} prefetch={false}><ClubBadge locale={locale} name={p.club!.name} asset={p.club?.asset} src={p.club?.imageUrl} size="small" />{p.club!.name}</Link>
           : economic.freeAgent ? (pt ? 'Agente livre' : 'Free agent') : p.club?.name ?? '—'}</td>
@@ -47,6 +48,6 @@ export default function CatalogPlayerList({ players, locale, applied, sortHref }
         <td data-column="overall">{p.baseOverall}</td><td data-column="potential">{p.potential ?? '—'}</td>
         <td data-column="market">{economic.market}</td><td data-column="salary">{economic.salary}</td>
         <td data-column="contract">{p.careerEconomicCells?.contract?.value ?? '—'}</td>
-        <td><PlayerActions locale={locale} slug={p.slug} name={p.name} showLists={false} /></td></tr>
+        <td><PlayerActions locale={locale} slug={p.slug} name={p.name} showLists={false} favoriteListId={catalogFavoriteList(query, context)} /></td></tr>
     })}</tbody></table>
 }

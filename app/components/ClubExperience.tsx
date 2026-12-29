@@ -59,7 +59,7 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
   </section>
 }
 
-export function ClubPitch({ locale, players, information, squadHref, officialLineup, catalog, nativeSetup, showRoster = true }: { locale: Locale; players: PitchPlayer[]; information?: ReactNode; squadHref?: string; officialLineup?: OfficialLineupView | null; catalog?: string; nativeSetup?:SquadSetup|null; showRoster?:boolean }) {
+export function ClubPitch({ locale, players, information, squadHref, officialLineup, catalog, nativeSetup, showRoster = true, compact = false }: { locale: Locale; players: PitchPlayer[]; information?: ReactNode; squadHref?: string; officialLineup?: OfficialLineupView | null; catalog?: string; nativeSetup?:SquadSetup|null; showRoster?:boolean; compact?:boolean }) {
   const bySlug=new Map(players.map(player=>[player.slug,player]))
   const nativeRows=nativeSetup?squadSlots(nativeSetup.formation).map(row=>row.flatMap(slot=>{
     const player=bySlug.get(nativeSetup.lineup[slot.id]);return player?[{position:slot.position,player,primary:player.position===slot.position}]:[]
@@ -70,7 +70,7 @@ export function ClubPitch({ locale, players, information, squadHref, officialLin
     ? officialLineup.startXI.flatMap(row => row.catalog ? [row.catalog.id] : [])
     : xi!.selected.map(slot => slot.player.id))
   return <section className="clubOverview">
-    {officialLineup ? <OfficialLineupPanel locale={locale} lineup={officialLineup} /> : xi && (<div className="clubFieldPanel">
+    {officialLineup ? <OfficialLineupPanel locale={locale} lineup={officialLineup} compact={compact} /> : xi && (<div className="clubFieldPanel">
       <div className="fieldHeading"><span className="sectionEyebrow">{completeNative ? (locale==='pt'?'ESCALAÇÃO GAME':'GAME LINEUP') : (locale==='pt'?'FORMAÇÃO SUGERIDA':'SUGGESTED FORMATION')}</span><h2>{completeNative ? (locale==='pt'?'Titulares no jogo':'Game starters') : clubText(locale, "organization")} {xi.formation && <span className="xiFormation">{xi.formation}</span>}</h2></div>
       {xi.formation ? <div className="clubPitch clubXiPitch" aria-label={clubText(locale, "organization")}>
         <div className="pitchMarkings" aria-hidden="true"><i className="pitchHalf" /><i className="pitchCircle" /><i className="pitchBox pitchBoxTop" /><i className="pitchBox pitchBoxBottom" /></div>

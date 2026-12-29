@@ -8,16 +8,36 @@ import {selectedEaCatalog} from '../lib/selectedEaCatalog.server'
 import {cache} from 'react'
 
 /** Narrow persisted evidence only: no provider call, roster write, or dependency on Game league. */
-export async function getClubCountry(club:CountryClub){
-  const sources=await prisma.$queryRaw<ClubCountrySource[]>`
+const readClubSources=cache(async(clubId:string)=>{
+  return prisma.$queryRaw<ClubCountrySource[]>`
     SELECT p.id AS "publicationId",p.manifest,
-      (SELECT jsonb_agg(jsonb_build_object('id',t->'team'->'id','country',t->'team'->'country','national',t->'team'->'national'))
+      (SELECT jsonb_agg(jsonb_build_object('id',t->'team'->'id','country',t->'team'->'country','national',t->'team'->'national','founded',t->'team'->'founded','stadium',t->'venue'->'name'))
        FROM jsonb_array_elements(p."sourceEvidence"->'teams'->'response') t
        WHERE t->'team'->>'id'=m->>'apiFootballId') AS teams
     FROM "ClubCompetitionCurrent" c JOIN "ClubCompetitionPublication" p ON p.id=c."publicationId"
     CROSS JOIN LATERAL jsonb_array_elements(p.manifest->'clubs') m
-    WHERE m->>'id'=${club.id}`
-  return verifiedClubCountry(club,sources)
+    WHERE m->>'id'=${clubId}`
+})
+
+export async function getClubCountry(club:CountryClub){
+  return verifiedClubCountry(club,await readClubSources(club.id))
+}
+
+/** Reuse the authenticated team evidence; never return evidence envelopes to the browser. */
+export async function getClubProfileFacts(club:CountryClub){
+  const sources=await readClubSources(club.id)
+  const country=verifiedClubCountry(club,sources)
+  const founded=new Set<number>(),stadiums=new Set<string>()
+  for(const source of sources){
+    const proof=country.proofs.find(row=>row.publicationId===source.publicationId)
+    if(!proof||!country.country||!Array.isArray(source.teams))continue
+    for(const team of source.teams as {id:number;founded?:unknown;stadium?:unknown}[]){
+      if(team.id!==proof.providerTeamId)continue
+      if(Number.isInteger(team.founded)&&Number(team.founded)>=1800&&Number(team.founded)<=new Date().getUTCFullYear())founded.add(Number(team.founded))
+      if(typeof team.stadium==='string'&&team.stadium.trim()&&team.stadium.length<=160)stadiums.add(team.stadium.trim())
+    }
+  }
+  return {founded:founded.size===1?[...founded][0]:null,stadium:stadiums.size===1?[...stadiums][0]:null}
 }
 
 /** One evidence read for the directory, never one query per card. Country is
