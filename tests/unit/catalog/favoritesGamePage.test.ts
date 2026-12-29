@@ -164,9 +164,29 @@ for (const locale of ["pt", "en"] as const) {
     assert(html.includes(populated ? `1/${FAVORITES_LIMIT}` : t(locale,"favoritesEmptyList").replaceAll("'","&#x27;")))
     assert(html.includes(t(locale,"favoritesNewList")))
     assert(html.includes(t(locale,"favoritesListOptions")))
+    const explore = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].filter(match=>match[2]===t(locale,"Explorar jogadores"))
+    assert.equal(explore.length,1,"one toolbar exploration link in empty and filled lists")
+    assert.equal(explore[0][1].replaceAll("&amp;","&"),`/${locale}/jogadores?membershipContext=GAME`)
+    assert(html.indexOf(explore[0][0]) < html.indexOf('aria-haspopup="menu"'),"exploration precedes list options")
+    assert.doesNotMatch(html,/Explorar jogadores →|Explore players →/)
     assert.match(html, /<select[^>]*id="favorite-list-select"/)
     assert.match(html, /<option value="targets" selected="">Alvos \(\d\)<\/option>/)
     assert.doesNotMatch(html, /<form|<details|Gerenciar listas|Manage lists/)
     assert.deepEqual([...data], before, "render must not migrate or rewrite favorites, Real resume entries, lists or comparison")
   })
 }
+
+test("toolbar exploration keeps the same authorized catalog route without inventing return parameters",()=>{
+  const {default:View}=loadCatalogModule<typeof import("../../../app/components/FavoritesView")>("app/components/FavoritesView.tsx",{
+    "next/link":link,"./FavoritesView.module.css":{},react:{...React,useEffect:()=>{}},
+    "next/navigation":{useRouter:()=>({replace:()=>{},push:()=>{}})},
+    "./usePlayerSelections":{usePlayerSelections:()=>({slugs:[],ready:true,toggle:()=>{}})},
+    "./useScoutWorkspace":{scoutWorkspace:{},useFavoriteLists:()=>[]},
+  })
+  const catalog="membershipContext=GAME&search=Haaland&minOverall=80"
+  const html=renderToStaticMarkup(createElement(View,{locale:"en",requested:[],availableSlugs:[],catalog}))
+  const href=[...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>Explore players<\/a>/g)][0]?.[1]
+  assert(href)
+  assert.equal(href.replaceAll("&amp;","&"),"/en/jogadores?"+gameFavoritesCatalog(catalog))
+  assert.doesNotMatch(href,/context=REAL|list=|returnTo=/)
+})

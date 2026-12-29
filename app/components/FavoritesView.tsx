@@ -118,7 +118,9 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           {t(locale,"favoritesNewList")}
         </button>
       </div>
-      <div className={styles.options}>
+      <div className={styles.actions}>
+        <Link className={styles.explore} href={localizedHref(locale,"/jogadores?" + (catalog || "membershipContext=" + context))}>{t(locale,"Explorar jogadores")}</Link>
+        <div className={styles.options}>
         <button type="button" ref={optionsButton} className={styles.optionsButton} aria-label={t(locale,"favoritesListOptions")}
           title={!active ? t(locale,"favoritesDefaultProtected") : undefined} disabled={!all.ready || !active}
           aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="favorite-list-menu"
@@ -137,6 +139,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <button role="menuitem" type="button" onClick={() => open("rename")}>{t(locale,"favoritesRenameList")}</button>
           <button role="menuitem" type="button" onClick={() => open("delete")}>{t(locale,"favoritesDeleteList")}</button>
         </div>}
+        </div>
       </div>
     </div>
     {panel && <div id="favorite-list-editor" className={styles.editor}>
@@ -163,7 +166,6 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
     {!all.ready || !inSync ? <p className="playersEmpty" role="status">{t(locale,"Carregando seus favoritos locais…")}</p>
       : !slugs.length ? <div className={styles.empty}>
         <p>{t(locale,"favoritesEmptyList")}</p>
-        <Link href={localizedHref(locale,"/jogadores?" + (catalog || "membershipContext=" + context))}>{t(locale,"favoritesExplore")}</Link>
       </div> : <>
         <p className={styles.count}>{t(locale,"favoritesPlayerCount",{count:slugs.length,limit:FAVORITES_LIMIT})}</p>
         <div className="playersPageGrid">{children}</div>
