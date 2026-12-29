@@ -35,6 +35,8 @@ import * as i18nPresentation from "../../lib/i18n/presentation"
 import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
+import * as homeI18n from '../../lib/i18n/home'
+import * as homeDiscovery from '../../lib/homeDiscovery'
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
@@ -164,6 +166,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if(name.endsWith('/i18n/home'))return homeI18n
+    if(name.endsWith('/homeDiscovery'))return homeDiscovery
+    if(name.endsWith('/HomeDiscovery.module.css'))return {__esModule:true,default:new Proxy({},{get:(_target,key)=>String(key)})}
+    if(name.endsWith('/HomeRankings'))return loadCatalogModule('app/components/HomeRankings.tsx',{react:React})
     if(name.endsWith('/gamePublicClubDirectory'))return gamePublicClubDirectory
     if(name.endsWith('/fc27ClubGameData'))return fc27ClubGameData
     if(name.endsWith('/squadNativeLineup'))return squadNativeLineup

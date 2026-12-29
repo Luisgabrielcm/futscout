@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { mapDatabasePlayerProfile, type PlayerProfile } from "../../../mappers/mapDatabasePlayer"
 import { catalogPlayer } from "../../fixtures/catalogPlayer"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
+import {homeDiscoveryFixture} from '../../helpers/homeDiscoveryFixture'
 import { renderSettledMarkup } from "../../helpers/renderSettledMarkup"
 import { formatCurrency } from "../../../utils/formatCurrency"
 import { getOverallDifference } from "../../../utils/getOverallDifference"
@@ -126,14 +127,14 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
     "app/[locale]/page.tsx", {
       "next/server": { connection: async () => {} },
       "next/link": link,
-      "../../services/playerService": { getFeaturedPlayers: async () => [] },
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture() },
       "../components/HomeSearch": marker("home-search"),
       "../components/PlayerCard": marker("card"),
     },
   )
   const html = await renderSettledMarkup(await Home({}))
   assert.doesNotMatch(html, /href="#"|70\.000\+|900\+|60\+|24H|compare atletas/)
-  assert.match(html, /href="\/pt\/jogadores"/)
+  assert.match(html, /href="\/pt\/jogadores\?membershipContext=GAME"/)
   assert.doesNotMatch(html, /class="sidebar"|class="menu"/)
   assert.match(html, /Nenhum jogador em destaque disponível/)
 })
