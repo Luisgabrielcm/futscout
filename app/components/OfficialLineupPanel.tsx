@@ -24,10 +24,10 @@ function OfficialPlayer({ player, locale, bench = false }: { player: AssociatedL
   return catalog ? <Link prefetch={false} className={className} href={entityHref(locale, "jogadores", catalog.slug)!}>{content}</Link> : <div className={className}>{content}</div>
 }
 
-export function OfficialLineupPanel({ lineup, locale }: { lineup: OfficialLineupView; locale: Locale }) {
+export function OfficialLineupPanel({ lineup, locale, compact = false }: { lineup: OfficialLineupView; locale: Locale; compact?: boolean }) {
   const displayDate = new Date(lineup.fixture.date).toLocaleDateString(localeTags[locale], { timeZone: "UTC" })
   return <div className="clubFieldPanel officialLineupPanel">
-    <div className="fieldHeading"><span className="sectionEyebrow">API-FOOTBALL</span><h2>{lineupText(locale, "title")}</h2></div>
+    <div className="fieldHeading"><span className="sectionEyebrow">{locale==='pt'?'VIDA REAL · ESCALAÇÃO OFICIAL':'REAL LIFE · OFFICIAL LINEUP'}</span><h2>{lineupText(locale, "title")}</h2></div>
     <p>{lineupText(locale, "latest")}</p>
     <h3>{lineup.fixture.home.name} × {lineup.fixture.away.name}</h3>
     <p>{lineup.fixture.competition.name} · <time dateTime={lineup.fixture.date}>{displayDate}</time> · UTC</p>
@@ -38,8 +38,8 @@ export function OfficialLineupPanel({ lineup, locale }: { lineup: OfficialLineup
       <div className="pitchMarkings" aria-hidden="true"><i className="pitchHalf" /><i className="pitchCircle" /><i className="pitchBox pitchBoxTop" /><i className="pitchBox pitchBoxBottom" /></div>
       {lineup.rows.map((row, i) => <div className={`clubPitchRow ${row.length === 5 ? "xiRowWide" : ""}`} key={i}><div className="clubPitchPlayers">{row.map((p, j) => <OfficialPlayer key={j} locale={locale} player={p} />)}</div></div>)}
     </div> : <div><p>{lineupText(locale, "placement")}</p><div className="officialUnplaced">{lineup.startXI.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} />)}</div></div>}
-    <section className="officialBench" aria-label={lineupText(locale, "substitutes")}><h2>{lineupText(locale, "substitutes")}</h2>
+    {!compact && <section className="officialBench" aria-label={lineupText(locale, "substitutes")}><h2>{lineupText(locale, "substitutes")}</h2>
       {lineup.substitutes?.length ? <div className="officialBenchGrid">{lineup.substitutes.map((p, i) => <OfficialPlayer key={i} locale={locale} player={p} bench />)}</div> : <p>{lineupText(locale, "unavailable")}</p>}
-    </section>
+    </section>}
   </div>
 }

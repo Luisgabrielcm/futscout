@@ -3,7 +3,6 @@
 .selection select { width:auto; max-width:min(100%,320px); min-width:0; min-height:44px; padding:8px 32px 8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--beige-light); font:inherit; text-overflow:ellipsis; }
 .newList, .optionsButton, .menu button { color:var(--beige-light); font:inherit; cursor:pointer; }
 .newList { border:0; background:transparent; padding:8px 0; min-height:44px; white-space:nowrap; }
-.actions { display:flex; align-items:flex-start; gap:8px; margin-left:auto; }
 .explore { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--beige-light); font-size:14px; line-height:1.5; white-space:nowrap; text-decoration:none; }
 .explore:hover { color:var(--green); border-color:var(--green); text-decoration:none; }
 .options { position:relative; flex:0 0 44px; align-self:flex-start; }
@@ -22,4 +21,4 @@
 .count { margin:18px 0 12px; }
 .empty { padding:24px 0 0; line-height:1.7; }
 .empty p { margin:0 0 6px; color:var(--beige-light); }
-@media(max-width:480px) { .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; } .selection { display:contents; } .selection select { grid-column:1 / -1; max-width:100%; width:100%; } .newList { grid-column:1; justify-self:start; padding:4px 0; } .actions { grid-column:2; grid-row:2; margin-left:0; } }
+@media(max-width:480px) { .toolbar { display:grid; grid-template-columns:auto minmax(0,1fr) 44px; gap:8px; } .selection { display:contents; } .selection select { grid-column:1 / -1; max-width:100%; width:100%; } .explore { grid-column:1; justify-self:start; } .newList { grid-column:2; justify-self:start; padding:4px 0; } .options { grid-column:3; grid-row:2; } }
