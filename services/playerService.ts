@@ -24,7 +24,7 @@ import { prisma } from "../lib/prisma"
 import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
 import { getPlayerOrderBy } from "../lib/playerCatalogOrder"
 import { nationalityFilterAliases } from "../lib/nationalitySearch"
-import {planGlobalSearch,resolvePlayerSearch,searchEntityMatches} from '../lib/globalSearch'
+import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,searchEntityMatches} from '../lib/globalSearch'
 import {catalogueClubSearchAliases} from '../lib/catalogueClubSearch.server'
 import {getSearchEntities} from './searchEntities.server'
 import type { GetPlayersParams } from "../lib/playerCatalogParams"
@@ -319,7 +319,7 @@ export async function getPlayers(
     verifiedClubRoster:Boolean(scope?.verifiedClubRoster),locale:scope?.locale ?? 'pt',skipEconomics:Boolean(scope?.skipEconomics),publicSearch:Boolean(scope?.publicSearch)}
   const keyParams = parsePlayerCatalogParams(input)
   if (!keyParams.membershipContext && keyParams.economicContext !== 'REAL') keyParams.membershipContext = 'GAME'
-  return projectPublicRead('players:page', [keyParams,keyScope], async () => uncachedGetPlayers(await resolvePlayerSearchParams(input),scope))
+  return projectPublicRead('players:page', [GLOBAL_SEARCH_VERSION,keyParams,keyScope], async () => uncachedGetPlayers(await resolvePlayerSearchParams(input),scope))
 }
 
 async function uncachedGetPlayers(

@@ -2,7 +2,7 @@ import { projectPublicRead } from './publicReadProjection.server'
 import { displayCatalogueClubName } from "../lib/sharedCatalogueVisuals"
 import { catalogueClubSearchAliases } from "../lib/catalogueClubSearch.server"
 import { getSearchEntities } from './searchEntities.server'
-import { searchEntityMatches, searchRelevance } from '../lib/globalSearch'
+import { GLOBAL_SEARCH_VERSION,searchEntityMatches, searchRelevance } from '../lib/globalSearch'
 import { selectedClubShirt } from "../lib/nativeFc27Profile"
 import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import "server-only"
@@ -34,7 +34,7 @@ const clubSelect = {
 
 const pendingClubPages=concurrentCatalogueReads<string,Awaited<ReturnType<typeof readClubs>>>(64)
 export function getClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?: boolean; gameLeaguePage?: boolean; publicDirectory?: boolean; catalogGroup?: string} = {}) {
-  return projectPublicRead('clubs:list', [parseDirectoryParams(input),{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}))
+  return projectPublicRead('clubs:list', [GLOBAL_SEARCH_VERSION,parseDirectoryParams(input),{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}], () => uncachedGetClubs(input,{careerDirectory,gameLeaguePage,publicDirectory,...(catalogGroup ? {catalogGroup} : {})}))
 }
 
 function uncachedGetClubs(input: DirectoryInput = {}, { careerDirectory = false, gameLeaguePage = false, publicDirectory = false, catalogGroup }: {careerDirectory?: boolean; gameLeaguePage?: boolean; publicDirectory?: boolean; catalogGroup?: string} = {}) {

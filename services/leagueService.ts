@@ -1,5 +1,5 @@
 import { projectPublicRead } from './publicReadProjection.server'
-import { searchEntityMatches } from '../lib/globalSearch'
+import { GLOBAL_SEARCH_VERSION,searchEntityMatches } from '../lib/globalSearch'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -26,7 +26,7 @@ const leagueSelect = {
 const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readLeagueDirectory>>>(32)
 
 export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
-  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => readConcurrentLeagueDirectory(input,locale,"GAME"))
+  return projectPublicRead('leagues:game', [GLOBAL_SEARCH_VERSION,parseDirectoryParams(input),locale], () => readConcurrentLeagueDirectory(input,locale,"GAME"))
 }
 
 function readConcurrentLeagueDirectory(input: DirectoryInput, locale: Locale, context: ClubCatalogueContext) {
@@ -79,7 +79,7 @@ async function readLeagueDirectory(input: DirectoryInput, locale: Locale, contex
 
 export async function getLeagueCatalog(input: DirectoryInput = {}, locale: Locale = "pt") {
   const params = parseDirectoryParams(input)
-  return projectPublicRead('leagues:list', [params,locale], () => readConcurrentLeagueDirectory(input,locale,params.membershipContext ?? "GAME"))
+  return projectPublicRead('leagues:list', [GLOBAL_SEARCH_VERSION,params,locale], () => readConcurrentLeagueDirectory(input,locale,params.membershipContext ?? "GAME"))
 }
 
 export const getCatalogueClubGroup = cache((slug: string, context: ClubCatalogueContext, locale: Locale) =>

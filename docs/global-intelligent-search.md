@@ -16,6 +16,8 @@ O formulário da página inicial resolve a intenção no servidor. Clubes e camp
 
 As rotas GET resolvem destinos locais. Respostas usam DTOs restritos; revisões divergentes retornam 409 sem cache. Cache CDN de sugestões exige revisão explícita e verificação antes/depois da leitura. Publicação, enriquecimento ou rollback trocam a mesma revisão central e a UI abandona resultados da revisão anterior.
 
+As projeções de páginas incluem `GLOBAL_SEARCH_VERSION` na chave. Uma alteração de interpretação deve incrementar essa versão para nunca reutilizar páginas geradas pela semântica anterior, mesmo quando o elenco não mudou. A compilação prepara os novos argumentos sem apagar caches ou dados de versões preservadas para rollback.
+
 SQL normaliza Unicode e usa parâmetros, inclusive para curingas e palavras. Não há extensão, migração, alteração de dados ou consulta externa durante uma busca. As mesmas condições restringem total, ordenação e página. Identidades com participação visual comprovada continuam descobertas mesmo com zero jogadores.
 
 ## Referências e validação

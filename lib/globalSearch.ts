@@ -1,6 +1,8 @@
 import type {GetPlayersParams} from './playerCatalogParams'
 import {nationalityQueryMatches,nationalityQueryValue,nationalitySearchAliases} from './nationalitySearch'
 import {normalizeSearch,searchRelevance,searchTokens} from './searchNormalization'
+// Data revisions invalidate observations; this version invalidates old query semantics.
+export const GLOBAL_SEARCH_VERSION='deterministic-intent-v1'
 
 export type SearchEntities={clubs:readonly {id:string;name:string;league?:string}[];leagues:readonly {slug:string;name:string}[]}
 export type SearchPlan={filters:GetPlayersParams;remainder:string;players:boolean;structured:boolean;literal:boolean}
