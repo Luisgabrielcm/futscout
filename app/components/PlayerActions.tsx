@@ -18,23 +18,25 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   const comparison = usePlayerMarked("comparison", slug)
   const dislikes = usePlayerMarked("dislikes", slug, showDislike)
   const disliked = dislikes.marked
-  const [message, setMessage] = useState("")
+  const [feedback, setFeedback] = useState<{ text: string; listId?: string | null }>({ text: "" })
+  const setMessage = (text: string) => setFeedback({ text })
   const lists = useFavoriteLists()
   const destination = favoriteListId !== undefined
   const list = lists.find(item => item.id === favoriteListId)
-  const favorite = destination ? !!list?.players.includes(slug) : favorites.marked
+  const favorite = favorites.marked
+  const inList = !!list?.players.includes(slug)
   const comparing = comparison.marked
+  function toggleList() {
+    if (!list) { setFeedback({ text: t(locale, "favoriteListUnavailable"), listId: favoriteListId }); return }
+    const result = scoutWorkspace.setListPlayer(list.id, slug, !inList)
+    const text = result.status === "added" || result.status === "removed"
+      ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })
+      : result.status === "full" ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT })
+      : result.status === "error" ? t(locale, "favoriteListWriteFailed")
+      : result.status === "unchanged" ? "" : t(locale, "favoriteListUnavailable")
+    setFeedback({ text, listId: list.id })
+  }
   function toggle(kind: "favorites" | "comparison") {
-    if (kind === "favorites" && destination) {
-      if (!list) { setMessage(t(locale, "favoriteListUnavailable")); return }
-      const result = scoutWorkspace.setListPlayer(list.id, slug, !favorite)
-      setMessage(result.status === "added" || result.status === "removed"
-        ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })
-        : result.status === "full" ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT })
-        : result.status === "error" ? t(locale, "favoriteListWriteFailed")
-        : result.status === "unchanged" ? "" : t(locale, "favoriteListUnavailable"))
-      return
-    }
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
     if (result.status === "full") {
       setMessage(kind === "favorites" ? t(locale, "favoriteLimit", { count: FAVORITES_LIMIT })
@@ -43,18 +45,25 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
       setMessage(t(locale, "Este identificador de jogador não pode ser selecionado."))
     } else {
       trackGrowthAction(`${kind === "favorites" ? "favorite" : "compare"}_${result.status === "added" ? "add" : "remove"}`)
-      setMessage(result.persisted ? (result.status === "added" ? t(locale, "Jogador adicionado.") : t(locale, "Jogador removido."))
+      setMessage(result.persisted ? kind === "favorites"
+        ? t(locale, result.status === "added" ? "favoriteGeneralAdded" : "favoriteGeneralRemoved")
+        : (result.status === "added" ? t(locale, "Jogador adicionado.") : t(locale, "Jogador removido."))
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
   }
   return <div className={`playerActions ${styles.actions}`}>
     <div className={`playerActionButtons ${styles.buttons}`}>
-      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready || destination && !list} aria-pressed={favorite}
-        aria-label={destination ? list ? t(locale, favorite ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")
-          : t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
-        title={destination ? list?.name : favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")}
-        onClick={event => { if (destination && event?.detail > 1) return; toggle("favorites") }}>
-        {destination ? t(locale, favorite ? "favoriteListSaved" : "favoriteListAdd") : favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
+      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready} aria-pressed={favorite}
+        aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
+        title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")}
+        onClick={() => toggle("favorites")}>
+        {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
+      </button>}
+      {!comparisonOnly && destination && <button className={styles.primaryAction} type="button" disabled={!favorites.ready || !list} aria-pressed={inList}
+        aria-label={list ? t(locale, inList ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")}
+        title={list?.name ?? t(locale, "favoriteListUnavailable")}
+        onClick={event => { if (event?.detail > 1) return; toggleList() }}>
+        {t(locale, inList ? "favoriteListSaved" : "favoriteListAdd")}
       </button>}
       {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
@@ -76,6 +85,6 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
-    <span className="playerActionFeedback" role="status">{destination && !list ? "" : message}</span>
+    <span className="playerActionFeedback" role="status">{feedback.listId !== undefined && feedback.listId !== list?.id ? "" : feedback.text}</span>
   </div>
 }
