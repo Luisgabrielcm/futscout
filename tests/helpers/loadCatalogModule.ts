@@ -35,6 +35,7 @@ import * as i18nPresentation from "../../lib/i18n/presentation"
 import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
+import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
 import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
@@ -140,6 +141,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
     if (name === "./SquadRating") return loadCatalogModule("app/components/SquadRating.tsx", { "./SquadRating.module.css": { badge: "squadRating", label: "ratingLabel", value: "ratingValue" } })
+    if (name === "./FavoritesView.module.css") return Object.fromEntries(
+      ["toolbar", "selection", "newList", "options", "optionsButton", "menu", "editor", "explanation", "formActions", "form", "empty", "count"].map(key => [key, key]),
+    )
     if (name === "./PlayerActions.module.css") return { primaryAction: "primaryAction", actions: "actions", buttons: "buttons" }
     if (name === "./SquadPositionPicker.module.css") return Object.fromEntries(
       ["dialog", "header", "body", "sources", "search", "searchRow", "filters", "more", "checkbox", "applied", "results", "grid", "choice", "profileLink", "pagination", "footer"].map(key => [key, key]),
@@ -237,6 +241,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/server": i18nServer,
       "lib/i18n/browser": i18nBrowser,
       "lib/i18n/clubExperience": clubExperience,
+      "lib/i18n/gameConfederations": gameConfederationText,
       "lib/connectedNavigation": connectedNavigation,
       "lib/favoritesNavigation": favoritesNavigation,
       "lib/scoutWorkspace": scoutWorkspaceModel,

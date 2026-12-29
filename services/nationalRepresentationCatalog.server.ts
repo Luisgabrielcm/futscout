@@ -49,11 +49,11 @@ function nativeRosterIndex(selection: SelectedEaCatalog): NativeRosterIndex {
   return index
 }
 
-export const getGameNationalRoster = cache(async (teamId: string, country: string): Promise<NationalRoster | null> => {
+export const getGameNationalRoster = cache(async (teamId: string, country: string, nativeOnly = false): Promise<NationalRoster | null> => {
   const selection = selectedEaCatalog()
   const index = selection && nativeRosterIndex(selection)
   const native = index?.teams.get(teamId)?.get(country)
-  if (index?.complete) return native ? { ...native, playerIds: [...native.playerIds] } : null
+  if (index?.complete || nativeOnly) return native ? { ...native, playerIds: [...native.playerIds] } : null
 
   const joint = jointReadConfiguration(process.env)
     ? await (await import("./jointTransferRead.server")).readJointTransferSelections() : new Map()

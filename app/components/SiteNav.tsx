@@ -12,6 +12,7 @@ import { t, localizedHref, localeTags, type LocaleProps } from "../../lib/i18n"
 import { switchLanguageHref, type Locale } from "../../lib/i18n/config"
 import { persistLocalePreference } from "../../lib/i18n/browser"
 import { clubText } from "../../lib/i18n/clubExperience"
+import { confederationText } from "../../lib/i18n/gameConfederations"
 
 const links = [
   ["/", "Início"], ["/jogadores", "Jogadores"], ["/clubes", "Clubes"],
@@ -110,6 +111,9 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         aria-current={pathname === localizedHref(locale,"/historico") ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{locale === "en" ? "History" : "Histórico"}</Link>
       <span className="siteNavUnavailable">{t(locale, "Scout IA")} <small>{t(locale, "Em breve")}</small></span>
+      <Link href={destination("/confederacoes")} prefetch={false}
+        aria-current={pathname.startsWith(localizedHref(locale, "/confederacoes")) ? "page" : undefined}
+        onClick={() => setOpenedPath(null)}>{confederationText(locale, "title")}</Link>
       <Link href={destination("/selecoes")} prefetch={false}
         aria-current={pathname === localizedHref(locale, "/selecoes") || pathname.startsWith(`${localizedHref(locale, "/selecoes")}/`) ? "page" : undefined}
         onClick={() => setOpenedPath(null)}>{clubText(locale, "countries")}</Link>
