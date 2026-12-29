@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {readFileSync} from 'node:fs'
+import * as overview from '../../../lib/clubOverview'
+import {CLUB_TABS,resolveClubTab} from '../../../lib/i18n/clubExperience'
+import type {VerifiedClubCompetition} from '../../../lib/clubRealSeason'
+import type {FixtureRow} from '../../../lib/clubCompetitionSnapshot'
+import type {PitchPlayer} from '../../../lib/clubPitchLayout'
+import type {TrophyRecord} from '../../../lib/clubTrophies'
+import {loadCatalogModule} from '../../helpers/loadCatalogModule'
+
+const match=(id:number,date:string,status:string,goals:number|null=1):FixtureRow=>({id,date,homeId:1,awayId:2,home:'Long home name',away:'Long away name',homeGoals:goals,awayGoals:goals,status,round:'Final',isHome:true,opponent:'Long away name'})
+const competition=(fixtures:FixtureRow[],final=false):VerifiedClubCompetition=>({providerLeagueId:10,season:2026,name:'Cup',type:'Cup',fetchedAt:new Date('2026-12-01'),fixtures,edition:'2026',snapshotId:'private-test',withheld:0,final})
+test('navigation exposes exactly seven ordered tabs and retains unknown URL fallback',()=>{
+  assert.deepEqual(CLUB_TABS,['overview','squad','standings','fixtures','trophies','history','references'])
+  for(const tab of CLUB_TABS)assert.equal(resolveClubTab(tab),tab)
+  assert.equal(resolveClubTab('statistics'),'overview')
+})
+test('matches are bounded, chronological and exclude cancelled, future results and finished-edition fixtures',()=>{
+  const c=competition([match(1,'2026-11-01','FT'),match(2,'2026-11-02','CANC'),match(3,'2027-01-01','NS',null),match(4,'2027-01-02','FT')])
+  const result=overview.clubOverviewMatches(1,[c],new Date('2026-12-01'))
+  assert.deepEqual(result.upcoming.map(m=>m.id),[3]);assert.deepEqual(result.results.map(m=>m.id),[1])
+  assert.equal(overview.clubOverviewMatches(1,[{...c,final:true}],new Date('2026-12-01')).upcoming.length,0)
+  assert.deepEqual(overview.clubOverviewMatches(null,[c],new Date()),{upcoming:[],results:[]})
+})
+test('standings refer only to the selected identity; cup stages are not invented rankings',()=>{
+  const c=competition([match(1,'2027-01-01','NS',null)])
+  const stage=overview.clubOverviewStandings(1,[c])[0];assert.equal(stage.row,null);assert.equal(stage.stage,'Final')
+  assert.deepEqual(overview.clubOverviewStandings(null,[c]),[])
+})
+test('economics deduplicates identities, separates currencies and discloses incomplete coverage',()=>{
+  const p=(id:string,value:number|null,currency='EUR',age:number|null=20)=>({id,marketValue:value,card:{age,marketCurrency:currency}} as PitchPlayer)
+  const result=overview.clubOverviewEconomics([p('a',100),p('a',100),p('b',200,'USD',null),p('c',null)])
+  assert.deepEqual(result.values,[{currency:'EUR',value:100},{currency:'USD',value:200}]);assert.equal(result.total,3)
+  assert.equal(result.valueCoverage,2);assert.equal(result.ageCoverage,2);assert.equal(result.age,20)
+  assert.deepEqual(overview.clubOverviewEconomics([]).values,[])
+  assert.equal(overview.clubOverviewEconomics([]).age,null)
+})
+test('titles require champions, are deduplicated, and references suppress internal locators and query credentials',()=>{
+  const record={achievementKey:'a',result:'CHAMPION',competitionKey:'cup',phase:'final',competitionName:'Cup',edition:'2026',evidence:[{source:'published-competition-snapshot'},{source:'https://official.test/history'},{source:'https://official.test/history?token=secret'},{source:'https://user:secret@official.test/'}]} as TrophyRecord
+  assert.equal(overview.clubOverviewTitles([record,record,{...record,achievementKey:'b',result:'RUNNER_UP'}])[0].editions.length,1)
+  assert.deepEqual(overview.clubPublicReferences([record]),['https://official.test/history'])
+})
+const components=loadCatalogModule<typeof import('../../../app/components/ClubOverviewPanels')>('app/components/ClubOverviewPanels.tsx',{
+  '../../lib/clubOverview':overview,
+  './ClubMultiCompetition':{competitionRound:(value:string|null)=>value??'—'},
+  './ClubOverviewPanels.module.css':new Proxy({},{get:(_target,key)=>String(key)}),
+})
+for(const locale of ['pt','en'] as const){
+  test(`${locale}: missing history, economics and sources are explicit; no invented facts or technical envelopes`,()=>{
+    const facts={founded:null,stadium:null}
+    const info=renderToStaticMarkup(createElement(components.ClubInformation,{locale,facts,country:'Country',league:'League',players:[]}))
+    assert.match(info,locale==='pt'?/Não informado/:/Not available/)
+    const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,facts,name:'Club',records:[]}))
+    assert.match(history,locale==='pt'?/ainda não disponíveis/:/not available yet/)
+    const references=renderToStaticMarkup(createElement(components.ClubReferences,{locale,records:[]}))
+    assert.match(references,new RegExp(`/${locale}/creditos`))
+    const html=renderToStaticMarkup(createElement(components.ClubOverviewSummaries,{locale,facts,name:'Club',competitions:[],teamId:null,records:[],href:tab=>`/${locale}/clubes/club?tab=${tab}&membershipContext=GAME`,now:new Date('2026-12-01')}))
+    assert.equal((html.match(/club-summary-/g)??[]).length,10)
+    for(const tab of ['standings','fixtures','trophies','history'])assert(html.includes(`tab=${tab}&amp;membershipContext=GAME`))
+    assert.doesNotMatch(html+history+references,/sourceHash|snapshotId|private-test|API-FOOTBALL|undefined|NaN/)
+  })
+}
+test('layout remains scoped; full lineup is compact and remains responsive without hiding players',()=>{
+  const css=readFileSync('app/components/ClubOverviewPage.module.css','utf8')
+  assert.match(css,/grid-template-columns:minmax\(0,1\.4fr\) minmax\(0,1fr\)/)
+  assert.match(css,/@media\(max-width:800px\)/)
+  assert.doesNotMatch(css,/overflow:\s*hidden|height:\s*\d+px[^}]*clubPitchPlayer/)
+  const page=readFileSync('app/[locale]/clubes/[slug]/page.tsx','utf8')
+  assert.match(page,/getClubProfileFacts\(club\)/);assert.match(page,/ClubSquad/);assert.match(page,/DirectoryPagination/)
+  assert.doesNotMatch(page,/\.filter\(value=>value!==/)
+})
