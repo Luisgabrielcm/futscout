@@ -1,3 +1,4 @@
+import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -126,14 +127,14 @@ test("Home has no placeholder links or unsupported coverage claims", async () =>
     "app/[locale]/page.tsx", {
       "next/server": { connection: async () => {} },
       "next/link": link,
-      "../../services/playerService": { getFeaturedPlayers: async () => [] },
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture() },
       "../components/HomeSearch": marker("home-search"),
       "../components/PlayerCard": marker("card"),
     },
   )
   const html = await renderSettledMarkup(await Home({}))
   assert.doesNotMatch(html, /href="#"|70\.000\+|900\+|60\+|24H|compare atletas/)
-  assert.match(html, /href="\/pt\/jogadores"/)
+  assert.match(html, /href="\/pt\/jogadores\?membershipContext=GAME"/)
   assert.doesNotMatch(html, /class="sidebar"|class="menu"/)
   assert.match(html, /Nenhum jogador em destaque disponível/)
 })

@@ -1,3 +1,4 @@
+import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -68,7 +69,7 @@ function contractFixture(row: mapper.DatabasePlayer) {
     "app/[locale]/page.tsx", {
       "next/server": { connection: async () => {} },
       "next/link": link,
-      "../../services/playerService": service,
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture(await service.getFeaturedPlayers()) },
       "../components/HomeSearch": () => null,
       "../components/PlayerCard": Card,
     },

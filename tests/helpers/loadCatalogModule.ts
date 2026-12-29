@@ -35,6 +35,8 @@ import * as i18nPresentation from "../../lib/i18n/presentation"
 import * as i18nServer from "../../lib/i18n/server"
 import * as i18nBrowser from "../../lib/i18n/browser"
 import * as clubExperience from "../../lib/i18n/clubExperience"
+import * as homeText from "../../lib/i18n/home"
+import * as homeDiscovery from "../../lib/homeDiscovery"
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
@@ -141,6 +143,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
     if (name === "./SquadRating") return loadCatalogModule("app/components/SquadRating.tsx", { "./SquadRating.module.css": { badge: "squadRating", label: "ratingLabel", value: "ratingValue" } })
+    if (name.endsWith("/HomeDiscovery.module.css")) return Object.fromEntries(["page", "intro", "sectionHeader", "featureGrid", "split", "brandsSplit", "clubGrid", "brandLink", "logoFrame", "leagueGrid", "challengeList", "challenge"].map(key => [key,key]))
     if (name === "./FavoritesView.module.css") return Object.fromEntries(
       ["toolbar", "selection", "newList", "options", "optionsButton", "menu", "editor", "explanation", "formActions", "form", "empty", "count"].map(key => [key, key]),
     )
@@ -241,6 +244,8 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/server": i18nServer,
       "lib/i18n/browser": i18nBrowser,
       "lib/i18n/clubExperience": clubExperience,
+      "lib/i18n/home": homeText,
+      "lib/homeDiscovery": homeDiscovery,
       "lib/i18n/gameConfederations": gameConfederationText,
       "lib/connectedNavigation": connectedNavigation,
       "lib/favoritesNavigation": favoritesNavigation,
@@ -337,7 +342,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
         "./PlayerCard": card ? dependencies[card] : loadCatalogModule("app/components/PlayerCard.tsx", {}),
       })
     }
-    if (component && ["PlayerDiscovery", "RecentPlayers"].includes(component) && !Object.hasOwn(allowed, name))
+    if (component && ["PlayerDiscovery", "RecentPlayers", "HomeRankings"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, { react: React })
     if (component === "PlayerClubContexts" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/PlayerClubContexts.tsx", {})

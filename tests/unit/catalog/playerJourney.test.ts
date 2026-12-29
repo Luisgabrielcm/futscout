@@ -1,3 +1,4 @@
+import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import test from "node:test"
 import * as React from "react"
@@ -66,7 +67,7 @@ async function home(locale: Locale) {
   })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => {} },
-    "../../services/playerService": { getFeaturedPlayers: async () => [] },
+    "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture() },
     "../components/HomeSearch": Search, "../components/PlayerCard": marker,
   })
   return renderToStaticMarkup(await page.default({ params: Promise.resolve({ locale }) }))
@@ -118,10 +119,11 @@ for (const locale of ["pt", "en"] as const) {
     const form = landing.match(/<form\b[^>]*>[\s\S]*?<\/form>/)?.[0]
     assert.ok(form)
     const action = form.match(/action="([^"]+)"/)?.[1]
-    const field = form.match(/<input[^>]*name="([^"]+)"/)?.[1]
+    const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
     const destination: URL = new URL(decode(action), "https://example.invalid")
-    destination.search = new URLSearchParams({ [field]: `  ${player.name}  ` }).toString()
+    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
+    destination.search = new URLSearchParams({ membershipContext: "GAME", [field]: `  ${player.name}  ` }).toString()
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)
     filter.change("position", "MC")
@@ -130,6 +132,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.equal(filter.navigations.length, 1)
     const filtered = new URL(filter.navigations[0], destination)
     assert.equal(filtered.searchParams.get("search"), player.name)
+    assert.equal(filtered.searchParams.get("membershipContext"), "GAME")
     assert.equal(filtered.searchParams.get("position"), "MC")
     assert.equal(filtered.searchParams.get("clubState"), "FREE_AGENT")
     assert.equal(filtered.searchParams.has("page"), false)

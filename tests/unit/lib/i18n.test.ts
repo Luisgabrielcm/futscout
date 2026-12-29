@@ -1,3 +1,4 @@
+import { homeDiscoveryFixture } from "../../fixtures/homeDiscovery"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as React from "react"
@@ -23,7 +24,7 @@ for (const locale of ["pt", "en"] as const) {
     const player = mapDatabasePlayer(catalogPlayer())
     const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
       "next/link": link, "next/server": { connection: async () => {} },
-      "../../services/playerService": { getFeaturedPlayers: async () => [player] },
+      "../../services/homeDiscovery.server": { getHomeDiscovery: async () => homeDiscoveryFixture([player]) },
       "../components/HomeSearch": ({ locale: received }: { locale: string }) => {
         assert.equal(received, locale); return null
       },
@@ -33,7 +34,7 @@ for (const locale of ["pt", "en"] as const) {
     })
     const html = await renderSettledMarkup(await Home({ params: Promise.resolve({ locale }) }))
     assert.ok(html.includes(t(locale, "Jogadores em destaque")))
-    assert.ok(html.includes('href="/' + locale + '/jogadores"'))
+    assert.ok(html.includes('href="/' + locale + '/jogadores?membershipContext=GAME"'))
     assert.ok(html.includes(player.name))
   })
 
