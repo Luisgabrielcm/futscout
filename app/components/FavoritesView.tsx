@@ -3,22 +3,23 @@
 import Link from "next/link"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { t, localizedHref, type Locale } from "../../lib/i18n"
+import { t, type Locale } from "../../lib/i18n"
 import { usePlayerSelections } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
-import { gameFavoritesCatalog, gameFavoritesHref as favoritesUrl } from "../../lib/favoritesNavigation"
+import { gameFavoritesCatalog, gameFavoritesHref as favoritesUrl, gameFavoritesExploreHref } from "../../lib/favoritesNavigation"
 import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
 import { WORKSPACE_LIMIT, type ScoutContext } from "../../lib/scoutWorkspace"
 import styles from "./FavoritesView.module.css"
 
 export default function FavoritesView({ locale = "pt", requested, availableSlugs, listId, catalog: incomingCatalog, children }: {
-  locale?: Locale; requested: string[]; availableSlugs: string[]; context?: ScoutContext; listId?: string; catalog?: string; children?: ReactNode
+  locale?: Locale; requested: string[]; availableSlugs: string[]; context?: ScoutContext; listId?: string | null; catalog?: string; children?: ReactNode
 }) {
-  const context = "GAME", catalog = gameFavoritesCatalog(incomingCatalog)
+  const catalog = gameFavoritesCatalog(incomingCatalog)
   const all = usePlayerSelections("favorites")
   const lists = useFavoriteLists()
   const active = lists.find(list => list.id === listId)
-  const slugs = active?.players ?? all.slugs
+  const missingList = listId !== undefined && !active
+  const slugs = active?.players ?? (missingList ? [] : all.slugs)
   const router = useRouter()
   const target = favoritesUrl(locale,slugs,active?.id,catalog)
   const inSync = (!listId || !!active) && slugs.join(",") === requested.join(",")
@@ -32,8 +33,8 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
   const selector = useRef<HTMLSelectElement>(null)
   const returnFocus = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
-    if (all.ready && !inSync) router.replace(target, { scroll: false })
-  }, [all.ready, inSync, target, router])
+    if (all.ready && !missingList && !inSync) router.replace(target, { scroll: false })
+  }, [all.ready, missingList, inSync, target, router])
 
   useEffect(() => {
     if (panel === "delete") cancelDelete.current?.focus()
@@ -112,7 +113,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <option value="">{t(locale,"Favoritos")} ({all.slugs.length})</option>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name} ({list.players.length})</option>)}
         </select>
-        <Link className={styles.explore} href={localizedHref(locale,"/jogadores?" + (catalog || "membershipContext=" + context))}>{t(locale,"Explorar jogadores")}</Link>
+        <Link className={styles.explore} href={gameFavoritesExploreHref(locale, catalog, active?.id ?? (missingList ? null : undefined))}>{t(locale,"Explorar jogadores")}</Link>
         <button type="button" className={styles.newList} ref={newButton} disabled={!all.ready || lists.length >= WORKSPACE_LIMIT}
           title={lists.length >= WORKSPACE_LIMIT ? t(locale,"favoritesListLimit",{count:WORKSPACE_LIMIT}) : undefined}
           aria-expanded={panel === "create"} aria-controls="favorite-list-editor" onClick={() => panel === "create" ? close() : open("create")}>
@@ -161,7 +162,9 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         </div>
       </form>}
     </div>}
-    {!all.ready || !inSync ? <p className="playersEmpty" role="status">{t(locale,"Carregando seus favoritos locais…")}</p>
+    {all.ready && missingList ? <div className={styles.empty}><p role="alert">{t(locale,"favoriteListUnavailable")}</p>
+      <Link className="uiButton uiButtonSecondary" href={favoritesUrl(locale, all.slugs)}>{t(locale,"favoriteListChoose")}</Link></div>
+      : !all.ready || !inSync ? <p className="playersEmpty" role="status">{t(locale,"Carregando seus favoritos locais…")}</p>
       : !slugs.length ? <div className={styles.empty}>
         <p>{t(locale,"favoritesEmptyList")}</p>
       </div> : <>

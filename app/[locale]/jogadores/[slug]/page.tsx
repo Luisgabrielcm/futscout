@@ -37,6 +37,8 @@ import { recoveredGamePortrait } from '../../../../lib/gamePortraitRecovery'
 import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import EaAvailability from '../../../components/EaAvailability'
 import EconomicSummary from "../../../components/EconomicSummary"
+import FavoriteListDestination from "../../../components/FavoriteListDestination"
+import { favoriteListIntent, catalogFavoriteList, withFavoriteList } from "../../../../lib/favoriteListNavigation"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -47,7 +49,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const profile = await getPlayerBySlug(slug)
   if (!profile) notFound()
   const query = await searchParams
-  const catalogContext = playerCatalogContext(query?.catalog)
+  const catalogContext = withFavoriteList(playerCatalogContext(query?.catalog), favoriteListIntent(query?.list))
+  const favoriteListId = catalogFavoriteList(catalogContext)
   const returnHref = playerCatalogReturnHref(locale, catalogContext)
   const returnLabel = t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")
   const GenericEconomicSection = globalThis.process?.env.GENERIC_ECONOMICS_READ_ENABLED === "1"
@@ -60,6 +63,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     const wage = wagePresentation(manualWage(profile.id, manual) ?? researchWage(profile.id, research), profile.id, locale)
     const fixedSalary = !manual?.salary && !researchWage(profile.id, research) ? researchFixedSalary(research, locale) : undefined
     return <main className="playerPage">
+      <FavoriteListDestination locale={locale} listId={favoriteListId} catalog={catalogContext} />
       <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
         <Link href={returnHref} className="backButton">{returnLabel}</Link>
         <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
@@ -68,7 +72,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
       <div className="playersEmpty">
         <h1>{profile.name}</h1>
         <EaAvailability availability={profile.eaAvailability} locale={locale} />
-        <PlayerActions locale={locale} slug={slug} name={profile.name} />
+        <PlayerActions locale={locale} slug={slug} name={profile.name} favoriteListId={favoriteListId} />
         <p>{t(locale, "Perfil incompleto: os atributos deste jogador ainda não estão disponíveis. Nenhuma estatística foi estimada para preencher esses dados.")}</p>
         <EconomicSummary locale={locale} context="GAME" fields={{
           marketValue: "—", weeklySalary: formatCompactCurrency(withoutWeeklyUnit(wage?.value ?? fixedSalary?.value) ?? "—", locale),
@@ -89,6 +93,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const header = <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
     fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
   return <main className="playerPage gameProfile">
+    <FavoriteListDestination locale={locale} listId={favoriteListId} catalog={catalogContext} />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={returnHref} className="backButton">{returnLabel}</Link>
       <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
@@ -106,7 +111,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     ]} />
     <EaAvailability availability={player.eaAvailability} locale={locale} />
     <PlayerQuickProfile locale={locale} player={player} />
-    <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike />
+    <PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike favoriteListId={favoriteListId} />
     {GenericEconomicSection && <GenericEconomicSection playerId={player.id} locale={locale} />}
 
     <PlayerGameTeams locale={locale} player={player} />
