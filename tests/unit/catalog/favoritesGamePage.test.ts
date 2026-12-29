@@ -167,6 +167,8 @@ for (const locale of ["pt", "en"] as const) {
     const explore = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].filter(match=>match[2]===t(locale,"Explorar jogadores"))
     assert.equal(explore.length,1,"one toolbar exploration link in empty and filled lists")
     assert.equal(explore[0][1].replaceAll("&amp;","&"),`/${locale}/jogadores?membershipContext=GAME`)
+    assert(html.indexOf('</select>') < html.indexOf(explore[0][0]),"list selector precedes exploration")
+    assert(html.indexOf(explore[0][0]) < html.indexOf('aria-controls="favorite-list-editor"'),"exploration precedes New list in visual and keyboard order")
     assert(html.indexOf(explore[0][0]) < html.indexOf('aria-haspopup="menu"'),"exploration precedes list options")
     assert.doesNotMatch(html,/Explorar jogadores →|Explore players →/)
     assert.match(html, /<select[^>]*id="favorite-list-select"/)
