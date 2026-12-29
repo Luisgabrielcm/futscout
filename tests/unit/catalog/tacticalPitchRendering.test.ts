@@ -14,6 +14,7 @@ for(const locale of ['pt','en'] as const)test(`${locale}: clickable and unresolv
   const unknown=renderToStaticMarkup(createElement(Card,{locale,name:'Unresolved identity',position:'D',positionLabel:'Defender',overall:null,note:'Not linked'}))
   assert.doesNotMatch(unknown,/<a /);assert.match(unknown,/—/);assert.match(unknown,/Not linked/)
   const pitch=renderToStaticMarkup(createElement(Pitch,{label:'QA',rows:squadSlots('4-3-3-attack'),renderSlot:slot=>createElement('button',{'data-original-id':slot.id},slot.position)}))
+  assert.match(pitch,/<section[^>]*aria-label="QA"/,'preserve the named starting-lineup region for assistive technology')
   assert.equal((pitch.match(/data-tactical-slot=/g)??[]).length,11)
   assert.equal((pitch.match(/data-original-id=/g)??[]).length,11)
   assert.match(pitch,/grid-column:1 \/ span 4/);assert.match(pitch,/grid-column:17 \/ span 4/)
