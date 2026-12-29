@@ -1,25 +1,31 @@
-.page :global(.clubProfileHero){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;padding:18px 20px;margin-bottom:12px}
-.page :global(.clubProfileHero h1){font-size:clamp(24px,3vw,34px);margin:0 0 6px;line-height:1.15;overflow-wrap:anywhere}
-.page :global(.clubProfileHero .directoryBadge){width:76px;height:76px}
-.page :global(.clubProfileHero .sectionEyebrow){display:none}
-.page :global(.clubProfileHero p){margin:4px 0}
-.page :global(.clubIdentityMeta){display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
-.page :global(.clubRatingPanel){border:0;background:none;box-shadow:none;padding:0;margin:0;gap:12px 20px;max-width:340px}
-.page :global(.clubRatingPanel strong){font-size:19px}.page :global(.clubRatingPanel>div){flex:initial}.page :global(.clubRatingPanel>div>span){font-size:11px}
-.page :global(.clubTabs){margin:12px 0 18px;gap:4px;flex-wrap:wrap}.page :global(.clubTabs a){padding:9px 12px;font-size:14px}
-.page :global(.clubDashboardTop){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
-.page :global(.clubOverview){gap:10px;min-width:0}.page :global(.clubFieldPanel){max-width:none;min-width:0;margin:0}
-.page :global(.fieldHeading){margin-bottom:8px}.page :global(.fieldHeading h2){font-size:18px;margin:4px 0}.page :global(.fieldHeading .sectionEyebrow){font-size:10px}
-.page :global(.clubXiPitch){padding:12px 8px;min-height:0}.page :global(.clubXiPitch .clubPitchRow){padding:4px 0}
-.page :global(.clubXiPitch .clubPitchPlayers){gap:5px;min-height:0;align-items:start}
-.page :global(.clubXiPitch .clubPitchPlayer){flex:1 1 0;max-width:86px;padding:4px 2px;gap:2px;border:0;background:#06170cc9;border-radius:6px}
-.page :global(.clubXiPitch .clubPitchPlayer>.pitchPortrait){width:36px;height:36px;border-radius:4px}
-.page :global(.clubXiPitch .clubPitchPlayer strong){font-size:10px;line-height:1.2;min-height:24px}
-.page :global(.clubXiPitch .clubPitchPlayer .pitchOverall){position:static;font-size:10px;padding:0 3px;line-height:14px}
-.page :global(.clubXiPitch .clubPitchPlayer .clubPitchPosition){font-size:10px;line-height:12px}
-.page :global(.fullSquadLink){padding:10px 12px;font-size:13px;margin:0}
-.page :global(.officialLineupPanel>p){font-size:12px;margin:4px 0}.page :global(.officialLineupPanel>h3){font-size:14px;margin:6px 0}
-.page :global(.officialUnplaced){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-@media(max-width:1100px){.page :global(.clubProfileHero){grid-template-columns:auto minmax(0,1fr)}.page :global(.clubRatingPanel){grid-column:1/-1;max-width:none;padding-top:8px}.page :global(.clubDashboardTop){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}}
-@media(max-width:800px){.page :global(.clubDashboardTop){grid-template-columns:minmax(0,1fr)}.page :global(.clubFieldPanel){max-width:600px;margin-inline:auto;width:100%}.page :global(.clubProfileHero){padding:14px;gap:12px}.page :global(.clubProfileHero .directoryBadge){width:60px;height:60px}}
-@media(max-width:400px){.page :global(.clubTabs a){padding:8px 9px;font-size:13px;flex:initial}.page :global(.clubRatingPanel){gap:10px 16px}.page :global(.clubXiPitch .clubPitchPlayer>.pitchPortrait){width:30px;height:32px}.page :global(.clubXiPitch .clubPitchPlayer strong){min-height:36px}.page :global(.clubXiPitch){padding:10px 4px}.page :global(.clubXiPitch .clubPitchPlayers){gap:3px}}
+.page.page :global(.clubProfileHero){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;padding:18px 20px;margin-bottom:12px}
+.page.page :global(.clubProfileHero h1){font-size:clamp(24px,3vw,34px);margin:0 0 6px;line-height:1.15;overflow-wrap:anywhere}
+.page.page :global(.clubProfileHero .directoryBadge){width:76px;height:76px}
+.page.page :global(.clubProfileHero .sectionEyebrow){display:none}
+.page.page :global(.clubProfileHero p){margin:4px 0}
+.page.page :global(.clubIdentityMeta){display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+.page.page :global(.clubRatingPanel){border:0;background:none;box-shadow:none;padding:0;margin:0;gap:12px 20px;max-width:340px}
+.page.page :global(.clubRatingPanel strong){font-size:19px}.page.page :global(.clubRatingPanel>div){flex:initial}.page.page :global(.clubRatingPanel>div>span){font-size:11px}
+.page.page :global(.clubTabs){margin:12px 0 18px;gap:4px;flex-wrap:wrap}.page.page :global(.clubTabs a){padding:9px 12px;font-size:14px}
+.page.page :global(.clubDashboardTop){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.page.page :global(.clubOverview){gap:10px;min-width:0}.page.page :global(.clubFieldPanel){max-width:none;min-width:0;margin:0}
+.page.page :global(.fieldHeading){margin-bottom:8px}.page.page :global(.fieldHeading h2){font-size:18px;margin:4px 0}.page.page :global(.fieldHeading .sectionEyebrow){font-size:10px}
+.page.page :global(.clubXiPitch){padding:12px 8px;min-height:0}.page.page :global(.clubXiPitch .clubPitchRow){padding:4px 0}
+.page.page :global(.clubXiPitch .clubPitchPlayers){gap:5px;min-height:0;align-items:start}
+.page.page :global(.clubXiPitch .clubPitchPlayer){flex:1 1 0;max-width:86px;padding:4px 2px;gap:2px;border:0;background:#06170cc9;border-radius:6px}
+.page.page :global(.clubXiPitch .clubPitchPlayer>.pitchPortrait){width:36px;height:36px;border-radius:4px}
+.page.page :global(.clubXiPitch .clubPitchPlayer strong){font-size:10px;line-height:1.2;min-height:24px}
+.page.page :global(.clubXiPitch .clubPitchPlayer .pitchOverall){position:static;font-size:10px;padding:0 3px;line-height:14px}
+.page.page :global(.clubXiPitch .clubPitchPlayer .clubPitchPosition){font-size:10px;line-height:12px}
+.page.page :global(.fullSquadLink){padding:10px 12px;font-size:13px;margin:0}
+.page.page :global(.officialLineupPanel>p){font-size:12px;margin:4px 0}.page.page :global(.officialLineupPanel>h3){font-size:14px;margin:6px 0}
+.page.page :global(.officialUnplaced){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+@media(max-width:1100px){.page.page :global(.clubProfileHero){grid-template-columns:auto minmax(0,1fr)}.page.page :global(.clubRatingPanel){grid-column:1/-1;max-width:none;padding-top:8px}.page.page :global(.clubDashboardTop){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}}
+@media(max-width:800px){.page.page :global(.clubDashboardTop){grid-template-columns:minmax(0,1fr)}.page.page :global(.clubFieldPanel){max-width:600px;margin-inline:auto;width:100%}.page.page :global(.clubProfileHero){padding:14px;gap:12px}.page.page :global(.clubProfileHero .directoryBadge){width:60px;height:60px}}
+@media(max-width:400px){.page.page :global(.clubTabs a){padding:8px 9px;font-size:13px;flex:initial}.page.page :global(.clubRatingPanel){gap:10px 16px}.page.page :global(.clubXiPitch .clubPitchPlayer>.pitchPortrait){width:30px;height:32px}.page.page :global(.clubXiPitch .clubPitchPlayer strong){min-height:36px}.page.page :global(.clubXiPitch){padding:10px 4px}.page.page :global(.clubXiPitch .clubPitchPlayers){gap:3px}}
+
+.page.page :global(.clubXiPitch .clubPitchPlayer){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:center;column-gap:3px;row-gap:2px}
+.page.page :global(.clubXiPitch .clubPitchPlayer>.pitchPortrait){grid-column:1/-1;grid-row:1}
+.page.page :global(.clubXiPitch .clubPitchPlayer>strong){grid-column:1/-1;grid-row:2}
+.page.page :global(.clubXiPitch .clubPitchPlayer>span:not(.pitchOverall)){grid-column:1;grid-row:3;font-size:10px}
+.page.page :global(.clubXiPitch .clubPitchPlayer>.pitchOverall){grid-column:2;grid-row:3}
