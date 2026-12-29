@@ -5,10 +5,13 @@ import Form from "next/form"
 import Link from "next/link"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 import { parsePlayerCatalogParams } from "../../../lib/playerCatalogParams"
+import * as homeDiscovery from '../../../lib/homeDiscovery'
+import * as homeI18n from '../../../lib/i18n/home'
 
 // Render the actual Next Form/Link, without a router, hydration or a database.
 const { default: HomeSearch } = loadCatalogModule<typeof import("../../../app/components/HomeSearch")>("app/components/HomeSearch.tsx", {
   "next/form": Form, "next/link": Link,
+  '../../lib/homeDiscovery':homeDiscovery,'../../lib/i18n/home':homeI18n,
 })
 const decode = (value: string) => value.replaceAll("&amp;", "&")
 
@@ -28,13 +31,14 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(form, /<button[^>]*type="submit"/)
     assert.match(form, locale === "pt" ? />Buscar<\/button>/ : />Search<\/button>/)
     // Native forms default to GET. No required field: an empty query opens the catalog.
-    assert.doesNotMatch(form, /method="post"|required|type="hidden"|javascript:/i)
+    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
+    assert.doesNotMatch(form, /method="post"|required|javascript:/i)
   })
 
   test(`${locale}: native query encoding reaches the existing catalog parser without injecting filters`, () => {
     const rendered = html()
     const action = rendered.match(/<form[^>]*action="([^"]+)"/)?.[1]
-    const name = rendered.match(/<input[^>]*name="([^"]+)"/)?.[1]
+    const name = rendered.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && name)
     for (const query of ["  João Félix  ", "Paris Saint-Germain", "Côte d’Ivoire", "A&B + #? /", "x&minOverall=99", "", "   "]) {
       const destination: URL = new URL(decode(action), "https://example.invalid")
@@ -51,14 +55,14 @@ for (const locale of ["pt", "en"] as const) {
     const anchors = [...html().matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
     assert.equal(anchors.length, 4)
     const expected = [
-      { position: "VOL", maxAge: 23, minPotential: 85 },
-      { position: "PE", minPace: 90 },
-      { position: "ZAG", maxValue: 20000000 },
-      { position: "MEI", minPassing: 85, minDribbling: 85 },
+      {membershipContext:'GAME',maxAge:23,minPotential:80,sort:'potential-desc'},
+      {membershipContext:'GAME',clubState:'FREE_AGENT',sort:'overall-desc'},
+      {membershipContext:'GAME',sort:'potential-desc'},
+      {membershipContext:'GAME',clubState:'CLUB',minOverall:70,minValue:1,maxValue:10000000,sort:'value-asc'},
     ]
     const labels = locale === "pt"
-      ? ["Volante promissor", "Ponta rápido", "Zagueiro barato", "Meia criativo"]
-      : ["Promising defensive midfielder", "Fast winger", "Affordable centre-back", "Creative midfielder"]
+      ? ['Jovens promessas','Agentes livres','Maiores potenciais','Contratações econômicas']
+      : ['Young prospects','Free agents','Highest potential','Budget signings']
     anchors.forEach(([, href, label], index) => {
       const destination = new URL(decode(href), "https://example.invalid")
       assert.equal(destination.pathname, `/${locale}/jogadores`)
