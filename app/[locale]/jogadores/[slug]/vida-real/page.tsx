@@ -19,6 +19,8 @@ import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
 import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
+import FavoriteListDestination from "../../../../components/FavoriteListDestination"
+import { favoriteListIntent, withFavoriteList } from "../../../../../lib/favoriteListNavigation"
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
 
@@ -30,12 +32,14 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   const portrait = recoveredRealPortrait(originalPlayer)
   const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
   const query = await searchParams
-  const catalogContext = playerCatalogContext(query?.catalog)
+  const listId = favoriteListIntent(query?.list)
+  const catalogContext = withFavoriteList(playerCatalogContext(query?.catalog), listId)
   const confirmedRealClub = player.transferContexts?.real?.playingClub?.name ?? player.clubContexts?.real?.club?.name ?? player.approvedCurrentClub?.name
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED",
     renderHeader: (economics) => <PlayerRealLifeHeader locale={locale} player={player} economics={economics} />,
   })
   return <main className="playerPage playerRealLifePage">
+    <FavoriteListDestination locale={locale} listId={listId} catalog={catalogContext} context="REAL" />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
       <Link href={playerCatalogReturnHref(locale, catalogContext)}>{t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")}</Link><span aria-hidden="true">›</span>
       <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
@@ -49,7 +53,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       { id: "real-summary-title", pt: "Carreira", en: "Career" },
       { id: "real-transfers-title", pt: "Transferências", en: "Transfers" },
     ]} />
-    <PlayerActions locale={locale} slug={slug} name={player.name} />
+    <PlayerActions locale={locale} slug={slug} name={player.name} favoriteListId={listId === undefined ? undefined : null} />
     <PlayerRealTeams locale={locale} player={player} />
     <PlayerSeasonStatistics locale={locale} rows={publicSeasonStatistics(player.statistics ?? [])} />
     <PlayerRealHistory locale={locale} section="summary" collapseEmpty />

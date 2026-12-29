@@ -7,7 +7,7 @@ import FavoritesView from "../../components/FavoritesView"
 import PlayerCard from "../../components/PlayerCard"
 import { getContextualSelectedPlayers } from "../../../services/playerSelectionService"
 import { gameFavoritesCatalog, gameFavoritesHref } from "../../../lib/favoritesNavigation"
-import { workspaceId } from "../../../lib/scoutWorkspace"
+import { favoriteListIntent, withFavoriteList } from "../../../lib/favoriteListNavigation"
 import { FAVORITES_LIMIT, parsePlayersParam } from "../../../lib/playerSelections"
 import type { CatalogSearchParams } from "../../../lib/playerCatalogParams"
 
@@ -18,7 +18,7 @@ export default async function FavoritesPage({ searchParams, params: routeParams 
   const slugs = parsePlayersParam(query.players,FAVORITES_LIMIT)
   const context = "GAME"
   const catalog = gameFavoritesCatalog(query.catalog)
-  const listId = workspaceId(query.list)
+  const listId = favoriteListIntent(query.list)
   if (query.context !== "GAME" || !catalog && query.catalog) {
     redirect(gameFavoritesHref(locale, slugs, listId, catalog))
   }
@@ -30,7 +30,7 @@ export default async function FavoritesPage({ searchParams, params: routeParams 
     </header>
     <FavoritesView locale={locale} requested={slugs} availableSlugs={players.map(player => player.slug)}
       context={context} listId={listId} catalog={catalog}>
-      {players.map(player => <PlayerCard locale={locale} key={player.id} {...player} catalogContext={catalog} transferContext={context} />)}
+      {players.map(player => <PlayerCard locale={locale} key={player.id} {...player} catalogContext={withFavoriteList(catalog, listId)} transferContext={context} />)}
     </FavoritesView>
   </main>
 }
