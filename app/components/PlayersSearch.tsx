@@ -12,11 +12,8 @@ import { PLAYER_SEARCH_POSITIONS, PLAYER_SEARCH_SORTS, playerCatalogQuery, remov
 import CatalogOptionPicker from './CatalogOptionPicker'
 import type { SearchOption } from '../../services/playerSearchOptions.server'
 import { useHydrationReady } from './useHydrationReady'
-<<<<<<< HEAD
 import SmartSearchInput from './SmartSearchInput'
-=======
 import { withFavoriteList, type FavoriteListIntent } from '../../lib/favoriteListNavigation'
->>>>>>> 4c08545f1e13535ac928a09dd4d72140bec88d44
 
 
 const filterLabels = {
@@ -108,7 +105,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       {(["nationalTeam", "parentClub",'positions','clubSearch','leagueSearch','nationality','fcIq','fcIqLevel','playStyle','playStyleLevel',...Object.keys(filterLabels)] as (keyof GetPlayersParams)[]).map(key => applied[key] !== undefined ? <input key={key} type="hidden" name={key} value={String(applied[key])} /> : null)}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
-        <SmartSearchInput key={playerCatalogQuery(applied)} locale={locale} context={context} purpose="players" catalog={playerCatalogQuery(applied)} id="player-search" name="search" maxLength={200} defaultValue={applied.search}
+        <SmartSearchInput key={playerCatalogQuery(applied)} locale={locale} context={context} purpose="players" catalog={withFavoriteList(playerCatalogQuery(applied),favoriteListId)} id="player-search" name="search" maxLength={200} defaultValue={applied.search}
           placeholder={t(locale, "Pesquisar jogador, clube ou nacionalidade")} />
       </label>
       <label className="playerSearchField">{en ? "Context" : "Contexto"}

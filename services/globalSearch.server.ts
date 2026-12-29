@@ -11,9 +11,11 @@ import {displayNationality} from '../lib/i18n/countries'
 import {projectPublicRead} from './publicReadProjection.server'
 import {getBrandAssetsForEntities} from './brandAssetReadService'
 import {resolveAssetSource} from '../lib/assetPipeline'
+import {catalogFavoriteList,withFavoriteList} from '../lib/favoriteListNavigation'
 
 export type GlobalSuggestion={kind:'clubs'|'leagues'|'countries'|'players'|'search';label:string;href:string;image?:string}
 const appliedParams=(catalog:string,context:'GAME'|'REAL')=>({...parsePlayerCatalogParams(Object.fromEntries(new URLSearchParams(catalog))),membershipContext:context,economicContext:undefined,page:1} as const)
+const catalogQuery=(params:Parameters<typeof playerCatalogQuery>[0],catalog:string,context:'GAME'|'REAL')=>withFavoriteList(playerCatalogQuery(params),catalogFavoriteList(catalog,context))
 export async function globalSearchHref(query:string,locale:Locale,context:'GAME'|'REAL',catalog='',purpose:'global'|'players'='global'){
  const entities=await getSearchEntities(context,locale),plan=planGlobalSearch(query)
  const discoverable={clubs:entities.clubs.filter(c=>c.discoverable),leagues:entities.leagues.filter(l=>l.discoverable)}
@@ -23,7 +25,7 @@ export async function globalSearchHref(query:string,locale:Locale,context:'GAME'
    ...(new URLSearchParams(catalog).has('sort')?{}:{sort:undefined})})
  // Confederations describe associations; they never become player nationalities.
  if(purpose==='global'&&!plan.structured&&['uefa','conmebol','concacaf','caf','afc','ofc'].includes(normalizeSearch(query)))return localizedHref(locale,'/confederacoes/'+normalizeSearch(query))+'?membershipContext='+context
- return localizedHref(locale,'/jogadores')+'?'+playerCatalogQuery(params)
+ return localizedHref(locale,'/jogadores')+'?'+catalogQuery(params,catalog,context)
 }
 
 export function getGlobalSearchSuggestions(query:string,locale:Locale,context:'GAME'|'REAL',catalog='',purpose:'global'|'players'='global',page=1){
@@ -39,12 +41,12 @@ export function getGlobalSearchSuggestions(query:string,locale:Locale,context:'G
   for(const league of selectedLeagues)items.push({kind:'leagues',label:league.name,href:localizedHref(locale,'/ligas/'+league.slug)+'?membershipContext='+context})
   const aliases=new Set(nationalitySearchAliases(query).map(normalizeSearch))
   const countryMatches=countries.filter(country=>country.nationalities.some(n=>aliases.has(normalizeSearch(n)))||searchRelevance(displayNationality(country.name,locale),query)>0)
-  for(const country of countryMatches.slice((page-1)*3,page*3))items.push({kind:'countries',label:displayNationality(country.name,locale),href:localizedHref(locale,'/jogadores')+'?'+playerCatalogQuery({...appliedParams(catalog,context),nationality:country.name,search:undefined,searchKind:undefined})})
+  for(const country of countryMatches.slice((page-1)*3,page*3))items.push({kind:'countries',label:displayNationality(country.name,locale),href:localizedHref(locale,'/jogadores')+'?'+catalogQuery({...appliedParams(catalog,context),nationality:country.name,search:undefined,searchKind:undefined},catalog,context)})
   // No economic scan or whole-catalog payload on typing. Structured clauses and
   // entity queries offer their ready-to-submit filter; only names need a page.
   if(!clubMatches.length&&!leagueMatches.length&&!plan.structured&&normalizeSearch(query).length>=3){
    const result=await getPlayers({...appliedParams(catalog,context),search:query,searchKind:plan.literal?undefined:'name',sort:'relevance',pageSize:4},{publicSearch:true,locale,skipEconomics:true})
-   for(const player of result.players)items.push({kind:'players',label:player.name,href:localizedHref(locale,'/jogadores/'+player.slug)+(context==='REAL'?'/vida-real':'')+'?catalog='+encodeURIComponent(playerCatalogQuery({...appliedParams(catalog,context),search:query}))})
+   for(const player of result.players)items.push({kind:'players',label:player.name,href:localizedHref(locale,'/jogadores/'+player.slug)+(context==='REAL'?'/vida-real':'')+'?catalog='+encodeURIComponent(catalogQuery({...appliedParams(catalog,context),search:query},catalog,context))})
   }
   const href=await globalSearchHref(query,locale,context,catalog,purpose)
   if(clubMatches.length)items.push({kind:'search',label:(locale==='en'?'Players from ':'Jogadores do ')+term,href:await globalSearchHref('jogadores do '+term,locale,context,catalog,'players')})
