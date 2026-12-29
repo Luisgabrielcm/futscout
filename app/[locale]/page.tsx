@@ -37,7 +37,8 @@ async function HomeDiscoveryContent({locale}:{locale:Locale}) {
       </div>
       <div className={styles.featureGrid}>
         {data.featured.map(player=><PlayerCard key={player.id} locale={locale} {...player}
-          catalogContext="membershipContext=GAME" club={player.club?.name??null} clubAsset={player.club?.asset} clubImageUrl={player.club?.imageUrl}/>)}
+          catalogContext="membershipContext=GAME" club={player.club?.name??null} clubSlug={player.club?.slug}
+          clubAsset={player.club?.asset} clubImageUrl={player.club?.imageUrl}/>)}
       </div>
     </section>
     <div className={`${styles.split} ${styles.brandsSplit}`}>
