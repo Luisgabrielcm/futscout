@@ -362,5 +362,18 @@ export const en = {
   "leagueDetailTitle": "{name} — clubs and players",
   "playerDetailTitle": "{name} — player profile",
   "pageMissing": "Page not found",
+  "favoriteListDestination": "Adding to list: {name}",
+  "favoriteListReturn": "Back to {name}",
+  "favoriteListAdd": "Add to list",
+  "favoriteListSaved": "In list",
+  "favoriteListAddPlayer": "Add {player} to list {name}",
+  "favoriteListRemovePlayer": "Remove {player} from list {name}",
+  "favoriteListAdded": "Added to list {name}.",
+  "favoriteListRemoved": "Removed from list {name}.",
+  "favoriteListFull": "List {name} has reached the limit of {count} players.",
+  "favoriteListUnavailable": "List unavailable in this browser or context. Select a valid list in Favorites.",
+  "favoriteListLoading": "Loading the destination list…",
+  "favoriteListWriteFailed": "Could not save to the list. Check this browser’s storage and try again.",
+  "favoriteListChoose": "Back to Favorites",
   "selectLanguage": "Select language"
 } satisfies Dictionary

@@ -13,6 +13,9 @@ import { playerCatalogContext, playerCatalogReturnHref, playerProfileHref } from
 import { parsePlayerCatalogParams, playerCatalogQuery, type CatalogSearchParams } from "../../../lib/playerCatalogParams"
 import type { Locale } from "../../../lib/i18n"
 import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurrency"
+import { favoriteListIntent } from "../../../lib/favoriteListNavigation"
+import * as homeDiscovery from "../../../lib/homeDiscovery"
+import * as homeMessages from "../../../lib/i18n/home"
 
 const player = mapDatabasePlayer(catalogPlayer({ slug: "synthetic-player", name: "Synthetic Player" }))
 const applied = { search: "João & synthetic", position: "VOL", minPace: "80", sort: "value-asc", page: "3" }
@@ -20,6 +23,25 @@ const context = playerCatalogQuery(applied)
 const decode = (value: string) => value.replaceAll("&amp;", "&")
 const hrefs = (html: string) => [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => decode(match[1]))
 const marker = () => null
+
+for (const locale of ["pt", "en"] as const) test(`${locale}: list destination survives search, pagination, profile and explicit catalog return`, async () => {
+  const url = new URL(`https://example.invalid/${locale}/jogadores?membershipContext=GAME&list=targets&search=Haaland`)
+  const form = searchControls(locale, url)
+  form.change("position", "ATA");form.change("sort", "age-asc");form.submit()
+  const next = new URL(form.navigations[0], url)
+  assert.equal(next.searchParams.get("list"), "targets")
+  assert.equal(next.searchParams.get("membershipContext"), "GAME")
+  const html = await listing(locale, { membershipContext:"GAME", list:"targets", page:"2" })
+  const links = hrefs(html).map(href => new URL(href, url))
+  const pages = links.filter(href => href.pathname === `/${locale}/jogadores` && href.searchParams.has("page"))
+  assert(pages.length);assert(pages.every(href => href.searchParams.get("list") === "targets"))
+  const profiles = links.filter(href => href.pathname === `/${locale}/jogadores/synthetic-player`)
+  assert(profiles.length);assert(profiles.every(href => href.searchParams.get("list") === "targets"))
+  const profile = profiles[0]
+  const view = await profilePage().default({params:Promise.resolve({locale,slug:"synthetic-player"}),searchParams:Promise.resolve(Object.fromEntries(profile.searchParams))})
+  const returned = hrefs(renderToStaticMarkup(view)).map(href => new URL(href,url)).find(href => href.pathname === `/${locale}/jogadores`)
+  assert(returned);assert.equal(returned.searchParams.get("list"),"targets")
+})
 
 type ControlProps = {
   children?: React.ReactNode; id?: string; name?: string; href?: string
@@ -42,7 +64,7 @@ function searchControls(locale: Locale, url: URL) {
       useTransition: () => [false, (callback: () => void) => callback()] },
     "next/navigation": { useRouter: () => ({ push: (href: string) => navigations.push(href) }) },
   }, { FormData: class { [Symbol.iterator]() { return values.entries() } } })
-  const tree = Search({ locale, playerCount: 0, leagues: [], applied: parsePlayerCatalogParams(Object.fromEntries(values)) })
+  const tree = Search({ locale, playerCount: 0, leagues: [], applied: parsePlayerCatalogParams(Object.fromEntries(values)), favoriteListId: favoriteListIntent(values.has("list") ? values.get("list") : undefined) })
   function find(predicate: (node: React.ReactElement<ControlProps>) => boolean) {
     const node = controls(tree).find(predicate)
     assert.ok(node)
@@ -65,6 +87,8 @@ function searchControls(locale: Locale, url: URL) {
 async function home(locale: Locale) {
   const { default: Search } = loadCatalogModule<typeof import("../../../app/components/HomeSearch")>("app/components/HomeSearch.tsx", {
     "next/form": Form, "next/link": Link,
+    "../../lib/homeDiscovery": homeDiscovery,
+    "../../lib/i18n/home": homeMessages,
   })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => {} },
@@ -101,6 +125,7 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
     react: React,
     "../../../services/playerService": { getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
       const expected = parsePlayerCatalogParams(input)
+      assert.equal(Object.hasOwn(filters, "list"), false, "personal list IDs never enter catalog queries")
       // Verify all URL filters reach the service boundary, not only the cards.
       for (const [key, value] of Object.entries(expected)) assert.equal(filters[key], value, key)
       return { players: rows, total: rows.length ? 49 : 0, page: expected.page, totalPages: rows.length ? 3 : 1 }
@@ -122,6 +147,7 @@ for (const locale of ["pt", "en"] as const) {
     const action = form.match(/action="([^"]+)"/)?.[1]
     const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
+    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
     const destination: URL = new URL(decode(action), "https://example.invalid")
     const hidden=[...form.matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)].map(([,name,value])=>[name,value])
     destination.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()

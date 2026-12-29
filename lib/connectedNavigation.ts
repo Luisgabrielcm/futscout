@@ -2,6 +2,7 @@ import { localizedHref, type Locale } from "./i18n"
 import { playerCatalogQuery, type GetPlayersParams } from "./playerCatalogParams"
 import { getCountryFlag } from "./countryFlags"
 import { REST_OF_WORLD_SLUG } from "./restOfWorldGame"
+import { catalogFavoriteList, withFavoriteList } from "./favoriteListNavigation"
 export { displayNationality as countryName } from "./i18n/countries"
 
 export function entityHref(locale: Locale, entity: "clubes" | "ligas" | "jogadores" | "selecoes", slug?: string | null) {
@@ -20,8 +21,8 @@ export function leagueClubsHref(locale: Locale, slug?: string | null, context: P
   return `${href}?${query}#clubes`
 }
 
-export function relatedPlayersHref(locale: Locale, filters: GetPlayersParams) {
-  const query = playerCatalogQuery(filters)
+export function relatedPlayersHref(locale: Locale, filters: GetPlayersParams, listContext?: unknown) {
+  const query = withFavoriteList(playerCatalogQuery(filters), catalogFavoriteList(listContext, filters.membershipContext ?? "GAME"))
   return localizedHref(locale, `/jogadores${query ? `?${query}` : ""}`)
 }
 
@@ -35,13 +36,16 @@ export function playerCatalogContext(value: unknown): string {
 }
 
 export function playerCatalogReturnHref(locale: Locale, context?: unknown) {
-  const query = playerCatalogContext(context)
+  const query = withFavoriteList(playerCatalogContext(context), catalogFavoriteList(context))
   return localizedHref(locale, `/jogadores${query ? `?${query}` : ""}`)
 }
 
 export function playerProfileHref(locale: Locale, slug: string, context?: unknown, view: "ea" | "real" = "ea") {
   const query = playerCatalogContext(context)
-  const suffix = query ? `?${new URLSearchParams({ catalog: query })}` : ""
+  const params = new URLSearchParams(query ? { catalog: query } : {})
+  const list = catalogFavoriteList(context)
+  if (list !== undefined) params.set("list", list ?? "")
+  const suffix = params.size ? `?${params}` : ""
   return localizedHref(locale, `/jogadores/${encodeURIComponent(slug)}${view === "real" ? "/vida-real" : ""}${suffix}`)
 }
 
