@@ -8,6 +8,7 @@ import { getCountryFlag } from "../../lib/countryFlags"
 import { displayNationality } from "../../lib/i18n/countries"
 import PlayerImage from "./PlayerImage"
 import { footballConfederation } from "../../lib/footballConfederations"
+import { clubText } from "../../lib/i18n/clubExperience"
 
 export default function CountryFlag({ locale = "pt", country, verifiedCode, game = false, showConfederation = false, navigation }: { locale?: Locale; country: string | null; verifiedCode?: 'CG'; game?: boolean; showConfederation?: boolean; navigation?: PlayerNationalityContext | { href: string | null } }) {
   const flag = getCountryFlag(verifiedCode ?? country)
@@ -15,11 +16,12 @@ export default function CountryFlag({ locale = "pt", country, verifiedCode, game
   const name = displayNationality(country, locale)
   const federation = showConfederation ? footballConfederation(verifiedCode ?? country) : undefined
   const href = typeof navigation === "string" ? nationalityHref(locale, country, navigation, verifiedCode) : navigation?.href
+  const directoryLabel = typeof navigation === "string" ? `${clubText(locale, 'allPlayers')} · ${name}` : undefined
   const content = <>
     {iconSrc && <PlayerImage locale={locale} src={iconSrc} alt={t(locale, "flagFor", { name })} kind="asset"
       width={24} height={18} className="countryFlag" fallbackClassName="countryFlagUnavailable" fallbackText="" />}
     {federation ? `${name} · ${federation}` : name}
   </>
-  return href ? <Link className="playerNationality countryNavigationLink" href={href} prefetch={false}>{content}</Link>
+  return href ? <Link className="playerNationality countryNavigationLink" href={href} title={directoryLabel} aria-label={directoryLabel} prefetch={false}>{content}</Link>
     : <span className="playerNationality">{content}</span>
 }
