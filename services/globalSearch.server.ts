@@ -2,7 +2,7 @@ import 'server-only'
 import {getSearchEntities} from './searchEntities.server'
 import {getPlayers,resolvePlayerSearchParams} from './playerService'
 import {getCountries} from './countryService'
-import {globalSearchTarget,planGlobalSearch,searchEntityMatches,searchRelevance,normalizeSearch} from '../lib/globalSearch'
+import {GLOBAL_SEARCH_VERSION,globalSearchTarget,planGlobalSearch,searchEntityMatches,searchRelevance,normalizeSearch} from '../lib/globalSearch'
 import {nationalitySearchAliases} from '../lib/nationalitySearch'
 import {parsePlayerCatalogParams,playerCatalogQuery} from '../lib/playerCatalogParams'
 import {directoryHref} from '../lib/directoryCatalogParams'
@@ -29,7 +29,7 @@ export async function globalSearchHref(query:string,locale:Locale,context:'GAME'
 }
 
 export function getGlobalSearchSuggestions(query:string,locale:Locale,context:'GAME'|'REAL',catalog='',purpose:'global'|'players'='global',page=1){
- return projectPublicRead('search:suggestions',[query,locale,context,catalog,purpose,page],async()=>{
+ return projectPublicRead('search:suggestions',[GLOBAL_SEARCH_VERSION,query,locale,context,catalog,purpose,page],async()=>{
   const [entities,countries]=await Promise.all([getSearchEntities(context,locale),getCountries()])
   const plan=planGlobalSearch(query),term=plan.remainder||query,items:GlobalSuggestion[]=[]
   const clubMatches=plan.literal?[]:searchEntityMatches(entities.clubs.filter(c=>c.discoverable),term)

@@ -7,13 +7,14 @@ import {eligibleEaDirectoryLeagues,eligibleEaDirectoryClubGroups,directoryClubGr
 import {gamePublicClubGroups} from '../lib/gamePublicClubDirectory'
 import {displayCatalogueClubName} from '../lib/sharedCatalogueVisuals'
 import {catalogueClubAliasEntries} from '../lib/catalogueClubSearch.server'
+import {GLOBAL_SEARCH_VERSION} from '../lib/globalSearch'
 
 /** Only compact entity metadata, once per source/version. Never player profiles.
  * Presence and roster membership are distinct: visually licensed clubs with no
  * players remain discoverable; filtering their players can legitimately return 0.
  */
 export function getSearchEntities(context:'GAME'|'REAL',locale:'pt'|'en'='pt'){
- return projectPublicRead('search:entities',[context,locale],async()=>{
+ return projectPublicRead('search:entities',[GLOBAL_SEARCH_VERSION,context,locale],async()=>{
   const selection=selectedEaCatalog(),nativeLeagues=eligibleEaDirectoryLeagues(selection),groups=eligibleEaDirectoryClubGroups(selection)
   const present=new Set(gamePublicClubGroups(selection).flatMap(group=>[...group.clubEaIds]))
   const nativeNames=new Map(nativeLeagues.map(row=>[row.id,row.name]))

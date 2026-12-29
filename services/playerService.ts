@@ -24,7 +24,7 @@ import { prisma } from "../lib/prisma"
 import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
 import { getPlayerOrderBy } from "../lib/playerCatalogOrder"
 import { nationalityFilterAliases } from "../lib/nationalitySearch"
-import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,searchEntityMatches} from '../lib/globalSearch'
+import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,resolveEntityMatches} from '../lib/globalSearch'
 import {catalogueClubSearchAliases} from '../lib/catalogueClubSearch.server'
 import {getSearchEntities} from './searchEntities.server'
 import type { GetPlayersParams } from "../lib/playerCatalogParams"
@@ -338,9 +338,8 @@ async function readPlayersPage(
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
   if(params.clubSearch||params.leagueSearch){
     const options=await getSearchEntities(params.membershipContext??params.economicContext??'GAME')
-    const aliases=new Set(params.clubSearch?catalogueClubSearchAliases(params.clubSearch):[])
-    scope={...scope,...(params.clubSearch?{searchClubIds:[...new Set([...searchEntityMatches(options.clubs,params.clubSearch).map(c=>c.id),...options.clubs.filter(c=>aliases.has(c.id)).map(c=>c.id)])]}:{}),
-      ...(params.leagueSearch?{searchLeagueSlugs:searchEntityMatches(options.leagues,params.leagueSearch).map(l=>l.slug)}:{})}
+    scope={...scope,...(params.clubSearch?{searchClubIds:resolveEntityMatches(options.clubs,params.clubSearch).map(c=>c.id)}:{}),
+      ...(params.leagueSearch?{searchLeagueSlugs:resolveEntityMatches(options.leagues,params.leagueSearch).map(l=>l.slug)}:{})}
   }
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const realEaRatings = !selection && selectedEaCatalog() !== null &&

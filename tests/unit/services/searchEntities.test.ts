@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {loadCatalogModule} from '../../helpers/loadCatalogModule'
+import {GLOBAL_SEARCH_VERSION} from '../../../lib/globalSearch'
 test('entity metadata is versioned, compact and independent of eligible player counts',async()=>{
  const calls:{select:Record<string,unknown>}[]=[],roots:unknown[]=[]
  const reader=loadCatalogModule<typeof import('../../../services/searchEntities.server')>('services/searchEntities.server.ts',{
@@ -10,7 +11,7 @@ test('entity metadata is versioned, compact and independent of eligible player c
  })
  const result=await reader.getSearchEntities('REAL','en')
  assert.equal(result.clubs[0].discoverable,true)
- assert.deepEqual(JSON.parse(JSON.stringify(roots)),[['search:entities',['REAL','en']]])
+ assert.deepEqual(JSON.parse(JSON.stringify(roots)),[['search:entities',[GLOBAL_SEARCH_VERSION,'REAL','en']]])
  assert.deepEqual(Object.keys(calls[0].select).sort(),['externalId','id','league','name','slug'])
  assert.ok(!JSON.stringify(calls).includes('players'))
  assert.ok(!JSON.stringify(result).includes('providerName'))

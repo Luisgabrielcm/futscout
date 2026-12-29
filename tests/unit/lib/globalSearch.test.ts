@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {globalSearchTarget,planGlobalSearch,resolvePlayerSearch,matchesPlayerSearch,searchEntityMatches} from '../../../lib/globalSearch'
+import {globalSearchTarget,planGlobalSearch,resolvePlayerSearch,matchesPlayerSearch,searchEntityMatches,resolveEntityMatches} from '../../../lib/globalSearch'
 import {nationalitySearchEntries,nationalitySearchAliases,nationalityFilterAliases} from '../../../lib/nationalitySearch'
 import labels from '../../../lib/fc27NationalityLabels.json'
 import {parsePlayerCatalogParams,playerCatalogQuery} from '../../../lib/playerCatalogParams'
@@ -8,6 +8,15 @@ import {searchNameSql,exactSearchSql} from '../../../lib/searchSql'
 import {Prisma} from '../../../app/generated/prisma/client'
 const entities={clubs:[{id:'b',name:'FC Bayern München',aliases:['Bayern Munich']},{id:'m',name:'Manchester United'},{id:'n',name:'Newcastle United'},{id:'r',name:'Real Madrid'}],leagues:[{slug:'premier-league',name:'Premier League'}]}
 const excluded=new Set(['International','Created Players Country','Free Agents Country','International Women','CONMEBOL','AFC'])
+test('exact native league identity takes precedence over historical duplicates and partial labels',()=>{
+ const leagues=[{slug:'premier-league',name:'Premier League',discoverable:true},{slug:'historical-duplicate',name:'Premier League',discoverable:false},{slug:'russian',name:'Russian Premier League',discoverable:false}]
+ assert.equal(resolvePlayerSearch({search:'Jogadores argentinos da Premier League'},{clubs:[],leagues}).league,'premier-league')
+ assert.equal(resolveEntityMatches(leagues,'Premier').length,3)
+ assert.equal(resolveEntityMatches(leagues,'Russian Premier League')[0].slug,'russian')
+ const clubs=[{id:'senior',name:'Manchester United',discoverable:true},{id:'youth',name:'Manchester United U21',discoverable:false}]
+ assert.deepEqual(resolveEntityMatches(clubs,'Manchester United').map(row=>row.id),['senior'])
+ assert.equal(resolveEntityMatches(clubs,'United').length,2)
+})
 test('all native countries have a read-only lexical entry; synthetic countries do not',()=>{
  const expected=Object.values(labels).filter(value=>!excluded.has(value))
  assert.equal(expected.length,212)

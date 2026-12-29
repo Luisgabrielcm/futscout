@@ -2,9 +2,9 @@ import type {GetPlayersParams} from './playerCatalogParams'
 import {nationalityQueryMatches,nationalityQueryValue,nationalitySearchAliases} from './nationalitySearch'
 import {normalizeSearch,searchRelevance,searchTokens} from './searchNormalization'
 // Data revisions invalidate observations; this version invalidates old query semantics.
-export const GLOBAL_SEARCH_VERSION='deterministic-intent-v1'
+export const GLOBAL_SEARCH_VERSION='deterministic-intent-v2'
 
-export type SearchEntities={clubs:readonly {id:string;name:string;league?:string}[];leagues:readonly {slug:string;name:string}[]}
+export type SearchEntities={clubs:readonly {id:string;name:string;league?:string;aliases?:readonly string[];discoverable?:boolean}[];leagues:readonly {slug:string;name:string;aliases?:readonly string[];discoverable?:boolean}[]}
 export type SearchPlan={filters:GetPlayersParams;remainder:string;players:boolean;structured:boolean;literal:boolean}
 const positions:readonly [string,readonly string[]][]=[
  ['goleiro,goleiros,goleira,goleiras,goalkeeper,goalkeepers,keeper,keepers,gol,gk',['GOL']],
@@ -75,6 +75,14 @@ export function planGlobalSearch(raw:string):SearchPlan {
 export function searchEntityMatches<T extends {name:string;aliases?:readonly string[]}>(values:readonly T[],query:string):T[]{
  return values.map(value=>({value,score:Math.max(...[value.name,...(value.aliases??[])].map(name=>searchRelevance(name,query)))})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.value.name.localeCompare(b.value.name)).map(row=>row.value)
 }
+/** Prefer exact identities; public/native presence disambiguates duplicate exact
+ * labels. Partial queries retain all matches, including independent Real clubs. */
+export function resolveEntityMatches<T extends {name:string;aliases?:readonly string[];discoverable?:boolean}>(values:readonly T[],query:string):T[]{
+ const matches=searchEntityMatches(values,query)
+ const exact=matches.filter(row=>[row.name,...(row.aliases??[])].some(name=>searchRelevance(name,query)===4))
+ const canonical=exact.filter(row=>row.discoverable===true)
+ return canonical.length?canonical:exact.length?exact:matches
+}
 /** A query changes only the dimensions it explicitly names; other filters stay. */
 export function resolvePlayerSearch(input:GetPlayersParams,entities?:SearchEntities,clubAliases:readonly string[]=[]):GetPlayersParams {
  if(!input.search?.trim()||input.searchKind==='name')return input
@@ -89,7 +97,7 @@ export function resolvePlayerSearch(input:GetPlayersParams,entities?:SearchEntit
  if(plan.filters.position)delete filters.positions
  let remainder=plan.remainder
  if(!plan.literal&&remainder&&entities){
-   const clubs=searchEntityMatches(entities.clubs,remainder),leagues=searchEntityMatches(entities.leagues,remainder)
+   const clubs=resolveEntityMatches(entities.clubs,remainder),leagues=resolveEntityMatches(entities.leagues,remainder)
    if(clubs.length||clubAliases.length){filters.clubSearch=remainder;delete filters.currentClub;remainder=''}
    else if(leagues.length){if(leagues.length===1){filters.league=leagues[0].slug;delete filters.leagueSearch}else{filters.leagueSearch=remainder;delete filters.league}remainder=''}
  }
