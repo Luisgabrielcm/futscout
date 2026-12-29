@@ -34,12 +34,13 @@ test("robots permits public crawling and points to the minimal sitemap", () => {
 test("Home waits for a request before any catalog read", async () => {
   const events: string[] = []
   let linkedCards=0
+  const {default:CatalogPlayerCards}=loadCatalogModule<typeof import('../../../app/components/CatalogPlayerCards')>('app/components/CatalogPlayerCards.tsx',{'server-only':{},'./PlayerCard':()=>null})
   const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => { events.push("request") } },
     "next/link": ({ children }: { children: ReactNode }) => createElement("span", null, children),
     react:{Suspense},'../../lib/i18n/home':homeI18n,
     "../../services/homeDiscovery.server": { getHomeDiscovery: async () => { events.push("database"); return {featured:[{id:'native-player',slug:'native-player',name:'Native Player',club:{name:'Native Club',slug:'native-club'}}],rankings:{overall:[],potential:[],market:[]},clubs:[],leagues:[],challenges:[]} } },
-    "../components/HomeSearch": () => null, "../components/PlayerCard": () => null,
+    "../components/HomeSearch": () => null, "../components/CatalogPlayerCards": CatalogPlayerCards,
     '../components/ClubBadge':()=>null,'../components/LeagueLogo':()=>null,'../components/HomeRankings':()=>null,
     '../components/HomeDiscovery.module.css':{},
   })
@@ -50,7 +51,7 @@ test("Home waits for a request before any catalog read", async () => {
   const visit = async (node: ReactNode): Promise<void> => {
     if (!node || typeof node !== "object" || !("type" in node)) return
     const element = node as React.ReactElement<{ children?: ReactNode; catalogContext?:string;clubSlug?:string }>
-    if (typeof element.type === "function" && element.type.name === "HomeDiscoveryContent") {
+    if (typeof element.type === "function" && ['HomeDiscoveryContent','CatalogPlayerCards'].includes(element.type.name)) {
       await visit(await (element.type as (props: unknown) => Promise<ReactNode>)(element.props))
       return
     }

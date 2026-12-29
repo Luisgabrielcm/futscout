@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import {connection} from 'next/server'
 import {Suspense} from 'react'
-import {localizedHref,type Locale} from '../../lib/i18n'
+import {localizedHref,t,type Locale} from '../../lib/i18n'
 import {requireLocale} from '../../lib/i18n/server'
 import {localizedMetadata} from '../../lib/i18n/metadata'
 import {homeText} from '../../lib/i18n/home'
 import {leagueClubsHref} from '../../lib/connectedNavigation'
 import {getHomeDiscovery} from '../../services/homeDiscovery.server'
 import HomeSearch from '../components/HomeSearch'
-import PlayerCard from '../components/PlayerCard'
+import CatalogPlayerCards from '../components/CatalogPlayerCards'
 import ClubBadge from '../components/ClubBadge'
 import LeagueLogo from '../components/LeagueLogo'
 import HomeRankings from '../components/HomeRankings'
@@ -24,6 +24,9 @@ export default async function Home({params}:{params?:Promise<{locale:string}>}) 
       <HomeSearch locale={locale}/>
     </header>
     <Suspense fallback={null}><HomeDiscoveryContent locale={locale}/></Suspense>
+    <footer className="mutedText"><Link href={localizedHref(locale,'/creditos')} prefetch={false}>
+      {locale==='pt'?'Créditos e licenças':'Credits and licences'}
+    </Link></footer>
   </main>
 }
 
@@ -35,10 +38,9 @@ async function HomeDiscoveryContent({locale}:{locale:Locale}) {
         <h2 id="home-featured-title">{locale==='pt'?'Jogadores em destaque':'Featured players'}</h2>
         <Link href={localizedHref(locale,'/jogadores?membershipContext=GAME')} prefetch={false}>{homeText(locale,'all')}</Link>
       </div>
+      {data.featured.length===0&&<p className="playersEmpty">{t(locale,'Nenhum jogador em destaque disponível no momento. Explore o catálogo ou tente novamente mais tarde.')}</p>}
       <div className={styles.featureGrid}>
-        {data.featured.map(player=><PlayerCard key={player.id} locale={locale} {...player}
-          catalogContext="membershipContext=GAME" club={player.club?.name??null} clubSlug={player.club?.slug}
-          clubAsset={player.club?.asset} clubImageUrl={player.club?.imageUrl}/>)}
+        <CatalogPlayerCards locale={locale} players={data.featured} catalogContext="membershipContext=GAME"/>
       </div>
     </section>
     <div className={`${styles.split} ${styles.brandsSplit}`}>
