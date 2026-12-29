@@ -168,17 +168,21 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
     listsSnapshot = JSON.stringify(state.lists)
     squadsSnapshot = JSON.stringify(state.squads)
   }
-  function write(state: Workspace) {
+  function write(state: Workspace, persistentOnly = false) {
     const data = JSON.stringify(state)
-    if (data === snapshot) return
+    if (data === snapshot) return fallback === undefined
     try {
       const target = storage()
       if (!target) throw Error("STORAGE_UNAVAILABLE")
       target.setItem(WORKSPACE_KEY, data)
       fallback = undefined
-    } catch { fallback = data }
+    } catch {
+      if (persistentOnly) return false
+      fallback = data
+    }
     refresh()
     listeners.forEach(notify => notify())
+    return fallback === undefined
   }
   function change(action: (state: Workspace) => Workspace) {
     refresh()
@@ -237,6 +241,20 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
       })
     },
     removeList(id: string) { change(state => ({ ...state, lists:state.lists.filter(item => item.id !== id) })) },
+    setListPlayer(id: string, slug: string, present: boolean) {
+      if (!workspaceId(id) || normalizePlayerSlugs([slug], 1)[0] !== slug) return { status: "invalid" as const }
+      refresh()
+      const state = parseWorkspace(snapshot, clock()), list = state.lists.find(item => item.id === id)
+      if (!list) return { status: "missing" as const }
+      const saved = list.players.includes(slug)
+      if (saved === present) return { status: "unchanged" as const }
+      if (present && list.players.length >= FAVORITES_LIMIT) return { status: "full" as const }
+      const next = { ...state, lists: state.lists.map(item => item.id !== id ? item : {
+        ...item, players: present ? [...item.players, slug] : item.players.filter(player => player !== slug),
+      }) }
+      if (!write(next, true)) return { status: "error" as const }
+      return { status: present ? "added" as const : "removed" as const }
+    },
     toggleListPlayer(id: string, slug: string) {
       change(state => ({ ...state, lists:state.lists.map(item => item.id !== id ? item : {
         ...item, players:item.players.includes(slug) ? item.players.filter(player => player !== slug)

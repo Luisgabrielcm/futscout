@@ -40,6 +40,7 @@ import * as homeDiscovery from '../../lib/homeDiscovery'
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
+import * as favoriteListNavigation from "../../lib/favoriteListNavigation"
 import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
 import * as comparisonNavigation from "../../lib/comparisonNavigation"
 import * as comparisonAttributes from "../../lib/comparisonAttributes"
@@ -191,6 +192,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       react:React,'next/navigation':{usePathname:()=>'/pt',useRouter:()=>({refresh:()=>{}})},
     })
     if (name === './CatalogOptionPicker') return loadCatalogModule('app/components/CatalogOptionPicker.tsx', {})
+    if (name.endsWith('/favoriteListNavigation')) return favoriteListNavigation
+    if (name === './FavoriteListDestination.module.css') return { banner: 'favoriteListDestination' }
+    if (name.endsWith('/FavoriteListDestination')) return loadCatalogModule('app/components/FavoriteListDestination.tsx', { react: React })
     if (name === './useHydrationReady') return loadCatalogModule('app/components/useHydrationReady.ts', { react: React })
     if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
     // Legacy domain fixtures run with the public projection feature disabled.
