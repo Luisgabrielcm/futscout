@@ -112,14 +112,13 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <option value="">{t(locale,"Favoritos")} ({all.slugs.length})</option>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name} ({list.players.length})</option>)}
         </select>
+        <Link className={styles.explore} href={localizedHref(locale,"/jogadores?" + (catalog || "membershipContext=" + context))}>{t(locale,"Explorar jogadores")}</Link>
         <button type="button" className={styles.newList} ref={newButton} disabled={!all.ready || lists.length >= WORKSPACE_LIMIT}
           title={lists.length >= WORKSPACE_LIMIT ? t(locale,"favoritesListLimit",{count:WORKSPACE_LIMIT}) : undefined}
           aria-expanded={panel === "create"} aria-controls="favorite-list-editor" onClick={() => panel === "create" ? close() : open("create")}>
           {t(locale,"favoritesNewList")}
         </button>
       </div>
-      <div className={styles.actions}>
-        <Link className={styles.explore} href={localizedHref(locale,"/jogadores?" + (catalog || "membershipContext=" + context))}>{t(locale,"Explorar jogadores")}</Link>
         <div className={styles.options}>
         <button type="button" ref={optionsButton} className={styles.optionsButton} aria-label={t(locale,"favoritesListOptions")}
           title={!active ? t(locale,"favoritesDefaultProtected") : undefined} disabled={!all.ready || !active}
@@ -140,7 +139,6 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <button role="menuitem" type="button" onClick={() => open("delete")}>{t(locale,"favoritesDeleteList")}</button>
         </div>}
         </div>
-      </div>
     </div>
     {panel && <div id="favorite-list-editor" className={styles.editor}>
       {panel === "delete" && active ? <div role="group" aria-labelledby="favorite-list-delete-title">
