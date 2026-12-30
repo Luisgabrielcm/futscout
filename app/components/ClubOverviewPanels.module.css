@@ -1,13 +1,26 @@
 .information,.summary{min-width:0;padding:20px;background:var(--surface,#0c1510);border-radius:12px}
-.information h2,.heading h2{margin:0;font-size:18px;line-height:1.3}
-.facts{margin:18px 0 0;display:grid;gap:0}
+.information h2,.heading h2{margin:0;font-size:21px;line-height:1.3}
+.facts{margin:14px 0 0;display:grid;gap:0}
 .facts>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0c;align-items:start}
-.facts>div:last-child{border:0}.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere;font-size:14px}.facts dd span{display:inline-block}
-.summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
-.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}.heading a{flex-shrink:0;color:var(--green);font-size:13px}
-.note,.history p,.references p{color:var(--muted);font-size:14px;line-height:1.65;margin:10px 0}.context{font-size:11px;color:var(--beige);margin:0 0 10px}
-.matches,.standings,.titles{margin:0;padding:0;list-style:none}.matches li,.standings li,.titles li{padding:12px 0;border-bottom:1px solid #ffffff0c;min-width:0}.matches li:last-child,.standings li:last-child,.titles li:last-child{border:0}
-.matches li>div{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:6px}.matches strong{font-size:14px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}.matches strong span{color:var(--green);white-space:nowrap;font-weight:700}
-.standings li{display:flex;gap:12px;justify-content:space-between}.standings strong,.titles strong{font-size:14px}.standings small,.titles span{display:block;color:var(--muted);font-size:12px;line-height:1.6}.standings li>span{flex-shrink:0;font-size:14px;color:var(--green)}
+.facts>div:last-child{border:0}.facts dt{color:var(--muted);font-size:14px}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere;font-size:16px}.facts dd span{display:inline-block}.facts dd a{color:var(--green)}
+.summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin-top:20px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}.heading a{flex-shrink:0;color:var(--green);font-size:14px}
+.note,.history p,.references p{color:var(--muted);font-size:14px;line-height:1.65;margin:10px 0}.context{font-size:13px;color:var(--beige);margin:0 0 10px}
+.matches,.standings,.titles{margin:0;padding:0;list-style:none}.matches li,.standings li,.titles li{padding:14px 0;border-bottom:1px solid #ffffff0c;min-width:0}.matches li:last-child,.standings li:last-child,.titles li:last-child{border:0}
+.competition{display:flex;align-items:center;gap:12px;min-width:0}.competition>div{min-width:0}.competition strong{font-size:16px;overflow-wrap:anywhere}.competition small,.standings li>small,.titles li>span{display:block;color:var(--muted);font-size:13px;line-height:1.6}.competition :global(.leagueLogo){width:44px;height:44px;flex-shrink:0;object-fit:contain}
+.highlights,.statistics{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 0}.highlights>div,.statistics>div{min-width:0}.highlights dt,.statistics dt{font-size:13px;color:var(--muted)}.highlights dd,.statistics dd{margin:2px 0 0;font-variant-numeric:tabular-nums}.highlights dd{font-size:26px;font-weight:800;color:var(--green)}.statistics{gap:10px 20px}.statistics dd{font-size:17px;font-weight:700}
+.standings li[data-zone]{border-left:3px solid var(--green);padding-left:12px}.standings li[data-zone="relegation"]{border-left-color:#ef8181}.standings li[data-zone="europa"]{border-left-color:#eab56b}.standings li[data-zone="conference"]{border-left-color:#7fdba2}
+.matchMeta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:var(--muted);font-size:13px;margin-bottom:10px}.matchMeta>span{flex:1;min-width:100px}.matchMeta :global(.leagueLogo){width:24px;height:24px;object-fit:contain}.fixture{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}.team{display:flex;align-items:center;gap:8px;min-width:0;color:var(--white);font-size:15px;line-height:1.3}.team>span:last-child{overflow-wrap:anywhere}.team:last-child{flex-direction:row-reverse;text-align:right}.team :global(.clubBadge){flex-shrink:0;width:32px;height:32px}.score{font-size:23px;white-space:nowrap;color:var(--beige);font-variant-numeric:tabular-nums}.resultMeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}.outcome{padding:3px 7px;border-radius:4px;font-weight:700}.outcome[data-outcome="win"]{background:#183e2a;color:#9fefb3}.outcome[data-outcome="draw"]{background:#3e3318;color:#f2d481}.outcome[data-outcome="loss"]{background:#401f24;color:#ffb3b3}.titleCount{margin-left:auto;font-size:26px;color:var(--green)}
 .history ul,.references ul{padding-left:20px;font-size:14px;line-height:1.8}.history li,.references li{overflow-wrap:anywhere}.references a{color:var(--green)}
-@media(max-width:700px){.summaries{grid-template-columns:minmax(0,1fr)}.information,.summary{padding:16px}.facts>div{gap:10px}.heading{align-items:start}.heading h2{font-size:17px}}
+@media(max-width:700px){.summaries{grid-template-columns:minmax(0,1fr)}.information,.summary{padding:16px}.facts>div{gap:10px}.heading{align-items:start}.heading h2{font-size:20px}.team{flex-direction:column;text-align:center;font-size:14px}.team:last-child{flex-direction:column;text-align:center}.fixture{gap:8px}.score{font-size:21px}}
+
+.standings li[data-zone="champions"]{border-left-color:#4b96ff}
+.standings li[data-zone="europa"]{border-left-color:#f3a744}
+.standings li[data-zone="conference"]{border-left-color:#69c884}
+.standings li[data-zone="relegation"]{border-left-color:#ed7272}
+.standings li[data-zone="promotion"]{border-left-color:#53d5b2}
+.standings li[data-zone="promotion-playoff"]{border-left-color:#bd95ee}
+.standings li[data-zone="relegation-playoff"]{border-left-color:#f4d35a}
+.standings li[data-zone="libertadores"]{border-left-color:#d5b76b}
+.standings li[data-zone="sudamericana"]{border-left-color:#5dc6d3}
+.standings li[data-zone="continental"]{border-left-color:#c7a6d7}

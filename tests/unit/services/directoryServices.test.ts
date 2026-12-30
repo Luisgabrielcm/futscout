@@ -51,12 +51,12 @@ function fixture(missing = false, emptyLeague = false) {
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const clubService = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:[{id:club.id,name:club.name,slug:club.slug,discoverable:true}],leagues:[]})},
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService,
     "./clubMembershipCatalog.server": membershipService,
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
     "./clubIdentityAliases": clubIdentityAliases,
-    "./searchEntities.server": { getSearchEntities: async () => ({ clubs: [{id:club.id,name:club.name,league:club.league.name}], leagues: [{slug:league.slug,name:league.name}] }) },
   })
   const leagueService = loadCatalogModule<typeof import("../../../services/leagueService")>("services/leagueService.ts", {
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
