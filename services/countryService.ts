@@ -9,7 +9,7 @@ import { potentialPageSql } from '../lib/futscoutPotential/catalog'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import { readNationalityEvidence, provenAdditionalNationalities } from './nationalityEvidence.server'
 import { getPlayers, type GetPlayersParams } from './playerService'
-import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
+import { selectedEaPlayer, selectedEaCatalog } from '../lib/selectedEaCatalog.server'
 
 async function readMemberships(context: PlayerNationalityContext) {
   const params = { membershipContext: context, economicContext: context, sort: 'name-asc' as const }
@@ -28,7 +28,7 @@ async function readMemberships(context: PlayerNationalityContext) {
     if (context === 'GAME') {
       for (const row of primary) {
         const selected = selectedEaPlayer(row)
-        if (selected) row.nationality = gameNationalityLabel(row.nationality, selected.gameNationalityEaId) ?? null
+        if (selected) row.nationality = gameNationalityLabel(row.nationality, selected.gameNationalityEaId, selectedEaCatalog()?.edition) ?? null
       }
     }
     const evidence = readNationalityEvidence().filter(row => row.context === context)

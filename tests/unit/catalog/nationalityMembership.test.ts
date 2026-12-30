@@ -24,11 +24,13 @@ test('nationality union includes non-called-up players and proven additional cit
 })
 
 test('native country IDs resolve ambiguous Game labels without guessing', () => {
-  assert.equal(gameNationalityLabel('Congo', 107), 'Republic of the Congo')
+  assert.equal(gameNationalityLabel('Congo', 107, 'FC27'), 'Republic of the Congo')
+  assert.equal(gameNationalityLabel('Congo', 107, 'FC28'), 'Congo')
+  assert.equal(gameNationalityLabel('Congo', 107), 'Congo')
   assert.equal(gameNationalityLabel('Congo', 110), 'Congo')
   assert.equal(gameNationalityLabel('Congo'), 'Congo')
   assert.equal(gameNationalityLabel('France', 107), 'France')
-  assert.equal(nationalityHref('pt', gameNationalityLabel('Congo', 107)!, 'GAME'), '/pt/selecoes/cg?economicContext=GAME&membershipContext=GAME')
+  assert.equal(nationalityHref('pt', gameNationalityLabel('Congo', 107, 'FC27')!, 'GAME'), '/pt/selecoes/cg?economicContext=GAME&membershipContext=GAME')
 })
 
 test('identity and context mismatches never create additional nationality memberships', () => {

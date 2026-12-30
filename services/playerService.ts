@@ -188,7 +188,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
       const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
       if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual
       return { ...visual, name: selected.gameName ?? visual.name,
-        nationality: gameNationalityLabel(selected.gameNationality, selected.gameNationalityEaId) ?? visual.nationality,
+        nationality: gameNationalityLabel(selected.gameNationality, selected.gameNationalityEaId, selectedEaCatalog()?.edition) ?? visual.nationality,
         ...(selected.gameBirthDate ? { dateOfBirth: selected.gameBirthDate,
           age: calculateAge(new Date(selected.gameBirthDate)) } : {}) }
     }

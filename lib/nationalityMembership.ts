@@ -6,8 +6,8 @@ export type NationalityMembership = { slug: string; name: string; nationalities:
 // Existing native nation-ID crosswalk: 107=CG, 110=CD (nativeNationalityFlag.ts).
 // A bare label or represented team never establishes this identity.
 // Call only after authenticating the selected Game row's person identity.
-export function gameNationalityLabel(name: string | null | undefined, nationEaId?: number) {
-  return name === 'Congo' && nationEaId === 107 ? 'Republic of the Congo' : name
+export function gameNationalityLabel(name: string | null | undefined, nationEaId?: number, edition?: string) {
+  return edition === 'FC27' && name === 'Congo' && nationEaId === 107 ? 'Republic of the Congo' : name
 }
 
 // Additional inputs must already have passed identity, provenance and context
