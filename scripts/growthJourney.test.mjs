@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { buildGrowthFixture } from './growthBrowserFixture.mjs'
+import './globalSearchJourney.test.mjs'
 
 const toolingModule = process.env.PROFILE_PLAYWRIGHT_MODULE
 const fixture = toolingModule ? buildGrowthFixture(pathToFileURL(toolingModule).href) : null

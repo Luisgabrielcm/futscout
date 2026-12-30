@@ -274,8 +274,8 @@ test("projected GAME uses its brand while REAL, signed payload, snapshot and war
   f.env.JOINT_TRANSFER_READ_MANIFEST_SHA256 = jointHash(f.index)
   Object.assign(f.clubRows[1], { name: "Milano FC", eaId: "131681", externalId: "131681" })
   const before = jointHash(p), player = { club: { name: "legacy" }, salary: 123, contract: "unchanged" }
-  const gameSearch = jointCatalogFilter([p], { search: "Milano", membershipContext: "GAME" }, undefined, new Set([p.eaPlayerId]))
-  const realSearch = jointCatalogFilter([p], { search: "AC Milan", membershipContext: "REAL" })
+  const gameSearch = jointCatalogFilter([p], { membershipContext: "GAME" }, {searchClubIds:[real.id]}, new Set([p.eaPlayerId]))
+  const realSearch = jointCatalogFilter([p], { membershipContext: "REAL" },{searchClubIds:[real.id]})
   assert.match(JSON.stringify(gameSearch.where), new RegExp(p.eaPlayerId)); assert.match(JSON.stringify(realSearch.where), new RegExp(p.eaPlayerId))
   for (let i = 0; i < 2; i++) {
     const result = (await f.reader.readJointTransferSelections(undefined, f.db, f.env, date)).get(row.eaPlayerId)!

@@ -4,6 +4,7 @@ import { getPlayerOrderBy } from "../../../lib/playerCatalogOrder"
 import { PLAYER_SORTS, type PlayerSort } from "../../../lib/playerCatalogParams"
 
 const expectedPrimary = {
+  "relevance": { officialOverall: "desc" },
   "overall-desc": { officialOverall: "desc" },
   "overall-asc": { officialOverall: "asc" },
   "potential-desc": {},
@@ -42,7 +43,7 @@ for (const sort of PLAYER_SORTS) {
     const order = getPlayerOrderBy(sort)
     const oldOrder = [expectedPrimary[sort]]
     if (!sort.startsWith("name-")) {
-      if (!sort.startsWith("overall-")) oldOrder.push({ officialOverall: "desc" })
+      if (!sort.startsWith("overall-") && sort !== "relevance") oldOrder.push({ officialOverall: "desc" })
       oldOrder.push({ name: "asc" })
     }
     assert.deepEqual(order, [...oldOrder, { id: "asc" }])
