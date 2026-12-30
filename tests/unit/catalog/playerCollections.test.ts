@@ -8,7 +8,9 @@ import { catalogPlayer } from '../../fixtures/catalogPlayer'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 import { readFileSync } from 'node:fs'
 
-const player = mapDatabasePlayer(catalogPlayer({ name: 'Synthetic Player', imageUrl: '/test-player.png' }))
+// This public presentation fixture is synthetic and has no EA identity.
+// Native snapshot mapping is verified separately by the private gate.
+const player = mapDatabasePlayer(catalogPlayer({ externalId: null, name: 'Synthetic Player', imageUrl: '/test-player.png' }))
 
 test('presentation accepts both catalog and selection contracts without losing contextual club, photo or economics', () => {
   const row = collectionPlayer(player)
