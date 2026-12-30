@@ -4,6 +4,7 @@ import { marketValueSql } from "../economicData/catalog"
 import { nativePotentialIds, nativePotentialJson } from "../nativeFc27Profile.server"
 import { selectedEaCatalog, verifiedEaCatalogueHash } from '../selectedEaCatalog.server'
 import { nationalityFilterAliases } from '../nationalitySearch'
+import { gameNationalityLabel } from '../nationalityMembership'
 import {searchNameSql,searchRankSql} from '../searchSql'
 import { selectedGameStylePlayers } from '../../services/selectedGameStyles'
 import { gameMarketReferenceEur } from '../realEconomicGameFallback'
@@ -31,6 +32,24 @@ export function potentialWhere(min?: number, max?: number): Prisma.PlayerWhereIn
 // All candidates/filtering/pagination stay in PostgreSQL; only page IDs leave it.
 type Catalogue = NonNullable<ReturnType<typeof selectedEaCatalog>>
 type CataloguePlayer = Catalogue["players"][string]
+
+type NationalityLabelGroup = { from: string; to: string; eaIds: string[] }
+const nationalityLabelGroups = new WeakMap<Catalogue, NationalityLabelGroup[]>()
+function selectedNationalityLabels(selection: Catalogue) {
+  const hit = nationalityLabelGroups.get(selection)
+  if (hit) return hit
+  const groups = new Map<string, NationalityLabelGroup>()
+  for (const [eaId, row] of Object.entries(selection.players)) {
+    const from = row.gameNationality, to = gameNationalityLabel(from, row.gameNationalityEaId, selection.edition)
+    if (!from || !to || from === to) continue
+    const key = JSON.stringify([from, to]), group = groups.get(key) ?? { from, to, eaIds: [] }
+    group.eaIds.push(eaId)
+    groups.set(key, group)
+  }
+  const result = [...groups.values()]
+  nationalityLabelGroups.set(selection, result)
+  return result
+}
 type Projection = "catalog" | "listing" | "clubs"
 let scalarCache: { selection: Catalogue; catalog?: string; listing?: string; clubs?: string; ids?: Map<string, [string, CataloguePlayer]> } | undefined
 
@@ -115,7 +134,7 @@ const selectedName = Prisma.sql`COALESCE(sel."gameName",p.name)`
 const selectedCeiling = Prisma.sql`COALESCE(sel.potential,${careerCeilingSql})`
 const selectedMarketValue = (market: Prisma.Sql) => Prisma.sql`CASE WHEN sel."freeAgent" THEN 0 ELSE ${market} END`
 
-export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; searchClubIds?:string[];searchLeagueSlugs?:string[]; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" = false) {
+export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: string; searchClubIds?:string[];searchLeagueSlugs?:string[]; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; featured?: 'form' | 'bargain'; excludeIds?: readonly string[]; publicSearch?: boolean; realFreeAgentIds?: readonly string[] }, birthDate?: Date, jointFilter?: Prisma.Sql, fcIqFilter?: Prisma.Sql, countOnly: boolean | "pageWithTotal" | "nationalities" = false) {
   const valueOrder = params.sort?.startsWith("value-")
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   // Numeric EA metrics share a roster; only `selection` projects Game identity.
@@ -144,7 +163,13 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
   const overall = joinedSelection ? selectedOverall : Prisma.sql`p."officialOverall"`
   const position = selection ? Prisma.sql`COALESCE(sel.position,p.position)` : Prisma.sql`p.position`
   const name = selection ? selectedName : Prisma.sql`p.name`
-  const nationality = selection ? Prisma.sql`COALESCE(sel."gameNationality",p.nationality)` : Prisma.sql`p.nationality`
+  const nativeNationality = selection ? Prisma.sql`COALESCE(sel."gameNationality",p.nationality)` : Prisma.sql`p.nationality`
+  const labels = selection ? selectedNationalityLabels(selection) : []
+  // Same authenticated country identities as cards/profiles, before filtering,
+  // counting or paging. Keep the immutable indexed/raw source rows unchanged.
+  const nationality = labels.length ? Prisma.sql`CASE ${Prisma.join(labels.map(group => Prisma.sql`
+    WHEN sel."eaId"=ANY(${group.eaIds}::text[]) AND sel."gameNationality"=${group.from} THEN ${group.to}`), ' ')}
+    ELSE ${nativeNationality} END` : nativeNationality
   const dob = selection ? Prisma.sql`COALESCE(sel."gameBirth",p."dateOfBirth")` : Prisma.sql`p."dateOfBirth"`
   const attribute = (column: string) => {
     const field = Prisma.raw(`"${column}"`)
@@ -262,6 +287,11 @@ export function potentialPageSql(params: GetPlayersParams, scope?: { clubId?: st
     WHERE ${Prisma.join(conditions, " AND ")})`
   const range = bounds.length ? Prisma.sql`WHERE ${Prisma.join(bounds, " AND ")}` : Prisma.empty
   const stableOrder = Prisma.sql`${order}, "officialOverall" DESC,name ASC,id ASC`
+  // Server-only scalar inventory, with exactly the public catalogue eligibility.
+  // No squad relation, page limit or player profile/assets are transferred.
+  if (countOnly === "nationalities") return Prisma.sql`${candidates}
+    SELECT DISTINCT candidates.id,candidates.nationality,p."externalId",p."dateOfBirth"
+    FROM candidates JOIN "Player" p ON p.id=candidates.id ${range} ORDER BY candidates.id`
   const window = Prisma.sql`LIMIT ${params.pageSize ?? 24} OFFSET ${((params.page ?? 1) - 1) * (params.pageSize ?? 24)}`
   if (countOnly === "pageWithTotal") return Prisma.sql`${candidates}, matched AS MATERIALIZED (SELECT * FROM candidates ${range}),
     page AS (SELECT * FROM matched ORDER BY ${stableOrder} ${window})

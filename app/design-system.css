@@ -1,0 +1,21 @@
+/* Presentation only: never replace the legacy sporting or state tokens. */
+:root {
+ --ds-heading: #F5F3ED;
+ --ds-section: #E2C68F;
+ --ds-subtitle: #B7C9BF;
+ --ds-text: #D3DAD5;
+ --ds-muted: #A0AEA5;
+ --ds-link: #86D6A4;
+ --ds-action: #39B968;
+ --ds-action-ink: #041108;
+}
+/* Preserve inherited colors at the sporting boundaries, including SVG labels. */
+:where(.comparisonRadar,.profileRatingScale,.gameRoleList,.playerCardMetrics,
+ .playerHeaderStat,.clubCardRating,.clubRatingPanel,.playStyleCard,
+ .squadMetrics,.squadPanelStats,.careerMetricGrid,.statCard,
+ [data-tactical-pitch],[data-zone]) { color:var(--white); }
+.fcIqRoleLink:not(.gameRoleFamiliarity) { color:var(--white); }
+:where(.siteContent) h1 { color:var(--ds-heading); }
+:where(.siteContent) h2 { color:var(--ds-section); }
+:where(.siteContent) h3 { color:var(--ds-subtitle); }
+.playerCardProfileLink { color:var(--ds-heading); }

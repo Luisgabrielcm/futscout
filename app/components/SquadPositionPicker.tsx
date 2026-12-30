@@ -8,6 +8,8 @@ import { PLAYER_SEARCH_POSITIONS } from "../../lib/playerCatalogParams"
 import type { SquadMember } from "../../lib/squadPlanning"
 import type { ScoutContext } from "../../lib/scoutWorkspace"
 import SquadCandidateCard from "./SquadCandidateCard"
+import CatalogViews from "./CatalogViews"
+import PlayerImage from "./PlayerImage"
 import styles from "./SquadPositionPicker.module.css"
 
 type Filters = { q: string; position: string; maxAge: string; minOverall: string; currentClub: string; league: string; free: string; sort: string }
@@ -106,12 +108,12 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
             <label>{labels.maxAge}<input type="number" min="0" max="120" value={draft.maxAge} onChange={event => change("maxAge", event.target.value)} /></label>
             <label>{labels.minOverall}<input type="number" min="0" max="99" value={draft.minOverall} onChange={event => change("minOverall", event.target.value)} /></label>
             <label>{labels.currentClub}<select value={draft.currentClub} onChange={event => change("currentClub", event.target.value)}><option value="">{en ? "All clubs" : "Todos os clubes"}</option>{options?.clubs.filter(club => !draft.league || club.league === draft.league).map(club => <option key={club.id} value={club.id}>{club.name}</option>)}</select></label>
-            <label>{labels.league}<select value={draft.league} onChange={event => { change("league", event.target.value); change("currentClub", "") }}><option value="">{en ? "All leagues" : "Todas as ligas"}</option>{options?.leagues.map(league => <option key={league.slug} value={league.slug}>{league.name}</option>)}</select></label>
+            <label>{labels.league}<select className="competitionName" value={draft.league} onChange={event => { change("league", event.target.value); change("currentClub", "") }}><option value="">{en ? "All leagues" : "Todas as ligas"}</option>{options?.leagues.map(league => <option key={league.slug} value={league.slug}>{league.name}</option>)}</select></label>
             <label className={styles.checkbox}><input type="checkbox" checked={draft.free === "1"} onChange={event => change("free", event.target.checked ? "1" : "0")} />{labels.free}</label>
           </div>{more && options?.key !== optionsKey && <p role="status">{en ? "Loading filters…" : "Carregando filtros…"}</p>}{options?.key === optionsKey && options.error && <p role="alert">{en ? "Could not load club and league filters." : "Não foi possível carregar clubes e ligas."} <button type="button" onClick={() => setOptionsRetry(value => value + 1)}>{en ? "Try again" : "Tentar novamente"}</button></p>}</details>
         </div>
         <div className={styles.applied} aria-label={en ? "Active filters" : "Filtros ativos"}>{(Object.keys(filters) as (keyof Filters)[]).filter(key => filters[key] && key !== "sort" && !(key === "free" && filters.free === "0")).map(key =>
-          <button key={key} type="button" onClick={() => apply({ ...filters, [key]: key === "free" ? "0" : "" })} aria-label={(en ? "Remove " : "Remover ") + labels[key]}>{labels[key]}: {key === "position" ? displayPosition(filters[key], locale) : key === "free" ? (en ? "Yes" : "Sim") : key === "currentClub" ? options?.clubs.find(club => club.id === filters[key])?.name ?? filters[key] : key === "league" ? options?.leagues.find(league => league.slug === filters[key])?.name ?? filters[key] : filters[key]} ×</button>)}
+          <button className={key === "league" ? "competitionName" : undefined} key={key} type="button" onClick={() => apply({ ...filters, [key]: key === "free" ? "0" : "" })} aria-label={(en ? "Remove " : "Remover ") + labels[key]}>{labels[key]}: {key === "position" ? displayPosition(filters[key], locale) : key === "free" ? (en ? "Yes" : "Sim") : key === "currentClub" ? options?.clubs.find(club => club.id === filters[key])?.name ?? filters[key] : key === "league" ? options?.leagues.find(league => league.slug === filters[key])?.name ?? filters[key] : filters[key]} ×</button>)}
           <button type="button" onClick={() => apply(initialFilters(""))}>{en ? "Clear filters" : "Limpar filtros"}</button></div>
       </form>}
       <section className={styles.results} aria-label={en ? "Candidates" : "Candidatos"} aria-busy={catalog ? busy : loading}>
@@ -119,10 +121,18 @@ export default function SquadPositionPicker({ locale, context = "GAME", position
         {error && <div role="alert"><p>{en ? "Could not search. Your squad is unchanged." : "Não foi possível buscar. Seu elenco não foi alterado."}</p><button type="button" className="uiButton uiButtonSecondary" onClick={() => setRetry(value => value + 1)}>{en ? "Try again" : "Tentar novamente"}</button></div>}
         {!busy && !error && !(!catalog && loading) && !visible.length && <div role="status"><p>{en ? "No players found." : "Nenhum jogador encontrado."}</p>
           {catalog ? <button type="button" className="uiButton uiButtonSecondary" onClick={() => apply(initialFilters(""))}>{en ? "Clear filters" : "Limpar filtros"}</button> : <button type="button" className="uiButton uiButtonSecondary" onClick={() => setSource("catalog")}>{en ? "Search catalogue" : "Buscar no catálogo"}</button>}</div>}
-        <div className={styles.grid}>{visible.map(player => <div key={player.slug} className={styles.choice}>
+        <CatalogViews locale={locale} configurableColumns={false} cardsClassName={styles.grid} cards={<>{visible.map(player => <div key={player.slug} className={styles.choice}>
           <SquadCandidateCard player={player} locale={locale} disabled={busy || !!error || blocked.includes(player.slug) || full && !roster.includes(player.slug)} selected={player.slug === candidate?.slug} inspect={() => setCandidate(player)} />
           <Link className={styles.profileLink} href={playerProfileHref(locale, player.slug, undefined, context === "REAL" ? "real" : "ea")} target="_blank" rel="noopener noreferrer" prefetch={false}>{en ? "Open profile" : "Abrir perfil"} ↗</Link>
-        </div>)}</div>
+        </div>)}</>} list={<table className="catalogTable"><thead><tr>
+          <th scope="col">{en ? 'Player' : 'Jogador'}</th><th scope="col">{en ? 'Positions' : 'Posições'}</th><th scope="col">OVR</th><th scope="col">{en ? 'Potential' : 'Potencial'}</th><th scope="col">{en ? 'Actions' : 'Ações'}</th>
+        </tr></thead><tbody>{visible.map(player => <tr key={player.slug}>
+          <th scope="row"><Link className="catalogRowIdentity" href={playerProfileHref(locale, player.slug, undefined, context === 'REAL' ? 'real' : 'ea')} target="_blank" rel="noopener noreferrer" prefetch={false}>
+            <PlayerImage locale={locale} src={player.image} alt={player.name} width={36} height={36} /><span>{player.name}</span></Link></th>
+          <td>{[...new Set([player.position, ...(player.secondaryPositions ?? [])])].map(value => displayPosition(value, locale)).join(' · ')}</td>
+          <td>{player.baseOverall ?? '—'}</td><td>{player.potential ?? '—'}</td><td><button type="button" className="uiButton" aria-pressed={player.slug === candidate?.slug}
+            disabled={busy || !!error || blocked.includes(player.slug) || full && !roster.includes(player.slug)} onClick={() => setCandidate(player)}>{en ? 'Select candidate' : 'Selecionar candidato'}</button></td>
+        </tr>)}</tbody></table>} />
         {catalog && response.pages > 1 && <nav className={styles.pagination} aria-label={en ? "Result pages" : "Páginas de resultados"}>
           <button type="button" className="uiButton uiButtonSecondary" disabled={busy || page <= 1} onClick={() => setPage(value => value - 1)}>{en ? "Previous" : "Anterior"}</button><span>{page}/{response.pages}</span>
           <button type="button" className="uiButton uiButtonSecondary" disabled={busy || page >= response.pages} onClick={() => setPage(value => value + 1)}>{en ? "Next" : "Próxima"}</button></nav>}

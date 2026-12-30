@@ -1,5 +1,6 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
 import * as matchPresentation from '../../lib/matchPresentation'
+import * as competitionVisualBindings from '../../lib/competitionVisualBindings'
 import * as stadiumMaps from '../../lib/stadiumMaps'
 import * as playerCardEconomics from '../../lib/playerCardEconomics'
 import * as clubHistoricalCompetition from '../../lib/clubHistoricalCompetition'
@@ -41,6 +42,7 @@ import * as homeI18n from '../../lib/i18n/home'
 import * as homeDiscovery from '../../lib/homeDiscovery'
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as nationalityMembership from '../../lib/nationalityMembership'
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
 import * as favoriteListNavigation from "../../lib/favoriteListNavigation"
 import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
@@ -56,6 +58,7 @@ import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
 import * as eaLeagueDirectory from "../../lib/eaLeagueDirectory"
 import * as restOfWorldGame from "../../lib/restOfWorldGame"
 import * as catalogParams from "../../lib/playerCatalogParams"
+import * as playerCollection from "../../lib/playerCollection"
 import * as countries from "../../lib/i18n/countries"
 import * as profileText from "../../lib/i18n/playerProfile"
 import * as playStyleAssets from "../../lib/playStyleAssets"
@@ -183,6 +186,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/nationalitySearch')) return nationalitySearch
     // Legacy fixtures have no entity registry. Dedicated search tests supply
     // real metadata and verify the versioned reader independently.
+    if (name.endsWith('/nationalityMembership') && !Object.hasOwn(allowed,name)) return nationalityMembership
     if (name.endsWith('/searchEntities.server')) return {getSearchEntities:async()=>({clubs:[],leagues:[]})}
     if (name === './GlobalSearchForm' || name === './SmartSearchInput') return loadCatalogModule('app/components/'+name.slice(2)+'.tsx', {
       'next/navigation': {useRouter:()=>({push:()=>{}})},
@@ -276,6 +280,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/clubExperience": clubExperience,
       "lib/i18n/gameConfederations": gameConfederationText,
       "lib/connectedNavigation": connectedNavigation,
+      "lib/nationalityMembership": nationalityMembership,
       "lib/favoritesNavigation": favoritesNavigation,
       "lib/scoutWorkspace": scoutWorkspaceModel,
       "lib/comparisonNavigation": comparisonNavigation,
@@ -327,6 +332,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/economicData/liveFootballNotice": liveFootballNotice,
       "lib/futscoutPotential/catalog": potentialCatalog,
     }
+    if (name.endsWith("/playerCollection")) return playerCollection
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
     if (pureName === "lib/squadBuilder") return squadBuilder
     if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
@@ -359,6 +365,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
     if (component === "StadiumLink") return loadCatalogModule("app/components/StadiumLink.tsx", {})
+    if (component === "CompetitionIdentity") return loadCatalogModule("app/components/CompetitionIdentity.tsx",
+      Object.hasOwn(allowed,'./LeagueLogo')?{'./LeagueLogo':allowed['./LeagueLogo']}:{})
+    if (name.endsWith('/competitionVisualBindings')) return competitionVisualBindings
     if (name.endsWith('/matchPresentation')) return matchPresentation
     if (name.endsWith('/stadiumMaps')) return stadiumMaps
     if (name.endsWith('/clubStandingZones')) return clubStandingZones
@@ -366,6 +375,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (component === 'ClubStars')return loadCatalogModule('app/components/ClubStars.tsx',{})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
     if (component === "CatalogViews") return loadCatalogModule("app/components/CatalogViews.tsx", { react: React })
+    if (component && ['PlayerCollection', 'PlayerPickerResults'].includes(component)) return loadCatalogModule(`app/components/${component}.tsx`, { ...dependencies, 'server-only': {} })
     if (component === "CatalogPlayerList") return loadCatalogModule("app/components/CatalogPlayerList.tsx", { "server-only": {} })
     if (component === "CatalogPlayerCards") {
       const card = Object.keys(dependencies).find(dependency => dependency.endsWith('/PlayerCard'))

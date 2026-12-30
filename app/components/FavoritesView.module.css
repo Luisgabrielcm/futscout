@@ -1,24 +1,24 @@
 .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:4px 0 18px; border-bottom:1px solid var(--border); }
 .selection { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-width:0; flex:1; }
-.selection select { width:auto; max-width:min(100%,320px); min-width:0; min-height:44px; padding:8px 32px 8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--beige-light); font:inherit; text-overflow:ellipsis; }
-.newList, .optionsButton, .menu button { color:var(--beige-light); font:inherit; cursor:pointer; }
+.selection select { width:auto; max-width:min(100%,320px); min-width:0; min-height:44px; padding:8px 32px 8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--ds-text); font:inherit; text-overflow:ellipsis; }
+.newList, .optionsButton, .menu button { font:inherit; cursor:pointer; }
+.newList { color:var(--ds-link); }
+.optionsButton, .menu button { color:var(--ds-text); }
 .newList { border:0; background:transparent; padding:8px 0; min-height:44px; white-space:nowrap; }
-.explore { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--beige-light); font-size:14px; line-height:1.5; white-space:nowrap; text-decoration:none; }
-.explore:hover { color:var(--green); border-color:var(--green); text-decoration:none; }
+.explore { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--ds-link); font-size:14px; line-height:1.5; white-space:nowrap; text-decoration:none; }
 .options { position:relative; flex:0 0 44px; align-self:flex-start; }
 .optionsButton { width:44px; height:44px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:24px; line-height:1; }
 .toolbar button:disabled { opacity:.45; cursor:default; }
-.toolbar button:not(:disabled):hover, .menu button:hover { color:var(--green); }
 .toolbar :is(a,button,select):focus-visible, .editor :is(button,input):focus-visible, .menu button:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
 .menu { position:absolute; right:0; top:50px; width:190px; max-width:calc(100vw - 48px); padding:5px; border:1px solid var(--border); border-radius:8px; background:var(--surface); box-shadow:0 8px 24px #0008; z-index:5; }
 .menu button { display:block; width:100%; min-height:44px; padding:9px; text-align:left; border:0; background:transparent; border-radius:5px; }
 .editor { margin:16px 0; padding:14px; max-width:520px; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; }
 .form { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
-.form input { min-width:0; width:100%; min-height:44px; padding:9px 12px; background:var(--surface); border:1px solid var(--border); border-radius:6px; color:var(--beige-light); font:inherit; }
+.form input { min-width:0; width:100%; min-height:44px; padding:9px 12px; background:var(--surface); border:1px solid var(--border); border-radius:6px; color:var(--ds-text); font:inherit; }
 .formActions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .editor p { margin:0 0 10px; }
-.explanation, .count { color:var(--gray); font-size:13px; line-height:1.6; }
+.explanation, .count { color:var(--ds-muted); font-size:13px; line-height:1.6; }
 .count { margin:18px 0 12px; }
 .empty { padding:24px 0 0; line-height:1.7; }
-.empty p { margin:0 0 6px; color:var(--beige-light); }
+.empty p { margin:0 0 6px; color:var(--ds-text); }
 @media(max-width:480px) { .toolbar { display:grid; grid-template-columns:auto minmax(0,1fr) 44px; gap:8px; } .selection { display:contents; } .selection select { grid-column:1 / -1; max-width:100%; width:100%; } .explore { grid-column:1; justify-self:start; } .newList { grid-column:2; justify-self:start; padding:4px 0; } .options { grid-column:3; grid-row:2; } }

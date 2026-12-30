@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { readFile } from 'node:fs/promises'
+import { publicFixtureCss } from './publicFixtureCss.mjs'
 import { resolve } from 'node:path'
 
 // Compile the real React components into an offline browser fixture. Only Next
@@ -52,7 +52,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })
-  const css = (await readFile(resolve(root, 'app/globals.css'), 'utf8')).replace(/^@(?:import|source)[^;]+;/gm, '')
+  const css = await publicFixtureCss(root,toolingModule)
   return {
     script: result.outputFiles.find(file => file.path.endsWith('.js')).text,
     css: css + '\n' + (result.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '') + '\n.growthFixture{max-width:1180px;margin:auto;padding:24px;min-width:0}.growthFixture nav{display:flex;flex-wrap:wrap;gap:16px}.growthFixture nav a{color:var(--beige-light)}',

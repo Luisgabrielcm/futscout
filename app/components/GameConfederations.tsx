@@ -6,11 +6,13 @@ import { gameConfederationHref, gameNationalTeamHref, type GameNationalTeam } fr
 import CountryFlag from './CountryFlag'
 
 export function GameConfederationBreadcrumb({ locale, confederation, team }: { locale: Locale; confederation?: string; team?: GameNationalTeam }) {
-  return <nav className="entityBreadcrumb" aria-label={text(locale, 'title')}>
+  return <>{confederation && <Link className="uiButton uiButtonSecondary" href={gameConfederationHref(locale)} prefetch={false}>
+    {text(locale, 'back')}
+  </Link>}<nav className="entityBreadcrumb" aria-label={text(locale, 'title')}>
     <Link href={gameConfederationHref(locale)} prefetch={false}>{text(locale, 'title')}</Link>
     {confederation && <><span aria-hidden="true">›</span><Link href={gameConfederationHref(locale, confederation.toLowerCase())} prefetch={false}>{confederation}</Link></>}
     {team && <><span aria-hidden="true">›</span><span aria-current="page">{displayNationality(team.name, locale)}</span></>}
-  </nav>
+  </nav></>
 }
 export function GameNationalTeamCard({ locale, team }: { locale: Locale; team: GameNationalTeam }) {
   return <Link className="directoryCard" href={gameNationalTeamHref(locale, team)} prefetch={false}>

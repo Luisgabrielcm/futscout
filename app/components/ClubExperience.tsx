@@ -7,6 +7,12 @@ import { fc27ClubGameData } from "../../lib/fc27ClubGameData"
 import { formatCompactCurrency } from "../../utils/formatCurrency"
 import type { Player } from "../../types/player"
 import PlayerCard from "./PlayerCard"
+import PlayerCollection from "./PlayerCollection"
+import CatalogViews from "./CatalogViews"
+import PlayerImage from "./PlayerImage"
+import PlayerActions from "./PlayerActions"
+import { playerProfileHref } from "../../lib/connectedNavigation"
+import { displayPosition } from "../../lib/i18n/presentation"
 import type { ReactNode } from "react"
 import { organizeClubPitch, groupClubSquad, uniqueClubRoster, type PitchPlayer } from "../../lib/clubPitchLayout"
 import { OfficialLineupPanel } from "./OfficialLineupPanel"
@@ -31,7 +37,7 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
   const groups = groupClubSquad(unique)
   return <section className="clubAllPlayers" aria-label={clubText(locale, "allPlayers")} data-roster-count={unique.length}>
     <div className="sectionTitleRow"><h2>{clubText(locale, "allPlayers")}</h2><span>{unique.length}</span></div>
-    <div className="squadPositionGroups">{groups.map(group => <section key={group.key} className="squadPositionGroup" aria-label={clubText(locale, group.key)}>
+    <CatalogViews locale={locale} configurableColumns={false} cardsClassName="clubPositionCards" cards={<div className="squadPositionGroups">{groups.map(group => <section key={group.key} className="squadPositionGroup" aria-label={clubText(locale, group.key)}>
       <h3>{clubText(locale, group.key)} <span>{group.players.length}</span></h3>
       <div className="playersGrid">{group.players.map(player => {
         const card = player.card
@@ -45,7 +51,15 @@ export function SquadPositionPanel({ locale, players, selectedIds, official = fa
             marketValue={player.marketValue === null ? null : Number(player.marketValue)} />
         </div>
       })}</div>
-    </section>)}</div>
+    </section>)}</div>} list={<table className="catalogTable"><thead><tr>
+      <th scope="col">{locale === 'pt' ? 'Jogador' : 'Player'}</th><th scope="col">{locale === 'pt' ? 'Posições' : 'Positions'}</th><th scope="col">OVR EA</th><th scope="col">{locale === 'pt' ? 'Ações' : 'Actions'}</th>
+    </tr></thead><tbody>{groups.flatMap(group => group.players).map(player => <tr key={player.id}>
+      <th scope="row"><Link className="catalogRowIdentity" href={playerProfileHref(locale, player.slug, catalog, player.card?.transferContext === 'REAL' ? 'real' : 'ea')} prefetch={false}>
+        <PlayerImage locale={locale} src={player.card?.image ?? player.imageUrl ?? undefined} alt={player.name} width={36} height={36} /><span>{player.name}</span></Link>
+        {selectedIds.has(player.id) && <span className="xiMarker">{official ? (locale === 'pt' ? 'Titular · escalação oficial' : 'Starter · official lineup') : clubText(locale, 'xiMarker')}</span>}</th>
+      <td>{[...new Set([player.position, ...player.secondaryPositions, ...(player.secondaryPosition ? [player.secondaryPosition] : [])])].map(position => <span key={position}>{displayPosition(position, locale)} </span>)}</td>
+      <td>{player.officialOverall}</td><td><PlayerActions locale={locale} slug={player.slug} name={player.name} /></td>
+    </tr>)}</tbody></table>} />
     {!unique.length && <p className="playersEmpty">{clubText(locale, "empty")}</p>}
   </section>
 }
@@ -86,11 +100,16 @@ export function SquadSort({ locale, sort, tab, search, query }: { locale: Locale
   </form>
 }
 
-export function SquadList({ locale, players, catalog }: { locale: Locale; players: Player[]; catalog?: string }) {
+export function SquadCards({ locale, players, catalog }: { locale: Locale; players: Player[]; catalog?: string }) {
   if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
   return <div className="playersGrid">{players.map(player =>
     <PlayerCard key={player.id} {...player} locale={locale} catalogContext={catalog}
       club={player.club?.name ?? null} clubSlug={player.club?.slug}
       clubImageUrl={player.club?.imageUrl} clubAsset={player.club?.asset} />
   )}</div>
+}
+
+export function SquadList({ locale, players, catalog }: { locale: Locale; players: Player[]; catalog?: string }) {
+  if (!players.length) return <p className="playersEmpty">{clubText(locale, "empty")}</p>
+  return <PlayerCollection locale={locale} players={players} catalog={catalog} />
 }

@@ -8,9 +8,10 @@ import {homeText} from '../../lib/i18n/home'
 import {leagueClubsHref} from '../../lib/connectedNavigation'
 import {getHomeDiscovery} from '../../services/homeDiscovery.server'
 import HomeSearch from '../components/HomeSearch'
-import CatalogPlayerCards from '../components/CatalogPlayerCards'
+import PlayerCollection from '../components/PlayerCollection'
 import ClubBadge from '../components/ClubBadge'
 import LeagueLogo from '../components/LeagueLogo'
+import {CompetitionName} from '../components/CompetitionIdentity'
 import HomeRankings from '../components/HomeRankings'
 import styles from '../components/HomeDiscovery.module.css'
 
@@ -39,9 +40,7 @@ async function HomeDiscoveryContent({locale}:{locale:Locale}) {
         <Link href={localizedHref(locale,'/jogadores?membershipContext=GAME')} prefetch={false}>{homeText(locale,'all')}</Link>
       </div>
       {data.featured.length===0&&<p className="playersEmpty">{t(locale,'Nenhum jogador em destaque disponível no momento. Explore o catálogo ou tente novamente mais tarde.')}</p>}
-      <div className={styles.featureGrid}>
-        <CatalogPlayerCards locale={locale} players={data.featured} catalogContext="membershipContext=GAME"/>
-      </div>
+      <PlayerCollection locale={locale} players={data.featured} catalog="membershipContext=GAME" cardsClassName={styles.featureGrid}/>
     </section>
     <div className={`${styles.split} ${styles.brandsSplit}`}>
       <section aria-labelledby="home-clubs-title">
@@ -59,7 +58,7 @@ async function HomeDiscoveryContent({locale}:{locale:Locale}) {
         <div className={styles.leagueGrid}>{data.leagues.map(league=><Link key={league.id} className={styles.brandLink} prefetch={false}
           href={leagueClubsHref(locale,league.slug,'GAME')!}>
           <span className={styles.logoFrame}><LeagueLogo locale={locale} name={league.name} asset={league.asset}/></span>
-          <span>{league.name}</span>
+          <CompetitionName>{league.name}</CompetitionName>
         </Link>)}</div>
       </section>
     </div>

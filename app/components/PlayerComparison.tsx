@@ -1,3 +1,4 @@
+import CompetitionIdentity from './CompetitionIdentity'
 import Link from "next/link"
 import { displayPosition } from "../../lib/i18n/presentation"
 import { profilePositionFamily } from "../../lib/profileRating"
@@ -18,7 +19,6 @@ import CountryFlag from "./CountryFlag"
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
 import ClubBadge from "./ClubBadge"
-import LeagueLogo from "./LeagueLogo"
 import FcIqRoleLinks from "./FcIqRoleLinks"
 import PlayStyleIcon from "./PlayStyleIcon"
 import ComparisonRadar from "./ComparisonRadar"
@@ -79,7 +79,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
           <span className="comparisonClub">{!freeAgents[index] && player.club && <ClubBadge locale={locale} name={player.club} asset={player.clubAsset} src={player.clubImageUrl} size="small" />}{freeAgents[index] ? (language ? "Free agent" : "Agente livre") : player.club ?? "—"}</span>
           <span>{[...new Set([player.position, ...(player.secondaryPositions ?? []), ...(player.secondaryPosition ? [player.secondaryPosition] : [])])].map(position => <span key={position} className="positionText" data-position-family={profilePositionFamily(position)}>{displayPosition(position, locale)} </span>)}{!freeAgents[index] && player.clubShirtNumber !== undefined && (" · #" + player.clubShirtNumber)}</span>
           <CountryFlag locale={locale} country={player.nationality ?? null} game={context === "GAME"} navigation={context} showConfederation />
-          {!freeAgents[index] && player.league && <div className="cardTeamLeague"><LeagueLogo locale={locale} name={player.league} asset={player.leagueAsset} size="small" />{player.league}</div>}
+          {!freeAgents[index] && player.league && <div className="cardTeamLeague"><CompetitionIdentity locale={locale} name={player.league} asset={player.leagueAsset}/></div>}
         </th>)}</tr></thead>
       <tbody>
         {context === "GAME" ? valueRow("age", t(locale,"Idade"), players.map(player => player.age)) : economicRow(t(locale,"Idade"),players.map(player=>player.age))}

@@ -3,6 +3,7 @@ import { visualText } from "../../lib/i18n/visualRevision"
 import { displayCareerDate } from "../../lib/playerCareerPresentation"
 import { historyText, displayCareerCount } from "../../lib/i18n/playerHistory"
 import type { PlayerHistoryData } from "../../types/playerHistory"
+import { CompetitionName } from "./CompetitionIdentity"
 
 export default function PlayerHistory({ locale, data }: { locale: Locale; data?: PlayerHistoryData | null }) {
   const verified = data?.source.trim() ? data : null
@@ -17,7 +18,7 @@ export default function PlayerHistory({ locale, data }: { locale: Locale; data?:
     <section className="profileSection" aria-labelledby="career-seasons-title">
       <h2 id="career-seasons-title">{historyText(locale, "seasons")}</h2>
       {verified?.seasons?.length ? <ul className="careerRows">{verified.seasons.map((row, index) => <li key={index}>
-        <h3>{row.season}</h3><p>{row.club ?? "—"} · {row.competition ?? "—"}</p>
+        <h3>{row.season}</h3><p>{row.club ?? "—"} · <CompetitionName>{row.competition ?? "—"}</CompetitionName></p>
         <dl className="careerMetricGrid">{(["appearances", "minutes", "goals", "assists"] as const).map(key =>
           <div key={key}><dt>{historyText(locale, key)}</dt><dd>{displayCareerCount(row[key])}</dd></div>)}</dl>
       </li>)}</ul> : <p className="careerEmpty">{historyText(locale, "seasonsMissing")}</p>}
@@ -41,7 +42,7 @@ export default function PlayerHistory({ locale, data }: { locale: Locale; data?:
     <section className="profileSection" aria-labelledby="career-trophies-title">
       <h2 id="career-trophies-title">{historyText(locale, "trophies")}</h2>
       {verified?.trophies?.length ? <ul className="careerRows">{verified.trophies.map((row, index) => <li key={index}>
-        <h3>{row.competition}</h3><p>{row.season} · {row.team ?? "—"}</p>
+        <h3><CompetitionName>{row.competition}</CompetitionName></h3><p>{row.season} · {row.team ?? "—"}</p>
       </li>)}</ul> : <p className="careerEmpty">{historyText(locale, "trophiesMissing")}</p>}
     </section>
     <section className="profileSection" aria-labelledby="career-international-title">

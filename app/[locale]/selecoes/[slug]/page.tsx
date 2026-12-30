@@ -15,10 +15,11 @@ import { getGameNationalRoster, getRealNationalRoster } from "../../../../servic
 import CountryFlag from "../../../components/CountryFlag"
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<CatalogSearchParams & { squad?: string | string[] }> }
-export async function generateMetadata({ params }: Pick<Props, "params">) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const { locale: value, slug } = await params
   const locale = requireLocale(value)
-  const country = await getCountry(slug)
+  const context = (await searchParams).membershipContext === "REAL" ? "REAL" : "GAME"
+  const country = await getCountry(slug, context)
   return localizedMetadata(locale, `/selecoes/${encodeURIComponent(slug)}`, country ? countryName(country.name, locale) : clubText(locale, "missing"), !country)
 }
 export default async function CountryPage({ params, searchParams }: Props) {
@@ -30,7 +31,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
   const squad = typeof requestedSquad === "string" ? requestedSquad : undefined
   if (squad && (context === "REAL" ? squad !== "real" : !/^\d{1,12}$/.test(squad))) notFound()
   const nationalRoster = squad ? await (context === "REAL" ? getRealNationalRoster(slug) : getGameNationalRoster(squad, slug)) : null
-  const country = !squad ? await getCountry(slug) : null
+  const country = !squad ? await getCountry(slug, context) : null
   const name = nationalRoster?.name ?? country?.name
   if (!name) notFound()
   const filters = { ...parsed, sort: SQUAD_SORTS.find(value => value === parsed.sort) ?? "overall-desc" as const,
@@ -45,8 +46,8 @@ export default async function CountryPage({ params, searchParams }: Props) {
       {!squad && <p>{clubText(locale, "registeredFrom").replace("{country}", countryName(name, locale))}</p>}
       {footballConfederation(name) && <span className="sectionEyebrow">{footballConfederation(name)}</span>}
       <span className="countryTotal"><strong>{roster.total}</strong> {clubText(locale, "registered")}</span></div>
-    </header>{!squad && <p className="countryDisclaimer">{clubText(locale, "notCallup")} {clubText(locale, "nationalityCoverage")}</p>}
-    <SquadSort locale={locale} {...filters} query={new URLSearchParams(countryCatalogQuery(context, squad))} /><SquadList locale={locale} players={roster.players} catalog={countryCatalogQuery(context, squad, { ...filters, nationalTeam: context === "GAME" ? squad : undefined })} />
+    </header>
+    <SquadSort locale={locale} {...filters} query={(() => { const query = new URLSearchParams(countryCatalogQuery(context, squad, filters)); for (const key of ['search', 'sort', 'page']) query.delete(key); return query })()} /><SquadList locale={locale} players={roster.players} catalog={countryCatalogQuery(context, squad, { ...filters, nationalTeam: context === "GAME" ? squad : undefined })} />
     <DirectoryPagination locale={locale} {...roster} label={clubText(locale, "registered")} href={page => `${path}?${countryCatalogQuery(context, squad, { ...filters, page })}`} />
   </main>
 }

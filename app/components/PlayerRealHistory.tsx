@@ -2,6 +2,7 @@ import { realSeasonLabel } from "../../lib/realCompetitionSeason"
 import type { Locale } from "../../lib/i18n"
 import type { PlayerHistoryData } from "../../types/playerHistory"
 import { displayCareerDate } from "../../lib/playerCareerPresentation"
+import { CompetitionName } from "./CompetitionIdentity"
 /** Receives only a provenance-validated projection. No legacy/raw observations. */
 export default function PlayerRealHistory({locale,section,data,collapseEmpty=false}:{locale:Locale;section:'summary'|'trophies'|'transfers';data?:PlayerHistoryData|null;collapseEmpty?:boolean}) {
   const pt=locale==='pt',verified=data?.source.trim()?data:null
@@ -16,6 +17,6 @@ export default function PlayerRealHistory({locale,section,data,collapseEmpty=fal
   return <section className="profileSection realHistorySection" aria-labelledby={'real-'+section+'-title'}>
     <h2 id={'real-'+section+'-title'}>{title}</h2>
     <div className="realTableScroll" role="region" aria-label={title} tabIndex={0}><table className="realDataTable"><thead><tr>{labels.map(l=><th scope="col" key={l}>{l}</th>)}</tr></thead>
-    <tbody>{section==='summary'?<tr>{(['appearances','goals','assists','trophies','clubs'] as const).map(k=><td key={k}>{count(verified?.summary?.[k])}</td>)}</tr>:section==='trophies'?verified?.trophies?.length?verified.trophies.map((r,i)=><tr key={i}><th scope="row">{r.competition}</th><td>{r.team??'—'}</td><td data-source-season={r.season}>{realSeasonLabel(r.season,r.apiLeagueId)}</td></tr>):<tr><td colSpan={3}>{pt?'Nenhuma conquista comprovada disponível.':'No verified honours available.'}</td></tr>:transfers.length?transfers.map((r,i)=><tr key={i}><td>{displayCareerDate(r.date,locale)}</td><td>{r.from??'—'}</td><td>{r.to??'—'}</td><td>{r.typeRaw??'—'}</td></tr>):<tr><td colSpan={4}>{pt?'Nenhuma transferência comprovada disponível.':'No verified transfers available.'}</td></tr>}</tbody></table></div>
+    <tbody>{section==='summary'?<tr>{(['appearances','goals','assists','trophies','clubs'] as const).map(k=><td key={k}>{count(verified?.summary?.[k])}</td>)}</tr>:section==='trophies'?verified?.trophies?.length?verified.trophies.map((r,i)=><tr key={i}><th scope="row"><CompetitionName>{r.competition}</CompetitionName></th><td>{r.team??'—'}</td><td data-source-season={r.season}>{realSeasonLabel(r.season,r.apiLeagueId)}</td></tr>):<tr><td colSpan={3}>{pt?'Nenhuma conquista comprovada disponível.':'No verified honours available.'}</td></tr>:transfers.length?transfers.map((r,i)=><tr key={i}><td>{displayCareerDate(r.date,locale)}</td><td>{r.from??'—'}</td><td>{r.to??'—'}</td><td>{r.typeRaw??'—'}</td></tr>):<tr><td colSpan={4}>{pt?'Nenhuma transferência comprovada disponível.':'No verified transfers available.'}</td></tr>}</tbody></table></div>
   </section>
 }

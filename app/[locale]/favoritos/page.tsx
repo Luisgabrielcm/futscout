@@ -4,7 +4,7 @@ import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { DirectoryNav } from "../../components/DirectoryCatalog"
 import FavoritesView from "../../components/FavoritesView"
-import PlayerCard from "../../components/PlayerCard"
+import PlayerCollection from "../../components/PlayerCollection"
 import { getContextualSelectedPlayers } from "../../../services/playerSelectionService"
 import { gameFavoritesCatalog, gameFavoritesHref } from "../../../lib/favoritesNavigation"
 import { favoriteListIntent, withFavoriteList } from "../../../lib/favoriteListNavigation"
@@ -30,7 +30,7 @@ export default async function FavoritesPage({ searchParams, params: routeParams 
     </header>
     <FavoritesView locale={locale} requested={slugs} availableSlugs={players.map(player => player.slug)}
       context={context} listId={listId} catalog={catalog}>
-      {players.map(player => <PlayerCard locale={locale} key={player.id} {...player} catalogContext={withFavoriteList(catalog, listId)} transferContext={context} />)}
+      <PlayerCollection locale={locale} players={players} catalog={withFavoriteList(catalog, listId)} />
     </FavoritesView>
   </main>
 }

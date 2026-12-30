@@ -1,3 +1,4 @@
+import CompetitionIdentity from './CompetitionIdentity'
 import { t, type Locale } from "../../lib/i18n"
 import { parsePlayerCatalogParams } from "../../lib/playerCatalogParams"
 import { displayPosition } from "../../lib/i18n/presentation"
@@ -16,7 +17,6 @@ import Link from "next/link"
 import PlayerImage from "./PlayerImage"
 import PlayerActions from "./PlayerActions"
 import ClubBadge from "./ClubBadge"
-import LeagueLogo from "./LeagueLogo"
 import EaAvailability from './EaAvailability'
 import type { AssetReference } from "../../lib/assetPipeline"
 
@@ -130,7 +130,7 @@ export default function PlayerCard({ locale = "pt",
   const clubPath = !zeroGameEconomics && club ? entityHref(locale, "clubes", clubSlug) : null
   const clubHref = clubPath ? `${clubPath}?${new URLSearchParams({ tab: "squad", ...context })}` : null
   const leagueHref = !zeroGameEconomics && league ? leagueClubsHref(locale, leagueSlug, transferContext) : null
-  const leagueIdentity = league && <><LeagueLogo locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl} size="small" />{league}</>
+  const leagueIdentity = league && <CompetitionIdentity locale={locale} name={league} asset={leagueAsset} logoUrl={leagueLogoUrl}/>
   const clubIdentity = <>
     {!zeroGameEconomics && club && <ClubBadge locale={locale} asset={clubAsset} src={clubAsset ? null : clubImageUrl} name={club} size="small" className="cardClubBadge" />}
     <span>{playerClub}{!zeroGameEconomics && clubShirtNumber !== undefined && <> · #{clubShirtNumber}</>}</span>

@@ -1,5 +1,5 @@
 import {createRequire} from 'node:module'
-import {readFile} from 'node:fs/promises'
+import {publicFixtureCss} from './publicFixtureCss.mjs'
 import {resolve} from 'node:path'
 export async function buildSearchFixture(toolingModule){
  const tooling=createRequire(toolingModule),{build}=tooling('esbuild'),root=resolve(import.meta.dirname,'..')
@@ -13,6 +13,6 @@ export async function buildSearchFixture(toolingModule){
  builder.onResolve({filter:/^next\/(link|image|navigation)$/},args=>({path:args.path,namespace:'framework'}))
  builder.onLoad({filter:/.*/,namespace:'framework'},args=>({contents:modules[args.path],loader:'jsx',resolveDir:root}))
  }}],stdin:{resolveDir:root,loader:'tsx',contents:`import React from 'react';import{createRoot}from'react-dom/client';import HomeSearch from './app/components/HomeSearch';const locale=location.pathname.startsWith('/en')?'en':'pt';createRoot(document.getElementById('fixture')).render(<main className="homePage"><HomeSearch locale={locale}/></main>);`}})
- const css=(await readFile(resolve(root,'app/globals.css'),'utf8')).replace(/^@(?:import|source)[^;]+;/gm,'')
+ const css=await publicFixtureCss(root,toolingModule)
  return{script:result.outputFiles.find(file=>file.path.endsWith('.js')).text,css:css+'\n'+(result.outputFiles.find(file=>file.path.endsWith('.css'))?.text??'')+'\nmain{padding:24px;max-width:1100px;margin:auto;min-width:0}',html:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="fixture"></div><script src="/fixture.js"></script></body></html>'}
 }
