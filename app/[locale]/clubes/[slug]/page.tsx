@@ -23,7 +23,7 @@ import {ClubTrophies} from '../../../components/ClubTrophies'
 import {selectedEaCatalog} from '../../../../lib/selectedEaCatalog.server'
 import {nativeClubRosterRoles} from '../../../../lib/squadNativeLineup'
 import ClubSquad from '../../../components/ClubSquad'
-import {ClubInformation, ClubOverviewSummaries, ClubHistory, ClubReferences} from '../../../components/ClubOverviewPanels'
+import {ClubInformation, ClubOverviewSummaries, ClubHistory} from '../../../components/ClubOverviewPanels'
 import overviewStyles from '../../../components/ClubOverviewPage.module.css'
 import styles from '../../../components/ClubDirectory.module.css'
 
@@ -59,7 +59,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const native = nativeClubRosterRoles(nativeRoster,context !== 'REAL' ? selectedEaCatalog() : null)
   const roles = context === 'REAL' ? {starters:officialLineup?.startXI.flatMap(row=>row.catalog?[row.catalog.id]:[])??[],substitutes:officialLineup?.substitutes?.flatMap(row=>row.catalog?[row.catalog.id]:[])??[]} : native
   const real = (tab === "overview" || tab === "standings" || tab === "fixtures") ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId, context) : {primary:null,competitions:[]}
-  const trophies=['overview','trophies','history','references'].includes(tab)?await getClubTrophies(club.id):null
+  const trophies=['overview','trophies','history'].includes(tab)?await getClubTrophies(club.id):null
   const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
   // Real competition summaries must not replace the Game league in the club identity.
   const competition=context==='REAL'||tab==='standings'||tab==='fixtures'?real.primary:null
@@ -91,14 +91,12 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <h2 id="roster-title">{t(locale, "Elenco")}</h2>
       <p>{roster.total} {t(locale, "jogadores cadastrados")}</p>
       <SquadSort locale={locale} tab="squad" {...filters} query={context ? new URLSearchParams(playerCatalogQuery({ membershipContext: context, economicContext: context })) : undefined} />
-      <p>{context==='REAL' ? (locale==='pt'?'Grupos da última escalação oficial disponível. Demais jogadores não são presumidos reservas.':'Groups from the latest available official lineup. Other players are not assumed to be substitutes.') : (locale==='pt'?'Grupos conforme os vínculos confirmados do jogo. Demais jogadores permanecem separados.':'Groups follow confirmed game lineup links. Remaining players stay separate.')}</p>
       <ClubSquad locale={locale} players={roster.players} roles={roles} applied={filters} path={path} catalog={playerCatalogQuery({ ...filters, currentClub: club.id })} />
       <DirectoryPagination locale={locale} {...roster} label={t(locale, "Paginação do elenco")} href={(page) => `${path}?tab=squad&${playerCatalogQuery({ ...filters, page })}`} />
     </section>}
     {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition} context={context}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab==='trophies'&&trophies&&<ClubTrophies locale={locale} records={trophies.records}/>}
-    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]}/><Link href={tabHref('references')}>{clubText(locale,'references')} ↗</Link></section>}
-    {tab==='references' && <section className="directorySection"><h2>{clubText(locale,'references')}</h2><ClubReferences locale={locale} records={trophies?.records??[]}/></section>}
+    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]}/></section>}
   </main>
 }
