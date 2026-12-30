@@ -21,6 +21,7 @@ export async function buildInteractionFixture(toolingModule){
  import FcIqRoleLinks from'./app/components/FcIqRoleLinks';import PlayerPlayStyles from'./app/components/PlayerPlayStyles';import CountryFlag from'./app/components/CountryFlag';
  import{scoutWorkspace}from'./app/components/useScoutWorkspace';import{styles as playStyles}from'./lib/playStyleAssets';
  import{FC_IQ_CODES}from'./lib/fcIq';
+ import PlayerAttributes from'./app/components/PlayerAttributes';import PlayerGoalkeeperAttributes from'./app/components/PlayerGoalkeeperAttributes';import PlayerFcIq from'./app/components/PlayerFcIq';import ComparisonRadar from'./app/components/ComparisonRadar';import TacticalPitch from'./app/components/TacticalPitch';import competitionStyles from'./app/components/ClubRealCompetition.module.css';import'./app/components/squads.css';
  const context=new URLSearchParams(location.search).get('membershipContext')==='REAL'?'REAL':'GAME';
  const [roleCode,role]=Object.entries(FC_IQ_CODES).find(([,value])=>value.position==='LD'&&value.familiarity==='++');
  function Fixture(){const path=usePathname(),locale=path.startsWith('/en')?'en':'pt',[count,setCount]=useState(0);
@@ -34,6 +35,16 @@ export async function buildInteractionFixture(toolingModule){
  <section id="static-probe"><div className="overviewCard">Static overview</div><div className="attributeItem">Static attribute</div><div className="playerHeaderStat">Static metric</div><CountryFlag country="France" locale={locale}/></section>
  <div id="roles-probe" data-role-code={roleCode}><FcIqRoleLinks locale={locale} context={context} role={{...role,code:Number(roleCode)}}/></div>
  <PlayerPlayStyles locale={locale} player={{...player,playStyles:[{id:playStyles[0].key,level:'plus'}]}}/>
+ <section id="sports-fixture" className="gameProfile">
+ <PlayerAttributes locale={locale} attributes={{pace:{overall:90,acceleration:80,sprintSpeed:60},shooting:{overall:70,finishing:50}}}/>
+ <PlayerGoalkeeperAttributes locale={locale} attributes={{diving:90,handling:80,kicking:70,positioning:60,reflexes:50}}/>
+ <PlayerFcIq locale={locale} context={context} roles={[{...role,code:Number(roleCode)}]}/>
+ <ComparisonRadar locale={locale} labels={['PAC','SHO','PAS','DRI','DEF','PHY']} series={[{name:'A',values:[90,80,70,60,50,40],color:'var(--green)'},{name:'B',values:[80,70,60,50,40,30],color:'var(--beige-light)'}]}/>
+ {['attack','midfield','defense','goalkeeper'].map(family=><span key={family} className="playerPosition" data-position-family={family}>{family}</span>)}
+ <div className={competitionStyles.scroll}><table className={competitionStyles.table}><tbody>{['champions','europa','conference','relegation','promotion','promotion-playoff','relegation-playoff','libertadores','sudamericana','continental'].map(zone=><tr data-zone={zone} key={zone}><td className={competitionStyles.rank}>{zone}</td></tr>)}</tbody></table></div>
+ <div className="realTableScroll"><table className="realDataTable"><tbody><tr><td className="comparisonHigher">90<span className="comparisonStatBar"/></td><td className="realTackles">8</td></tr></tbody></table></div>
+ <TacticalPitch label="Tactical fixture" rows={[[{id:'rb',position:'LD'}],[{id:'gk',position:'GOL'}]]} renderSlot={slot=><button className="squadSlotButton"><span className="squadPosition" data-position-family={slot.position==='GOL'?'goalkeeper':'defense'}>{slot.position}</span></button>}/>
+ </section>
  <HomeRankings locale={locale} players={{overall:[ranking],potential:[ranking],market:[ranking]}}/>
  </main></div>}
  createRoot(document.getElementById('fixture')).render(<Fixture/>);

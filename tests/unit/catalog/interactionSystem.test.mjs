@@ -25,14 +25,16 @@ test('browser fixtures include the real global interaction layer before componen
 test('central states never change geometry, create click-through or depend on JS',async()=>{
  const source=await fs.readFile(path.join(root,'app/interactions.css'),'utf8'),css=postcss.parse(source),hovers=[]
  css.walkDecls(declaration=>{
-  assert(!['width','height','padding','margin','position','z-index','transform','pointer-events'].includes(declaration.prop),'Unsafe interaction declaration: '+declaration.prop)
+  const stackBoundary=declaration.parent.selector?.startsWith('body [data-profile-card] :where(.playerActions,.cardPositions)')
+  assert(!['width','height','padding','margin','transform','pointer-events'].includes(declaration.prop),'Unsafe interaction declaration: '+declaration.prop)
+  if(['position','z-index'].includes(declaration.prop))assert(stackBoundary&&['auto','2','relative'].includes(declaration.value),'Only card action boundaries may define stacking')
  })
- css.walkRules(rule=>{if(rule.selector==='&:hover'){
+ css.walkRules(rule=>{if(rule.selector.includes(':hover')&&rule.nodes.some(node=>node.type==='decl'&&((node.prop==='translate'&&node.value!=='none')||(node.prop==='filter'&&node.value!=='none')))){
   hovers.push(rule)
   let node=rule.parent,guarded=false
   while(node){if(node.type==='atrule'&&node.name==='media'&&node.params.includes('hover: hover')&&node.params.includes('pointer: fine'))guarded=true;node=node.parent}
   assert(guarded,'Hover must be restricted to a precise pointer')
  }})
- assert.equal(hovers.length,2)
+ assert.equal(hovers.length,3)
  assert.match(source,/:focus-visible/);assert.match(source,/prefers-reduced-motion/);assert.match(source,/forced-colors/)
 })
