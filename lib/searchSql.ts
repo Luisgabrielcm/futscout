@@ -13,7 +13,7 @@ export function searchRankSql(expression:Prisma.Sql,query:string){
  const words=searchTokens(query),value=normalizeSearch(query),field=foldSearchSql(expression)
  if(!words.length)return Prisma.sql`0`
  return Prisma.sql`CASE WHEN trim(${field})=${value} THEN 4
- WHEN trim(${field}) LIKE ${value+'%'} THEN 3
- WHEN ${Prisma.join(words.map(word=>Prisma.sql`(' '||${field}||' ') LIKE ${'% '+word+' %'}`),' AND ')} THEN 2
+ WHEN ${Prisma.join(words.map(word=>Prisma.sql`(' '||${field}||' ') LIKE ${'% '+word+' %'}`),' AND ')} THEN 3
+ WHEN trim(${field}) LIKE ${value+'%'} THEN 2
  WHEN ${searchNameSql(expression,query)} THEN 1 ELSE 0 END`
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {globalSearchTarget,planGlobalSearch,resolvePlayerSearch,matchesPlayerSearch,searchEntityMatches,resolveEntityMatches} from '../../../lib/globalSearch'
+import {globalSearchTarget,planGlobalSearch,resolvePlayerSearch,matchesPlayerSearch,searchEntityMatches,resolveEntityMatches,searchRelevance} from '../../../lib/globalSearch'
 import {nationalitySearchEntries,nationalitySearchAliases,nationalityFilterAliases} from '../../../lib/nationalitySearch'
 import labels from '../../../lib/fc27NationalityLabels.json'
 import {parsePlayerCatalogParams,playerCatalogQuery} from '../../../lib/playerCatalogParams'
@@ -35,6 +35,12 @@ test('position abbreviations do not consume parts of a player full name',()=>{
  assert.equal(planGlobalSearch('SA').filters.position,'SA')
  assert.equal(planGlobalSearch('ST French').filters.position,'ATA')
  assert.equal(planGlobalSearch('GK alemães').filters.position,'GOL')
+})
+test('a complete surname outranks mere name prefixes',()=>{
+ assert.ok(searchRelevance('Heung Min Son','Son')>searchRelevance('Sonny Smith','Son'))
+ assert.ok(searchRelevance('José Sá','Sa')>searchRelevance('Saka','Sa'))
+ assert.ok(searchRelevance('Kylian Mbappé','Mbappe')>searchRelevance('Mbappenio','Mbappe'))
+ assert.ok(searchRelevance('José Sá','José Sá')>searchRelevance('José Sá Junior','José Sá'))
 })
 test('all native countries have a read-only lexical entry; synthetic countries do not',()=>{
  const expected=Object.values(labels).filter(value=>!excluded.has(value))

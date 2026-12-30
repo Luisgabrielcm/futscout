@@ -8,7 +8,8 @@ export function searchRelevance(label:string,query:string):number {
   const name=normalizeSearch(label),q=normalizeSearch(query)
   if(!q)return 0
   if(name===q)return 4
-  if(name.startsWith(q))return 3
   const words=searchTokens(label),tokens=searchTokens(query)
-  return tokens.every(token=>words.some(word=>word===token))?2:tokens.every(token=>words.some(word=>word.startsWith(token)))?1:0
+  if(tokens.every(token=>words.includes(token)))return 3
+  if(name.startsWith(q))return 2
+  return tokens.every(token=>words.some(word=>word.startsWith(token)))?1:0
 }
