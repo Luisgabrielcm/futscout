@@ -1,5 +1,6 @@
 import type { Locale } from './config'
 const messages = {
+  back: ['Voltar para Confederações', 'Back to Confederations'],
   title: ['Confederações', 'Confederations'], teams: ['Seleções no Game', 'In-game national teams'], team: ['Seleção no Game', 'In-game national team'],
   callup: ['Convocação Game', 'Game call-up'], allCountries: ['Todos os jogadores deste país', 'All players from this country'],
   countries: ['Países / nacionalidades — todos os jogadores', 'Countries / nationalities — all players'],
