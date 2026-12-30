@@ -11,9 +11,9 @@ test('the identity palette cannot recolor sporting data or functional state defi
  for(const expected of baseline.protectedDeclarations)for(const selector of postcss.list.comma(expected.selector).filter(s=>protectedColorFile.test(expected.file)||protectedColorSelector.test(s)||protectedSemanticAlias.test(s)||expected.property.startsWith('--zone'))){
   // A section title called Positions is presentation; the position badges are protected.
   const value=selector==='.playerPositionsHeader h2'&&expected.property==='color'?'var(--ds-section)':expected.value,key=JSON.stringify([expected.file,normalize(selector),expected.property])
-  if(!expectedGroups.has(key))expectedGroups.set(key,[]);expectedGroups.get(key).push(value)
+  if(!expectedGroups.has(key))expectedGroups.set(key,[]);expectedGroups.get(key).push(value.replace(/\r\n/g,'\n'))
  }
- for(const actual of current.colors)for(const selector of postcss.list.comma(actual.selector)){const key=JSON.stringify([actual.file,normalize(selector),actual.property]);if(!expectedGroups.has(key))continue;if(!actualGroups.has(key))actualGroups.set(key,[]);actualGroups.get(key).push(actual.value)}
+ for(const actual of current.colors)for(const selector of postcss.list.comma(actual.selector)){const key=JSON.stringify([actual.file,normalize(selector),actual.property]);if(!expectedGroups.has(key))continue;if(!actualGroups.has(key))actualGroups.set(key,[]);actualGroups.get(key).push(actual.value.replace(/\r\n/g,'\n'))}
  for(const[key,values]of expectedGroups)assert.deepEqual(actualGroups.get(key),values,'Protected cascade/occurrence changed: '+key)
  for(const[key,value]of Object.entries(baseline.legacyTokens))assert.equal(current.tokens[key],value,'Legacy sporting token changed: '+key)
 })

@@ -35,12 +35,13 @@ test("Home waits for a request before any catalog read", async () => {
   const events: string[] = []
   let linkedCards=0
   const {default:CatalogPlayerCards}=loadCatalogModule<typeof import('../../../app/components/CatalogPlayerCards')>('app/components/CatalogPlayerCards.tsx',{'server-only':{},'./PlayerCard':()=>null})
+  const {default:PlayerCollection}=loadCatalogModule<typeof import('../../../app/components/PlayerCollection')>('app/components/PlayerCollection.tsx',{'server-only':{},'./CatalogPlayerCards':CatalogPlayerCards,'./CatalogPlayerList':()=>null,'./CatalogViews':()=>null})
   const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => { events.push("request") } },
     "next/link": ({ children }: { children: ReactNode }) => createElement("span", null, children),
     react:{Suspense},'../../lib/i18n/home':homeI18n,
     "../../services/homeDiscovery.server": { getHomeDiscovery: async () => { events.push("database"); return {featured:[{id:'native-player',slug:'native-player',name:'Native Player',club:{name:'Native Club',slug:'native-club'}}],rankings:{overall:[],potential:[],market:[]},clubs:[],leagues:[],challenges:[]} } },
-    "../components/HomeSearch": () => null, "../components/CatalogPlayerCards": CatalogPlayerCards,
+    "../components/HomeSearch": () => null, "../components/PlayerCollection": PlayerCollection,
     '../components/ClubBadge':()=>null,'../components/LeagueLogo':()=>null,'../components/HomeRankings':()=>null,
     '../components/HomeDiscovery.module.css':{},
   })
@@ -50,12 +51,13 @@ test("Home waits for a request before any catalog read", async () => {
   assert.deepEqual(events, ["request"])
   const visit = async (node: ReactNode): Promise<void> => {
     if (!node || typeof node !== "object" || !("type" in node)) return
-    const element = node as React.ReactElement<{ children?: ReactNode; catalogContext?:string;clubSlug?:string }>
-    if (typeof element.type === "function" && ['HomeDiscoveryContent','CatalogPlayerCards'].includes(element.type.name)) {
+    const element = node as React.ReactElement<{ children?: ReactNode; cards?:ReactNode; catalogContext?:string;clubSlug?:string }>
+    if (typeof element.type === "function" && ['HomeDiscoveryContent','PlayerCollection','CatalogPlayerCards'].includes(element.type.name)) {
       await visit(await (element.type as (props: unknown) => Promise<ReactNode>)(element.props))
       return
     }
     if(element.props.catalogContext){assert.equal(element.props.clubSlug,'native-club');assert.equal(element.props.catalogContext,'membershipContext=GAME');linkedCards++}
+    if(element.props.cards)await visit(element.props.cards)
     for (const child of [element.props.children].flat(Infinity) as ReactNode[]) await visit(child)
   }
   await visit(home)

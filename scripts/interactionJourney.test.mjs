@@ -91,9 +91,15 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   assert.equal(new URL(page.url()).pathname.endsWith('/vida-real'),membership==='REAL')
   // The empty space between independent actions must still open the profile.
   const buttons=card.locator('.playerActionButtons > button'),one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
-  assert.ok(one&&two&&two.x>one.x+one.width)
+  assert.ok(one&&two)
+  // At 320px the original flex-wrap can place Portuguese actions on separate
+  // rows depending on the OS font. Test the real gap without forcing a layout.
+  const stacked=two.y>=one.y+one.height,gap=stacked
+   ? {x:(Math.max(one.x,two.x)+Math.min(one.x+one.width,two.x+two.width))/2,y:(one.y+one.height+two.y)/2}
+   : {x:(one.x+one.width+two.x)/2,y:one.y+one.height/2}
+  assert(stacked?two.y>one.y+one.height:two.x>one.x+one.width,'Actions must have a genuine empty gap')
   await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
-  await page.mouse.click((one.x+one.width+two.x)/2,one.y+one.height/2)
+  await page.mouse.click(gap.x,gap.y)
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'Action wrapper gaps must not intercept the profile')
   await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
   await card.scrollIntoViewIfNeeded();const borderBox=await card.boundingBox();assert.ok(borderBox);await page.mouse.click(borderBox.x+borderBox.width/2,borderBox.y+borderBox.height-.5)
