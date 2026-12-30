@@ -20,6 +20,13 @@
 .pitch.pitch :global(.squadPortrait),.pitch.pitch :global(.squadEmptySlot) { width:44px; max-width:100%; height:44px; }
 
 .pitch.pitch :global(.pitchOverall small) { font-size:10px; }
+@container(min-width:480px) {
+  .pitch.pitch :global(.clubPitchPlayer) { grid-template-columns:minmax(0,1fr) auto; column-gap:4px; }
+  .pitch.pitch :global(.clubPitchPlayer>.pitchPortrait) { grid-column:1; grid-row:1; max-width:100%; }
+  .pitch.pitch :global(.clubPitchPlayer>strong) { grid-column:1/-1; grid-row:2; }
+  .pitch.pitch :global(.tacticalIndicators) { grid-column:2; grid-row:1; flex-direction:column; }
+  .pitch.pitch :global(.clubPitchPlayer>small) { grid-column:1/-1; }
+}
 @container(max-width:420px) {
   .pitch :global(.clubPitchPlayer) { padding:4px 1px; }
   .pitch :global(.tacticalIndicators) { gap:2px; }
