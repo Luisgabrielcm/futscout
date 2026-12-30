@@ -5,9 +5,9 @@ import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { playerCatalogContext, playerCatalogReturnHref } from "../../../lib/connectedNavigation"
 import { ALTERNATIVE_MODES, compareHref, replaceComparisonPlayer } from "../../../lib/comparisonNavigation"
-import { displayPosition } from "../../../lib/i18n/presentation"
+import PlayerPickerResults from "../../components/PlayerPickerResults"
 import { DirectoryNav } from "../../components/DirectoryCatalog"
-import PlayerCard from "../../components/PlayerCard"
+import PlayerCollection from "../../components/PlayerCollection"
 import PlayerComparison from "../../components/PlayerComparison"
 import ComparisonSelection from "../../components/ComparisonSelection"
 import PlayerAlternatives from "../../components/PlayerAlternatives"
@@ -80,17 +80,12 @@ export default async function ComparePage({ searchParams, params: routeParams }:
       </label>}
       <button type="submit" className="uiButton uiButtonPrimary">{t(locale, "Buscar")}</button>
     </form>
-    {results && <ul className="comparisonPickerResults" aria-label={en ? "Search results" : "Resultados da busca"}>
-      {results.players.filter(player => !slugs.includes(player.slug)).map(player => <li key={player.id}>
-        <Link prefetch={false} href={compareHref(locale, replaceComparisonPlayer(slugs, selectedSlot, player.slug), state)}>
-          <strong>{player.name}</strong> <span>{displayPosition(player.position, locale)} {context === "GAME" ? " · "+player.baseOverall : ""}{player.club ? " · " + player.club.name : ""}</span>
-        </Link>
-      </li>)}
-      {results.players.every(player => slugs.includes(player.slug)) && <li>{t(locale,"Nenhum jogador encontrado")}</li>}
-    </ul>}
+    {results && <PlayerPickerResults locale={locale} context={context}
+      players={results.players.filter(player => !slugs.includes(player.slug))}
+      href={player => compareHref(locale, replaceComparisonPlayer(slugs, selectedSlot, player.slug), state)} />}
     {missing.length > 0 && <p className="playersEmpty" role="status">{t(locale, "Jogador não encontrado:")} {missing.join(", ")}.</p>}
     {players.length === 2 ? <PlayerComparison locale={locale} players={[players[0], players[1]]} context={context} catalog={catalog} />
-      : players.length === 1 ? <div className="comparisonSingle"><PlayerCard locale={locale} {...players[0]} catalogContext={catalog} /></div> : null}
+      : players.length === 1 ? <div className="comparisonSingle"><PlayerCollection locale={locale} players={players} catalog={catalog} /></div> : null}
     {reference && <Suspense fallback={null}>
       <PlayerAlternatives reference={reference} locale={locale} context={context} catalog={catalog}
         statistics={statistics} mode={mode} selection={slugs} slot={players.length === 2 ? slot : 0} query={query} />
