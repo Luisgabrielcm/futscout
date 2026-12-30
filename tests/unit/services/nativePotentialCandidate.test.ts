@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import { Prisma } from "../../../app/generated/prisma/client"
 import * as searchSql from '../../../lib/searchSql'
+import * as nationalityMembership from '../../../lib/nationalityMembership'
 
 const entries = [{ eaId: "native90", potential: 90 }, { eaId: "native75", potential: 75 }]
 const native = {
@@ -16,15 +17,16 @@ const native = {
     (min === undefined || v.potential >= min) && (max === undefined || v.potential <= max)).map(v => v.eaId),
   nativePotentialJson: () => JSON.stringify(entries),
 }
-function load<T>(file: string): T {
+function load<T>(file: string, selection: unknown = null): T {
   const output = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText
   const compiledModule = { exports: {} }
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
     if (name.endsWith('/searchSql')) return searchSql
+    if (name.endsWith('/nationalityMembership')) return nationalityMembership
     if (name.endsWith("/nativeFc27Profile.server")) return native
-    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
+    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => selection, selectedEaPlayer: () => null }
     if (name.endsWith("/indexedCatalogueRead")) return { indexedCatalogueReadsEnabled: () => false }
     if (name.endsWith("/selectedGameStyles")) return { selectedGameStylePlayers: () => [] }
     if (name.endsWith("/realEconomicGameFallback")) return { gameMarketReferenceEur: () => undefined }
@@ -38,6 +40,20 @@ function load<T>(file: string): T {
 }
 const reader = load<typeof import("../../../lib/futscoutPotential/read")>("lib/futscoutPotential/read.ts")
 const catalog = load<typeof import("../../../lib/futscoutPotential/catalog")>("lib/futscoutPotential/catalog.ts")
+
+test('Game country filtering uses verified native IDs; Real keeps its own nationality', () => {
+  const row = { playerId: 'p123', birthDate: '2000-01-01', available: true, overall: 80, position: 'MC', positions: [],
+    attributes: {}, club: null, gameNationality: 'Congo', gameNationalityEaId: 107 }
+  const selected = load<typeof import('../../../lib/futscoutPotential/catalog')>('lib/futscoutPotential/catalog.ts', {
+    edition: 'FC27', players: { '123': row, '124': { ...row, playerId: 'p124', gameNationalityEaId: 110 } },
+  })
+  const game = selected.potentialPageSql({ membershipContext: 'GAME', nationality: 'Republic of the Congo' })
+  assert(game.values.some(value => Array.isArray(value) && JSON.stringify(value) === '["123"]'))
+  assert(game.values.includes('Republic of the Congo'))
+  assert.match(game.sql, /sel\."playerId"=p.id AND sel.birth=p\."dateOfBirth"::date/)
+  const real = selected.potentialPageSql({ membershipContext: 'REAL', economicContext: 'REAL', nationality: 'Republic of the Congo' })
+  assert.doesNotMatch(real.sql, /WHEN sel\."eaId"=ANY/)
+})
 
 test("baseline potential wins without model E, preserving old storage only as metadata", () => {
   const result = reader.readFutscoutPotential({ externalId: "native90", potential: 99,

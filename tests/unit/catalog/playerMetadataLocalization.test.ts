@@ -91,7 +91,12 @@ for (const locale of ["pt", "en"] as const) {
         const query = new URL(href.replaceAll("&amp;", "&"), "https://example.test").searchParams
         assert.equal(query.get("membershipContext"), "GAME")
         assert.equal(query.get("economicContext"), "GAME")
-        assert.equal(query.get("squad"), index === 0 ? "12345" : null)
+        assert.equal(query.get("squad"), null)
+        if (index === 0) {
+          const squad = [...html.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&"), "https://example.test"))
+            .find(url => url.pathname === `/${locale}/selecoes/${code}` && url.searchParams.get("squad") === "12345")
+          assert.ok(squad, "explicit national-team destination is preserved separately")
+        }
       }
       assert.equal(player.nationality, nationality)
       assert.equal(row.nationality, nationality)
