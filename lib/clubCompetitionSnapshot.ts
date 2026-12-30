@@ -5,7 +5,7 @@ const count = (value: unknown): value is number => Number.isSafeInteger(value) &
 
 export type StandingRow = { teamId: number; team: string; rank: number; played: number; wins: number; draws: number; losses: number; goalsFor: number; goalsAgainst: number; goalDifference: number; points: number; description?: string }
 export type StandingGroup = { label?: string; rows: StandingRow[] }
-export type FixtureRow = { id: number; date: string; homeId: number; awayId: number; home: string; away: string; homeGoals: number | null; awayGoals: number | null; status: string; round: string | null; isHome: boolean; opponent: string }
+export type FixtureRow = { id: number; date: string; homeId: number; awayId: number; home: string; away: string; homeGoals: number | null; awayGoals: number | null; penaltyHome?: number; penaltyAway?: number; status: string; round: string | null; isHome: boolean; opponent: string }
 
 // Payload is the first response element from API-Football, not an invented table.
 export function readStandingsSnapshot(payload: unknown, providerLeagueId: number, season: number, providerTeamId: number): StandingGroup[] | null {
@@ -51,7 +51,9 @@ export function readFixtureSnapshot(payload: unknown, providerLeagueId: number, 
         typeof home.name !== "string" || typeof away.name !== "string" || !status || typeof status.short !== "string" || !["TBD","NS","1H","HT","2H","ET","BT","P","SUSP","INT","FT","AET","PEN","PST","CANC","ABD","AWD","WO","LIVE"].includes(status.short) ||
         !goals || (goals.home !== null && !count(goals.home)) || (goals.away !== null && !count(goals.away))) return null
     seen.add(fixture.id)
+    const penalty = object(object(entry.score)?.penalty)
     return { id: fixture.id, date, homeId: home.id, awayId: away.id, home: home.name, away: away.name,
+      ...(status.short === 'PEN' && count(penalty?.home) && count(penalty?.away) ? { penaltyHome: penalty.home, penaltyAway: penalty.away } : {}),
       homeGoals: goals.home as number | null, awayGoals: goals.away as number | null, status: status.short, round: typeof league.round === "string" && league.round.trim() ? league.round : null, isHome: home.id === providerTeamId, opponent: home.id === providerTeamId ? away.name : home.name }
   })
   return rows.every((row): row is FixtureRow => row !== null) ? rows.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id) : null

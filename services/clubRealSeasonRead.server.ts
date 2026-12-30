@@ -47,7 +47,7 @@ async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string,
             { entityType: 'CLUB', provider: 'api-football', providerEntityId: { in: providerTeamIds.map(String) } },
             { entityType: 'LEAGUE', provider: 'api-football', providerEntityId: { in: result.competitions.map(competition => String(competition.providerLeagueId)) } },
         ] }, select: { entityType: true, entityId: true, providerEntityId: true } });
-        const catalogueClubs = await prisma.club.findMany({ where: { id: { in: [...new Set([...identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId), ...reviewed.map(row => row.member.clubId), ...result.primary.members.map(member => member.clubId)])] } }, select: { id: true, slug: true, externalId: true, apiFootballId: true, leagueId: true } });
+        const catalogueClubs = await prisma.club.findMany({ where: { id: { in: [...new Set([...identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId), ...reviewed.map(row => row.member.clubId), ...result.primary.members.map(member => member.clubId)])] } }, select: { id: true, slug: true, externalId: true, apiFootballId: true, leagueId: true, eaImportVisibility:true } });
         const catalogueIds = new Set(catalogueClubs.map(row => row.id));
         const clubIdsByTeam = new Map<number, string>();
         const leagueIdsByProvider = new Map<number, string>([[result.primary.providerLeagueId, competitionSourceIdentityEntity(result.primary.league.id)]]);
@@ -75,7 +75,11 @@ async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string,
             const asset = assets.clubs.get(clubId);
             return asset ? [[teamId, asset] as const] : [];
         }));
-        return { ...result, competitions: result.competitions.map(competition => ({ ...competition, standingsCrests,
+        const clubPaths=Object.fromEntries([...clubIdsByTeam].flatMap(([teamId,id])=>{
+            const club=catalogueClubs.find(c=>c.id===id);
+            return club?.slug&&club.eaImportVisibility==='PUBLIC'?[[teamId,`/clubes/${encodeURIComponent(club.slug)}?membershipContext=REAL`] as const]:[];
+        }));
+        return { ...result, competitions: result.competitions.map(competition => ({ ...competition, standingsCrests, clubPaths,
             competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? undefined })),
             primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(leagueIdsByProvider.get(result.primary.providerLeagueId) ?? '') ?? null } } };
     }
