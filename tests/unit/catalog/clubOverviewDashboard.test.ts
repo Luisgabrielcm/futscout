@@ -31,6 +31,15 @@ test('standings refer only to the selected identity; cup stages are not invented
   const stage=overview.clubOverviewStandings(1,[c])[0];assert.equal(stage.row,null);assert.equal(stage.stage,'Final')
   assert.deepEqual(overview.clubOverviewStandings(null,[c]),[])
 })
+test('only the primary league receives a standings zone accent',()=>{
+  const row={teamId:1,team:'Club',rank:4,played:6,wins:5,draws:0,losses:1,goalsFor:10,goalsAgainst:1,goalDifference:9,points:15,description:'Promotion - Europa League'}
+  const league={...competition([]),name:'Domestic league',type:'League' as const,standings:[{label:'League',rows:[row]}]}
+  const europa={...competition([]),providerLeagueId:20,name:'Europa League',standings:[{label:'League stage',rows:[row]}]}
+  const html=renderToStaticMarkup(createElement(components.ClubOverviewSummaries,{locale:'pt',name:'Club',facts:{founded:null,stadium:null},competitions:[league,europa],primaryLeagueId:10,teamId:1,records:[],href:tab=>`/pt/clubes/club?tab=${tab}`,now:new Date('2026-12-01')}))
+  assert.equal((html.match(/data-zone="europa"/g)??[]).length,1)
+  assert.match(html,/Domestic league/)
+  assert.match(html,/Europa League/)
+})
 test('economics deduplicates identities, separates currencies and discloses incomplete coverage',()=>{
   const p=(id:string,value:number|null,currency='EUR',age:number|null=20)=>({id,marketValue:value,card:{age,marketCurrency:currency}} as PitchPlayer)
   const result=overview.clubOverviewEconomics([p('a',100),p('a',100),p('b',200,'USD',null),p('c',null)])

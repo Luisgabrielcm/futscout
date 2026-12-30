@@ -76,7 +76,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
         <p>{(tab === "standings" || tab === "fixtures") && !competition ? (noRealCompetition ? (locale === "pt" ? "Sem competição Real aplicável" : "No applicable real-world competition") : (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available")) : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><CompetitionIdentity locale={locale} name={displayedLeague.name} asset={displayedLeague.asset}/></ClubLeagueLabel>}</p>
-        <div className="clubIdentityMeta">{countryNode}{facts.founded && <span>{locale==='pt'?'Fundado em':'Founded'} {facts.founded}</span>}<span>{club._count.players} {t(locale, "jogadores cadastrados")}</span></div>
+        <div className="clubIdentityMeta">{countryNode}<span>{club._count.players} {t(locale, "jogadores cadastrados")}</span></div>
 
       </div>
       <ClubRatingPanel locale={locale} eaTeamId={club.externalId} />
@@ -86,7 +86,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     {overview && <><div className="clubDashboardTop">
       <ClubPitch locale={locale} players={overview} nativeSetup={native.setup} showRoster={false} compact catalog={playerCatalogQuery({ membershipContext: context, economicContext: context, currentClub: club.id })} officialLineup={officialLineup} squadHref={tabHref('squad')} />
       <ClubInformation locale={locale} facts={facts} country={countryNode} league={leagueNode} players={overview}/>
-    </div><ClubOverviewSummaries locale={locale} name={club.name} facts={facts} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId} records={trophies?.records??[]} href={tabHref} now={new Date()}/></>}
+    </div><ClubOverviewSummaries locale={locale} name={club.name} facts={facts} competitions={real.competitions} primaryLeagueId={real.primary?.providerLeagueId??null} teamId={real.primary?.providerTeamId??club.apiFootballId} records={trophies?.records??[]} href={tabHref} now={new Date()}/></>}
     {roster && <section className="directorySection" aria-labelledby="roster-title">
       <h2 id="roster-title">{t(locale, "Elenco")}</h2>
       <p>{roster.total} {t(locale, "jogadores cadastrados")}</p>
