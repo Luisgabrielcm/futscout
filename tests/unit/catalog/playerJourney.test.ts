@@ -123,7 +123,7 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
   })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/page")>("app/[locale]/jogadores/page.tsx", {
     react: React,
-    "../../../services/playerService": { getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
+    "../../../services/playerService": { resolvePlayerSearchParams: async (input: CatalogSearchParams) => parsePlayerCatalogParams(input), getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
       const expected = parsePlayerCatalogParams(input)
       assert.equal(Object.hasOwn(filters, "list"), false, "personal list IDs never enter catalog queries")
       // Verify all URL filters reach the service boundary, not only the cards.
@@ -147,10 +147,19 @@ for (const locale of ["pt", "en"] as const) {
     const action = form.match(/action="([^"]+)"/)?.[1]
     const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
-    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
-    const destination: URL = new URL(decode(action), "https://example.invalid")
+    assert.match(form, /type="hidden" name="context" value="GAME"/)
+    let destination: URL = new URL(decode(action), "https://example.invalid")
     const hidden=[...form.matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)].map(([,name,value])=>[name,value])
     destination.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()
+    assert.equal(destination.searchParams.get('context'),'GAME')
+    assert.equal(destination.pathname, '/api/search/navigate')
+    const navigate = loadCatalogModule<typeof import('../../../app/api/search/navigate/route')>('app/api/search/navigate/route.ts', {
+      '../../../../services/globalSearch.server': { globalSearchHref: async (search: string, language: Locale, context: 'GAME' | 'REAL') =>
+        `/${language}/jogadores?${playerCatalogQuery({search:search.trim(),membershipContext:context})}` },
+    }, { Request, Response })
+    const redirect = await navigate.GET(new Request(destination))
+    assert.equal(redirect.status,303)
+    destination = new URL(redirect.headers.get('location')!)
     assert.equal(destination.searchParams.get('membershipContext'),'GAME')
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)

@@ -34,7 +34,7 @@ test("ranking composes all other catalog filters safely", () => {
     minPace: 70, playStyle: "rapid", playStyleLevel: "plus" }, { clubId: "club", nationalities: ["Spain"] }, new Date("2000-01-01"))
   assert.doesNotMatch(q.sql, /a%'|Spain|rapid/)
   for (const field of ["clubId", "nationality", "secondaryPositions", "dateOfBirth", "PlayerEconomicCurrent", "PlayerPlayStyle"]) assert.ok(q.sql.includes(field))
-  assert.ok(q.values.includes("%a%'%"))
+  assert.ok(q.values.includes("% a%"), "normalized tokens remain bound parameters, never SQL fragments")
 })
 test("service recovers a membership read before loading the bounded page without N+1", async () => {
   let lists = 0, ranks = 0, memberships = 0
