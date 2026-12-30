@@ -3,6 +3,16 @@
 @import "tailwindcss" source(none);
 @source "./";
 
+/* Current memberships are secondary navigation, not another add action. */
+.playerMembershipSlot { min-height: 44px; display: flex; align-items: center; }
+.playerMembershipLists { margin: 0; }
+.playerMembershipLists > summary { color: var(--ds-link); font-size: 12px; list-style: none; min-height: 44px; display: flex; align-items: center; }
+.playerMembershipLists > summary::-webkit-details-marker { display: none; }
+.playerMembershipPanel ul { list-style: none; margin: 0; padding: 0; }
+.playerMembershipPanel li { margin: 0; }
+.playerMembershipPanel li > a { display: block; margin: 0; padding: 10px; overflow-wrap: anywhere; }
+.playerCard:has(.playerFavoriteLists[open], .playerMembershipLists[open]) { overflow: visible; z-index: 6; }
+
 /* Official source lineup: source order, never rated/reselected on the client. */
 .officialLineupPanel { min-width: 0; overflow-wrap: anywhere; }
 .officialLineupPanel h3, .officialLineupPanel p { margin-bottom: 12px; }

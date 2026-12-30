@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
+import { useDismissiblePlayerMenu } from "./useDismissiblePlayerMenu"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { WORKSPACE_LIMIT } from "../../lib/scoutWorkspace"
 import { gameFavoritesHref } from "../../lib/favoritesNavigation"
@@ -12,10 +13,13 @@ import { useHydrationReady } from "./useHydrationReady"
 export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Locale; slug: string; name: string }) {
   const lists = useFavoriteLists()
   const ready = useHydrationReady()
+  const disclosure = useRef<HTMLDetailsElement>(null)
+
   const [creating, setCreating] = useState(false)
   const [feedback, setFeedback] = useState("")
   const [createdId, setCreatedId] = useState<string | null>(null)
   const en = locale === "en"
+  useDismissiblePlayerMenu(disclosure)
 
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,9 +38,9 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
     }
   }
 
-  return <details className="scoutDisclosure playerFavoriteLists">
+  return <details ref={disclosure} className="scoutDisclosure playerFavoriteLists">
     <summary aria-label={(en ? "Add " : "Adicionar ") + name + (en ? " to a list" : " a uma lista")}>
-      {en ? "Add to lists" : "Adicionar às listas"}
+      {en ? "+ List" : "+ Lista"}
     </summary>
     <div className="playerFavoriteListPanel">
       {lists.length ? <ul className="scoutItems">{lists.map(list => {

@@ -6,6 +6,7 @@ import { t, type Locale } from "../../lib/i18n"
 import { useState } from "react"
 import Link from "next/link"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
+import PlayerListMemberships from "./PlayerListMemberships"
 import styles from "./PlayerActions.module.css"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
@@ -59,19 +60,20 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
       </button>}
+
       {!comparisonOnly && destination && <button className={styles.primaryAction} type="button" disabled={!favorites.ready || !list} aria-pressed={inList}
         aria-label={list ? t(locale, inList ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")}
         title={list?.name ?? t(locale, "favoriteListUnavailable")}
         onClick={event => { if (event?.detail > 1) return; toggleList() }}>
-        {t(locale, inList ? "favoriteListSaved" : "favoriteListAdd")}
+        {inList ? (locale === "pt" ? "✓ Lista" : "✓ List") : (locale === "pt" ? "+ Lista" : "+ List")}
       </button>}
       {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
-        {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
+        {comparing ? "✓ " : ""}{t(locale, "Comparar")}
       </button> : comparisonHref ? <Link className={`${styles.primaryAction} playerActionCompareLink`} prefetch={false}
         href={comparisonHref} aria-label={t(locale, "compareAdd", { name })}>{t(locale, "Comparar")}</Link> : null}
-      {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
+      {showLists && !destination && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)
@@ -85,6 +87,8 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
+
+    {showLists && <div className="playerMembershipSlot"><PlayerListMemberships locale={locale} slug={slug} /></div>}
     <span className="playerActionFeedback" role="status">{feedback.listId !== undefined && feedback.listId !== list?.id ? "" : feedback.text}</span>
   </div>
 }

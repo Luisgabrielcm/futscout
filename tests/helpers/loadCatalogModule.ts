@@ -210,6 +210,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name === './FavoriteListDestination.module.css') return { banner: 'favoriteListDestination' }
     if (name.endsWith('/FavoriteListDestination')) return loadCatalogModule('app/components/FavoriteListDestination.tsx', { react: React })
     if (name === './useHydrationReady') return loadCatalogModule('app/components/useHydrationReady.ts', { react: React })
+    if (name === './useDismissiblePlayerMenu') return loadCatalogModule('app/components/useDismissiblePlayerMenu.ts', { react: React })
     if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
     // Legacy domain fixtures run with the public projection feature disabled.
     // Projection correctness is exercised independently with real cache adapters.
@@ -346,7 +347,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       usePlayerSelections: () => ({ ready: false, slugs: [] }),
       usePlayerMarked: () => ({ ready: false, marked: false }),
     }
-    if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
+    if (["./SavedSearches","./PlayerFavoriteLists","./PlayerListMemberships"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
     if (name.endsWith("/PlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
