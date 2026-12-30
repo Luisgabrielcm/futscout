@@ -240,6 +240,16 @@ export function createScoutWorkspace(storage: () => StoragePort | undefined, clo
           state.lists.length < WORKSPACE_LIMIT ? [...state.lists,{ id,name:label(name),players:[] }] : state.lists }
       })
     },
+    createListWithPlayer(id: string, name: string, slug: string) {
+      const safeName = label(name)
+      if (!workspaceId(id) || !safeName || normalizePlayerSlugs([slug], 1)[0] !== slug) return { status: "invalid" as const }
+      refresh()
+      const state = parseWorkspace(snapshot, clock())
+      if (state.lists.length >= WORKSPACE_LIMIT) return { status: "full" as const }
+      if (state.lists.some(item => item.id === id)) return { status: "exists" as const }
+      const next = { ...state, lists: [...state.lists, { id, name: safeName, players: [slug] }] }
+      return { status: write(next, true) ? "created" as const : "error" as const }
+    },
     removeList(id: string) { change(state => ({ ...state, lists:state.lists.filter(item => item.id !== id) })) },
     setListPlayer(id: string, slug: string, present: boolean) {
       if (!workspaceId(id) || normalizePlayerSlugs([slug], 1)[0] !== slug) return { status: "invalid" as const }

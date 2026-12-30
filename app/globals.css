@@ -3,6 +3,16 @@
 @import "tailwindcss" source(none);
 @source "./";
 
+/* Current memberships are secondary navigation, not another add action. */
+.playerMembershipSlot { min-height: 44px; display: flex; align-items: center; }
+.playerMembershipLists { margin: 0; }
+.playerMembershipLists > summary { color: var(--ds-link); font-size: 12px; list-style: none; min-height: 44px; display: flex; align-items: center; }
+.playerMembershipLists > summary::-webkit-details-marker { display: none; }
+.playerMembershipPanel ul { list-style: none; margin: 0; padding: 0; }
+.playerMembershipPanel li { margin: 0; }
+.playerMembershipPanel li > a { display: block; margin: 0; padding: 10px; overflow-wrap: anywhere; }
+.playerCard:has(.playerFavoriteLists[open], .playerMembershipLists[open]) { overflow: visible; z-index: 6; }
+
 /* Official source lineup: source order, never rated/reselected on the client. */
 .officialLineupPanel { min-width: 0; overflow-wrap: anywhere; }
 .officialLineupPanel h3, .officialLineupPanel p { margin-bottom: 12px; }
@@ -2389,14 +2399,26 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .scoutHistory li a { flex: 1 1 180px; }
 .scoutHistory :is(span,time) { font-size: 12px; color: var(--ds-muted); }
 .playerFavoriteLists { position: relative; margin: 0; max-width: 100%; }
-.playerFavoriteLists summary { min-height: 28px; }
-.playerFavoriteLists ul { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; min-width: 144px; max-width: 220px; margin: 0; }
+.playerFavoriteLists summary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; border: 1px solid #36543e; border-radius: 10px; background: var(--surface); color: var(--beige-light); font-size: 14px; font-weight: 550; list-style: none; text-align: center; }
+.playerFavoriteLists summary::-webkit-details-marker { display: none; }
+.playerFavoriteLists summary::after { content: '⌄'; margin-inline-start: 6px; }
+.playerFavoriteLists[open] summary::after { content: '⌃'; }
+.playerFavoriteListPanel { width: 100%; max-height: min(320px, 45vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.playerFavoriteLists ul { list-style: none; margin: 0 0 10px; padding: 0; width: 100%; max-width: none; }
+.playerFavoriteLists li { display: block; min-height: 0; padding: 2px 0; }
+.playerFavoriteLists li button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.playerFavoriteLists li button span:last-child { flex-shrink: 0; font-size: 12px; }
 .playerFavoriteLists button[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
+.playerFavoriteListNew { width: 100%; text-align: center; }
+.playerFavoriteListCreate { display: grid; gap: 8px; }
+.playerFavoriteListCreate label { display: grid; gap: 5px; }
+.playerFavoriteListCreate input { min-width: 0; width: 100%; min-height: 44px; padding: 8px; color: var(--white); background: var(--surface-light); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.playerFavoriteListCreate > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.playerFavoriteListFeedback { margin: 8px 0 0; color: var(--beige-light); }
 :is(.scoutDisclosure,.scoutItems) :is(summary,a,button):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 550px) {
   .scoutInlineForm input { font-size: 16px; }
   .scoutHistory li a { flex-basis: 100%; }
-  .playerFavoriteLists ul { position: static; }
 }
 .playerSearchAppliedRole { margin: -4px 0 12px; font-size: 13px; }
 .playerSearchAppliedRole a {

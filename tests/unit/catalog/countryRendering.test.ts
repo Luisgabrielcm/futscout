@@ -34,17 +34,24 @@ for (const locale of ["pt", "en"] as const) {
     await assert.rejects(f.pageModule.default(f.props()), error => error === f.signal)
     assert.equal(f.calls.length, 0)
   })
-  test(`${locale}: nationality identity keeps localized links and filters without the removed explanatory paragraph`, async () => {
+  for (const context of ["GAME", "REAL"] as const) test(`${locale}/${context}: published nationality directory keeps its exact population, clean copy, localized links and filters`, async () => {
     const f = fixture(locale)
-    const html = await f.render(f.pageModule.default(f.props({ search: "Name", sort: "potential-desc", page: "2" })))
-    assert.match(html, locale === 'pt' ? /Jogadores cadastrados: Espanha/ : /Registered players from Spain/)
-    assert.doesNotMatch(html, /Não representa uma convocação oficial|not an official squad call-up|segundas nacionalidades ainda não possuem cobertura verificada|second nationalities do not yet have verified coverage/)
+    const query: CatalogSearchParams = { search: "Name", sort: "potential-desc", page: "2",
+      ...(context === "REAL" ? { membershipContext: context, economicContext: context } : {}) }
+    const html = await f.render(f.pageModule.default(f.props(query)))
+    assert.match(html, locale === "pt" ? /<h1>Espanha<\/h1>/ : /<h1>Spain<\/h1>/)
+    assert(html.includes(locale === "pt" ? 'aria-label="Países / nacionalidades"' : 'aria-label="Countries / nationalities"'))
+    assert(html.includes(locale === "pt" ? "Jogadores cadastrados: Espanha" : "Registered players from Spain"))
+    assert.match(html, /class="countryTotal"><strong>48<\/strong>/)
+    assert.doesNotMatch(html, /class="countryDisclaimer"/)
     const urls = [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => new URL(href.replaceAll("&amp;", "&"), "https://futscout.invalid"))
-    assert(urls.some(url => url.pathname === `/${locale}/selecoes` && url.searchParams.get("membershipContext") === "GAME"))
+    assert(urls.every(url => !url.searchParams.has("squad") && !url.searchParams.has("nationalTeam")))
+    assert(urls.some(url => url.pathname === `/${locale}/selecoes` && url.searchParams.get("membershipContext") === context))
     assert(urls.some(url => url.pathname === `/${locale}/selecoes/es` && url.searchParams.get("search") === "Name" &&
       url.searchParams.get("page") === "3" && url.searchParams.get("sort") === "potential-desc"))
+    assert.equal(f.calls.length, 1)
     assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0])), [["Spain", "Espanha"], {
-      search: "Name", page: 2, pageSize: 24, sort: "potential-desc", membershipContext: "GAME", economicContext: "GAME",
+      search: "Name", page: 2, pageSize: 24, sort: "potential-desc", membershipContext: context, economicContext: context,
     }, locale])
   })
 }
