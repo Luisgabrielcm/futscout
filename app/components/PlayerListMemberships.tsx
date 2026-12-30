@@ -13,8 +13,7 @@ export default function PlayerListMemberships({ locale, slug }: { locale: Locale
 
   useDismissiblePlayerMenu(disclosure, lists.length > 0)
   if (!lists.length) return null
-  return <details ref={disclosure} className="playerMembershipLists scoutDisclosure"
-   >
+  return <details ref={disclosure} className="playerMembershipLists">
     <summary>{locale === "pt" ? "Listas" : "Lists"}</summary>
     <div className="playerMembershipPanel"><ul>{lists.map(list => <li key={list.id}>
       <Link prefetch={false} href={gameFavoritesHref(locale, list.players, list.id)}>{list.name}</Link>
