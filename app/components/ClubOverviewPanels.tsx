@@ -9,8 +9,13 @@ import { formatCompactCurrency } from '../../utils/formatCurrency'
 import { competitionRound } from './ClubMultiCompetition'
 import type { ReactNode } from 'react'
 import styles from './ClubOverviewPanels.module.css'
+import StadiumLink from './StadiumLink'
+import LeagueLogo from './LeagueLogo'
+import ClubBadge from './ClubBadge'
+import {matchOutcome,fixtureStatus} from '../../lib/matchPresentation'
+import {standingZone} from '../../lib/clubStandingZones'
 
-export type ClubProfileFacts = { founded: number | null; stadium: string | null }
+export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null }
 
 export function ClubInformation({locale, facts, country, league, players}:{locale:Locale;facts:ClubProfileFacts;country:ReactNode;league:ReactNode;players:PitchPlayer[]}) {
   const pt=locale==='pt', summary=clubOverviewEconomics(players), missing=pt?'Não informado':'Not available'
@@ -18,7 +23,7 @@ export function ClubInformation({locale, facts, country, league, players}:{local
   return <aside className={styles.information} aria-labelledby="club-information-title">
     <h2 id="club-information-title">{pt?'Informações do clube':'Club information'}</h2>
     <dl className={styles.facts}>
-      <div><dt>{pt?'Estádio':'Stadium'}</dt><dd>{facts.stadium??missing}</dd></div>
+      <div><dt>{pt?'Estádio':'Stadium'}</dt><dd>{facts.stadium?<StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/>:missing}</dd></div>
       <div><dt>{pt?'Fundação':'Founded'}</dt><dd>{facts.founded??missing}</dd></div>
       <div><dt>{pt?'País':'Country'}</dt><dd>{country}</dd></div>
       <div><dt>{pt?'Liga':'League'}</dt><dd>{league}</dd></div>
@@ -32,7 +37,7 @@ export function ClubHistory({locale,name,facts,records,compact=false}:{locale:Lo
   const pt=locale==='pt', titles=clubOverviewTitles(records)
   return <div className={styles.history}>
     {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
-    {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: {facts.stadium}.</p>}
+    {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
     {titles.length>0&&<><p>{pt?'Conquistas registradas no acervo disponível:':'Achievements recorded in the available archive:'}</p><ul>{titles.slice(0,compact?1:3).map(group=><li key={group.name}>{group.name} · {group.editions.join(', ')}</li>)}</ul></>}
     {!facts.founded&&!facts.stadium&&!titles.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
     {!compact&&<p className={styles.note}>{pt?'Acervo parcial. A ausência de um registro não significa ausência de história ou de títulos.':'Partial archive. A missing record does not mean a club has no history or titles.'}</p>}
@@ -52,12 +57,30 @@ export function ClubOverviewSummaries({locale,name,facts,competitions,teamId,rec
   const pt=locale==='pt', matches=clubOverviewMatches(teamId,competitions,now), standings=clubOverviewStandings(teamId,competitions), titles=clubOverviewTitles(records)
   const panel=(key:string,title:string,tab:string,content:ReactNode)=><section key={key} className={styles.summary} aria-labelledby={`club-summary-${key}`}><div className={styles.heading}><h2 id={`club-summary-${key}`}>{title}</h2><Link href={href(tab)}>{pt?'Ver tudo':'View all'} <span aria-hidden="true">↗</span></Link></div>{content}</section>
   const empty=(text:string)=><p className={styles.note}>{text}</p>
-  const matchList=(list:typeof matches.results,results:boolean)=>list.length?<ul className={styles.matches}>{list.map(match=><li key={match.id}><div><time dateTime={match.date}>{new Date(match.date).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC',day:'2-digit',month:'short'})}</time><small>{match.competitionName}</small></div><strong>{match.home} <span>{results?`${match.homeGoals} × ${match.awayGoals}`:'×'}</span> {match.away}</strong></li>)}</ul>:empty(pt?(results?'Resultados ainda não disponíveis.':'Próximos jogos ainda não divulgados.'):(results?'Results are not available yet.':'Upcoming fixtures have not been announced yet.'))
+  const matchList=(list:typeof matches.results,results:boolean)=>list.length?<ul className={styles.matches}>{list.map(match=>{
+    const competition=competitions.find(c=>c.providerLeagueId===match.competitionId)
+    const outcome=results?matchOutcome(match,teamId):null
+    const outcomeText=outcome?({win:pt?'Vitória':'Win',draw:pt?'Empate':'Draw',loss:pt?'Derrota':'Loss'}[outcome]):null
+    const team=(id:number,label:string)=>{
+      const content=<><ClubBadge locale={locale} name={label} asset={competition?.standingsCrests?.[id]} size="medium"/><span>{label}</span></>
+      const path=competition?.clubPaths?.[id]
+      return path?<Link className={styles.team} href={localizedHref(locale,path)}>{content}</Link>:<span className={styles.team}>{content}</span>
+    }
+    const status=fixtureStatus(match.status,locale)
+    return <li key={match.id}>
+      <div className={styles.matchMeta}><LeagueLogo locale={locale} name={match.competitionName} asset={competition?.competitionAsset} size="small"/><span>{match.competitionName}</span><time dateTime={match.date}>{new Date(match.date).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC',day:'2-digit',month:'short'})}{match.status==='NS'?' · '+new Date(match.date).toLocaleTimeString(pt?'pt-BR':'en-US',{timeZone:'UTC',hour:'2-digit',minute:'2-digit'})+' UTC':''}</time></div>
+      <div className={styles.fixture}>{team(match.homeId,match.home)}<strong className={styles.score}>{results?match.homeGoals+' × '+match.awayGoals:'×'}</strong>{team(match.awayId,match.away)}</div>
+      {(status||outcome)&&<div className={styles.resultMeta}>{outcome&&<span className={styles.outcome} data-outcome={outcome} aria-label={outcomeText!}>{({win:pt?'V':'W',draw:pt?'E':'D',loss:pt?'D':'L'}[outcome])} · {outcomeText}</span>}{status&&<span>{status}{match.status==='PEN'&&match.penaltyHome!==undefined&&match.penaltyAway!==undefined?' · '+match.penaltyHome+' × '+match.penaltyAway:''}</span>}</div>}
+    </li>
+  })}</ul>:empty(pt?(results?'Resultados ainda não disponíveis.':'Próximos jogos ainda não divulgados.'):(results?'Results are not available yet.':'Upcoming fixtures have not been announced yet.'))
   return <div className={styles.summaries}>
-    {panel('standings',pt?'Classificação nas competições':'Competition standings','standings',<><p className={styles.context}>{pt?'Vida real':'Real life'}</p>{standings.length?<ul className={styles.standings}>{standings.map((s,index)=><li key={`${s.competition.providerLeagueId}-${index}`}><div><strong>{s.competition.name}</strong><small>{s.competition.edition}{s.group?` · ${s.group}`:''}{s.competition.final?` · ${pt?'Final':'Final'}`:''}</small></div><span>{s.row?`${pt?s.row.rank+'º':'#'+s.row.rank} · ${s.row.points} pts`:competitionRound(s.stage,locale)}</span></li>)}</ul>:empty(pt?'Classificação ainda não disponível.':'Standings are not available yet.')}</>)}
+    {panel('standings',pt?'Classificação nas competições':'Competition standings','standings',<><p className={styles.context}>{pt?'Vida real':'Real life'}</p>{standings.length?<ul className={styles.standings}>{standings.map((s,index)=><li key={s.competition.providerLeagueId+'-'+index} data-zone={s.row?standingZone(s.row.description)??undefined:undefined}>
+      <div className={styles.competition}><LeagueLogo locale={locale} name={s.competition.name} asset={s.competition.competitionAsset}/><div><strong>{s.competition.name}</strong><small>{s.competition.edition}{s.group&&s.competition.standings&&s.competition.standings.length>1?' · '+s.group:''}{s.competition.final?' · Final':''}</small></div></div>
+      {s.row?<><dl className={styles.highlights}><div><dt>{pt?'Posição':'Position'}</dt><dd>{pt?s.row.rank+'º':'#'+s.row.rank}</dd></div><div><dt>{pt?'Pontos':'Points'}</dt><dd>{s.row.points}</dd></div></dl><dl className={styles.statistics}>{[[pt?'Jogos':'Played',s.row.played],[pt?'Vitórias':'Wins',s.row.wins],[pt?'Empates':'Draws',s.row.draws],[pt?'Derrotas':'Losses',s.row.losses],[pt?'Saldo':'Goal diff.',s.row.goalDifference]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{s.row.description&&<small>{s.row.description}</small>}</>:<p>{competitionRound(s.stage,locale)}</p>}
+    </li>)}</ul>:empty(pt?'Classificação ainda não disponível.':'Standings are not available yet.')}</>)}
     {panel('upcoming',pt?'Próximos jogos':'Upcoming fixtures','fixtures',<><p className={styles.context}>{pt?'Vida real · datas UTC':'Real life · UTC dates'}</p>{matchList(matches.upcoming,false)}</>)}
     {panel('results',pt?'Últimos resultados':'Latest results','fixtures',<><p className={styles.context}>{pt?'Vida real':'Real life'}</p>{matchList(matches.results,true)}</>)}
-    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><strong>{group.name}</strong><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
+    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><div className={styles.competition}><LeagueLogo locale={locale} name={group.name} asset={competitions.find(c=>'api-football-'+c.providerLeagueId===group.competitionKey)?.competitionAsset}/><strong>{group.name}</strong><b className={styles.titleCount}>{group.editions.length}</b></div><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
     {panel('history',pt?'História do clube':'Club history','history',<ClubHistory locale={locale} name={name} facts={facts} records={records} compact/>)}
   </div>
 }

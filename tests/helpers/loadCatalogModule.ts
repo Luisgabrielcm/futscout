@@ -1,4 +1,6 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
+import * as matchPresentation from '../../lib/matchPresentation'
+import * as stadiumMaps from '../../lib/stadiumMaps'
 import * as playerCardEconomics from '../../lib/playerCardEconomics'
 import * as clubHistoricalCompetition from '../../lib/clubHistoricalCompetition'
 import * as clubCompetitionVisualIdentity from '../../lib/clubCompetitionVisualIdentity'
@@ -340,6 +342,10 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       react: React,
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
+    if (component === "StadiumLink") return loadCatalogModule("app/components/StadiumLink.tsx", {})
+    if (name.endsWith('/matchPresentation')) return matchPresentation
+    if (name.endsWith('/stadiumMaps')) return stadiumMaps
+    if (name.endsWith('/clubStandingZones')) return clubStandingZones
     if (component === "ClubLeagueLabel") return loadCatalogModule("app/components/ClubLeagueLabel.tsx", {})
     if (component === 'ClubStars')return loadCatalogModule('app/components/ClubStars.tsx',{})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})

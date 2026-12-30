@@ -72,3 +72,17 @@ test('layout remains scoped; full lineup is compact and remains responsive witho
   assert.match(page,/getClubProfileFacts\(club\)/);assert.match(page,/ClubSquad/);assert.match(page,/DirectoryPagination/)
   assert.doesNotMatch(page,/\.filter\(value=>value!==/)
 })
+
+for(const locale of ['pt','en'] as const)test(`${locale}: summaries expose verified sporting indicators, identity links and the viewed team's result`,()=>{
+  const row={teamId:1,team:'Club',rank:4,played:12,wins:7,draws:3,losses:2,goalsFor:20,goalsAgainst:10,goalDifference:10,points:24}
+  const c={...competition([{...match(1,'2026-11-20T12:00:00Z','FT'),homeGoals:0,awayGoals:2}]),
+    standings:[{label:'Equivalent league label',rows:[row]}],clubPaths:{1:'/clubes/verified?membershipContext=REAL'}}
+  const html=renderToStaticMarkup(createElement(components.ClubOverviewSummaries,{locale,name:'Club',facts:{founded:null,stadium:null},competitions:[c],teamId:1,records:[],href:tab=>`/${locale}/clubes/club?tab=${tab}`,now:new Date('2026-12-01')}))
+  assert.match(html,/data-outcome="loss"/)
+  assert.match(html,locale==='pt'?/D · Derrota/:/L · Loss/)
+  assert.match(html,/24/);assert.match(html,/Goal diff\.|Saldo/)
+  assert.doesNotMatch(html,/Equivalent league label/,'a single full table does not repeat its league label')
+  assert.match(html,new RegExp(`/${locale}/clubes/verified\\?membershipContext=REAL`))
+  assert.match(html,/brandAssetFallback/,'missing assets keep the shared fallback rather than a guessed image')
+  assert.doesNotMatch(html,/snapshotId|private-test|sourceEvidence/)
+})

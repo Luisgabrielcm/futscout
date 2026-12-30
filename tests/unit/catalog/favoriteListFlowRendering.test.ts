@@ -9,19 +9,19 @@ import { t } from "../../../lib/i18n"
 import { loadCatalogModule } from "../../helpers/loadCatalogModule"
 
 function fixture(locale: "pt" | "en", listId: string | null | false = "targets") {
-  const data=new Map<string,string>();let blocked=false,message=""
+  const data=new Map<string,string>();let blocked=false,feedback:{text:string;listId?:string|null}={text:""}
   const storage={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{if(blocked)throw Error("QUOTA");data.set(k,v)}}
   const workspace=createScoutWorkspace(()=>storage);workspace.saveList("targets","Atacantes");workspace.saveList("other","Outra lista")
   const favorites=createPlayerSelectionStore(()=>storage,FAVORITES_KEY,FAVORITES_LIMIT)
   const {default:Actions}=loadCatalogModule<typeof import("../../../app/components/PlayerActions")>("app/components/PlayerActions.tsx",{
-    react:{useState:()=>[message,(next:string)=>{message=next}]},
+    react:{useState:()=>[feedback,(next:typeof feedback)=>{feedback=next}]},
     "./useScoutWorkspace":{scoutWorkspace:workspace,useFavoriteLists:()=>JSON.parse(workspace.listsSnapshot())},
     "./usePlayerSelections":{usePlayerMarked:(kind:string,slug:string)=>({ready:true,marked:kind==="favorites"&&JSON.parse(favorites.getSnapshot()).includes(slug),toggle:favorites.toggle})},
     "../../lib/growthAnalytics":{trackGrowthAction:()=>{}},
   })
   const tree=()=>Actions({locale,slug:"erling-haaland",name:"Erling Haaland",showLists:false,favoriteListId:listId === false ? undefined : listId})
   type ButtonProps = { disabled?: boolean; onClick: (event: { detail: number }) => void }
-  const button=()=>{const outer=tree().props.children as React.ReactElement<{children: React.ReactElement<ButtonProps>[]}>[];return outer[0].props.children[0]}
+  const button=(kind:"list"|"global"="list")=>{const outer=tree().props.children as React.ReactElement<{children: React.ReactElement<ButtonProps>[]}>[];return outer[0].props.children[kind==="global"?0:1]}
   return {data,workspace,favorites,button,tree,html:()=>renderToStaticMarkup(tree()),block:()=>{blocked=true}}
 }
 
@@ -54,6 +54,8 @@ for(const locale of ["pt","en"] as const){
   test(`${locale}: unavailable, full and write-failed destinations never report an addition or save globally`,()=>{
     const missing=fixture(locale,"unknown");assert.equal(missing.button().props.disabled,true)
     const invalid=fixture(locale,null);assert.equal(invalid.button().props.disabled,true)
+    assert.equal(missing.button("global").props.disabled,false)
+    assert.equal(invalid.button("global").props.disabled,false)
     const full=fixture(locale);for(let n=0;n<FAVORITES_LIMIT;n++)full.workspace.setListPlayer("targets","player-"+n,true)
     ;(full.button().props.onClick as (e:unknown)=>void)({detail:1})
     assert(full.html().includes(t(locale,"favoriteListFull",{name:"Atacantes",count:FAVORITES_LIMIT})))
@@ -64,8 +66,50 @@ for(const locale of ["pt","en"] as const){
     for(const f of [missing,invalid,full,failed])assert.equal(f.data.has(FAVORITES_KEY),false)
   })
   test(`${locale}: ordinary browsing keeps general favoriting and never remembers a hidden list`,()=>{
-    const f=fixture(locale,false);(f.button().props.onClick as (e:unknown)=>void)({detail:1})
+    const f=fixture(locale,false);(f.button("global").props.onClick as (e:unknown)=>void)({detail:1})
     assert.equal(f.data.get(FAVORITES_KEY),'["erling-haaland"]')
     assert.equal(JSON.parse(f.workspace.listsSnapshot())[0].players.length,0)
+  })
+  test(`${locale}: general favorite stays available with a selected list and never adds to it`,()=>{
+    const f=fixture(locale),before=f.workspace.listsSnapshot()
+    assert(f.html().includes(t(locale,"☆ Favoritar")))
+    assert(f.html().includes(t(locale,"favoriteListAdd")))
+    f.button("global").props.onClick({detail:1})
+    assert.equal(f.favorites.getSnapshot(),'["erling-haaland"]')
+    assert.equal(f.workspace.listsSnapshot(),before)
+    assert(f.html().includes(t(locale,"favoriteGeneralAdded")))
+    assert.equal(f.button().props.disabled,false)
+    f.button().props.onClick({detail:1})
+    assert.equal(JSON.parse(f.workspace.listsSnapshot())[0].players[0],"erling-haaland")
+    f.button("global").props.onClick({detail:1})
+    assert.equal(f.favorites.getSnapshot(),'[]')
+    assert.equal(JSON.parse(f.workspace.listsSnapshot())[0].players[0],"erling-haaland")
+    assert(f.html().includes(t(locale,"favoriteGeneralRemoved")))
+  })
+  test(`${locale}: unavailable list does not prevent an explicit general favorite`,()=>{
+    const f=fixture(locale,"unknown"),before=f.workspace.listsSnapshot()
+    f.button("global").props.onClick({detail:1})
+    assert.equal(f.favorites.getSnapshot(),'["erling-haaland"]')
+    assert.equal(f.workspace.listsSnapshot(),before)
+    assert(f.html().includes(t(locale,"favoriteGeneralAdded")))
+    assert.equal(f.button().props.disabled,true)
+  })
+  test(`${locale}: general favorites and list capacities remain independent`,()=>{
+    const fullFavorites=fixture(locale),fullList=fixture(locale)
+    for(let n=0;n<FAVORITES_LIMIT;n++){
+      fullFavorites.favorites.toggle("player-"+n)
+      fullList.workspace.setListPlayer("targets","player-"+n,true)
+    }
+    const favoritesBefore=fullFavorites.favorites.getSnapshot()
+    fullFavorites.button("global").props.onClick({detail:1})
+    assert(fullFavorites.html().includes(t(locale,"favoriteLimit",{count:FAVORITES_LIMIT})))
+    assert.equal(JSON.parse(fullFavorites.workspace.listsSnapshot())[0].players.length,0)
+    fullFavorites.button().props.onClick({detail:1})
+    assert.equal(fullFavorites.favorites.getSnapshot(),favoritesBefore)
+    assert.deepEqual(JSON.parse(fullFavorites.workspace.listsSnapshot())[0].players,["erling-haaland"])
+    const listBefore=fullList.workspace.listsSnapshot()
+    fullList.button("global").props.onClick({detail:1})
+    assert.equal(fullList.favorites.getSnapshot(),'["erling-haaland"]')
+    assert.equal(fullList.workspace.listsSnapshot(),listBefore)
   })
 }
