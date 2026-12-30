@@ -59,8 +59,9 @@
   [data-zone] a,[class*="role"] a,[class*="Role"] a,[class*="playStyle"] a)) {
   color:var(--ds-link) !important;
  }
- body :where(a[href]) :where(.competitionName,.playerCardProfileLink) { color:var(--ds-link) !important; }
- body :where(.competitionIdentity:not(a)) .competitionName { color:var(--ds-text) !important; }
+ body :where(a[href]) :is(.competitionName,.playerCardProfileLink) { color:var(--ds-link) !important; }
+ body :where(.competitionIdentity:not(a):not(a *)) .competitionName { color:var(--ds-text) !important; }
+ body :where(button,[role="combobox"]) .competitionName { color:inherit !important; }
  body .playerCardMetrics :where(strong,.cardMoney,.cardMoney > span) {
   color:var(--ds-text) !important; font-size:var(--ds-metric-size) !important;
  }
@@ -78,7 +79,7 @@
  body :where([aria-invalid="true"]) { border-color:var(--ds-error) !important; }
  body :where([role="alert"]) { color:var(--ds-error); }
  body :where(.catalogTable,.comparisonTable,.standingsTable) { color:var(--ds-text); }
- body :where(table) :where(th,td) { border-color:var(--ds-border) !important; }
+ body :where(table) :where(th,td):not(:where([data-zone] *, .comparisonHigher, .realTackles)) { border-color:var(--ds-border) !important; }
  body :where(table) th { color:var(--ds-muted); }
  /* A safe secondary default covers legacy native controls; tactical movement is excluded. */
  body :where(button,.uiButton,summary):not(:where([data-tactical-pitch] *,[draggable="true"],

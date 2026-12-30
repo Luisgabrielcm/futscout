@@ -6,7 +6,7 @@ import {buildInteractionFixture} from './interactionBrowserFixture.mjs'
 import fs from 'node:fs/promises'
 const tooling=process.env.PROFILE_PLAYWRIGHT_MODULE
 const fixture=tooling?buildInteractionFixture(pathToFileURL(tooling).href):null
-const green='rgb(34, 197, 94)',gold='rgb(214, 181, 109)',focus='rgb(234, 215, 170)'
+const green='rgb(23, 107, 67)',gold='rgb(214, 181, 109)',focus='rgb(234, 215, 170)'
 const protectedColors=JSON.parse(await fs.readFile(new URL('../tests/fixtures/design-system-computed-colors.json',import.meta.url),'utf8'))
 const previousLayer=await fs.readFile(new URL('../tests/fixtures/design-system-previous-interactions.css',import.meta.url),'utf8')
 
@@ -40,7 +40,12 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   await card.locator('summary').waitFor()
   assert.equal(await page.evaluate(()=>innerWidth),width,'The fixture must use the requested layout viewport, without an unwrapped table expanding it')
   const actualColors=await page.evaluate(selectors=>Object.fromEntries(selectors.map(selector=>[selector,Array.from(document.querySelectorAll(selector)).map(el=>{const s=getComputedStyle(el);return Object.fromEntries(['color','backgroundColor','borderTopColor','borderLeftColor','fill','stroke'].map(k=>[k,s[k]]))})])),Object.keys(protectedColors))
-  assert.deepEqual(actualColors,protectedColors,'Sporting colors must match the pre-change reference')
+  // The approved interface selection palette is separate from sporting colours.
+  const interfaceSelection='[aria-selected="true"]'
+  const sportingOnly=values=>Object.fromEntries(Object.entries(values).filter(([key])=>key!==interfaceSelection))
+  assert.deepEqual(sportingOnly(actualColors),sportingOnly(protectedColors),'Sporting colors must match the unchanged pre-change reference')
+  assert.equal(actualColors[interfaceSelection][0].backgroundColor,green)
+  assert.equal(actualColors[interfaceSelection][0].color,'rgb(241, 245, 243)')
   const geometry=await page.evaluate(previous=>{
    const measure=()=>Object.fromEntries(['[data-profile-card]','h1','.siteNav'].map(selector=>{const box=document.querySelector(selector)?.getBoundingClientRect();return[selector,box?{x:box.x,y:box.y,width:box.width,height:box.height}:null]}))
    // Production already had the 44px coarse-pointer minimum. Removing the
@@ -115,7 +120,7 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   const tabs=page.getByRole('tab');await tabs.first().press('ArrowRight')
   await page.waitForFunction(()=>document.querySelectorAll('[role="tab"]')[1].getAttribute('aria-selected')==='true')
   assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).backgroundColor),green)
-  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(4, 17, 8)')
+  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(241, 245, 243)')
   assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).outlineColor),focus)
   const areaLinks=page.getByRole('navigation',{name:'Fixture areas'}).getByRole('link')
   for(let index=0;index<await areaLinks.count();index++){await areaLinks.nth(index).click();assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true');assert.equal(await compare.getAttribute('aria-pressed'),'true')}

@@ -3,7 +3,7 @@
  :root {
   --interaction-hover: var(--green);
   --interaction-active: var(--beige);
-  --interaction-focus: var(--ds-heading);
+  --interaction-focus: var(--beige-light);
   --interaction-duration: 180ms;
   --interaction-touch-target: 44px;
   --interaction-shadow: 0 5px 14px rgb(0 0 0 / 22%);
