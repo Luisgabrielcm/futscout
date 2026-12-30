@@ -54,9 +54,9 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
     {teams.map(team => <div className="teamRepresentation" key={team.id}>
       <h4>{pt ? "Seleção" : "National team"}</h4>
       {country(team.name, team)}
-      <TeamIdentity href={nationalTeamHref(locale, team.name, context, team.id, team.verifiedCode)}>
+      <div><TeamIdentity href={nationalTeamHref(locale, team.name, context, team.id, team.verifiedCode)}>
         {pt ? "Ver seleção" : "View national team"} ↗
-      </TeamIdentity>
+      </TeamIdentity></div>
       <TeamFields locale={locale} shirt={team.shirt} position={team.position} />
       <TeamCompetition label={label}>{footballConfederation(team.verifiedCode ?? team.name)}</TeamCompetition>
     </div>)}
