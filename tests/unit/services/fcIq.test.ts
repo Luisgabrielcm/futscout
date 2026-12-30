@@ -70,7 +70,7 @@ test('role navigation expands confirmed levels for the exact position and preser
 
 test('derived value/potential filtering preserves ordinary club, league and search with FC IQ restriction', () => {
   const query = potentialPageSql({ fcIq: 106, search: 'example', league: 'premier', sort: 'value-asc' }, { clubId: 'club' }, undefined, undefined, Prisma.sql`p."externalId"=ANY(${['1']}::text[])`)
-  assert(query.values.includes('club')); assert(query.values.includes('premier')); assert(query.values.includes('%example%'))
+  assert(query.values.includes('club')); assert(query.values.includes('premier')); assert(query.values.includes('% example%'))
   assert.match(query.text, /externalId/)
 })
 

@@ -51,6 +51,7 @@ function fixture(missing = false, emptyLeague = false) {
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const clubService = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:[{id:club.id,name:club.name,slug:club.slug,discoverable:true}],leagues:[]})},
     "server-only": {}, react: { cache }, "../lib/prisma": { prisma },
     "../lib/directoryCatalogParams": directory, "./playerService": playerService,
     "./clubMembershipCatalog.server": membershipService,
@@ -85,7 +86,7 @@ test("clubs pagination uses take 24, skip and stable name/id order", async () =>
 test("clubs search and league use identical count/list predicates with relation count", async () => {
   const f = fixture()
   await f.clubService.getClubs({ search: " Teste ", league: " liga-teste " })
-  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", OR:[{name: { contains: "Teste", mode: "insensitive" }}], league: { is: { slug: "liga-teste" } },id:{in:[club.id]} })
+  assert.deepEqual(plain(f.clubs[0].where), { eaImportVisibility: "PUBLIC", AND:[{id:{in:[club.id]}}], league: { is: { slug: "liga-teste" } },id:{in:[club.id]} })
   assert.deepEqual(plain(f.counts[0]), { where: plain(f.clubs[0].where) })
   assert.equal(f.clubs[0].select?._count, undefined);assert.equal((await f.clubService.getClubs()).clubs[0]._count.players,1)
   assert.deepEqual(plain(f.clubs[0].select?.league), { select: { id: true, name: true, slug: true } })

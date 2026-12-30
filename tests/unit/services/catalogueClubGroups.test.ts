@@ -20,9 +20,9 @@ const rows = [
 ]
 
 function fixture() {
-  type Query = { where: { externalId: { in: string[] }; eaImportVisibility: string; OR?: { name?: { contains: string } }[] }; take?: number; skip?: number }
+  type Query = { where: { externalId: { in: string[] }; eaImportVisibility: string; AND?:{id:{in:string[]}}[];OR?: { name?: { contains: string } }[] }; take?: number; skip?: number }
   const queries: Query[] = [], contexts: string[] = []
-  const eligible = (q: Query) => rows.filter(row => q.where.eaImportVisibility === "PUBLIC" && q.where.externalId.in.includes(row.externalId)
+  const eligible = (q: Query) => rows.filter(row => q.where.eaImportVisibility === "PUBLIC" && q.where.externalId.in.includes(row.externalId) && (!q.where.AND||q.where.AND.every(clause=>clause.id.in.includes(row.id)))
     && (!q.where.OR || q.where.OR.some(p => p.name && row.name.toLowerCase().includes(p.name.contains.toLowerCase()))))
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {},
@@ -33,6 +33,7 @@ function fixture() {
     } } },
     "../lib/selectedEaCatalog.server": { selectedEaCatalog: () => snapshot },
     "./playerService": {},
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:rows,leagues:[]})},
     "./clubMembershipCatalog.server": {
       getClubMembershipIndex: async (context: string) => { contexts.push(context); return new Map(rows.map(row => [row.id, member(["real-1", "real-2"])])) },
       getVisibleGameClubMembership: async () => new Map(rows.map(row => [row.id, member(["game-1"])])),

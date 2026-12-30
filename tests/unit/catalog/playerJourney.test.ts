@@ -16,6 +16,8 @@ import { formatCurrency, formatCompactCurrency } from "../../../utils/formatCurr
 import { favoriteListIntent } from "../../../lib/favoriteListNavigation"
 import * as homeDiscovery from "../../../lib/homeDiscovery"
 import * as homeMessages from "../../../lib/i18n/home"
+import {resolvePlayerSearch} from '../../../lib/globalSearch'
+import * as directoryParams from '../../../lib/directoryCatalogParams'
 
 const player = mapDatabasePlayer(catalogPlayer({ slug: "synthetic-player", name: "Synthetic Player" }))
 const applied = { search: "João & synthetic", position: "VOL", minPace: "80", sort: "value-asc", page: "3" }
@@ -98,6 +100,24 @@ async function home(locale: Locale) {
   return renderSettledMarkup(await page.default({ params: Promise.resolve({ locale }) }))
 }
 
+function homeSearchNavigation() {
+  const entities={clubs:[],leagues:[]}
+  const service=loadCatalogModule<typeof import('../../../services/globalSearch.server')>('services/globalSearch.server.ts',{
+    'server-only':{},'./searchEntities.server':{getSearchEntities:async()=>entities},
+    '../lib/directoryCatalogParams':directoryParams,
+    './playerService':{resolvePlayerSearchParams:async(input:Parameters<typeof resolvePlayerSearch>[0])=>{
+      const resolved=parsePlayerCatalogParams(resolvePlayerSearch(parsePlayerCatalogParams(input),entities))
+      if(resolved.search&&input.sort===undefined)resolved.sort='relevance'
+      return resolved
+    }},
+    './countryService':{getCountries:async()=>[]},
+    './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map()})},
+  })
+  return loadCatalogModule<typeof import('../../../app/api/search/navigate/route')>('app/api/search/navigate/route.ts',{
+    '../../../../services/globalSearch.server':service,
+  },{Request,Response,URL})
+}
+
 function profilePage(profile: PlayerProfile = { status: "ready", player }) {
   return loadCatalogModule<typeof import("../../../app/[locale]/jogadores/[slug]/page")>("app/[locale]/jogadores/[slug]/page.tsx", {
     "next/navigation": { notFound: (): never => { throw Error("NOT_FOUND") } },
@@ -123,7 +143,7 @@ async function listing(locale: Locale, input: CatalogSearchParams = applied, row
   })
   const page = loadCatalogModule<typeof import("../../../app/[locale]/jogadores/page")>("app/[locale]/jogadores/page.tsx", {
     react: React,
-    "../../../services/playerService": { getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
+    "../../../services/playerService": { resolvePlayerSearchParams:async(input:CatalogSearchParams)=>parsePlayerCatalogParams(input), getPlayerSearchOptions: async () => ({ leagues: [], clubs: [] }), getPlayers: async (filters: Record<string, unknown>) => {
       const expected = parsePlayerCatalogParams(input)
       assert.equal(Object.hasOwn(filters, "list"), false, "personal list IDs never enter catalog queries")
       // Verify all URL filters reach the service boundary, not only the cards.
@@ -147,10 +167,16 @@ for (const locale of ["pt", "en"] as const) {
     const action = form.match(/action="([^"]+)"/)?.[1]
     const field = form.match(/<input[^>]*type="search"[^>]*name="([^"]+)"/)?.[1]
     assert.ok(action && field)
-    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
-    const destination: URL = new URL(decode(action), "https://example.invalid")
+    assert.match(form, /type="hidden" name="context" value="GAME"/)
+    const submitted: URL = new URL(decode(action), "https://example.invalid")
     const hidden=[...form.matchAll(/<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)].map(([,name,value])=>[name,value])
-    destination.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()
+    submitted.search = new URLSearchParams([...hidden,[field,`  ${player.name}  `]]).toString()
+    assert.equal(submitted.pathname,'/api/search/navigate')
+    assert.equal(submitted.searchParams.get('locale'),locale)
+    assert.equal(submitted.searchParams.get('context'),'GAME')
+    const redirected=await homeSearchNavigation().GET(new Request(submitted))
+    assert.equal(redirected.status,303)
+    const destination=new URL(redirected.headers.get('location')!)
     assert.equal(destination.searchParams.get('membershipContext'),'GAME')
     assert.equal(destination.pathname, `/${locale}/jogadores`)
     const filter = searchControls(locale, destination)

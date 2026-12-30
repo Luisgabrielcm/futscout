@@ -37,6 +37,7 @@ export function publicCompilationRootKinds(tasks: readonly PublicCompilationTask
     : task.section?[task.section==='countries'?'countries:list':task.section==='options'?'search:options':task.section==='featured'?'players:featured':task.section==='clubs'?'clubs:list':task.section==='leagues'?(task.context==='GAME'?'leagues:game':'leagues:list'):'players:page']
     : ['countries:list','search:options','players:featured','players:page','clubs:list',task.context === 'GAME' ? 'leagues:game' : 'leagues:list']))
   if(tasks.some(task=>task.kind==='directory'&&task.context==='GAME'&&(!task.section||task.section==='featured')))roots.add('home:discovery')
+  if(tasks.some(task=>task.kind==='directory'&&(!task.section||task.section==='options')))roots.add('search:entities')
   return roots
 }
 

@@ -11,17 +11,18 @@ const placeholder = { id: "placeholder", name: "Bayer Leverkusen", slug: "bayer-
 const target = { ...placeholder, id: "target", name: "Leverkusen", slug: "leverkusen",
   externalId: "32", apiFootballId: 168, _count: { players: 26 } }
 type Row = Omit<typeof target, "apiFootballId"> & { apiFootballId: number | null }
-type Query = { where: { id?: { in: string[] }; name?: { contains: string }; OR?: ({ name?: { contains: string }; id?: { in: string[] } })[] }; skip?: number; take?: number; orderBy?: { name?: string }[] }
+type Query = { where: { id?: { in: string[] }; AND?:{id:{in:string[]}}[];name?: { contains: string }; OR?: ({ name?: { contains: string }; id?: { in: string[] } })[] }; skip?: number; take?: number; orderBy?: { name?: string }[] }
 function fixture(rows: Row[]) {
   const queries: Query[] = []
   const asset = { marker: "canonical-crest" }
   function filter(q: Query) {
-    return rows.filter(row => (!q.where.id || q.where.id.in.includes(row.id)) && (!q.where.name || row.name.toLowerCase().includes(q.where.name.contains.toLowerCase())) &&
+    return rows.filter(row => (!q.where.id || q.where.id.in.includes(row.id)) && (!q.where.AND||q.where.AND.every(clause=>clause.id.in.includes(row.id))) && (!q.where.name || row.name.toLowerCase().includes(q.where.name.contains.toLowerCase())) &&
       (!q.where.OR || q.where.OR.some(term => term.id?.in.includes(row.id) || term.name && row.name.toLowerCase().includes(term.name.contains.toLowerCase()))))
   }
   const service = loadCatalogModule<typeof import("../../../services/clubService")>("services/clubService.ts", {
     "server-only": {}, react: { cache }, "../lib/directoryCatalogParams": directory,
     "./playerService": {}, "./clubIdentityAliases": aliases,
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:rows,leagues:[]})},
     "../lib/prisma": { prisma: { club: {
       findUnique: async ({ where }: { where: { slug?: string; apiFootballId?: number } }) => rows.find(row => where.slug ? row.slug === where.slug : row.apiFootballId === where.apiFootballId) ?? null,
       count: async (q: Query) => { queries.push(q); return filter(q).length },

@@ -1,4 +1,5 @@
 import { projectPublicRead } from './publicReadProjection.server'
+import { GLOBAL_SEARCH_VERSION,searchEntityMatches } from '../lib/globalSearch'
 import "server-only"
 import { cache } from "react"
 import { concurrentCatalogueReads } from "../lib/concurrentCatalogueReads"
@@ -25,7 +26,7 @@ const leagueSelect = {
 const readConcurrentCareerLeagues = concurrentCatalogueReads<string, Awaited<ReturnType<typeof readLeagueDirectory>>>(32)
 
 export function getGameCareerLeagueCatalog(input: DirectoryInput, locale: Locale) {
-  return projectPublicRead('leagues:game', [parseDirectoryParams(input),locale], () => readConcurrentLeagueDirectory(input,locale,"GAME"))
+  return projectPublicRead('leagues:game', [GLOBAL_SEARCH_VERSION,parseDirectoryParams(input),locale], () => readConcurrentLeagueDirectory(input,locale,"GAME"))
 }
 
 function readConcurrentLeagueDirectory(input: DirectoryInput, locale: Locale, context: ClubCatalogueContext) {
@@ -62,9 +63,7 @@ async function readLeagueDirectory(input: DirectoryInput, locale: Locale, contex
     entries.push({ id: group.id, name: text.name, slug: group.slug, country: "", _count: { clubs: present.length },
       catalogGroup: group.slug, categoryLabel: text.label, assetEntityId: group.assetEntityId })
   }
-  const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
-  const query = fold(search ?? "")
-  const matched = entries.filter(entry => fold(entry.name).includes(query))
+  const matched = (search ? searchEntityMatches(entries.map(entry=>({...entry,aliases:[identities.get(entry.id)?.name??'',leagues.find(l=>l.id===entry.id)?.name??'']})),search) : entries)
     .sort((a, b) => a.name.localeCompare(b.name, locale) || a.id.localeCompare(b.id))
   const start = (page - 1) * pageSize
   const visible = matched.slice(start, start + pageSize)
@@ -80,7 +79,7 @@ async function readLeagueDirectory(input: DirectoryInput, locale: Locale, contex
 
 export async function getLeagueCatalog(input: DirectoryInput = {}, locale: Locale = "pt") {
   const params = parseDirectoryParams(input)
-  return projectPublicRead('leagues:list', [params,locale], () => readConcurrentLeagueDirectory(input,locale,params.membershipContext ?? "GAME"))
+  return projectPublicRead('leagues:list', [GLOBAL_SEARCH_VERSION,params,locale], () => readConcurrentLeagueDirectory(input,locale,params.membershipContext ?? "GAME"))
 }
 
 export const getCatalogueClubGroup = cache((slug: string, context: ClubCatalogueContext, locale: Locale) =>

@@ -73,6 +73,9 @@ import * as nodeCrypto from "node:crypto"
 import * as realStatistics from "../../lib/realStatistics"
 import * as nationalityDirectory from "../../lib/nationalityDirectory"
 import * as nationalitySearch from "../../lib/nationalitySearch"
+import * as globalSearch from '../../lib/globalSearch'
+import * as searchNormalization from '../../lib/searchNormalization'
+import * as searchSql from '../../lib/searchSql'
 import * as careerPresentation from "../../lib/playerCareerPresentation"
 import * as wagePublication from "../../lib/wagePublication"
 import * as fc27Economics from '../../lib/fc27Economics'
@@ -174,6 +177,19 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/recoveredClubCrests')) return recoveredClubCrests
     if (name.endsWith("/utils/formatCurrency")) return { ...moneyPresentation, ...allowed[name] as object | undefined }
     if (Object.hasOwn(allowed, name)) return allowed[name]
+    if (name.endsWith('/globalSearch')) return globalSearch
+    if (name.endsWith('/searchNormalization')) return searchNormalization
+    if (name.endsWith('/searchSql')) return searchSql
+    if (name.endsWith('/nationalitySearch')) return nationalitySearch
+    // Legacy fixtures have no entity registry. Dedicated search tests supply
+    // real metadata and verify the versioned reader independently.
+    if (name.endsWith('/searchEntities.server')) return {getSearchEntities:async()=>({clubs:[],leagues:[]})}
+    if (name === './GlobalSearchForm' || name === './SmartSearchInput') return loadCatalogModule('app/components/'+name.slice(2)+'.tsx', {
+      'next/navigation': {useRouter:()=>({push:()=>{}})},
+      'next/link': ({children,...props}:{children:ReactNode})=>createElement('a',props,children),
+      './GlobalSearch.module.css': {input:'smartSearchInput',suggestions:'searchSuggestions',option:'searchOption',group:'searchGroup'},
+      './ClubBadge':()=>null,
+    })
     if(name.endsWith('/i18n/home'))return homeI18n
     if(name.endsWith('/homeDiscovery'))return homeDiscovery
     if(name.endsWith('/HomeDiscovery.module.css'))return {__esModule:true,default:new Proxy({},{get:(_target,key)=>String(key)})}
