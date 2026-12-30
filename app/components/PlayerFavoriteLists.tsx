@@ -7,9 +7,11 @@ import { WORKSPACE_LIMIT } from "../../lib/scoutWorkspace"
 import { gameFavoritesHref } from "../../lib/favoritesNavigation"
 import { t, type Locale } from "../../lib/i18n"
 import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
+import { useHydrationReady } from "./useHydrationReady"
 
 export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Locale; slug: string; name: string }) {
   const lists = useFavoriteLists()
+  const ready = useHydrationReady()
   const [creating, setCreating] = useState(false)
   const [feedback, setFeedback] = useState("")
   const [createdId, setCreatedId] = useState<string | null>(null)
@@ -42,7 +44,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
         const label = saved ? (en ? `Remove from ${list.name}` : `Remover de ${list.name}`)
           : (en ? `Add to ${list.name}` : `Adicionar a ${list.name}`)
         return <li key={list.id}><button type="button" aria-pressed={saved} aria-label={label}
-          disabled={!saved && list.players.length >= FAVORITES_LIMIT}
+          disabled={!ready || !saved && list.players.length >= FAVORITES_LIMIT}
           title={!saved && list.players.length >= FAVORITES_LIMIT ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT }) : undefined}
           onClick={() => {
             const result = scoutWorkspace.setListPlayer(list.id, slug, !saved)
@@ -58,7 +60,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
         <label>{t(locale, "favoritesNewName")}<input name="name" required maxLength={64} autoFocus /></label>
         <div><button type="submit">{en ? "Create and add" : "Criar e adicionar"}</button>
           <button type="button" onClick={() => setCreating(false)}>{t(locale, "favoritesCancel")}</button></div>
-      </form> : <button type="button" className="playerFavoriteListNew" disabled={lists.length >= WORKSPACE_LIMIT}
+      </form> : <button type="button" className="playerFavoriteListNew" disabled={!ready || lists.length >= WORKSPACE_LIMIT}
         onClick={() => { setFeedback(""); setCreatedId(null); setCreating(true) }}>
         {en ? "+ New list with this player" : "+ Nova lista com este jogador"}
       </button>}

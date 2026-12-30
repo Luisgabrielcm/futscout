@@ -136,3 +136,26 @@ test("player cards and profiles present list membership as an action, including 
   assert.match(empty, /Você ainda não tem listas/)
   assert.match(empty, /\+ Nova lista com este jogador/)
 })
+
+for (const locale of ["pt", "en"] as const) test(`${locale}: list actions wait for hydration before accepting a click`, () => {
+  const lists = [{ id: "good", name: "Scout", players: ["erling-haaland"] }]
+  const props = { locale, slug: "erling-haaland", name: "Erling Haaland" }
+  const load = (client?: boolean) => loadCatalogModule<typeof import("../../../app/components/PlayerFavoriteLists")>(
+    "app/components/PlayerFavoriteLists.tsx", {
+      "./useScoutWorkspace": { useFavoriteLists: () => lists, scoutWorkspace: createScoutWorkspace(() => undefined) },
+      ...(client === undefined ? {} : { "./useHydrationReady": { useHydrationReady: () => client } }),
+    }).default
+  // Use the real shared hook for server markup, not a simulated hydration flag.
+  const ServerMenu = load()
+  const server = renderToStaticMarkup(createElement(ServerMenu, props))
+  const serverButtons = [...server.matchAll(/<button\b([^>]*)>/g)]
+  assert.equal(serverButtons.length, 2)
+  assert(serverButtons.every(([, attributes]) => /\bdisabled=""/.test(attributes)))
+  assert.match(server, /aria-pressed="true"/)
+  assert.match(server, /<summary/)
+  const ClientMenu = load(true)
+  const client = renderToStaticMarkup(createElement(ClientMenu, props))
+  assert.equal([...client.matchAll(/<button\b([^>]*)>/g)].length, 2)
+  assert.doesNotMatch(client, /\bdisabled=""/)
+  assert.match(client, /aria-pressed="true"/)
+})
