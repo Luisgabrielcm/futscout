@@ -27,6 +27,7 @@ for(const locale of ['pt','en'] as const){
 test('edition and context gates never treat a Real record or a similarly named cup as a Game artwork identity',()=>{
  for(const id of [2,3,848]){assert(competitionGameBrand(id,2026,'GAME'));assert.equal(competitionGameBrand(id,2026,'REAL'),null);assert.equal(competitionGameBrand(id,2025,'GAME'),null)}
  for(const id of [0,999,224,223,556])assert.equal(competitionGameBrand(id,2026,'GAME'),null)
+ for(const id of [2,3,848])assert.equal(competitionGameBrand(id,2026,'GAME',true),null,'A registered but unavailable identity must not be bypassed')
 })
 test('UEFA artwork remains revocable through existing provider and entity controls',()=>{
  const names=['BRAND_ASSET_BLOCKED_PROVIDERS','BRAND_ASSET_BLOCKED_ENTITY_IDS'] as const
