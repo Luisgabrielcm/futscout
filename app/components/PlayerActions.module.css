@@ -29,8 +29,17 @@
   box-shadow: 0 12px 24px #0008;
 }
 @media (max-width: 600px) {
+  :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons {
+    position: relative;
+  }
   :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> details),
   :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :global(.gameProfile) > .actions > .buttons > :global(.playerFavoriteLists) {
+    position: static;
+  }
+  :global(.gameProfile) > .actions > .buttons > :global(.playerFavoriteLists) > :global(.playerFavoriteListPanel) {
+    width: min(320px, 100%);
   }
 }
