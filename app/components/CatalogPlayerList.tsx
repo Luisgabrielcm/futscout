@@ -1,3 +1,4 @@
+import CompetitionIdentity from './CompetitionIdentity'
 import 'server-only'
 import Link from 'next/link'
 import type { Player } from '../../types/player'
@@ -11,7 +12,6 @@ import PlayerImage from './PlayerImage'
 import PlayerActions from './PlayerActions'
 import CountryFlag from './CountryFlag'
 import ClubBadge from './ClubBadge'
-import LeagueLogo from './LeagueLogo'
 import { catalogFavoriteList, withFavoriteList } from '../../lib/favoriteListNavigation'
 
 export default function CatalogPlayerList({ players, locale, applied, sortHref, catalogContext }: { players: Player[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string; catalogContext?: string }) {
@@ -44,7 +44,7 @@ export default function CatalogPlayerList({ players, locale, applied, sortHref, 
         <td data-column="age">{p.age ?? '—'}</td><td data-column="nationality"><CountryFlag locale={locale} country={p.nationality} navigation={context} game={context === 'GAME'} /></td>
         <td data-column="club">{club ? <Link href={`${club}?membershipContext=${context}&economicContext=${context}&tab=squad`} prefetch={false}><ClubBadge locale={locale} name={p.club!.name} asset={p.club?.asset} src={p.club?.imageUrl} size="small" />{p.club!.name}</Link>
           : economic.freeAgent ? (pt ? 'Agente livre' : 'Free agent') : p.club?.name ?? '—'}</td>
-        <td data-column="league">{league ? <Link href={league} prefetch={false}><LeagueLogo locale={locale} name={p.league!} asset={p.leagueAsset} logoUrl={p.leagueLogoUrl} size="small" />{p.league}</Link> : p.league ?? '—'}</td>
+        <td data-column="league">{league ? <Link href={league} prefetch={false}><CompetitionIdentity locale={locale} name={p.league!} asset={p.leagueAsset} logoUrl={p.leagueLogoUrl}/></Link> : p.league ?? '—'}</td>
         <td data-column="overall">{p.baseOverall}</td><td data-column="potential">{p.potential ?? '—'}</td>
         <td data-column="market">{economic.market}</td><td data-column="salary">{economic.salary}</td>
         <td data-column="contract">{p.careerEconomicCells?.contract?.value ?? '—'}</td>

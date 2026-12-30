@@ -1,5 +1,6 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
 import * as matchPresentation from '../../lib/matchPresentation'
+import * as competitionVisualBindings from '../../lib/competitionVisualBindings'
 import * as stadiumMaps from '../../lib/stadiumMaps'
 import * as playerCardEconomics from '../../lib/playerCardEconomics'
 import * as clubHistoricalCompetition from '../../lib/clubHistoricalCompetition'
@@ -359,6 +360,9 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
     if (component === "StadiumLink") return loadCatalogModule("app/components/StadiumLink.tsx", {})
+    if (component === "CompetitionIdentity") return loadCatalogModule("app/components/CompetitionIdentity.tsx",
+      Object.hasOwn(allowed,'./LeagueLogo')?{'./LeagueLogo':allowed['./LeagueLogo']}:{})
+    if (name.endsWith('/competitionVisualBindings')) return competitionVisualBindings
     if (name.endsWith('/matchPresentation')) return matchPresentation
     if (name.endsWith('/stadiumMaps')) return stadiumMaps
     if (name.endsWith('/clubStandingZones')) return clubStandingZones

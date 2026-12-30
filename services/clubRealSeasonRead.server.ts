@@ -1,4 +1,5 @@
 import { projectPublicRead, publicReadTemporalDeadline } from './publicReadProjection.server'
+import {competitionGameBrand} from '../lib/competitionVisualBindings'
 import { competitionSourceIdentityEntity } from '../lib/clubHistoricalCompetition';
 import { competitionVisualCandidates, competitionVisualTeamIds, verifiedCompetitionVisualClubs } from '../lib/clubCompetitionVisualIdentity';
 import {realTeamProviderId,hasRealTeamAdmission} from '../lib/clubRealTeamIdentity';
@@ -80,7 +81,7 @@ async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string,
             return club?.slug&&club.eaImportVisibility==='PUBLIC'?[[teamId,`/clubes/${encodeURIComponent(club.slug)}?membershipContext=REAL`] as const]:[];
         }));
         return { ...result, competitions: result.competitions.map(competition => ({ ...competition, standingsCrests, clubPaths,
-            competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? undefined })),
+            competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? competitionGameBrand(competition.providerLeagueId,competition.season,context) ?? undefined })),
             primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(leagueIdsByProvider.get(result.primary.providerLeagueId) ?? '') ?? null } } };
     }
     catch (e) {

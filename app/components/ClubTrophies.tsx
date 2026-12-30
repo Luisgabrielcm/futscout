@@ -1,3 +1,4 @@
+import {CompetitionName} from './CompetitionIdentity'
 import type {TrophyRecord} from '../../lib/clubTrophies'
 import styles from './ClubTrophies.module.css'
 
@@ -18,11 +19,11 @@ export function ClubTrophies({locale,records}:{locale:'pt'|'en';records:readonly
           <h3>{category==='DOMESTIC'?(pt?'Domésticos':'Domestic'):(pt?'Continentais':'Continental')} <span>({number.format(selected.length)})</span></h3>
           <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={pt?'Competições e temporadas':'Competitions and seasons'}><table>
             <thead><tr><th scope="col">{pt?'Competição':'Competition'}</th><th scope="col">{pt?'Temporadas':'Seasons'}</th><th scope="col">{pt?'Comprovados':'Verified'}</th></tr></thead>
-            <tbody>{[...groups].map(([key,items])=><tr key={key}><th scope="row">{items[0].competitionName}</th><td>{items.map(r=>r.edition).join(', ')}</td><td>{number.format(items.length)}</td></tr>)}</tbody>
+            <tbody>{[...groups].map(([key,items])=><tr key={key}><th scope="row"><CompetitionName>{items[0].competitionName}</CompetitionName></th><td>{items.map(r=>r.edition).join(', ')}</td><td>{number.format(items.length)}</td></tr>)}</tbody>
           </table></div>
         </section>
       })}
     </> : <p className="playersEmpty">{pt?'Títulos ainda não comprovados':'Titles not yet verified'}</p>}
-    {!!runners.length&&<details className={styles.placements}><summary>{pt?'Vice-campeonatos comprovados':'Verified runners-up'}</summary><p>{pt?'Não incluídos no total de títulos.':'Not included in the title total.'}</p><ul>{runners.map(r=><li key={r.achievementKey}>{r.competitionName} · {r.edition}</li>)}</ul></details>}
+    {!!runners.length&&<details className={styles.placements}><summary>{pt?'Vice-campeonatos comprovados':'Verified runners-up'}</summary><p>{pt?'Não incluídos no total de títulos.':'Not included in the title total.'}</p><ul>{runners.map(r=><li key={r.achievementKey}><CompetitionName>{r.competitionName}</CompetitionName> · {r.edition}</li>)}</ul></details>}
   </section>
 }

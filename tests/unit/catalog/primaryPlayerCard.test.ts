@@ -41,7 +41,10 @@ test("league name and logo share an independent link; unknown league identity st
     const html = context === "GAME" ? renderToStaticMarkup(createElement(Card, props)) :
       renderToStaticMarkup(createElement(Card, { ...props, leagueSlug: "real-league" }))
     assert.match(html, new RegExp(`href="/${locale}/ligas/${context === "GAME" ? "liga-de-teste" : "real-league"}\\?membershipContext=${context}#clubes"`))
-    assert.match(html, /<a[^>]*class="cardTeamLeague"[^>]*>.*data-league-logo="true".*Liga de teste<\/a>/)
+    const leagueLink=html.match(/<a[^>]*class="cardTeamLeague"[^>]*>(.*?)<\/a>/)?.[1]
+    assert.ok(leagueLink)
+    assert.equal((leagueLink.match(/data-league-logo="true"/g)??[]).length,1)
+    assert.match(leagueLink, /<span class="competitionName">Liga de teste<\/span>/)
     const missing = renderToStaticMarkup(createElement(Card, { ...props, leagueSlug: null }))
     assert.match(missing, /<span class="cardTeamLeague">/)
     assert.doesNotMatch(missing, /<a[^>]*class="cardTeamLeague"/)

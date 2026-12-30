@@ -35,10 +35,11 @@ export function getGlobalSearchSuggestions(query:string,locale:Locale,context:'G
   const clubMatches=plan.literal?[]:searchEntityMatches(entities.clubs.filter(c=>c.discoverable),term)
   const leagueMatches=plan.literal?[]:searchEntityMatches(entities.leagues.filter(l=>l.discoverable),term)
   const selectedClubs=clubMatches.slice((page-1)*4,page*4),selectedLeagues=leagueMatches.slice((page-1)*3,page*3)
-  const assets=selectedClubs.length?await getBrandAssetsForEntities({context,clubIds:selectedClubs.map(c=>c.id)}):null
+  const assets=selectedClubs.length||selectedLeagues.length?await getBrandAssetsForEntities({context,clubIds:selectedClubs.map(c=>c.id),leagueIds:selectedLeagues.map(l=>l.id)}):null
   for(const club of selectedClubs)items.push({kind:'clubs',label:club.name,href:localizedHref(locale,'/clubes/'+club.slug)+'?membershipContext='+context,
    ...(assets?.clubs.get(club.id)?{image:resolveAssetSource(assets.clubs.get(club.id)!,'club')??undefined}:{})})
-  for(const league of selectedLeagues)items.push({kind:'leagues',label:league.name,href:localizedHref(locale,'/ligas/'+league.slug)+'?membershipContext='+context})
+  for(const league of selectedLeagues)items.push({kind:'leagues',label:league.name,href:localizedHref(locale,'/ligas/'+league.slug)+'?membershipContext='+context,
+   ...(assets?.leagues.get(league.id)?{image:resolveAssetSource(assets.leagues.get(league.id)!,'league')??undefined}:{})})
   const aliases=new Set(nationalitySearchAliases(query).map(normalizeSearch))
   const countryMatches=countries.filter(country=>country.nationalities.some(n=>aliases.has(normalizeSearch(n)))||searchRelevance(displayNationality(country.name,locale),query)>0)
   for(const country of countryMatches.slice((page-1)*3,page*3))items.push({kind:'countries',label:displayNationality(country.name,locale),href:localizedHref(locale,'/jogadores')+'?'+catalogQuery({...appliedParams(catalog,context),nationality:country.name,search:undefined,searchKind:undefined},catalog,context)})

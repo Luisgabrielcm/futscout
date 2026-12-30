@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { SearchOption, SearchOptionPage } from '../../services/playerSearchOptions.server'
 import styles from './CatalogOptionPicker.module.css'
 import { useHydrationReady } from './useHydrationReady'
+import {CompetitionName} from './CompetitionIdentity'
 
 type Page = SearchOptionPage & { revision: string | null }
 const completed = new Map<string, Page>()
@@ -82,7 +83,7 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
     <input type="hidden" name={name} value={value} />
     {kind === 'leagues' ? <button type="button" disabled={!ready} className={styles.trigger} role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={id}
       aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} onClick={() => open ? setOpen(false) : show()} onKeyDown={keyboard}>
-      {text || placeholder}<span aria-hidden="true">⌄</span></button> : <input role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={open} aria-controls={id}
+      <CompetitionName>{text || placeholder}</CompetitionName><span aria-hidden="true">⌄</span></button> : <input role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={open} aria-controls={id}
       aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} disabled={!ready} autoComplete="off" value={text} placeholder={placeholder}
       onFocus={() => { setQuery(''); show() }} onKeyDown={keyboard}
       onChange={event => { setDraft(event.target.value); setQuery(event.target.value.slice(0, 120)); onChange(''); show() }} />}
@@ -90,7 +91,7 @@ export default function CatalogOptionPicker({ name, label, placeholder, locale, 
       onScroll={event => { const list = event.currentTarget; if (!busy && page < pages && list.scrollHeight - list.scrollTop - list.clientHeight < 70) void load(page + 1) }}>
       <li role="option" aria-selected={!value} className={styles.option} onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); choose() }}>{placeholder}</li>
       {items.map((option, index) => <li key={option.value} id={`${id}-${index}`} role="option" aria-selected={option.value === value} data-active={active === index || undefined}
-        className={styles.option} onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); choose(option) }}>{option.label}</li>)}
+        className={styles.option} onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); choose(option) }}>{kind==='leagues'?<CompetitionName>{option.label}</CompetitionName>:option.label}</li>)}
       {busy && <li role="status" className={styles.status}>{locale === 'pt' ? 'Carregando…' : 'Loading…'}</li>}
       {failed && <li className={styles.status}><button type="button" onClick={() => void load()}>{locale === 'pt' ? 'Tentar novamente' : 'Try again'}</button></li>}
     </ul>}
