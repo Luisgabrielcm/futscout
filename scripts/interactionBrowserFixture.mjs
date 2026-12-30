@@ -9,7 +9,9 @@ export async function buildInteractionFixture(toolingModule){
   'next/link':`import React from'react';export default function Link({href,children,prefetch,onClick,...props}){return <a {...props} href={href} onClick={event=>{onClick?.(event);if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))}}>{children}</a>}`,
   'next/image':`import React from'react';export default function Image({unoptimized,priority,fill,...props}){return <img {...props}/>}`,
  }
- const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"'},plugins:[{name:'interaction-fixture',setup(builder){
+ // Next replaces browser environment references at build time. The offline
+ // fixture uses an empty environment, never runtime or provider credentials.
+ const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"','process.env':'{}'},plugins:[{name:'interaction-fixture',setup(builder){
   builder.onResolve({filter:/^(react|react-dom)(\/.*)?$/},args=>({path:tooling.resolve(args.path)}))
   builder.onResolve({filter:/^next\/(navigation|link|image)$/},args=>({path:args.path,namespace:'framework'}))
   builder.onLoad({filter:/.*/,namespace:'framework'},args=>({contents:framework[args.path],loader:'jsx',resolveDir:root}))

@@ -69,7 +69,7 @@
       outline-offset: 3px !important;
     }
   }
-  body :where([data-profile-card-link], .directoryLeagueLink) {
+  body :where([data-profile-card-link], .directoryLeagueLink):not(:disabled):not([aria-disabled="true"]) {
     &:is(:hover, :active, :focus-visible) { box-shadow: none !important; outline: none !important; }
     &:focus-visible::after { outline: none !important; }
   }

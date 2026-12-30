@@ -33,7 +33,7 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   const card=page.locator('[data-profile-card]').first()
   // Names are public accessibility labels from the actual shared PlayerActions component.
   const favoriteButton=card.locator('.playerActionButtons > button').first()
-  await favoriteButton.waitFor();await page.waitForFunction(()=>!document.querySelector('.playerActionButtons > button')?.disabled)
+  await favoriteButton.waitFor({timeout:8000}).catch(error=>{assert.deepEqual(errors,[],'The isolated browser fixture must render without runtime errors');throw error});await page.waitForFunction(()=>!document.querySelector('.playerActionButtons > button')?.disabled)
   await card.locator('summary').waitFor()
   const geometry=await page.evaluate(()=>{
    const measure=()=>Object.fromEntries(['[data-profile-card]','h1','.siteNav'].map(selector=>{const box=document.querySelector(selector)?.getBoundingClientRect();return[selector,box?{x:box.x,y:box.y,width:box.width,height:box.height}:null]}))
@@ -55,7 +55,7 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   await compare.evaluate(element=>{element.disabled=false})
 
   const before=await card.boundingBox();assert.ok(before)
-  if(width===1280){await card.hover({position:{x:before.width/2,y:before.height-6}});await page.waitForFunction(color=>getComputedStyle(document.querySelector('[data-profile-card]')).borderTopColor===color,green);assert.deepEqual(await card.boundingBox(),before)}
+  if(width===1280){await card.hover({position:{x:before.width/2,y:before.height-6}});await page.waitForFunction(color=>getComputedStyle(document.querySelector('[data-profile-card]')).borderTopColor===color,green);assert.deepEqual(await card.boundingBox(),before);assert.equal(await card.locator('[data-profile-card-link]').evaluate(el=>getComputedStyle(el).boxShadow),'none')}
   const position=card.locator('a.playerPosition').first(),positionColor=await position.evaluate(el=>getComputedStyle(el).color)
   await position.hover();assert.equal(await position.evaluate(el=>getComputedStyle(el).color),positionColor)
 
