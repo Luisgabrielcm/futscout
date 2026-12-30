@@ -3,7 +3,7 @@
 import { t, type Locale } from "../../lib/i18n"
 
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import Link from "next/link"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
 import PlayerListMemberships from "./PlayerListMemberships"
@@ -27,6 +27,10 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   const favorite = favorites.marked
   const inList = !!list?.players.includes(slug)
   const comparing = comparison.marked
+  const actionCount = Number(!comparisonOnly) + Number(!comparisonOnly && destination) +
+    Number(comparisonHref === undefined || !!comparisonHref) + Number(showLists && !destination) + Number(showDislike)
+  const geometry = { "--player-action-count": Math.max(1, actionCount), "--player-action-columns": Math.max(1, Math.min(4, actionCount)),
+    "--player-action-mobile-columns": Math.max(1, Math.min(2, actionCount)) } as CSSProperties
   function toggleList() {
     if (!list) { setFeedback({ text: t(locale, "favoriteListUnavailable"), listId: favoriteListId }); return }
     const result = scoutWorkspace.setListPlayer(list.id, slug, !inList)
@@ -52,7 +56,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
   }
-  return <div className={`playerActions ${styles.actions}`}>
+  return <div className={`playerActions ${styles.actions}`} style={geometry}>
     <div className={`playerActionButtons ${styles.buttons}`}>
       {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}

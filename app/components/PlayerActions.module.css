@@ -3,7 +3,7 @@
 :global(.playerActions).actions { position: relative; min-width: 0; }
 :global(.playerActions).actions > :global(.playerActionButtons).buttons {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--player-action-columns, 4), minmax(0, 1fr));
   align-items: start;
   gap: 6px;
   width: 100%;
@@ -18,12 +18,12 @@
   min-height: 44px;
   min-width: 0;
   margin: 0;
-  padding: 6px 2px;
+  padding: 6px 4px;
   border: 1px solid #36543e;
   border-radius: 10px;
   background: var(--surface);
   color: var(--ds-link);
-  font: 550 11px/1.2 var(--font-sans);
+  font: 550 12px/1.2 var(--font-sans);
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
@@ -47,7 +47,8 @@
 }
 :global(.playerActions).actions :global(.playerFavoriteLists) summary::after { content: none; }
 @media (max-width: 600px) {
-  :global(.playerActions).actions > :global(.playerActionButtons).buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :global(.playerActions).actions > :global(.playerActionButtons).buttons { grid-template-columns: repeat(var(--player-action-mobile-columns, 2), minmax(0, 1fr)); }
 }
+:global(.catalogTable) :global(.playerActions).actions { min-width: calc(var(--player-action-count, 2) * 80px + 12px); }
 
 :global(.playerActions).actions > :global(.playerActionButtons).buttons > button[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
