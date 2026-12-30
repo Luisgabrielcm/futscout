@@ -18,6 +18,7 @@ export async function buildInteractionFixture(toolingModule){
  }}],stdin:{resolveDir:root,loader:'tsx',contents:`
  import React,{useEffect,useState}from'react';import{createRoot}from'react-dom/client';import Link from'next/link';import{usePathname}from'next/navigation';
  import PlayerCard from'./app/components/PlayerCard';import SiteNav from'./app/components/SiteNav';import HomeRankings from'./app/components/HomeRankings';
+ import PlayerActions from'./app/components/PlayerActions';
  import FcIqRoleLinks from'./app/components/FcIqRoleLinks';import PlayerPlayStyles from'./app/components/PlayerPlayStyles';import CountryFlag from'./app/components/CountryFlag';
  import{scoutWorkspace}from'./app/components/useScoutWorkspace';import{styles as playStyles}from'./lib/playStyleAssets';
  import{FC_IQ_CODES}from'./lib/fcIq';
@@ -32,6 +33,7 @@ export async function buildInteractionFixture(toolingModule){
  return <div className="siteShell"><SiteNav locale={locale}/><main className="siteContent fixture" id="main-content"><h1>Interaction fixture · {locale} · {context}</h1>
  <nav className="fixtureNavigation" aria-label="Fixture areas">{['','jogadores','clubes','ligas','confederacoes','selecoes','comparar','favoritos','elencos','historico','rankings','desafios'].map(area=><Link key={area} href={'/'+locale+(area?'/'+area:'')+'?membershipContext='+context}>{area||'home'}</Link>)}</nav>
  <div className="playersGrid"><PlayerCard {...player} locale={locale}/></div>
+ <section id="profile-action-fixture" className={context==='GAME'?'gameProfile':'playerRealLifePage'}><PlayerActions locale={locale} slug={player.slug} name={player.name} showDislike/></section>
  <section className="fixtureControls"><button id="state-probe" type="button" className="uiButton uiButtonSecondary" onClick={()=>setCount(count+1)}>Action {count}</button><button id="disabled-probe" type="button" className="uiButton" disabled>Disabled</button><span className="uiButton" aria-disabled="true">Unavailable</span><label htmlFor="check-probe">Check</label><input type="checkbox" id="check-probe"/><input id="text-probe" aria-label="Text" defaultValue="Text"/><details><summary>Details</summary><Link href={'/'+locale+'/favoritos?membershipContext='+context}>List</Link></details><div inert><button>Inert action</button></div></section>
  <section id="metric-probe" className="clubRatingPanel" aria-label="Synthetic interface metrics"><div><span>Fixture stars</span><ClubStars locale={locale} value={4.5}/></div><div><span>Fixture budget</span><strong>€ 100M</strong></div></section>
  <section id="static-probe"><div className="overviewCard">Static overview</div><div className="attributeItem">Static attribute</div><div className="playerHeaderStat">Static metric</div><CountryFlag country="France" locale={locale}/></section>

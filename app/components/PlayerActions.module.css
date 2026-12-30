@@ -1,13 +1,54 @@
-/* Disclosures may grow without stretching the profile's primary actions. */
-:global(.playerPage) > :global(.playerActions) > :global(.playerActionButtons) > .primaryAction {
-  align-self: start;
+.primaryAction { align-self: start; }
+/* Shared geometry: no per-player measurements or local interaction effects. */
+:global(.playerActions).actions { position: relative; min-width: 0; }
+:global(.playerActions).actions > :global(.playerActionButtons).buttons {
+  display: grid;
+  grid-template-columns: repeat(var(--player-action-columns, 4), minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+  width: 100%;
 }
+:global(.playerActions).actions > :global(.playerActionButtons).buttons > :is(button, a),
+:global(.playerActions).actions > :global(.playerActionButtons).buttons > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 4px;
+  border: 1px solid #36543e;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ds-link);
+  font: 550 12px/1.2 var(--font-sans);
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+:global(.playerActions).actions > :global(.playerActionButtons).buttons > details { position: static; min-width: 0; }
+:global(.playerActions).actions :global(.playerFavoriteListPanel),
+:global(.playerActions).actions :global(.playerMembershipPanel) {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 4px) 0 auto auto;
+  width: min(320px, 100%);
+  max-width: 100%;
+  max-height: min(320px, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+:global(.playerActions).actions :global(.playerFavoriteLists) summary::after { content: none; }
+@media (max-width: 600px) {
+  :global(.playerActions).actions > :global(.playerActionButtons).buttons { grid-template-columns: repeat(var(--player-action-mobile-columns, 2), minmax(0, 1fr)); }
+}
+:global(.catalogTable) :global(.playerActions).actions { min-width: calc(var(--player-action-count, 2) * 80px + 12px); }
 
-/* Keep equal-width profile actions, without a reserved shortcut column. */
-:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)),
-:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> details) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
+:global(.playerActions).actions > :global(.playerActionButtons).buttons > button[aria-pressed="true"] { color: var(--green); border-color: var(--green); }

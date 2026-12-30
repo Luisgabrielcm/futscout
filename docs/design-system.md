@@ -71,3 +71,5 @@ scripts/designSystemAudit.mjs mantém o inventário cromático; scripts/interact
 A homologação deve registrar as URLs, contextos, idiomas e larguras realmente examinados, junto com capturas antes/depois. Testes não substituem navegador. Não afirmar conformidade WCAG integral por um teste de contraste: leitor de tela e combinações não examinadas permanecem limites explícitos.
 
 Publicação somente pelo promotor exclusivo, com candidato exato, CI, Preview isolado protegido, admissão, REGISTERED/PUBLISHED, journal reconciliado e rollback. Nenhuma consulta ou escrita esportiva é criada pelo Design System.
+
+As duas declarações legadas de borda dos novos menus de listas publicadas em 841031ed foram revisadas e registradas como exceções de origem; os tokens semânticos centrais continuam determinando o resultado visual. A reconciliação preserva a geometria responsiva e o comportamento desses menus.

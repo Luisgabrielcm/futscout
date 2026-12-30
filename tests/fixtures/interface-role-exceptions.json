@@ -1245,6 +1245,18 @@
       "selector": "body :where(a[href],button,summary,select,\n  input:is([type=\"button\"],[type=\"submit\"],[type=\"reset\"],[type=\"image\"],[type=\"checkbox\"],[type=\"radio\"],[type=\"range\"],[type=\"color\"],[type=\"file\"]),\n  label[for],label:has(input:is([type=\"checkbox\"],[type=\"radio\"]):enabled),\n  [role=\"button\"],[role=\"link\"],[role=\"option\"],[role=\"tab\"],[role=\"menuitem\"],\n  [role=\"menuitemcheckbox\"],[role=\"menuitemradio\"],[role=\"checkbox\"],[role=\"radio\"],[role=\"switch\"],[role=\"slider\"],[role=\"combobox\"]:not(input):not([contenteditable]))",
       "property": "-webkit-tap-highlight-color",
       "value": "rgb(214 181 109 / 18%)"
+    },
+    {
+      "file": "app/components/PlayerActions.module.css",
+      "selector": ":global(.playerActions).actions > :global(.playerActionButtons).buttons > :is(button, a),\n:global(.playerActions).actions > :global(.playerActionButtons).buttons > details > summary",
+      "property": "border",
+      "value": "1px solid #36543e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerFavoriteLists summary",
+      "property": "border",
+      "value": "1px solid #36543e"
     }
   ]
 }

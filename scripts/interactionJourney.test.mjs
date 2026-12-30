@@ -59,13 +59,40 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   },previousLayer)
   assert.deepEqual(geometry.withLayer,geometry.withoutLayer,'The interaction system must preserve normal card/navigation geometry')
   assert.equal(await favoriteButton.getAttribute('aria-pressed'),'false')
+  const profileActions=page.locator('#profile-action-fixture .playerActionButtons')
+  const actionGeometry=await profileActions.evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,controls:[...e.querySelectorAll(':scope > button,:scope > a,:scope > details > summary')].map(x=>{const b=x.getBoundingClientRect();return{width:b.width,height:b.height,wrap:getComputedStyle(x).whiteSpace,fits:x.scrollWidth<=x.clientWidth}})}))
+  assert.equal(actionGeometry.columns,width<=600?2:4);assert.equal(actionGeometry.controls.length,4)
+  for(const control of actionGeometry.controls){assert.equal(control.height,44);assert.equal(control.wrap,'nowrap');assert(control.fits);assert(Math.abs(control.width-actionGeometry.controls[0].width)<1)}
   assert.equal(await card.locator('a button, a a').count(),0)
   const original=page.url();await favoriteButton.click();assert.equal(page.url(),original);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true')
   assert.deepEqual(await favoriteButton.evaluate(el=>{const css=getComputedStyle(el);return{color:css.color,background:css.backgroundColor,border:css.borderTopColor}}),
    {color:'rgb(239, 100, 100)',background:'rgb(48, 22, 25)',border:'rgb(239, 100, 100)'},'Removing a saved favourite is a danger action, not a green selection')
   const compare=card.locator('.playerActionButtons > button').nth(1);await compare.click();assert.equal(page.url(),original);assert.equal(await compare.getAttribute('aria-pressed'),'true')
-  const lists=card.locator('summary');await lists.click();assert.equal(page.url(),original)
-  const list=card.getByRole('button',{name:'Fixture list',exact:true});await list.click();assert.equal(page.url(),original);assert.equal(await list.getAttribute('aria-pressed'),'true');await lists.click()
+  const cardText=await card.locator('.playerActionButtons > button').evaluateAll(nodes=>nodes.map(e=>({text:e.textContent,width:e.clientWidth,scroll:e.scrollWidth})))
+  assert(cardText.every(e=>e.scroll<=e.width),'Selected card actions must not paint text into their gaps: '+JSON.stringify(cardText))
+  const lists=card.locator('.playerFavoriteLists > summary');await lists.click();assert.equal(page.url(),original)
+  const list=card.getByRole('button',{name:locale==='pt'?'Adicionar a Fixture list':'Add to Fixture list',exact:true})
+  const addedList=card.getByRole('button',{name:locale==='pt'?'Remover de Fixture list':'Remove from Fixture list',exact:true})
+  await list.click();assert.equal(page.url(),original);assert.equal(await addedList.getAttribute('aria-pressed'),'true')
+  assert((await addedList.innerText()).includes(locale==='pt'?'✓ Adicionado':'✓ Added'))
+  await addedList.click();assert.equal(page.url(),original);assert.equal(await list.getAttribute('aria-pressed'),'false')
+  await list.click();assert.equal(page.url(),original);assert.equal(await addedList.getAttribute('aria-pressed'),'true');await lists.click()
+  const memberships=card.locator('.playerMembershipLists'),memberSummary=memberships.locator('summary')
+  assert.equal(await memberSummary.innerText(),locale==='pt'?'Listas':'Lists')
+  const closedBox=await card.boundingBox();await memberSummary.click()
+  const membershipLink=memberships.getByRole('link',{name:'Fixture list',exact:true})
+  assert.equal(new URL(await membershipLink.getAttribute('href'),origin).searchParams.get('list'),'fixture-list')
+  assert.equal(await memberships.getByRole('link').count(),1)
+  assert.equal((await card.boundingBox()).height,closedBox.height,'Membership popup must not resize the card')
+  await page.keyboard.press('Escape');assert.equal(await memberships.getAttribute('open'),null)
+  await memberSummary.click();await page.locator('h1').click();assert.equal(await memberships.getAttribute('open'),null)
+  await lists.click();await addedList.click();assert.equal(await memberships.count(),0,'Last membership removal hides the current-lists control')
+  await list.click();assert.equal(await memberships.count(),1);await lists.click()
+  await page.evaluate(()=>{const key='futscout:workspace:v2',state=JSON.parse(localStorage.getItem(key));state.lists=[state.lists[0],...Array.from({length:13},(_,i)=>({id:'scroll-list-'+i,name:'Member list '+i,players:['fixture-a']})),{id:'not-member',name:'Excluded membership',players:[]}];localStorage.setItem(key,JSON.stringify(state));dispatchEvent(new StorageEvent('storage',{key}))})
+  await memberSummary.click();const membershipPanel=memberships.locator('.playerMembershipPanel');assert.equal(await membershipPanel.getByRole('link').count(),14)
+  assert(!(await membershipPanel.innerText()).includes('Excluded membership'))
+  assert(await membershipPanel.evaluate(e=>e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto'))
+  assert.equal((await card.boundingBox()).height,closedBox.height);await page.keyboard.press('Escape')
 
   // Disabled controls must absorb the physical click instead of exposing the stretched link.
   await compare.evaluate(element=>{element.disabled=true});await compare.scrollIntoViewIfNeeded();const disabledBox=await compare.boundingBox();assert.ok(disabledBox)
@@ -97,11 +124,16 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await probe.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');await card.hover({position:{x:5,y:5}});assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'none');await page.emulateMedia({forcedColors:'active'});await page.keyboard.press('Tab');await probe.focus();assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
 
   // All empty card surface continues to open only the profile, in its original context.
-  await card.scrollIntoViewIfNeeded();const surface=await card.boundingBox();await page.mouse.click(surface.x+surface.width/2,surface.y+surface.height-6)
+  await card.scrollIntoViewIfNeeded();const surface=await card.boundingBox(),point={x:surface.x+surface.width/2,y:surface.y+surface.height-6}
+  const target=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a')?.getAttribute('href'),point)
+  assert.ok(target&&new URL(target,origin).pathname.includes('/jogadores/fixture-a'),'The empty card hit target must be its actual stretched profile link')
+  await Promise.all([page.waitForURL(url=>url.pathname.includes('/jogadores/fixture-a')),page.mouse.click(point.x,point.y)])
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   assert.equal(new URL(page.url()).pathname.endsWith('/vida-real'),membership==='REAL')
   // The empty space between independent actions must still open the profile.
-  const buttons=card.locator('.playerActionButtons > button'),one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
+  const buttons=card.locator('.playerActionButtons > button');await buttons.first().scrollIntoViewIfNeeded()
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  const one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
   assert.ok(one&&two)
   // At 320px the original flex-wrap can place Portuguese actions on separate
   // rows depending on the OS font. Test the real gap without forcing a layout.
@@ -110,14 +142,17 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
    : {x:(one.x+one.width+two.x)/2,y:one.y+one.height/2}
   assert(stacked?two.y>one.y+one.height:two.x>one.x+one.width,'Actions must have a genuine empty gap')
   await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
-  await page.mouse.click(gap.x,gap.y)
+  const gapTarget=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a')?.getAttribute('href'),gap)
+  assert(gap.y>=0&&gap.y<1000,'The physical click must be inside the actual viewport')
+  assert.ok(gapTarget&&new URL(gapTarget,origin).pathname.includes('/jogadores/fixture-a'),'The action gap must remain the stretched profile link: '+JSON.stringify(await page.evaluate(({x,y})=>({x,y,hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,350)}),gap)))
+  await Promise.all([page.waitForURL(url=>url.pathname.includes('/jogadores/fixture-a')),page.mouse.click(gap.x,gap.y)])
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'Action wrapper gaps must not intercept the profile')
   await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
   await card.scrollIntoViewIfNeeded();const borderBox=await card.boundingBox();assert.ok(borderBox);await page.mouse.click(borderBox.x+borderBox.width/2,borderBox.y+borderBox.height-.5)
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'The card border must also open the profile')
   for(const selector of ['.cardClubLink','.cardNationality a','.cardPositions a','.cardTeamLeague']){
    const link=card.locator(selector).first(),href=await link.getAttribute('href');assert.ok(href)
-   await link.click();assert.equal(new URL(page.url()).pathname,new URL(href,origin).pathname);assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert(!new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
+   await Promise.all([page.waitForURL(url=>url.pathname===new URL(href,origin).pathname),link.click()]);assert.equal(new URL(page.url()).pathname,new URL(href,origin).pathname);assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert(!new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   }
   const roleCode=await page.locator('#roles-probe').getAttribute('data-role-code')
   for(const href of await page.locator('#roles-probe a').evaluateAll(links=>links.map(link=>link.href))){const params=new URL(href).searchParams;assert.equal(params.get('membershipContext'),membership);assert.equal(params.get('position'),'LD');assert.equal(params.get('fcIq'),roleCode)}

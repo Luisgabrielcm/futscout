@@ -23,8 +23,7 @@ import * as profileRating from "../../lib/profileRating"
 import * as liveFootballNotice from '../../lib/economicData/liveFootballNotice'
 import { readFileSync } from "node:fs"
 import { resolve, join, sep } from "node:path"
-import { runInNewContext } from "node:vm"
-import ts from "typescript"
+import { createCatalogModuleCompiler } from "./catalogModuleCompilation"
 import * as clubContextReadGate from "../../lib/clubContextReadGate"
 import * as jointTransferContexts from "../../lib/jointTransferContexts"
 import * as realGameProjection from "../../lib/realGameProjection"
@@ -138,17 +137,10 @@ import { createElement, type ReactNode } from "react"
 
 // Compile TSX in memory using React's automatic runtime, without starting Next.
 // Every runtime dependency must be supplied explicitly: no DB/env/network imports.
+const compileCatalogModule = createCatalogModuleCompiler()
 export function loadCatalogModule<T>(path: string, dependencies: Record<string, unknown>, globals: Record<string, unknown> = {}): T {
   const fileName = resolve(path)
-  const { outputText } = ts.transpileModule(readFileSync(fileName, "utf8"), {
-    fileName,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
-    },
-  })
+  const script = compileCatalogModule(fileName, readFileSync(fileName, "utf8"))
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
@@ -218,6 +210,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name === './FavoriteListDestination.module.css') return { banner: 'favoriteListDestination' }
     if (name.endsWith('/FavoriteListDestination')) return loadCatalogModule('app/components/FavoriteListDestination.tsx', { react: React })
     if (name === './useHydrationReady') return loadCatalogModule('app/components/useHydrationReady.ts', { react: React })
+    if (name === './useDismissiblePlayerMenu') return loadCatalogModule('app/components/useDismissiblePlayerMenu.ts', { react: React })
     if (name === './CatalogOptionPicker.module.css') return Object.fromEntries(['picker','list','option','status'].map(key => [key,key]))
     // Legacy domain fixtures run with the public projection feature disabled.
     // Projection correctness is exercised independently with real cache adapters.
@@ -354,7 +347,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       usePlayerSelections: () => ({ ready: false, slugs: [] }),
       usePlayerMarked: () => ({ ready: false, marked: false }),
     }
-    if (["./SavedSearches","./PlayerFavoriteLists"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
+    if (["./SavedSearches","./PlayerFavoriteLists","./PlayerListMemberships"].includes(name) && !Object.hasOwn(allowed,name)) return { __esModule:true, default:() => null }
     if (name.endsWith("/PlayerAlternatives")) return { __esModule: true, default: () => null }
     if (name.endsWith("/SimilarGamePlayers")) return { __esModule: true, default: () => null }
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
@@ -433,7 +426,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (!Object.hasOwn(allowed, name)) throw new Error("Unmocked dependency: " + name)
     return allowed[name]
   }
-  runInNewContext(outputText, {
+  script.runInNewContext({
     structuredClone,
     URL,
     URLSearchParams,

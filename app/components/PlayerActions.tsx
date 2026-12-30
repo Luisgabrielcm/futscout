@@ -3,9 +3,10 @@
 import { t, type Locale } from "../../lib/i18n"
 
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import Link from "next/link"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
+import PlayerListMemberships from "./PlayerListMemberships"
 import styles from "./PlayerActions.module.css"
 import { buttonClass } from "./UiButton"
 import { usePlayerMarked } from "./usePlayerSelections"
@@ -27,6 +28,10 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   const favorite = favorites.marked
   const inList = !!list?.players.includes(slug)
   const comparing = comparison.marked
+  const actionCount = Number(!comparisonOnly) + Number(!comparisonOnly && destination) +
+    Number(comparisonHref === undefined || !!comparisonHref) + Number(showLists && !destination) + Number(showDislike)
+  const geometry = { "--player-action-count": Math.max(1, actionCount), "--player-action-columns": Math.max(1, Math.min(4, actionCount)),
+    "--player-action-mobile-columns": Math.max(1, Math.min(2, actionCount)) } as CSSProperties
   function toggleList() {
     if (!list) { setFeedback({ text: t(locale, "favoriteListUnavailable"), listId: favoriteListId }); return }
     const result = scoutWorkspace.setListPlayer(list.id, slug, !inList)
@@ -52,7 +57,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
   }
-  return <div className={`playerActions ${styles.actions}`}>
+  return <div className={`playerActions ${styles.actions}`} style={geometry}>
     <div className={`playerActionButtons ${styles.buttons}`}>
       {!comparisonOnly && <button className={buttonClass(favorite ? "danger" : "secondary", "normal", styles.primaryAction)} type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
@@ -64,15 +69,15 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         aria-label={list ? t(locale, inList ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")}
         title={list?.name ?? t(locale, "favoriteListUnavailable")}
         onClick={event => { if (event?.detail > 1) return; toggleList() }}>
-        {t(locale, inList ? "favoriteListSaved" : "favoriteListAdd")}
+        {inList ? (locale === "pt" ? "✓ Lista" : "✓ List") : (locale === "pt" ? "+ Lista" : "+ List")}
       </button>}
       {comparisonHref === undefined ? <button className={buttonClass("selection", "normal", styles.primaryAction)} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
-        {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
+        {t(locale, "Comparar")}
       </button> : comparisonHref ? <Link className={`${styles.primaryAction} playerActionCompareLink`} prefetch={false}
         href={comparisonHref} aria-label={t(locale, "compareAdd", { name })}>{t(locale, "Comparar")}</Link> : null}
-      {showLists && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
+      {showLists && !destination && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {
           const result = dislikes.toggle(slug)
@@ -86,6 +91,8 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         {locale === "pt" ? "Não gostei" : "Dislike"}
       </button>}
     </div>
+
+    {showLists && <div className="playerMembershipSlot"><PlayerListMemberships locale={locale} slug={slug} /></div>}
     <span className="playerActionFeedback" role="status">{feedback.listId !== undefined && feedback.listId !== list?.id ? "" : feedback.text}</span>
   </div>
 }
