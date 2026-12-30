@@ -118,7 +118,9 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   assert.equal(new URL(page.url()).pathname.endsWith('/vida-real'),membership==='REAL')
   // The empty space between independent actions must still open the profile.
-  const buttons=card.locator('.playerActionButtons > button'),one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
+  const buttons=card.locator('.playerActionButtons > button');await buttons.first().scrollIntoViewIfNeeded()
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  const one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
   assert.ok(one&&two)
   // At 320px the original flex-wrap can place Portuguese actions on separate
   // rows depending on the OS font. Test the real gap without forcing a layout.
@@ -128,6 +130,7 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   assert(stacked?two.y>one.y+one.height:two.x>one.x+one.width,'Actions must have a genuine empty gap')
   await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
   const gapTarget=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a')?.getAttribute('href'),gap)
+  assert(gap.y>=0&&gap.y<1000,'The physical click must be inside the actual viewport')
   assert.ok(gapTarget&&new URL(gapTarget,origin).pathname.includes('/jogadores/fixture-a'),'The action gap must remain the stretched profile link')
   await Promise.all([page.waitForURL(url=>url.pathname.includes('/jogadores/fixture-a')),page.mouse.click(gap.x,gap.y)])
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'Action wrapper gaps must not intercept the profile')
