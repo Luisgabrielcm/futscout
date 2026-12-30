@@ -41,6 +41,20 @@ function load<T>(file: string, selection: unknown = null): T {
 const reader = load<typeof import("../../../lib/futscoutPotential/read")>("lib/futscoutPotential/read.ts")
 const catalog = load<typeof import("../../../lib/futscoutPotential/catalog")>("lib/futscoutPotential/catalog.ts")
 
+test('Game country filtering uses verified native IDs; Real keeps its own nationality', () => {
+  const row = { playerId: 'p123', birthDate: '2000-01-01', available: true, overall: 80, position: 'MC', positions: [],
+    attributes: {}, club: null, gameNationality: 'Congo', gameNationalityEaId: 107 }
+  const selected = load<typeof import('../../../lib/futscoutPotential/catalog')>('lib/futscoutPotential/catalog.ts', {
+    edition: 'FC27', players: { '123': row, '124': { ...row, playerId: 'p124', gameNationalityEaId: 110 } },
+  })
+  const game = selected.potentialPageSql({ membershipContext: 'GAME', nationality: 'Republic of the Congo' })
+  assert(game.values.some(value => Array.isArray(value) && JSON.stringify(value) === '["123"]'))
+  assert(game.values.includes('Republic of the Congo'))
+  assert.match(game.sql, /sel\."playerId"=p.id AND sel.birth=p\."dateOfBirth"::date/)
+  const real = selected.potentialPageSql({ membershipContext: 'REAL', economicContext: 'REAL', nationality: 'Republic of the Congo' })
+  assert.doesNotMatch(real.sql, /WHEN sel\."eaId"=ANY/)
+})
+
 test("baseline potential wins without model E, preserving old storage only as metadata", () => {
   const result = reader.readFutscoutPotential({ externalId: "native90", potential: 99,
     currentFutscoutPotential: { estimate: { modelVersion: "potential-model-e-v1", status: "EXPERIMENTAL", inputOverall: 91, potentialRaw: 98 } } })
