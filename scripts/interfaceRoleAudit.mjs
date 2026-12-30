@@ -30,6 +30,7 @@ export async function interfaceRoleAudit(root) {
  }
  const inventory=await designInventory(root)
  const rawUiColors=inventory.colors.filter(r=>!r.protected&&r.file!=='app/design-system.css'&&/(?:#[a-f\d]{3,8}\b|rgba?\(|hsla?\()/i.test(r.value))
-  .map(({file,selector,property,value})=>({file,selector,property,value}))
+  // Diagnostic CSS representation only. Deployment attestations always hash raw bytes.
+  .map(({file,selector,property,value})=>({file,selector:selector.replace(/\r\n/g,'\n'),property,value:value.replace(/\r\n/g,'\n')}))
  return{routes,components,legacyControls,inlineColors,rawUiColors}
 }

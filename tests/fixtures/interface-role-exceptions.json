@@ -800,7 +800,7 @@
       "file": "app/globals.css",
       "selector": ".hero",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at 80% 50%,\r\n      rgba(34, 197, 94, 0.18),\r\n      transparent 35%\r\n    ),\r\n    linear-gradient(\r\n      135deg,\r\n      #08100c,\r\n      #030605\r\n    )"
+      "value": "radial-gradient(\n      circle at 80% 50%,\n      rgba(34, 197, 94, 0.18),\n      transparent 35%\n    ),\n    linear-gradient(\n      135deg,\n      #08100c,\n      #030605\n    )"
     },
     {
       "file": "app/globals.css",
@@ -824,13 +824,13 @@
       "file": "app/globals.css",
       "selector": ".target",
       "property": "box-shadow",
-      "value": "0 0 40px rgba(34, 197, 94, 0.2),\r\n    inset 0 0 40px rgba(34, 197, 94, 0.08)"
+      "value": "0 0 40px rgba(34, 197, 94, 0.2),\n    inset 0 0 40px rgba(34, 197, 94, 0.08)"
     },
     {
       "file": "app/globals.css",
       "selector": ".playerCard",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at 50% 20%,\r\n      rgba(34, 197, 94, 0.09),\r\n      transparent 35%\r\n    ),\r\n    var(--surface)"
+      "value": "radial-gradient(\n      circle at 50% 20%,\n      rgba(34, 197, 94, 0.09),\n      transparent 35%\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
@@ -890,13 +890,13 @@
       "file": "app/globals.css",
       "selector": ".playerPhotoGlow",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at center,\r\n      rgba(34, 197, 94, 0.16),\r\n      rgba(5, 8, 7, 0.95) 70%\r\n    )"
+      "value": "radial-gradient(\n      circle at center,\n      rgba(34, 197, 94, 0.16),\n      rgba(5, 8, 7, 0.95) 70%\n    )"
     },
     {
       "file": "app/globals.css",
       "selector": ".playerPhotoGlow",
       "property": "box-shadow",
-      "value": "0 0 30px rgba(34, 197, 94, 0.15),\r\n    inset 0 0 35px rgba(34, 197, 94, 0.08)"
+      "value": "0 0 30px rgba(34, 197, 94, 0.15),\n    inset 0 0 35px rgba(34, 197, 94, 0.08)"
     },
     {
       "file": "app/globals.css",
@@ -926,7 +926,7 @@
       "file": "app/globals.css",
       "selector": ".playerHeader",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at 80% 50%,\r\n      rgba(34, 197, 94, 0.07),\r\n      transparent 35%\r\n    ),\r\n    #06100b"
+      "value": "radial-gradient(\n      circle at 80% 50%,\n      rgba(34, 197, 94, 0.07),\n      transparent 35%\n    ),\n    #06100b"
     },
     {
       "file": "app/globals.css",
@@ -956,13 +956,13 @@
       "file": "app/globals.css",
       "selector": ".overviewCard",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at 50% 20%,\r\n      rgba(34, 197, 94, 0.08),\r\n      transparent 55%\r\n    ),\r\n    var(--surface)"
+      "value": "radial-gradient(\n      circle at 50% 20%,\n      rgba(34, 197, 94, 0.08),\n      transparent 55%\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
       "selector": ".marketValueCard",
       "property": "background",
-      "value": "radial-gradient(\r\n      circle at 20% 50%,\r\n      rgba(214, 181, 109, 0.08),\r\n      transparent 35%\r\n    ),\r\n    var(--surface)"
+      "value": "radial-gradient(\n      circle at 20% 50%,\n      rgba(214, 181, 109, 0.08),\n      transparent 35%\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
@@ -974,13 +974,13 @@
       "file": "app/globals.css",
       "selector": ".playerInfoItem",
       "property": "background",
-      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+      "value": "linear-gradient(\n      145deg,\n      rgba(34, 197, 94, 0.035),\n      transparent\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
       "selector": ".attributeItem",
       "property": "background",
-      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+      "value": "linear-gradient(\n      145deg,\n      rgba(34, 197, 94, 0.035),\n      transparent\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
@@ -1028,13 +1028,13 @@
       "file": "app/globals.css",
       "selector": ".quickProfileItem",
       "property": "background",
-      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+      "value": "linear-gradient(\n      145deg,\n      rgba(34, 197, 94, 0.035),\n      transparent\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
       "selector": ".scoutAnalysisCard",
       "property": "background",
-      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.025),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+      "value": "linear-gradient(\n      145deg,\n      rgba(34, 197, 94, 0.025),\n      transparent\n    ),\n    var(--surface)"
     },
     {
       "file": "app/globals.css",
@@ -1242,7 +1242,7 @@
     },
     {
       "file": "app/interactions.css",
-      "selector": "body :where(a[href],button,summary,select,\r\n  input:is([type=\"button\"],[type=\"submit\"],[type=\"reset\"],[type=\"image\"],[type=\"checkbox\"],[type=\"radio\"],[type=\"range\"],[type=\"color\"],[type=\"file\"]),\r\n  label[for],label:has(input:is([type=\"checkbox\"],[type=\"radio\"]):enabled),\r\n  [role=\"button\"],[role=\"link\"],[role=\"option\"],[role=\"tab\"],[role=\"menuitem\"],\r\n  [role=\"menuitemcheckbox\"],[role=\"menuitemradio\"],[role=\"checkbox\"],[role=\"radio\"],[role=\"switch\"],[role=\"slider\"],[role=\"combobox\"]:not(input):not([contenteditable]))",
+      "selector": "body :where(a[href],button,summary,select,\n  input:is([type=\"button\"],[type=\"submit\"],[type=\"reset\"],[type=\"image\"],[type=\"checkbox\"],[type=\"radio\"],[type=\"range\"],[type=\"color\"],[type=\"file\"]),\n  label[for],label:has(input:is([type=\"checkbox\"],[type=\"radio\"]):enabled),\n  [role=\"button\"],[role=\"link\"],[role=\"option\"],[role=\"tab\"],[role=\"menuitem\"],\n  [role=\"menuitemcheckbox\"],[role=\"menuitemradio\"],[role=\"checkbox\"],[role=\"radio\"],[role=\"switch\"],[role=\"slider\"],[role=\"combobox\"]:not(input):not([contenteditable]))",
       "property": "-webkit-tap-highlight-color",
       "value": "rgb(214 181 109 / 18%)"
     }

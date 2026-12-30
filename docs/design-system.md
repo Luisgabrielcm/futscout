@@ -66,7 +66,7 @@ Links de entidade usam verde independentemente do contexto. Posições clicávei
 
 scripts/interfaceRoleAudit.mjs descobre rotas e componentes a partir do AST. A primeira captura desta revisão encontrou 22 rotas públicas de página e 106 componentes compartilhados; isso é inventário de código, não uma declaração de teste visual de todos os jogadores/clubes. Estados de erro e carregamento são também revisados pelos estilos compartilhados. Recursos não implementados não são inventados para completar uma lista.
 
-scripts/designSystemAudit.mjs mantém o inventário cromático; scripts/interactionAudit.mjs verifica semântica/teclado/hover. O teste officialInterface verifica loading, atributos nativos, variantes e crescimento de exceções. A verificação de contraste cobre texto, ações e bordas contra as três superfícies oficiais.
+scripts/designSystemAudit.mjs mantém o inventário cromático; scripts/interactionAudit.mjs verifica semântica/teclado/hover. O teste officialInterface verifica loading, atributos nativos, variantes e crescimento de exceções. A verificação de contraste cobre texto, ações e bordas contra as três superfícies oficiais. O inventário CSS usa LF como representação de diagnóstico para comparar Windows e Linux; essa normalização nunca é aplicada aos bytes, SHA-1, SHA-256 ou índices usados na admissão do deployment.
 
 A homologação deve registrar as URLs, contextos, idiomas e larguras realmente examinados, junto com capturas antes/depois. Testes não substituem navegador. Não afirmar conformidade WCAG integral por um teste de contraste: leitor de tela e combinações não examinadas permanecem limites explícitos.
 
