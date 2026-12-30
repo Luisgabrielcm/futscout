@@ -18,10 +18,10 @@ export default function PlayerSquads({ locale, slug, name }: { locale: Locale; s
     <summary aria-label={(en ? "Squads for " : "Elencos de ") + name}>{en ? "Squads" : "Elencos"}</summary>
     <ul className="scoutItems">{squads.map(squad => {
       const saved = squad.players.includes(slug)
-      return <li key={squad.id}><button type="button" aria-pressed={saved} disabled={!saved && squad.players.length >= SQUAD_PLAYER_LIMIT}
+      return <li key={squad.id}><button type="button" data-ui-variant={saved ? "danger" : "primary"} aria-pressed={saved} disabled={!saved && squad.players.length >= SQUAD_PLAYER_LIMIT}
         onClick={() => scoutWorkspace.updateSquad(squad.id, { type: saved ? "remove" : "add", slug })}>{squad.name}</button></li>
     })}</ul>
-    {allSquads.length < SQUAD_LIMIT && <button type="button" onClick={() => {
+    {allSquads.length < SQUAD_LIMIT && <button type="button" data-ui-variant="primary" onClick={() => {
       const id = crypto.randomUUID()
       scoutWorkspace.createSquad(id, en ? "My squad" : "Meu elenco", context)
       scoutWorkspace.updateSquad(id, { type: "add", slug })

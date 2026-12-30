@@ -113,15 +113,15 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
           <option value="">{t(locale,"Favoritos")} ({all.slugs.length})</option>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name} ({list.players.length})</option>)}
         </select>
-        <Link className={styles.explore} href={gameFavoritesExploreHref(locale, catalog, listId)}>{t(locale,"Explorar jogadores")}</Link>
-        <button type="button" className={styles.newList} ref={newButton} disabled={!all.ready || lists.length >= WORKSPACE_LIMIT}
+        <Link className={`${styles.explore} uiButton uiButtonSecondary`} href={gameFavoritesExploreHref(locale, catalog, listId)}>{t(locale,"Explorar jogadores")}</Link>
+        <button type="button" className={`${styles.newList} uiButtonPrimary`} ref={newButton} disabled={!all.ready || lists.length >= WORKSPACE_LIMIT}
           title={lists.length >= WORKSPACE_LIMIT ? t(locale,"favoritesListLimit",{count:WORKSPACE_LIMIT}) : undefined}
           aria-expanded={panel === "create"} aria-controls="favorite-list-editor" onClick={() => panel === "create" ? close() : open("create")}>
           {t(locale,"favoritesNewList")}
         </button>
       </div>
         <div className={styles.options}>
-        <button type="button" ref={optionsButton} className={styles.optionsButton} aria-label={t(locale,"favoritesListOptions")}
+        <button type="button" ref={optionsButton} className={`${styles.optionsButton} dsButton-ghost`} aria-label={t(locale,"favoritesListOptions")}
           title={!active ? t(locale,"favoritesDefaultProtected") : undefined} disabled={!all.ready || !active}
           aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="favorite-list-menu"
           onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); returnFocus.current=optionsButton.current; setMenuOpen(true); setPanel(null) } }}
@@ -137,7 +137,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
             if (next !== undefined) { event.preventDefault(); items[next]?.focus() }
           }}>
           <button role="menuitem" type="button" onClick={() => open("rename")}>{t(locale,"favoritesRenameList")}</button>
-          <button role="menuitem" type="button" onClick={() => open("delete")}>{t(locale,"favoritesDeleteList")}</button>
+          <button role="menuitem" type="button" data-ui-variant="danger" onClick={() => open("delete")}>{t(locale,"favoritesDeleteList")}</button>
         </div>}
         </div>
     </div>
@@ -147,7 +147,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <p className={styles.explanation}>{t(locale,"favoritesDeleteEffect")}</p>
         <div className={styles.formActions}>
           <button type="button" className="uiButton uiButtonSecondary" ref={cancelDelete} onClick={close}>{t(locale,"favoritesCancel")}</button>
-          <button type="button" className="uiButton uiButtonSecondary" onClick={() => {
+          <button type="button" className="uiButton uiButtonDanger" onClick={() => {
             scoutWorkspace.removeList(active.id); setPanel(null); setMenuOpen(false)
             selector.current?.focus(); router.replace(favoritesUrl(locale,all.slugs,undefined,catalog),{scroll:false})
           }}>{t(locale,"favoritesDeleteList")}</button>
@@ -157,7 +157,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <input ref={field} id="favorite-list-name" name="name" required maxLength={64} defaultValue={panel === "rename" ? active?.name : ""}
           onInput={event => event.currentTarget.setCustomValidity("")} />
         <div className={styles.formActions}>
-          <button className="uiButton uiButtonSecondary">{t(locale,panel === "create" ? "favoritesCreate" : "favoritesSaveName")}</button>
+          <button className="uiButton uiButtonPrimary">{t(locale,panel === "create" ? "favoritesCreate" : "favoritesSaveName")}</button>
           <button type="button" className="uiButton uiButtonSecondary" onClick={close}>{t(locale,"favoritesCancel")}</button>
         </div>
       </form>}
@@ -171,7 +171,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <p className={styles.count}>{t(locale,"favoritesPlayerCount",{count:slugs.length,limit:FAVORITES_LIMIT})}</p>
         {children}
         {slugs.some(slug => !availableSlugs.includes(slug)) && <h2>{t(locale,"Jogadores indisponíveis")}</h2>}
-        {slugs.filter(slug => !availableSlugs.includes(slug)).map(slug => <button className="paginationButton" key={slug} type="button"
+        {slugs.filter(slug => !availableSlugs.includes(slug)).map(slug => <button className="paginationButton uiButtonDanger" key={slug} type="button"
           onClick={() => active ? scoutWorkspace.toggleListPlayer(active.id,slug) : all.toggle(slug)}
           aria-label={t(locale,"favoriteRemove",{name:slug})}>{t(locale,"Remover")} {slug}</button>)}
       </>}

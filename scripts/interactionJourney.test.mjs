@@ -6,7 +6,7 @@ import {buildInteractionFixture} from './interactionBrowserFixture.mjs'
 import fs from 'node:fs/promises'
 const tooling=process.env.PROFILE_PLAYWRIGHT_MODULE
 const fixture=tooling?buildInteractionFixture(pathToFileURL(tooling).href):null
-const green='rgb(34, 197, 94)',gold='rgb(214, 181, 109)',focus='rgb(234, 215, 170)'
+const green='rgb(23, 107, 67)',gold='rgb(214, 181, 109)',focus='rgb(234, 215, 170)'
 const protectedColors=JSON.parse(await fs.readFile(new URL('../tests/fixtures/design-system-computed-colors.json',import.meta.url),'utf8'))
 const previousLayer=await fs.readFile(new URL('../tests/fixtures/design-system-previous-interactions.css',import.meta.url),'utf8')
 
@@ -40,7 +40,16 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   await card.locator('summary').waitFor()
   assert.equal(await page.evaluate(()=>innerWidth),width,'The fixture must use the requested layout viewport, without an unwrapped table expanding it')
   const actualColors=await page.evaluate(selectors=>Object.fromEntries(selectors.map(selector=>[selector,Array.from(document.querySelectorAll(selector)).map(el=>{const s=getComputedStyle(el);return Object.fromEntries(['color','backgroundColor','borderTopColor','borderLeftColor','fill','stroke'].map(k=>[k,s[k]]))})])),Object.keys(protectedColors))
-  assert.deepEqual(actualColors,protectedColors,'Sporting colors must match the pre-change reference')
+  // The approved interface selection palette is separate from sporting colours.
+  const interfaceSelection='[aria-selected="true"]'
+  const sportingOnly=values=>Object.fromEntries(Object.entries(values).filter(([key])=>key!==interfaceSelection))
+  assert.deepEqual(sportingOnly(actualColors),sportingOnly(protectedColors),'Sporting colors must match the unchanged pre-change reference')
+  assert.equal(actualColors[interfaceSelection][0].backgroundColor,green)
+  assert.equal(actualColors[interfaceSelection][0].color,'rgb(241, 245, 243)')
+  assert.deepEqual(await page.locator('.playerCardMetrics strong').evaluateAll(values=>values.map(el=>({color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize}))),
+   Array.from({length:4},()=>({color:'rgb(241, 245, 243)',size:'20px'})),'All four informational card values share one hierarchy')
+  assert.equal(await page.locator('#metric-probe strong').evaluate(el=>getComputedStyle(el).color),'rgb(241, 245, 243)')
+  assert.equal(await page.locator('#metric-probe [data-fill="full"]').first().evaluate(el=>getComputedStyle(el).color),'rgb(217, 188, 115)','Star colours stay independent of the budget')
   const geometry=await page.evaluate(previous=>{
    const measure=()=>Object.fromEntries(['[data-profile-card]','h1','.siteNav'].map(selector=>{const box=document.querySelector(selector)?.getBoundingClientRect();return[selector,box?{x:box.x,y:box.y,width:box.width,height:box.height}:null]}))
    // Production already had the 44px coarse-pointer minimum. Removing the
@@ -56,6 +65,8 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   for(const control of actionGeometry.controls){assert.equal(control.height,44);assert.equal(control.wrap,'nowrap');assert(control.fits);assert(Math.abs(control.width-actionGeometry.controls[0].width)<1)}
   assert.equal(await card.locator('a button, a a').count(),0)
   const original=page.url();await favoriteButton.click();assert.equal(page.url(),original);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true')
+  assert.deepEqual(await favoriteButton.evaluate(el=>{const css=getComputedStyle(el);return{color:css.color,background:css.backgroundColor,border:css.borderTopColor}}),
+   {color:'rgb(239, 100, 100)',background:'rgb(48, 22, 25)',border:'rgb(239, 100, 100)'},'Removing a saved favourite is a danger action, not a green selection')
   const compare=card.locator('.playerActionButtons > button').nth(1);await compare.click();assert.equal(page.url(),original);assert.equal(await compare.getAttribute('aria-pressed'),'true')
   const cardText=await card.locator('.playerActionButtons > button').evaluateAll(nodes=>nodes.map(e=>({text:e.textContent,width:e.clientWidth,scroll:e.scrollWidth})))
   assert(cardText.every(e=>e.scroll<=e.width),'Selected card actions must not paint text into their gaps: '+JSON.stringify(cardText))
@@ -150,7 +161,7 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   const tabs=page.getByRole('tab');await tabs.first().press('ArrowRight')
   await page.waitForFunction(()=>document.querySelectorAll('[role="tab"]')[1].getAttribute('aria-selected')==='true')
   assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).backgroundColor),green)
-  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(4, 17, 8)')
+  assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(241, 245, 243)')
   assert.equal(await tabs.nth(1).evaluate(el=>getComputedStyle(el).outlineColor),focus)
   const areaLinks=page.getByRole('navigation',{name:'Fixture areas'}).getByRole('link')
   for(let index=0;index<await areaLinks.count();index++){await areaLinks.nth(index).click();assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true');assert.equal(await compare.getAttribute('aria-pressed'),'true')}
