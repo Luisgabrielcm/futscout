@@ -69,7 +69,7 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineWidth),'2px')
   if(width===1280){await probe.hover();await page.waitForFunction(color=>getComputedStyle(document.querySelector('#state-probe')).borderTopColor===color,green)}
   const box=await probe.boundingBox();assert.ok(box);assert(box.height>=44)
-  if(width===390){const cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await page.waitForFunction(color=>getComputedStyle(document.querySelector('#state-probe')).borderTopColor===color,gold);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+  if(width===390){await probe.tap();assert.equal(await probe.textContent(),'Action 1');assert.equal(await probe.evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(214, 181, 109, 0.18)')}
   else{await page.mouse.down();await page.waitForFunction(color=>getComputedStyle(document.querySelector('#state-probe')).borderTopColor===color,gold);await page.mouse.up()}
   const staticMetric=page.locator('#static-probe .playerHeaderStat'),rest=await staticMetric.evaluate(el=>({cursor:getComputedStyle(el).cursor,transform:getComputedStyle(el).transform,border:getComputedStyle(el).borderTopColor}))
   await staticMetric.hover();assert.deepEqual(await staticMetric.evaluate(el=>({cursor:getComputedStyle(el).cursor,transform:getComputedStyle(el).transform,border:getComputedStyle(el).borderTopColor})),rest);assert.notEqual(rest.cursor,'pointer')
