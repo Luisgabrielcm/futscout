@@ -1,0 +1,102 @@
+/* Import before utility/component layers. Important state rules belong only here. */
+@layer futscout-interactions {
+  :root {
+    --interaction-hover: var(--green);
+    --interaction-active: var(--beige);
+    --interaction-focus: var(--beige-light);
+    --interaction-duration: 120ms;
+    --interaction-touch-target: 44px;
+  }
+
+  body :where(
+    a[href], button, summary, select,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="image"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+    label[for], label:has(input:is([type="checkbox"], [type="radio"]):enabled),
+    [role="button"], [role="link"], [role="option"], [role="tab"], [role="menuitem"],
+    [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [role="combobox"]:not(input):not([contenteditable])
+  ) {
+    cursor: pointer !important;
+    text-decoration-line: none !important;
+    transition: border-color var(--interaction-duration) ease-out, box-shadow var(--interaction-duration) ease-out !important;
+    -webkit-tap-highlight-color: rgb(214 181 109 / 18%);
+
+    /* A control keeps its approved foreground/background pair and semantic colors. */
+    &:not(:disabled):not([aria-disabled="true"]) {
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          border-color: var(--interaction-hover) !important;
+          box-shadow: inset 0 0 0 1px var(--interaction-hover) !important;
+        }
+      }
+      &:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]), [data-active="true"]) {
+        border-color: var(--interaction-hover) !important;
+        box-shadow: inset 0 0 0 1px var(--interaction-hover) !important;
+      }
+      &:active {
+        border-color: var(--interaction-active) !important;
+        box-shadow: inset 0 0 0 2px var(--interaction-active) !important;
+      }
+    }
+  }
+
+  /* Local utility/route rules cannot restore decorations on a control's children. */
+  body :where(a[href], button, summary, [role="link"], [role="button"], [role="option"], [role="tab"], [role^="menuitem"]),
+  body :where(a[href], button, summary, [role="link"], [role="button"], [role="option"], [role="tab"], [role^="menuitem"]) * {
+    text-decoration-line: none !important;
+  }
+
+  /* Editing and focusable scroll regions are not navigation actions. */
+  body :where(input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, [contenteditable="true"]) {
+    cursor: text !important;
+  }
+  body :where(a[href], button, summary, input:not([type="hidden"]), select, textarea, [tabindex], [contenteditable="true"]):focus-visible {
+    outline: 2px solid var(--interaction-focus) !important;
+    outline-offset: 3px !important;
+  }
+  body input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--green); }
+  body input::file-selector-button { cursor: pointer; }
+
+  /* These cards already have a stretched link; never introduce another click handler. */
+  body :where([data-profile-card]):has([data-profile-card-link][href]),
+  body :where(.directoryLeagueCard):has(.directoryLeagueLink[href]) {
+    transition: border-color var(--interaction-duration) ease-out, box-shadow var(--interaction-duration) ease-out !important;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { border-color: var(--interaction-hover) !important; box-shadow: inset 0 0 0 1px var(--interaction-hover) !important; }
+    }
+    &:active { border-color: var(--interaction-active) !important; }
+    &:has(:is([data-profile-card-link], .directoryLeagueLink):focus-visible) {
+      outline: 2px solid var(--interaction-focus) !important;
+      outline-offset: 3px !important;
+    }
+  }
+  body :where([data-profile-card-link], .directoryLeagueLink):not(:disabled):not([aria-disabled="true"]) {
+    &:is(:hover, :active, :focus-visible) { box-shadow: none !important; outline: none !important; }
+    &:focus-visible::after { outline: none !important; }
+  }
+
+  /* Do not use pointer-events:none: a disabled action must not click the link below it. */
+  body :where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed !important;
+    color: var(--gray) !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+    opacity: .5 !important;
+    transition: none !important;
+  }
+  body :where([inert], [inert] *) { cursor: default !important; }
+
+  @media (pointer: coarse) {
+    body :where([role="option"], [role^="menuitem"], summary) {
+      min-block-size: var(--interaction-touch-target) !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body :where(a[href], button, summary, input, select, [role]) { transition: none !important; }
+  }
+  @media (forced-colors: active) {
+    body :where(a[href], button, summary, input, select, textarea, [tabindex]):focus-visible,
+    body :where([data-profile-card], .directoryLeagueCard):has(:is([data-profile-card-link], .directoryLeagueLink):focus-visible) {
+      outline-color: Highlight !important;
+    }
+  }
+}

@@ -6,7 +6,6 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 import {competitionGameBrand} from '../../../lib/competitionVisualBindings'
-import {resolveAssetSource} from '../../../lib/assetPipeline'
 import native from '../../../lib/fc27NativeCompetitionVisuals.json'
 
 const {default:Identity}=loadCatalogModule<typeof import('../../../app/components/CompetitionIdentity')>('app/components/CompetitionIdentity.tsx',{})
@@ -43,7 +42,10 @@ test('competition colour is scoped to the name and preserves branding, results, 
  const sheet=readFileSync('app/globals.css','utf8')
  const css=sheet.slice(sheet.indexOf('/* Shared competition identity'),sheet.indexOf('\n* {'))
  assert.match(css,/\.competitionName \{ color: var\(--competition-name-color, var\(--beige\)\)/)
- assert.match(css,/focus-visible/);assert.match(css,/hover/)
+ assert.doesNotMatch(css,/:hover|:focus-visible/,'Competition links must inherit the shared interaction system')
+ const interactions=readFileSync('app/interactions.css','utf8')
+ assert.match(interactions,/a\[href\]/);assert.match(interactions,/:focus-visible/);assert.match(interactions,/:hover/)
+ assert(sheet.startsWith('@import "./interactions.css";'))
  assert.doesNotMatch(css,/filter:|hue-rotate|\.playerPosition|data-outcome|data-zone|pitchOverall/)
  assert.match(readFileSync('app/globals.css','utf8'),/--competition-name-color: var\(--beige\)/)
 })
