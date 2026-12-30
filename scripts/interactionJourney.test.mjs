@@ -57,6 +57,8 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   assert.equal(await favoriteButton.getAttribute('aria-pressed'),'false')
   assert.equal(await card.locator('a button, a a').count(),0)
   const original=page.url();await favoriteButton.click();assert.equal(page.url(),original);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true')
+  assert.deepEqual(await favoriteButton.evaluate(el=>{const css=getComputedStyle(el);return{color:css.color,background:css.backgroundColor,border:css.borderTopColor}}),
+   {color:'rgb(239, 100, 100)',background:'rgb(48, 22, 25)',border:'rgb(239, 100, 100)'},'Removing a saved favourite is a danger action, not a green selection')
   const compare=card.locator('.playerActionButtons > button').nth(1);await compare.click();assert.equal(page.url(),original);assert.equal(await compare.getAttribute('aria-pressed'),'true')
   const lists=card.locator('summary');await lists.click();assert.equal(page.url(),original)
   const list=card.getByRole('button',{name:'Fixture list',exact:true});await list.click();assert.equal(page.url(),original);assert.equal(await list.getAttribute('aria-pressed'),'true');await lists.click()
