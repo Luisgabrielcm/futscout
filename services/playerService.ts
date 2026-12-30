@@ -23,7 +23,10 @@ import type { JointSelection } from "./jointTransferRead.server"
 import { prisma } from "../lib/prisma"
 import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
 import { getPlayerOrderBy } from "../lib/playerCatalogOrder"
-import { nationalitySearchAliases } from "../lib/nationalitySearch"
+import { nationalityFilterAliases } from "../lib/nationalitySearch"
+import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,resolveEntityMatches} from '../lib/globalSearch'
+import {catalogueClubSearchAliases} from '../lib/catalogueClubSearch.server'
+import {getSearchEntities} from './searchEntities.server'
 import type { GetPlayersParams } from "../lib/playerCatalogParams"
 export type { GetPlayersParams, PlayerSort } from "../lib/playerCatalogParams"
 
@@ -295,8 +298,18 @@ function getBirthDateForMaxAge(
    BUSCAR JOGADORES
 ======================================== */
 
-type PlayerReadScope = { clubId?: string; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean; skipEconomics?: boolean }
+type PlayerReadScope = { clubId?: string; searchClubIds?:string[];searchLeagueSlugs?:string[]; nationalities?: string[]; playerIds?: string[]; verifiedClubRoster?: boolean; locale?: "pt" | "en"; publicSearch?: boolean; skipEconomics?: boolean }
 const readConcurrentPlayerPages = concurrentCatalogueReads<string, PlayersPage>(128)
+
+export async function resolvePlayerSearchParams(input:GetPlayersParams){
+ const parsed=parsePlayerCatalogParams(input)
+ if(!parsed.search||parsed.searchKind==='name')return parsed
+ const plan=planGlobalSearch(parsed.search)
+ const entities=plan.remainder&&!plan.literal?await getSearchEntities(parsed.membershipContext??parsed.economicContext??'GAME'):undefined
+ const resolved=parsePlayerCatalogParams(resolvePlayerSearch(parsed,entities,plan.remainder&&!plan.literal?catalogueClubSearchAliases(plan.remainder):[]))
+ if(resolved.search&&input.sort===undefined)resolved.sort='relevance'
+ return resolved
+}
 
 export async function getPlayers(
   input: GetPlayersParams = {},
@@ -306,7 +319,7 @@ export async function getPlayers(
     verifiedClubRoster:Boolean(scope?.verifiedClubRoster),locale:scope?.locale ?? 'pt',skipEconomics:Boolean(scope?.skipEconomics),publicSearch:Boolean(scope?.publicSearch)}
   const keyParams = parsePlayerCatalogParams(input)
   if (!keyParams.membershipContext && keyParams.economicContext !== 'REAL') keyParams.membershipContext = 'GAME'
-  return projectPublicRead('players:page', [keyParams,keyScope], () => uncachedGetPlayers(input,scope))
+  return projectPublicRead('players:page', [GLOBAL_SEARCH_VERSION,keyParams,keyScope], async () => uncachedGetPlayers(await resolvePlayerSearchParams(input),scope))
 }
 
 async function uncachedGetPlayers(
@@ -323,6 +336,11 @@ async function readPlayersPage(
 ): Promise<PlayersPage> {
   const economicsEnabled = fc27PublicationReady(FC27_POLICY)
   const params = effectiveEconomicParams(parsePlayerCatalogParams(input), economicsEnabled)
+  if(params.clubSearch||params.leagueSearch){
+    const options=await getSearchEntities(params.membershipContext??params.economicContext??'GAME')
+    scope={...scope,...(params.clubSearch?{searchClubIds:resolveEntityMatches(options.clubs,params.clubSearch).map(c=>c.id)}:{}),
+      ...(params.leagueSearch?{searchLeagueSlugs:resolveEntityMatches(options.leagues,params.leagueSearch).map(l=>l.slug)}:{})}
+  }
   const selection = params.membershipContext !== 'REAL' && params.economicContext !== 'REAL' ? selectedEaCatalog() : null
   const realEaRatings = !selection && selectedEaCatalog() !== null &&
     (params.membershipContext === 'REAL' || params.economicContext === 'REAL') &&
@@ -361,11 +379,12 @@ async function readPlayersPage(
   const where:
     Prisma.PlayerWhereInput = {
       eaImportVisibility: "PUBLIC",
-      ...(scope?.clubId ? { clubId: scope.clubId } : {}),
+      ...(scope?.clubId ? { AND: [{clubId: scope.clubId}] } : {}),
+      ...(scope?.searchClubIds ? {clubId:{in:scope.searchClubIds}} : {}),
       ...(scope?.playerIds ? { id: { in: scope.playerIds } } : {}),
       ...(scope?.nationalities ? { nationality: { in: scope.nationalities } } : {}),
     }
-  const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
+  const nativeNgfa = params.membershipContext!=='REAL'&&params.clubState==='FREE_AGENT'&&!params.currentClub&&!params.clubSearch&&!params.leagueSearch&&!params.parentClub&&!params.nationalTeam&&!params.league&&!scope?.clubId
   let fcIqIds: string[] | undefined
   if (params.fcIq !== undefined) {
     const ids = fcIqFilterIds(params.fcIq, params.membershipContext === 'REAL' || params.economicContext === 'REAL' ? 'REAL' : 'GAME', params.fcIqLevel)
@@ -402,32 +421,7 @@ async function readPlayersPage(
         },
       },
 
-      {
-        nationality: {
-          contains:
-            search,
-
-          mode:
-            "insensitive",
-        },
-      },
-
-      {
-        club: {
-          is: {
-            name: {
-              contains:
-                search,
-
-              mode:
-                "insensitive",
-            },
-          },
-        },
-      },
     ]
-    const aliases = nationalitySearchAliases(search)
-    if (aliases.length) where.OR.push({ nationality: { in: aliases, mode: "insensitive" } })
   }
 
   /* ========================================
@@ -439,6 +433,7 @@ async function readPlayersPage(
   ) {
     where.AND = [{ OR: [{ position: params.position }, { secondaryPositions: { has: params.position } }, { secondaryPosition: params.position }] }]
   }
+  if(params.positions){const values=params.positions.split(',');where.AND=[...(Array.isArray(where.AND)?where.AND:where.AND?[where.AND]:[]),{OR:[{position:{in:values}},{secondaryPosition:{in:values}},{secondaryPositions:{hasSome:values}}]}]}
 
   /* ========================================
      LEAGUE
@@ -459,7 +454,7 @@ async function readPlayersPage(
     }
   }
 
-  if (params.nationality) where.nationality = { in: [params.nationality, ...nationalitySearchAliases(params.nationality)] }
+  if (params.nationality) where.nationality = { in: [params.nationality, ...nationalityFilterAliases(params.nationality)] }
   if (params.preferredFoot) where.preferredFoot = params.preferredFoot
   if (params.minHeight !== undefined || params.maxHeight !== undefined) where.height = {
     ...(params.minHeight === undefined ? {} : { gte: params.minHeight }), ...(params.maxHeight === undefined ? {} : { lte: params.maxHeight }) }
@@ -619,7 +614,7 @@ async function readPlayersPage(
     : (await import("../lib/jointTransferCatalog")).jointCatalogFilter([...joint.values()].filter(s => params.membershipContext === "REAL" ? s.views.real : s.views.game).map(s => s.payload), params, scope, projectedIds, pendingGameLoans, activeLoans) : null
   if (jointFilter) {
     const nativeBranch:Prisma.PlayerWhereInput={eaFreeAgentEvidence:'CONFIRMED',clubId:null,...(search?{OR:where.OR}:{})}
-    delete where.clubId; delete where.club; delete where.OR
+    delete where.clubId; delete where.club
     where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), ...(nativeNgfa?[{OR:[{AND:jointFilter.where},nativeBranch]}]:jointFilter.where)]
     if(nativeNgfa){const{Prisma:SqlPrisma}=await import('../app/generated/prisma/client');const match=search?SqlPrisma.sql`AND (p.name ILIKE ${'%'+search+'%'} OR p.nationality ILIKE ${'%'+search+'%'})`:SqlPrisma.sql``;jointFilter.sql=SqlPrisma.sql`((${jointFilter.sql}) OR (p."eaFreeAgentEvidence"='CONFIRMED' AND p."clubId" IS NULL ${match}))`}
   }else if(nativeNgfa){where.eaFreeAgentEvidence='CONFIRMED';where.clubId=null}

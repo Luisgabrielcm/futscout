@@ -3,6 +3,7 @@ import { styles } from "./playStyleAssets"
 import { FC_IQ_CODES, FC_IQ_FILTER_LEVELS, type FcIqFilterLevel } from './fcIq'
 
 export const PLAYER_SORTS = [
+  'relevance',
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "age-asc", "age-desc",
   "pace-desc", "passing-desc", "dribbling-desc", "value-asc",
   "value-desc", "name-asc", "name-desc", "position-asc", "position-desc",
@@ -14,6 +15,7 @@ export type PlayerSort = (typeof PLAYER_SORTS)[number]
 export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
 export const PLAYER_SEARCH_SORTS = [
+  'relevance',
   "overall-desc", "overall-asc", "potential-desc", "potential-asc", "value-desc", "value-asc",
   "wage-desc", "wage-asc", "age-desc", "age-asc", "name-desc", "name-asc",
   "position-desc", "position-asc", "nationality-desc", "nationality-asc",
@@ -47,6 +49,10 @@ export const NUMERIC_FILTER_LIMITS = {
 
 type NumericFilter = keyof typeof NUMERIC_FILTER_LIMITS
 export type GetPlayersParams = Partial<Record<NumericFilter, number>> & {
+  searchKind?: 'name'
+  positions?: string
+  clubSearch?: string
+  leagueSearch?: string
   fcIq?: number
   fcIqLevel?: FcIqFilterLevel
   nationality?: string
@@ -108,6 +114,10 @@ export function parsePlayerCatalogParams(input: CatalogInput = {}) {
     fcIq,
     fcIqLevel: fcIq === undefined ? undefined : fcIqLevel,
     search: textValue(input.search),
+    searchKind: textValue(input.searchKind)==='name'?'name' as const:undefined,
+    positions: PLAYER_SEARCH_POSITIONS.some(p=>p===position) ? undefined : [...new Set((textValue(input.positions)??'').split(',').filter(value=>PLAYER_SEARCH_POSITIONS.some(p=>p===value)))].join(',')||undefined,
+    clubSearch: textValue(input.clubSearch),
+    leagueSearch: textValue(input.leagueSearch),
     nationality: textValue(input.nationality),
     preferredFoot: (["Direito", "Esquerdo"] as const).find(foot => foot === textValue(input.preferredFoot)),
     position: PLAYER_SEARCH_POSITIONS.find((item) => item === position),

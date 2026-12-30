@@ -50,6 +50,7 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
       ["olympiacos", { playerIds: ["p1"], rating: clubRating.calculateClubRating([], 1) }],
     ]) },
     "./playerService": {},
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:[{id:'aek',name:'AEK Athens',aliases:['AEK Atenas']}],leagues:[]})},
     "./brandAssetReadService": { getBrandAssetsForEntities: async () => ({ clubs: new Map(), leagues: new Map() }) },
   })
   const input = { league: restOfWorld.REST_OF_WORLD_SLUG, membershipContext: "GAME" }
@@ -58,7 +59,7 @@ test("website reads the group by EA club ID, preserving rosters and excluding Vi
   assert.deepEqual(where, JSON.parse(JSON.stringify(queries[1])))
   assert.equal(where.eaImportVisibility, "PUBLIC")
   assert.deepEqual(where.externalId.in, restOfWorld.restOfWorldClubIds(snapshot))
-  assert.deepEqual(where.OR.at(-1), { externalId: "278" })
+  assert(where.AND.some((clause:{id:{in:string[]}})=>clause.id.in.includes('aek')))
   assert.equal(where.league, undefined)
   assert.equal(result.clubs[0]._count.players, 1)
   assert.equal(result.clubs[1]._count.players, 0)

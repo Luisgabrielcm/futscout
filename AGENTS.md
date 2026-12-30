@@ -10,6 +10,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # AGENTS.md — FutScout
 
+## Busca compartilhada
+
+- Toda pesquisa de jogadores utiliza o planejador determinístico de `lib/globalSearch.ts` e o leitor central `getPlayers`. Não voltar a unir nome, nacionalidade e clube por um OR de substrings.
+- Nacionalidades e gentílicos usam `nationalitySearch.ts`; aliases ampliam consultas, nunca comprovam cidadania. Não derivar nacionalidade de seleção, nascimento ou país do clube. Incluir cidadanias secundárias apenas quando houver fonte e vínculo individual comprovados.
+- Aliases de clubes e campeonatos mantêm o mesmo ID registrado. Aplicar identidade, presença e vínculo no contexto escolhido antes da contagem e paginação. O diretório não depende de um clube ter jogadores.
+- A página inicial resolve a intenção global; cada outra aba preserva sua responsabilidade. Consultas combinadas produzem os filtros canônicos existentes, mantendo ordenação explícita, contexto e ações compartilhadas.
+- Sugestões são limitadas, com debounce, cancelamento, teclado e revisão da fonte. Nunca enviar o catálogo completo de jogadores durante a digitação, expor proveniência privada ou adicionar dependência de IA generativa.
+- Preparar `search:entities` junto às opções na compilação versionada. Uma publicação ou rollback invalida as sugestões e filtros pela mesma revisão das outras projeções.
+- Novas nacionalidades e aliases devem passar pelos testes de cobertura, ambiguidade, SQL parametrizado e jornadas PT/EN nos dois contextos. Preservar Scout IA pausada, PR #75 e promotor exclusivo.
+
 ## 1. Projeto
 
 FutScout é uma aplicação web de scout e análise de jogadores de futebol inspirada em experiências como SoFIFA, mas com foco em uma interface mais moderna, prática e orientada ao Career Mode.

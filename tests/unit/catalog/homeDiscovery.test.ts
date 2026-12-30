@@ -22,7 +22,8 @@ for (const locale of ["pt", "en"] as const) {
     const rendered = html()
     const form = rendered.match(/<form\b[^>]*>[\s\S]*?<\/form>/)?.[0]
     assert.ok(form)
-    assert.match(form, new RegExp(`action="/${locale}/jogadores"`))
+    assert.match(form, /action="\/api\/search\/navigate"/)
+    assert.match(form, new RegExp(`name="locale" value="${locale}"`))
     assert.match(form, /role="search"/)
     assert.match(form, locale === "pt" ? /aria-label="Pesquisar jogador, clube ou nacionalidade"/ : /aria-label="Search player, club or nationality"/)
     assert.match(form, /<input[^>]*type="search"[^>]*name="search"/)
@@ -31,7 +32,7 @@ for (const locale of ["pt", "en"] as const) {
     assert.match(form, /<button[^>]*type="submit"/)
     assert.match(form, locale === "pt" ? />Buscar<\/button>/ : />Search<\/button>/)
     // Native forms default to GET. No required field: an empty query opens the catalog.
-    assert.match(form, /type="hidden" name="membershipContext" value="GAME"/)
+    assert.match(form, /type="hidden" name="context" value="GAME"/)
     assert.doesNotMatch(form, /method="post"|required|javascript:/i)
   })
 
@@ -44,7 +45,7 @@ for (const locale of ["pt", "en"] as const) {
       const destination: URL = new URL(decode(action), "https://example.invalid")
       destination.search = new URLSearchParams({ [name]: query }).toString()
       const parsed = parsePlayerCatalogParams(Object.fromEntries(destination.searchParams))
-      assert.equal(destination.pathname, `/${locale}/jogadores`)
+      assert.equal(destination.pathname, '/api/search/navigate')
       assert.equal(parsed.search, query.trim() || undefined)
       assert.equal(parsed.minOverall, undefined)
       assert.equal(parsed.page, 1)

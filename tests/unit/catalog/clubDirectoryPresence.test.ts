@@ -42,6 +42,7 @@ for(const context of ['GAME','REAL'] as const)test(`${context}: eligibility and 
     './clubIdentityAliases':identityAliases,
     '../lib/prisma':{prisma:{club:{findUnique:async()=>null,count:async(q:typeof calls[number])=>{calls.push(q);return 1},findMany:async(q:typeof calls[number])=>{calls.push(q);return [{id:'empty',externalId:'32',name:'Leverkusen',slug:'leverkusen',imageUrl:null,league:{id:'l',name:'Bundesliga',slug:'bundesliga'}}]}}}},
     './clubCountryRead.server':{getPublicClubCountries:async()=>[{id:'empty',country:'Germany'}]},
+    './searchEntities.server':{getSearchEntities:async()=>({clubs:[{id:'empty',name:'Leverkusen'}],leagues:[]})},
     './clubMembershipCatalog.server':{getClubMembershipIndex:async()=>new Map(),getVisibleGameClubMembership:async()=>new Map()},
     './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map(),leagues:new Map()})},
   })
@@ -50,7 +51,9 @@ for(const context of ['GAME','REAL'] as const)test(`${context}: eligibility and 
   assert.equal(result.clubs[0].game.stars,fc27ClubGameData('32').stars)
   assert.deepEqual(calls[0].where,calls[1].where)
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0].where.externalId)),{in:gamePublicClubIds(selection)})
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0].where.AND)),[{id:{in:['empty']}}])
+  const clauses=JSON.parse(JSON.stringify(calls[0].where.AND))
+  assert.deepEqual(clauses[0],{id:{in:['empty']}})
+  assert(clauses[1].id.in.includes('empty'))
   assert.equal(calls[1].take,24);assert.equal(calls[1].skip,24)
 })
 
