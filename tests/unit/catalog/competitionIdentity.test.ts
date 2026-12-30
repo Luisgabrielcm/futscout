@@ -9,7 +9,18 @@ import {competitionGameBrand} from '../../../lib/competitionVisualBindings'
 import native from '../../../lib/fc27NativeCompetitionVisuals.json'
 
 const {default:Identity}=loadCatalogModule<typeof import('../../../app/components/CompetitionIdentity')>('app/components/CompetitionIdentity.tsx',{})
+const {default:History}=loadCatalogModule<typeof import('../../../app/components/PlayerHistory')>('app/components/PlayerHistory.tsx',{})
+const {default:RealHistory}=loadCatalogModule<typeof import('../../../app/components/PlayerRealHistory')>('app/components/PlayerRealHistory.tsx',{})
+const {default:Statistics}=loadCatalogModule<typeof import('../../../app/components/PlayerCurrentStatistics')>('app/components/PlayerCurrentStatistics.tsx',{})
 for(const locale of ['pt','en'] as const){
+ test(`${locale}: historical and current competition labels share gold without guessing identities or links`,()=>{
+  const name='UEFA European Championship'
+  const data={source:'verified-fixture',seasons:[{season:'2025/26',club:'Verified club',competition:name}],trophies:[{competition:name,season:'2025/26',team:'Verified team'}]}
+  const html=renderToStaticMarkup(createElement(History,{locale,data}))+renderToStaticMarkup(createElement(RealHistory,{locale,section:'trophies',data}))+renderToStaticMarkup(createElement(Statistics,{locale,data:{source:'verified-fixture',period:'2026',competition:name}}))
+  assert.equal((html.match(/class="competitionName">UEFA European Championship<\/span>/g)??[]).length,4)
+  assert.doesNotMatch(html,/<a\s|<img\s|sourceHash|rightsStatus/)
+  assert.match(html,/Verified club/);assert.match(html,/2025\/26/)
+ })
  test(`${locale}: verified competition identity links retain the supplied context and artwork`,()=>{
   const asset=competitionGameBrand(3,2026,'GAME')!
   const href=`/${locale}/clubes/fixture?membershipContext=GAME&tab=standings&competition=3`
