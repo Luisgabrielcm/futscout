@@ -1,0 +1,1250 @@
+{
+  "policy": "Legacy native controls receive the central secondary style; new controls use UiButton/buttonClass/data-ui-variant. Sporting and asset colours are reviewed separately. No credentials or entity data.",
+  "legacyControls": [
+    {
+      "file": "app/[locale]/comparar/page.tsx",
+      "hash": "1e5e90036dc449f329f3ebf76661c6ec321c445f97782da4514ec7f3400922f5"
+    },
+    {
+      "file": "app/[locale]/confederacoes/[confederation]/page.tsx",
+      "hash": "1e5e90036dc449f329f3ebf76661c6ec321c445f97782da4514ec7f3400922f5"
+    },
+    {
+      "file": "app/[locale]/jogadores/error.tsx",
+      "hash": "c799fa4730864ab1f51dc3f6a589aa81648a61792d397fe66035849e6ecfad63"
+    },
+    {
+      "file": "app/[locale]/ligas/[slug]/page.tsx",
+      "hash": "f5757d4eeea7fed13eee6b8e30aec14b946d9fe1a9a2eef7f00e927ae9241597"
+    },
+    {
+      "file": "app/[locale]/selecoes-nacionais/[id]/page.tsx",
+      "hash": "f5757d4eeea7fed13eee6b8e30aec14b946d9fe1a9a2eef7f00e927ae9241597"
+    },
+    {
+      "file": "app/[locale]/selecoes-nacionais/page.tsx",
+      "hash": "f5757d4eeea7fed13eee6b8e30aec14b946d9fe1a9a2eef7f00e927ae9241597"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "4164452b2d48a07470552439b5baf15cbc9223238b6115e415bd30cf64c6716c"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "89127fa6b6c2490e82b3b2291f7b3302baee6e064f1d8bd9678298204dab4378"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "4d3eed13b649cfa64ec78af03099b8bf6fa2c76df5af702ba81376b07cfba7ea"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "85bde8cd27e5c07d14a6f93561531373dd5a5d9f1171ba7b5035037f8a490cda"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "ed1b8bce12ead45391bbd03435e1885bf5c131e493d5f180bc26e32681fc621b"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "6a974341f0325bba918fc932d5f2ce15f26078d835278c5de6a3b9f23a0dfed6"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "22d4f9c76dc5ddef183959794879cf05175c3f32af134cb3e59af5b0c8ba9d4d"
+    },
+    {
+      "file": "app/admin/AdminPanel.tsx",
+      "hash": "3f330ce8e6ba50e4209eb5c34fd656e7cbdab84b4789d6795d7258b4864fb177"
+    },
+    {
+      "file": "app/admin/ea-updates/EaUpdatesPanel.tsx",
+      "hash": "9586d04f39591167a3c400443c2cd9b986fc2493501801c96766587643e86ff1"
+    },
+    {
+      "file": "app/components/CatalogOptionPicker.tsx",
+      "hash": "c6eca58bbda5872f3059877e17eba6e80cff2e10f5e899850f3903371ba3ce7a"
+    },
+    {
+      "file": "app/components/CatalogOptionPicker.tsx",
+      "hash": "d59afba02cd7212ebc884b6f4547454921daf91cbc8f7a399d632c55714e2cb4"
+    },
+    {
+      "file": "app/components/CatalogViews.tsx",
+      "hash": "f3002b24e8786bfb3fc157af994a5147955cf101b66ea5d8f86ae16f1819c4c3"
+    },
+    {
+      "file": "app/components/CatalogViews.tsx",
+      "hash": "a72e8cae80764b213509a7501b9defd0a49ad9af6ff0288c073617a8fadf579d"
+    },
+    {
+      "file": "app/components/ClubExperience.tsx",
+      "hash": "1e5e90036dc449f329f3ebf76661c6ec321c445f97782da4514ec7f3400922f5"
+    },
+    {
+      "file": "app/components/ClubMultiCompetition.tsx",
+      "hash": "5e5407caf783cb2f9d7c9c83ed131d28d19a774909c3f1ab57ff197bdc0afc2b"
+    },
+    {
+      "file": "app/components/DirectoryCatalog.tsx",
+      "hash": "f5757d4eeea7fed13eee6b8e30aec14b946d9fe1a9a2eef7f00e927ae9241597"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "8dbd021cc3cf181f463f7c01491ece45743b0d7a3e6f73e707f3cf1d9ba49c55"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "44d36916d03dc3f6c2e8725c5db4414cad6f4e22b8f5aee5cd3c08dab14244ac"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "940d12c67993917d7faf09dcfd030f56bbdfec0d75e28afb3288fc659c7055d6"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "e1229f6681e69652ae5df019970c4f0a0c83fb48d7e64015f963003086f8f991"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "54fbe64d1f7ff8337fc307bb2162f225bce090f2c0722bf9400a59e8bc9e2202"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "6a3e03d98b606a5914c82fa838b559291f21c748613121fb1968b0168647f378"
+    },
+    {
+      "file": "app/components/FavoritesView.tsx",
+      "hash": "2009deaf8826779871705eb701df7e55d4072d1b0ec7c503b72a3e2494a99f9f"
+    },
+    {
+      "file": "app/components/FcIqFilter.tsx",
+      "hash": "5e5407caf783cb2f9d7c9c83ed131d28d19a774909c3f1ab57ff197bdc0afc2b"
+    },
+    {
+      "file": "app/components/GrowthMeasurement.tsx",
+      "hash": "66946562da76611a092678246ebf432e3ef610b483118b334a385ad863505691"
+    },
+    {
+      "file": "app/components/GrowthMeasurement.tsx",
+      "hash": "e937700d0aa94d919bc93095ebe1f7757cd67d8c9bfd852172241231e3e2897d"
+    },
+    {
+      "file": "app/components/GrowthMeasurement.tsx",
+      "hash": "46046565f9ff3ce5258142610d10686efff339955147cf0a9879abb400c3ba8d"
+    },
+    {
+      "file": "app/components/HomeRankings.tsx",
+      "hash": "63880b2807cd26f6582f836b52748a3234d81acf9bff8251c1fd800ab73e1ba5"
+    },
+    {
+      "file": "app/components/HomeSearch.tsx",
+      "hash": "1e5e90036dc449f329f3ebf76661c6ec321c445f97782da4514ec7f3400922f5"
+    },
+    {
+      "file": "app/components/JointTransferFilters.tsx",
+      "hash": "f5757d4eeea7fed13eee6b8e30aec14b946d9fe1a9a2eef7f00e927ae9241597"
+    },
+    {
+      "file": "app/components/MarketValueInformation.tsx",
+      "hash": "47a2dfd635ad17f404789412ed8da36bba04b8cd65966feeb5176733b18a1d3c"
+    },
+    {
+      "file": "app/components/NationalityDirectory.tsx",
+      "hash": "d788c5c9d40221c25bc4447ebf09f0156a4492d7613b6b4316293a596b87347f"
+    },
+    {
+      "file": "app/components/NationalityDirectory.tsx",
+      "hash": "3021c9d0ab501ed090b0094d2ec56e70b765a8c3aa96d46c1684f208d5901d12"
+    },
+    {
+      "file": "app/components/PlayerActions.tsx",
+      "hash": "cae979eb3503841356b216129751c97a71badb458113d77dace22a422ad87bcc"
+    },
+    {
+      "file": "app/components/PlayerSquads.tsx",
+      "hash": "de227908c4308e90fbafb9126432cfcc9a252bb3ac3a13021be0178fb21bcf63"
+    },
+    {
+      "file": "app/components/PlayerSquads.tsx",
+      "hash": "0e613582ac5b4970803d581e66c42a5856d092ed15d5b772b1c18f54ad7afb7d"
+    },
+    {
+      "file": "app/components/PlayersSearch.tsx",
+      "hash": "1b8f6f973c2e2a5668134b034c97bc744b127ed2282155209ed8a2a378cf4895"
+    },
+    {
+      "file": "app/components/PlayersSearch.tsx",
+      "hash": "13484699120d1882372f20c2d5b8837d65ccfc504ce932c2707c026cf2b7a20b"
+    },
+    {
+      "file": "app/components/RecentPlayers.tsx",
+      "hash": "c13870b6e8fa348eac00d9360c764b68730ac8675b98b2c6a093318856dae60a"
+    },
+    {
+      "file": "app/components/SavedSearches.tsx",
+      "hash": "08079a3e0feffe2738aa03312c5463b09b23a7e0f632dd6d794113e64c069064"
+    },
+    {
+      "file": "app/components/SavedSearches.tsx",
+      "hash": "ff777672f3452e71e9f9e5167a3cd357b02559e033f69769789c9a47234b4b9f"
+    },
+    {
+      "file": "app/components/ScoutHistory.tsx",
+      "hash": "13ffaedfec844f057ab867d0c4a564d7345e1b256a358d22fa8b6db8905e8df1"
+    },
+    {
+      "file": "app/components/SiteNav.tsx",
+      "hash": "70fe374229e2c0e34f93582a6784d9176f494d0c2aa4580668beb65efc9d8a7b"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.tsx",
+      "hash": "81acb8e7dfa6064203b952d755b33cdfff2e71cae09f2c8f45f682c895d996d0"
+    },
+    {
+      "file": "app/components/SquadClubImport.tsx",
+      "hash": "3d239ccb89aa75443017fb6d4fc1e6dd1b2e957696cf7ce0c1d52d3bcd5b7a1f"
+    },
+    {
+      "file": "app/components/SquadClubImport.tsx",
+      "hash": "af0fac6ff2fb09632767eba1f43ab403101a5e39658316e87efe6d1d2fbd20ed"
+    },
+    {
+      "file": "app/components/SquadClubImport.tsx",
+      "hash": "716cf923abfd45a4680e7e6328e4e7f6a234cdab3c9695e8ceee7b1393debdbb"
+    },
+    {
+      "file": "app/components/SquadClubImport.tsx",
+      "hash": "b70e8d61cab35a87a9810703fe27325e83b7cd6484a5a3278d3e2565478270a8"
+    },
+    {
+      "file": "app/components/SquadClubImport.tsx",
+      "hash": "243fb24e07db6d4dfaf7215028bf4b85e29eecd3cadaf3352fbb22d4877672db"
+    },
+    {
+      "file": "app/components/SquadFinance.tsx",
+      "hash": "90d3ad02e791767925778235ad8ad8b8d8c58e26f0720a9ecf335f76fd8a103f"
+    },
+    {
+      "file": "app/components/SquadFinance.tsx",
+      "hash": "90d3ad02e791767925778235ad8ad8b8d8c58e26f0720a9ecf335f76fd8a103f"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "6a3e03d98b606a5914c82fa838b559291f21c748613121fb1968b0168647f378"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "8df823b3e35845c86a953c51fed76073cbab020b5ed3b105f6013d757a16a19c"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "46146df1b65f9638a04e4c9057f1b20f7ff07ee381335f4de84fc2d3b66c8fc7"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "54fbe64d1f7ff8337fc307bb2162f225bce090f2c0722bf9400a59e8bc9e2202"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "c590498fd43bc4ab32045c9b0e25edcbedb34f72b8e8456adc462accfbb0c8ce"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "92d318d2da2bf876917b9ff5cff26eeaf426db24cc313ab96a616a0dd5f8c4ab"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "fb29fe73ee45028e9fd6cdf53b65d1c90e97ed8b7d807be0f25a5681900d20fb"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "7ae0e0eeaff7436365cb668f629e082613c117a5a30531e851cef678da120dfe"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "1b12cc6efdbb5502f2dabd21705e4a6def226222e2963c840d902c92d932f312"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "f64ace0693663b88972f5c1848a3c7602b96f573a3cf56160c726295e41fdd0a"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "ac17a9e3db28dcf3f45b933bf912ce20cbfe0f1aebbe902caa20ad4a90f81014"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "dee46fb8ea79f70f910eba9cf5a2bc6d4d73dca9b05bd7f837e6a900b015b24a"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "adf8acad2b384af1071a2c3f1033464940dd227bbae31a4ad55017c8019adcca"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "6a3e03d98b606a5914c82fa838b559291f21c748613121fb1968b0168647f378"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.tsx",
+      "hash": "a035007ffad059b485623fbebf304e001291182dfffedcadb5e5cf73646979a7"
+    },
+    {
+      "file": "app/components/SquadRosterCard.tsx",
+      "hash": "399c87e1894f907b23309f6840981feefba64908b5a74a526a9f549211f1c881"
+    },
+    {
+      "file": "app/components/SquadRosterCard.tsx",
+      "hash": "4a0c2cefaafc322c741ab0de63d3d1c83f1506dfe5e049c3baec375610fc0448"
+    },
+    {
+      "file": "app/components/SquadRosterCard.tsx",
+      "hash": "686b275156b51577dca0320d11d0411b1e3f41d1164083eb7135a7a163f831f0"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "ad1e03529b382493057460565345248f5bf0cf33924bf06a5b6fc3ff10d87e52"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "90d3ad02e791767925778235ad8ad8b8d8c58e26f0720a9ecf335f76fd8a103f"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "14aa7fe1babf44597afe2c3b99ccd9ae2669daa91b21b80cc9a32f1974101a68"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "43aac29b1327f536711e87a8ec9f063d125d78fc79ff01f4986b9e0b0df1c694"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "960ebba79d6c86492c0ab66bcdf7a2833398534ffefd3796371682b0f28b52c7"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "54fbe64d1f7ff8337fc307bb2162f225bce090f2c0722bf9400a59e8bc9e2202"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "0ee5da90dfe50d2ed7113d7568bd179c9fc7cd7af20967236fd846862a21a5f1"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "06fd1fd6455ddccd74e55cda2f62b90fa6e42408829879dbc9d0c8d547e58322"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "54fbe64d1f7ff8337fc307bb2162f225bce090f2c0722bf9400a59e8bc9e2202"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "6b8dc98d0d4892996701619d24a6a9e93e546f829cdd1e72c7cb9fd77fe6be6b"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "bc83f1eb84cbecdcf569f87e9c7d5e0dd81244113eb2e72b095c3f66a1b39938"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "cd383fe5dfabf8ec67e4409f909ae5076aec50600bb0a420ae56fe8cd355a87f"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "e9d28877006db0687753bcd18640444dd03b4f524bc877cce44f9a6254b2836a"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "19825b2f49671ef865282f97d32e7c4180d858d6d4de82033d7baaa848cb936b"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "6cca7ced17633f024862838c8c0333b76d9f30024a28c7e80ff68a44ada76c10"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "aad9835c0dececbd0cd69f3e00c8c880f6e2a22f0c9adfb845efc8e2721c2571"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "c917ebfcf595c3ff60c0037b1d646c75d493b5d57245790ffa2ca008e94b8647"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "695fb2420f69a55f7ea41f017995aa11b743c1aba9f46dcce66761977d39b303"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "07c51589d90d91f4aaa4b18e6610c0aaca4ef600d6af26228cc6cdb677c67e8e"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "e3d151daee02d46c2557f5ad1273f8c4633af5f885c5057deefbbb506e9daa05"
+    },
+    {
+      "file": "app/components/SquadsView.tsx",
+      "hash": "6f5990d90f67c907b327bc3246bf99ee08920fdd1a3bc3a8ed6420f96fb55f4d"
+    }
+  ],
+  "inlineColors": [],
+  "rawUiColors": [
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".page",
+      "property": "background",
+      "value": "radial-gradient(circle at 80% 0, #17291c 0, #0c1510 32%, #080e0a 72%)"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".card, .emptyState",
+      "property": "border",
+      "value": "1px solid #294431"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".card, .emptyState",
+      "property": "background",
+      "value": "#111b14"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".card, .emptyState",
+      "property": "box-shadow",
+      "value": "0 18px 45px #0003"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".input",
+      "property": "border",
+      "value": "1px solid #3c5b45"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".input",
+      "property": "background",
+      "value": "#08110b"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".input:focus-visible, .primaryButton:focus-visible, .secondaryButton:focus-visible, .resultButton:focus-visible",
+      "property": "outline",
+      "value": "2px solid #9ee3aa"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".input:focus",
+      "property": "border-color",
+      "value": "#80cb8d"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".primaryButton",
+      "property": "border",
+      "value": "1px solid #98e5a8"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".secondaryButton",
+      "property": "border",
+      "value": "1px solid #4a6951"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".secondaryButton",
+      "property": "background",
+      "value": "#192b1e"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".notice",
+      "property": "border",
+      "value": "1px solid #588d62"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".notice",
+      "property": "background",
+      "value": "#193421"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".resultButton",
+      "property": "border",
+      "value": "1px solid #35513c"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".resultButton",
+      "property": "background",
+      "value": "#0b160e"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".emptyIcon",
+      "property": "background",
+      "value": "#1d3a24"
+    },
+    {
+      "file": "app/admin/AdminPanel.module.css",
+      "selector": ".historyList li",
+      "property": "border-bottom",
+      "value": "1px solid #294431"
+    },
+    {
+      "file": "app/components/CatalogOptionPicker.module.css",
+      "selector": ".list",
+      "property": "box-shadow",
+      "value": "0 8px 24px #0008"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".facts>div",
+      "property": "border-bottom",
+      "value": "1px solid #ffffff0c"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".matches li,.standings li,.titles li",
+      "property": "border-bottom",
+      "value": "1px solid #ffffff0c"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".outcome[data-outcome=\"win\"]",
+      "property": "background",
+      "value": "#183e2a"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".outcome[data-outcome=\"draw\"]",
+      "property": "background",
+      "value": "#3e3318"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".outcome[data-outcome=\"draw\"]",
+      "property": "color",
+      "value": "#f2d481"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".outcome[data-outcome=\"loss\"]",
+      "property": "background",
+      "value": "#401f24"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".scroll",
+      "property": "border",
+      "value": "1px solid #2a3932"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".scroll:focus-visible",
+      "property": "outline",
+      "value": "2px solid #46ee83"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table th, .table td",
+      "property": "border-bottom",
+      "value": "1px solid #23362d"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table thead",
+      "property": "background",
+      "value": "#10291c"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".selector select",
+      "property": "border",
+      "value": "1px solid #486052"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".selector select",
+      "property": "background",
+      "value": "#0c1c13"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".selector button",
+      "property": "border",
+      "value": "1px solid #37ce74"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".selector button",
+      "property": "background",
+      "value": "#12351e"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".selector :focus-visible",
+      "property": "outline",
+      "value": "2px solid #46ee83"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".stage",
+      "property": "border",
+      "value": "1px solid #2a3932"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".history > summary",
+      "property": "border",
+      "value": "1px solid #486052"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".history > summary:focus-visible",
+      "property": "outline",
+      "value": "2px solid #46ee83"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".calendarTable tbody tr",
+      "property": "border-bottom",
+      "value": "1px solid #23362d"
+    },
+    {
+      "file": "app/components/ClubTrophies.module.css",
+      "selector": ".total strong",
+      "property": "color",
+      "value": "#70ed8b"
+    },
+    {
+      "file": "app/components/ClubTrophies.module.css",
+      "selector": ".tableScroll",
+      "property": "border",
+      "value": "1px solid #364238"
+    },
+    {
+      "file": "app/components/ClubTrophies.module.css",
+      "selector": ".tableScroll:focus-visible,.placements summary:focus-visible",
+      "property": "outline",
+      "value": "2px solid #70ed8b"
+    },
+    {
+      "file": "app/components/ClubTrophies.module.css",
+      "selector": ".tableScroll th,.tableScroll td",
+      "property": "border-bottom",
+      "value": "1px solid #29332b"
+    },
+    {
+      "file": "app/components/FavoritesView.module.css",
+      "selector": ".menu",
+      "property": "box-shadow",
+      "value": "0 8px 24px #0008"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".panel",
+      "property": "border",
+      "value": "1px solid #334438"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".panel",
+      "property": "background",
+      "value": "#0b100e"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".badge",
+      "property": "border",
+      "value": "1px solid #796944"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".figures > div",
+      "property": "background",
+      "value": "#131c16"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".reference",
+      "property": "border-left",
+      "value": "3px solid #9ba596"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".details",
+      "property": "border-top",
+      "value": "1px solid #26382c"
+    },
+    {
+      "file": "app/components/GenericEconomicPanel.module.css",
+      "selector": ".details summary:focus-visible, .details a:focus-visible",
+      "property": "outline",
+      "value": "2px solid #d6b56d"
+    },
+    {
+      "file": "app/components/GlobalSearch.module.css",
+      "selector": ".suggestions",
+      "property": "background",
+      "value": "var(--surface,#0b1410)"
+    },
+    {
+      "file": "app/components/GlobalSearch.module.css",
+      "selector": ".suggestions",
+      "property": "border",
+      "value": "1px solid var(--border,#284133)"
+    },
+    {
+      "file": "app/components/GlobalSearch.module.css",
+      "selector": ".suggestions",
+      "property": "box-shadow",
+      "value": "0 8px 24px #0005"
+    },
+    {
+      "file": "app/components/HomeDiscovery.module.css",
+      "selector": ".page :global(.searchBox input[type=search])",
+      "property": "border",
+      "value": "1px solid #758076"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".dialog::backdrop",
+      "property": "background",
+      "value": "#000b"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadManageMenu",
+      "property": "box-shadow",
+      "value": "0 12px 28px #0009"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadSearchBar",
+      "property": "border-color",
+      "value": "#345440"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".officialBenchPlayer",
+      "property": "background",
+      "value": "#141b18"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--background",
+      "value": "#050807"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--surface",
+      "value": "#0b100e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--surface-light",
+      "value": "#111713"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--green",
+      "value": "#22c55e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--green-dark",
+      "value": "#16a34a"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--beige",
+      "value": "#d6b56d"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--beige-light",
+      "value": "#ead7aa"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--white",
+      "value": "#f5f5f5"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--gray",
+      "value": "#9ca3af"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":root",
+      "property": "--border",
+      "value": "#1d2922"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".sidebar",
+      "property": "background",
+      "value": "#030605"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".hero",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 80% 50%,\r\n      rgba(34, 197, 94, 0.18),\r\n      transparent 35%\r\n    ),\r\n    linear-gradient(\r\n      135deg,\r\n      #08100c,\r\n      #030605\r\n    )"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".badge",
+      "property": "border",
+      "value": "1px solid rgba(214, 181, 109, 0.4)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".searchBox input",
+      "property": "background",
+      "value": "#0b100e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".examples a",
+      "property": "border",
+      "value": "1px solid rgba(214, 181, 109, 0.35)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".target",
+      "property": "box-shadow",
+      "value": "0 0 40px rgba(34, 197, 94, 0.2),\r\n    inset 0 0 40px rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCard",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 50% 20%,\r\n      rgba(34, 197, 94, 0.09),\r\n      transparent 35%\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".uiButton.uiButtonPrimary, .uiButton.uiButtonSecondary, .searchBox .uiButton",
+      "property": "border",
+      "value": "1px solid #36543e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".uiButton.uiButtonSecondary",
+      "property": "background",
+      "value": "#0c1710"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playersPagination",
+      "property": "border",
+      "value": "1px solid #24452e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playersPagination",
+      "property": "background",
+      "value": "#09110c"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".nationalityShortcuts a",
+      "property": "border",
+      "value": "1px solid #2e4735"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".nationalityShortcuts a",
+      "property": "background",
+      "value": "#0e1b12"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".nationalityFilters",
+      "property": "background",
+      "value": "#0c1710"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".leagueLogo-lightBackground",
+      "property": "background",
+      "value": "#f5f5f5"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPhotoGlow",
+      "property": "border",
+      "value": "2px solid rgba(34, 197, 94, 0.55)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPhotoGlow",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at center,\r\n      rgba(34, 197, 94, 0.16),\r\n      rgba(5, 8, 7, 0.95) 70%\r\n    )"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPhotoGlow",
+      "property": "box-shadow",
+      "value": "0 0 30px rgba(34, 197, 94, 0.15),\r\n    inset 0 0 35px rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPhotoGlow::after",
+      "property": "border",
+      "value": "1px solid rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerDetails div",
+      "property": "background",
+      "value": "rgba(255, 255, 255, 0.015)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".trendBox.down strong",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPage",
+      "property": "background",
+      "value": "#020806"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeader",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 80% 50%,\r\n      rgba(34, 197, 94, 0.07),\r\n      transparent 35%\r\n    ),\r\n    #06100b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeader",
+      "property": "border",
+      "value": "1px solid #163326"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPhoto",
+      "property": "border",
+      "value": "1px solid #25583b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPhoto",
+      "property": "background",
+      "value": "#0c1711"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".headerMarketTrend.down",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".overviewCard",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 50% 20%,\r\n      rgba(34, 197, 94, 0.08),\r\n      transparent 55%\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".marketValueCard",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 20% 50%,\r\n      rgba(214, 181, 109, 0.08),\r\n      transparent 35%\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".marketTrend.down strong",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerInfoItem",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeItem",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeItem[open] .attributeExpandIcon",
+      "property": "border-color",
+      "value": "rgba(34, 197, 94, 0.45)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeItem[open] .attributeExpandIcon",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeItem[open]",
+      "property": "border-color",
+      "value": "rgba(34, 197, 94, 0.4)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".subAttributeBar",
+      "property": "background",
+      "value": "#142019"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".subAttributeBarFill.low",
+      "property": "background",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playersSearch input:focus",
+      "property": "box-shadow",
+      "value": "0 0 0 3px rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".activeFilters button",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".quickProfileItem",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.035),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".scoutAnalysisCard",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.025),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".scoutRoles span",
+      "property": "border",
+      "value": "1px solid rgba(34, 197, 94, 0.2)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".scoutRoles span",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.06)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".siteNav",
+      "property": "background",
+      "value": "#06100b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".mobileCompareLink",
+      "property": "border",
+      "value": "1px solid #287344"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".mobileCompareLink",
+      "property": "background",
+      "value": "#10281b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubProfileHero, .countryProfileHero",
+      "property": "border",
+      "value": "1px solid #2c4334"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubProfileHero, .countryProfileHero",
+      "property": "background",
+      "value": "radial-gradient(ellipse at top right, #17472e88, transparent 65%), #0b130e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubProfileHero > .directoryBadge",
+      "property": "background",
+      "value": "#11251a"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubProfileHero > .directoryBadge",
+      "property": "border",
+      "value": "1px solid #34533d"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".xiUnavailable",
+      "property": "background",
+      "value": "#0d1c13"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".xiMarker",
+      "property": "border",
+      "value": "1px solid #355d41"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadOptionsPanel, .clubInfoPanel",
+      "property": "background",
+      "value": "#0b130e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".sectionTitleRow > span",
+      "property": "background",
+      "value": "#153321"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadOption",
+      "property": "background",
+      "value": "#111c15"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".fullSquadLink",
+      "property": "border",
+      "value": "1px solid #31563d"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".fullSquadLink",
+      "property": "background",
+      "value": "#122a1b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubSquadPlayer",
+      "property": "background",
+      "value": "radial-gradient(ellipse at top right, #1c392244, transparent 60%), #0b130e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubSquadPlayer:focus-within",
+      "property": "border-color",
+      "value": "#416b4d"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".countryHeroFlag .countryFlag",
+      "property": "border",
+      "value": "1px solid #c0cabc44"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".leagueLogo.leagueLogo-aleague",
+      "property": "background",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".leagueLogo.leagueLogo-cyprus",
+      "property": "background",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerEmpty",
+      "property": "border-left",
+      "value": "2px solid #36543e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerActionButtons :is(button, a.playerActionCompareLink)",
+      "property": "border",
+      "value": "1px solid #36543e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".similarPlayer",
+      "property": "border",
+      "value": "1px solid rgba(230, 223, 202, .2)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".profileAdvertisement--horizontal",
+      "property": "border",
+      "value": "1px solid rgba(34,197,94,.15)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".profileAdvertisement--horizontal",
+      "property": "background",
+      "value": "rgba(12,24,17,.6)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realTeams .realHeaderLoan",
+      "property": "border-top",
+      "value": "1px solid #244334"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realTableScroll",
+      "property": "border",
+      "value": "1px solid #244334"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realTableScroll:focus-visible",
+      "property": "outline",
+      "value": "2px solid #00d775"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realDataTable th,.realDataTable td",
+      "property": "border-bottom",
+      "value": "1px solid #20362b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realDataTable thead th",
+      "property": "background",
+      "value": "#0b2014"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realSectionHeading select",
+      "property": "background",
+      "value": "#102418"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realSectionHeading select",
+      "property": "border",
+      "value": "1px solid #345440"
+    },
+    {
+      "file": "app/interactions.css",
+      "selector": ":root",
+      "property": "--interaction-shadow",
+      "value": "0 5px 14px rgb(0 0 0 / 22%)"
+    },
+    {
+      "file": "app/interactions.css",
+      "selector": "body :where(a[href],button,summary,select,\r\n  input:is([type=\"button\"],[type=\"submit\"],[type=\"reset\"],[type=\"image\"],[type=\"checkbox\"],[type=\"radio\"],[type=\"range\"],[type=\"color\"],[type=\"file\"]),\r\n  label[for],label:has(input:is([type=\"checkbox\"],[type=\"radio\"]):enabled),\r\n  [role=\"button\"],[role=\"link\"],[role=\"option\"],[role=\"tab\"],[role=\"menuitem\"],\r\n  [role=\"menuitemcheckbox\"],[role=\"menuitemradio\"],[role=\"checkbox\"],[role=\"radio\"],[role=\"switch\"],[role=\"slider\"],[role=\"combobox\"]:not(input):not([contenteditable]))",
+      "property": "-webkit-tap-highlight-color",
+      "value": "rgb(214 181 109 / 18%)"
+    }
+  ]
+}

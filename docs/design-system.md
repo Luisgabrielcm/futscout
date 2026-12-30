@@ -23,46 +23,51 @@ As regras valem para todas as áreas, PT/EN, Game/Vida Real, desktop e celular. 
 
 `scripts/interactionAudit.mjs` inventaria os componentes e estilos, identifica handlers sem semântica e sinaliza regras de hover fora da camada central. As jornadas de navegador devem verificar foco, toque, seleção, desabilitados, navegação e independência das ações dos cards, incluindo navegação entre áreas. Publicação somente pelo promotor exclusivo, com journal e rollback.
 
-## Hierarquia cromática
+## Paleta oficial e papéis (revisão de 30/12/2026)
+
+A solicitação global de 30/12 substitui a paleta de apresentação anterior e o dourado dos links de ligas. O registro esportivo histórico não é reescrito. Tokens legados continuam inalterados.
 
 | Papel | Token | Cor |
 |---|---|---|
-| Títulos principais | `--ds-heading` | `#F5F3ED` |
-| Títulos de seção | `--ds-section` | `#E2C68F` |
-| Subtítulos | `--ds-subtitle` | `#B7C9BF` |
-| Textos comuns e valores de apresentação | `--ds-text` | `#D3DAD5` |
-| Textos secundários e legendas | `--ds-muted` | `#A0AEA5` |
-| Links textuais comuns | `--ds-link` | `#86D6A4` |
-| Ações principais | `--ds-action` | `#39B968` |
-| Texto sobre ação preenchida | `--ds-action-ink` | `#041108` |
+| Fundo | --ds-background | #080C0A |
+| Card | --ds-card | #101714 |
+| Superfície secundária | --ds-surface | #142019 |
+| H1/H2 | --ds-heading / --ds-section | #E5C58A |
+| Subtítulos, texto e números | --ds-subtitle / --ds-text | #F1F5F3 |
+| Rótulos e metadados | --ds-muted | #A3AEAC |
+| Navegação comum | --ds-link | #83D6AE |
+| Ação primária / texto | --ds-action / --ds-action-ink | #176B43 / #F1F5F3 |
+| Hover primário acessível | --ds-action-hover | #1B7549 |
+| Positivo / negativo / atenção de interface | --ds-success / --ds-error / --ds-warning | #22C55E / #EF6464 / #EABF65 |
+| Separador | --ds-border | #293A31 |
+| Contorno identificador de controles | --ds-control-border | #698579 |
 
-Os sete tons propostos atendem AA para texto normal sobre os fundos existentes `#050807`, `#0B100E` e `#111713`. A ação preenchida utiliza texto escuro, não branco. A paleta é aplicada ao papel do elemento; nomes, posições, gráficos, indicadores e estados não viram links verdes por serem clicáveis. Preservar família, tamanho, peso e hierarquia de fontes existentes.
+Contraste calculado em sRGB: texto do primário 5,93:1; hover 5,18:1. O hover originalmente proposto #208454 atingia 4,25:1 e foi escurecido. O contorno proposto #365448 atingia somente 2,01:1 contra #142019; #698579 atinge 4,18:1. Separadores decorativos não identificam controles. A borda clara dos campos de busca de diretórios permanece como exceção explicitamente solicitada na entrega anterior.
 
-Os tokens legados `--green`, `--green-dark`, `--beige`, `--beige-light`, `--white`, `--gray` e `--border` permanecem intactos. A nova identidade não redefine escalas esportivas. Cores herdadas de radares, funções, campo tático e escalas possuem fronteiras explícitas para não acompanhar a nova cor do texto comum.
+Títulos usam 28–34 px responsivos (30–34 desktop), seções 22–26, subtítulos 17–20. Valores principais dos cards usam 20 px e branco; os quatro rótulos usam o mesmo cinza e 13 px. Nenhum campo ou valor é removido. A disposição dos grids e a estrutura dos cards permanecem nos componentes existentes.
 
-## Registro das cores protegidas
+## Controles compartilhados
 
-O inventário completo de seletores, propriedades e valores anteriores está em [design-system-colors.json](../tests/fixtures/design-system-colors.json), com referência imutável ao commit `f3b1c0f17efb09ecc1d0304b128abc35188f8a9e`. As cores computadas dos componentes reais estão em [design-system-computed-colors.json](../tests/fixtures/design-system-computed-colors.json). Um título de seção chamado “Posições” pertence à hierarquia de títulos; os badges de posições permanecem protegidos.
+UiButton é um botão nativo com ref, type, eventos e atributos repassados. Variantes: primary, secondary (padrão), selection, danger e ghost. Tamanhos normal 44, compact 36 e emphasis 48 px; compact retorna a 44 no toque. Links continuam links: buttonClass permite a mesma apresentação sem trocar rotas ou eventos. Loading mantém o conteúdo invisível ocupando sua largura, bloqueia dupla submissão e informa aria-busy; não cria JavaScript de animação.
 
-| Significado | Cores preservadas |
-|---|---|
-| Ataque / meio / defesa / goleiro | `#5AAAFF` / `#68CB78` / `#F5CC52` / `#EE87A8` |
-| Escala elite | `#F0FFF1` sobre `#145522` |
-| Escala boa | `#142509` sobre `#8BDF56` |
-| Escala limitada | `#261D00` sobre `#F3CB43` |
-| Escala fraca | `#FFFFFF` sobre `#B32323` |
-| Overall, potencial, melhor indicador, FC IQ +/++ | Tokens e regras originais, incluindo `#22C55E` |
-| PlayStyles / Plus | Regras originais, incluindo `#D6B56D` e `#EAD7AA`; ícones inalterados |
-| Radares e séries de comparação | `--green` / `--beige-light`, preenchimentos e opacidades originais |
-| Champions / Europa / Conference | `#4B96FF` / `#F3A744` / `#69C884` |
-| Rebaixamento / acesso / playoffs | `#ED7272` / `#53D5B2` / `#BD95EE` / `#F4D35A` |
-| Libertadores / Sul-Americana / continental | `#D5B76B` / `#5DC6D3` / `#C7A6D7` |
-| Seleção, favoritos, comparação, avisos, cartões e formação | Declarações funcionais originais do registro; não substituídas por tokens decorativos |
+Exemplo: UiButton variant="primary" type="submit". Para um link, className={buttonClass('secondary')}. Para integração legada que preserva seu markup, data-ui-variant="danger" identifica remoção. Cancelar e limpar filtros continuam secundários. Remover favorito ou associação à lista é destrutivo; seleção de comparação permanece seleção.
 
-Não recolorir escudos, bandeiras, fotografias, logos, SVGs esportivos ou canvas. Instruções novas de identidade devem consultar o registro antes de mudar uma cor. Alterações de regras esportivas exigem escopo próprio e evidência; não são consequência de uma revisão de aparência.
+Os 96 controles nativos legados inventariados recebem o padrão secundário central, com primários e destrutivos identificados explicitamente nos fluxos compartilhados. Não se reescrevem handlers para mudar aparência. A lista de exceções em tests/fixtures/interface-role-exceptions.json impede a inclusão silenciosa de novos controles sem papel semântico. Cores inline e novas cores CSS fora da camada central exigem revisão; cores esportivas e assets não são descartados automaticamente.
 
-## Abrangência e homologação
+A camada de interação continua exclusivamente em app/interactions.css: foco visível, toque, desabilitados, seleção, hover sob ponteiro preciso, movimento reduzido e cores forçadas. Não há click-through para controles desabilitados ou eventos no contêiner do card.
 
-Os papéis semânticos aplicam-se aos estilos compartilhados de todas as áreas, componentes e rotas públicas: descoberta, catálogo, perfis, clubes, ligas, países, seleções, confederações, comparações, listas, elencos, histórico, rankings, desafios, transferências, estatísticas, calendários e classificações. Páginas novas reutilizam os mesmos tokens e camada de interação.
+## Fronteiras esportivas protegidas
 
-Validar PT/EN, Game/Vida Real, teclado, mouse e toque em desktop, tablet e celular, incluindo 320 px. Comparar capturas e geometrias em repouso, cores computadas protegidas, estados, acessibilidade e métricas de navegador. Preservar resultados reprovados, separar baseline de regressões novas e não desabilitar testes. Manter fonte, layout, quantidade de dados, filtros, preferências, automações, Scout IA pausada e PR #75. Toda promoção passa pelo promotor exclusivo, com integridade, journal e rollback comprovados.
+O registro tests/fixtures/design-system-colors.json e o teste de cascata mantêm posições, atributos, PlayStyles/+, FC IQ/+/++, campo tático, radares, zonas e resultados. Escudos, fotos, bandeiras e SVGs não recebem filtros de cor. A mudança expressamente aprovada dos quatro números informativos do card para branco é distinta da nota no campo tático. Estados dos controles não são classificações esportivas.
+
+Links de entidade usam verde independentemente do contexto. Posições clicáveis, funções, PlayStyles, campos táticos e zonas mantêm suas cores. CompetitionIdentity mantém identidade/asset/rota; apenas seu texto de navegação acompanha o verde. Uma competição sem link é informação, não navegação.
+
+## Auditoria e abrangência
+
+scripts/interfaceRoleAudit.mjs descobre rotas e componentes a partir do AST. A primeira captura desta revisão encontrou 22 rotas públicas de página e 106 componentes compartilhados; isso é inventário de código, não uma declaração de teste visual de todos os jogadores/clubes. Estados de erro e carregamento são também revisados pelos estilos compartilhados. Recursos não implementados não são inventados para completar uma lista.
+
+scripts/designSystemAudit.mjs mantém o inventário cromático; scripts/interactionAudit.mjs verifica semântica/teclado/hover. O teste officialInterface verifica loading, atributos nativos, variantes e crescimento de exceções. A verificação de contraste cobre texto, ações e bordas contra as três superfícies oficiais.
+
+A homologação deve registrar as URLs, contextos, idiomas e larguras realmente examinados, junto com capturas antes/depois. Testes não substituem navegador. Não afirmar conformidade WCAG integral por um teste de contraste: leitor de tela e combinações não examinadas permanecem limites explícitos.
+
+Publicação somente pelo promotor exclusivo, com candidato exato, CI, Preview isolado protegido, admissão, REGISTERED/PUBLISHED, journal reconciliado e rollback. Nenhuma consulta ou escrita esportiva é criada pelo Design System.

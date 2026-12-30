@@ -12,7 +12,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
     <summary aria-label={(en ? "Lists for " : "Listas de ") + name}>{en ? "Lists" : "Listas"}</summary>
     <ul className="scoutItems">{lists.map(list => {
       const saved = list.players.includes(slug)
-      return <li key={list.id}><button type="button" aria-pressed={saved}
+      return <li key={list.id}><button type="button" data-ui-variant={saved ? "danger" : "primary"} aria-pressed={saved}
         disabled={!saved && list.players.length >= FAVORITES_LIMIT}
         onClick={() => scoutWorkspace.toggleListPlayer(list.id,slug)}>{list.name}</button></li>
     })}</ul>

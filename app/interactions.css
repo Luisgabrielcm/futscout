@@ -3,7 +3,7 @@
  :root {
   --interaction-hover: var(--green);
   --interaction-active: var(--beige);
-  --interaction-focus: var(--beige-light);
+  --interaction-focus: var(--ds-heading);
   --interaction-duration: 180ms;
   --interaction-touch-target: 44px;
   --interaction-shadow: 0 5px 14px rgb(0 0 0 / 22%);
@@ -58,6 +58,18 @@
   cursor:not-allowed !important;color:var(--gray) !important;border-color:var(--border) !important;box-shadow:none !important;opacity:.5 !important;transition:none !important;translate:none !important;filter:none !important;
  }
  body :where([inert],[inert] *) { cursor:default !important; }
+ /* Selection is an interface state; sporting badges and tactical controls stay separate. */
+ body :where(.catalogViewToolbar button,.playerExperienceNav a,.clubTabs a,.contextSwitch a,
+  .dsButton-selection,.siteNavLinks a,.measurementChoice button,.comparisonTabs a,[role="tab"],
+  .uiButton:not(.dsButton-danger):not(.uiButtonDanger):not([data-ui-variant="danger"])):is([aria-pressed="true"],
+  [aria-selected="true"],[aria-current="page"],.active,[data-active="true"]) {
+  background-color:var(--ds-action) !important;color:var(--ds-action-ink) !important;
+ }
+ @media (hover:hover) and (pointer:fine) {
+  body :where(.uiButtonPrimary,.dsButton-primary,button[type="submit"],form button:not([type])):not(:disabled):not([aria-disabled="true"]):hover {
+   background-color:var(--ds-action-hover) !important;
+  }
+ }
  @media (pointer: coarse) { body :where([role="option"],[role^="menuitem"],summary) { min-block-size:var(--interaction-touch-target) !important; } }
  @media (prefers-reduced-motion:reduce) {
   body :where(a[href],button,summary,input,select,[role],[data-profile-card],.directoryLeagueCard):not(:disabled):not([aria-disabled="true"]) { transition:none !important; }

@@ -1,13 +1,29 @@
 /* Presentation only: never replace the legacy sporting or state tokens. */
 :root {
- --ds-heading: #F5F3ED;
- --ds-section: #E2C68F;
- --ds-subtitle: #B7C9BF;
- --ds-text: #D3DAD5;
- --ds-muted: #A0AEA5;
- --ds-link: #86D6A4;
- --ds-action: #39B968;
- --ds-action-ink: #041108;
+ --ds-heading: #E5C58A;
+ --ds-section: #E5C58A;
+ --ds-subtitle: #F1F5F3;
+ --ds-text: #F1F5F3;
+ --ds-muted: #A3AEAC;
+ --ds-link: #83D6AE;
+ --ds-action: #176B43;
+ --ds-action-ink: #F1F5F3;
+ --ds-background: #080C0A;
+ --ds-card: #101714;
+ --ds-surface: #142019;
+ --ds-border: #293A31;
+ --ds-control-border: #698579;
+ --ds-action-hover: #1B7549;
+ --ds-success: #22C55E;
+ --ds-error: #EF6464;
+ --ds-warning: #EABF65;
+ --ds-danger-surface: #301619;
+ --ds-radius: 10px;
+ --ds-control-height: 44px;
+ --ds-control-gap: 8px;
+ --ds-label-size: 13px;
+ --ds-body-size: 15px;
+ --ds-metric-size: 20px;
 }
 /* Preserve inherited colors at the sporting boundaries, including SVG labels. */
 :where(.comparisonRadar,.profileRatingScale,.gameRoleList,.playerCardMetrics,
@@ -18,4 +34,76 @@
 :where(.siteContent) h1 { color:var(--ds-heading); }
 :where(.siteContent) h2 { color:var(--ds-section); }
 :where(.siteContent) h3 { color:var(--ds-subtitle); }
-.playerCardProfileLink { color:var(--ds-heading); }
+.playerCardProfileLink { color:var(--ds-link); }
+
+/* Interface roles only. Legacy tokens above still feed the protected sports palette.
+   Layered important rules deliberately outrank route/module presentation, not data. */
+@layer futscout-design-system {
+ body { background:var(--ds-background) !important; color:var(--ds-text); }
+ body :where(h1,h2) { color:var(--ds-heading) !important; }
+ body :where(h3,h4) { color:var(--ds-subtitle); }
+ body :where(.siteContent) h1 { font-size:clamp(28px,2.3vw,34px); }
+ body :where(.siteContent) h2 { font-size:clamp(22px,1.8vw,26px); }
+ body :where(.siteContent) h3 { font-size:clamp(17px,1.4vw,20px); }
+ body :where(.playerCard,.directoryCard,.directoryLeagueCard,.profileSection,.playerDiscoveryCard,
+  .playersPagination,.measurementChoice,.scoutPanel,.clubOverviewPanel) {
+  background-color:var(--ds-card) !important; border-color:var(--ds-border) !important;
+ }
+ body :where(.siteNav,[role="dialog"],dialog,.catalogColumns > div,.scoutItems) { background-color:var(--ds-card) !important; border-color:var(--ds-border) !important; }
+ body :where(.mutedText,.smallLabel,.economicLabel,.entityBreadcrumb,.playerDiscoveryCard span,
+  .playerDiscoveryCard small,.playerCareerNote,.playersEmpty) { color:var(--ds-muted) !important; }
+ /* Ordinary navigation is green, including competition captions inside links.
+    No inheritance into badges, graphics, tactical fields, roles or sporting zones. */
+ body :where(a[href]):not(:where([data-position-family],.fcIqRoleLink,.playStyleCard a,
+  [data-tactical-pitch] a,[class*="pitch"] a,[class*="Pitch"] a,.comparisonRadar a,
+  [data-zone] a,[class*="role"] a,[class*="Role"] a,[class*="playStyle"] a)) {
+  color:var(--ds-link) !important;
+ }
+ body :where(a[href]) :where(.competitionName,.playerCardProfileLink) { color:var(--ds-link) !important; }
+ body :where(.competitionIdentity:not(a)) .competitionName { color:var(--ds-text) !important; }
+ body .playerCardMetrics :where(strong,.cardMoney,.cardMoney > span) {
+  color:var(--ds-text) !important; font-size:var(--ds-metric-size) !important;
+ }
+ body .playerCardMetrics > :is(div,p) > span { color:var(--ds-muted) !important; font-size:var(--ds-label-size) !important; }
+ body :where(.playerHeaderStat,.clubCardRating,.clubRatingPanel) > :where(strong) { color:var(--ds-text) !important; }
+ /* Common forms keep existing widths, grid placement, labels and filtering. */
+ body :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]),select,textarea,[role="combobox"]) {
+  color:var(--ds-text) !important; background-color:var(--ds-surface) !important;
+  border-color:var(--ds-control-border) !important; border-radius:var(--ds-radius);
+  min-block-size:var(--ds-control-height); font-size:var(--ds-body-size);
+ }
+ /* Explicitly requested white directory search outline remains an intentional exception. */
+ body .directoryFilters input[type="search"] { border-color:var(--ds-text) !important; }
+ body :where(input,textarea)::placeholder { color:var(--ds-muted) !important; opacity:1; }
+ body :where([aria-invalid="true"]) { border-color:var(--ds-error) !important; }
+ body :where([role="alert"]) { color:var(--ds-error); }
+ body :where(.catalogTable,.comparisonTable,.standingsTable) { color:var(--ds-text); }
+ body :where(table) :where(th,td) { border-color:var(--ds-border) !important; }
+ body :where(table) th { color:var(--ds-muted); }
+ /* A safe secondary default covers legacy native controls; tactical movement is excluded. */
+ body :where(button,.uiButton,summary):not(:where([data-tactical-pitch] *,[draggable="true"],
+  [class*="pitch"] *,[class*="Pitch"] *,[class*="formation"] *,[class*="Formation"] *,
+  .profilePositionField *,[data-position-family],.fcIqRoleLink,.playStyleCard *)) {
+  color:var(--ds-link) !important; background-color:var(--ds-card) !important;
+  border:1px solid var(--ds-control-border) !important; border-radius:var(--ds-radius) !important;
+  min-block-size:var(--ds-control-height) !important; max-inline-size:100%;
+  font-size:14px !important; font-weight:600 !important;
+ }
+ body :where(.uiButtonPrimary,.dsButton-primary,[data-ui-variant="primary"],button[type="submit"],form button:not([type])) {
+  color:var(--ds-action-ink) !important; background-color:var(--ds-action) !important;
+  border-color:var(--ds-control-border) !important;
+ }
+ body :where(.dsButton,.uiButton) { gap:var(--ds-control-gap); }
+ body :where(.dsButton) { position:relative; display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; text-align:center; }
+ body :where(.dsButton-compact) { min-block-size:36px !important; }
+ body :where(.dsButton-emphasis) { min-block-size:48px !important; }
+ body :where(.dsButton-ghost) { background-color:transparent !important; }
+ body :where(.dsButton svg) { inline-size:18px; block-size:18px; flex-shrink:0; }
+ body :where(.dsButton[aria-busy="true"] .dsButtonContent) { visibility:hidden; }
+ body :where(.dsButtonSpinner) { position:absolute; inline-size:18px; block-size:18px; border:2px solid currentColor; border-inline-end-color:transparent; border-radius:50%; }
+ body :where(.dsButton-danger,[data-ui-variant="danger"],.uiButtonDanger) {
+  color:var(--ds-error) !important; background-color:var(--ds-danger-surface) !important;
+  border-color:var(--ds-error) !important;
+ }
+ @media (pointer:coarse) { body :where(.dsButton-compact) { min-block-size:44px !important; min-inline-size:44px; } }
+}

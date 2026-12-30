@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Locale } from '../../lib/i18n'
+import UiButton from './UiButton'
 import { useHydrationReady } from './useHydrationReady'
 
 const key = 'futscout:catalog-view:v1', event = 'futscout:catalog-view'
@@ -33,8 +34,8 @@ export default function CatalogViews({ locale, cards, list, kind = 'players', gr
   }
   return <div className="catalogViews">
     <div className="catalogViewToolbar" role="group" aria-label={pt ? 'Visualização' : 'View'}>
-      <button type="button" className="uiButton" disabled={!ready} aria-pressed={settings.view === 'cards'} onClick={() => save('cards')}>Cards</button>
-      <button type="button" className="uiButton" disabled={!ready} aria-pressed={settings.view === 'list'} onClick={() => save('list')}>{pt ? 'Lista' : 'List'}</button>
+      <UiButton type="button" variant="selection" disabled={!ready} aria-pressed={settings.view === 'cards'} onClick={() => save('cards')}>Cards</UiButton>
+      <UiButton type="button" variant="selection" disabled={!ready} aria-pressed={settings.view === 'list'} onClick={() => save('list')}>{pt ? 'Lista' : 'List'}</UiButton>
       {kind === 'players' && configurableColumns && settings.view === 'list' && <details className="catalogColumns"><summary>{pt ? 'Colunas' : 'Columns'}</summary>
         <div>{columns.map((c, i) => <label key={c}><input type="checkbox" disabled={!ready} checked={settings.columns.includes(c)}
           onChange={e => save('list', e.target.checked ? [...settings.columns, c] : settings.columns.filter(item => item !== c))} />{labels[i]}</label>)}

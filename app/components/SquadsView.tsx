@@ -263,7 +263,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               navigate(id)
             }}>{en ? "Duplicate squad" : "Duplicar elenco"}</button>
             {workspace.squads.length < SQUAD_LIMIT && <button type="button" onClick={() => { setCreating(true); if (importingFirst) router.replace(href, { scroll: false }); closeManageMenu(false) }}>{en ? "Create empty squad" : "Criar elenco vazio"}</button>}
-            <button className="squadDelete" type="button" onClick={() => {
+            <button data-ui-variant="danger" className="squadDelete" type="button" onClick={() => {
               if (window.confirm(en ? `Delete ${active.name}?` : `Excluir ${active.name}?`)) { scoutWorkspace.removeSquad(active.id); navigate() }
             }}>{en ? "Delete squad" : "Excluir elenco"}</button>
           </div>
@@ -366,7 +366,7 @@ export default function SquadsView({ locale, context, requested, players: initia
               <div className="squadInspectedEconomics"><span>{en?'Game market value: ':'Valor de mercado GAME: '}{inspected.market?formatCompactCurrency(inspected.market.amount,locale,inspected.market.currency):'—'}</span><span>{en?'Game weekly wage: ':'Salário semanal GAME: '}{inspected.weeklyWage?formatCompactCurrency(inspected.weeklyWage.amount,locale,inspected.weeklyWage.currency):'—'}</span></div>
               <PlayerActions locale={locale} slug={inspected.slug} name={inspected.name} showLists={false} />
               <div className="scoutInlineForm"><Link className="uiButton uiButtonSecondary" href={compareHref(locale,[inspected.slug],{context})} prefetch={false}>{en?'Compare replacements':'Comparar substitutos'}</Link>
-                <button type="button" className="uiButton uiButtonSecondary" onClick={()=>{if(window.confirm(en?`Remove ${inspected.name} from this squad?`:`Remover ${inspected.name} deste elenco?`)){execute({type:'remove',slug:inspected.slug});closeInspection()}}}>{en?'Remove':'Remover'}</button>
+                <button type="button" className="uiButton uiButtonDanger" onClick={()=>{if(window.confirm(en?`Remove ${inspected.name} from this squad?`:`Remover ${inspected.name} deste elenco?`)){execute({type:'remove',slug:inspected.slug});closeInspection()}}}>{en?'Remove':'Remover'}</button>
               </div>
               </details>
               <SquadPlayerPlan key={active.id+inspected.slug+JSON.stringify(active.plans?.[inspected.slug]??{})} slug={inspected.slug} plan={active.plans?.[inspected.slug]} locale={locale} currency={active.budget?.currency} execute={execute} />

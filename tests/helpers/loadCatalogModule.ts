@@ -364,6 +364,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       react: React,
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
+    if (component === "UiButton") return loadCatalogModule("app/components/UiButton.tsx", {})
     if (component === "StadiumLink") return loadCatalogModule("app/components/StadiumLink.tsx", {})
     if (component === "CompetitionIdentity") return loadCatalogModule("app/components/CompetitionIdentity.tsx",
       Object.hasOwn(allowed,'./LeagueLogo')?{'./LeagueLogo':allowed['./LeagueLogo']}:{})

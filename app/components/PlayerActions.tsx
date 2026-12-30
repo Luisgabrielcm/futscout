@@ -7,6 +7,7 @@ import { useState } from "react"
 import Link from "next/link"
 import PlayerFavoriteLists from "./PlayerFavoriteLists"
 import styles from "./PlayerActions.module.css"
+import { buttonClass } from "./UiButton"
 import { usePlayerMarked } from "./usePlayerSelections"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
 import { trackGrowthAction } from "../../lib/growthAnalytics"
@@ -53,19 +54,19 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   }
   return <div className={`playerActions ${styles.actions}`}>
     <div className={`playerActionButtons ${styles.buttons}`}>
-      {!comparisonOnly && <button className={styles.primaryAction} type="button" disabled={!favorites.ready} aria-pressed={favorite}
+      {!comparisonOnly && <button className={buttonClass(favorite ? "danger" : "secondary", "normal", styles.primaryAction)} type="button" disabled={!favorites.ready} aria-pressed={favorite}
         aria-label={t(locale, favorite ? "favoriteRemove" : "favoriteAdd", { name })}
         title={favorite ? t(locale, "Remover dos favoritos") : t(locale, "Adicionar aos favoritos")}
         onClick={() => toggle("favorites")}>
         {favorite ? t(locale, "★ Favorito") : t(locale, "☆ Favoritar")}
       </button>}
-      {!comparisonOnly && destination && <button className={styles.primaryAction} type="button" disabled={!favorites.ready || !list} aria-pressed={inList}
+      {!comparisonOnly && destination && <button className={buttonClass(inList ? "danger" : "primary", "normal", styles.primaryAction)} type="button" disabled={!favorites.ready || !list} aria-pressed={inList}
         aria-label={list ? t(locale, inList ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")}
         title={list?.name ?? t(locale, "favoriteListUnavailable")}
         onClick={event => { if (event?.detail > 1) return; toggleList() }}>
         {t(locale, inList ? "favoriteListSaved" : "favoriteListAdd")}
       </button>}
-      {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
+      {comparisonHref === undefined ? <button className={buttonClass("selection", "normal", styles.primaryAction)} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {comparing ? t(locale, "✓ Selecionado") : t(locale, "Comparar")}
