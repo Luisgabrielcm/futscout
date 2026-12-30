@@ -40,8 +40,8 @@
    Layered important rules deliberately outrank route/module presentation, not data. */
 @layer futscout-design-system {
  body { background:var(--ds-background) !important; color:var(--ds-text); }
- body :where(h1,h2) { color:var(--ds-heading) !important; }
- body :where(h3,h4) { color:var(--ds-subtitle); }
+ body :where(h1,h2) { color:var(--ds-heading) !important; font-weight:600 !important; }
+ body :where(h3,h4) { color:var(--ds-subtitle); font-weight:600; }
  body :where(.siteContent) h1 { font-size:clamp(28px,2.3vw,34px) !important; }
  body :where(.siteContent) h2 { font-size:clamp(22px,1.8vw,26px) !important; }
  body :where(.siteContent) h3 { font-size:clamp(17px,1.4vw,20px) !important; }
@@ -49,7 +49,7 @@
   .playersPagination,.measurementChoice,.scoutPanel,.clubOverviewPanel) {
   background-color:var(--ds-card) !important; border-color:var(--ds-border) !important;
  }
- body :where(.siteNav,[role="dialog"],dialog,.catalogColumns > div,.scoutItems) { background-color:var(--ds-card) !important; border-color:var(--ds-border) !important; }
+ body :where(.siteNav,[role="dialog"],dialog,[role="menu"],[role="listbox"],.catalogColumns > div,.scoutItems) { background-color:var(--ds-card) !important; border-color:var(--ds-border) !important; }
  body :where(.mutedText,.smallLabel,.economicLabel,.entityBreadcrumb,.playerDiscoveryCard span,
   .playerDiscoveryCard small,.playerCareerNote,.playersEmpty) { color:var(--ds-muted) !important; }
  /* Ordinary navigation is green, including competition captions inside links.
@@ -61,7 +61,8 @@
  }
  body :where(a[href]) :is(.competitionName,.playerCardProfileLink) { color:var(--ds-link) !important; }
  body :where(.competitionIdentity:not(a):not(a *)) .competitionName { color:var(--ds-text) !important; }
- body :where(button,[role="combobox"]) .competitionName { color:inherit !important; }
+ body :where(button,[role="combobox"],[role="option"]) .competitionName { color:inherit !important; }
+ body :where(h1,h2) .competitionName:not(:where(a *)) { color:var(--ds-heading) !important; }
  body .playerCardMetrics :where(strong,.cardMoney,.cardMoney > span) {
   color:var(--ds-text) !important; font-size:var(--ds-metric-size) !important;
  }
@@ -82,7 +83,7 @@
  body :where(table) :where(th,td):not(:where([data-zone] *, .comparisonHigher, .realTackles)) { border-color:var(--ds-border) !important; }
  body :where(table) th { color:var(--ds-muted); }
  /* A safe secondary default covers legacy native controls; tactical movement is excluded. */
- body :where(button,.uiButton,summary):not(:where([data-tactical-pitch] *,[draggable="true"],
+ body :where(button,.uiButton,summary,.playerExperienceNav a,.clubTabs a,.comparisonTabs a):not(:where([data-tactical-pitch] *,[draggable="true"],
   [class*="pitch"] *,[class*="Pitch"] *,[class*="formation"] *,[class*="Formation"] *,
   .profilePositionField *,[data-position-family],.fcIqRoleLink,.playStyleCard *)) {
   color:var(--ds-link) !important; background-color:var(--ds-card) !important;
@@ -105,6 +106,12 @@
  body :where(.dsButton-danger,[data-ui-variant="danger"],.uiButtonDanger) {
   color:var(--ds-error) !important; background-color:var(--ds-danger-surface) !important;
   border-color:var(--ds-error) !important;
+ }
+ body :where([data-ui-status="success"]) { color:var(--ds-success) !important; }
+ body :where([data-ui-status="warning"]) { color:var(--ds-warning) !important; }
+ body :where([data-ui-status="error"]) { color:var(--ds-error) !important; }
+ @media (pointer:coarse) {
+  body :where(.dsButton,.uiButton,summary):not(:where([data-tactical-pitch] *,[class*="pitch"] *,[class*="Pitch"] *)) { min-inline-size:44px; }
  }
  @media (pointer:coarse) { body :where(.dsButton-compact) { min-block-size:44px !important; min-inline-size:44px; } }
 }

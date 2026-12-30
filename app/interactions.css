@@ -60,7 +60,7 @@
  body :where([inert],[inert] *) { cursor:default !important; }
  /* Selection is an interface state; sporting badges and tactical controls stay separate. */
  body :where(.catalogViewToolbar button,.playerExperienceNav a,.clubTabs a,.contextSwitch a,
-  .dsButton-selection,.siteNavLinks a,.measurementChoice button,.comparisonTabs a,[role="tab"],
+  .dsButton-selection,.siteNavLinks a,.measurementChoice button,.comparisonTabs a,[role="tab"],[role="option"],
   .uiButton:not(.dsButton-danger):not(.uiButtonDanger):not([data-ui-variant="danger"])):is([aria-pressed="true"],
   [aria-selected="true"],[aria-current="page"],.active,[data-active="true"]) {
   background-color:var(--ds-action) !important;color:var(--ds-action-ink) !important;
