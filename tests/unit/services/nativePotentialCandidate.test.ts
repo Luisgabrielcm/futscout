@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import { Prisma } from "../../../app/generated/prisma/client"
 import * as searchSql from '../../../lib/searchSql'
+import * as nationalityMembership from '../../../lib/nationalityMembership'
 
 const entries = [{ eaId: "native90", potential: 90 }, { eaId: "native75", potential: 75 }]
 const native = {
@@ -16,15 +17,16 @@ const native = {
     (min === undefined || v.potential >= min) && (max === undefined || v.potential <= max)).map(v => v.eaId),
   nativePotentialJson: () => JSON.stringify(entries),
 }
-function load<T>(file: string): T {
+function load<T>(file: string, selection: unknown = null): T {
   const output = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText
   const compiledModule = { exports: {} }
   runInNewContext(output, { module: compiledModule, exports: compiledModule.exports, require: (name: string) => {
     if (name.endsWith('/searchSql')) return searchSql
+    if (name.endsWith('/nationalityMembership')) return nationalityMembership
     if (name.endsWith("/nativeFc27Profile.server")) return native
-    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => null, selectedEaPlayer: () => null }
+    if (name.endsWith("/selectedEaCatalog.server")) return { selectedEaCatalog: () => selection, selectedEaPlayer: () => null }
     if (name.endsWith("/indexedCatalogueRead")) return { indexedCatalogueReadsEnabled: () => false }
     if (name.endsWith("/selectedGameStyles")) return { selectedGameStylePlayers: () => [] }
     if (name.endsWith("/realEconomicGameFallback")) return { gameMarketReferenceEur: () => undefined }

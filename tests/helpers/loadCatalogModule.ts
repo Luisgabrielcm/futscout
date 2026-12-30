@@ -184,6 +184,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/nationalitySearch')) return nationalitySearch
     // Legacy fixtures have no entity registry. Dedicated search tests supply
     // real metadata and verify the versioned reader independently.
+    if (name.endsWith('/nationalityMembership') && !Object.hasOwn(allowed,name)) return nationalityMembership
     if (name.endsWith('/searchEntities.server')) return {getSearchEntities:async()=>({clubs:[],leagues:[]})}
     if (name === './GlobalSearchForm' || name === './SmartSearchInput') return loadCatalogModule('app/components/'+name.slice(2)+'.tsx', {
       'next/navigation': {useRouter:()=>({push:()=>{}})},
