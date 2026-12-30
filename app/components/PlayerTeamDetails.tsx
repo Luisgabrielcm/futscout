@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import type { Locale } from "../../lib/i18n"
 import { nationalTeamHref } from "../../lib/connectedNavigation"
 import { footballConfederation } from "../../lib/footballConfederations"
-import { getCountryFlag } from "../../lib/countryFlags"
 import CountryFlag from "./CountryFlag"
 
 export type TeamField = { value: ReactNode; source?: string; positionFamily?: string }
@@ -41,24 +40,25 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
 }) {
   const pt = locale === "pt"
   const label = pt ? "Confederação" : "Confederation"
-  const nationalityCode = getCountryFlag(nationality)?.code
-  const nationalityIsRepresented = !!nationalityCode && teams.some(team => getCountryFlag(team.verifiedCode ?? team.name)?.code === nationalityCode)
   const context = game ? "GAME" : "REAL"
   const country = (name: string | null | undefined, team?: NationalTeam) => name
     ? <span className="gameTeamIdentity"><CountryFlag locale={locale} country={name} game={game} verifiedCode={team?.verifiedCode}
-        navigation={team ? { href: nationalTeamHref(locale, name, context, team.id, team.verifiedCode) } : context} /></span>
+        navigation={context} /></span>
     : <strong>—</strong>
   return <div className="teamRepresentations">
-    <h3>{teams.length ? (pt ? "Seleção" : "National team") : (pt ? "Nacionalidade" : "Nationality")}</h3>
+    <h3>{pt ? "Nacionalidade" : "Nationality"}</h3>
+    <div className="teamRepresentation">
+      {country(nationality)}
+      <TeamCompetition label={label}>{footballConfederation(nationality)}</TeamCompetition>
+    </div>
     {teams.map(team => <div className="teamRepresentation" key={team.id}>
+      <h4>{pt ? "Seleção" : "National team"}</h4>
       {country(team.name, team)}
+      <TeamIdentity href={nationalTeamHref(locale, team.name, context, team.id, team.verifiedCode)}>
+        {pt ? "Ver seleção" : "View national team"} ↗
+      </TeamIdentity>
       <TeamFields locale={locale} shirt={team.shirt} position={team.position} />
       <TeamCompetition label={label}>{footballConfederation(team.verifiedCode ?? team.name)}</TeamCompetition>
     </div>)}
-    {!nationalityIsRepresented && (!teams.length || nationality) && <div className="teamRepresentation">
-      {!!teams.length && <h4>{pt ? "Nacionalidade" : "Nationality"}</h4>}
-      {country(nationality)}
-      <TeamCompetition label={label}>{footballConfederation(nationality)}</TeamCompetition>
-    </div>}
   </div>
 }

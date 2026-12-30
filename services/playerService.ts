@@ -331,7 +331,7 @@ async function readPlayersPage(
   // These native page queries do not consume a joint membership predicate.
   // Read the indexed page first, then authenticate/enrich only its identities.
   // Membership/loan/national-side and economic filters keep the full reader.
-  const pageBeforeJoint=!!selection&&!scope?.playerIds&&!scope?.verifiedClubRoster&&
+  const pageBeforeJoint=!!selection&&(!scope?.playerIds||scope.publicSearch)&&!scope?.verifiedClubRoster&&
     !params.clubState&&!params.parentClub&&!params.nationalTeam&&!hasEconomicFilters(params)
   // ID-scoped consumers need only these bodies and views. The shared reader
   // still authenticates the entire approved index before resolving the subset.
