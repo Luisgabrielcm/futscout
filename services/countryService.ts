@@ -4,7 +4,7 @@ import { projectPublicRead, publicRootProofScope } from './publicReadProjection.
 import { prisma } from '../lib/prisma'
 import { concurrentCatalogueReads } from '../lib/concurrentCatalogueReads'
 import { nationalityKey, type PlayerNationalityContext } from '../lib/connectedNavigation'
-import { nationalityMemberships, gameNationalityLabel, type NationalityMember } from '../lib/nationalityMembership'
+import { nationalityMemberships, gameNationalityLabel, nationalityCountryProjectionKind, type NationalityMember } from '../lib/nationalityMembership'
 import { potentialPageSql } from '../lib/futscoutPotential/catalog'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import { readNationalityEvidence, provenAdditionalNationalities } from './nationalityEvidence.server'
@@ -41,7 +41,7 @@ const concurrent = concurrentCatalogueReads<PlayerNationalityContext, Awaited<Re
 export const getNationalityMemberships = cache((context: PlayerNationalityContext = 'GAME') => concurrent(context, () => readMemberships(context)))
 
 // Send only country summaries to the browser, never the player inventory.
-export const getCountries = cache((context: PlayerNationalityContext = 'GAME') => projectPublicRead('countries:list:v2', [context], async () =>
+export const getCountries = cache((context: PlayerNationalityContext = 'GAME') => projectPublicRead(nationalityCountryProjectionKind, [context], async () =>
   (await getNationalityMemberships(context)).map(country => ({ slug: country.slug, name: country.name, nationalities: country.nationalities, total: country.total }))))
 export const getCountry = cache(async (slug: string, context: PlayerNationalityContext = 'GAME') =>
   (await getCountries(context)).find(country => country.slug === slug) ?? null)
