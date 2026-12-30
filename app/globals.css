@@ -2382,7 +2382,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
 .scoutHistory li a { flex: 1 1 180px; }
 .scoutHistory :is(span,time) { font-size: 12px; color: var(--gray); }
 .playerFavoriteLists { position: relative; margin: 0; max-width: 100%; }
-.playerFavoriteLists summary { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 10px; border: 1px solid #36543e; border-radius: 10px; background: var(--surface); color: var(--beige-light); font-size: 14px; font-weight: 550; list-style: none; text-align: center; }
+.playerFavoriteLists summary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; border: 1px solid #36543e; border-radius: 10px; background: var(--surface); color: var(--beige-light); font-size: 14px; font-weight: 550; list-style: none; text-align: center; }
 .playerFavoriteLists summary::-webkit-details-marker { display: none; }
 .playerFavoriteLists summary::after { content: '⌄'; margin-inline-start: 6px; }
 .playerFavoriteLists[open] summary::after { content: '⌃'; }

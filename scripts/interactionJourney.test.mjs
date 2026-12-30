@@ -46,7 +46,12 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   const original=page.url();await favoriteButton.click();assert.equal(page.url(),original);assert.equal(await favoriteButton.getAttribute('aria-pressed'),'true')
   const compare=card.locator('.playerActionButtons > button').nth(1);await compare.click();assert.equal(page.url(),original);assert.equal(await compare.getAttribute('aria-pressed'),'true')
   const lists=card.locator('summary');await lists.click();assert.equal(page.url(),original)
-  const list=card.getByRole('button',{name:'Fixture list',exact:true});await list.click();assert.equal(page.url(),original);assert.equal(await list.getAttribute('aria-pressed'),'true');await lists.click()
+  const list=card.getByRole('button',{name:locale==='pt'?'Adicionar a Fixture list':'Add to Fixture list',exact:true})
+  const addedList=card.getByRole('button',{name:locale==='pt'?'Remover de Fixture list':'Remove from Fixture list',exact:true})
+  await list.click();assert.equal(page.url(),original);assert.equal(await addedList.getAttribute('aria-pressed'),'true')
+  assert((await addedList.innerText()).includes(locale==='pt'?'✓ Adicionado':'✓ Added'))
+  await addedList.click();assert.equal(page.url(),original);assert.equal(await list.getAttribute('aria-pressed'),'false')
+  await list.click();assert.equal(page.url(),original);assert.equal(await addedList.getAttribute('aria-pressed'),'true');await lists.click()
 
   // Disabled controls must absorb the physical click instead of exposing the stretched link.
   await compare.evaluate(element=>{element.disabled=true});await compare.scrollIntoViewIfNeeded();const disabledBox=await compare.boundingBox();assert.ok(disabledBox)
@@ -76,12 +81,15 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await probe.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');await page.emulateMedia({forcedColors:'active'});await page.keyboard.press('Tab');await probe.focus();assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
 
   // All empty card surface continues to open only the profile, in its original context.
-  await card.scrollIntoViewIfNeeded();const surface=await card.boundingBox();await page.mouse.click(surface.x+surface.width/2,surface.y+surface.height-6)
+  await card.scrollIntoViewIfNeeded();const surface=await card.boundingBox(),point={x:surface.x+surface.width/2,y:surface.y+surface.height-6}
+  const target=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('a')?.getAttribute('href'),point)
+  assert.ok(target&&new URL(target,origin).pathname.includes('/jogadores/fixture-a'),'The empty card hit target must be its actual stretched profile link')
+  await Promise.all([page.waitForURL(url=>url.pathname.includes('/jogadores/fixture-a')),page.mouse.click(point.x,point.y)])
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   assert.equal(new URL(page.url()).pathname.endsWith('/vida-real'),membership==='REAL')
   for(const selector of ['.cardClubLink','.cardNationality a','.cardPositions a','.cardTeamLeague']){
    const link=card.locator(selector).first(),href=await link.getAttribute('href');assert.ok(href)
-   await link.click();assert.equal(new URL(page.url()).pathname,new URL(href,origin).pathname);assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert(!new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
+   await Promise.all([page.waitForURL(url=>url.pathname===new URL(href,origin).pathname),link.click()]);assert.equal(new URL(page.url()).pathname,new URL(href,origin).pathname);assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert(!new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   }
   const roleCode=await page.locator('#roles-probe').getAttribute('data-role-code')
   for(const href of await page.locator('#roles-probe a').evaluateAll(links=>links.map(link=>link.href))){const params=new URL(href).searchParams;assert.equal(params.get('membershipContext'),membership);assert.equal(params.get('position'),'LD');assert.equal(params.get('fcIq'),roleCode)}
