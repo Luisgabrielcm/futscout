@@ -1,6 +1,6 @@
 /** Literal lexical matching: accents/case are presentation, % and _ are not wildcards. */
 export function normalizeSearch(value: string): string {
-  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/ø/g,'o').replace(/ł/g,'l').replace(/đ/g,'d')
+  return value.normalize('NFKD').replace(/[\u0300-\u036f\u00ad]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/ø/g,'o').replace(/ł/g,'l').replace(/đ/g,'d')
     .replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')
 }
 export const searchTokens=(value:string)=>[...new Set(normalizeSearch(value).split(' ').filter(Boolean))]

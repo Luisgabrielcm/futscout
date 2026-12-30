@@ -3,6 +3,12 @@ import test from 'node:test'
 import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 import {Prisma} from '../../../app/generated/prisma/client'
 import {resolvePlayerSearch} from '../../../lib/globalSearch'
+import {foldSearchSql} from '../../../lib/searchSql'
+
+test('SQL ignores discretionary hyphens instead of inventing word boundaries',()=>{
+ const folded=foldSearchSql(Prisma.sql`p.name`)
+ assert.ok(folded.values.some(value=>typeof value==='string'&&value.includes('\u00ad')))
+})
 test('outer SQL owns name intent, citizenship and secondary positions even with a membership predicate',()=>{
  const {potentialPageSql}=loadCatalogModule<typeof import('../../../lib/futscoutPotential/catalog')>('lib/futscoutPotential/catalog.ts',{
  '../nativeFc27Profile.server':{nativePotentialIds:()=>[],nativePotentialJson:()=>[]},

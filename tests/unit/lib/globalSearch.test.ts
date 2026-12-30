@@ -42,6 +42,12 @@ test('a complete surname outranks mere name prefixes',()=>{
  assert.ok(searchRelevance('Kylian Mbappé','Mbappe')>searchRelevance('Mbappenio','Mbappe'))
  assert.ok(searchRelevance('José Sá','José Sá')>searchRelevance('José Sá Junior','José Sá'))
 })
+test('discretionary hyphenation never creates a new surname token',()=>{
+ assert.equal(searchRelevance('Dagur Dan Þór\u00adhalls\u00adson','Son'),0)
+ assert.equal(searchRelevance('Jason Daði Svanþórs\u00adson','Son'),0)
+ assert.equal(searchRelevance('Heung Min Son','Son'),3)
+ assert.equal(searchRelevance('Þór\u00adhalls\u00adson','Þórhallsson'),4)
+})
 test('all native countries have a read-only lexical entry; synthetic countries do not',()=>{
  const expected=Object.values(labels).filter(value=>!excluded.has(value))
  assert.equal(expected.length,212)

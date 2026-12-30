@@ -1,7 +1,7 @@
 import {Prisma} from '../app/generated/prisma/client'
 import {normalizeSearch,searchTokens} from './searchNormalization'
 /** Bound constants and values only; no user-provided identifiers or SQL fragments. */
-export function foldSearchSql(expression:Prisma.Sql){return Prisma.sql`regexp_replace(replace(translate(lower(regexp_replace(normalize(COALESCE(${expression},''),NFKD),${'[\u0300-\u036f]'},'','g')),'øłđ','old'),'ß','ss'),'[^[:alnum:]]+',' ','g')`}
+export function foldSearchSql(expression:Prisma.Sql){return Prisma.sql`regexp_replace(replace(translate(lower(regexp_replace(normalize(COALESCE(${expression},''),NFKD),${'[\u0300-\u036f\u00ad]'},'','g')),'øłđ','old'),'ß','ss'),'[^[:alnum:]]+',' ','g')`}
 export function searchNameSql(expression:Prisma.Sql,query:string){
  const words=searchTokens(query)
  if(!words.length)return Prisma.sql`FALSE`
