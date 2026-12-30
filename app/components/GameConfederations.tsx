@@ -7,7 +7,7 @@ import CountryFlag from './CountryFlag'
 
 export function GameConfederationBreadcrumb({ locale, confederation, team }: { locale: Locale; confederation?: string; team?: GameNationalTeam }) {
   return <>{confederation && <Link className="uiButton uiButtonSecondary" href={gameConfederationHref(locale)} prefetch={false}>
-    <span aria-hidden="true">← </span>{text(locale, 'back')}
+    {text(locale, 'back')}
   </Link>}<nav className="entityBreadcrumb" aria-label={text(locale, 'title')}>
     <Link href={gameConfederationHref(locale)} prefetch={false}>{text(locale, 'title')}</Link>
     {confederation && <><span aria-hidden="true">›</span><Link href={gameConfederationHref(locale, confederation.toLowerCase())} prefetch={false}>{confederation}</Link></>}
