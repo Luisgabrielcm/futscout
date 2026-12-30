@@ -169,7 +169,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <p>{t(locale,"favoritesEmptyList")}</p>
       </div> : <>
         <p className={styles.count}>{t(locale,"favoritesPlayerCount",{count:slugs.length,limit:FAVORITES_LIMIT})}</p>
-        <div className="playersPageGrid">{children}</div>
+        {children}
         {slugs.some(slug => !availableSlugs.includes(slug)) && <h2>{t(locale,"Jogadores indisponíveis")}</h2>}
         {slugs.filter(slug => !availableSlugs.includes(slug)).map(slug => <button className="paginationButton" key={slug} type="button"
           onClick={() => active ? scoutWorkspace.toggleListPlayer(active.id,slug) : all.toggle(slug)}

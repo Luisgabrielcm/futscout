@@ -58,6 +58,7 @@ import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
 import * as eaLeagueDirectory from "../../lib/eaLeagueDirectory"
 import * as restOfWorldGame from "../../lib/restOfWorldGame"
 import * as catalogParams from "../../lib/playerCatalogParams"
+import * as playerCollection from "../../lib/playerCollection"
 import * as countries from "../../lib/i18n/countries"
 import * as profileText from "../../lib/i18n/playerProfile"
 import * as playStyleAssets from "../../lib/playStyleAssets"
@@ -331,6 +332,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/economicData/liveFootballNotice": liveFootballNotice,
       "lib/futscoutPotential/catalog": potentialCatalog,
     }
+    if (name.endsWith("/playerCollection")) return playerCollection
     const pureName = name.replace(/^(?:\.\.\/)+/, "")
     if (pureName === "lib/squadBuilder") return squadBuilder
     if (pureName === "lib/fc27PriorityPolicy" && !Object.hasOwn(allowed, name)) return fc27PriorityPolicy
@@ -373,6 +375,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (component === 'ClubStars')return loadCatalogModule('app/components/ClubStars.tsx',{})
     if (component === "PlayerActions") return loadCatalogModule("app/components/PlayerActions.tsx", {})
     if (component === "CatalogViews") return loadCatalogModule("app/components/CatalogViews.tsx", { react: React })
+    if (component && ['PlayerCollection', 'PlayerPickerResults'].includes(component)) return loadCatalogModule(`app/components/${component}.tsx`, { ...dependencies, 'server-only': {} })
     if (component === "CatalogPlayerList") return loadCatalogModule("app/components/CatalogPlayerList.tsx", { "server-only": {} })
     if (component === "CatalogPlayerCards") {
       const card = Object.keys(dependencies).find(dependency => dependency.endsWith('/PlayerCard'))

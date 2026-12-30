@@ -28,7 +28,7 @@ export default async function NationalCallupPage({ params, searchParams }: Props
   for (const key of ['search', 'sort', 'page']) sortQuery.delete(key)
   return <main className="playersPage directoryPage"><GameConfederationBreadcrumb locale={locale} confederation={confederation.toUpperCase()} team={national} />
     <header className="playersPageHeader"><span className="sectionEyebrow">Game · {text(locale, 'callup')}</span>
-      <h1><CountryFlag locale={locale} country={national.name} game /></h1><p>{text(locale, 'rosterNotice')}</p>
+      <h1><CountryFlag locale={locale} country={national.name} game /></h1>
     </header>
     {country && <Link href={nationalityHref(locale, country.name, 'GAME')!} className="backButton" prefetch={false}>{text(locale, 'allCountries')}</Link>}
     <section className="profileSection" aria-label={text(locale, 'callup')}>

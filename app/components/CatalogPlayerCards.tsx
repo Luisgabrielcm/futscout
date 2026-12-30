@@ -1,11 +1,11 @@
 import "server-only"
 import type { Locale } from "../../lib/i18n"
-import type { Player } from "../../types/player"
+import type { CollectionPlayer } from "../../lib/playerCollection"
 import PlayerCard from "./PlayerCard"
 
 export default function CatalogPlayerCards({ locale, players, catalogContext }: {
   locale: Locale
-  players: Player[]
+  players: CollectionPlayer[]
   catalogContext: string
 }) {
   return <>{players.map(player =>
