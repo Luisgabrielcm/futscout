@@ -25,6 +25,6 @@
 .profile :global(.clubRosterGroup .playersGrid){grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .profile :global(.clubOverview){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .profile :global(.clubFieldPanel){max-width:900px;width:100%;margin-inline:auto}
-.profile :global(.clubSecondaryTabs){margin:20px 0;color:var(--muted)}
+.profile :global(.clubSecondaryTabs){margin:20px 0;color:var(--ds-muted)}
 .profile :global(.clubSecondaryTabs nav){display:flex;gap:20px;padding:12px 0}
 @media(max-width:600px){.directory :global(.directoryFilters){display:grid;grid-template-columns:minmax(0,1fr)}.profile :global(.clubProfileHero){gap:12px}.profile :global(.clubProfileHero .directoryBadge){width:72px;height:72px}.profile :global(.clubTabs){display:flex;overflow:visible}.profile :global(.clubTabs a){flex:1 0 auto;text-align:center}.profile :global(.clubRatingPanel){padding:14px;gap:16px}.profile :global(.clubRatingPanel>div){flex:1 1 180px}.profile :global(.clubPitchPlayers){gap:4px}}

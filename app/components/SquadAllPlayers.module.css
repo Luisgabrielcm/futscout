@@ -1,22 +1,22 @@
 .section { margin: 28px 0; min-width: 0; }
 .section h2 { margin-bottom: 6px; }
-.section h2 small { font-size: .7em; color: var(--gray); }
-.context { color: var(--gray); font-size: 13px; margin: 0 0 16px; }
+.section h2 small { font-size: .7em; color: var(--ds-section); }
+.context { color: var(--ds-muted); font-size: 13px; margin: 0 0 16px; }
 .table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
 .table th, .table td { padding: 12px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.table thead th { font-weight: 500; color: var(--beige-light); }
+.table thead th { font-weight: 500; color: var(--ds-muted); }
 .table thead th:first-child { width: 21%; }
 .table thead th:nth-child(3) { width: 12%; }
 .table thead th:nth-child(4) { width: 5%; }
 .table thead th:nth-child(5) { width: 8%; }
-.table small { display: block; margin-top: 5px; color: var(--gray); font-size: 12px; font-weight: normal; }
+.table small { display: block; margin-top: 5px; color: var(--ds-muted); font-size: 12px; font-weight: normal; }
 .identity { font-weight: 500; }
 .identity :global(.squadPortrait) { display: block; width: 40px; height: 40px; margin-bottom: 6px; }
-.identity a { color: var(--white); text-decoration: none; }
+.identity a { color: var(--ds-link); text-decoration: none; }
 .identity a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .positions { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .positions strong { color: var(--green); }
-.table .personal { color: var(--beige-light); }
+.table .personal { color: var(--ds-text); }
 .mobileLabel { display: none; }
 .table td:nth-child(4), .table td:nth-child(5) { padding-inline: 4px; }
 @media(max-width:1000px) {
@@ -26,7 +26,7 @@
   .table th, .table td { padding: 0; border: 0; min-width: 0; }
   .identity { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
   .identity :global(.squadPortrait) { flex-shrink: 0; margin: 0; }
-  .mobileLabel { display: block; margin-bottom: 5px; color: var(--gray); font-size: 12px; }
+  .mobileLabel { display: block; margin-bottom: 5px; color: var(--ds-muted); font-size: 12px; }
   .table td:nth-child(4) > .mobileLabel, .table td:nth-child(5) > .mobileLabel { display: none; }
   .table td:last-child { grid-column: 1 / -1; }
 }
