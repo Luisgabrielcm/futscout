@@ -17,7 +17,7 @@ export default function PlayerListMemberships({ locale, slug }: { locale: Locale
    >
     <summary>{locale === "pt" ? "Listas" : "Lists"}</summary>
     <div className="playerMembershipPanel"><ul>{lists.map(list => <li key={list.id}>
-      <Link href={gameFavoritesHref(locale, list.players, list.id)}>{list.name}</Link>
+      <Link prefetch={false} href={gameFavoritesHref(locale, list.players, list.id)}>{list.name}</Link>
     </li>)}</ul></div>
   </details>
 }
