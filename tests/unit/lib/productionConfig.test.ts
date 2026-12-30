@@ -34,13 +34,16 @@ test("robots permits public crawling and points to the minimal sitemap", () => {
 test("Home waits for a request before any catalog read", async () => {
   const events: string[] = []
   let linkedCards=0
+  let linkedLists=0
   const {default:CatalogPlayerCards}=loadCatalogModule<typeof import('../../../app/components/CatalogPlayerCards')>('app/components/CatalogPlayerCards.tsx',{'server-only':{},'./PlayerCard':()=>null})
+  const {default:PlayerCollection}=loadCatalogModule<typeof import('../../../app/components/PlayerCollection')>('app/components/PlayerCollection.tsx',{'server-only':{},'./CatalogPlayerCards':CatalogPlayerCards})
   const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => { events.push("request") } },
     "next/link": ({ children }: { children: ReactNode }) => createElement("span", null, children),
     react:{Suspense},'../../lib/i18n/home':homeI18n,
     "../../services/homeDiscovery.server": { getHomeDiscovery: async () => { events.push("database"); return {featured:[{id:'native-player',slug:'native-player',name:'Native Player',club:{name:'Native Club',slug:'native-club'}}],rankings:{overall:[],potential:[],market:[]},clubs:[],leagues:[],challenges:[]} } },
     "../components/HomeSearch": () => null, "../components/CatalogPlayerCards": CatalogPlayerCards,
+    "../components/PlayerCollection": PlayerCollection,
     '../components/ClubBadge':()=>null,'../components/LeagueLogo':()=>null,'../components/HomeRankings':()=>null,
     '../components/HomeDiscovery.module.css':{},
   })
@@ -50,9 +53,18 @@ test("Home waits for a request before any catalog read", async () => {
   assert.deepEqual(events, ["request"])
   const visit = async (node: ReactNode): Promise<void> => {
     if (!node || typeof node !== "object" || !("type" in node)) return
-    const element = node as React.ReactElement<{ children?: ReactNode; catalogContext?:string;clubSlug?:string }>
-    if (typeof element.type === "function" && ['HomeDiscoveryContent','CatalogPlayerCards'].includes(element.type.name)) {
+    const element = node as React.ReactElement<{ children?: ReactNode; catalogContext?:string;clubSlug?:string;cards?:ReactNode;
+      list?:React.ReactElement<{catalogContext:string;players:{club?:{slug?:string}}[]}> }>
+    if (typeof element.type === "function" && ['HomeDiscoveryContent','PlayerCollection','CatalogPlayerCards'].includes(element.type.name)) {
       await visit(await (element.type as (props: unknown) => Promise<ReactNode>)(element.props))
+      return
+    }
+    if (typeof element.type === "function" && element.type.name === 'CatalogViews') {
+      assert(element.props.list)
+      assert.equal(element.props.list.props.catalogContext,'membershipContext=GAME')
+      assert.equal(element.props.list.props.players[0].club?.slug,'native-club')
+      linkedLists++
+      await visit(element.props.cards)
       return
     }
     if(element.props.catalogContext){assert.equal(element.props.clubSlug,'native-club');assert.equal(element.props.catalogContext,'membershipContext=GAME');linkedCards++}
@@ -61,6 +73,7 @@ test("Home waits for a request before any catalog read", async () => {
   await visit(home)
   assert.deepEqual(events, ["request", "database"])
   assert.equal(linkedCards,1,'The shared card must retain its independent club navigation')
+  assert.equal(linkedLists,1,'The shared list must receive the same contextual club without an additional read')
 })
 
 test("global metadata and language are honest and fonts require no external module", async () => {
