@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { nationalityMemberships } from '../../../lib/nationalityMembership'
+import { nationalityMemberships, gameNationalityLabel } from '../../../lib/nationalityMembership'
 import { nationalityHref } from '../../../lib/connectedNavigation'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 import { createHash } from 'node:crypto'
@@ -21,6 +21,14 @@ test('nationality union includes non-called-up players and proven additional cit
   assert.equal(norway.playerIds.slice(0, 24).length, 24)
   assert.equal(norway.playerIds.slice(48).length, 17)
   assert.equal(nationalityMemberships([{ id: '1', nationality: null }]).length, 0)
+})
+
+test('native country IDs resolve ambiguous Game labels without guessing', () => {
+  assert.equal(gameNationalityLabel('Congo', 107), 'Republic of the Congo')
+  assert.equal(gameNationalityLabel('Congo', 110), 'Congo')
+  assert.equal(gameNationalityLabel('Congo'), 'Congo')
+  assert.equal(gameNationalityLabel('France', 107), 'France')
+  assert.equal(nationalityHref('pt', gameNationalityLabel('Congo', 107)!, 'GAME'), '/pt/selecoes/cg?economicContext=GAME&membershipContext=GAME')
 })
 
 test('identity and context mismatches never create additional nationality memberships', () => {

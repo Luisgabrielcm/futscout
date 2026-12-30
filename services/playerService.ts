@@ -24,6 +24,7 @@ import { prisma } from "../lib/prisma"
 import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
 import { getPlayerOrderBy } from "../lib/playerCatalogOrder"
 import { nationalityFilterAliases } from "../lib/nationalitySearch"
+import { gameNationalityLabel } from '../lib/nationalityMembership'
 import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,resolveEntityMatches} from '../lib/globalSearch'
 import {catalogueClubSearchAliases} from '../lib/catalogueClubSearch.server'
 import {getSearchEntities} from './searchEntities.server'
@@ -187,7 +188,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
       const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
       if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual
       return { ...visual, name: selected.gameName ?? visual.name,
-        nationality: selected.gameNationality ?? visual.nationality,
+        nationality: gameNationalityLabel(selected.gameNationality, selected.gameNationalityEaId) ?? visual.nationality,
         ...(selected.gameBirthDate ? { dateOfBirth: selected.gameBirthDate,
           age: calculateAge(new Date(selected.gameBirthDate)) } : {}) }
     }

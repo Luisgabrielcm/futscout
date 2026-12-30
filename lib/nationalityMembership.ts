@@ -3,6 +3,13 @@ import { nationalityKey } from './connectedNavigation'
 export type NationalityMember = { id: string; nationality: string | null }
 export type NationalityMembership = { slug: string; name: string; nationalities: string[]; playerIds: string[]; total: number }
 
+// Existing native nation-ID crosswalk: 107=CG, 110=CD (nativeNationalityFlag.ts).
+// A bare label or represented team never establishes this identity.
+// Call only after authenticating the selected Game row's person identity.
+export function gameNationalityLabel(name: string | null | undefined, nationEaId?: number) {
+  return name === 'Congo' && nationEaId === 107 ? 'Republic of the Congo' : name
+}
+
 // Additional inputs must already have passed identity, provenance and context
 // validation. A national-team appearance is never an input to this function.
 export function nationalityMemberships(primary: readonly NationalityMember[], additional: readonly NationalityMember[] = []) {

@@ -4,13 +4,12 @@ import { projectPublicRead, publicRootProofScope } from './publicReadProjection.
 import { prisma } from '../lib/prisma'
 import { concurrentCatalogueReads } from '../lib/concurrentCatalogueReads'
 import { nationalityKey, type PlayerNationalityContext } from '../lib/connectedNavigation'
-import { nationalityMemberships, type NationalityMember } from '../lib/nationalityMembership'
+import { nationalityMemberships, gameNationalityLabel, type NationalityMember } from '../lib/nationalityMembership'
 import { potentialPageSql } from '../lib/futscoutPotential/catalog'
 import { withPrismaReadOnly } from '../lib/prismaReadOnly'
 import { readNationalityEvidence, provenAdditionalNationalities } from './nationalityEvidence.server'
 import { getPlayers, type GetPlayersParams } from './playerService'
 import { selectedEaPlayer } from '../lib/selectedEaCatalog.server'
-import { nativeCongoFlag } from '../lib/nativeNationalityFlag'
 
 async function readMemberships(context: PlayerNationalityContext) {
   const params = { membershipContext: context, economicContext: context, sort: 'name-asc' as const }
@@ -27,10 +26,10 @@ async function readMemberships(context: PlayerNationalityContext) {
     const primary = await tx.$queryRaw<(NationalityMember & { externalId: string | null; dateOfBirth: Date | null })[]>(potentialPageSql(params,
       { publicSearch: true }, undefined, realFilter, undefined, 'nationalities'))
     if (context === 'GAME') {
-      // Reuse the existing person-bound correction for the ambiguous native
-      // Congo label. Never reinterpret the Real label or a represented team.
-      for (const row of primary) if (row.nationality === 'Congo' && selectedEaPlayer(row) &&
-          nativeCongoFlag(row.externalId ?? undefined, row.dateOfBirth?.toISOString().slice(0, 10))) row.nationality = 'CG'
+      for (const row of primary) {
+        const selected = selectedEaPlayer(row)
+        if (selected) row.nationality = gameNationalityLabel(row.nationality, selected.gameNationalityEaId) ?? null
+      }
     }
     const evidence = readNationalityEvidence().filter(row => row.context === context)
     const identities = evidence.length ? await tx.player.findMany({ where: { id: { in: [...new Set(evidence.map(row => row.playerId))] } },
