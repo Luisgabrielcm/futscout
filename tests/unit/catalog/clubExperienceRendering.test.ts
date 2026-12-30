@@ -134,7 +134,8 @@ for (const locale of ["pt", "en"] as const) {
       const before = JSON.stringify(player)
       const catalog = "membershipContext=" + context + "&economicContext=" + context + "&search=fixture&page=2&sort=age-asc"
       const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player], catalog }))
-      assert.match(html, /class="playersGrid"/)
+      assert.match(html, /class="playersPageGrid"/)
+      assert.match(html, /aria-pressed="false">(?:Lista|List)<\/button>/)
       assert.equal((html.match(/class="playerCard"/g) ?? []).length, 1)
       assert.ok(html.includes("Verified club"))
       assert.ok(html.includes("#" + player.clubShirtNumber))
