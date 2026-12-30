@@ -2,7 +2,7 @@ import { t, localizedHref, type Locale, type LocaleProps } from "../../lib/i18n"
 
 import Link from "next/link"
 import ClubBadge from "./ClubBadge"
-import PlayerCard from "./PlayerCard"
+import PlayerCollection from "./PlayerCollection"
 import type { Player } from "../../types/player"
 import { displayCountry } from "../../lib/directoryCatalogParams"
 import { nationalityHref } from "../../lib/connectedNavigation"
@@ -88,7 +88,5 @@ export function LeagueCard({ locale = "pt", league, membershipContext, href }: {
 
 export function DirectoryPlayers({ locale = "pt", players, empty, catalog }: { locale?: Locale; players: Player[]; empty: string; catalog?: string }) {
   if (!players.length) return <p className="playersEmpty">{empty}</p>
-  return <div className="playersPageGrid">
-    {players.map((player) => <PlayerCard locale={locale} key={player.id} {...player} catalogContext={catalog} club={player.club?.name ?? null} clubSlug={player.club?.slug} clubAsset={player.club?.asset} />)}
-  </div>
+  return <PlayerCollection locale={locale} players={players} catalog={catalog} />
 }

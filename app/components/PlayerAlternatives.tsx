@@ -4,6 +4,8 @@ import type { Locale } from "../../lib/i18n"
 import { getPlayerAlternatives } from "../../services/playerAlternatives.server"
 import type { Player } from "../../types/player"
 import PlayerCard from "./PlayerCard"
+import PlayerCollection from "./PlayerCollection"
+import type { CollectionPlayer } from "../../lib/playerCollection"
 
 const labels = {
   similar: ["Semelhantes", "Similar"],
@@ -19,6 +21,9 @@ export default async function PlayerAlternatives({ reference, locale, context = 
   mode?: AlternativeMode; selection?: string[]; slot?: number; query?: string; statistics?: {statSeason?:string;statA?:string;statB?:string;statMode?:string}
 }) {
   const players = await getPlayerAlternatives(reference, locale, context, mode)
+  const comparisonHref = (player: CollectionPlayer) => selection ? selection.includes(player.slug) ? null
+          : compareHref(locale, replaceComparisonPlayer(selection, 1 - slot, player.slug), { context, catalog, alternatives: mode, slot, query, ...statistics })
+          : undefined
   const language = locale === "pt" ? 0 : 1
   const current = selection ?? [reference.slug]
   const tabs = ALTERNATIVE_MODES.map(key => <Link key={key} prefetch={false}
@@ -27,14 +32,12 @@ export default async function PlayerAlternatives({ reference, locale, context = 
   return <section id="alternatives" className="profileSection comparisonAlternatives">
     <h2>{language ? "Player alternatives" : "Alternativas de jogadores"}{context === "REAL" && " · EA FC 27"}{selection && ` · ${reference.name}`}</h2>
     <nav className="comparisonTabs" aria-label={language ? "Alternative types" : "Tipos de alternativas"}>{tabs}</nav>
-    {players.length ? <div className="playersGrid">
+    {players.length ? <PlayerCollection locale={locale} players={players} catalog={catalog} comparisonHref={comparisonHref} cards={<>
       {players.map(player => <PlayerCard key={player.id} {...player} locale={locale}
         catalogContext={catalog} transferContext={context}
         club={player.club?.name ?? null} clubSlug={player.club?.slug}
         clubImageUrl={player.club?.imageUrl} clubAsset={player.club?.asset}
-        comparisonHref={selection ? selection.includes(player.slug) ? null
-          : compareHref(locale, replaceComparisonPlayer(selection, 1 - slot, player.slug), { context, catalog, alternatives: mode, slot, query, ...statistics })
-          : undefined} />)}
-    </div> : selection && <p className="playersEmpty">{language ? "No alternatives found" : "Nenhuma alternativa encontrada"}</p>}
+        comparisonHref={comparisonHref(player)} />)}
+    </>} /> : selection && <p className="playersEmpty">{language ? "No alternatives found" : "Nenhuma alternativa encontrada"}</p>}
   </section>
 }
