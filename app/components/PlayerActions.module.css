@@ -3,11 +3,34 @@
   align-self: start;
 }
 
-/* Keep equal-width profile actions, without a reserved shortcut column. */
+/* Keep every profile action in the same row when there is room. */
 :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
-:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)),
 :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> details) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)):not(:has(> details)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)):has(> details) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:global(.gameProfile) > .actions > .buttons > :is(button, a, details) { width: 100%; min-width: 0; margin: 0; }
+:global(.gameProfile) > .actions > .buttons > :global(.playerFavoriteLists) { position: relative; }
+:global(.gameProfile) > .actions > .buttons > :global(.playerFavoriteLists) > :global(.playerFavoriteListPanel) {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, calc(100vw - 32px));
+  max-width: none;
+  box-shadow: 0 12px 24px #0008;
+}
+@media (max-width: 600px) {
+  :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> details),
+  :global(.gameProfile) > .actions > :global(.playerActionButtons).buttons:has(> button:nth-of-type(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

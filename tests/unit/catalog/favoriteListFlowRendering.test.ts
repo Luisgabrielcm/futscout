@@ -69,3 +69,26 @@ for(const locale of ["pt","en"] as const){
     assert.equal(JSON.parse(f.workspace.listsSnapshot())[0].players.length,0)
   })
 }
+
+test("player cards and profiles present list membership as an action, including creation with no lists", () => {
+  let lists = [{ id: "good", name: "Jogadores bons", players: [] as string[] }]
+  const { default: Menu } = loadCatalogModule<typeof import("../../../app/components/PlayerFavoriteLists")>(
+    "app/components/PlayerFavoriteLists.tsx", {
+      "./useScoutWorkspace": { useFavoriteLists: () => lists, scoutWorkspace: createScoutWorkspace(() => undefined) },
+      "next/link": { __esModule: true, default: ({ children, href }: { children: React.ReactNode; href: string }) => createElement("a", { href }, children) },
+    })
+  const props = { locale: "pt" as const, slug: "erling-haaland", name: "Erling Haaland" }
+  const available = renderToStaticMarkup(createElement(Menu, props))
+  assert.match(available, /Adicionar às listas/)
+  assert.match(available, /aria-label="Adicionar a Jogadores bons"/)
+  assert.match(available, /aria-pressed="false"/)
+  assert.match(available, /\+ Nova lista com este jogador/)
+  lists = [{ ...lists[0], players: ["erling-haaland"] }]
+  const saved = renderToStaticMarkup(createElement(Menu, props))
+  assert.match(saved, /aria-label="Remover de Jogadores bons"/)
+  assert.match(saved, /aria-pressed="true"/)
+  lists = []
+  const empty = renderToStaticMarkup(createElement(Menu, props))
+  assert.match(empty, /Você ainda não tem listas/)
+  assert.match(empty, /\+ Nova lista com este jogador/)
+})

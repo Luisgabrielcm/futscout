@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { createScoutWorkspace, WORKSPACE_KEY, workspaceRoute, parseWorkspace, resumeWorkspaceArea } from "../../../lib/scoutWorkspace"
+import { createScoutWorkspace, WORKSPACE_KEY, WORKSPACE_LIMIT, workspaceRoute, parseWorkspace, resumeWorkspaceArea } from "../../../lib/scoutWorkspace"
 import { createPlayerSelectionStore, FAVORITES_KEY, COMPARISON_KEY, FAVORITES_LIMIT } from "../../../lib/playerSelections"
 import { favoriteListIntent, catalogFavoriteList, withFavoriteList } from "../../../lib/favoriteListNavigation"
 import { gameFavoritesExploreHref, gameFavoritesHref } from "../../../lib/favoritesNavigation"
@@ -40,6 +40,30 @@ test("failed persistence never reports success or changes the list in memory or 
   f.block()
   assert.equal(f.workspace.setListPlayer("targets","erling-haaland",true).status,"error")
   assert.equal(f.workspace.snapshot(),before);assert.equal(f.data.get(WORKSPACE_KEY),raw)
+})
+
+test("creating a list from a player persists both in one write and keeps existing favorites independent", () => {
+  const f = fixture(), favorites = createPlayerSelectionStore(() => f.storage, FAVORITES_KEY, FAVORITES_LIMIT)
+  favorites.toggle("another-player")
+  const original = f.data.get(FAVORITES_KEY)
+  assert.equal(f.workspace.createListWithPlayer("new-list", "Bons jogadores", "erling-haaland").status, "created")
+  assert.deepEqual(parseWorkspace(f.workspace.snapshot()).lists.find(list => list.id === "new-list")?.players, ["erling-haaland"])
+  assert.equal(f.data.get(FAVORITES_KEY), original)
+  assert.equal(f.workspace.createListWithPlayer("new-list", "Other", "another-player").status, "exists")
+  assert.equal(f.workspace.createListWithPlayer("bad", "List", "../bad").status, "invalid")
+  const before = f.workspace.snapshot()
+  f.block()
+  assert.equal(f.workspace.createListWithPlayer("unwritten", "Unwritten", "erling-haaland").status, "error")
+  assert.equal(f.workspace.snapshot(), before)
+  assert.equal(parseWorkspace(f.workspace.snapshot()).lists.some(list => list.id === "unwritten"), false)
+})
+
+test("new-list creation respects the shared list limit", () => {
+  const f = fixture()
+  for (let n = 2; n < WORKSPACE_LIMIT; n++) f.workspace.saveList(`list-${n}`, `List ${n}`)
+  const before = f.workspace.snapshot()
+  assert.equal(f.workspace.createListWithPlayer("extra", "Extra", "erling-haaland").status, "full")
+  assert.equal(f.workspace.snapshot(), before)
 })
 
 test("full, deleted, malformed and unknown destinations never fall back or create a list", () => {

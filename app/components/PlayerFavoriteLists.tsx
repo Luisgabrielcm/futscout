@@ -1,20 +1,69 @@
 "use client"
 
+import { useState, type FormEvent } from "react"
+import Link from "next/link"
 import { FAVORITES_LIMIT } from "../../lib/playerSelections"
-import type { Locale } from "../../lib/i18n"
+import { WORKSPACE_LIMIT } from "../../lib/scoutWorkspace"
+import { gameFavoritesHref } from "../../lib/favoritesNavigation"
+import { t, type Locale } from "../../lib/i18n"
 import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
 
 export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Locale; slug: string; name: string }) {
   const lists = useFavoriteLists()
-  if (!lists.length) return null
+  const [creating, setCreating] = useState(false)
+  const [feedback, setFeedback] = useState("")
+  const [createdId, setCreatedId] = useState<string | null>(null)
   const en = locale === "en"
+
+  function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const title = new FormData(event.currentTarget).get("name")
+    if (typeof title !== "string" || !title.trim()) return
+    const id = crypto.randomUUID()
+    const result = scoutWorkspace.createListWithPlayer(id, title, slug)
+    if (result.status === "created") {
+      setCreatedId(id)
+      setCreating(false)
+      setFeedback(en ? `List created with ${name}.` : `Lista criada com ${name}.`)
+    } else {
+      setFeedback(result.status === "full" ? t(locale, "favoritesListLimit", { count: WORKSPACE_LIMIT })
+        : result.status === "error" ? t(locale, "favoriteListWriteFailed")
+        : en ? "Could not create the list." : "Não foi possível criar a lista.")
+    }
+  }
+
   return <details className="scoutDisclosure playerFavoriteLists">
-    <summary aria-label={(en ? "Lists for " : "Listas de ") + name}>{en ? "Lists" : "Listas"}</summary>
-    <ul className="scoutItems">{lists.map(list => {
-      const saved = list.players.includes(slug)
-      return <li key={list.id}><button type="button" aria-pressed={saved}
-        disabled={!saved && list.players.length >= FAVORITES_LIMIT}
-        onClick={() => scoutWorkspace.toggleListPlayer(list.id,slug)}>{list.name}</button></li>
-    })}</ul>
+    <summary aria-label={(en ? "Add " : "Adicionar ") + name + (en ? " to a list" : " a uma lista")}>
+      {en ? "Add to lists" : "Adicionar às listas"}
+    </summary>
+    <div className="playerFavoriteListPanel">
+      {lists.length ? <ul className="scoutItems">{lists.map(list => {
+        const saved = list.players.includes(slug)
+        const label = saved ? (en ? `Remove from ${list.name}` : `Remover de ${list.name}`)
+          : (en ? `Add to ${list.name}` : `Adicionar a ${list.name}`)
+        return <li key={list.id}><button type="button" aria-pressed={saved} aria-label={label}
+          disabled={!saved && list.players.length >= FAVORITES_LIMIT}
+          title={!saved && list.players.length >= FAVORITES_LIMIT ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT }) : undefined}
+          onClick={() => {
+            const result = scoutWorkspace.setListPlayer(list.id, slug, !saved)
+            setCreatedId(null)
+            setFeedback(result.status === "added" || result.status === "removed"
+              ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })
+              : result.status === "full" ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT })
+              : result.status === "error" ? t(locale, "favoriteListWriteFailed")
+              : result.status === "missing" ? t(locale, "favoriteListUnavailable") : "")
+          }}><span>{list.name}</span><span aria-hidden="true">{saved ? (en ? "✓ Added" : "✓ Adicionado") : (en ? "+ Add" : "+ Adicionar")}</span></button></li>
+      })}</ul> : <p className="mutedText">{en ? "No lists yet." : "Você ainda não tem listas."}</p>}
+      {creating ? <form onSubmit={create} className="playerFavoriteListCreate">
+        <label>{t(locale, "favoritesNewName")}<input name="name" required maxLength={64} autoFocus /></label>
+        <div><button type="submit">{en ? "Create and add" : "Criar e adicionar"}</button>
+          <button type="button" onClick={() => setCreating(false)}>{t(locale, "favoritesCancel")}</button></div>
+      </form> : <button type="button" className="playerFavoriteListNew" disabled={lists.length >= WORKSPACE_LIMIT}
+        onClick={() => { setFeedback(""); setCreatedId(null); setCreating(true) }}>
+        {en ? "+ New list with this player" : "+ Nova lista com este jogador"}
+      </button>}
+      {feedback && <p role="status" className="playerFavoriteListFeedback">{feedback}</p>}
+      {createdId && <Link href={gameFavoritesHref(locale, [slug], createdId)}>{en ? "Open list" : "Abrir lista"}</Link>}
+    </div>
   </details>
 }
