@@ -24,6 +24,7 @@ import { prisma } from "../lib/prisma"
 import { parsePlayerCatalogParams } from "../lib/playerCatalogParams"
 import { getPlayerOrderBy } from "../lib/playerCatalogOrder"
 import { nationalityFilterAliases } from "../lib/nationalitySearch"
+import { gameNationalityLabel } from '../lib/nationalityMembership'
 import {GLOBAL_SEARCH_VERSION,planGlobalSearch,resolvePlayerSearch,resolveEntityMatches} from '../lib/globalSearch'
 import {catalogueClubSearchAliases} from '../lib/catalogueClubSearch.server'
 import {getSearchEntities} from './searchEntities.server'
@@ -187,7 +188,7 @@ async function mapPlayersWithBrandAssets(databasePlayers: DirectoryPlayer[], wit
       const visual = applyOfficialGameVisuals(knownStyles === null ? shown : { ...shown, playStyles: knownStyles }, context)
       if (!selected || (!selected.gameName && !selected.gameBirthDate && !selected.gameNationality)) return visual
       return { ...visual, name: selected.gameName ?? visual.name,
-        nationality: selected.gameNationality ?? visual.nationality,
+        nationality: gameNationalityLabel(selected.gameNationality, selected.gameNationalityEaId, selectedEaCatalog()?.edition) ?? visual.nationality,
         ...(selected.gameBirthDate ? { dateOfBirth: selected.gameBirthDate,
           age: calculateAge(new Date(selected.gameBirthDate)) } : {}) }
     }
@@ -349,7 +350,7 @@ async function readPlayersPage(
   // These native page queries do not consume a joint membership predicate.
   // Read the indexed page first, then authenticate/enrich only its identities.
   // Membership/loan/national-side and economic filters keep the full reader.
-  const pageBeforeJoint=!!selection&&!scope?.playerIds&&!scope?.verifiedClubRoster&&
+  const pageBeforeJoint=!!selection&&(!scope?.playerIds||scope.publicSearch)&&!scope?.verifiedClubRoster&&
     !params.clubState&&!params.parentClub&&!params.nationalTeam&&!hasEconomicFilters(params)
   // ID-scoped consumers need only these bodies and views. The shared reader
   // still authenticates the entire approved index before resolving the subset.

@@ -118,13 +118,13 @@ test("Game displays nationality independently and leaves the unconfirmed nationa
   assert.match(html, /<h3>Nacionalidade<\/h3>/)
   assert.match(html, /Egito/)
   assert.match(html, /CAF/)
-  assert.doesNotMatch(html, /<h3>Seleção<\/h3>/)
+  assert.doesNotMatch(html, /<h4>Seleção<\/h4>/)
   for (const [name, confederation] of [["Egypt", "CAF"], ["France", "UEFA"]]) {
     const game = projectLoanMembership({ membership: { eaId: "1", context: "GAME", state: "UNKNOWN", club: null, nationalTeams: [{ eaTeamId: "1", name }] }, loan: null, asOf: "2026-12-10" })
     const teams = renderToStaticMarkup(createElement(GameTeams, { locale: "en", player: { ...player, transferContexts: { game, real: null } } }))
     assert.match(teams, new RegExp('class="teamCompetitionValue">' + confederation + '<'))
     assert.match(teams, /<dt>Shirt<\/dt><dd>—<\/dd>/)
-    assert.match(teams, /<h3>National team<\/h3>/)
+    assert.match(teams, /<h4>National team<\/h4>/)
     assert.match(teams, /<dt>Position<\/dt><dd><span class="positionText" data-position-family="midfield">CM<\/span><\/dd>/)
   }
 })

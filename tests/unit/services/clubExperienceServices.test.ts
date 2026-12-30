@@ -1,3 +1,4 @@
+import { nationalityMemberships } from "../../../lib/nationalityMembership"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { cache } from "react"
@@ -91,18 +92,25 @@ test("best clubs sorts across all matching club metadata BEFORE pagination, ties
   assert.equal(result.totalPages, 2)
 })
 
-test("country grouping normalizes exact aliases, skips null, scopes pages to persisted variants", async () => {
+test("country grouping normalizes exact aliases, skips null, scopes pages to eligible identities", async () => {
   const calls: unknown[] = []
   const service = loadCatalogModule<typeof import("../../../services/countryService")>("services/countryService.ts", {
-    "server-only": {}, react: { cache }, "../lib/prisma": { prisma: { player: { groupBy: async () => [
-      { nationality: "Spain", _count: { _all: 2 } }, { nationality: "Espanha", _count: { _all: 1 } }, { nationality: null, _count: { _all: 1 } },
-    ] } } }, "./playerService": { getPlayers: async (...args: unknown[]) => { calls.push(args); return {} } },
+    "server-only": {}, react: { cache }, "../lib/prisma": { prisma: {} },
+    "../lib/prismaReadOnly": { withPrismaReadOnly: async (_db: unknown, read: (tx: unknown) => unknown) => read({ $queryRaw: async () => [
+      { id: "one", nationality: "Spain" }, { id: "two", nationality: "Spain" }, { id: "three", nationality: "Espanha" }, { id: "four", nationality: null },
+    ] }) },
+    "../lib/futscoutPotential/catalog": { potentialPageSql: () => "ELIGIBLE_IDENTITIES" },
+    "../lib/nationalityMembership": { nationalityMemberships },
+    "../lib/selectedEaCatalog.server": { selectedEaPlayer: () => null },
+    "../lib/nativeNationalityFlag": { nativeCongoFlag: () => undefined },
+    "./nationalityEvidence.server": { readNationalityEvidence: () => [], provenAdditionalNationalities: () => [] },
+    "./playerService": { getPlayers: async (...args: unknown[]) => { calls.push(args); return {} } },
   })
   const country = await service.getCountry("es")
   assert.equal(country?.total, 3)
   assert.equal(await service.getCountry("not-a-country"), null)
   await service.getCountryPlayers(country!.nationalities, { page: 2, sort: "potential-desc" }, "en")
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), [{ page: 2, sort: "potential-desc" }, { nationalities: ["Spain", "Espanha"], locale: "en" }])
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), [{ page: 2, sort: "potential-desc", membershipContext: "GAME", economicContext: "GAME" }, { playerIds: ["one", "three", "two"], publicSearch: true, locale: "en" }])
 })
 
 test("player filters compose secondary positions, search, nationality and PlayStyle+ in count AND list", async () => {

@@ -65,3 +65,24 @@ test('bounded directory sections preserve complete root coverage and reject arbi
   for(const section of ['sql','../../private','',null])assert.throws(()=>parsePublicCompilationTasks(JSON.stringify([{kind:'directory',context:'GAME',locale:'en',section}])),/PUBLIC_COMPILE/)
 })
 
+test('country preparation requires the context-versioned nationality root, never the legacy aggregate',()=>{
+  for(const context of ['GAME','REAL'] as const)assert.deepEqual(
+    [...publicCompilationRootKinds([{kind:'directory',context,locale:'en',section:'countries'}])],['countries:list:v2'])
+})
+
+test('the real compiler prepares both nationality contexts for a single deduplicated country task',async()=>{
+ const revision='c'.repeat(64),contexts:string[]=[],persisted:unknown[]=[]
+ // The loader has its own Object/Date realm; normalize only this mock bridge.
+ const bridge={...records,publicReadRecord:(value:unknown,now:Date,until?:Date)=>records.publicReadRecord(JSON.parse(JSON.stringify(value)),new Date(now),until?new Date(until):undefined)}
+ const mocks:Record<string,unknown>={'server-only':{},'../lib/prisma':{prisma:{}},'../lib/publicReadProjection':bridge,'../lib/publicReadCodec':codec,'../lib/publicReadCompilation':compilation,
+  './publicReadProjection.server':{currentPublicReadRevision:async()=>({token:revision}),collectPublicReadProjections:async(run:()=>Promise<void>)=>{
+    await run();return{revision:{token:revision},skipped:[],records:contexts.map(context=>({revision,kind:'countries:list:v2',input:records.publicReadHash(codec.encodePublicRead([context])),record:records.publicReadRecord([{slug:'no',total:context==='GAME'?510:385}],new Date())}))}
+  }},'./countryService':{getCountries:async(context:string)=>{contexts.push(context)}},
+  '../lib/publicReadRetention':{pruneExpiredPublicReadProjections:async()=>{}},'../lib/publicReadPersistence':{persistPublicReadBatch:async(_db:unknown,rows:unknown[])=>{persisted.push(...rows)}}}
+ for(const name of ['playerService','homeDiscovery.server','searchEntities.server','playerRealLifeService','clubService','leagueService','adminEconomic.server','researchEconomicRead.server','fc27EconomicRead.server','realStatisticsRead.server','publicMembershipDirectory.server'])mocks['./'+name]={}
+ const service=loadCatalogModule<typeof import('../../../services/publicReadCompilation.server')>('services/publicReadCompilation.server.ts',mocks)
+ const connection={query:async()=>({rows:[]})} as unknown as Parameters<typeof service.compilePublicReads>[0]
+ const result=await service.compilePublicReads(connection,revision,JSON.stringify([{kind:'directory',context:'GAME',locale:'pt',section:'countries'}]))
+ assert.deepEqual(contexts,['GAME','REAL']);assert.equal(result.records,2);assert.equal(persisted.length,2);assert.match(result.manifest,/^[a-f0-9]{64}$/)
+})
+
