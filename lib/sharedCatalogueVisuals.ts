@@ -1,6 +1,7 @@
 import data from './officialGameVisuals.json'
 import nativeCompetitions from './fc27NativeCompetitionVisuals.json'
 import { normalizeAssetReference, type AssetReference } from './assetPipeline'
+import {searchRelevance} from './searchNormalization'
 
 type SharedVisual = {
   context: 'GAME'
@@ -58,9 +59,10 @@ export function catalogueClubNameAliases(search: string): string[] {
   const term = normalized(search)
   if (!term) return []
   return Object.values(index).filter(row => row.kind === 'club' &&
-    [row.displayName, row.formerName].some(name => name && normalized(name).includes(term)))
+    [row.displayName, row.formerName].some(name => name && searchRelevance(name,term)>0))
     .map(row => row.entityId)
 }
+export const catalogueClubNameAliasEntries=()=>Object.values(index).filter(row=>row.kind==='club').flatMap(row=>[row.displayName,row.formerName].flatMap(name=>name?[{id:row.entityId,name}]:[]))
 
 export const publishedGameFlag = (country?: string | null) => country ? flags.get(normalized(country)) : undefined
 export const publishedGameNationalCrest = (eaId: string) => index['GAME:national-team:' + eaId]?.src

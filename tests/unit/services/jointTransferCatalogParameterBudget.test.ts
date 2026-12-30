@@ -60,8 +60,9 @@ test("factoring preserves selected clubs, name search, legacy/null IDs and inter
       for (const row of rows) {
         const selected = row.externalId === p.eaPlayerId ? benfica : row.externalId === q.eaPlayerId ? city : null
         const club = selected ?? { id: row.clubId, name: row.club.name, league: row.club.league }
-        const expected = (context === "GAME" || !!selected) && (!current || club.id === current.id) && (!league || club.league?.slug === league) &&
-          (!search || [row.name, row.nationality, club.name].some(s => s.toLowerCase().includes(search.toLowerCase())))
+        // This layer resolves membership. The shared outer SQL now applies
+        // name/nationality intent once, against the selected native identity.
+        const expected = (context === "GAME" || !!selected) && (!current || club.id === current.id) && (!league || club.league?.slug === league)
         assert.equal(filter.where.every(w => matches(row, w)), expected, JSON.stringify({ params, row }))
       }
     }

@@ -42,13 +42,13 @@ export function clubOverviewEconomics(players: readonly PitchPlayer[]) {
 }
 
 export function clubOverviewTitles(records: readonly TrophyRecord[]) {
-  const groups = new Map<string, { name: string; editions: string[] }>()
+  const groups = new Map<string, { name: string; competitionKey:string; editions: string[] }>()
   const seen = new Set<string>()
   for (const record of records) {
     if (record.result !== 'CHAMPION' || seen.has(record.achievementKey)) continue
     seen.add(record.achievementKey)
     const key = record.competitionKey + ':' + record.phase
-    const group = groups.get(key) ?? { name: record.competitionName, editions: [] }
+    const group = groups.get(key) ?? { name: record.competitionName, competitionKey:record.competitionKey, editions: [] }
     group.editions.push(record.edition); groups.set(key, group)
   }
   return [...groups.values()].sort((a, b) => b.editions.length - a.editions.length || a.name.localeCompare(b.name)).slice(0, 3)
