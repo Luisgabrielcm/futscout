@@ -3,14 +3,17 @@ import test from 'node:test'
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { collectionPlayer } from '../../../lib/playerCollection'
-import { mapDatabasePlayer } from '../../../mappers/mapDatabasePlayer'
+import * as playStyleSnapshot from '../../../lib/playStyleSnapshot'
 import { catalogPlayer } from '../../fixtures/catalogPlayer'
 import { loadCatalogModule } from '../../helpers/loadCatalogModule'
 import { readFileSync } from 'node:fs'
 
-// This public presentation fixture is synthetic and has no EA identity.
-// Native snapshot mapping is verified separately by the private gate.
-const player = mapDatabasePlayer(catalogPlayer({ externalId: null, name: 'Synthetic Player', imageUrl: '/test-player.png' }))
+// This is a public rendering fixture, not a native snapshot/import test. The
+// synthetic identity has no native profile; never load private player data.
+const {mapDatabasePlayer}=loadCatalogModule<typeof import('../../../mappers/mapDatabasePlayer')>('mappers/mapDatabasePlayer.ts',{
+  '../lib/nativeFc27Profile.server':{nativeProfile:()=>null},'../lib/playStyleSnapshot':playStyleSnapshot,
+})
+const player = mapDatabasePlayer(catalogPlayer({ name: 'Synthetic Player', imageUrl: '/test-player.png' }))
 
 test('presentation accepts both catalog and selection contracts without losing contextual club, photo or economics', () => {
   const row = collectionPlayer(player)

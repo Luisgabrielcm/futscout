@@ -34,13 +34,11 @@ for (const locale of ["pt", "en"] as const) {
     await assert.rejects(f.pageModule.default(f.props()), error => error === f.signal)
     assert.equal(f.calls.length, 0)
   })
-  test(`${locale}: nationality page preserves published concise copy, localized links and retained sort/search`, async () => {
+  test(`${locale}: nationality identity keeps localized links and filters without the removed explanatory paragraph`, async () => {
     const f = fixture(locale)
     const html = await f.render(f.pageModule.default(f.props({ search: "Name", sort: "potential-desc", page: "2" })))
-    // Production ec3e621a intentionally removed the explanatory paragraph.
-    // Keep the nationality/roster distinction through the actual reader guards.
-    assert.match(html, locale === "pt" ? /Jogadores cadastrados: Espanha/ : /Registered players from Spain/)
-    assert.doesNotMatch(html, /countryDisclaimer|Não representa uma convocação oficial|not an official squad call-up/)
+    assert.match(html, locale === 'pt' ? /Jogadores cadastrados: Espanha/ : /Registered players from Spain/)
+    assert.doesNotMatch(html, /Não representa uma convocação oficial|not an official squad call-up|segundas nacionalidades ainda não possuem cobertura verificada|second nationalities do not yet have verified coverage/)
     const urls = [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => new URL(href.replaceAll("&amp;", "&"), "https://futscout.invalid"))
     assert(urls.some(url => url.pathname === `/${locale}/selecoes` && url.searchParams.get("membershipContext") === "GAME"))
     assert(urls.some(url => url.pathname === `/${locale}/selecoes/es` && url.searchParams.get("search") === "Name" &&

@@ -35,7 +35,7 @@ test("Home waits for a request before any catalog read", async () => {
   const events: string[] = []
   let linkedCards=0
   const {default:CatalogPlayerCards}=loadCatalogModule<typeof import('../../../app/components/CatalogPlayerCards')>('app/components/CatalogPlayerCards.tsx',{'server-only':{},'./PlayerCard':()=>null})
-  const {default:PlayerCollection}=loadCatalogModule<typeof import('../../../app/components/PlayerCollection')>('app/components/PlayerCollection.tsx',{'server-only':{},'./CatalogPlayerCards':CatalogPlayerCards})
+  const {default:PlayerCollection}=loadCatalogModule<typeof import('../../../app/components/PlayerCollection')>('app/components/PlayerCollection.tsx',{'server-only':{},'./CatalogPlayerCards':CatalogPlayerCards,'./CatalogPlayerList':()=>null,'./CatalogViews':()=>null})
   const { default: Home } = loadCatalogModule<typeof import("../../../app/[locale]/page")>("app/[locale]/page.tsx", {
     "next/server": { connection: async () => { events.push("request") } },
     "next/link": ({ children }: { children: ReactNode }) => createElement("span", null, children),
@@ -51,14 +51,13 @@ test("Home waits for a request before any catalog read", async () => {
   assert.deepEqual(events, ["request"])
   const visit = async (node: ReactNode): Promise<void> => {
     if (!node || typeof node !== "object" || !("type" in node)) return
-    const element = node as React.ReactElement<{ children?: ReactNode; cards?: ReactNode; catalogContext?:string;clubSlug?:string }>
+    const element = node as React.ReactElement<{ children?: ReactNode; cards?:ReactNode; catalogContext?:string;clubSlug?:string }>
     if (typeof element.type === "function" && ['HomeDiscoveryContent','PlayerCollection','CatalogPlayerCards'].includes(element.type.name)) {
       await visit(await (element.type as (props: unknown) => Promise<ReactNode>)(element.props))
       return
     }
     if(element.props.catalogContext){assert.equal(element.props.clubSlug,'native-club');assert.equal(element.props.catalogContext,'membershipContext=GAME');linkedCards++}
-    // The shared view switcher receives server-rendered cards in a named slot.
-    await visit(element.props.cards)
+    if(element.props.cards)await visit(element.props.cards)
     for (const child of [element.props.children].flat(Infinity) as ReactNode[]) await visit(child)
   }
   await visit(home)

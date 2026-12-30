@@ -1,0 +1,2623 @@
+{
+  "sourceCommit": "f3b1c0f17efb09ecc1d0304b128abc35188f8a9e",
+  "protectedDeclarations": [
+    {
+      "file": "app/components/CatalogOptionPicker.module.css",
+      "selector": ".option[aria-selected=\"true\"], .option[data-active=\"true\"]",
+      "property": "background",
+      "value": "var(--surface-light)"
+    },
+    {
+      "file": "app/components/CatalogOptionPicker.module.css",
+      "selector": ".option[aria-selected=\"true\"], .option[data-active=\"true\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/ClubOverviewPage.module.css",
+      "selector": ".page.page :global(.clubRatingPanel)",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/components/ClubOverviewPage.module.css",
+      "selector": ".page.page :global(.clubRatingPanel)",
+      "property": "background",
+      "value": "none"
+    },
+    {
+      "file": "app/components/ClubOverviewPage.module.css",
+      "selector": ".page.page :global(.clubRatingPanel)",
+      "property": "box-shadow",
+      "value": "none"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".information,.summary",
+      "property": "background",
+      "value": "var(--surface,#0c1510)"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".information,.summary",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone]",
+      "property": "border-left",
+      "value": "3px solid var(--green)"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"relegation\"]",
+      "property": "border-left-color",
+      "value": "#ef8181"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"europa\"]",
+      "property": "border-left-color",
+      "value": "#eab56b"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"conference\"]",
+      "property": "border-left-color",
+      "value": "#7fdba2"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".score",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"champions\"]",
+      "property": "border-left-color",
+      "value": "#4b96ff"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"europa\"]",
+      "property": "border-left-color",
+      "value": "#f3a744"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"conference\"]",
+      "property": "border-left-color",
+      "value": "#69c884"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"relegation\"]",
+      "property": "border-left-color",
+      "value": "#ed7272"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"promotion\"]",
+      "property": "border-left-color",
+      "value": "#53d5b2"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"promotion-playoff\"]",
+      "property": "border-left-color",
+      "value": "#bd95ee"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"relegation-playoff\"]",
+      "property": "border-left-color",
+      "value": "#f4d35a"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"libertadores\"]",
+      "property": "border-left-color",
+      "value": "#d5b76b"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"sudamericana\"]",
+      "property": "border-left-color",
+      "value": "#5dc6d3"
+    },
+    {
+      "file": "app/components/ClubOverviewPanels.module.css",
+      "selector": ".standings li[data-zone=\"continental\"]",
+      "property": "border-left-color",
+      "value": "#c7a6d7"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone] .rank",
+      "property": "border-inline-start",
+      "value": "4px solid var(--zone-color)"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"champions\"], .zoneLegend li[data-zone=\"champions\"]",
+      "property": "--zone-color",
+      "value": "#4b96ff"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"europa\"], .zoneLegend li[data-zone=\"europa\"]",
+      "property": "--zone-color",
+      "value": "#f3a744"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"conference\"], .zoneLegend li[data-zone=\"conference\"]",
+      "property": "--zone-color",
+      "value": "#69c884"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"relegation\"], .zoneLegend li[data-zone=\"relegation\"]",
+      "property": "--zone-color",
+      "value": "#ed7272"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"promotion\"], .zoneLegend li[data-zone=\"promotion\"]",
+      "property": "--zone-color",
+      "value": "#53d5b2"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"promotion-playoff\"], .zoneLegend li[data-zone=\"promotion-playoff\"]",
+      "property": "--zone-color",
+      "value": "#bd95ee"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"relegation-playoff\"], .zoneLegend li[data-zone=\"relegation-playoff\"]",
+      "property": "--zone-color",
+      "value": "#f4d35a"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"libertadores\"], .zoneLegend li[data-zone=\"libertadores\"]",
+      "property": "--zone-color",
+      "value": "#d5b76b"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"sudamericana\"], .zoneLegend li[data-zone=\"sudamericana\"]",
+      "property": "--zone-color",
+      "value": "#5dc6d3"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".table tbody tr[data-zone=\"continental\"], .zoneLegend li[data-zone=\"continental\"]",
+      "property": "--zone-color",
+      "value": "#c7a6d7"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".zoneLegend",
+      "property": "color",
+      "value": "#d2ddd3"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".zoneLegend li span",
+      "property": "background",
+      "value": "var(--zone-color)"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".zoneLegend li span",
+      "property": "border-radius",
+      "value": "2px"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".current",
+      "property": "background",
+      "value": "#173b27"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".fixtureStatus",
+      "property": "border-radius",
+      "value": "8px"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".fixtureStatus",
+      "property": "background",
+      "value": "#203c2b"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".fixtureStatus",
+      "property": "color",
+      "value": "#e6f4e7"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".fixtureStatus[data-complete=\"true\"]",
+      "property": "background",
+      "value": "#26332b"
+    },
+    {
+      "file": "app/components/ClubRealCompetition.module.css",
+      "selector": ".fixtureStatus[data-complete=\"true\"]",
+      "property": "color",
+      "value": "#d7e1d8"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".stars",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".star",
+      "property": "color",
+      "value": "#d9bc73"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".star[data-fill=\"empty\"]",
+      "property": "color",
+      "value": "#58645b"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".star[data-fill=\"half\"]",
+      "property": "color",
+      "value": "transparent"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".star[data-fill=\"half\"]",
+      "property": "background",
+      "value": "linear-gradient(90deg, #d9bc73 50%, #58645b 50%)"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".star[data-fill=\"half\"]",
+      "property": "background-clip",
+      "value": "text"
+    },
+    {
+      "file": "app/components/ClubStars.module.css",
+      "selector": ".number",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/GlobalSearch.module.css",
+      "selector": ".option[aria-selected=true]",
+      "property": "background",
+      "value": "var(--green-dark,#123822)"
+    },
+    {
+      "file": "app/components/GlobalSearch.module.css",
+      "selector": ".option[aria-selected=true]",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/components/HomeDiscovery.module.css",
+      "selector": ".rankingTabs button[aria-selected=true]",
+      "property": "background",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/HomeDiscovery.module.css",
+      "selector": ".rankingTabs button[aria-selected=true]",
+      "property": "color",
+      "value": "#041108"
+    },
+    {
+      "file": "app/components/HomeDiscovery.module.css",
+      "selector": ".rankValue",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadAllPlayers.module.css",
+      "selector": ".positions strong",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".card[data-selected=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".positions > *",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".positions > *",
+      "property": "border-radius",
+      "value": "5px"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".positions > strong",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".positions > strong",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".ratings",
+      "property": "border-bottom",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/components/SquadCandidateCard.module.css",
+      "selector": ".card[data-selected=\"true\"] .selection",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".sources button[aria-pressed=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".applied button",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".applied button",
+      "property": "border-radius",
+      "value": "8px"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".applied button",
+      "property": "background",
+      "value": "var(--surface-light)"
+    },
+    {
+      "file": "app/components/SquadPositionPicker.module.css",
+      "selector": ".applied button",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge",
+      "property": "border",
+      "value": "1px solid #ffffff24"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge",
+      "property": "border-radius",
+      "value": "7px"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierElite\"]",
+      "property": "color",
+      "value": "#f0fff1"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierElite\"]",
+      "property": "background",
+      "value": "#145522"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierGood\"]",
+      "property": "color",
+      "value": "#142509"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierGood\"]",
+      "property": "background",
+      "value": "#8bdf56"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierLimited\"]",
+      "property": "color",
+      "value": "#261d00"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierLimited\"]",
+      "property": "background",
+      "value": "#f3cb43"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierWeak\"]",
+      "property": "color",
+      "value": "#fff"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"tierWeak\"]",
+      "property": "background",
+      "value": "#b32323"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"unknown\"]",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"unknown\"]",
+      "property": "background",
+      "value": "var(--surface-light)"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-tier=\"unknown\"]",
+      "property": "border-color",
+      "value": "var(--border)"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".value",
+      "property": "color",
+      "value": "inherit"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-compact=\"true\"]",
+      "property": "border-radius",
+      "value": "5px"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"]",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"]",
+      "property": "border-radius",
+      "value": "0"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"]",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"] .label",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"][data-tier=\"tierElite\"] .value",
+      "property": "color",
+      "value": "#77d887"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"][data-tier=\"tierGood\"] .value",
+      "property": "color",
+      "value": "#8bdf56"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"][data-tier=\"tierLimited\"] .value",
+      "property": "color",
+      "value": "#f3cb43"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"][data-tier=\"tierWeak\"] .value",
+      "property": "color",
+      "value": "#f17d7d"
+    },
+    {
+      "file": "app/components/SquadRating.module.css",
+      "selector": ".badge[data-plain=\"true\"][data-tier=\"unknown\"] .value",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/SquadRosterCard.module.css",
+      "selector": ".positions > *",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/components/SquadRosterCard.module.css",
+      "selector": ".positions > *",
+      "property": "border-radius",
+      "value": "5px"
+    },
+    {
+      "file": "app/components/SquadRosterCard.module.css",
+      "selector": ".roles",
+      "property": "border-top",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/components/SquadRosterCard.module.css",
+      "selector": ".roles p",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/SquadRosterCard.module.css",
+      "selector": ".roles summary",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadMetrics dt",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPitch",
+      "property": "border",
+      "value": "1px solid #345440"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPitch",
+      "property": "border-radius",
+      "value": "18px"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPitch",
+      "property": "background",
+      "value": "repeating-linear-gradient(0deg, #0b2115 0, #0b2115 72px, #0e281a 72px, #0e281a 144px)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadSlotButton",
+      "property": "border",
+      "value": "1px solid transparent"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadSlotButton",
+      "property": "border-radius",
+      "value": "10px"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadSlotButton",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadSlotButton",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPitchSlot[data-selected=\"true\"] .squadSlotButton",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPitchSlot[data-selected=\"true\"] .squadSlotButton",
+      "property": "background",
+      "value": "#143520"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadEmptySlot",
+      "property": "border",
+      "value": "1px dashed #62816c"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadEmptySlot",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadEmptySlot",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadMismatch",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadRoleBadge",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadBenchTarget:not(:disabled)",
+      "property": "border-style",
+      "value": "dashed"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadBenchTarget:not(:disabled)",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadBenchTarget[aria-disabled=\"true\"]",
+      "property": "border-color",
+      "value": "var(--border)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadReserveCard[data-selected=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPortrait",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadPortrait",
+      "property": "background",
+      "value": "#183222"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadEmptySlot[data-loading=\"true\"]",
+      "property": "border-style",
+      "value": "solid"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadEmptySlot[data-loading=\"true\"]",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadFinanceWarning",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadFinanceWarning",
+      "property": "border-left",
+      "value": "3px solid var(--beige)"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadsPage .squadPosition[data-position-family=\"attack\"]",
+      "property": "color",
+      "value": "#5aaaff"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadsPage .squadPosition[data-position-family=\"midfield\"]",
+      "property": "color",
+      "value": "#68cb78"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadsPage .squadPosition[data-position-family=\"defense\"]",
+      "property": "color",
+      "value": "#f5cc52"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadsPage .squadPosition[data-position-family=\"goalkeeper\"]",
+      "property": "color",
+      "value": "#ee87a8"
+    },
+    {
+      "file": "app/components/squads.css",
+      "selector": ".squadReserveCard[data-selected=\"true\"]",
+      "property": "background",
+      "value": "#143520"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch",
+      "property": "border",
+      "value": "1px solid #376249"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch",
+      "property": "border-radius",
+      "value": "16px"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch",
+      "property": "background",
+      "value": "repeating-linear-gradient(0deg,#0c2017 0,#0c2017 74px,#10281b 74px,#10281b 148px)"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings)",
+      "property": "border",
+      "value": "1px solid #bcd6b33b"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings)",
+      "property": "border-radius",
+      "value": "3px"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings) i",
+      "property": "border",
+      "value": "1px solid #bcd6b33b"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings) i:nth-child(1)",
+      "property": "border-width",
+      "value": "1px 0 0"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings) i:nth-child(2)",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings) i:nth-child(3)",
+      "property": "border-top",
+      "value": "0"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch :global(.pitchMarkings) i:nth-child(4)",
+      "property": "border-bottom",
+      "value": "0"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer)",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer)",
+      "property": "border-radius",
+      "value": "6px"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer)",
+      "property": "background",
+      "value": "#05120fe8"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer>.pitchPortrait)",
+      "property": "border-radius",
+      "value": "4px"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer>strong)",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.pitchOverall)",
+      "property": "border",
+      "value": "1px solid #4c7049"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.pitchOverall)",
+      "property": "border-radius",
+      "value": "4px"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.pitchOverall)",
+      "property": "background",
+      "value": "#07130b"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.pitchOverall)",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer:focus-visible)",
+      "property": "outline",
+      "value": "2px solid var(--green)"
+    },
+    {
+      "file": "app/components/TacticalPitch.module.css",
+      "selector": ".pitch.pitch :global(.clubPitchPlayer:focus-visible)",
+      "property": "outline-offset",
+      "value": "2px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".menu a.active",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".menu a.active",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.1)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".menu a.active",
+      "property": "border-left",
+      "value": "3px solid var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".statCard",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".statCard",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".statCard",
+      "property": "background",
+      "value": "var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".statCard strong",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".statCard span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".uiButton[aria-pressed=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".uiButton[aria-pressed=\"true\"]",
+      "property": "background",
+      "value": "#204b2e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPosition",
+      "property": "border",
+      "value": "1px solid rgba(214, 181, 109, 0.4)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPosition",
+      "property": "border-radius",
+      "value": "999px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPosition",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".overallArea",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".overallArea",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".overallArea",
+      "property": "background",
+      "value": "rgba(255, 255, 255, 0.02)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".dynamicOverall",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".overallArrow",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positive",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".negative",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition",
+      "property": "background",
+      "value": "rgba(214, 181, 109, 0.05)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition",
+      "property": "border",
+      "value": "1px solid rgba(214, 181, 109, 0.45)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition",
+      "property": "border-radius",
+      "value": "999px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(16, 28, 21, 0.96),\r\n      rgba(8, 17, 12, 0.96)\r\n    )"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat",
+      "property": "border",
+      "value": "1px solid #193326"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat",
+      "property": "border-radius",
+      "value": "16px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat > span:first-child",
+      "property": "color",
+      "value": "#8ea79b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat strong",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStatMain",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat small",
+      "property": "color",
+      "value": "#84928b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat small.positive",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat small.negative",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderStat small.stable",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBar",
+      "property": "border-radius",
+      "value": "999px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBar",
+      "property": "background",
+      "value": "#142019"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBarFill",
+      "property": "border-radius",
+      "value": "999px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBarFill.high",
+      "property": "background",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBarFill.medium",
+      "property": "background",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".attributeBarFill.low",
+      "property": "background",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerFavoriteLists button[aria-pressed=\"true\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerFavoriteLists button[aria-pressed=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.fcIqRoleLink, .playerSearchAppliedRole a):focus-visible",
+      "property": "outline",
+      "value": "2px solid var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.fcIqRoleLink, .playerSearchAppliedRole a):focus-visible",
+      "property": "outline-offset",
+      "value": "2px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionsHeader span",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionsHeader h2",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionPitch",
+      "property": "border",
+      "value": "1px solid #25583b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionPitch",
+      "property": "border-radius",
+      "value": "18px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionPitch",
+      "property": "background",
+      "value": "linear-gradient(\r\n      rgba(34, 197, 94, 0.07),\r\n      rgba(34, 197, 94, 0.07)\r\n    ),\r\n    #0b1710"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionPitch::before",
+      "property": "border",
+      "value": "1px solid rgba(255, 255, 255, 0.16)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchCenterLine",
+      "property": "background",
+      "value": "rgba(255, 255, 255, 0.16)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchCircle",
+      "property": "border",
+      "value": "1px solid rgba(255, 255, 255, 0.16)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchCircle",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchPosition",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchPosition",
+      "property": "border-radius",
+      "value": "10px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchPosition",
+      "property": "background",
+      "value": "rgba(5, 8, 7, 0.88)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchPosition span",
+      "property": "color",
+      "value": "#9fb1a8"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".secondaryPitchPosition",
+      "property": "border-color",
+      "value": "#d9b65f"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionHigh",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionMedium",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionLow",
+      "property": "color",
+      "value": "#ef4444"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositions",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositions",
+      "property": "border-radius",
+      "value": "18px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositions",
+      "property": "background",
+      "value": "var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionsHeader",
+      "property": "border-bottom",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionsHeader span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionsHeader strong",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem",
+      "property": "border-bottom",
+      "value": "1px solid rgba(255, 255, 255, 0.04)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem:last-child",
+      "property": "border-bottom",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionRank",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionRank",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionRank",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionName",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem.primaryPosition",
+      "property": "border-left",
+      "value": "2px solid var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem.primaryPosition",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.04)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem.primaryPosition",
+      "property": "border-left",
+      "value": "2px solid var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".bestPositionItem.primaryPosition",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.04)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel",
+      "property": "border-radius",
+      "value": "999px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.primary",
+      "property": "color",
+      "value": "#22c55e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.primary",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.1)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.primary",
+      "property": "border",
+      "value": "1px solid rgba(34, 197, 94, 0.2)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.secondary",
+      "property": "color",
+      "value": "#d9b65f"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.secondary",
+      "property": "background",
+      "value": "rgba(217, 182, 95, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionTypeLabel.secondary",
+      "property": "border",
+      "value": "1px solid rgba(217, 182, 95, 0.18)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".primaryPitchPosition",
+      "property": "border-color",
+      "value": "#22c55e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".primaryPitchPosition",
+      "property": "box-shadow",
+      "value": "0 0 0 1px rgba(34, 197, 94, 0.25),\r\n    0 0 18px rgba(34, 197, 94, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCard",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCard",
+      "property": "border-radius",
+      "value": "16px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCard",
+      "property": "background",
+      "value": "linear-gradient(\r\n      145deg,\r\n      rgba(34, 197, 94, 0.025),\r\n      transparent\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "border",
+      "value": "1px solid\r\n    rgba(34, 197, 94, 0.25)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "background",
+      "value": "rgba(34, 197, 94, 0.07)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleTitle strong",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleTitle > span",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCategory",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleContent p",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCard.playStylePlus",
+      "property": "border-color",
+      "value": "rgba(214, 181, 109, 0.4)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleCard.playStylePlus",
+      "property": "background",
+      "value": "radial-gradient(\r\n      circle at 10% 10%,\r\n      rgba(214, 181, 109, 0.08),\r\n      transparent 45%\r\n    ),\r\n    var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylePlus .playStyleIcon",
+      "property": "border-color",
+      "value": "rgba(214, 181, 109, 0.45)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylePlus .playStyleIcon",
+      "property": "background",
+      "value": "rgba(214, 181, 109, 0.08)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylePlus .playStyleIcon",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylePlus .playStyleCategory",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylesEmpty",
+      "property": "border",
+      "value": "1px dashed var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylesEmpty",
+      "property": "border-radius",
+      "value": "14px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylesEmpty",
+      "property": "background",
+      "value": "rgba(255, 255, 255, 0.01)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylesEmpty span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylesEmpty p",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerActions button[aria-pressed=\"true\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerActions button[aria-pressed=\"true\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonTabs a[aria-current=\"page\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonTabs a[aria-current=\"page\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonRadar li span",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonHigher",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonHigher",
+      "property": "background",
+      "value": "rgba(34, 197, 94, .07)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".languageSwitch a[aria-current=\"true\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".languageSwitch a[aria-current=\"true\"]",
+      "property": "background",
+      "value": "#10281b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".siteNavLinks a[aria-current=\"page\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".siteNavLinks a[aria-current=\"page\"]",
+      "property": "background",
+      "value": "#10281b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionPrimary",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionPrimary",
+      "property": "border-color",
+      "value": "#287344"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionPrimary",
+      "property": "background",
+      "value": "#0d2b19"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionSecondary",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionSecondary",
+      "property": "border-color",
+      "value": "var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerPositionSecondary",
+      "property": "background",
+      "value": "var(--surface-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleArtUnavailable",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubTabs a[aria-current=\"page\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubTabs a[aria-current=\"page\"]",
+      "property": "background",
+      "value": "#10261a"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubTabs a[aria-current=\"page\"]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel",
+      "property": "background",
+      "value": "var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel",
+      "property": "border-radius",
+      "value": "16px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel strong",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel p",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubCardRating small",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "background",
+      "value": "repeating-linear-gradient(0deg, #0c2017 0, #0c2017 130px, #10281b 130px, #10281b 260px)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "border",
+      "value": "1px solid #376249"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "border-radius",
+      "value": "20px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchRow",
+      "property": "border-bottom",
+      "value": "1px solid #ffffff18"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchRow:last-child",
+      "property": "border-bottom",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchRow h3",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer",
+      "property": "background",
+      "value": "#05140bbb"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > img, .clubPitchPlayer > [role=\"img\"]",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > span:last-child",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > [role=\"img\"], .clubSquadIdentity > [role=\"img\"]",
+      "property": "background",
+      "value": "var(--surface-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > [role=\"img\"], .clubSquadIdentity > [role=\"img\"]",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > [role=\"img\"], .clubSquadIdentity > [role=\"img\"]",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerHeaderMeta, .quickProfileItem, .playStyleContent, .clubInfoPanel) a,\r\n.playerHeaderLeague",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerHeaderMeta, .quickProfileItem, .playStyleContent, .clubInfoPanel) a,\r\n.playerHeaderLeague",
+      "property": "border-radius",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerHeaderMeta, .quickProfileItem, .playStyleContent, .clubInfoPanel) a,\r\n.playerHeaderLeague",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerHeaderMeta, .quickProfileItem, .playStyleContent, .clubInfoPanel) a,\r\n.playerHeaderLeague",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel > div > span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel .clubGameStars",
+      "property": "color",
+      "value": "#eacb72"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubRatingPanel .clubGameStarValue",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".ratingMethod",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".ratingMethod",
+      "property": "border-top",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".ratingMethod summary",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubTabs a[aria-current=\"page\"]",
+      "property": "border-color",
+      "value": "#287344"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubTabs a[aria-current=\"page\"]",
+      "property": "box-shadow",
+      "value": "inset 0 -3px 0 var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "border",
+      "value": "1px solid #36543c"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "border-radius",
+      "value": "18px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitch",
+      "property": "background",
+      "value": "repeating-linear-gradient(0deg, #0e2b1b 0, #0e2b1b 80px, #123520 80px, #123520 160px)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchMarkings",
+      "property": "border",
+      "value": "1px solid #bcd6b33b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchMarkings",
+      "property": "border-radius",
+      "value": "3px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchHalf",
+      "property": "border-top",
+      "value": "1px solid #bcd6b33b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchCircle",
+      "property": "border",
+      "value": "1px solid #bcd6b344"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchCircle",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchBox",
+      "property": "border",
+      "value": "1px solid #bcd6b33b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchRow",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchRow h3",
+      "property": "color",
+      "value": "#bbd3be"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer",
+      "property": "border",
+      "value": "1px solid #52745855"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer",
+      "property": "border-radius",
+      "value": "10px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer",
+      "property": "background",
+      "value": "#07180ee6"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer > .pitchPortrait",
+      "property": "border-radius",
+      "value": "8px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer strong",
+      "property": "color",
+      "value": "var(--white)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer .clubPitchPosition",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer .pitchOverall",
+      "property": "border",
+      "value": "1px solid #4c7049"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer .pitchOverall",
+      "property": "border-radius",
+      "value": "5px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer .pitchOverall",
+      "property": "background",
+      "value": "#07130b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".clubPitchPlayer .pitchOverall",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".pitchEmpty",
+      "property": "color",
+      "value": "#bad1c0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".xiFormation",
+      "property": "border",
+      "value": "1px solid #3a6947"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".xiFormation",
+      "property": "border-radius",
+      "value": "8px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".xiFormation",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionPanel",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionPanel",
+      "property": "border-radius",
+      "value": "18px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionPanel",
+      "property": "background",
+      "value": "#0b130e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionGroup h3",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionGroup h3 > span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionCard",
+      "property": "border",
+      "value": "1px solid #263b2e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionCard",
+      "property": "border-radius",
+      "value": "12px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPositionCard",
+      "property": "background",
+      "value": "#111c15"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelPositions > span",
+      "property": "border-radius",
+      "value": "4px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelStats",
+      "property": "border-top",
+      "value": "1px solid #263b2e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelStats dt",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelStats dd",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelStats > div:first-child dd",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadOption .clubPitchPosition",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadOption .pitchOverall",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".portraitFallback",
+      "property": "background",
+      "value": "#19281d"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".portraitFallback",
+      "property": "border",
+      "value": "1px solid #38523e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".portraitFallback",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".portraitFallback",
+      "property": "border-radius",
+      "value": "8px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionChip",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".positionChip",
+      "property": "border-radius",
+      "value": "6px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerExperienceNav a[aria-current=\"page\"]",
+      "property": "background",
+      "value": "#15221a"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerExperienceNav a[aria-current=\"page\"]",
+      "property": "border-color",
+      "value": "#36543e"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerExperienceNav a[aria-current=\"page\"]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerMetricGrid > div",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerMetricGrid > div",
+      "property": "border-radius",
+      "value": "10px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerMetricGrid > div",
+      "property": "background",
+      "value": "var(--surface)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerMetricGrid dt",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".careerMetricGrid dd",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "border",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "border-radius",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStyleIcon",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playStylePlus .playStyleTitle strong",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCardMetrics > :is(div, p)",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCardMetrics > :is(div, p)",
+      "property": "border-radius",
+      "value": "10px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCardMetrics > :is(div, p)",
+      "property": "background",
+      "value": "rgba(255, 255, 255, 0.015)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCardMetrics span",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerCardMetrics .cardMoney > span",
+      "property": "color",
+      "value": "inherit"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfileHeader .playerHeaderStat",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"attack\"]",
+      "property": "color",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"attack\"]",
+      "property": "background",
+      "value": "#0753a0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"attack\"]",
+      "property": "border-color",
+      "value": "#5aaaff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"midfield\"]",
+      "property": "color",
+      "value": "#eaffea"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"midfield\"]",
+      "property": "background",
+      "value": "#145826"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"midfield\"]",
+      "property": "border-color",
+      "value": "#68cb78"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"defense\"]",
+      "property": "color",
+      "value": "#1e1700"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"defense\"]",
+      "property": "background",
+      "value": "#f5cc52"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"defense\"]",
+      "property": "border-color",
+      "value": "#f5cc52"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"goalkeeper\"]",
+      "property": "color",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"goalkeeper\"]",
+      "property": "background",
+      "value": "#752740"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".playerHeaderPosition[data-position-family=\"goalkeeper\"]",
+      "property": "border-color",
+      "value": "#ee87a8"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".profileScore",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".profileScore",
+      "property": "border-radius",
+      "value": "5px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierElite",
+      "property": "color",
+      "value": "#f0fff1"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierElite",
+      "property": "background",
+      "value": "#145522"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierGood",
+      "property": "color",
+      "value": "#142509"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierGood",
+      "property": "background",
+      "value": "#8bdf56"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierLimited",
+      "property": "color",
+      "value": "#261d00"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierLimited",
+      "property": "background",
+      "value": "#f3cb43"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierWeak",
+      "property": "color",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile :is(.profileScore, .pitchPosition).tierWeak",
+      "property": "background",
+      "value": "#b32323"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile .pitchPosition :is(span, strong)",
+      "property": "color",
+      "value": "inherit"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile .pitchPositionMarker",
+      "property": "border-radius",
+      "value": "50%"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile .pitchPositionMarker",
+      "property": "border",
+      "value": "1px solid #eee"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile .pitchPositionMarker",
+      "property": "background",
+      "value": "#131913"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfile .pitchPositionMarker",
+      "property": "color",
+      "value": "#fff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gamePositionKey",
+      "property": "color",
+      "value": "var(--gray)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributesSummary",
+      "property": "border-block",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeGroups dl > div",
+      "property": "border-bottom",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameProfileHeader .playerHeaderStat strong",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeGroups > div + div",
+      "property": "border-inline-start",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeGroups > div + div",
+      "property": "border-inline-start",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameRoleList li",
+      "property": "border-bottom",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameRoleFamiliarity",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeRows > div",
+      "property": "border-bottom",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeRows dt",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameAttributeGroups > div + div",
+      "property": "border-inline-start",
+      "value": "0"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".squadPanelStats .economicField > .economicValue",
+      "property": "color",
+      "value": "var(--beige)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realDataTable .realTackles",
+      "property": "background",
+      "value": "#102b1b"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".realDataTable .realTackles",
+      "property": "color",
+      "value": "#a5f0bd"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".gameRoleFocuses",
+      "property": "color",
+      "value": "var(--muted)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonStatBar",
+      "property": "background",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".comparisonHigher .comparisonStatBar",
+      "property": "background",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogActiveFilters a",
+      "property": "border",
+      "value": "1px solid var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogActiveFilters a",
+      "property": "border-radius",
+      "value": "16px"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogActiveFilters a",
+      "property": "color",
+      "value": "var(--beige-light)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogViewToolbar button[aria-pressed=true]",
+      "property": "background",
+      "value": "#163621"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogViewToolbar button[aria-pressed=true]",
+      "property": "color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogViewToolbar button[aria-pressed=true]",
+      "property": "border-color",
+      "value": "var(--green)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition)[data-position-family]",
+      "property": "background",
+      "value": "transparent"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition)[data-position-family]",
+      "property": "border-color",
+      "value": "var(--border)"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family=\"attack\"]",
+      "property": "color",
+      "value": "#5aaaff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family=\"midfield\"]",
+      "property": "color",
+      "value": "#68cb78"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family=\"defense\"]",
+      "property": "color",
+      "value": "#f5cc52"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ":is(.playerPosition, .playerHeaderPosition, .squadPosition, .positionText)[data-position-family=\"goalkeeper\"]",
+      "property": "color",
+      "value": "#ee87a8"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td a.positionText[data-position-family=\"attack\"]",
+      "property": "color",
+      "value": "#5aaaff"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td a.positionText[data-position-family=\"midfield\"]",
+      "property": "color",
+      "value": "#68cb78"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td a.positionText[data-position-family=\"defense\"]",
+      "property": "color",
+      "value": "#f5cc52"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td a.positionText[data-position-family=\"goalkeeper\"]",
+      "property": "color",
+      "value": "#ee87a8"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td .positionText:focus-visible",
+      "property": "outline",
+      "value": "2px solid currentColor"
+    },
+    {
+      "file": "app/globals.css",
+      "selector": ".catalogTable td .positionText:focus-visible",
+      "property": "outline-offset",
+      "value": "2px"
+    }
+  ],
+  "legacyTokens": {
+    "--font-sans": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "--font-mono": "ui-monospace, SFMono-Regular, Consolas, monospace",
+    "--background": "#050807",
+    "--surface": "#0b100e",
+    "--surface-light": "#111713",
+    "--green": "#22c55e",
+    "--green-dark": "#16a34a",
+    "--beige": "#d6b56d",
+    "--beige-light": "#ead7aa",
+    "--white": "#f5f5f5",
+    "--gray": "#9ca3af",
+    "--border": "#1d2922"
+  }
+}
