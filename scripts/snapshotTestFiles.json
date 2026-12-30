@@ -16,7 +16,6 @@
   "tests/unit/catalog/nativeProfileEnrichment.test.ts",
   "tests/unit/catalog/nativeRunStyles1199.test.ts",
   "tests/unit/catalog/playerCardDataContract.test.ts",
-  "tests/unit/catalog/playerCollections.test.ts",
   "tests/unit/catalog/playerExperiencePages.test.ts",
   "tests/unit/catalog/playerJourney.test.ts",
   "tests/unit/catalog/playerMetadataLocalization.test.ts",
