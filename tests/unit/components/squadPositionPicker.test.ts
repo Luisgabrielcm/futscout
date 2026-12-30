@@ -12,6 +12,7 @@ function nodes(value: unknown): Node[] {
   if (Array.isArray(value)) return value.flatMap(nodes)
   if (!value || typeof value !== "object") return []
   const node = value as Node
+  if (node.type === 'views') return [node, ...nodes(node.props?.cards)]
   return [node, ...nodes(node.props?.children)]
 }
 function text(value: unknown): string {
@@ -51,6 +52,7 @@ function harness(overrides: Record<string, unknown> = {}) {
     "../../lib/connectedNavigation": { playerProfileHref: (_locale: string, slug: string) => "/player/" + slug },
     "../../lib/playerCatalogParams": { PLAYER_SEARCH_POSITIONS }, "./SquadCandidateCard": "candidate",
     "./SquadPositionPicker.module.css": {},
+    "./CatalogViews": "views", "./PlayerImage": "img",
   }
   runInNewContext(code, { module: compiledModule, exports: compiledModule.exports, AbortController, URLSearchParams,
     document: { activeElement: null }, HTMLElement: class {},
