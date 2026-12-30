@@ -3683,6 +3683,10 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   font: inherit;
 }
 
+.directoryFilters input[type="search"] {
+  border-color: var(--white);
+}
+
 .directoryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
