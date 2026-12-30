@@ -46,6 +46,10 @@ for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const memb
   assert.deepEqual(sportingOnly(actualColors),sportingOnly(protectedColors),'Sporting colors must match the unchanged pre-change reference')
   assert.equal(actualColors[interfaceSelection][0].backgroundColor,green)
   assert.equal(actualColors[interfaceSelection][0].color,'rgb(241, 245, 243)')
+  assert.deepEqual(await page.locator('.playerCardMetrics strong').evaluateAll(values=>values.map(el=>({color:getComputedStyle(el).color,size:getComputedStyle(el).fontSize}))),
+   Array.from({length:4},()=>({color:'rgb(241, 245, 243)',size:'20px'})),'All four informational card values share one hierarchy')
+  assert.equal(await page.locator('#metric-probe strong').evaluate(el=>getComputedStyle(el).color),'rgb(241, 245, 243)')
+  assert.equal(await page.locator('#metric-probe [data-fill="full"]').first().evaluate(el=>getComputedStyle(el).color),'rgb(217, 188, 115)','Star colours stay independent of the budget')
   const geometry=await page.evaluate(previous=>{
    const measure=()=>Object.fromEntries(['[data-profile-card]','h1','.siteNav'].map(selector=>{const box=document.querySelector(selector)?.getBoundingClientRect();return[selector,box?{x:box.x,y:box.y,width:box.width,height:box.height}:null]}))
    // Production already had the 44px coarse-pointer minimum. Removing the

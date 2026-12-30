@@ -21,6 +21,7 @@ export async function buildInteractionFixture(toolingModule){
  import FcIqRoleLinks from'./app/components/FcIqRoleLinks';import PlayerPlayStyles from'./app/components/PlayerPlayStyles';import CountryFlag from'./app/components/CountryFlag';
  import{scoutWorkspace}from'./app/components/useScoutWorkspace';import{styles as playStyles}from'./lib/playStyleAssets';
  import{FC_IQ_CODES}from'./lib/fcIq';
+ import ClubStars from'./app/components/ClubStars';
  import PlayerAttributes from'./app/components/PlayerAttributes';import PlayerGoalkeeperAttributes from'./app/components/PlayerGoalkeeperAttributes';import PlayerFcIq from'./app/components/PlayerFcIq';import ComparisonRadar from'./app/components/ComparisonRadar';import TacticalPitch from'./app/components/TacticalPitch';import competitionStyles from'./app/components/ClubRealCompetition.module.css';import'./app/components/squads.css';
  const context=new URLSearchParams(location.search).get('membershipContext')==='REAL'?'REAL':'GAME';
  const [roleCode,role]=Object.entries(FC_IQ_CODES).find(([,value])=>value.position==='LD'&&value.familiarity==='++');
@@ -32,6 +33,7 @@ export async function buildInteractionFixture(toolingModule){
  <nav className="fixtureNavigation" aria-label="Fixture areas">{['','jogadores','clubes','ligas','confederacoes','selecoes','comparar','favoritos','elencos','historico','rankings','desafios'].map(area=><Link key={area} href={'/'+locale+(area?'/'+area:'')+'?membershipContext='+context}>{area||'home'}</Link>)}</nav>
  <div className="playersGrid"><PlayerCard {...player} locale={locale}/></div>
  <section className="fixtureControls"><button id="state-probe" type="button" className="uiButton uiButtonSecondary" onClick={()=>setCount(count+1)}>Action {count}</button><button id="disabled-probe" type="button" className="uiButton" disabled>Disabled</button><span className="uiButton" aria-disabled="true">Unavailable</span><label htmlFor="check-probe">Check</label><input type="checkbox" id="check-probe"/><input id="text-probe" aria-label="Text" defaultValue="Text"/><details><summary>Details</summary><Link href={'/'+locale+'/favoritos?membershipContext='+context}>List</Link></details><div inert><button>Inert action</button></div></section>
+ <section id="metric-probe" className="clubRatingPanel" aria-label="Synthetic interface metrics"><div><span>Fixture stars</span><ClubStars locale={locale} value={4.5}/></div><div><span>Fixture budget</span><strong>€ 100M</strong></div></section>
  <section id="static-probe"><div className="overviewCard">Static overview</div><div className="attributeItem">Static attribute</div><div className="playerHeaderStat">Static metric</div><CountryFlag country="France" locale={locale}/></section>
  <div id="roles-probe" data-role-code={roleCode}><FcIqRoleLinks locale={locale} context={context} role={{...role,code:Number(roleCode)}}/></div>
  <PlayerPlayStyles locale={locale} player={{...player,playStyles:[{id:playStyles[0].key,level:'plus'}]}}/>

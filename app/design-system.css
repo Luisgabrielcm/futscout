@@ -67,7 +67,10 @@
   color:var(--ds-text) !important; font-size:var(--ds-metric-size) !important;
  }
  body .playerCardMetrics > :is(div,p) > span { color:var(--ds-muted) !important; font-size:var(--ds-label-size) !important; }
- body :where(.playerHeaderStat,.clubCardRating,.clubRatingPanel) > :where(strong) { color:var(--ds-text) !important; }
+ body :where(.playerHeaderStat,.clubCardRating) > :where(strong),
+ body .clubRatingPanel > div > strong { color:var(--ds-text) !important; }
+ body .clubRatingPanel > div > strong { font-size:var(--ds-metric-size) !important; }
+ body .clubRatingPanel > div > span:first-child { color:var(--ds-muted) !important; font-size:var(--ds-label-size) !important; }
  /* Common forms keep existing widths, grid placement, labels and filtering. */
  body :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]),select,textarea,[role="combobox"]) {
   color:var(--ds-text) !important; background-color:var(--ds-surface) !important;
