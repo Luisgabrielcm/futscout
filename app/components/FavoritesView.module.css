@@ -4,11 +4,9 @@
 .newList, .optionsButton, .menu button { color:var(--beige-light); font:inherit; cursor:pointer; }
 .newList { border:0; background:transparent; padding:8px 0; min-height:44px; white-space:nowrap; }
 .explore { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--beige-light); font-size:14px; line-height:1.5; white-space:nowrap; text-decoration:none; }
-.explore:hover { color:var(--green); border-color:var(--green); text-decoration:none; }
 .options { position:relative; flex:0 0 44px; align-self:flex-start; }
 .optionsButton { width:44px; height:44px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:24px; line-height:1; }
 .toolbar button:disabled { opacity:.45; cursor:default; }
-.toolbar button:not(:disabled):hover, .menu button:hover { color:var(--green); }
 .toolbar :is(a,button,select):focus-visible, .editor :is(button,input):focus-visible, .menu button:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
 .menu { position:absolute; right:0; top:50px; width:190px; max-width:calc(100vw - 48px); padding:5px; border:1px solid var(--border); border-radius:8px; background:var(--surface); box-shadow:0 8px 24px #0008; z-index:5; }
 .menu button { display:block; width:100%; min-height:44px; padding:9px; text-align:left; border:0; background:transparent; border-radius:5px; }

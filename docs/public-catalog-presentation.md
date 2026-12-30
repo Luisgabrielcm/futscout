@@ -11,6 +11,8 @@ A regra vale para jogadores atuais, históricos e futuros, em Game e Vida Real, 
 
 ## Cards e estados de interação
 
+- Utilizar o [sistema visual compartilhado](design-system.md) para cursor, hover, toque, foco, seleção e indisponibilidade. Sua camada central substitui efeitos locais sem alterar a geometria, as cores funcionais ou as ações dos cards.
+
 - O componente `PlayerCard` é o modelo principal dos cards completos: início, catálogo de jogadores, favoritos, alternativas de comparação e listas de elencos de clubes, ligas e seleções. Preservar a foto circular, nome, ações, posições, clube, camisa, idade, nacionalidade/confederação, liga, Overall EA, potencial, valor de mercado e salário semanal mediante a mesma projeção pública. Representações compactas dentro de campos táticos e tabelas mantêm sua função específica.
 - Logo e nome da liga formam um único atalho independente para a lista de clubes daquela liga, no mesmo idioma e contexto de associação Game/Vida Real. Usar a identidade publicada da liga; sem vínculo confirmado, exibir somente a identificação disponível, sem link inventado.
 - Toda a superfície do card de jogador, inclusive o espaço entre elementos, abre o perfil no contexto Game ou Vida Real de origem.
