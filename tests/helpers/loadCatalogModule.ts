@@ -41,6 +41,7 @@ import * as homeI18n from '../../lib/i18n/home'
 import * as homeDiscovery from '../../lib/homeDiscovery'
 import * as gameConfederationText from "../../lib/i18n/gameConfederations"
 import * as connectedNavigation from "../../lib/connectedNavigation"
+import * as nationalityMembership from '../../lib/nationalityMembership'
 import * as favoritesNavigation from "../../lib/favoritesNavigation"
 import * as favoriteListNavigation from "../../lib/favoriteListNavigation"
 import * as scoutWorkspaceModel from "../../lib/scoutWorkspace"
@@ -183,6 +184,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/nationalitySearch')) return nationalitySearch
     // Legacy fixtures have no entity registry. Dedicated search tests supply
     // real metadata and verify the versioned reader independently.
+    if (name.endsWith('/nationalityMembership') && !Object.hasOwn(allowed,name)) return nationalityMembership
     if (name.endsWith('/searchEntities.server')) return {getSearchEntities:async()=>({clubs:[],leagues:[]})}
     if (name === './GlobalSearchForm' || name === './SmartSearchInput') return loadCatalogModule('app/components/'+name.slice(2)+'.tsx', {
       'next/navigation': {useRouter:()=>({push:()=>{}})},
@@ -276,6 +278,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "lib/i18n/clubExperience": clubExperience,
       "lib/i18n/gameConfederations": gameConfederationText,
       "lib/connectedNavigation": connectedNavigation,
+      "lib/nationalityMembership": nationalityMembership,
       "lib/favoritesNavigation": favoritesNavigation,
       "lib/scoutWorkspace": scoutWorkspaceModel,
       "lib/comparisonNavigation": comparisonNavigation,

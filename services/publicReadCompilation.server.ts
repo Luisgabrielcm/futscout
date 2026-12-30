@@ -40,7 +40,7 @@ async function execute(task: PublicCompilationTask) {
   } else if (task.kind === 'league') {
     await getLeagueBySlug(task.slug,task.context)
   } else {
-    if(!task.section||task.section==='countries')await getCountries()
+    if(!task.section||task.section==='countries')await getCountries(task.context)
     if(!task.section||task.section==='options'){await getPlayerSearchOptions(task.context);await getSearchEntities(task.context,task.locale)}
     if(!task.section||task.section==='featured'){
       await getFeaturedPlayers(task.locale)

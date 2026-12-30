@@ -12,9 +12,10 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function CountriesPage({ params, searchParams }: Props) {
   const locale = requireLocale((await params).locale)
-  const countries = await getCountries()
+  const context = (await searchParams)?.membershipContext === "REAL" ? "REAL" : "GAME"
+  const countries = await getCountries(context)
   return <main className="playersPage directoryPage"><DirectoryNav locale={locale} />
     <header className="playersPageHeader"><h1>{clubText(locale, "countries")}</h1><p>{clubText(locale, "notCallup")}</p></header>
-    <NationalityDirectory locale={locale} countries={countries} context={(await searchParams)?.membershipContext === "REAL" ? "REAL" : "GAME"} />
+    <NationalityDirectory locale={locale} countries={countries} context={context} />
   </main>
 }
