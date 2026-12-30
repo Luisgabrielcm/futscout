@@ -39,7 +39,7 @@ export function ClubHistory({locale,name,facts,records,compact=false}:{locale:Lo
   return <div className={styles.history}>
     {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
     {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
-    {titles.length>0&&<><p>{pt?'Conquistas registradas no acervo disponível:':'Achievements recorded in the available archive:'}</p><ul>{titles.slice(0,compact?1:3).map(group=><li key={group.name}>{group.name} · {group.editions.join(', ')}</li>)}</ul></>}
+    {titles.length>0&&<><p>{pt?'Conquistas registradas no acervo disponível:':'Achievements recorded in the available archive:'}</p><ul>{titles.slice(0,compact?1:3).map(group=><li key={group.name}><CompetitionName>{group.name}</CompetitionName> · {group.editions.join(', ')}</li>)}</ul></>}
     {!facts.founded&&!facts.stadium&&!titles.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
     {!compact&&<p className={styles.note}>{pt?'Acervo parcial. A ausência de um registro não significa ausência de história ou de títulos.':'Partial archive. A missing record does not mean a club has no history or titles.'}</p>}
   </div>

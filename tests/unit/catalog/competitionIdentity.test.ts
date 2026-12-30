@@ -12,7 +12,16 @@ const {default:Identity}=loadCatalogModule<typeof import('../../../app/component
 const {default:History}=loadCatalogModule<typeof import('../../../app/components/PlayerHistory')>('app/components/PlayerHistory.tsx',{})
 const {default:RealHistory}=loadCatalogModule<typeof import('../../../app/components/PlayerRealHistory')>('app/components/PlayerRealHistory.tsx',{})
 const {default:Statistics}=loadCatalogModule<typeof import('../../../app/components/PlayerCurrentStatistics')>('app/components/PlayerCurrentStatistics.tsx',{})
+const {ClubStandings}=loadCatalogModule<typeof import('../../../app/components/ClubRealCompetition')>('app/components/ClubRealCompetition.tsx',{'./ClubRealCompetition.module.css':{}})
 for(const locale of ['pt','en'] as const){
+ test(`${locale}: standings colour an exact competition caption without recolouring group or zone labels`,()=>{
+  const name='UEFA Europa League'
+  const data={season:2026,providerLeagueId:3,fetchedAt:new Date('2026-12-30T12:00:00Z'),groups:[{label:name,rows:[]}]}
+  const html=renderToStaticMarkup(createElement(ClubStandings,{locale,data,teamId:null,competitionName:name}))
+  assert.match(html,/<caption><span class="competitionName">UEFA Europa League<\/span><\/caption>/)
+  const group=renderToStaticMarkup(createElement(ClubStandings,{locale,data:{...data,groups:[{label:'Group A',rows:[]}]},teamId:null,competitionName:name}))
+  assert.match(group,/<caption>Group A<\/caption>/);assert.doesNotMatch(group,/competitionName">Group A/)
+ })
  test(`${locale}: historical and current competition labels share gold without guessing identities or links`,()=>{
   const name='UEFA European Championship'
   const data={source:'verified-fixture',seasons:[{season:'2025/26',club:'Verified club',competition:name}],trophies:[{competition:name,season:'2025/26',team:'Verified team'}]}

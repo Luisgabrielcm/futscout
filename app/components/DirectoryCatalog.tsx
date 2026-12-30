@@ -37,7 +37,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
     {membershipContext && <input type="hidden" name="membershipContext" value={membershipContext} />}
     <label>{t(locale, "Buscar por nome")}{" "}<input name="search" type="search" defaultValue={search ?? ""} maxLength={200} placeholder={t(locale, "Digite um nome")} />
     </label>
-    {leagues && <label>{t(locale, "Liga")}{" "}<select name="league" defaultValue={league ?? ""}>
+    {leagues && <label>{t(locale, "Liga")}{" "}<select className="competitionName" name="league" defaultValue={league ?? ""}>
         <option value="">{t(locale, "Todas as ligas")}</option>
         {league && !leagues.some((item) => item.slug === league) &&
           <option value={league}>{t(locale, "Liga não encontrada")}</option>}
