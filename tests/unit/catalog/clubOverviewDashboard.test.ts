@@ -13,10 +13,11 @@ import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 
 const match=(id:number,date:string,status:string,goals:number|null=1):FixtureRow=>({id,date,homeId:1,awayId:2,home:'Long home name',away:'Long away name',homeGoals:goals,awayGoals:goals,status,round:'Final',isHome:true,opponent:'Long away name'})
 const competition=(fixtures:FixtureRow[],final=false):VerifiedClubCompetition=>({providerLeagueId:10,season:2026,name:'Cup',type:'Cup',fetchedAt:new Date('2026-12-01'),fixtures,edition:'2026',snapshotId:'private-test',withheld:0,final})
-test('navigation exposes exactly seven ordered tabs and retains unknown URL fallback',()=>{
-  assert.deepEqual(CLUB_TABS,['overview','squad','standings','fixtures','trophies','history','references'])
+test('navigation exposes six ordered tabs and sends retired URLs to overview',()=>{
+  assert.deepEqual(CLUB_TABS,['overview','squad','standings','fixtures','trophies','history'])
   for(const tab of CLUB_TABS)assert.equal(resolveClubTab(tab),tab)
   assert.equal(resolveClubTab('statistics'),'overview')
+  assert.equal(resolveClubTab('references'),'overview')
 })
 test('matches are bounded, chronological and exclude cancelled, future results and finished-edition fixtures',()=>{
   const c=competition([match(1,'2026-11-01','FT'),match(2,'2026-11-02','CANC'),match(3,'2027-01-01','NS',null),match(4,'2027-01-02','FT')])
