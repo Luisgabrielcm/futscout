@@ -49,6 +49,6 @@ export async function buildInteractionFixture(toolingModule){
  </main></div>}
  createRoot(document.getElementById('fixture')).render(<Fixture/>);
  `}})
- const css=await publicFixtureCss(root)
+ const css=await publicFixtureCss(root,toolingModule)
  return{script:result.outputFiles.find(file=>file.path.endsWith('.js')).text,css:css+'\n'+(result.outputFiles.find(file=>file.path.endsWith('.css'))?.text??'')+'\n.fixture{padding:24px;min-width:0}.fixtureNavigation,.fixtureControls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:16px}.fixtureNavigation a{display:inline-flex;min-height:44px;align-items:center}.fixture .playersGrid{grid-template-columns:minmax(0,320px)}#static-probe{display:grid;gap:12px;margin-block:20px}.fixtureControls input{max-width:100%}',html:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="fixture"></div><script src="/fixture.js"></script></body></html>'}
 }

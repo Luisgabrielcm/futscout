@@ -34,6 +34,8 @@
  body input::file-selector-button { cursor:pointer; }
  body :where([data-profile-card]):has([data-profile-card-link][href]),
  body :where(.directoryLeagueCard):has(.directoryLeagueLink[href]) {
+  overflow:clip !important;
+  overflow-clip-margin:border-box 3px;
   transition:translate var(--interaction-duration) ease-out,box-shadow var(--interaction-duration) ease-out !important;
   &:has(:is([data-profile-card-link],.directoryLeagueLink):focus-visible) { outline:2px solid var(--interaction-focus) !important;outline-offset:3px !important; }
  }
