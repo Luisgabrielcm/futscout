@@ -20,7 +20,7 @@ export default function RecentPlayers({ locale, current }: { locale: Locale; cur
   return <section className="recentPlayers" aria-labelledby="recent-players-title">
     <div className="recentPlayersHeading">
       <h2 id="recent-players-title">{discoveryText(locale, "recent")}</h2>
-      <button type="button" onClick={store.clear}>{discoveryText(locale, "clear")}</button>
+      <button type="button" data-ui-variant="danger" onClick={store.clear}>{discoveryText(locale, "clear")}</button>
     </div>
     <p>{discoveryText(locale, "recentHint")}</p>
     <ul>{players.map((player) => <li key={player.slug}>

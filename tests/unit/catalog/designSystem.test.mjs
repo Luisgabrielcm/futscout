@@ -17,16 +17,17 @@ test('the identity palette cannot recolor sporting data or functional state defi
  for(const[key,values]of expectedGroups)assert.deepEqual(actualGroups.get(key),values,'Protected cascade/occurrence changed: '+key)
  for(const[key,value]of Object.entries(baseline.legacyTokens))assert.equal(current.tokens[key],value,'Legacy sporting token changed: '+key)
 })
-test('all seven semantic palette colors meet AA on the existing dark surfaces',async()=>{
+test('official text, actions and control boundaries have measured AA contrast',async()=>{
  const source=await fs.readFile(path.join(root,'app/design-system.css'),'utf8'),colors={};postcss.parse(source).walkDecls(d=>{if(d.prop.startsWith('--ds-'))colors[d.prop]=d.value})
- const expected={'--ds-heading':'#F5F3ED','--ds-section':'#E2C68F','--ds-subtitle':'#B7C9BF','--ds-text':'#D3DAD5','--ds-muted':'#A0AEA5','--ds-link':'#86D6A4','--ds-action':'#39B968'}
+ const expected={'--ds-heading':'#E5C58A','--ds-section':'#E5C58A','--ds-subtitle':'#F1F5F3','--ds-text':'#F1F5F3','--ds-muted':'#A3AEAC','--ds-link':'#83D6AE'}
  const luminance=hex=>{const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb.reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0)},contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
- for(const[key,value]of Object.entries(expected)){assert.equal(colors[key],value);for(const bg of['#050807','#0b100e','#111713'])assert(contrast(value,bg)>=4.5,key+' contrast on '+bg)}
- assert(contrast(colors['--ds-action'],'#041108')>=4.5,'Primary action text contrast')
+ for(const[key,value]of Object.entries(expected)){assert.equal(colors[key],value);for(const bg of['#080C0A','#101714','#142019'])assert(contrast(value,bg)>=4.5,key+' contrast on '+bg)}
+ for(const action of ['--ds-action','--ds-action-hover']) assert(contrast(colors[action],colors['--ds-action-ink'])>=4.5,'Action text contrast: '+action)
+ for(const bg of ['--ds-background','--ds-card','--ds-surface']) assert(contrast(colors['--ds-control-border'],colors[bg])>=3,'Control boundary: '+bg)
 })
-test('presentation tokens and interaction styles never add layout or animation dependencies',async()=>{
+test('official typography and controls cannot restructure page grids or add interaction dependencies',async()=>{
  const source=await fs.readFile(path.join(root,'app/design-system.css'),'utf8'),css=postcss.parse(source)
- css.walkDecls(d=>assert(!/^(?:font|width|height|padding|margin|display|position|gap|grid|flex)/.test(d.prop),'Presentation changed geometry: '+d.prop))
+ css.walkDecls(d=>assert(!/^(?:grid-template|grid-area|grid-column|grid-row|flex-direction|order|float|inset)/.test(d.prop),'Presentation restructured layout: '+d.prop))
  const interactions=postcss.parse(await fs.readFile(path.join(root,'app/interactions.css'),'utf8'))
  interactions.walkRules(rule=>{if(rule.selector.includes(':hover'))rule.walkDecls(d=>assert(!/^(?:border|outline)/.test(d.prop)||d.value==='none','Hover cannot introduce a bright border'))})
  assert.match(interactions.toString(),/prefers-reduced-motion/);assert.match(interactions.toString(),/hover: hover/);assert.match(interactions.toString(),/pointer: fine/)

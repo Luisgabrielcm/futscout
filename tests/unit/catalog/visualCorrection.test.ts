@@ -212,8 +212,8 @@ test("plain typography and restrained primary button contracts retain focus and 
   // The published design system owns the primary action palette.
   assert.match(css, /\.uiButton\.uiButtonPrimary\s*\{[^}]*background:\s*var\(--ds-action\);\s*color:\s*var\(--ds-action-ink\)/)
   const tokens = readFileSync("app/design-system.css", "utf8")
-  assert.match(tokens, /--ds-action:\s*#39B968/i)
-  assert.match(tokens, /--ds-action-ink:\s*#041108/i)
+  assert.match(tokens, /--ds-action:\s*#176B43/i)
+  assert.match(tokens, /--ds-action-ink:\s*#F1F5F3/i)
   assert.match(css, /\.playerSectionNav\s*\{[^}]*flex-wrap:\s*wrap/)
   assert.match(css, /\.uiButton:focus-visible/)
   assert.match(css, /\.uiButton:disabled/)

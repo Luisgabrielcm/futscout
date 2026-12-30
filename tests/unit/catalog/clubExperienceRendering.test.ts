@@ -135,7 +135,7 @@ for (const locale of ["pt", "en"] as const) {
       const catalog = "membershipContext=" + context + "&economicContext=" + context + "&search=fixture&page=2&sort=age-asc"
       const html = renderToStaticMarkup(createElement(clubComponents.SquadList, { locale, players: [player], catalog }))
       assert.match(html, /class="playersPageGrid"/)
-      assert.match(html, /aria-pressed="false">(?:Lista|List)<\/button>/)
+      assert.match(html, /aria-pressed="false"[^>]*><span class="dsButtonContent">(?:Lista|List)<\/span><\/button>/)
       assert.equal((html.match(/class="playerCard"/g) ?? []).length, 1)
       assert.ok(html.includes("Verified club"))
       assert.ok(html.includes("#" + player.clubShirtNumber))

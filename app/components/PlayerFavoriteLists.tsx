@@ -47,7 +47,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
         const saved = list.players.includes(slug)
         const label = saved ? (en ? `Remove from ${list.name}` : `Remover de ${list.name}`)
           : (en ? `Add to ${list.name}` : `Adicionar a ${list.name}`)
-        return <li key={list.id}><button type="button" aria-pressed={saved} aria-label={label}
+        return <li key={list.id}><button type="button" data-ui-variant={saved ? "danger" : "primary"} aria-pressed={saved} aria-label={label}
           disabled={!ready || !saved && list.players.length >= FAVORITES_LIMIT}
           title={!saved && list.players.length >= FAVORITES_LIMIT ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT }) : undefined}
           onClick={() => {
@@ -62,9 +62,9 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
       })}</ul> : <p className="mutedText">{en ? "No lists yet." : "Você ainda não tem listas."}</p>}
       {creating ? <form onSubmit={create} className="playerFavoriteListCreate">
         <label>{t(locale, "favoritesNewName")}<input name="name" required maxLength={64} autoFocus /></label>
-        <div><button type="submit">{en ? "Create and add" : "Criar e adicionar"}</button>
-          <button type="button" onClick={() => setCreating(false)}>{t(locale, "favoritesCancel")}</button></div>
-      </form> : <button type="button" className="playerFavoriteListNew" disabled={!ready || lists.length >= WORKSPACE_LIMIT}
+        <div><button type="submit" data-ui-variant="primary">{en ? "Create and add" : "Criar e adicionar"}</button>
+          <button type="button" data-ui-variant="secondary" onClick={() => setCreating(false)}>{t(locale, "favoritesCancel")}</button></div>
+      </form> : <button type="button" data-ui-variant="primary" className="playerFavoriteListNew" disabled={!ready || lists.length >= WORKSPACE_LIMIT}
         onClick={() => { setFeedback(""); setCreatedId(null); setCreating(true) }}>
         {en ? "+ New list with this player" : "+ Nova lista com este jogador"}
       </button>}
