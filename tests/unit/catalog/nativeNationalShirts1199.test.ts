@@ -45,7 +45,7 @@ test('PT/EN show the recovered number only under national team and keep baseline
     const html = renderToStaticMarkup(createElement(Teams, { locale, player }))
     assert.match(html, /<dd>10<\/dd>/)
     assert.doesNotMatch(html, /1199|Elenco FC27|FC27 roster/)
-    const national = html.indexOf(locale === 'pt' ? '<h3>Seleção</h3>' : '<h3>National team</h3>')
+    const national = html.indexOf(locale === 'pt' ? '<h4>Seleção</h4>' : '<h4>National team</h4>')
     assert(national > 0)
     assert(!html.slice(0, national).includes('<dd>10</dd>'))
     assert(html.slice(national).includes('<dd>10</dd>'))

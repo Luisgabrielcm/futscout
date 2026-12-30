@@ -1,4 +1,5 @@
 import {encodePublicRead} from './publicReadCodec'
+import {nationalityCountryProjectionKind} from './nationalityMembership'
 type Context = 'GAME' | 'REAL'
 export const publicDirectorySections=['countries','options','featured','clubs','leagues','overall-desc','potential-desc','value-desc','wage-desc','age-asc','name-asc'] as const
 export type PublicDirectorySection=typeof publicDirectorySections[number]
@@ -34,8 +35,8 @@ export function publicCompilationRootKinds(tasks: readonly PublicCompilationTask
   const roots = new Set(tasks.flatMap(task => task.kind === 'player' ? ['player:game','player:real']
     : task.kind === 'membership' ? ['membership:directory-block']
     : task.kind === 'club' ? ['clubs:profile','clubs:roster'] : task.kind === 'league' ? ['leagues:profile']
-    : task.section?[task.section==='countries'?'countries:list':task.section==='options'?'search:options':task.section==='featured'?'players:featured':task.section==='clubs'?'clubs:list':task.section==='leagues'?(task.context==='GAME'?'leagues:game':'leagues:list'):'players:page']
-    : ['countries:list','search:options','players:featured','players:page','clubs:list',task.context === 'GAME' ? 'leagues:game' : 'leagues:list']))
+    : task.section?[task.section==='countries'?nationalityCountryProjectionKind:task.section==='options'?'search:options':task.section==='featured'?'players:featured':task.section==='clubs'?'clubs:list':task.section==='leagues'?(task.context==='GAME'?'leagues:game':'leagues:list'):'players:page']
+    : [nationalityCountryProjectionKind,'search:options','players:featured','players:page','clubs:list',task.context === 'GAME' ? 'leagues:game' : 'leagues:list']))
   if(tasks.some(task=>task.kind==='directory'&&task.context==='GAME'&&(!task.section||task.section==='featured')))roots.add('home:discovery')
   if(tasks.some(task=>task.kind==='directory'&&(!task.section||task.section==='options')))roots.add('search:entities')
   return roots
