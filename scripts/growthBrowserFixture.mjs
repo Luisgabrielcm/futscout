@@ -52,7 +52,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       createRoot(document.getElementById('fixture')).render(<StrictMode><Fixture/></StrictMode>);
     ` },
   })
-  const css = await publicFixtureCss(root)
+  const css = await publicFixtureCss(root,toolingModule)
   return {
     script: result.outputFiles.find(file => file.path.endsWith('.js')).text,
     css: css + '\n' + (result.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '') + '\n.growthFixture{max-width:1180px;margin:auto;padding:24px;min-width:0}.growthFixture nav{display:flex;flex-wrap:wrap;gap:16px}.growthFixture nav a{color:var(--beige-light)}',

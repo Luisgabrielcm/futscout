@@ -3,11 +3,14 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {pathToFileURL} from 'node:url'
 import {buildInteractionFixture} from './interactionBrowserFixture.mjs'
+import fs from 'node:fs/promises'
 const tooling=process.env.PROFILE_PLAYWRIGHT_MODULE
 const fixture=tooling?buildInteractionFixture(pathToFileURL(tooling).href):null
 const green='rgb(34, 197, 94)',gold='rgb(214, 181, 109)',focus='rgb(234, 215, 170)'
+const protectedColors=JSON.parse(await fs.readFile(new URL('../tests/fixtures/design-system-computed-colors.json',import.meta.url),'utf8'))
+const previousLayer=await fs.readFile(new URL('../tests/fixtures/design-system-previous-interactions.css',import.meta.url),'utf8')
 
-for(const locale of ['pt','en'])for(const width of [390,1280])for(const membership of ['GAME','REAL'])test(`shared interactions ${locale}/${membership}/${width}px`,{timeout:60000},async()=>{
+for(const locale of ['pt','en'])for(const width of [320,768,1280])for(const membership of ['GAME','REAL'])test(`shared interactions ${locale}/${membership}/${width}px`,{timeout:60000},async()=>{
  assert.ok(tooling,'Explicit isolated browser tooling required')
  const assets=await fixture,{chromium}=await import(pathToFileURL(tooling).href),errors=[]
  const server=createServer((req,res)=>{
@@ -21,7 +24,7 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
  let browser
  try{
   browser=await chromium.launch({...process.platform==='win32'?{channel:'msedge'}:{},headless:true})
-  const context=await browser.newContext({viewport:{width,height:1000},hasTouch:width===390,isMobile:width===390})
+  const context=await browser.newContext({viewport:{width,height:1000},hasTouch:width===320,isMobile:width===320})
   await context.route('**/*',route=>{
    if(new URL(route.request().url()).origin===origin)return route.continue()
    if(route.request().resourceType()==='image')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="18"/>'})
@@ -35,11 +38,16 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   const favoriteButton=card.locator('.playerActionButtons > button').first()
   await favoriteButton.waitFor({timeout:8000}).catch(error=>{assert.deepEqual(errors,[],'The isolated browser fixture must render without runtime errors');throw error});await page.waitForFunction(()=>!document.querySelector('.playerActionButtons > button')?.disabled)
   await card.locator('summary').waitFor()
-  const geometry=await page.evaluate(()=>{
+  assert.equal(await page.evaluate(()=>innerWidth),width,'The fixture must use the requested layout viewport, without an unwrapped table expanding it')
+  const actualColors=await page.evaluate(selectors=>Object.fromEntries(selectors.map(selector=>[selector,Array.from(document.querySelectorAll(selector)).map(el=>{const s=getComputedStyle(el);return Object.fromEntries(['color','backgroundColor','borderTopColor','borderLeftColor','fill','stroke'].map(k=>[k,s[k]]))})])),Object.keys(protectedColors))
+  assert.deepEqual(actualColors,protectedColors,'Sporting colors must match the pre-change reference')
+  const geometry=await page.evaluate(previous=>{
    const measure=()=>Object.fromEntries(['[data-profile-card]','h1','.siteNav'].map(selector=>{const box=document.querySelector(selector)?.getBoundingClientRect();return[selector,box?{x:box.x,y:box.y,width:box.width,height:box.height}:null]}))
-   for(const sheet of document.styleSheets){const index=Array.from(sheet.cssRules).findIndex(rule=>rule.name==='futscout-interactions');if(index<0)continue;const source=sheet.cssRules[index].cssText,withLayer=measure();sheet.deleteRule(index);const withoutLayer=measure();sheet.insertRule(source,index);return{withLayer,withoutLayer}}
+   // Production already had the 44px coarse-pointer minimum. Removing the
+   // whole layer would compare against an inaccessible, pre-Production layout.
+   for(const sheet of document.styleSheets){const index=Array.from(sheet.cssRules).findIndex(rule=>rule.name==='futscout-interactions');if(index<0)continue;const source=sheet.cssRules[index].cssText,withLayer=measure();sheet.deleteRule(index);sheet.insertRule(previous,index);const withoutLayer=measure();sheet.deleteRule(index);sheet.insertRule(source,index);return{withLayer,withoutLayer}}
    throw Error('CENTRAL_INTERACTION_LAYER_MISSING')
-  })
+  },previousLayer)
   assert.deepEqual(geometry.withLayer,geometry.withoutLayer,'The interaction system must preserve normal card/navigation geometry')
   assert.equal(await favoriteButton.getAttribute('aria-pressed'),'false')
   assert.equal(await card.locator('a button, a a').count(),0)
@@ -59,26 +67,28 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   assert.equal(await compare.evaluate(el=>getComputedStyle(el).cursor),'not-allowed');assert.equal(await compare.evaluate(el=>getComputedStyle(el).boxShadow),'none')
   await compare.evaluate(element=>{element.disabled=false})
 
-  const before=await card.boundingBox();assert.ok(before)
-  if(width===1280){await card.hover({position:{x:before.width/2,y:before.height-6}});await page.waitForFunction(color=>getComputedStyle(document.querySelector('[data-profile-card]')).borderTopColor===color,green);assert.deepEqual(await card.boundingBox(),before);assert.equal(await card.locator('[data-profile-card-link]').evaluate(el=>getComputedStyle(el).boxShadow),'none')}
+  await page.mouse.move(0,0);await page.waitForTimeout(200)
+  const before=await card.boundingBox(),borderBefore=await card.evaluate(el=>getComputedStyle(el).borderTopColor);assert.ok(before)
+  if(width!==320){await card.hover({position:{x:before.width/2,y:before.height-6}});await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-profile-card]')).translate==='0px -2px');const after=await card.boundingBox();assert.deepEqual([after.x,after.width,after.height],[before.x,before.width,before.height]);assert.equal(after.y,before.y-2);assert.equal(await card.evaluate(el=>getComputedStyle(el).borderTopColor),borderBefore);assert.equal(await card.locator('[data-profile-card-link]').evaluate(el=>getComputedStyle(el).boxShadow),'none')}
   const position=card.locator('a.playerPosition').first(),positionColor=await position.evaluate(el=>getComputedStyle(el).color)
   await position.hover();assert.equal(await position.evaluate(el=>getComputedStyle(el).color),positionColor)
+  if(width!==320){await favoriteButton.hover();await page.waitForTimeout(200);assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'none','Only the internal action may lift');assert.equal(await favoriteButton.evaluate(el=>getComputedStyle(el).translate),'0px -2px');const tactical=page.locator('[data-tactical-pitch] button').first();await tactical.hover();assert.equal(await tactical.evaluate(el=>getComputedStyle(el).translate),'none')}
 
   // A late route stylesheet cannot restore underline/cursor/focus conflicts.
-  await page.addStyleTag({content:'a, a span, button:hover {text-decoration:underline!important;cursor:crosshair!important} a:focus-visible, button:focus-visible {outline:0!important} button:hover {border-color:magenta!important}'})
+  await page.addStyleTag({content:'a, a span, button:hover {text-decoration:underline!important;cursor:crosshair!important} a:focus-visible, button:focus-visible {outline:0!important}'})
   assert.equal(await position.evaluate(el=>getComputedStyle(el).cursor),'pointer')
   assert.equal(await position.evaluate(el=>getComputedStyle(el).textDecorationLine),'none')
   const probe=page.locator('#state-probe');await probe.scrollIntoViewIfNeeded();await page.keyboard.press('Tab');await probe.focus()
   assert.equal(await probe.evaluate(el=>el.matches(':focus-visible')),true)
   assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineColor),focus)
   assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineWidth),'2px')
-  if(width===1280){await probe.hover();await page.waitForFunction(color=>getComputedStyle(document.querySelector('#state-probe')).borderTopColor===color,green)}
+  if(width!==320){const border=await probe.evaluate(el=>getComputedStyle(el).borderTopColor);await probe.hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#state-probe')).translate==='0px -2px');assert.equal(await probe.evaluate(el=>getComputedStyle(el).borderTopColor),border)}
   const box=await probe.boundingBox();assert.ok(box);assert(box.height>=44)
-  if(width===390){await probe.tap();assert.equal(await probe.textContent(),'Action 1');assert.equal(await probe.evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(214, 181, 109, 0.18)')}
+  if(width===320){await probe.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const target=await probe.boundingBox();assert.ok(target);const hit=await page.evaluate(box=>({id:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.id,html:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.outerHTML.slice(0,400),target:box,rect:document.querySelector('#state-probe').getBoundingClientRect().toJSON(),scrollY,scale:visualViewport.scale,offset:visualViewport.offsetTop,screen:[innerWidth,innerHeight]}),target);assert.equal(hit.id,'state-probe',JSON.stringify(hit));await page.touchscreen.tap(target.x+target.width/2,target.y+target.height/2);assert.equal(await probe.textContent(),'Action 1');assert.equal(await probe.evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(214, 181, 109, 0.18)');assert.equal(await probe.evaluate(el=>getComputedStyle(el).translate),'none')}
   else{await page.mouse.down();await page.waitForFunction(color=>getComputedStyle(document.querySelector('#state-probe')).borderTopColor===color,gold);await page.mouse.up()}
   const staticMetric=page.locator('#static-probe .playerHeaderStat'),rest=await staticMetric.evaluate(el=>({cursor:getComputedStyle(el).cursor,transform:getComputedStyle(el).transform,border:getComputedStyle(el).borderTopColor}))
   await staticMetric.hover();assert.deepEqual(await staticMetric.evaluate(el=>({cursor:getComputedStyle(el).cursor,transform:getComputedStyle(el).transform,border:getComputedStyle(el).borderTopColor})),rest);assert.notEqual(rest.cursor,'pointer')
-  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await probe.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');await page.emulateMedia({forcedColors:'active'});await page.keyboard.press('Tab');await probe.focus();assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
+  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await probe.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');await card.hover({position:{x:5,y:5}});assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'none');await page.emulateMedia({forcedColors:'active'});await page.keyboard.press('Tab');await probe.focus();assert.equal(await probe.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
 
   // All empty card surface continues to open only the profile, in its original context.
   await card.scrollIntoViewIfNeeded();const surface=await card.boundingBox(),point={x:surface.x+surface.width/2,y:surface.y+surface.height-6}
@@ -87,6 +97,21 @@ for(const locale of ['pt','en'])for(const width of [390,1280])for(const membersh
   await Promise.all([page.waitForURL(url=>url.pathname.includes('/jogadores/fixture-a')),page.mouse.click(point.x,point.y)])
   assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'))
   assert.equal(new URL(page.url()).pathname.endsWith('/vida-real'),membership==='REAL')
+  // The empty space between independent actions must still open the profile.
+  const buttons=card.locator('.playerActionButtons > button'),one=await buttons.nth(0).boundingBox(),two=await buttons.nth(1).boundingBox()
+  assert.ok(one&&two)
+  // At 320px the original flex-wrap can place Portuguese actions on separate
+  // rows depending on the OS font. Test the real gap without forcing a layout.
+  const stacked=two.y>=one.y+one.height,gap=stacked
+   ? {x:(Math.max(one.x,two.x)+Math.min(one.x+one.width,two.x+two.width))/2,y:(one.y+one.height+two.y)/2}
+   : {x:(one.x+one.width+two.x)/2,y:one.y+one.height/2}
+  assert(stacked?two.y>one.y+one.height:two.x>one.x+one.width,'Actions must have a genuine empty gap')
+  await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
+  await page.mouse.click(gap.x,gap.y)
+  assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'Action wrapper gaps must not intercept the profile')
+  await page.evaluate(href=>{history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},original)
+  await card.scrollIntoViewIfNeeded();const borderBox=await card.boundingBox();assert.ok(borderBox);await page.mouse.click(borderBox.x+borderBox.width/2,borderBox.y+borderBox.height-.5)
+  assert.ok(new URL(page.url()).pathname.includes('/jogadores/fixture-a'),'The card border must also open the profile')
   for(const selector of ['.cardClubLink','.cardNationality a','.cardPositions a','.cardTeamLeague']){
    const link=card.locator(selector).first(),href=await link.getAttribute('href');assert.ok(href)
    await Promise.all([page.waitForURL(url=>url.pathname===new URL(href,origin).pathname),link.click()]);assert.equal(new URL(page.url()).pathname,new URL(href,origin).pathname);assert.equal(new URL(page.url()).searchParams.get('membershipContext'),membership);assert(!new URL(page.url()).pathname.includes('/jogadores/fixture-a'))

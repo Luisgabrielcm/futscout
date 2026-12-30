@@ -756,3 +756,13 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 - Utilizar controles semânticos, foco visível, estados selecionados/desabilitados acessíveis e áreas de toque adequadas. Blocos estáticos não devem parecer clicáveis. Preservar cores funcionais, geometria, movimento tático e preferências de acessibilidade.
 - Preservar o link estendido do card oficial e as ações internas independentes; nunca desabilitar um controle com click-through para o perfil.
 - Executar a auditoria de interações e as jornadas de regressão nas duas línguas e contextos, desktop e celular. Não alterar dados, Scout IA pausada, PR #75 ou controles de publicação para realizar uma padronização visual.
+
+## Identidade cromática e comportamento visual permanentes
+
+- Usar os tokens semânticos de `app/design-system.css`: títulos principais, seções, subtítulos, texto, legendas, links comuns e ações principais possuem papéis distintos. Não substituir os tokens legados que alimentam cores esportivas e estados funcionais.
+- Preservar integralmente cores de atributos, goleiros, Overall, potencial, posições, PlayStyles/Plus, FC IQ/+/++, radares, indicadores, zonas de classificação, cartões, formações, seleção, favoritos e comparação. O registro verificável e a política estão em `docs/design-system.md`.
+- Aplicar interações exclusivamente pela camada compartilhada de `app/interactions.css`. Superfícies independentes usam elevação visual de 2 px e sombra discreta em 180 ms, somente com mouse/ponteiro preciso. Não adicionar bordas fortes no hover, neon, sublinhados, setas, tooltips redundantes ou textos decorativos. Preservar tooltips essenciais de controles apenas com ícones.
+- Elevação usa transformação de composição, sem deslocar o fluxo nem os vizinhos. Uma ação interna assume o hover do card. Preservar cliques independentes e toda a superfície de navegação, inclusive espaços vazios e bordas. Elementos do campo tático e cores semânticas não recebem animação concorrente.
+- Preservar fonte, tamanho, peso, espaçamento, dimensões, layout, legendas e funcionalidades. Respeitar foco visível, movimento reduzido, alto contraste e toque sem hover persistente. Não adicionar JavaScript de animação nem consultas de dados para aplicar identidade visual.
+- Toda entrega, atual ou futura, nasce integrada aos dados e estados compartilhados. Validar todas as áreas, Game/Vida Real, PT/EN, desktop, tablet e celular, incluindo 320 px. Comparar cores protegidas, capturas, geometria em repouso e desempenho antes/depois; preservar resultados reprovados.
+- Estas regras valem globalmente para componentes atuais e futuros, salvo exceção pontual expressamente autorizada pelo proprietário. Publicação somente pelo promotor exclusivo, com journal concluído, exclusividade liberada e rollback disponível.

@@ -1,0 +1,735 @@
+{
+  ".profileScore": [
+    {
+      "color": "rgb(240, 255, 241)",
+      "backgroundColor": "rgb(20, 85, 34)",
+      "borderTopColor": "rgb(240, 255, 241)",
+      "borderLeftColor": "rgb(240, 255, 241)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(20, 37, 9)",
+      "backgroundColor": "rgb(139, 223, 86)",
+      "borderTopColor": "rgb(20, 37, 9)",
+      "borderLeftColor": "rgb(20, 37, 9)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(38, 29, 0)",
+      "backgroundColor": "rgb(243, 203, 67)",
+      "borderTopColor": "rgb(38, 29, 0)",
+      "borderLeftColor": "rgb(38, 29, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(240, 255, 241)",
+      "backgroundColor": "rgb(20, 85, 34)",
+      "borderTopColor": "rgb(240, 255, 241)",
+      "borderLeftColor": "rgb(240, 255, 241)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(38, 29, 0)",
+      "backgroundColor": "rgb(243, 203, 67)",
+      "borderTopColor": "rgb(38, 29, 0)",
+      "borderLeftColor": "rgb(38, 29, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(20, 37, 9)",
+      "backgroundColor": "rgb(139, 223, 86)",
+      "borderTopColor": "rgb(20, 37, 9)",
+      "borderLeftColor": "rgb(20, 37, 9)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(240, 255, 241)",
+      "backgroundColor": "rgb(20, 85, 34)",
+      "borderTopColor": "rgb(240, 255, 241)",
+      "borderLeftColor": "rgb(240, 255, 241)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(20, 37, 9)",
+      "backgroundColor": "rgb(139, 223, 86)",
+      "borderTopColor": "rgb(20, 37, 9)",
+      "borderLeftColor": "rgb(20, 37, 9)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(38, 29, 0)",
+      "backgroundColor": "rgb(243, 203, 67)",
+      "borderTopColor": "rgb(38, 29, 0)",
+      "borderLeftColor": "rgb(38, 29, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(240, 255, 241)",
+      "backgroundColor": "rgb(20, 85, 34)",
+      "borderTopColor": "rgb(240, 255, 241)",
+      "borderLeftColor": "rgb(240, 255, 241)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(20, 37, 9)",
+      "backgroundColor": "rgb(139, 223, 86)",
+      "borderTopColor": "rgb(20, 37, 9)",
+      "borderLeftColor": "rgb(20, 37, 9)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(38, 29, 0)",
+      "backgroundColor": "rgb(243, 203, 67)",
+      "borderTopColor": "rgb(38, 29, 0)",
+      "borderLeftColor": "rgb(38, 29, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgb(179, 35, 35)",
+      "borderTopColor": "rgb(255, 255, 255)",
+      "borderLeftColor": "rgb(255, 255, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".playerPosition": [
+    {
+      "color": "rgb(245, 204, 82)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(104, 203, 120)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(90, 170, 255)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(104, 203, 120)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 204, 82)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(238, 135, 168)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".playerHeaderPosition": [
+    {
+      "color": "rgb(245, 204, 82)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".gameRoleFamiliarity": [
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".fcIqRoleLink": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".playStyleIcon": [
+    {
+      "color": "rgb(214, 181, 109)",
+      "backgroundColor": "rgba(214, 181, 109, 0.08)",
+      "borderTopColor": "rgba(214, 181, 109, 0.45)",
+      "borderLeftColor": "rgba(214, 181, 109, 0.45)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".playStyleTitle strong": [
+    {
+      "color": "rgb(234, 215, 170)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(234, 215, 170)",
+      "borderLeftColor": "rgb(234, 215, 170)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".playStyleCategory": [],
+  ".comparisonRadar": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".comparisonRadar svg *": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "none",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "none",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "none",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "none",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "rgb(29, 41, 34)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(245, 245, 245)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(34, 197, 94)",
+      "stroke": "rgb(34, 197, 94)"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(234, 215, 170)",
+      "stroke": "rgb(234, 215, 170)"
+    }
+  ],
+  "[data-zone]": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(245, 245, 245)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  "[data-zone] td": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(75, 150, 255)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(243, 167, 68)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(105, 200, 132)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(237, 114, 114)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(83, 213, 178)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(189, 149, 238)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(244, 211, 90)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(213, 183, 107)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(93, 198, 211)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(245, 245, 245)",
+      "borderLeftColor": "rgb(199, 166, 215)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".comparisonHigher": [
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgba(34, 197, 94, 0.07)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".comparisonStatBar": [
+    {
+      "color": "rgb(34, 197, 94)",
+      "backgroundColor": "rgb(34, 197, 94)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  ".realTackles": [
+    {
+      "color": "rgb(165, 240, 189)",
+      "backgroundColor": "rgb(16, 43, 27)",
+      "borderTopColor": "rgb(165, 240, 189)",
+      "borderLeftColor": "rgb(165, 240, 189)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  "[data-tactical-pitch]": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(55, 98, 73)",
+      "borderLeftColor": "rgb(55, 98, 73)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  "[data-tactical-pitch] button": [
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgba(0, 0, 0, 0)",
+      "borderLeftColor": "rgba(0, 0, 0, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(245, 245, 245)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgba(0, 0, 0, 0)",
+      "borderLeftColor": "rgba(0, 0, 0, 0)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  "[data-tactical-pitch] .squadPosition": [
+    {
+      "color": "rgb(245, 204, 82)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    },
+    {
+      "color": "rgb(238, 135, 168)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(29, 41, 34)",
+      "borderLeftColor": "rgb(29, 41, 34)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ],
+  "[aria-selected=\"true\"]": [
+    {
+      "color": "rgb(4, 17, 8)",
+      "backgroundColor": "rgb(34, 197, 94)",
+      "borderTopColor": "rgb(34, 197, 94)",
+      "borderLeftColor": "rgb(34, 197, 94)",
+      "fill": "rgb(0, 0, 0)",
+      "stroke": "none"
+    }
+  ]
+}

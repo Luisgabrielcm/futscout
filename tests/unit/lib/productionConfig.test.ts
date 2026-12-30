@@ -68,6 +68,7 @@ test("Home waits for a request before any catalog read", async () => {
       return
     }
     if(element.props.catalogContext){assert.equal(element.props.clubSlug,'native-club');assert.equal(element.props.catalogContext,'membershipContext=GAME');linkedCards++}
+    if(element.props.cards)await visit(element.props.cards)
     for (const child of [element.props.children].flat(Infinity) as ReactNode[]) await visit(child)
   }
   await visit(home)
