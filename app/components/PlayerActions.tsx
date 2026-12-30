@@ -70,7 +70,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
       {comparisonHref === undefined ? <button className={styles.primaryAction} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
-        {comparing ? "✓ " : ""}{t(locale, "Comparar")}
+        {t(locale, "Comparar")}
       </button> : comparisonHref ? <Link className={`${styles.primaryAction} playerActionCompareLink`} prefetch={false}
         href={comparisonHref} aria-label={t(locale, "compareAdd", { name })}>{t(locale, "Comparar")}</Link> : null}
       {showLists && !destination && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
