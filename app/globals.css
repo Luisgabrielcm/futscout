@@ -25,12 +25,18 @@
 
   --beige: #d6b56d;
   --beige-light: #ead7aa;
+  --competition-name-color: var(--beige);
 
   --white: #f5f5f5;
   --gray: #9ca3af;
 
   --border: #1d2922;
 }
+
+/* Shared competition identity; never colours crests, ratings, money or zones. */
+.competitionIdentity.competitionIdentity { display: inline-flex; align-items: center; gap: .4em; max-width: 100%; min-width: 0; vertical-align: middle; text-decoration: none; }
+.competitionName { color: var(--competition-name-color, var(--beige)); overflow-wrap: anywhere; min-width: 0; }
+.competitionIdentity .leagueLogo { flex-shrink: 0; object-fit: contain; }
 
 * {
   box-sizing: border-box;

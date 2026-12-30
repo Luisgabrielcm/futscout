@@ -5,6 +5,7 @@ import {useRouter} from 'next/navigation'
 import type {Locale} from '../../lib/i18n'
 import type {GlobalSuggestion} from '../../services/globalSearch.server'
 import ClubBadge from './ClubBadge'
+import CompetitionIdentity from './CompetitionIdentity'
 import {useScoutWorkspace} from './useScoutWorkspace'
 import styles from './GlobalSearch.module.css'
 const categories={clubs:['Clubes','Clubs'],leagues:['Campeonatos','Competitions'],countries:['Países e nacionalidades','Countries and nationalities'],players:['Jogadores','Players'],search:['Pesquisa de jogadores','Player search']} as const
@@ -56,7 +57,7 @@ export default function SmartSearchInput({locale,context:providedContext,purpose
     {(index===0||items[index-1].kind!==item.kind)&&<div className={styles.group} role="presentation">{categories[item.kind][locale==='en'?1:0]}</div>}
     <Link prefetch={false} tabIndex={-1} role="option" id={id+'-'+index} aria-selected={active===index} href={item.href} className={styles.option}
      onClick={()=>{setOpen(false);setActive(-1)}} onFocus={()=>setActive(index)}>
-     {item.kind==='clubs'&&item.image&&<ClubBadge locale={locale} name={item.label} src={item.image} size="small"/>}<span>{item.label}</span>
+     {item.kind==='clubs'&&item.image&&<ClubBadge locale={locale} name={item.label} src={item.image} size="small"/>}{item.kind==='leagues'?<CompetitionIdentity locale={locale} name={item.label} logoUrl={item.image}/>:<span>{item.label}</span>}
     </Link>
    </li>)}
   </ul>}

@@ -72,3 +72,5 @@
   .fixtureIdentity { width: auto; }
   .fixtureStatus { min-width: 0; max-width: 100%; white-space: normal; }
 }
+
+.selector select{color:var(--competition-name-color,var(--beige))}

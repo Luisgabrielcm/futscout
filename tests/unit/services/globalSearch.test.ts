@@ -12,7 +12,7 @@ function fixture(){
  '../lib/directoryCatalogParams':directoryParams,
  './playerService':{resolvePlayerSearchParams:async(input:Parameters<typeof resolvePlayerSearch>[0])=>parsePlayerCatalogParams(resolvePlayerSearch(input,entities)),getPlayers:async(input:unknown,scope:unknown)=>{reads.push({input,scope});return{players:[{id:'1',name:'João Félix',slug:'joao-felix'}]}}},
  './countryService':{getCountries:async()=>[{name:'France',nationalities:['France']}]},
- './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map()})},
+ './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map(),leagues:new Map()})},
  })
  return{service,reads}
 }
@@ -55,4 +55,20 @@ test('suggestion API validates inputs and rejects a source change across a read'
  after='b'.repeat(64)
  const stale=await route.GET(request('q=ab'));assert.equal(stale.status,409)
  assert.equal(stale.headers.get('Cache-Control'),'private, no-store')
+})
+
+for(const locale of ['pt','en'] as const)for(const context of ['GAME','REAL'] as const)test(`${locale}/${context}: competition suggestions resolve only the visible page in one asset batch`,async()=>{
+ const batches:unknown[]=[]
+ const logo={identity:{entityType:'league',provider:'fixture',providerEntityId:'39',assetType:'LOGO'},entityId:'l',sourceUrl:'/leagues/verified.svg',version:1,fetchedAt:'2026-12-01T00:00:00Z',rightsStatus:'APPROVED',displayPolicy:'DISPLAY_ALLOWED',status:'ACTIVE'}
+ const service=loadCatalogModule<typeof import('../../../services/globalSearch.server')>('services/globalSearch.server.ts',{
+  'server-only':{},'./searchEntities.server':{getSearchEntities:async()=>entities},'../lib/directoryCatalogParams':directoryParams,
+  './playerService':{resolvePlayerSearchParams:async(input:Parameters<typeof resolvePlayerSearch>[0])=>parsePlayerCatalogParams(resolvePlayerSearch(input,entities)),getPlayers:async()=>{throw Error('NO_PLAYER_SCAN_FOR_COMPETITION')}},
+  './countryService':{getCountries:async()=>[]},
+  './brandAssetReadService':{getBrandAssetsForEntities:async(input:unknown)=>{batches.push(input);return{clubs:new Map(),leagues:new Map([['l',logo]])}}},
+ })
+ const result=await service.getGlobalSearchSuggestions('Premier',locale,context)
+ assert.deepEqual(JSON.parse(JSON.stringify(batches)),[{context,clubIds:[],leagueIds:['l']}])
+ const item=result.items.find(i=>i.kind==='leagues')!;assert(item);assert.equal(item.image,'/leagues/verified.svg')
+ assert.equal(item.href,`/${locale}/ligas/premier-league?membershipContext=${context}`)
+ assert.deepEqual(Object.keys(item).sort(),['href','image','kind','label'])
 })

@@ -1,10 +1,10 @@
+import CompetitionIdentity from './CompetitionIdentity'
 import type { Locale } from "../../lib/i18n"
 import { localizedHref } from "../../lib/i18n"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { PlayerRealLifeProfile } from "../../types/playerRealLife"
 import { getCountryFlag } from "../../lib/countryFlags"
 import ClubLogo from "./ClubLogo"
-import LeagueLogo from "./LeagueLogo"
 import { readReviewedRealClub } from "../../services/realEconomicGapReferences.server"
 import { PlayerNationalContext, TeamCompetition, TeamFields, TeamIdentity } from "./PlayerTeamDetails"
 import { documentedRealNationalRepresentation, realTeamPosition } from "../../lib/playerTeamEvidence"
@@ -96,7 +96,7 @@ export default function PlayerRealTeams({ locale, player }: { locale: Locale; pl
       {confirmed?.provisional && <span className="careerEconomicSource">{en ? "Provisional registration under court ruling" : "Vínculo provisório por decisão judicial"}</span>}
       <TeamFields locale={locale} position={position} shirt={shirt} />
       <TeamCompetition label={en ? "League" : "Liga"}>{league && <TeamIdentity href={league.slug ? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}`) : undefined}>
-        <LeagueLogo locale={locale} name={league.name} asset={leagueAsset} size="small" />{league.name}
+        <CompetitionIdentity locale={locale} name={league.name} asset={leagueAsset}/>
       </TeamIdentity>}</TeamCompetition>
     </section>
 </div><PlayerNationalContext locale={locale} nationality={player.nationality} teams={national} /></div>

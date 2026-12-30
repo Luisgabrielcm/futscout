@@ -33,7 +33,7 @@ for (const locale of ["pt", "en"] as const) {
     const statistics = renderToStaticMarkup(createElement(Statistics, { locale, data: {
       source: "verified fixture", period: "2025/26", competition: "Fixture League", appearances: 2, starts: 0, goals: 0,
     } }))
-    assert.match(statistics, /2025\/26 · Fixture League/)
+    assert.match(statistics, /2025\/26 · <span class="competitionName">Fixture League<\/span>/)
     assert.match(statistics, /<dd>0<\/dd>/)
   })
 }

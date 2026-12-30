@@ -1,3 +1,4 @@
+import { CompetitionName } from '../../../../components/CompetitionIdentity'
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { localizedHref, t } from "../../../../../lib/i18n"
@@ -33,7 +34,7 @@ export default async function CatalogueClubGroupPage({ params, searchParams }: P
     </Link>
     <header className="playersPageHeader">
       <span>DATABASE</span>
-      <div className="directoryHeader"><LeagueLogo locale={locale} name={group.name} asset={group.asset} size="large" /><h1>{group.name}</h1></div>
+      <div className="directoryHeader"><LeagueLogo locale={locale} name={group.name} asset={group.asset} size="large" /><h1><CompetitionName>{group.name}</CompetitionName></h1></div>
       <p>{group.notice}</p>
     </header>
     <DirectorySearch locale={locale} key={directoryHref(path, input)} action={path} {...input} showSort />

@@ -1,4 +1,5 @@
 import { projectPublicRead, publicReadTemporalDeadline } from './publicReadProjection.server'
+import {competitionGameBrand} from '../lib/competitionVisualBindings'
 import { competitionSourceIdentityEntity } from '../lib/clubHistoricalCompetition';
 import { competitionVisualCandidates, competitionVisualTeamIds, verifiedCompetitionVisualClubs } from '../lib/clubCompetitionVisualIdentity';
 import {realTeamProviderId,hasRealTeamAdmission} from '../lib/clubRealTeamIdentity';
@@ -43,16 +44,18 @@ async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string,
         const providerTeamIds = competitionVisualTeamIds(result.competitions);
         const seasons = [...new Set(result.competitions.map(competition => competition.season))];
         const reviewed = competitionVisualCandidates(providerTeamIds, seasons);
-        const identities = await prisma.brandAssetIdentity.findMany({ where: { status: 'VERIFIED', OR: [
-            { entityType: 'CLUB', provider: 'api-football', providerEntityId: { in: providerTeamIds.map(String) } },
+        const identities = await prisma.brandAssetIdentity.findMany({ where: { OR: [
+            { entityType: 'CLUB', provider: 'api-football', status:'VERIFIED', providerEntityId: { in: providerTeamIds.map(String) } },
             { entityType: 'LEAGUE', provider: 'api-football', providerEntityId: { in: result.competitions.map(competition => String(competition.providerLeagueId)) } },
-        ] }, select: { entityType: true, entityId: true, providerEntityId: true } });
+        ] }, select: { entityType: true, entityId: true, providerEntityId: true, status:true } });
+        const registeredLeagueProviders=new Set(identities.filter(row=>row.entityType==='LEAGUE').map(row=>Number(row.providerEntityId)));
         const catalogueClubs = await prisma.club.findMany({ where: { id: { in: [...new Set([...identities.filter(row => row.entityType === 'CLUB').map(row => row.entityId), ...reviewed.map(row => row.member.clubId), ...result.primary.members.map(member => member.clubId)])] } }, select: { id: true, slug: true, externalId: true, apiFootballId: true, leagueId: true, eaImportVisibility:true } });
         const catalogueIds = new Set(catalogueClubs.map(row => row.id));
         const clubIdsByTeam = new Map<number, string>();
         const leagueIdsByProvider = new Map<number, string>([[result.primary.providerLeagueId, competitionSourceIdentityEntity(result.primary.league.id)]]);
         const candidates = new Map<string, Set<string>>();
         for (const identity of identities) {
+            if(identity.entityType==='LEAGUE'&&identity.status!=='VERIFIED')continue;
             if (!/^[1-9]\d*$/.test(identity.providerEntityId)) continue;
             const providerId = Number(identity.providerEntityId);
             if (!Number.isSafeInteger(providerId) || (identity.entityType === 'CLUB' && !catalogueIds.has(identity.entityId))) continue;
@@ -80,7 +83,7 @@ async function uncachedgetClubRealCompetitions(leagueId: string, clubId: string,
             return club?.slug&&club.eaImportVisibility==='PUBLIC'?[[teamId,`/clubes/${encodeURIComponent(club.slug)}?membershipContext=REAL`] as const]:[];
         }));
         return { ...result, competitions: result.competitions.map(competition => ({ ...competition, standingsCrests, clubPaths,
-            competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? undefined })),
+            competitionAsset: assets.leagues.get(leagueIdsByProvider.get(competition.providerLeagueId) ?? '') ?? competitionGameBrand(competition.providerLeagueId,competition.season,context,registeredLeagueProviders.has(competition.providerLeagueId)) ?? undefined })),
             primary: { ...result.primary, league: { ...result.primary.league, asset: assets.leagues.get(leagueIdsByProvider.get(result.primary.providerLeagueId) ?? '') ?? null } } };
     }
     catch (e) {

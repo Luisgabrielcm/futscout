@@ -4,6 +4,7 @@ import { realSeasonLabel } from "../../lib/realCompetitionSeason"
 import { standingZone, standingZoneStage, type StandingZone } from "../../lib/clubStandingZones"
 import type { AssetReference } from "../../lib/assetPipeline"
 import ClubBadge from "./ClubBadge"
+import { CompetitionName } from "./CompetitionIdentity"
 import styles from "./ClubRealCompetition.module.css"
 
 const copy = {
@@ -44,14 +45,14 @@ function ZoneLegend({ locale, group }: { locale: Locale; group: StandingGroup })
     {zones.map(({zone,stage}) => <li key={`${zone}:${stage}`} data-zone={zone}><span aria-hidden="true" />{zoneLabel(locale, zone)}{stage ? ` · ${stage}` : ''}</li>)}
   </ul> : null
 }
-export function ClubStandings({ locale, data, teamId, crestByTeamId }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null; crestByTeamId?: Record<number, AssetReference> }) {
+export function ClubStandings({ locale, data, teamId, crestByTeamId, competitionName }: { locale: Locale; data: (Source & { groups: StandingGroup[] }) | null; teamId: number | null; crestByTeamId?: Record<number, AssetReference>; competitionName?: string }) {
   const c = copy[locale]
   if (!data) return <p className="playersEmpty">{c.unavailable}</p>
   return <div className={styles.root} data-domain="real">
     {data.groups.map((group, index) => <div key={index}>
       <ZoneLegend locale={locale} group={group} />
       <div className={styles.scroll} tabIndex={0} role="region" aria-label={`${c.group} ${group.label ?? index + 1}`}><table className={styles.table}>
-      {(group.label || data.groups.length > 1) && <caption>{group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
+      {(group.label || data.groups.length > 1) && <caption>{group.label && group.label === competitionName ? <CompetitionName>{group.label}</CompetitionName> : group.label ?? `${c.group} ${index + 1}`}</caption>}<thead><tr>
       <th scope="col">#</th><th scope="col">{c.club}</th><th scope="col">{c.points}</th><th scope="col">{c.played}</th><th scope="col">{c.wins}</th><th scope="col">{c.draws}</th><th scope="col">{c.losses}</th><th scope="col">{c.goals}</th><th scope="col">{c.diff}</th>
     </tr></thead><tbody>{group.rows.map(row => { const zone = standingZone(row.description); return <tr key={row.teamId} className={row.teamId === teamId ? styles.current : ""} data-zone={zone ?? undefined}>
       <td className={styles.rank} title={row.description} aria-label={zone ? `${row.rank} · ${zoneLabel(locale, zone)}${standingZoneStage(row.description,locale) ? ' · '+standingZoneStage(row.description,locale) : ''}` : undefined}>{row.rank}</td><th scope="row"><span className={styles.team}><span className={styles.crestSlot}><ClubBadge locale={locale} name={row.team} asset={crestByTeamId?.[row.teamId]} size="small" /></span><span>{row.team}</span></span></th><td>{row.points}</td><td>{row.played}</td><td>{row.wins}</td><td>{row.draws}</td><td>{row.losses}</td><td>{row.goalsFor}:{row.goalsAgainst}</td><td>{row.goalDifference}</td>

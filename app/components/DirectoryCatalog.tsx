@@ -1,3 +1,4 @@
+import CompetitionIdentity, { CompetitionName } from './CompetitionIdentity'
 import { t, localizedHref, type Locale, type LocaleProps } from "../../lib/i18n"
 
 import Link from "next/link"
@@ -36,7 +37,7 @@ export function DirectorySearch({ locale = "pt", action, search, league, leagues
     {membershipContext && <input type="hidden" name="membershipContext" value={membershipContext} />}
     <label>{t(locale, "Buscar por nome")}{" "}<input name="search" type="search" defaultValue={search ?? ""} maxLength={200} placeholder={t(locale, "Digite um nome")} />
     </label>
-    {leagues && <label>{t(locale, "Liga")}{" "}<select name="league" defaultValue={league ?? ""}>
+    {leagues && <label>{t(locale, "Liga")}{" "}<select className="competitionName" name="league" defaultValue={league ?? ""}>
         <option value="">{t(locale, "Todas as ligas")}</option>
         {league && !leagues.some((item) => item.slug === league) &&
           <option value={league}>{t(locale, "Liga não encontrada")}</option>}
@@ -65,7 +66,7 @@ export function ClubCard({ locale = "pt", club, membershipContext }: { locale?: 
   return <Link href={localizedHref(locale, `/clubes/${encodeURIComponent(club.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} className="directoryCard" prefetch={false}>
     <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
     <h3>{club.name}</h3>
-    <p className="directoryCardLeague"><LeagueLogo locale={locale} name={club.league.name} asset={club.league.asset} size="small" /><span>{club.league.name}</span></p>
+    <p className="directoryCardLeague"><CompetitionIdentity locale={locale} name={club.league.name} asset={club.league.asset}/></p>
     <span>{club._count.players} {t(locale, "jogadores cadastrados")}</span>
     <div className="clubCardRating"><ClubStars locale={locale} value={fc27ClubGameData(club.externalId).stars}/></div>
   </Link>
@@ -79,7 +80,7 @@ export function LeagueCard({ locale = "pt", league, membershipContext, href }: {
   const countryHref = nationalityHref(locale, country, membershipContext)
   return <article className="directoryCard directoryLeagueCard">
     <LeagueLogo locale={locale} name={league.name} logoUrl={league.logoUrl} asset={league.asset} size="medium" />
-    <h3><Link className="directoryLeagueLink" href={href ?? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} prefetch={false}>{league.name}</Link></h3>
+    <h3><Link className="directoryLeagueLink" href={href ?? localizedHref(locale, `/ligas/${encodeURIComponent(league.slug)}${membershipContext ? "?membershipContext=" + membershipContext : ""}`)} prefetch={false}><CompetitionName>{league.name}</CompetitionName></Link></h3>
     {league.categoryLabel && <p>{league.categoryLabel}</p>}
     {country && <p>{countryHref ? <Link className="countryNavigationLink" href={countryHref} prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}
     <span>{league._count.clubs} {t(locale, "clubes cadastrados")}</span>

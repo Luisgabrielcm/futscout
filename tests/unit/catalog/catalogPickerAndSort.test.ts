@@ -12,7 +12,7 @@ test("league options are selected without a typing field while club options rema
     context: "GAME" as const, value: "", onChange: () => {} }
   const league = renderToStaticMarkup(createElement(Picker, { ...props, kind: "leagues" }))
   const club = renderToStaticMarkup(createElement(Picker, { ...props, name: "currentClub", kind: "clubs" }))
-  assert.match(league, /<button[^>]*role="combobox"[^>]*>Todas as ligas/)
+  assert.match(league, /<button[^>]*role="combobox"[^>]*><span class="competitionName">Todas as ligas<\/span>/)
   assert.doesNotMatch(league, /<input role="combobox"/)
   assert.match(club, /<input role="combobox"[^>]*aria-autocomplete="list"/)
   assert.match(league, /<button[^>]*disabled=""[^>]*role="combobox"/)

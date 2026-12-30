@@ -1,3 +1,4 @@
+import CompetitionIdentity from './CompetitionIdentity'
 import { confirmedEconomicFreeAgent } from "../../lib/publicEconomicOverlay"
 import { gameTeamAssignment } from "../../lib/eaGameTeamAssignments"
 import type { Locale } from "../../lib/i18n"
@@ -7,7 +8,6 @@ import { entityHref } from "../../lib/connectedNavigation"
 import type { BoundClub } from "../../lib/jointTransferContexts"
 import type { Player } from "../../types/player"
 import ClubBadge from "./ClubBadge"
-import LeagueLogo from "./LeagueLogo"
 import { nativeClubAbsence1199 } from '../../lib/nativeClubAbsence1199'
 import { nativeShirtNumber, profileBirthDate } from '../../lib/nativeFc27Profile'
 import { nativeNationalTeams1199, nativeNationalShirt1199 } from '../../lib/nativeNationalShirts1199'
@@ -36,7 +36,7 @@ export default function PlayerGameTeams({ locale, player }: { locale: Locale; pl
   const clubIdentity = <>{club && <ClubBadge locale={locale} name={clubName} src={recoveredCrest?.src ?? (sameClub ? player.club?.imageUrl : undefined)} asset={sameClub ? player.club?.asset : undefined} />}<strong>{clubName}</strong></>
 
   const editorialLogo = editorialLeaguePreview(league?.id ?? (sameClub ? player.leagueId : undefined), Boolean(player.leagueAsset))
-  const leagueIdentity = leagueName ? <><LeagueLogo locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined} size="small" />{leagueName}</> : "—"
+  const leagueIdentity = leagueName ? <CompetitionIdentity locale={locale} name={leagueName} logoUrl={editorialLogo} asset={sameClub ? player.leagueAsset : undefined}/> : "—"
   const baselineTeams = nativeNationalTeams1199(player.nativeGameProfile, game)
   const nativeTeams = player.nativeGameProfile?.gameNationalTeams
   const teams = nativeTeams ?? game?.nationalTeams ?? baselineTeams

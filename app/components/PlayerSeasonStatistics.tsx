@@ -1,4 +1,5 @@
 "use client"
+import {CompetitionName} from './CompetitionIdentity'
 import React, { useState } from "react"
 import type { Locale } from "../../lib/i18n"
 import { REAL_STAT_METRICS, realStatisticScopes, realStatisticChoices } from "../../lib/realStatisticComparison"
@@ -24,9 +25,9 @@ export default function PlayerSeasonStatistics({locale,rows}:{locale:Locale;rows
     <div className="realSectionHeading"><h2 id="statistics-title">{pt?'Estatísticas por temporada':'Season statistics'}</h2>
     {seasons.length>0&&<label>{pt?'Temporada':'Season'} <select value={season} onChange={e=>setSelected(e.target.value)}>{seasons.map(y=><option key={y.key} value={y.key} data-source-season={y.sourceYear}>{y.label}</option>)}</select></label>}</div>
     <div className="realTableScroll" role="region" aria-label={pt?'Estatísticas principais':'Main statistics'} tabIndex={0}><table className="realDataTable realSeasonTable"><thead><tr><th scope="col">{pt?'Competição':'Competition'}</th>{main.map(k=><th scope="col" className={k==='tackles'?'realTackles':undefined} key={k}>{labels[k]}</th>)}</tr></thead><tbody>
-    {groups.map((g,i)=><tr key={i}><th scope="row">{g.name}<small>{[...new Set(g.rows.map(r=>r.teamName))].join(' · ')} · {realSeasonLabel(g.rows[0].season,g.rows[0].apiLeagueId)}</small></th>{main.map(k=><td className={k==='tackles'?'realTackles':undefined} key={k}>{value(g.aggregate,k)}</td>)}</tr>)}
+    {groups.map((g,i)=><tr key={i}><th scope="row"><CompetitionName>{g.name}</CompetitionName><small>{[...new Set(g.rows.map(r=>r.teamName))].join(' · ')} · {realSeasonLabel(g.rows[0].season,g.rows[0].apiLeagueId)}</small></th>{main.map(k=><td className={k==='tackles'?'realTackles':undefined} key={k}>{value(g.aggregate,k)}</td>)}</tr>)}
     {!groups.length&&<tr><td colSpan={main.length+1}>{pt?'Estatísticas indisponíveis.':'Statistics unavailable.'}</td></tr>}
     </tbody></table></div>
-    {visible.length>0&&<details className="realStatisticDetails"><summary>{pt?'Outros indicadores':'Other indicators'}</summary><div className="realTableScroll" role="region" aria-label={pt?'Detalhes por competição':'Competition details'} tabIndex={0}><table className="realDataTable"><thead><tr><th scope="col">{pt?'Competição / equipe':'Competition / team'}</th>{[...main,...extra].map(k=><th scope="col" key={k}>{label(k)}</th>)}</tr></thead><tbody>{groups.flatMap(g=>g.rows).map(r=><tr key={r.id}><th scope="row">{r.competitionName}<small>{r.teamName} · {realSeasonLabel(r.season,r.apiLeagueId)}</small></th>{[...main,...extra].map(k=><td key={k}>{value(r,k)}</td>)}</tr>)}</tbody></table></div></details>}
+    {visible.length>0&&<details className="realStatisticDetails"><summary>{pt?'Outros indicadores':'Other indicators'}</summary><div className="realTableScroll" role="region" aria-label={pt?'Detalhes por competição':'Competition details'} tabIndex={0}><table className="realDataTable"><thead><tr><th scope="col">{pt?'Competição / equipe':'Competition / team'}</th>{[...main,...extra].map(k=><th scope="col" key={k}>{label(k)}</th>)}</tr></thead><tbody>{groups.flatMap(g=>g.rows).map(r=><tr key={r.id}><th scope="row"><CompetitionName>{r.competitionName}</CompetitionName><small>{r.teamName} · {realSeasonLabel(r.season,r.apiLeagueId)}</small></th>{[...main,...extra].map(k=><td key={k}>{value(r,k)}</td>)}</tr>)}</tbody></table></div></details>}
   </section>
 }

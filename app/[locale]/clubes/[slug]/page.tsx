@@ -1,3 +1,4 @@
+import CompetitionIdentity from '../../../components/CompetitionIdentity'
 import {clubRealUnavailableText,clubRealApplicability} from '../../../../lib/clubRealAvailability'
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
@@ -12,7 +13,6 @@ import { directoryHref } from "../../../../lib/directoryCatalogParams"
 import { ClubRatingPanel, ClubPitch, SquadSort } from "../../../components/ClubExperience"
 import type { CatalogSearchParams } from "../../../../lib/playerCatalogParams"
 import { DirectoryBadge, DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
-import LeagueLogo from "../../../components/LeagueLogo"
 import CountryFlag from "../../../components/CountryFlag"
 import {getClubCountry, getClubProfileFacts} from "../../../../services/clubCountryRead.server"
 import { ClubLeagueLabel } from "../../../components/ClubLeagueLabel"
@@ -68,14 +68,14 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const displayedLeague = competition?.league ?? club.league
   const tabHref=(value:string)=>`${path}?tab=${value}${contextSuffix}`
   const countryNode=country.country ? <CountryFlag locale={locale} country={country.country}/> : <span>{locale==='pt'?'País não informado':'Country not informed'}</span>
-  const leagueNode=<ClubLeagueLabel href={competition?.hasCatalogLeague===false?null:localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? '?membershipContext='+context : ''}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small"/><span>{displayedLeague.name}</span></ClubLeagueLabel>
+  const leagueNode=<ClubLeagueLabel href={competition?.hasCatalogLeague===false?null:localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? '?membershipContext='+context : ''}`)}><CompetitionIdentity locale={locale} name={displayedLeague.name} asset={displayedLeague.asset}/></ClubLeagueLabel>
   return <main className={`playersPage directoryPage clubProfilePage ${styles.profile} ${overviewStyles.page}`}>
     <DirectoryNav locale={locale} />
     <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={directoryHref(localizedHref(locale, "/clubes"), { membershipContext: context })} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
-        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (noRealCompetition ? (locale === "pt" ? "Sem competição Real aplicável" : "No applicable real-world competition") : (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available")) : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><LeagueLogo locale={locale} name={displayedLeague.name} asset={displayedLeague.asset} size="small" /><span>{displayedLeague.name}</span></ClubLeagueLabel>}</p>
+        <p>{(tab === "standings" || tab === "fixtures") && !competition ? (noRealCompetition ? (locale === "pt" ? "Sem competição Real aplicável" : "No applicable real-world competition") : (locale === "pt" ? "Liga Real ainda não disponível" : "Real league not yet available")) : <ClubLeagueLabel href={competition?.hasCatalogLeague === false ? null : localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? "?membershipContext=" + context : ""}`)}><CompetitionIdentity locale={locale} name={displayedLeague.name} asset={displayedLeague.asset}/></ClubLeagueLabel>}</p>
         <div className="clubIdentityMeta">{countryNode}{facts.founded && <span>{locale==='pt'?'Fundado em':'Founded'} {facts.founded}</span>}<span>{club._count.players} {t(locale, "jogadores cadastrados")}</span></div>
 
       </div>
