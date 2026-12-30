@@ -42,9 +42,9 @@
  body { background:var(--ds-background) !important; color:var(--ds-text); }
  body :where(h1,h2) { color:var(--ds-heading) !important; }
  body :where(h3,h4) { color:var(--ds-subtitle); }
- body :where(.siteContent) h1 { font-size:clamp(28px,2.3vw,34px); }
- body :where(.siteContent) h2 { font-size:clamp(22px,1.8vw,26px); }
- body :where(.siteContent) h3 { font-size:clamp(17px,1.4vw,20px); }
+ body :where(.siteContent) h1 { font-size:clamp(28px,2.3vw,34px) !important; }
+ body :where(.siteContent) h2 { font-size:clamp(22px,1.8vw,26px) !important; }
+ body :where(.siteContent) h3 { font-size:clamp(17px,1.4vw,20px) !important; }
  body :where(.playerCard,.directoryCard,.directoryLeagueCard,.profileSection,.playerDiscoveryCard,
   .playersPagination,.measurementChoice,.scoutPanel,.clubOverviewPanel) {
   background-color:var(--ds-card) !important; border-color:var(--ds-border) !important;
