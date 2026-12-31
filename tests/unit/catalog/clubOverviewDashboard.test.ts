@@ -43,7 +43,7 @@ test('only the primary league receives a standings zone accent',()=>{
 })
 test('officially reviewed Villarreal semifinals remain distinct from titles and expose only public facts',()=>{
   const campaigns=clubCampaignMilestones('483')
-  assert.deepEqual(campaigns.map(item=>item.edition),['2021/22','2005/06'])
+  assert.deepEqual(campaigns.map(item=>item.edition),['2021/22','2015/16','2010/11','2007/08','2005/06','2003/04'])
   assert.deepEqual(clubCampaignMilestones('unknown'),[])
   assert.equal(hasClubCampaignHighlights('483'),true)
   assert.equal(hasClubCampaignHighlights('unknown'),false)
@@ -56,6 +56,22 @@ test('officially reviewed Villarreal semifinals remain distinct from titles and 
   assert.match(compact,/Semi-finalist/)
   assert.match(compact,/2021\/22/)
   assert.doesNotMatch(compact,/2005\/06/)
+})
+test('reviewed Bournemouth campaigns include league placements without counting titles',()=>{
+  const campaigns=clubCampaignMilestones('1943')
+  assert.equal(hasClubCampaignHighlights('1943'),true)
+  assert.deepEqual(campaigns.map(item=>item.edition),['2025/26','2021/22','2016/17'])
+  assert.doesNotMatch(JSON.stringify(campaigns),/premierleague\.com|afcb\.co\.uk|1943/)
+  const pt=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'AFC Bournemouth',facts:{founded:null,stadium:null},records:[],campaigns,showCampaignHighlights:true}))
+  assert.match(pt,/6º lugar.*Premier League.*2025\/26/)
+  assert.match(pt,/Vice-campeão.*Championship.*2021\/22/)
+  assert.match(pt,/9º lugar.*Premier League.*2016\/17/)
+  const en=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'AFC Bournemouth',facts:{founded:null,stadium:null},records:[],campaigns,showCampaignHighlights:true}))
+  assert.match(en,/6th place.*Premier League.*2025\/26/)
+  assert.match(en,/Runner-up.*Championship.*2021\/22/)
+  const runner={achievementKey:'verified-championship',result:'RUNNER_UP',competitionName:'EFL Championship',season:2021,edition:'2021/22'} as TrophyRecord
+  const deduplicated=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'AFC Bournemouth',facts:{founded:null,stadium:null},records:[runner],campaigns,showCampaignHighlights:true}))
+  assert.equal((deduplicated.match(/2021\/22/g)??[]).length,1)
 })
 test('economics deduplicates identities, separates currencies and discloses incomplete coverage',()=>{
   const p=(id:string,value:number|null,currency='EUR',age:number|null=20)=>({id,marketValue:value,card:{age,marketCurrency:currency}} as PitchPlayer)
