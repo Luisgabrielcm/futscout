@@ -150,11 +150,12 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
     if (name.endsWith('/comparisonFlow')) return comparisonFlow
-    if (name === './ComparisonFlow.module.css') return Object.fromEntries(
-      'picker slots slot filled identity compactIdentity photo smallPhoto club slotActions selectionActions search searchHeading results result resultPhoto pagination tray trayHeading trayPlayers trayActions guidance'.split(' ').map(key => [key, key]))
+    if (name.endsWith('/ComparisonFlow.module.css')) return Object.fromEntries(
+      'page header contextTabs picker searchFields slots slot identity identityTitle compactIdentity photo smallPhoto club league emptyIdentity searchField inputRow searchPanel results result resultCopy resultPhoto pagination metricTable details tray trayHeading trayPlayers trayActions guidance'.split(' ').map(key => [key, key]))
     if (name === './useComparisonIdentities') return loadCatalogModule('app/components/useComparisonIdentities.ts', { react: React })
-    if (['ComparisonPicker', 'ComparisonPlayerIdentity', 'ComparisonResultsBoundary'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {
-      react: React, 'next/navigation': { useRouter: () => ({ push: () => {} }) },
+    if (['ComparisonPicker', 'ComparisonSearchField', 'ComparisonPlayerSummary', 'ComparisonSelection', 'ComparisonPlayerIdentity', 'ComparisonResultsBoundary'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {
+      react: React, 'next/navigation': { useRouter: () => ({ push: () => {}, replace: () => {} }), useSearchParams: () => new URLSearchParams() },
+      './useScoutWorkspace': { scoutWorkspace: { snapshot: () => '' } },
     })
     if (name.endsWith('/ComparisonTray')) return loadCatalogModule('app/components/ComparisonTray.tsx', {
       react: React, 'next/navigation': { usePathname: () => '/pt', useSearchParams: () => new URLSearchParams() },

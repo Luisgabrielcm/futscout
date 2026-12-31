@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { compareHref } from '../../lib/comparisonNavigation'
-import { comparisonContext } from '../../lib/comparisonFlow'
+import { comparisonContext, comparisonSingleSlot } from '../../lib/comparisonFlow'
+import { resumeWorkspaceArea } from '../../lib/scoutWorkspace'
 import { playerCatalogContext } from '../../lib/connectedNavigation'
 import type { Locale } from '../../lib/i18n'
 import { usePlayerSelections, comparisonActions } from './usePlayerSelections'
@@ -22,7 +23,8 @@ export default function ComparisonTray({ locale }: { locale: Locale }) {
   const identities = useComparisonIdentities(hidden || !ready ? [] : slugs, locale, context)
   if (!ready || !slugs.length || hidden) return null
   const pt = locale === 'pt', full = slugs.length === 2
-  const href = compareHref(locale, slugs, { context, catalog: playerCatalogContext(params.get('catalog') ?? params.toString()) })
+  const saved = new URLSearchParams(resumeWorkspaceArea({ ...workspace, context }, '/comparar').split('?')[1])
+  const href = compareHref(locale, slugs, { context, selectionSlot: comparisonSingleSlot(saved, slugs), catalog: playerCatalogContext(params.get('catalog') ?? params.toString()) })
   return <aside className={styles.tray} aria-label={pt ? 'Comparação de jogadores' : 'Player comparison'}>
     <div className={styles.trayHeading}><strong>{pt ? 'Comparar' : 'Compare'} ({slugs.length}/2)</strong>
       {minimized && full && <Link href={href + '#comparison-results'} prefetch={false} className={buttonClass('primary', 'compact')}

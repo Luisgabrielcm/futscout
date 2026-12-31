@@ -9,7 +9,7 @@ export const comparisonFixturePlayers = [
   { slug: 'keeper-one', name: 'Keeper One', position: 'GOL', nationality: 'Germany' },
   { slug: 'keeper-two', name: 'Keeper Two', position: 'GOL', nationality: 'Spain' },
   { slug: 'defender', name: 'Defender Fixture', position: 'ZAG', nationality: 'Brazil' },
-  ...Array.from({ length: 19 }, (_, index) => ({ slug: 'result-' + index, name: 'Result Fixture ' + index, position: 'MC', nationality: 'France' })),
+  ...Array.from({ length: 19 }, (_, index) => ({ slug: 'result-' + index, name: 'Result Fixture ' + index + (index < 2 ? ' Maximiliano Antonio de Albuquerque e Vasconcelos Junior' : ''), position: 'MC', nationality: 'France' })),
 ].map((row, index) => ({ ...row, id: row.slug, age: 25, image: '/fixture.svg', club: 'Game Club', clubSlug: 'game-club',
   clubImageUrl: '/fixture.svg', league: 'Fixture League', leagueSlug: 'fixture-league', baseOverall: 80 + index % 10,
   potential: 90, dynamicOverall: null, marketValue: 1000000, form: null, valueTrend: null,
@@ -42,7 +42,8 @@ export async function buildComparisonFixture(toolingModule) {
     } }], stdin: { resolveDir: root, loader: 'tsx', contents: `
       import React from'react';import{createRoot}from'react-dom/client';import{usePathname,useSearchParams}from'next/navigation';import Link from'next/link';
       import SiteNav from'./app/components/SiteNav';import Tray from'./app/components/ComparisonTray';import Picker from'./app/components/ComparisonPicker';
-      import Selection from'./app/components/ComparisonSelection';import Comparison from'./app/components/PlayerComparison';import Card from'./app/components/PlayerCard';
+      import Summary from'./app/components/ComparisonPlayerSummary';import Comparison from'./app/components/PlayerComparison';import Card from'./app/components/PlayerCard';
+      import comparisonLayout from'./app/components/ComparisonFlow.module.css';import{buttonClass}from'./app/components/UiButton';
       import ResultsBoundary from'./app/components/ComparisonResultsBoundary';
       import PlayersSearch from'./app/components/PlayersSearch';import PageNavigationScope from'./app/components/PageNavigation';
       import{normalizeSearch}from'./lib/searchNormalization';import{parsePlayersParam}from'./lib/playerSelections';import{parsePlayerCatalogParams}from'./lib/playerCatalogParams';
@@ -55,12 +56,13 @@ export async function buildComparisonFixture(toolingModule) {
         const comparing=path.endsWith('/comparar'),applied=parsePlayerCatalogParams(Object.fromEntries(params));
         const rows=players.filter(player=>!applied.search||normalizeSearch(player.name).includes(normalizeSearch(applied.search)));
         return <div className="siteShell"><SiteNav locale={locale}/><div className="siteContent"><Tray locale={locale}/><PageNavigationScope locale={locale}>
-          <main className="playersPage"><p>OFFLINE TEST FIXTURE · synthetic values</p>
+          <main className={comparing?'playersPage directoryPage comparisonPage '+comparisonLayout.page:'playersPage'}><p>OFFLINE TEST FIXTURE · synthetic values</p>
           <nav aria-label="Fixture navigation">{['jogadores','clubes','ligas','favoritos','historico'].map(area=><Link key={area} href={'/'+locale+'/'+area+'?membershipContext='+context}>{area}</Link>)}</nav>
-          {comparing?<><h1>{locale==='pt'?'Comparar jogadores':'Compare players'}</h1>
-            <Selection locale={locale} players={selected.map(player=>player.slug)} explicit={params.has('players')} context={context} catalog={params.get('catalog')??''}/>
-            <nav aria-label="Comparison context">{['GAME','REAL'].map(mode=><Link key={mode} href={compareHref(locale,selected.map(player=>player.slug),{context:mode})}>{mode==='GAME'?'EA FC 27':locale==='pt'?'Vida real':'Real life'}</Link>)}</nav>
-            <Picker locale={locale} context={context} initial={selected.map(player=>comparisonIdentity(player,context))} navigation={{catalog:params.get('catalog')??''}} initialQuery={params.get('q')??''}/>
+          {comparing?<><header className={comparisonLayout.header}><h1>{locale==='pt'?'Comparar jogadores':'Compare players'}</h1>
+            <nav className={'comparisonTabs '+comparisonLayout.contextTabs} aria-label="Comparison context">{['GAME','REAL'].map(mode=><Link className={buttonClass(mode===context?'primary':'ghost','compact')} aria-current={mode===context?'page':undefined} key={mode} href={compareHref(locale,selected.map(player=>player.slug),{context:mode,selectionSlot:params.get('selectionSlot')==='1'?1:0,catalog:params.get('catalog')??'',statSeason:params.get('statSeason')??undefined,statA:params.get('statA')??undefined,statB:params.get('statB')??undefined,statMode:params.get('statMode')??undefined})}>{mode==='GAME'?'EA FC 27':locale==='pt'?'Vida real':'Real life'}</Link>)}</nav></header>
+            <Picker locale={locale} context={context} initial={selected.map(player=>comparisonIdentity(player,context))} navigation={{catalog:params.get('catalog')??''}} initialQuery={params.get('q')??''}
+              explicit={params.has('players')} initialSingleSlot={params.get('selectionSlot')==='1'?1:0}
+              summaries={selected.map(player=><Summary key={player.slug} player={player} locale={locale} context={context}/>)}/>
             <ResultsBoundary locale={locale} players={selected.map(player=>player.slug)}>{selected.length===2&&<section id="comparison-results"><Comparison locale={locale} context={context} players={selected}/></section>}</ResultsBoundary>
           </>:<><h1>Catalogue fixture</h1><PlayersSearch locale={locale} applied={{...applied,membershipContext:context}} playerCount={rows.length} total={rows.length}/>
             <div className="playersGrid">{rows.map(player=><Card key={player.slug} {...player} locale={locale} catalogContext={'membershipContext='+context}/>)}</div></>}

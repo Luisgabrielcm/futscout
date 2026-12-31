@@ -13,8 +13,8 @@ const stores = {
 }
 
 export const comparisonActions = {
-  select(slug: string, replace?: string) {
-    const result = selectComparisonPlayer(parseStoredPlayers(stores.comparison.getSnapshot(), 2), slug, replace)
+  select(slug: string, replace?: string, insertAt?: 0 | 1) {
+    const result = selectComparisonPlayer(parseStoredPlayers(stores.comparison.getSnapshot(), 2), slug, replace, insertAt)
     return { ...result, persisted: result.status === 'added' || result.status === 'replaced'
       ? stores.comparison.replace(result.slugs) : false }
   },

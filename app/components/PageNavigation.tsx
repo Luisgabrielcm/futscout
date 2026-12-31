@@ -83,11 +83,11 @@ function Navigation({ locale }: { locale: 'pt' | 'en' }) {
         {pt ? 'Início' : 'Home'}
       </Link>
     </nav>
-    <nav className={styles.breadcrumbs} aria-label={pt ? 'Caminho de navegação' : 'Breadcrumb'}><ol>
+    {pathname !== `/${locale}/comparar` && <nav className={styles.breadcrumbs} aria-label={pt ? 'Caminho de navegação' : 'Breadcrumb'}><ol>
       {items.filter(x => x.label).map((item,index,array) => <li key={index}>
         {index > 0 && <span aria-hidden="true">›</span>}
         {index < array.length-1 && item.href && internalHref(item.href,'https://futscout.invalid') ? <Link href={item.href} prefetch={false}>{item.label}</Link> : <span aria-current={index === array.length-1 ? 'page' : undefined}>{item.label}</span>}
       </li>)}
-    </ol></nav>
+    </ol></nav>}
   </header>
 }

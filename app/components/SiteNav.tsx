@@ -7,7 +7,7 @@ import { scoutWorkspace, useScoutWorkspace } from "./useScoutWorkspace"
 import { parseWorkspace, resumeWorkspaceArea, workspaceRoute, type WorkspaceArea } from "../../lib/scoutWorkspace"
 import { playerCatalogContext } from "../../lib/connectedNavigation"
 import { usePlayerSelections } from "./usePlayerSelections"
-import { comparisonContext } from '../../lib/comparisonFlow'
+import { comparisonContext, comparisonSingleSlot } from '../../lib/comparisonFlow'
 import { parseRecentPlayers, RECENT_PLAYERS_KEY } from "../../lib/recentPlayers"
 import { t, localizedHref, localeTags, type LocaleProps } from "../../lib/i18n"
 import { switchLanguageHref, type Locale } from "../../lib/i18n/config"
@@ -51,7 +51,12 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
     const route = currentRoute?.area === "/comparar" ? currentRoute.href : resumeWorkspaceArea(scopedWorkspace,path)
     const url = new URL(route,"https://futscout.invalid")
     url.searchParams.set("context",context)
-    if (comparison.ready && (comparison.slugs.length || url.searchParams.has("players"))) url.searchParams.set("players",comparison.slugs.join(","))
+    if (comparison.ready && (comparison.slugs.length || url.searchParams.has("players"))) {
+      const side = comparisonSingleSlot(url.searchParams, comparison.slugs)
+      url.searchParams.set("players",comparison.slugs.join(","))
+      if (side === 1) url.searchParams.set('selectionSlot', '1')
+      else url.searchParams.delete('selectionSlot')
+    }
     const currentCatalog = currentRoute?.area === "/jogadores" && currentRoute.root
       ? playerCatalogContext(query) : playerCatalogContext(new URLSearchParams(query).get("catalog"))
     if (currentCatalog) url.searchParams.set("catalog",currentCatalog)

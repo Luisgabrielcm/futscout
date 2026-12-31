@@ -27,7 +27,7 @@ export function comparisonIdentity(player: Player | SelectedPlayer, context: Com
 }
 
 /** Replacement requires the exact identity the user explicitly chose to change. */
-export function selectComparisonPlayer(current: readonly string[], slug: string, replace?: string) {
+export function selectComparisonPlayer(current: readonly string[], slug: string, replace?: string, insertAt?: 0 | 1) {
   const slugs = normalizePlayerSlugs(current, 2)
   if (!isPlayerSlug(slug)) return { slugs, status: 'invalid' as const }
   if (slugs.includes(slug)) return { slugs, status: 'duplicate' as const }
@@ -38,7 +38,14 @@ export function selectComparisonPlayer(current: readonly string[], slug: string,
     return { slugs: next, status: 'replaced' as const }
   }
   if (slugs.length === 2) return { slugs, status: 'full' as const }
-  return { slugs: [...slugs, slug], status: 'added' as const }
+  return { slugs: insertAt === 0 ? [slug, ...slugs] : [...slugs, slug], status: 'added' as const }
+}
+
+/** A saved side applies only to that same lone identity, never a later pair. */
+export function comparisonSingleSlot(params: URLSearchParams, selected: readonly string[]): 0 | 1 {
+  const before = normalizePlayerSlugs((params.get('players') ?? '').split(','), 2)
+  const current = normalizePlayerSlugs(selected, 2)
+  return params.get('selectionSlot') === '1' && before.length === 1 && current.length === 1 && before[0] === current[0] ? 1 : 0
 }
 
 export function comparisonContext(path: string, params: URLSearchParams, fallback: ComparisonContext): ComparisonContext {

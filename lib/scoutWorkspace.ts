@@ -84,6 +84,7 @@ export function workspaceRoute(input: string) {
     for(const key of ["statA","statB"] as const){const value=incoming.get(key);if(value&&/^[a-zA-Z0-9:._-]{1,320}$/.test(value))filters.set(key,value)}
     const players = parsePlayersParam(incoming.get("players"))
     if (incoming.has("players")) filters.set("players", players.join(","))
+    if (players.length === 1 && incoming.get('selectionSlot') === '1') filters.set('selectionSlot', '1')
     if (incoming.get("slot") === "1") filters.set("slot", "1")
     const alternatives = incoming.get("alternatives")
     if (["cheaper", "younger", "potential", "free"].some(mode => mode === alternatives)) filters.set("alternatives", alternatives!)
