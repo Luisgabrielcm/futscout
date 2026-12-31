@@ -1,4 +1,5 @@
 "use client"
+import {ACCOUNT_COMPLETED_EVENT,accountsBrowserEnabled} from '../../lib/accounts/browserBridge'
 
 import Link from "next/link"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
@@ -32,6 +33,12 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
   const cancelDelete = useRef<HTMLButtonElement>(null)
   const selector = useRef<HTMLSelectElement>(null)
   const returnFocus = useRef<HTMLButtonElement | null>(null)
+  useEffect(()=>{
+    if(!accountsBrowserEnabled())return
+    const completed=(event:Event)=>{if((event as CustomEvent).detail?.operation==='workspace.saveList'){setPanel(null);setMenuOpen(false);newButton.current?.focus()}}
+    window.addEventListener(ACCOUNT_COMPLETED_EVENT,completed)
+    return()=>window.removeEventListener(ACCOUNT_COMPLETED_EVENT,completed)
+  },[])
   useEffect(() => {
     if (all.ready && !missingList && !inSync) router.replace(target, { scroll: false })
   }, [all.ready, missingList, inSync, target, router])
@@ -83,7 +90,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
       return
     }
     const id = crypto.randomUUID()
-    scoutWorkspace.saveList(id,name)
+    if(scoutWorkspace.saveList(id,name)===false)return
     router.push(favoritesUrl(locale,[],id,catalog))
     close()
   }
@@ -96,7 +103,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
       field.current?.reportValidity()
       return
     }
-    scoutWorkspace.saveList(active.id,name)
+    if(scoutWorkspace.saveList(active.id,name)===false)return
     close()
   }
 
@@ -148,7 +155,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <div className={styles.formActions}>
           <button type="button" className="uiButton uiButtonSecondary" ref={cancelDelete} onClick={close}>{t(locale,"favoritesCancel")}</button>
           <button type="button" className="uiButton uiButtonDanger" onClick={() => {
-            scoutWorkspace.removeList(active.id); setPanel(null); setMenuOpen(false)
+            if(scoutWorkspace.removeList(active.id)===false)return; setPanel(null); setMenuOpen(false)
             selector.current?.focus(); router.replace(favoritesUrl(locale,all.slugs,undefined,catalog),{scroll:false})
           }}>{t(locale,"favoritesDeleteList")}</button>
         </div>

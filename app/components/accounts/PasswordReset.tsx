@@ -1,0 +1,6 @@
+'use client'
+import {useState} from 'react'
+import {accountFetch} from './AccountBoundary'
+import UiButton from '../UiButton'
+import styles from './accounts.module.css'
+export default function PasswordReset({locale}:{locale:'pt'|'en'}){const en=locale==='en',[busy,setBusy]=useState(false),[message,setMessage]=useState('');return <main className={styles.page}><h1>{en?'Reset password':'Redefinir senha'}</h1><p role="status">{message}</p><form className={styles.form} onSubmit={async event=>{event.preventDefault();const form=event.currentTarget,newPassword=String(new FormData(form).get('password'));setBusy(true);try{await accountFetch('POST','/api/account/reset-password',{newPassword});form.reset();setMessage(en?'Password changed. Sign in again.':'Senha alterada. Entre novamente.')}catch{setMessage(en?'This recovery link is invalid or expired. Request a new one.':'Este link é inválido ou venceu. Solicite outro.')}finally{setBusy(false)}}}><label>{en?'New password':'Nova senha'}<input type="password" name="password" minLength={12} maxLength={128} autoComplete="new-password" required/></label><UiButton type="submit" loading={busy}>{en?'Save password':'Salvar senha'}</UiButton></form></main>}

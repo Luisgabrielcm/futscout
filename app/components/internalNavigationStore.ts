@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useSyncExternalStore } from 'react'
+import { accountScopedStorage } from '../../lib/accounts/browserBridge'
 import { NAVIGATION_KEY, NAVIGATION_MARK, NAVIGATION_VIEWS, NAVIGATION_DISCLOSURES, currentNavigation, freshNavigation,
   internalHref, navigationBackTarget, navigationMark, parseNavigationLedger, pushNavigation,
   type NavigationDisclosureKey, type NavigationLedger } from '../../lib/internalNavigation'
@@ -12,7 +13,15 @@ let restoring = false
 let restoreStop: (() => void) | undefined
 const subscribers = new Set<() => void>()
 const href = () => location.pathname + location.search + location.hash
-const notify = () => { revision++; for (const listener of subscribers) listener() }
+let notificationQueued=false
+const notify = () => {
+  revision++
+  // Next may call pushState from an insertion effect. Keep the ledger synchronous,
+  // but notify React subscribers after that commit stack has finished.
+  if(notificationQueued)return
+  notificationQueued=true
+  queueMicrotask(()=>{notificationQueued=false;for(const listener of subscribers)listener()})
+}
 const subscribe = (listener: () => void) => { subscribers.add(listener); return () => { subscribers.delete(listener) } }
 const snapshot = () => revision
 const serverSnapshot = () => 0
@@ -22,7 +31,7 @@ function checkpoint() {
   if (!ledger || restoring) return
   const entry = currentNavigation(ledger)
   entry.x = Math.max(0,window.scrollX); entry.y = Math.max(0,window.scrollY)
-  for (const key of NAVIGATION_VIEWS) if (!(key in entry.views)) try { entry.views[key] = localStorage.getItem(key) ?? '' } catch { /* Preferences are never cleared. */ }
+  for (const key of NAVIGATION_VIEWS) if (!(key in entry.views)) try { entry.views[key] = accountScopedStorage()?.getItem(key) ?? '' } catch { /* Preferences are never cleared. */ }
 }
 function markState(state: unknown, value: NavigationLedger) {
   // Native callers using primitive/array states retain their exact semantics.

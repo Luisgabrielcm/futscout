@@ -17,7 +17,7 @@ export default function SavedSearches({ locale, query }: { locale: Locale; query
     const form = event.currentTarget
     const name = new FormData(form).get("name")
     if (typeof name !== "string" || !name.trim()) return
-    scoutWorkspace.saveSearch(saved?.id ?? crypto.randomUUID(),name,canonical)
+    if(scoutWorkspace.saveSearch(saved?.id ?? crypto.randomUUID(),name,canonical)===false)return
     form.reset()
   }
 

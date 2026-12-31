@@ -10,6 +10,8 @@ import GrowthMeasurement from "../components/GrowthMeasurement"
 import CatalogRevisionObserver from '../components/CatalogRevisionObserver'
 import PageNavigationScope from '../components/PageNavigation'
 import ComparisonTray from '../components/ComparisonTray'
+import AccountBoundary from '../components/accounts/AccountBoundary'
+import AudienceMeasurement from '../components/accounts/AudienceMeasurement'
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
@@ -27,16 +29,17 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   return <html lang={localeTags[locale]} className="h-full antialiased">
     <body className="min-h-full flex flex-col">
       <a href="#main-content" className="skipLink">{t(locale, "Pular para o conteúdo")}</a>
-      <div className="siteShell">
+      <AccountBoundary locale={locale} enabled={globalThis.process?.env.NEXT_PUBLIC_ACCOUNTS_ENABLED==='1'}><div className="siteShell">
         <SiteNav locale={locale} nationalTeamsEnabled={globalThis.process?.env.FUTSCOUT_NATIONAL_TEAMS_PUBLIC === "1"} />
         <div className="siteContent" id="main-content" tabIndex={-1}>
           <Suspense fallback={null}><ComparisonTray locale={locale} /></Suspense>
           <PageNavigationScope locale={locale}>{children}</PageNavigationScope>
-        </div>
+        </div></AccountBoundary>
       </div>
       <Suspense fallback={null}><CatalogRevisionObserver /></Suspense>
       <Suspense fallback={null}>
-        <GrowthMeasurement locale={locale} measurementId={globalThis.process?.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+        <AudienceMeasurement locale={locale} enabled={globalThis.process?.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED==='1'}/>
+        <GrowthMeasurement locale={locale} measurementId={globalThis.process?.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED==='1'?undefined:globalThis.process?.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
       </Suspense>
     </body>
   </html>

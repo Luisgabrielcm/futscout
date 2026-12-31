@@ -20,7 +20,8 @@
     "ea:gk:audit": "tsx sync/runEAGoalkeeperAttributesAudit.ts --dry-run",
     "ea:gk:sync:dry-run": "tsx sync/runEAGoalkeeperAttributesSync.ts --dry-run",
     "ea:gk:sync:write": "tsx sync/runEAGoalkeeperAttributesSync.ts --write",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate && prisma generate --config prisma.accounts.config.ts",
+    "accounts:generate": "prisma generate --config prisma.accounts.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
@@ -28,7 +29,10 @@
     "next": "16.3.4",
     "pg": "^8.23.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "better-auth": "1.7.32",
+    "@better-auth/prisma-adapter": "1.7.32",
+    "nodemailer": "11.4.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -41,6 +45,9 @@
     "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@types/nodemailer": "8.0.2",
+    "smtp-server": "3.23.5",
+    "@types/smtp-server": "3.5.13"
   }
 }

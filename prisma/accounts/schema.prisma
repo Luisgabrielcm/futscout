@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../app/generated/accounts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  twoFactorEnabled Boolean @default(false)
+  role String @default("USER")
+  plan String @default("FREE")
+  locale String @default("pt")
+  termsVersion String?
+  termsAcceptedAt DateTime? @db.Timestamptz(3)
+  sessions Session[]
+  accounts Account[]
+  twoFactors TwoFactor[]
+  workspace PersonalWorkspace?
+  operations PersonalOperation[]
+  audit AccountAudit[]
+  mfaEvidence AdminMfaEvidence[]
+  @@index([createdAt])
+}
+
+model Session {
+  id String @id
+  token String @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  mfaEvidence AdminMfaEvidence?
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope String?
+  password String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([identifier])
+  @@index([expiresAt])
+}
+
+model TwoFactor {
+  id String @id
+  secret String
+  backupCodes String
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  verified Boolean @default(true)
+  failedVerificationCount Int @default(0)
+  lockedUntil DateTime? @db.Timestamptz(3)
+  @@index([secret])
+  @@index([userId])
+}
+
+model RateLimit {
+  id String @id
+  key String @unique
+  count Int
+  lastRequest BigInt
+}
+
+// Bounded personal-reference document, separate from all sporting tables.
+// All writes lock this owner's row and compare its revision.
+model PersonalWorkspace {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  revision Int @default(0)
+  document Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model PersonalOperation {
+  userId String
+  id String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  requestHash String
+  revision Int
+  kind String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@id([userId,id])
+  @@index([createdAt])
+}
+
+model AdminMfaEvidence {
+  sessionId String @id
+  session Session @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  verifiedAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([userId])
+}
+
+model AccountAudit {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
+  action String
+  at DateTime @default(now()) @db.Timestamptz(3)
+  // No emails, token values, query parameters, private content or IP addresses.
+  @@index([userId,at])
+  @@index([at])
+}
+
+model AudienceVisitor {
+  id String @id
+  firstSeen DateTime @db.Timestamptz(3)
+  lastSeen DateTime @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  sessions AudienceSession[]
+  @@index([expiresAt])
+}
+
+model AudienceSession {
+  id String @id
+  visitorId String
+  visitor AudienceVisitor @relation(fields:[visitorId],references:[id],onDelete:Cascade)
+  startedAt DateTime @db.Timestamptz(3)
+  lastSeen DateTime @db.Timestamptz(3)
+  country String?
+  locale String
+  device String
+  source String
+  events AudienceEvent[]
+  @@index([visitorId,startedAt])
+  @@index([startedAt,country,locale,device])
+}
+
+model AudienceEvent {
+  id String @id
+  sessionId String
+  session AudienceSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  accountId String?
+  type String
+  path String
+  context String
+  entity String?
+  activeMs Int @default(0)
+  at DateTime @db.Timestamptz(3)
+  @@index([at,type])
+  @@index([accountId,at])
+}

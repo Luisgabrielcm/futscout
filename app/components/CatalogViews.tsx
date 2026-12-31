@@ -5,20 +5,16 @@ import type { Locale } from '../../lib/i18n'
 import UiButton from './UiButton'
 import { useHydrationReady } from './useHydrationReady'
 import { useNavigationView } from './internalNavigationStore'
+import { CATALOG_DEFAULT_COLUMNS as defaults,CATALOG_COLUMNS as columns,parseCatalogView as parse } from '../../lib/catalogViewSettings'
+import { accountScopedStorage,ACCOUNT_SCOPE_EVENT } from '../../lib/accounts/browserBridge'
 
 const key = 'futscout:catalog-view:v1', event = 'futscout:catalog-view'
-const defaults = ['position', 'age', 'club', 'overall', 'potential', 'market', 'salary']
-const columns = ['position', 'age', 'nationality', 'club', 'league', 'overall', 'potential', 'market', 'salary', 'contract'] as const
 const subscribe = (notify: () => void) => {
   window.addEventListener('storage', notify); window.addEventListener(event, notify)
-  return () => { window.removeEventListener('storage', notify); window.removeEventListener(event, notify) }
+  window.addEventListener(ACCOUNT_SCOPE_EVENT,notify)
+  return () => { window.removeEventListener('storage', notify); window.removeEventListener(event, notify);window.removeEventListener(ACCOUNT_SCOPE_EVENT,notify) }
 }
-const read = (storageKey: string) => { try { return localStorage.getItem(storageKey) ?? '' } catch { return '' } }
-function parse(raw: string) {
-  try { const value = JSON.parse(raw); return { view: value.view === 'list' ? 'list' : 'cards',
-    columns: Array.isArray(value.columns) ? columns.filter(c => value.columns.includes(c)) : defaults } }
-  catch { return { view: 'cards', columns: defaults } }
-}
+const read = (storageKey: string) => { try { return accountScopedStorage()?.getItem(storageKey) ?? '' } catch { return '' } }
 export default function CatalogViews({ locale, cards, list, kind = 'players', grouped = false, cardsClassName, configurableColumns = true }: { locale: Locale; cards: ReactNode; list: ReactNode; kind?: 'players' | 'clubs'; grouped?: boolean; cardsClassName?: string; configurableColumns?: boolean }) {
   const ready = useHydrationReady()
   const [memory, setMemory] = useState('')
@@ -32,7 +28,7 @@ export default function CatalogViews({ locale, cards, list, kind = 'players', gr
   function save(view: string, selected = settings.columns) {
     const next = JSON.stringify({ view, columns: selected })
     navigationView.save(next)
-    try { localStorage.setItem(storageKey, next); setMemory('') } catch { setMemory(next) }
+    try { accountScopedStorage()?.setItem(storageKey, next); setMemory('') } catch { setMemory(next) }
     window.dispatchEvent(new Event(event))
   }
   return <div className="catalogViews">
