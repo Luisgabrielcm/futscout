@@ -14,6 +14,8 @@ A rolagem é restaurada sem animação e reaplicada enquanto o conteúdo termina
 
 Cards/Lista e colunas são referências da entrada visitada. Uma alteração em outro catálogo não muda retroativamente a visualização de origem; as preferências globais continuam sendo o padrão para novas entradas. Os dados do catálogo continuam vindo dos mesmos leitores.
 
+`NavigationDisclosure` conserva a expansão dos resultados do Calendário na mesma entrada, inclusive em voltar/avançar e recarga. Novas visitas começam recolhidas. Somente a ativação síncrona do summary salva o estado; eventos toggle assíncronos de hidratação/desmontagem não podem sobrescrever outra entrada. O formato aceita registros antigos sem esse campo e não escreve preferências globais nem dados pessoais.
+
 ## Breadcrumbs e futuras páginas
 
 Páginas com identidades dinâmicas fornecem `<PageTrail items={...} fallbackHref={...} />` com nomes e URLs dos leitores já verificados. O componente registra metadados; não cria um segundo bloco de navegação. Níveis anteriores são links internos e o último recebe aria-current. Não deduzir nome de entidade a partir do slug.

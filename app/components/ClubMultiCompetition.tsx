@@ -1,4 +1,5 @@
 import {CompetitionName} from './CompetitionIdentity'
+import NavigationDisclosure from './NavigationDisclosure'
 import type { Locale } from '../../lib/i18n';
 import { clubSchedule, competitionView } from '../../lib/clubMultiCompetition';
 import type { VerifiedClubCompetition } from '../../lib/clubRealSeason';
@@ -82,9 +83,8 @@ export function ClubAggregateCalendar({ locale, competitions, teamId }: {
         {pending.length
             ? <CalendarTable locale={locale} matches={pending} competitions={competitions} teamId={teamId} label={upcomingLabel} />
             : <p className="playersEmpty">{locale === 'pt' ? 'Próximos jogos ainda não divulgados' : 'Upcoming fixtures have not been announced yet'}</p>}
-        {history.length > 0 && <details className={styles.history}>
-            <summary>{historyLabel} ({history.length})</summary>
+        {history.length > 0 && <NavigationDisclosure stateKey="club-calendar-results" className={styles.history} summary={<>{historyLabel} ({history.length})</>}>
             <CalendarTable locale={locale} matches={history} competitions={competitions} teamId={teamId} label={historyLabel} />
-        </details>}
+        </NavigationDisclosure>}
     </div>;
 }

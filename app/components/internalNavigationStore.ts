@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useSyncExternalStore } from 'react'
-import { NAVIGATION_KEY, NAVIGATION_MARK, NAVIGATION_VIEWS, currentNavigation, freshNavigation,
+import { NAVIGATION_KEY, NAVIGATION_MARK, NAVIGATION_VIEWS, NAVIGATION_DISCLOSURES, currentNavigation, freshNavigation,
   internalHref, navigationBackTarget, navigationMark, parseNavigationLedger, pushNavigation,
-  type NavigationLedger } from '../../lib/internalNavigation'
+  type NavigationDisclosureKey, type NavigationLedger } from '../../lib/internalNavigation'
 
 let ledger: NavigationLedger | null = null
 let revision = 0
@@ -177,6 +177,22 @@ export function installInternalNavigation() {
 export function canReturnInternally() { return !!ledger && !!navigationBackTarget(ledger,history.state,href(),location.origin) }
 export function afterNavigationRender() { if (restoring) restorePosition() }
 export function useNavigationRevision() { return useSyncExternalStore(subscribe,snapshot,serverSnapshot) }
+export function navigationDisclosure(key: NavigationDisclosureKey) {
+  if (!ledger || !NAVIGATION_DISCLOSURES.includes(key)) return undefined
+  const entry = currentNavigation(ledger)
+  return {entry:entry.id,open:entry.disclosures[key] ?? false}
+}
+export function saveNavigationDisclosure(entry: string, key: NavigationDisclosureKey, open: boolean) {
+  if (!ledger || ledger.current !== entry || !NAVIGATION_DISCLOSURES.includes(key) || typeof open !== 'boolean') return false
+  const current = currentNavigation(ledger)
+  if (current.disclosures[key] !== open) { current.disclosures[key] = open; persist(); notify() }
+  return true
+}
+export function useNavigationDisclosure(key: NavigationDisclosureKey) {
+  const revision = useNavigationRevision()
+  const state = revision > 0 ? navigationDisclosure(key) : undefined
+  return {value:state?.open,save(open: boolean) { return state ? saveNavigationDisclosure(state.entry,key,open) : false }}
+}
 export function useNavigationView(key: string, defaultValue: string, ready = true) {
   const revision = useNavigationRevision()
   // Hydrating a streamed boundary must still match its server snapshot, even

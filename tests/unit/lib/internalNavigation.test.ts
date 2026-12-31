@@ -5,6 +5,16 @@ import { NAVIGATION_MARK, freshNavigation, internalHref, navigationBackTarget, n
 const origin = 'https://futscout.example'
 const mark = (id: string) => ({__NA:true,tree:['preserved'],[NAVIGATION_MARK]:{session:'session',id}})
 
+test('saved disclosure parsing is backwards compatible and accepts only known boolean state',()=>{
+  const state=freshNavigation('session','one','/pt/clubes/arsenal?tab=fixtures')
+  const legacy=JSON.parse(JSON.stringify(state));delete legacy.entries[0].disclosures
+  assert.deepEqual(parseNavigationLedger(JSON.stringify(legacy),origin)!.entries[0].disclosures,{})
+  const raw=JSON.parse(JSON.stringify(state));raw.entries[0].disclosures={'club-calendar-results':true,unknown:true}
+  assert.deepEqual(parseNavigationLedger(JSON.stringify(raw),origin)!.entries[0].disclosures,{'club-calendar-results':true})
+  raw.entries[0].disclosures['club-calendar-results']='true'
+  assert.deepEqual(parseNavigationLedger(JSON.stringify(raw),origin)!.entries[0].disclosures,{})
+})
+
 test('internal back accepts only canonical localized same-origin public routes',()=>{
   for (const bad of ['https://outside.test/pt','//outside.test/pt','javascript:alert(1)','/pt\\evil','/pt/api/private','/en/admin','/api','/pt\n/evil',null]) assert.equal(internalHref(bad,origin),null)
   assert.equal(internalHref('/pt/jogadores?search=Haaland&page=3&sort=wage-desc&membershipContext=REAL#players',origin),'/pt/jogadores?search=Haaland&page=3&sort=wage-desc&membershipContext=REAL#players')

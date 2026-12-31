@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { installInternalNavigation, canReturnInternally } from '../../../app/components/internalNavigationStore'
+import { installInternalNavigation, canReturnInternally, navigationDisclosure, saveNavigationDisclosure } from '../../../app/components/internalNavigationStore'
 import { NAVIGATION_KEY, NAVIGATION_MARK, parseNavigationLedger } from '../../../lib/internalNavigation'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
@@ -57,6 +57,30 @@ test('actual History API adapter preserves Next state and proves internal push/r
 test('storage-denied mode keeps safe in-document back without clearing any other storage',()=>{
   const f=fixture(true);let stop=()=>{}
   try{stop=installInternalNavigation();assert.equal(canReturnInternally(),false);f.history.pushState({__NA:true},'', '/pt/clubes/arsenal?tab=squad');assert.equal(canReturnInternally(),true);assert.equal(f.preferenceWrites(),0)}finally{stop();f.reset()}
+})
+
+test('calendar disclosure belongs to a history entry, survives reload/back/forward and rejects a late write',()=>{
+  const f=fixture();let stop=()=>{}
+  try {
+    stop=installInternalNavigation()
+    f.history.pushState({__NA:true},'', '/en/clubes/afc-bournemouth?tab=fixtures&membershipContext=REAL')
+    const calendar=navigationDisclosure('club-calendar-results')!
+    assert.equal(calendar.open,false)
+    assert(saveNavigationDisclosure(calendar.entry,'club-calendar-results',true))
+    f.history.pushState({__NA:true},'', '/en/clubes/afc-bournemouth?tab=trophies&membershipContext=REAL')
+    assert.equal(saveNavigationDisclosure(calendar.entry,'club-calendar-results',false),false)
+    assert.equal(navigationDisclosure('club-calendar-results')!.open,false)
+    f.history.back();assert.equal(navigationDisclosure('club-calendar-results')!.open,true)
+    f.history.forward();assert.equal(navigationDisclosure('club-calendar-results')!.open,false)
+    f.history.back();stop();stop=installInternalNavigation()
+    assert.equal(navigationDisclosure('club-calendar-results')!.open,true)
+    const restored=navigationDisclosure('club-calendar-results')!
+    assert(saveNavigationDisclosure(restored.entry,'club-calendar-results',false))
+    stop();stop=installInternalNavigation();assert.equal(navigationDisclosure('club-calendar-results')!.open,false)
+    f.history.pushState({__NA:true},'', '/pt/clubes/arsenal?tab=fixtures&membershipContext=GAME')
+    assert.equal(navigationDisclosure('club-calendar-results')!.open,false)
+    assert.equal(f.preferenceWrites(),0)
+  } finally {stop();f.reset()}
 })
 test('reload uses its entry marker; a new tab with copied session storage and no marker starts independently',()=>{
   const f=fixture();let stop=()=>{}

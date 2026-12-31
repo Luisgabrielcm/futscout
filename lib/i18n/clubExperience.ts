@@ -42,6 +42,10 @@ const messages = {
 } as const
 export type ClubMessage = keyof typeof messages
 export function clubText(locale: Locale, key: ClubMessage) { return messages[key][locale === "pt" ? 0 : 1] }
+export function clubResultsCount(locale: Locale, count: number) {
+  const label = locale === 'pt' ? (count === 1 ? 'clube encontrado' : 'clubes encontrados') : (count === 1 ? 'club found' : 'clubs found')
+  return `${count} ${label}`
+}
 export const CLUB_TABS = ["overview", "squad", "standings", "fixtures", "trophies", "history"] as const
 export const SQUAD_SORTS = ["overall-desc", "potential-desc", "age-asc", "name-asc", "position-asc", "value-desc"] as const
 

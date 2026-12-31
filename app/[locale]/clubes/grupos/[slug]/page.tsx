@@ -1,4 +1,5 @@
 import { CompetitionName } from '../../../../components/CompetitionIdentity'
+import { clubResultsCount } from '../../../../../lib/i18n/clubExperience'
 import { PageTrail } from '../../../../components/PageNavigation'
 import { notFound } from "next/navigation"
 import { localizedHref, t } from "../../../../../lib/i18n"
@@ -37,7 +38,7 @@ export default async function CatalogueClubGroupPage({ params, searchParams }: P
       <p>{group.notice}</p>
     </header>
     <DirectorySearch locale={locale} key={directoryHref(path, input)} action={path} {...input} showSort />
-    <p className="playersResultsSummary">{result.total} {t(locale, "clubes encontrados")}</p>
+    <p className="playersResultsSummary">{clubResultsCount(locale, result.total)}</p>
     {result.clubs.length ? <div className="directoryGrid">{result.clubs.map(club =>
       <ClubCard locale={locale} key={club.id} club={club} membershipContext={input.membershipContext} />)}</div>
       : <p className="playersEmpty">{t(locale, "Nenhum clube encontrado para esta busca.")}</p>}

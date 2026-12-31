@@ -1,4 +1,5 @@
 import { t, localizedHref } from "../../../lib/i18n"
+import { clubResultsCount } from '../../../lib/i18n/clubExperience'
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { getClubs } from "../../../services/clubService"
@@ -51,7 +52,7 @@ export default async function ClubsPage({ searchParams, params: routeParams }: {
     </header>
     <DirectorySearch locale={locale} key={directoryHref(clubsPath, params)} action={clubsPath}
       {...params} league={selectedLeague} leagues={leagueOptions} countries={[...new Set(countryRows.flatMap(row=>row.country?[row.country]:[]))].sort((a,b)=>a.localeCompare(b,locale))} />
-    <p className="playersResultsSummary">{result.total} {t(locale, "clubes encontrados")}</p>
+    <p className="playersResultsSummary">{clubResultsCount(locale, result.total)}</p>
     {result.clubs.length
       ? <CatalogViews locale={locale} kind="clubs" cards={<>{result.clubs.map((club) => <ClubCard locale={locale} key={club.id}
           club={isRestOfWorld || club.isRestOfWorld ? { ...club, league: { name: groupName, asset: groupAsset } } : club}
