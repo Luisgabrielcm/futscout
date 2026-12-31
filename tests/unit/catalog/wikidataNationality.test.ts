@@ -31,11 +31,22 @@ test('Wikidata is corroborated personal citizenship in both contexts, never offi
   const service = reader()
   assert.equal(service.readNationalityEvidence()[0].sourceKind, 'WIKIDATA')
   for (const context of ['GAME', 'REAL'] as const) {
-    assert.deepEqual(JSON.parse(JSON.stringify(service.profileNationalityPresentation(identity, context))), { codes: ['IT'], sources: { IT: 'Wikidata' } })
+    assert.deepEqual(JSON.parse(JSON.stringify(service.profileNationalityPresentation(identity, context))), { codes: ['FR', 'IT'], sources: { FR: 'Wikidata', IT: 'Wikidata' } })
     const additional = service.provenAdditionalNationalities(service.readNationalityEvidence(), [{ id: proof.playerId, externalId: proof.eaId, dateOfBirth: new Date(proof.birthDate) }], context)
     const membership = nationalityMemberships([{ id: proof.playerId, nationality: 'France' }], additional)
     assert.deepEqual(membership.map(c => c.slug).sort(), ['fr', 'it'])
   }
+})
+
+test('a missing canonical primary uses both explicit P27 claims and does not write or infer a nationality', () => {
+  const service = reader(),additional = service.provenAdditionalNationalities(service.readNationalityEvidence(), [{ id: proof.playerId, externalId: proof.eaId, dateOfBirth: new Date(proof.birthDate) }], 'REAL')
+  const membership = nationalityMemberships([{ id: proof.playerId, nationality: null }], additional)
+  assert.deepEqual(membership.map(c => c.slug).sort(), ['fr', 'it'])
+  const { default: Flags } = loadCatalogModule<typeof import('../../../app/components/PlayerNationalityFlags')>('app/components/PlayerNationalityFlags.tsx', {})
+  const presentation = service.profileNationalityPresentation(identity, 'REAL')
+  const html = renderToStaticMarkup(createElement(Flags, { locale: 'pt', context: 'REAL', primary: null, confirmedAdditional: presentation.codes, additionalSources: presentation.sources }))
+  assert.equal((html.match(/width="24" height="18"/g) ?? []).length, 2)
+  assert.equal((html.match(/Fonte: Wikidata/g) ?? []).length, 4) // title and accessible name for each flag
 })
 
 test('wrong EA, person or DOB cannot display the additional flag', () => {

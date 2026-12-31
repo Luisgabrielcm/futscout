@@ -11,3 +11,5 @@ O gate exige duas cidadanias distintas, primária dentro do par, apenas uma adic
 A preparação local da seleção de 66 não ativa Production nem altera os 48 casos em quarentena. A incorporação do artefato em uma futura publicação exige os controles de admissão, integridade e promoção existentes. Remover o binding na próxima release restaura o comportamento anterior sem exclusão de dados ou migrations.
 
 Os resumos e contagens do diretório incluem o hash das evidências validadas na chave da projeção persistente. Trocar o artefato invalida a projeção sem escrita de dados; remover o binding recupera a chave anterior. Isso impede que as novas bandeiras direcionem a contagens antigas após uma futura promoção.
+
+Quando o cadastro canônico não possui nacionalidade primária, o leitor projeta os dois países explicitamente documentados no par P27 admitido. Os componentes e diretórios deduplicam a nacionalidade primária existente; não se escreve uma nacionalidade no banco nem se usa a convocação como substituto da evidência. As duas bandeiras provenientes do par identificam Wikidata quando não há bandeira nativa equivalente.

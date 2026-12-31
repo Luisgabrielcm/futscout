@@ -79,8 +79,13 @@ export function provenAdditionalNationalities(records: readonly NationalityEvide
   const owners = new Map(identities.map(row => [row.id, row]))
   return records.flatMap(row => {
     const owner = owners.get(row.playerId)
-    return nationalityEvidenceApplies(row, context) && owner?.externalId === row.eaId && owner.dateOfBirth?.toISOString().slice(0, 10) === row.birthDate
-      ? [{ id: row.playerId, nationality: row.countryCode }] : []
+    if (!nationalityEvidenceApplies(row, context) || owner?.externalId !== row.eaId || owner.dateOfBirth?.toISOString().slice(0, 10) !== row.birthDate) return []
+    // The canonical Real row may have no primary nationality. Both countries
+    // are explicit P27 claims in this admitted pair; neither is inferred from EA.
+    const codes = row.sourceKind === 'WIKIDATA'
+      ? [row.wikidata.primaryCountryCode, ...row.wikidata.citizenshipPair.filter(code => code !== row.wikidata.primaryCountryCode)]
+      : [row.countryCode]
+    return codes.map(nationality => ({ id: row.playerId, nationality }))
   })
 }
 
@@ -97,8 +102,8 @@ export function profileNationalityPresentation(identity: { id: string; eaId?: st
   const records = readNationalityEvidence()
   const codes = [...new Set(provenAdditionalNationalities(records,
     [{ id: identity.id, externalId: identity.eaId, dateOfBirth }], context).map(row => row.nationality).filter((country): country is string => !!country))]
-  const sources = Object.fromEntries(records.filter(row => row.playerId === identity.id && row.eaId === identity.eaId &&
-    row.birthDate === dateOfBirth.toISOString().slice(0, 10) && nationalityEvidenceApplies(row, context) && row.sourceKind === 'WIKIDATA' && codes.includes(row.countryCode))
-    .map(row => [row.countryCode, 'Wikidata']))
+  const sources = Object.fromEntries(records.flatMap(row => row.playerId === identity.id && row.eaId === identity.eaId &&
+    row.birthDate === dateOfBirth.toISOString().slice(0, 10) && nationalityEvidenceApplies(row, context) && row.sourceKind === 'WIKIDATA'
+    ? row.wikidata.citizenshipPair.filter(code => codes.includes(code)).map(code => [code, 'Wikidata']) : []))
   return { codes, sources }
 }
