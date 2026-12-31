@@ -5,6 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {readFileSync} from 'node:fs'
 import * as overview from '../../../lib/clubOverview'
 import {CLUB_TABS,resolveClubTab} from '../../../lib/i18n/clubExperience'
+import {clubCampaignMilestones} from '../../../lib/clubCampaignMilestones'
 import type {VerifiedClubCompetition} from '../../../lib/clubRealSeason'
 import type {FixtureRow} from '../../../lib/clubCompetitionSnapshot'
 import type {PitchPlayer} from '../../../lib/clubPitchLayout'
@@ -39,6 +40,20 @@ test('only the primary league receives a standings zone accent',()=>{
   assert.equal((html.match(/data-zone="europa"/g)??[]).length,1)
   assert.match(html,/Domestic league/)
   assert.match(html,/Europa League/)
+})
+test('officially reviewed Villarreal semifinals remain distinct from titles and expose only public facts',()=>{
+  const campaigns=clubCampaignMilestones('483')
+  assert.deepEqual(campaigns.map(item=>item.edition),['2021/22','2005/06'])
+  assert.deepEqual(clubCampaignMilestones('unknown'),[])
+  assert.doesNotMatch(JSON.stringify(campaigns),/uefa\.com|70691|483/)
+  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns}))
+  assert.match(history,/Semifinalista/)
+  assert.match(history,/2021\/22/)
+  assert.match(history,/2005\/06/)
+  const compact=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns,compact:true}))
+  assert.match(compact,/Semi-finalist/)
+  assert.match(compact,/2021\/22/)
+  assert.doesNotMatch(compact,/2005\/06/)
 })
 test('economics deduplicates identities, separates currencies and discloses incomplete coverage',()=>{
   const p=(id:string,value:number|null,currency='EUR',age:number|null=20)=>({id,marketValue:value,card:{age,marketCurrency:currency}} as PitchPlayer)
