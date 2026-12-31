@@ -4,9 +4,12 @@
 .category h3 {margin-bottom:.65rem}
 .category h3 span {font-size:.85em;color:var(--ds-subtitle)}
 .tableScroll {width:100%;max-width:100%;overflow-x:auto;border:1px solid #364238;border-radius:.65rem}
-.tableScroll:focus-visible {outline:2px solid #70ed8b;outline-offset:3px}
+.tableScroll:focus-visible,.placements summary:focus-visible {outline:2px solid #70ed8b;outline-offset:3px}
 .tableScroll table {width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 .tableScroll th,.tableScroll td {padding:.75rem;vertical-align:top;border-bottom:1px solid #29332b;overflow-wrap:anywhere}
 .tableScroll thead {color:var(--ds-text)}
 .tableScroll tbody tr:last-child>* {border-bottom:0}
+.placements {margin:1.5rem 0}
+.placements summary {cursor:pointer;padding:.65rem 0}
+.placements li {margin:.4rem 0}
 @media(max-width:480px){.tableScroll th,.tableScroll td {padding:.6rem .45rem;font-size:.85rem}}
