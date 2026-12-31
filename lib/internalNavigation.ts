@@ -2,10 +2,12 @@
 export const NAVIGATION_KEY = 'futscout:internal-navigation:v1'
 export const NAVIGATION_MARK = '__futscout_navigation_v1'
 export const NAVIGATION_VIEWS = ['futscout:catalog-view:v1', 'futscout:club-view:v1'] as const
+export const NAVIGATION_DISCLOSURES = ['club-calendar-results'] as const
+export type NavigationDisclosureKey = typeof NAVIGATION_DISCLOSURES[number]
 const LIMIT = 80
 export type NavigationMark = { session: string; id: string }
 export type NavigationEntry = { id: string; href: string; previous: string | null; x: number; y: number; views: Record<string, string>;
-  containers: Record<string,{x:number;y:number;tag:string}> }
+  containers: Record<string,{x:number;y:number;tag:string}>; disclosures: Partial<Record<NavigationDisclosureKey,boolean>> }
 export type NavigationLedger = { version: 1; session: string; current: string; entries: NavigationEntry[]; pending?: { from: string; href: string; at: number } }
 
 export function internalHref(value: unknown, origin: string): string | null {
@@ -38,7 +40,9 @@ export function parseNavigationLedger(raw: string | null, origin: string): Navig
         if (/^(?:\d{1,4}\.){0,15}\d{1,4}$/.test(key) && point && /^[A-Z]{1,16}$/.test(point.tag) &&
           [point.x,point.y].every(x=>Number.isFinite(x)&&x>=0&&x<=10_000_000)) containers[key]={x:point.x,y:point.y,tag:point.tag}
       }
-      entries.push({id:row.id,href,previous:validId(row.previous) ? row.previous : null,x:row.x,y:row.y,views,containers})
+      const disclosures: NavigationEntry['disclosures'] = {}
+      for (const key of NAVIGATION_DISCLOSURES) if (typeof row.disclosures?.[key] === 'boolean') disclosures[key] = row.disclosures[key]
+      entries.push({id:row.id,href,previous:validId(row.previous) ? row.previous : null,x:row.x,y:row.y,views,containers,disclosures})
     }
     if (!entries.some(x => x.id === value.current)) return null
     const pending = value.pending && validId(value.pending.from) && internalHref(value.pending.href, origin) && Number.isSafeInteger(value.pending.at)
@@ -47,11 +51,11 @@ export function parseNavigationLedger(raw: string | null, origin: string): Navig
   } catch { return null }
 }
 export function freshNavigation(session: string, id: string, href: string): NavigationLedger {
-  return {version:1,session,current:id,entries:[{id,href,previous:null,x:0,y:0,views:{},containers:{}}]}
+  return {version:1,session,current:id,entries:[{id,href,previous:null,x:0,y:0,views:{},containers:{},disclosures:{}}]}
 }
 export function currentNavigation(ledger: NavigationLedger) { return ledger.entries.find(x => x.id === ledger.current)! }
 export function pushNavigation(ledger: NavigationLedger, id: string, href: string): NavigationLedger {
-  return {...ledger,current:id,pending:undefined,entries:[...ledger.entries,{id,href,previous:ledger.current,x:0,y:0,views:{},containers:{}}].slice(-LIMIT)}
+  return {...ledger,current:id,pending:undefined,entries:[...ledger.entries,{id,href,previous:ledger.current,x:0,y:0,views:{},containers:{},disclosures:{}}].slice(-LIMIT)}
 }
 export function navigationBackTarget(ledger: NavigationLedger | null, state: unknown, href: string, origin: string): NavigationEntry | null {
   if (!ledger) return null

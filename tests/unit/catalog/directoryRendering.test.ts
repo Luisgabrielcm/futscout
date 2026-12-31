@@ -57,6 +57,15 @@ const club = { id: "club", name: "Clube Teste", slug: "clube-teste", imageUrl: n
 const league = { id: "league", name: "Liga Teste", slug: "liga-teste", country: "Não informado", _count: { clubs: 1 } }
 const pagination = { page: 1, total: 0, totalPages: 1, pageSize: 24 }
 
+for (const locale of ['pt','en'] as const) for (const total of [0,1,2]) {
+  test(`${locale}: club result count uses singular only for one, before/independent of pagination`,async()=>{
+    const f=pageFixture('clubes');f.clubs.total=total
+    const html=renderToStaticMarkup(await f.page.default({...f.props(),params:Promise.resolve({slug:'fixture',locale})}))
+    const expected=locale==='pt' ? `${total} ${total===1?'clube encontrado':'clubes encontrados'}` : `${total} ${total===1?'club found':'clubs found'}`
+    assert(html.includes(`<p class="playersResultsSummary">${expected}</p>`))
+  })
+}
+
 test("directory and pagination destinations load on navigation in both locales and contexts", () => {
   for (const locale of ["pt", "en"] as const) for (const context of ["GAME", "REAL"] as const) {
     const links: { href: string; prefetch?: boolean }[] = []
