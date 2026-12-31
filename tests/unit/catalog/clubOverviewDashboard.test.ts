@@ -58,6 +58,23 @@ const components=loadCatalogModule<typeof import('../../../app/components/ClubOv
   './ClubMultiCompetition':{competitionRound:(value:string|null)=>value??'—'},
   './ClubOverviewPanels.module.css':new Proxy({},{get:(_target,key)=>String(key)}),
 })
+const trophyComponents=loadCatalogModule<typeof import('../../../app/components/ClubTrophies')>('app/components/ClubTrophies.tsx',{
+  './ClubTrophies.module.css':new Proxy({},{get:(_target,key)=>String(key)}),
+})
+for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions only and verified runners-up appear in history`,()=>{
+  const base={achievementKey:'title',result:'CHAMPION',competitionKey:'league',competitionName:'League',category:'DOMESTIC',phase:'CHAMPIONSHIP',edition:'2025/26',season:2025} as TrophyRecord
+  const runner={...base,achievementKey:'runner',result:'RUNNER_UP' as const,competitionKey:'cup',competitionName:'Cup',edition:'2024/25',season:2024}
+  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[base,runner]}))
+  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,name:'Club',facts:{founded:null,stadium:null},records:[base,runner]}))
+  assert.match(titles,/League/)
+  assert.doesNotMatch(titles,/Cup|runner-up|Vice-campeonato/)
+  assert.match(history,/Cup/)
+  assert.match(history,locale==='pt'?/Vice-campeão/:/Runner-up/)
+  assert.doesNotMatch(history,/League/)
+  const noTitles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[runner]}))
+  assert.match(noTitles,locale==='pt'?/Títulos ainda não comprovados/:/Titles not yet verified/)
+  assert.doesNotMatch(noTitles,/Cup/)
+})
 for(const locale of ['pt','en'] as const){
   test(`${locale}: missing history, economics and sources are explicit; no invented facts or technical envelopes`,()=>{
     const facts={founded:null,stadium:null}
