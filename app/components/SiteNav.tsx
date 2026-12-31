@@ -7,6 +7,7 @@ import { scoutWorkspace, useScoutWorkspace } from "./useScoutWorkspace"
 import { parseWorkspace, resumeWorkspaceArea, workspaceRoute, type WorkspaceArea } from "../../lib/scoutWorkspace"
 import { playerCatalogContext } from "../../lib/connectedNavigation"
 import { usePlayerSelections } from "./usePlayerSelections"
+import { comparisonContext } from '../../lib/comparisonFlow'
 import { parseRecentPlayers, RECENT_PLAYERS_KEY } from "../../lib/recentPlayers"
 import { t, localizedHref, localeTags, type LocaleProps } from "../../lib/i18n"
 import { switchLanguageHref, type Locale } from "../../lib/i18n/config"
@@ -45,7 +46,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
     // The menu opens the introduction; explicit squad links still resume editors.
     if (path === "/elencos") return localizedHref(locale,"/elencos?context=GAME")
     if (path !== "/comparar") return localizedHref(locale,resumeWorkspaceArea(workspace,path as WorkspaceArea))
-    const context = currentRoute?.context ?? workspace.context
+    const context = comparisonContext(pathname, new URLSearchParams(query), workspace.context)
     const scopedWorkspace = { ...workspace, context }
     const route = currentRoute?.area === "/comparar" ? currentRoute.href : resumeWorkspaceArea(scopedWorkspace,path)
     const url = new URL(route,"https://futscout.invalid")
@@ -69,7 +70,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
     // Preserve the exact current query and fragment, including unsaved URL selections.
     event.currentTarget.href = switchLanguageHref(next, window.location.pathname, window.location.search, window.location.hash)
   }
-  return <header className={`siteNav${comparisonReady ? " siteNavCompareReady" : ""}`} onKeyDown={(event) => {
+  return <header className="siteNav" onKeyDown={(event) => {
     if (event.key === "Escape" && open) {
       setOpenedPath(null)
       menuButton.current?.focus()
@@ -90,13 +91,6 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         aria-expanded={open} onClick={() => setOpenedPath(open ? null : pathname)}>
         {t(locale, open ? "Fechar menu" : "Abrir menu")}
       </button>
-      {comparisonReady && <div className="mobileCompareSlot">
-        <Link className="mobileCompareLink" href={comparisonDestination} prefetch={false}
-          aria-current={pathname === localizedHref(locale,"/comparar") ? "page" : undefined}
-          data-growth-event="compare_open" onClick={() => setOpenedPath(null)}>
-          {t(locale, "Comparar")} (2)
-        </Link>
-      </div>}
     </div>
     <nav id="site-navigation" className={`siteNavLinks ${open ? "isOpen" : ""}`} aria-label={t(locale, "Navegação principal")}>
       {links.map(([path, label]) => {
@@ -105,7 +99,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
         return <Link key={href} href={path === "/comparar" ? comparisonDestination : destination(path)} prefetch={false} aria-current={active ? "page" : undefined}
           className={path === "/comparar" ? "siteNavCompareLink" : undefined}
           data-growth-event={path === "/comparar" && comparisonReady ? "compare_open" : undefined}
-          onClick={() => setOpenedPath(null)}>{t(locale, label)}</Link>
+          onClick={() => setOpenedPath(null)}>{t(locale, label)}{path === '/comparar' && comparison.slugs.length > 0 ? ` (${comparison.slugs.length})` : ''}</Link>
       })}
       <Link href={localizedHref(locale,"/historico")}
         aria-current={pathname === localizedHref(locale,"/historico") ? "page" : undefined}

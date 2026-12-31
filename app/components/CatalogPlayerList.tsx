@@ -14,7 +14,7 @@ import CountryFlag from './CountryFlag'
 import ClubBadge from './ClubBadge'
 import { catalogFavoriteList, withFavoriteList } from '../../lib/favoriteListNavigation'
 
-export default function CatalogPlayerList({ players, locale, applied, sortHref, catalogContext, sortable = true, comparisonHref }: { players: CollectionPlayer[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string; catalogContext?: string; sortable?: boolean; comparisonHref?: (player: CollectionPlayer) => string | null | undefined }) {
+export default function CatalogPlayerList({ players, locale, applied, sortHref, catalogContext, sortable = true, comparisonHref, comparisonReplacement }: { players: CollectionPlayer[]; locale: Locale; applied: GetPlayersParams; sortHref?: (sort:PlayerSort)=>string; catalogContext?: string; sortable?: boolean; comparisonHref?: (player: CollectionPlayer) => string | null | undefined; comparisonReplacement?: string }) {
   const pt = locale === 'pt', query = withFavoriteList(catalogContext ?? playerCatalogQuery(applied), catalogFavoriteList(catalogContext, applied.membershipContext ?? 'GAME'))
   const headings: [string, string, PlayerSort][] = [
     ['position', pt ? 'Posição' : 'Position', 'position-desc'], ['age', pt ? 'Idade' : 'Age', 'age-desc'],
@@ -48,6 +48,6 @@ export default function CatalogPlayerList({ players, locale, applied, sortHref, 
         <td data-column="overall">{p.baseOverall}</td><td data-column="potential">{p.potential ?? '—'}</td>
         <td data-column="market">{economic.market}</td><td data-column="salary">{economic.salary}</td>
         <td data-column="contract">{p.careerEconomicCells?.contract?.value ?? '—'}</td>
-        <td><PlayerActions locale={locale} slug={p.slug} name={p.name} showLists={false} favoriteListId={catalogFavoriteList(query, context)} comparisonHref={comparisonHref?.(p)} /></td></tr>
+        <td><PlayerActions locale={locale} slug={p.slug} name={p.name} showLists={false} favoriteListId={catalogFavoriteList(query, context)} comparisonHref={comparisonHref?.(p)} comparisonReplacement={comparisonReplacement} /></td></tr>
     })}</tbody></table>
 }

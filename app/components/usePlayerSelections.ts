@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react"
 import { COMPARISON_KEY, FAVORITES_KEY, FAVORITES_LIMIT, createPlayerSelectionStore, parseStoredPlayers } from "../../lib/playerSelections"
+import { selectComparisonPlayer } from '../../lib/comparisonFlow'
 
 const browserStorage = () => typeof window === "undefined" ? undefined : window.localStorage
 const DISLIKES_KEY = "futscout:dislikes:v1"
@@ -9,6 +10,18 @@ const stores = {
   dislikes: createPlayerSelectionStore(browserStorage, DISLIKES_KEY, FAVORITES_LIMIT),
   favorites: createPlayerSelectionStore(browserStorage, FAVORITES_KEY, FAVORITES_LIMIT),
   comparison: createPlayerSelectionStore(browserStorage, COMPARISON_KEY, 2),
+}
+
+export const comparisonActions = {
+  select(slug: string, replace?: string) {
+    const result = selectComparisonPlayer(parseStoredPlayers(stores.comparison.getSnapshot(), 2), slug, replace)
+    return { ...result, persisted: result.status === 'added' || result.status === 'replaced'
+      ? stores.comparison.replace(result.slugs) : false }
+  },
+  remove(slug: string) {
+    return stores.comparison.replace(parseStoredPlayers(stores.comparison.getSnapshot(), 2).filter(value => value !== slug))
+  },
+  clear() { return stores.comparison.replace([]) },
 }
 const subscriberCounts = { dislikes: 0, favorites: 0, comparison: 0 }
 const storageHandlers = {

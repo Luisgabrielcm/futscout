@@ -15,7 +15,7 @@ import { trackGrowthAction } from "../../lib/growthAnalytics"
 import { scoutWorkspace, useFavoriteLists } from "./useScoutWorkspace"
 import type { FavoriteListIntent } from "../../lib/favoriteListNavigation"
 
-export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true, comparisonHref, favoriteListId }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean; comparisonHref?: string | null; favoriteListId?: FavoriteListIntent }) {
+export default function PlayerActions({ locale = "pt", slug, name, showDislike = false, comparisonOnly = false, showLists = true, comparisonHref, comparisonReplacement, favoriteListId }: { locale?: Locale; slug: string; name: string; showDislike?: boolean; comparisonOnly?: boolean; showLists?: boolean; comparisonHref?: string | null; comparisonReplacement?: string; favoriteListId?: FavoriteListIntent }) {
   const favorites = usePlayerMarked("favorites", slug, !comparisonOnly)
   const comparison = usePlayerMarked("comparison", slug)
   const dislikes = usePlayerMarked("dislikes", slug, showDislike)
@@ -46,14 +46,16 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
     if (result.status === "full") {
       setMessage(kind === "favorites" ? t(locale, "favoriteLimit", { count: FAVORITES_LIMIT })
-        : t(locale, "Seleção cheia. Remova um jogador na página Comparar."))
+        : (locale === 'pt' ? 'Dois jogadores selecionados. Use Trocar jogador para substituir um.' : 'Two players selected. Use Change player to replace one.'))
     } else if (result.status === "invalid") {
       setMessage(t(locale, "Este identificador de jogador não pode ser selecionado."))
     } else {
       trackGrowthAction(`${kind === "favorites" ? "favorite" : "compare"}_${result.status === "added" ? "add" : "remove"}`)
       setMessage(result.persisted ? kind === "favorites"
         ? t(locale, result.status === "added" ? "favoriteGeneralAdded" : "favoriteGeneralRemoved")
-        : (result.status === "added" ? t(locale, "Jogador adicionado.") : t(locale, "Jogador removido."))
+        : (result.status === "added" ? (result.slugs.length === 2
+          ? (locale === 'pt' ? 'Dois jogadores selecionados. Compare agora.' : 'Two players selected. Compare now.')
+          : (locale === 'pt' ? 'Primeiro jogador selecionado. Escolha o segundo.' : 'First player selected. Choose the second.')) : t(locale, "Jogador removido."))
         : t(locale, "Alteração mantida apenas nesta sessão: armazenamento local indisponível."))
     }
   }
@@ -76,7 +78,8 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         title={comparing ? t(locale, "Remover da comparação") : t(locale, "Selecionar para comparar")} onClick={() => toggle("comparison")}>
         {t(locale, "Comparar")}
       </button> : comparisonHref ? <Link className={`${styles.primaryAction} playerActionCompareLink`} prefetch={false}
-        href={comparisonHref} aria-label={t(locale, "compareAdd", { name })}>{t(locale, "Comparar")}</Link> : null}
+        href={comparisonHref} aria-label={comparisonReplacement ? (locale === 'pt' ? `Trocar ${comparisonReplacement} por ${name}` : `Replace ${comparisonReplacement} with ${name}`) : t(locale, "compareAdd", { name })}>
+        {comparisonReplacement ? (locale === 'pt' ? 'Trocar' : 'Replace') : t(locale, "Comparar")}</Link> : null}
       {showLists && !destination && <PlayerFavoriteLists locale={locale} slug={slug} name={name} />}
       {showDislike && <button type="button" disabled={!dislikes.ready} aria-pressed={disliked}
         onClick={() => {

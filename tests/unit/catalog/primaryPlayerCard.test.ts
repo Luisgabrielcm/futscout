@@ -79,7 +79,10 @@ test("alternative comparison routes preserve the selected slot, context and stat
     })
   const html = renderToStaticMarkup(await Alternatives({ reference: player, locale: "en", context: "REAL",
     selection: ["first-player", "second-player"], slot: 0, mode: "cheaper", query: "test", statistics: { statSeason: "2025" } }))
-  assert.match(html, /data-compare-href="\/en\/comparar\?players=first-player%2Cplayer-fixture&amp;context=REAL&amp;q=test&amp;alternatives=cheaper&amp;statSeason=2025"/)
+  assert.match(html, /data-compare-href="\/en\/comparar\?players=first-player%2Cplayer-fixture&amp;context=REAL&amp;alternatives=cheaper&amp;statSeason=2025"/)
+  const choice = html.match(/data-compare-href="([^"]+)"/)?.[1]
+  assert.ok(choice)
+  assert.equal(new URL(choice.replaceAll('&amp;', '&'), 'https://fixture.invalid').searchParams.get('q'), null, "selecting an alternative closes the old search")
 })
 
 test("compare actions retain standard favorite and comparison buttons or the replacement link", () => {

@@ -18,6 +18,13 @@ async function withBrowser(viewport, run) {
   const assets = await fixture
   const { chromium } = await import(pathToFileURL(toolingModule).href)
   const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://fixture.invalid')
+    if (url.pathname === '/api/comparison/players') {
+      const slugs = (url.searchParams.get('players') ?? '').split(',').filter(slug => ['fixture-a', 'fixture-b'].includes(slug)).slice(0, 2)
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ players: slugs.map(slug => ({ slug, name: slug === 'fixture-a' ? 'Fixture A' : 'Fixture B', nationality: null,
+        additionalNationalities: [], club: null, position: 'MC', secondaryPositions: [], age: null, overall: null })) })); return
+    }
     const kind = req.url === '/fixture.js' ? 'script' : req.url === '/fixture.css' ? 'css' : 'html'
     res.setHeader('Content-Type', { script: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8' }[kind])
     res.end(assets[kind])
@@ -75,7 +82,8 @@ for (const locale of ['pt', 'en']) for (const width of [390, 1280]) {
       await page.locator('.recentPlayers a').click()
       await page.getByRole('heading', { name: 'Fixture A', exact: true }).waitFor()
       await page.locator('.playerActionButtons button').nth(1).click()
-      const comparison = new URL(await page.locator('[data-growth-event="compare_open"]:visible').getAttribute('href'), origin)
+      const tray = page.getByRole('complementary', { name: locale === 'pt' ? 'Comparação de jogadores' : 'Player comparison' })
+      const comparison = new URL(await tray.getByRole('link', { name: locale === 'pt' ? 'Comparar agora' : 'Compare now', exact: true }).getAttribute('href'), origin)
       assert.equal(comparison.pathname, `/${locale}/comparar`)
       assert.equal(comparison.searchParams.get('players'), 'fixture-b,fixture-a')
       const youth = new URL(await page.locator('[data-growth-event="discovery_youth"]').getAttribute('href'), origin)
