@@ -69,7 +69,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
         aria-label={list ? t(locale, inList ? "favoriteListRemovePlayer" : "favoriteListAddPlayer", { player: name, name: list.name }) : t(locale, "favoriteListUnavailable")}
         title={list?.name ?? t(locale, "favoriteListUnavailable")}
         onClick={event => { if (event?.detail > 1) return; toggleList() }}>
-        {inList ? (locale === "pt" ? "✓ Lista" : "✓ List") : (locale === "pt" ? "+ Lista" : "+ List")}
+        {inList ? (locale === "pt" ? "✓ Adicionado" : "✓ Added") : (locale === "pt" ? "+ Adicionar" : "+ Add")}
       </button>}
       {comparisonHref === undefined ? <button className={buttonClass("selection", "normal", styles.primaryAction)} type="button" disabled={!comparison.ready} aria-pressed={comparing}
         aria-label={t(locale, comparing ? "compareRemove" : "compareAdd", { name })}

@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Aplicar a mesma geometria às ações em cards, perfis e superfícies equivalentes: quatro colunas no desktop, duas no celular (inclusive 320 px), controles de 44 px, mesma largura, tipografia, espaçamento e bordas; rótulos curtos sem quebra. Não criar botões fictícios para preencher ações condicionais.
 - Preservar o Design System e usar somente a camada compartilhada de interações para elevação discreta, foco e estados. Não alterar cores esportivas, nem acrescentar sublinhados ou bordas de hover locais.
-- Separar adicionar/criar uma lista de consultar as listas atuais. Mostrar “Listas” somente se o jogador pertence a alguma; o menu contém exclusivamente seus vínculos reais, com nomes clicáveis para a lista correspondente.
+- Separar adicionar/criar uma lista de consultar as listas atuais. Manter “+ Adicionar” (“+ Add” em inglês) como ação de inclusão. Mostrar “Listas” somente se o jogador pertence a alguma; ocultar automaticamente ao remover da última, independentemente dos favoritos gerais. O menu contém exclusivamente seus vínculos reais, com nomes clicáveis para a lista correspondente.
 - Menus abrem para baixo, fora do fluxo, sem redimensionar cards; rolam internamente, fecham com clique externo ou Esc e atualizam pelos stores compartilhados. Não duplicar favoritos, comparação ou vínculos; ações JavaScript aguardam hidratação.
 - Validar zero, uma e várias listas em PT/EN, Game/Vida Real e desktop/mobile. Preservar catálogo, automações e PR #75. Publicar somente pelo promotor exclusivo, com journal e rollback. Scripts e fixtures de testes permanecem no Git/CI e não devem ser acrescentados ao pacote de runtime.
 
