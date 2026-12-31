@@ -163,4 +163,3 @@ const reviewedInvalid: [string,(p:typeof reviewed)=>void][] = [
   ['fake query for prior external ID',p=>{Object.assign(p.wikidata.review!.identity,{kind:'PRIOR_EXTERNAL_ID',externalId:'456',externalIdentifiers:[{property:'P2446',value:'456'}]})}],
 ]
 for(const[name,change]of reviewedInvalid)test('reviewed citizenship rejects '+name,()=>{const p=structuredClone(reviewed);change(p);assert.throws(()=>reader([p]).readNationalityEvidence())})
-
