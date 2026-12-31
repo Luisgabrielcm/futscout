@@ -81,8 +81,8 @@ const trophyComponents=loadCatalogModule<typeof import('../../../app/components/
 for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions only and verified runners-up appear in history`,()=>{
   const base={achievementKey:'title',result:'CHAMPION',competitionKey:'league',competitionName:'League',category:'DOMESTIC',phase:'CHAMPIONSHIP',edition:'2025/26',season:2025} as TrophyRecord
   const runner={...base,achievementKey:'runner',result:'RUNNER_UP' as const,competitionKey:'cup',competitionName:'Cup',edition:'2024/25',season:2024}
-  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[base,runner],showCampaignHighlights:true}))
-  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,name:'Club',facts:{founded:null,stadium:null},records:[base,runner]}))
+  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[base,runner]}))
+  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,name:'Club',facts:{founded:null,stadium:null},records:[base,runner],showCampaignHighlights:true}))
   assert.match(titles,/League/)
   assert.doesNotMatch(titles,/Cup|runner-up|Vice-campeonato/)
   assert.match(history,/Cup/)
