@@ -119,6 +119,13 @@ test('comparison picker: explicit swaps, duplicate prevention, goalkeeper/mixed 
     await page.goto(origin + '/pt/comparar?players=haaland,mbappe&context=GAME')
     const first = page.getByRole('region', { name: 'Primeiro jogador', exact: true }), second = page.getByRole('region', { name: 'Segundo jogador', exact: true })
     await first.getByText('Erling Haaland', { exact: true }).waitFor()
+    // A revision must fetch current identities rather than re-admit old SSR seeds.
+    const refreshed = page.waitForResponse(response => {
+      const url = new URL(response.url())
+      return url.pathname === '/api/comparison/players' && url.searchParams.get('players') === 'haaland,mbappe'
+    })
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('futscout:catalog-revision')))
+    assert.equal((await refreshed).status(), 200)
     const search = page.locator('#comparison-search'), results = page.getByRole('list', { name: 'Resultados da busca' })
     await first.getByRole('button', { name: 'Trocar jogador', exact: true }).click()
     await search.fill('Haaland')

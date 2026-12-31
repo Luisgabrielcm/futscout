@@ -18,11 +18,11 @@ export function useComparisonIdentities(slugs: string[], locale: Locale, context
   const seedValue = JSON.stringify(seed)
   useEffect(() => {
     let request: AbortController | undefined
-    async function load() {
+    async function load(useSeed = true) {
       request?.abort()
       const controller = new AbortController(); request = controller
       const initial = JSON.parse(seedValue) as ComparisonIdentity[]
-      rememberComparisonPlayers(initial, locale, context)
+      if (useSeed) rememberComparisonPlayers(initial, locale, context)
       const requested = selection.split(',').filter(Boolean)
       const cached = requested.map(slug => identities.get(keyFor(locale, context, slug)))
       if (cached.every(row => row && Date.now() - row.at < 60000)) {
@@ -42,7 +42,7 @@ export function useComparisonIdentities(slugs: string[], locale: Locale, context
       }
     }
     void load()
-    const invalidate = () => { identities.clear(); void load() }
+    const invalidate = () => { identities.clear(); void load(false) }
     window.addEventListener('futscout:catalog-revision', invalidate)
     return () => { request?.abort(); window.removeEventListener('futscout:catalog-revision', invalidate) }
   }, [selection, requestKey, locale, context, seedValue])
