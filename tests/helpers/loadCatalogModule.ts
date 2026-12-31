@@ -359,6 +359,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (name.endsWith('/internalNavigation')) return internalNavigation
     if (name === './internalNavigationStore' && !Object.hasOwn(allowed,name)) return {
       useNavigationView: () => ({value:undefined,save:()=>{}}), useNavigationRevision: () => 0,
+      useNavigationDisclosure: () => ({value:undefined,save:()=>false}),
       installInternalNavigation: () => () => {}, afterNavigationRender: () => {}, canReturnInternally: () => false,
     }
     // Reader tests verify the exact metadata supplied by RSC pages. The hosted
@@ -374,6 +375,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },
     })
     if (component === "UiButton") return loadCatalogModule("app/components/UiButton.tsx", {})
+    if (component === "NavigationDisclosure") return loadCatalogModule("app/components/NavigationDisclosure.tsx", {})
     if (component === "StadiumLink") return loadCatalogModule("app/components/StadiumLink.tsx", {})
     if (component === "CompetitionIdentity") return loadCatalogModule("app/components/CompetitionIdentity.tsx",
       Object.hasOwn(allowed,'./LeagueLogo')?{'./LeagueLogo':allowed['./LeagueLogo']}:{})
