@@ -8,7 +8,7 @@ export async function buildSearchFixture(toolingModule){
  'next/link':`import React from 'react';export default function Link({href,children,prefetch,onClick,...props}){return <a {...props} href={href} onClick={event=>{onClick?.(event);if(event.defaultPrevented)return;event.preventDefault();history.pushState(null,'',href);window.__destination=href}}>{children}</a>}`,
  'next/image':`import React from 'react';export default function Image({unoptimized,priority,fill,...props}){return <img {...props}/>}`,
  }
- const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"'},plugins:[{name:'offline-search',setup(builder){
+ const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"','process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED':'"0"','process.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED':'"0"'},plugins:[{name:'offline-search',setup(builder){
  builder.onResolve({filter:/^(react|react-dom)(\/.*)?$/},args=>({path:tooling.resolve(args.path)}))
  builder.onResolve({filter:/^next\/(link|image|navigation)$/},args=>({path:args.path,namespace:'framework'}))
  builder.onLoad({filter:/.*/,namespace:'framework'},args=>({contents:modules[args.path],loader:'jsx',resolveDir:root}))

@@ -34,7 +34,7 @@ export async function buildComparisonFixture(toolingModule) {
     'next/image': `import React from'react';export default function Image({unoptimized,priority,fill,...props}){return <img {...props}/>}`,
   }
   const result = await build({ absWorkingDir: root, bundle: true, write: false, outfile: 'fixture.js', platform: 'browser', format: 'iife',
-    target: 'es2020', jsx: 'automatic', logLevel: 'silent', define: { 'process.env.NODE_ENV': '"development"', 'process.env': '{}' },
+    target: 'es2020', jsx: 'automatic', logLevel: 'silent', define: { 'process.env.NODE_ENV': '"development"','process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED':'"0"','process.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED':'"0"', 'process.env': '{}' },
     plugins: [{ name: 'comparison-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
       builder.onResolve({ filter: /^next\/(navigation|link|image)$/ }, args => ({ path: args.path, namespace: 'framework' }))

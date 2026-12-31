@@ -11,7 +11,7 @@ export async function buildInteractionFixture(toolingModule){
  }
  // Next replaces browser environment references at build time. The offline
  // fixture uses an empty environment, never runtime or provider credentials.
- const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"','process.env':'{}'},plugins:[{name:'interaction-fixture',setup(builder){
+ const result=await build({absWorkingDir:root,bundle:true,write:false,outfile:'fixture.js',platform:'browser',format:'iife',target:'es2020',jsx:'automatic',logLevel:'silent',define:{'process.env.NODE_ENV':'"development"','process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED':'"0"','process.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED':'"0"','process.env':'{}'},plugins:[{name:'interaction-fixture',setup(builder){
   builder.onResolve({filter:/^(react|react-dom)(\/.*)?$/},args=>({path:tooling.resolve(args.path)}))
   builder.onResolve({filter:/^next\/(navigation|link|image)$/},args=>({path:args.path,namespace:'framework'}))
   builder.onLoad({filter:/.*/,namespace:'framework'},args=>({contents:framework[args.path],loader:'jsx',resolveDir:root}))

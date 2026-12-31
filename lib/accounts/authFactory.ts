@@ -5,7 +5,7 @@ import { createAuthMiddleware,APIError } from 'better-auth/api'
 import { consumeAccountRate } from './throttle.server'
 import type { AccountDatabase } from './database.server'
 
-export type AccountAuthConfig={origin:string;secret:string;google:{clientId:string;clientSecret:string};send:(to:string,subject:string,url:string)=>Promise<void>}
+export type AccountAuthConfig={origin:string;secret:string;google:{clientId:string;clientSecret:string};send:(to:string,subject:string,url:string,locale?:'pt'|'en')=>Promise<void>}
 /** Also used unchanged by isolated integration tests. No application crypto protocol. */
 export type AccountAuth={handler:(request:Request)=>Promise<Response>;api:Pick<ReturnType<typeof betterAuth>['api'],'getSession'|'resetPassword'|'revokeOtherSessions'|'revokeSession'>}
 export function createAccountAuth(db:AccountDatabase,config:AccountAuthConfig):AccountAuth {
@@ -16,14 +16,14 @@ export function createAccountAuth(db:AccountDatabase,config:AccountAuthConfig):A
     trustedOrigins:[config.origin],
     emailAndPassword:{enabled:true,requireEmailVerification:true,minPasswordLength:12,maxPasswordLength:128,
       revokeSessionsOnPasswordReset:true,resetPasswordTokenExpiresIn:15*60,
-      sendResetPassword:async({user,token})=>config.send(user.email,'FutScout — redefinir senha / reset password',`${config.origin}/api/account/recovery?token=${encodeURIComponent(token)}`)},
+      sendResetPassword:async({user,token},request)=>config.send(user.email,'FutScout — redefinir senha / reset password',`${config.origin}/api/account/recovery?token=${encodeURIComponent(token)}`,mailLocale(user,request))},
     emailVerification:{sendOnSignUp:true,sendOnSignIn:true,autoSignInAfterVerification:false,expiresIn:60*60,
-      sendVerificationEmail:async({user,url})=>config.send(user.email,'FutScout — verificar e-mail / verify email',url)},
+      sendVerificationEmail:async({user,url},request)=>config.send(user.email,'FutScout — verificar e-mail / verify email',url,mailLocale(user,request))},
     socialProviders:{google:{...config.google,scope:['openid','email','profile']}},
     account:{encryptOAuthTokens:true,accountLinking:{enabled:true,disableImplicitLinking:true,allowDifferentEmails:false,trustedProviders:[]}},
     user:{additionalFields:{role:{type:'string',defaultValue:'USER',input:false},plan:{type:'string',defaultValue:'FREE',input:false},locale:{type:'string',defaultValue:'pt',input:false}},
-      deleteUser:{enabled:true,sendDeleteAccountVerification:async({user,url})=>config.send(user.email,'FutScout — confirmar exclusão / confirm deletion',url)},
-      changeEmail:{enabled:true,sendChangeEmailConfirmation:async({user,url})=>config.send(user.email,'FutScout — confirmar alteração / confirm change',url)}},
+      deleteUser:{enabled:true,sendDeleteAccountVerification:async({user,url},request)=>config.send(user.email,'FutScout — confirmar exclusão / confirm deletion',url,mailLocale(user,request))},
+      changeEmail:{enabled:true,sendChangeEmailConfirmation:async({user,url},request)=>config.send(user.email,'FutScout — confirmar alteração / confirm change',url,mailLocale(user,request))}},
     session:{expiresIn:30*24*60*60,updateAge:24*60*60,freshAge:10*60,cookieCache:{enabled:false}},
     advanced:{useSecureCookies:secure,cookiePrefix:'futscout_auth',defaultCookieAttributes:{httpOnly:true,secure,sameSite:'lax',path:'/'},
       ipAddress:{ipAddressHeaders:['x-futscout-client-ip']}},
@@ -61,3 +61,5 @@ export function createAccountAuth(db:AccountDatabase,config:AccountAuthConfig):A
   return {handler:auth.handler,api:{getSession:auth.api.getSession,resetPassword:auth.api.resetPassword,revokeOtherSessions:auth.api.revokeOtherSessions,revokeSession:auth.api.revokeSession}}
 }
 function coarseAgent(value:unknown){if(typeof value!=='string')return null;const browser=/Edg\//.test(value)?'Edge':/Firefox\//.test(value)?'Firefox':/Chrome\//.test(value)?'Chrome':/Safari\//.test(value)?'Safari':'Browser';return `${/Mobile|Android|iPhone/i.test(value)?'Mobile':'Desktop'} · ${browser}`}
+
+function mailLocale(user:object,request?:Request):'pt'|'en'{const language=request?.headers.get('accept-language')??'';if(/^en(?:-|,|;|$)/i.test(language))return 'en';if(/^pt(?:-|,|;|$)/i.test(language))return 'pt';return 'locale' in user&&user.locale==='en'?'en':'pt'}

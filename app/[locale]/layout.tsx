@@ -34,8 +34,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <div className="siteContent" id="main-content" tabIndex={-1}>
           <Suspense fallback={null}><ComparisonTray locale={locale} /></Suspense>
           <PageNavigationScope locale={locale}>{children}</PageNavigationScope>
-        </div></AccountBoundary>
-      </div>
+        </div>
+      </div></AccountBoundary>
       <Suspense fallback={null}><CatalogRevisionObserver /></Suspense>
       <Suspense fallback={null}>
         <AudienceMeasurement locale={locale} enabled={globalThis.process?.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED==='1'}/>

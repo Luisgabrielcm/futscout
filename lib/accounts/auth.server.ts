@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import {accountEmail} from './email'
 import { accountDatabase, verifyAccountDatabase } from './database.server'
 import { createAccountAuth } from './authFactory'
 import { AccountError, registrationReadiness, PRIVACY_VERSION } from './policy'
@@ -12,7 +13,7 @@ export function accountAuth() {
     auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS},tls:{rejectUnauthorized:true},connectionTimeout:10000,socketTimeout:15000,logger:false,debug:false})
   instance=createAccountAuth(accountDatabase(),{origin:process.env.BETTER_AUTH_URL!,secret:process.env.BETTER_AUTH_SECRET!,
     google:{clientId:process.env.GOOGLE_CLIENT_ID!,clientSecret:process.env.GOOGLE_CLIENT_SECRET!},
-    send:async(to,subject,url)=>{await transport.sendMail({from:process.env.AUTH_EMAIL_FROM,to,subject,text:`${subject}\n\n${url}\n\nSe não solicitou esta ação, ignore. / If you did not request this, ignore it.`})},
+    send:async(to,subject,url,locale='pt')=>{await transport.sendMail({from:process.env.AUTH_EMAIL_FROM,to,...accountEmail(subject,url,locale,process.env.BETTER_AUTH_URL!)})},
   })
   return instance
 }

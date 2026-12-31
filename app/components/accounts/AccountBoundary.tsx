@@ -14,7 +14,7 @@ export type AccountUser={id:string;name:string;email:string;emailVerified:boolea
 const AccountContext=createContext<{enabled:boolean;user:AccountUser|null;open:(mode?:'sign-in'|'sign-up')=>void;refresh:()=>Promise<void>;syncNow:()=>Promise<boolean>;logout:()=>Promise<void>}>({enabled:false,user:null,open:()=>{},refresh:async()=>{},syncNow:async()=>false,logout:async()=>{}})
 export const useAccount=()=>useContext(AccountContext)
 export async function accountFetch<T>(method:'GET'|'POST',path:string,body?:unknown,owner?:string):Promise<T>{
-  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:{...(body?{'Content-Type':'application/json'}:{}),...(owner?{'x-futscout-account':owner}:{})},body:body?JSON.stringify(body):undefined})
+  const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:{'Accept-Language':typeof location!=='undefined'&&location.pathname.startsWith('/en')?'en':'pt',...(body?{'Content-Type':'application/json'}:{}),...(owner?{'x-futscout-account':owner}:{})},body:body?JSON.stringify(body):undefined})
   const data=await response.json();if(!response.ok)throw Object.assign(Error('ACCOUNT_REQUEST_FAILED'),{code:data.error??data.code??'REQUEST_FAILED',status:response.status});return data
 }
 

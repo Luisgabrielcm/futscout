@@ -13,6 +13,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
     'next/navigation': `import {useSyncExternalStore,useMemo} from 'react';
       const subscribe = callback => {addEventListener('popstate',callback);return()=>removeEventListener('popstate',callback)};
       const snapshot = () => location.pathname+location.search;
+      export function useRouter(){return{push(href){history.pushState(null,'',href);dispatchEvent(new PopStateEvent('popstate'))},refresh(){dispatchEvent(new PopStateEvent('popstate'))}}}
       export function usePathname(){return useSyncExternalStore(subscribe,snapshot).split('?')[0]}
       export function useSearchParams(){const value=useSyncExternalStore(subscribe,snapshot);return useMemo(()=>new URLSearchParams(value.split('?')[1]||''),[value])}`,
     'next/link': `import React from 'react';
@@ -29,7 +30,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
   }
   const result = await build({
     absWorkingDir: root, bundle: true, write: false, outfile: 'fixture.js', platform: 'browser', format: 'iife', target: 'es2020', jsx: 'automatic', logLevel: 'silent',
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: { 'process.env.NODE_ENV': '"development"','process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED':'"0"','process.env.NEXT_PUBLIC_ACCOUNT_ANALYTICS_ENABLED':'"0"' },
     plugins: [{ name: 'offline-growth-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
       builder.onResolve({ filter: /^next\/(link|script|navigation|image)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))

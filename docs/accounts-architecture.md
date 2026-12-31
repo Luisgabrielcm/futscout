@@ -1,6 +1,6 @@
 # Accounts, private workspace and measurement
 
-Status: isolated implementation, activation gated by the controls below. Reconciled base: public SHA `aaa2ce1feed4278065cd2ee84b1d6f4a1013cfc9`, deployment `dpl_6EgwMuce8Memg4mwihMNvMNCvhAu`, observed 2026-12-31 20:36 UTC. Original base was `2d4a06ef289e954c5804328dc7c49620b1fec139`; the 21 club-history/trophy files through `5275763` and 13 subsequent nationality files were preserved. No catalogue migration or domain-data changes.
+Status: isolated implementation, activation gated by the controls below. Reconciled with beta-next a0bd813fff9163e6701318489864ce91a0dd4ff2, including public SHA f1c3c5c1a9c3fec18ce3e607f5c66221507ceaa9 / dpl_6SVUJVv23yAkAw2cHg3u1DJVovzi observed 2026-12-31 21:39 UTC. Comparison tray, identities and pending-search preservation were retained. No catalogue migration or domain-data changes.
 
 ## Architecture decision
 

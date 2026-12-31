@@ -1,6 +1,7 @@
 import type {AccountDatabase} from './database.server'
 import type {AudienceInput} from './analytics'
 import {observedCohorts,observedFunnel} from './activitySummary'
+import {metricPeriod} from './metricPeriods'
 
 export async function recordAudience(db:AccountDatabase,input:AudienceInput,identity:{visitorId:string;sessionId:string;accountId?:string;country?:string;device:string;source:string},at=new Date()){
  return db.$transaction(async tx=>{
@@ -16,7 +17,8 @@ export async function recordAudience(db:AccountDatabase,input:AudienceInput,iden
 }
 
 export function metricWindow(search:URLSearchParams,now=new Date()){
- const end=search.get('to')?new Date(search.get('to')!):now,start=search.get('from')?new Date(search.get('from')!):new Date(end.getTime()-30*86400000)
+ const preset=search.get('period'),resolved=preset&&preset!=='custom'?metricPeriod(preset,now):null
+ const end=resolved?.end??(search.get('to')?new Date(search.get('to')!):now),start=resolved?.start??(search.get('from')?new Date(search.get('from')!):new Date(end.getTime()-30*86400000))
  if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start||end.getTime()-start.getTime()>366*86400000||end.getTime()>now.getTime()+1000)throw Error('INVALID_METRIC_WINDOW')
  const locale=search.get('locale'),context=search.get('context'),device=search.get('device'),country=search.get('country')
  if(locale&&!['pt','en'].includes(locale)||context&&!['GAME','REAL'].includes(context)||device&&!['mobile','desktop'].includes(device)||country&&!/^[A-Z]{2}$/.test(country))throw Error('INVALID_METRIC_FILTER')

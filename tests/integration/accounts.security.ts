@@ -84,6 +84,7 @@ async function main(){
    Object.assign(process.env,{ACCOUNT_MAINTENANCE_ENABLED:'1',ACCOUNT_MAINTENANCE_SECRET:cfg.secret})
    const maintenance=await import('../../app/api/account/maintenance/route'),make=(authorization:string)=>new Request(origin+'/api/account/maintenance',{method:'POST',headers:{authorization,'Content-Type':'application/json'},body:JSON.stringify({operationId:id})})
    assert.equal((await maintenance.POST(make('Bearer invalid'))).status,401);assert.equal((await maintenance.POST(make('Bearer '+cfg.secret))).status,200)
+   const read=await maintenance.GET(new Request(origin+'/api/account/maintenance?operationId='+id,{headers:{authorization:'Bearer '+cfg.secret}}));assert.equal(read.status,200);assert.equal((await read.json()).receipt.id,result.receipt.id);assert.equal((await maintenance.GET(new Request(origin+'/api/account/maintenance?operationId='+id,{headers:{authorization:'Bearer invalid'}}))).status,401)
   })
   await check('password recovery token is one-use and revokes all sessions',async()=>{
    assert.equal((await request('request-password-reset',{email,redirectTo:origin+'/pt/conta/redefinir-senha'})).status,200)
