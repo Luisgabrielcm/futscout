@@ -40,7 +40,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
 
   return <details ref={disclosure} className="scoutDisclosure playerFavoriteLists">
     <summary aria-label={(en ? "Add " : "Adicionar ") + name + (en ? " to a list" : " a uma lista")}>
-      {en ? "+ List" : "+ Lista"}
+      {en ? "+ Add" : "+ Adicionar"}
     </summary>
     <div className="playerFavoriteListPanel">
       {lists.length ? <ul className="scoutItems">{lists.map(list => {

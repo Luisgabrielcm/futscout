@@ -1,7 +1,6 @@
 import { formatCompactCurrency } from "../../../../utils/formatCurrency"
 import { readFC27Economics } from "../../../../services/fc27EconomicRead.server"
 import { FC27_POLICY, fc27PublicationReady } from "../../../../lib/fc27Economics"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { t } from "../../../../lib/i18n"
@@ -24,6 +23,7 @@ import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
 import ProfileSectionLinks from "../../../components/ProfileSectionLinks"
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
+import { profileNationalityCodes } from '../../../../services/nationalityEvidence.server'
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
 import PlayerAlternatives from "../../../components/PlayerAlternatives"
 import { Suspense } from "react"
@@ -38,6 +38,7 @@ import ScoutAnalysis from "../../../components/ScoutAnalysis"
 import EaAvailability from '../../../components/EaAvailability'
 import EconomicSummary from "../../../components/EconomicSummary"
 import FavoriteListDestination from "../../../components/FavoriteListDestination"
+import { PageTrail } from '../../../components/PageNavigation'
 import { favoriteListIntent, catalogFavoriteList, withFavoriteList } from "../../../../lib/favoriteListNavigation"
 
 type PlayerPageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
@@ -52,7 +53,6 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const catalogContext = withFavoriteList(playerCatalogContext(query?.catalog), favoriteListIntent(query?.list))
   const favoriteListId = catalogFavoriteList(catalogContext)
   const returnHref = playerCatalogReturnHref(locale, catalogContext)
-  const returnLabel = t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")
   const GenericEconomicSection = globalThis.process?.env.GENERIC_ECONOMICS_READ_ENABLED === "1"
     ? (await import("../../../components/GenericEconomicSection")).default : undefined
 
@@ -64,10 +64,7 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
     const fixedSalary = !manual?.salary && !researchWage(profile.id, research) ? researchFixedSalary(research, locale) : undefined
     return <main className="playerPage">
       <FavoriteListDestination locale={locale} listId={favoriteListId} catalog={catalogContext} />
-      <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-        <Link href={returnHref} className="backButton">{returnLabel}</Link>
-        <span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
-      </nav>
+      <PageTrail items={[{label:t(locale,'Jogadores'),href:returnHref},{label:profile.name}]} fallbackHref={returnHref} />
       <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
       <div className="playersEmpty">
         <h1>{profile.name}</h1>
@@ -90,14 +87,11 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const research = (await readResearchEconomics([player.id])).get(player.id)
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
-  const header = <PlayerHeader locale={locale} player={player} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
+  const header = <PlayerHeader locale={locale} player={player} confirmedAdditionalNationalities={profileNationalityCodes({ id: player.id, eaId: player.nativeGameProfile?.eaId, dateOfBirth: player.dateOfBirth }, 'GAME')} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
     fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
   return <main className="playerPage gameProfile">
     <FavoriteListDestination locale={locale} listId={favoriteListId} catalog={catalogContext} />
-    <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-      <Link href={returnHref} className="backButton">{returnLabel}</Link>
-      <span aria-hidden="true">›</span><span aria-current="page">{player.name}</span>
-    </nav>
+    <PageTrail items={[{label:t(locale,'Jogadores'),href:returnHref},{label:player.name}]} fallbackHref={returnHref} />
     <PlayerExperienceNav locale={locale} slug={slug} active="ea" catalogContext={catalogContext} />
     <div id="profile-summary">{header}</div>
     <ProfileSectionLinks locale={locale} sections={[

@@ -1,4 +1,5 @@
 import CompetitionIdentity from '../../../components/CompetitionIdentity'
+import { PageTrail } from '../../../components/PageNavigation'
 import {clubRealUnavailableText,clubRealApplicability} from '../../../../lib/clubRealAvailability'
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
@@ -74,7 +75,12 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const leagueNode=<ClubLeagueLabel href={competition?.hasCatalogLeague===false?null:localizedHref(locale, `/ligas/${encodeURIComponent(displayedLeague.slug)}${context ? '?membershipContext='+context : ''}`)}><CompetitionIdentity locale={locale} name={displayedLeague.name} asset={displayedLeague.asset}/></ClubLeagueLabel>
   return <main className={`playersPage directoryPage clubProfilePage ${styles.profile} ${overviewStyles.page}`}>
     <DirectoryNav locale={locale} />
-    <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}><Link href={directoryHref(localizedHref(locale, "/clubes"), { membershipContext: context })} className="backButton">{t(locale, "← Todos os clubes")}</Link><span aria-hidden="true">›</span><span aria-current="page">{club.name}</span></nav>
+    <PageTrail items={[{label:t(locale,'Clubes'),href:directoryHref(localizedHref(locale,'/clubes'),{membershipContext:context})},
+      ...((competition?.league ?? (context !== 'REAL' ? club.league : null)) ? [{label:displayedLeague.name,
+        href:competition?.hasCatalogLeague===false ? undefined : localizedHref(locale,`/ligas/${encodeURIComponent(displayedLeague.slug)}${context?'?membershipContext='+context:''}`)}] : []),
+      {label:club.name,...(tab !== 'overview' ? {href:tabHref('overview')} : {})},
+      ...(tab !== 'overview' ? [{label:clubText(locale,tab)}] : [])]}
+      fallbackHref={directoryHref(localizedHref(locale,'/clubes'),{membershipContext:context})} />
     <header className="playersPageHeader directoryHeader clubProfileHero">
       <DirectoryBadge locale={locale} name={club.name} asset={club.asset} />
       <div><span className="sectionEyebrow">FUTSCOUT · {clubText(locale, "squad")}</span><h1>{club.name}</h1>
