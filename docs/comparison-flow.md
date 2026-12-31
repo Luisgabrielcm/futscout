@@ -16,6 +16,8 @@ A busca aplica debounce de 250 ms e cancela a requisição anterior ao mudar con
 
 Fotos, clubes e nacionalidades usam as projeções compartilhadas do contexto. Nacionalidades adicionais exigem a mesma prova pessoal/contextual dos perfis; convocação não comprova cidadania. Apenas URLs de imagens admitidas são projetadas, sem inventar escudos ou dados ausentes.
 
+A apresentação também preserva a identificação pública da fonte comunitária Wikidata nos países corroborados pelo leitor compartilhado. O DTO admite apenas esse rótulo de apresentação associado aos países retornados, sem hashes, declarações ou evidências pessoais do artefato privado.
+
 ## Barra e navegação
 
 A barra é única no layout público, fica no fluxo e usa posicionamento sticky no espaço de conteúdo. Não é uma camada fixa sobre anúncios ou conteúdo. Ela não aparece dentro da página Comparar. Pode ser minimizada sem alterar a seleção; quando há dois jogadores, Comparar agora permanece disponível mesmo minimizada. O menu exibe Comparar, Comparar (1) ou Comparar (2).

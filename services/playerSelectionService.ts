@@ -4,7 +4,7 @@ import { publishedGameMarketReference } from "../lib/realEconomicGameFallback"
 import { officialGamePortrait, officialGameClubAsset } from '../lib/officialGameVisuals'
 import { selectedEaPlayer, selectedRosterMembership, selectedEaCatalog } from '../lib/selectedEaCatalog.server'
 import { gameNationalityLabel } from '../lib/nationalityMembership'
-import { profileNationalityCodes } from './nationalityEvidence.server'
+import { profileNationalityPresentation } from './nationalityEvidence.server'
 import { selectedAvailability, selectedKeeper, selectedClubBindings } from './selectedEaPlayerRead'
 import { selectedGameStyles } from './selectedGameStyles'
 import "server-only"
@@ -117,6 +117,7 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
     const gameSalaryZero = zeroGameSalary({ transferContexts: joint.get(row.externalId ?? "")?.views,
       clubContexts: native.get(row.externalId ?? ""), gameRosterMembership }, "GAME")
     const market = readEconomicMarketValue(row)
+    const nationality = profileNationalityPresentation({ id: row.id, eaId: row.externalId, dateOfBirth: row.dateOfBirth?.toISOString() }, 'GAME')
     return [{
       ...(includeStatistics?{realStatistics:statistics.get(row.id)??[]}:{}),
       id: row.id, slug: row.slug, name: game?.gameName ?? row.name, position: game?.position ?? row.position,
@@ -140,7 +141,7 @@ async function projectSelectedPlayers(rows:Awaited<ReturnType<typeof readSelecte
       ...(joint.get(row.externalId ?? "")?.views.game ? { transferContexts: joint.get(row.externalId ?? "")!.views, transferContext: "GAME" as const,
         club: joint.get(row.externalId ?? "")!.views.game!.clubLabel, clubAsset: null } : {}),
       nationality: gameNationalityLabel(game?.gameNationality, game?.gameNationalityEaId, selectedEaCatalog()?.edition) ?? row.nationality,
-      confirmedAdditionalNationalities: profileNationalityCodes({ id: row.id, eaId: row.externalId, dateOfBirth: row.dateOfBirth?.toISOString() }, 'GAME'),
+      confirmedAdditionalNationalities: nationality.codes, additionalNationalitySources: nationality.sources,
       clubAsset: displayedJointClub ? assets.clubs.get(displayedJointClub.id) ?? null
         : !jointGame && row.club?.id ? assets.clubs.get(row.club.id) ?? null : null,
       secondaryPosition: game?.position ? game.positions[0] ?? null : row.secondaryPosition,
@@ -188,12 +189,12 @@ async function readContextualSelectedPlayers(slugs: string[], limit: 2 | typeof 
   // projections can run together; neither has to wait for the other's economics.
   const [game,{players},additional]=await readCatalogueQuery(async()=>{
     const selected=await readSelectedPlayerRows(slugs,limit,includeStatistics)
-    if(!selected.length)return [[],{players:[]},new Map<string,string[]>()] as const
+    if(!selected.length)return [[],{players:[]},new Map<string,ReturnType<typeof profileNationalityPresentation>>()] as const
     const {getPlayers}=await import('./playerService')
     return Promise.all([
       projectSelectedPlayers(selected,slugs,locale,includeStatistics),
       getPlayers({membershipContext:'REAL',pageSize:selected.length},{publicSearch:true,locale,playerIds:selected.map(row=>row.id)}),
-      Promise.resolve(new Map(selected.map(row => [row.id, profileNationalityCodes({ id: row.id, eaId: row.externalId, dateOfBirth: row.dateOfBirth?.toISOString() }, 'REAL')]))),
+      Promise.resolve(new Map(selected.map(row => [row.id, profileNationalityPresentation({ id: row.id, eaId: row.externalId, dateOfBirth: row.dateOfBirth?.toISOString() }, 'REAL')]))),
     ])
   })
   const rows = new Map(players.map(player => [player.id, player]))
@@ -210,7 +211,7 @@ async function readContextualSelectedPlayers(slugs: string[], limit: 2 | typeof 
       }
     }
     return { ...player,
-      confirmedAdditionalNationalities: additional.get(player.id) ?? [],
+      confirmedAdditionalNationalities: additional.get(player.id)?.codes ?? [], additionalNationalitySources: additional.get(player.id)?.sources ?? {},
       ...(real ? { name: real.name, nationality: real.nationality, age: real.age, image: real.image } : {}),
       transferContext: "REAL", transferContexts: real?.transferContexts, clubContexts: real?.clubContexts,
       club: real?.club?.name ?? null, clubAsset: real?.club?.asset ?? null, clubSlug: real?.club?.slug ?? null,

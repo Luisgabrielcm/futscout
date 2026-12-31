@@ -14,7 +14,7 @@ export default function ComparisonPlayerIdentity({ player, locale, context, comp
     <PlayerImage locale={locale} src={player.image} alt={player.name} width={compact ? 36 : 72} height={compact ? 36 : 72}
       className={compact ? styles.smallPhoto : styles.photo} fallbackClassName={compact ? styles.smallPhoto : styles.photo} />
     <div><strong>{player.name}</strong>{!compact && <>
-      <PlayerNationalityFlags locale={locale} primary={player.nationality} confirmedAdditional={player.additionalNationalities} context={context} />
+      <PlayerNationalityFlags locale={locale} primary={player.nationality} confirmedAdditional={player.additionalNationalities} additionalSources={player.additionalSources} context={context} />
       <div className={styles.club}>{player.club ? <><ClubBadge locale={locale} name={player.club} src={player.clubImageUrl}
         size="small" /><span>{player.club}</span></> : <span>{locale === 'pt' ? 'Clube não informado' : 'Club unavailable'}</span>}</div>
       <p>{[player.position, ...player.secondaryPositions].filter((value, index, all) => all.indexOf(value) === index).map(value => displayPosition(value, locale)).join(' · ')}

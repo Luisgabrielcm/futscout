@@ -23,8 +23,8 @@ function fixture(existing?:string,birth='1991-04-23',game=true){
   '../lib/concurrentCatalogueReads':concurrency,
   '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined,selectedEaCatalog:()=>({edition:'FC27'})},
   '../lib/nationalityMembership':nationalityMembership,
-  './nationalityEvidence.server':{profileNationalityCodes:(identity:{id:string;eaId:string;dateOfBirth:string},context:string)=>{
-   assert.deepEqual({...identity},{id:row.id,eaId:row.externalId,dateOfBirth:row.dateOfBirth.toISOString()});assert.equal(context,'GAME');return[]
+  './nationalityEvidence.server':{profileNationalityPresentation:(identity:{id:string;eaId:string;dateOfBirth:string},context:string)=>{
+   assert.deepEqual({...identity},{id:row.id,eaId:row.externalId,dateOfBirth:row.dateOfBirth.toISOString()});assert.equal(context,'GAME');return{codes:[],sources:{}}
   }},
   './selectedEaPlayerRead':{selectedAvailability:()=>undefined,selectedClubBindings:async()=>new Map()},
   './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map([[crest.entityId,official.officialGameClubAsset({id:crest.entityId,eaId:crest.eaId})]]),leagues:new Map()})},

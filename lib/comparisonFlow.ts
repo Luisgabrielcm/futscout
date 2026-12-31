@@ -7,6 +7,7 @@ import type { SelectedPlayer } from '../types/playerSelection'
 /** Public presentation only. Never persist these values as catalogue data. */
 export type ComparisonIdentity = {
   slug: string; name: string; image?: string; nationality: string | null; additionalNationalities: string[]
+  additionalSources?: Record<string, string>
   club: string | null; clubImageUrl?: string | null
   position: string; secondaryPositions: string[]; age: number | null; overall: number | null
 }
@@ -15,8 +16,10 @@ export function comparisonIdentity(player: Player | SelectedPlayer, context: Com
   const club = typeof player.club === 'object' ? player.club : null
   const asset = club?.asset ?? ('clubAsset' in player ? player.clubAsset : null)
   const source = club?.imageUrl ?? ('clubImageUrl' in player ? player.clubImageUrl : null)
+  const additional = 'confirmedAdditionalNationalities' in player ? [...(player.confirmedAdditionalNationalities ?? [])] : []
+  const sources = 'additionalNationalitySources' in player ? player.additionalNationalitySources ?? {} : {}
   return { slug: player.slug, name: player.name, image: player.image, nationality: player.nationality ?? null,
-    additionalNationalities: 'confirmedAdditionalNationalities' in player ? [...(player.confirmedAdditionalNationalities ?? [])] : [],
+    additionalNationalities: additional, additionalSources: Object.fromEntries(Object.entries(sources).filter(([code, label]) => additional.includes(code) && label === 'Wikidata')),
     club: typeof player.club === 'string' ? player.club : club?.name ?? null,
     clubImageUrl: resolveAssetSource(asset ?? source, 'club'), position: player.position,
     secondaryPositions: [...new Set([...(player.secondaryPositions ?? []), ...(player.secondaryPosition ? [player.secondaryPosition] : [])])],

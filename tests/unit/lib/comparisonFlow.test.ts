@@ -32,11 +32,13 @@ test('global context follows explicit route identity, then saved catalog, then w
 test('compact DTO preserves verified presentation but excludes economics, sources and raw identifiers', () => {
   const player = { slug: 'haaland', name: 'Erling Haaland', image: '/fixture.svg', nationality: 'Norway',
     confirmedAdditionalNationalities: ['GB-ENG'], club: 'Fixture club', position: 'ATA', secondaryPositions: ['PE'],
+    additionalNationalitySources: { 'GB-ENG': 'Wikidata', sourceHash: 'secret', unrelated: 'Wikidata' },
     age: 25, baseOverall: 90, marketValue: 123456, individualAttributes: { privateValue: 999 },
     transferContexts: { sourceHash: 'secret' }, externalId: '123', apiFootballId: 456 } as unknown as SelectedPlayer
   const game = comparisonIdentity(player, 'GAME'), real = comparisonIdentity(player, 'REAL')
   assert.equal(game.overall, 90); assert.equal(real.overall, null)
   assert.deepEqual(game.additionalNationalities, ['GB-ENG'])
-  assert.deepEqual(Object.keys(game).sort(), ['additionalNationalities', 'age', 'club', 'clubImageUrl', 'image', 'name', 'nationality', 'overall', 'position', 'secondaryPositions', 'slug'].sort())
+  assert.deepEqual(game.additionalSources, { 'GB-ENG': 'Wikidata' })
+  assert.deepEqual(Object.keys(game).sort(), ['additionalNationalities', 'additionalSources', 'age', 'club', 'clubImageUrl', 'image', 'name', 'nationality', 'overall', 'position', 'secondaryPositions', 'slug'].sort())
   assert.doesNotMatch(JSON.stringify(game), /marketValue|privateValue|sourceHash|secret|externalId|apiFootballId/)
 })
