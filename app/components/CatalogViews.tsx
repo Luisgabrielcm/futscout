@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Locale } from '../../lib/i18n'
 import UiButton from './UiButton'
 import { useHydrationReady } from './useHydrationReady'
+import { useNavigationView } from './internalNavigationStore'
 
 const key = 'futscout:catalog-view:v1', event = 'futscout:catalog-view'
 const defaults = ['position', 'age', 'club', 'overall', 'potential', 'market', 'salary']
@@ -24,11 +25,13 @@ export default function CatalogViews({ locale, cards, list, kind = 'players', gr
   const [expanded, setExpanded] = useState(false)
   const storageKey = kind === 'clubs' ? 'futscout:club-view:v1' : key
   const raw = useSyncExternalStore(subscribe, () => read(storageKey), () => '')
-  const settings = parse(memory || raw), pt = locale === 'pt'
+  const navigationView = useNavigationView(storageKey,memory || raw,ready)
+  const settings = parse(navigationView.value ?? (memory || raw)), pt = locale === 'pt'
   const labels = pt ? ['Posição', 'Idade', 'Nacionalidade', 'Clube', 'Liga', 'OVR EA', 'Potencial', 'Valor de mercado', 'Salário semanal', 'Contrato']
     : ['Position', 'Age', 'Nationality', 'Club', 'League', 'OVR EA', 'Potential', 'Market value', 'Weekly salary', 'Contract']
   function save(view: string, selected = settings.columns) {
     const next = JSON.stringify({ view, columns: selected })
+    navigationView.save(next)
     try { localStorage.setItem(storageKey, next); setMemory('') } catch { setMemory(next) }
     window.dispatchEvent(new Event(event))
   }

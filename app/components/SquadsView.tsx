@@ -232,7 +232,7 @@ export default function SquadsView({ locale, context, requested, players: initia
       {!active && !(params.has("squad") && !favorites.ready) && <p>{en ? "Start with an EA FC club, organize your starters and reserves, and find signings for your Career Mode." : "Comece com um clube do EA FC, organize titulares e reservas e encontre reforços para o seu Modo Carreira."}</p>}
     </header>
     {!favorites.ready ? <p role="status">{en ? "Loading squads…" : "Carregando elencos…"}</p> : <>
-      {active && <Link className="squadBackLink" href={entryHref} prefetch={false}>{en ? "Back to my squads" : "Voltar para meus elencos"}</Link>}
+      {active && <Link className="squadBackLink" href={entryHref} prefetch={false}>{en ? "My squads" : "Meus elencos"}</Link>}
       <div className={active ? "squadToolbar squadHeader" : "squadEntryActions"}>
         {active && <span className="squadContext">EA FC 27</span>}
         {active && <label>{en ? "Current squad" : "Elenco atual"}<select value={active.id} onChange={event => navigate(event.target.value)}>

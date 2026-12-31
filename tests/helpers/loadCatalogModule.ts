@@ -1,4 +1,5 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
+import * as internalNavigation from '../../lib/internalNavigation'
 import * as matchPresentation from '../../lib/matchPresentation'
 import * as competitionVisualBindings from '../../lib/competitionVisualBindings'
 import * as stadiumMaps from '../../lib/stadiumMaps'
@@ -353,6 +354,19 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
+    if (name.endsWith('/internalNavigation')) return internalNavigation
+    if (name === './internalNavigationStore' && !Object.hasOwn(allowed,name)) return {
+      useNavigationView: () => ({value:undefined,save:()=>{}}), useNavigationRevision: () => 0,
+      installInternalNavigation: () => () => {}, afterNavigationRender: () => {}, canReturnInternally: () => false,
+    }
+    // Reader tests verify the exact metadata supplied by RSC pages. The hosted
+    // navigation and its actual History API adapter have separate UI/journey tests.
+    if (component === 'PageNavigation' && !Object.hasOwn(allowed,name)) return {
+      __esModule:true, default:({children}:{children:ReactNode})=>children,
+      PageTrail: ({items,fallbackHref}:{items:{label:string;href?:string}[];fallbackHref?:string}) => createElement('nav',
+        {'aria-label':fallbackHref?.startsWith('/en')?'Breadcrumb':'Caminho de navegação','data-return-fallback':fallbackHref},
+        items.map((item,i)=>createElement('span',{key:i,'aria-current':i===items.length-1?'page':undefined},item.href&&i<items.length-1?createElement('a',{href:item.href},item.label):item.label))),
+    }
     if (component === "PlayerSquads") return loadCatalogModule("app/components/PlayerSquads.tsx", {
       react: React,
       "next/navigation": { usePathname: () => "/pt/jogadores", useSearchParams: () => new URLSearchParams() },

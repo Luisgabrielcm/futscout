@@ -1,0 +1,10 @@
+.navigation { width:100%; max-width:1440px; margin-inline:auto; padding:24px 24px 0; min-width:0; }
+.controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.controls :is(a,button) { gap:8px; }
+.controls :global(.dsButtonContent) { display:inline-flex; align-items:center; gap:8px; }
+.breadcrumbs { margin-top:12px; color:var(--ds-muted); font-size:var(--ds-label-size); }
+.breadcrumbs ol { display:flex; align-items:center; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0; }
+.breadcrumbs li { display:flex; align-items:center; gap:8px; min-width:0; overflow-wrap:anywhere; }
+.breadcrumbs a { color:var(--ds-link); }
+.breadcrumbs [aria-current="page"] { color:var(--ds-text); }
+@media (max-width:640px) { .navigation { padding:16px 16px 0; } }

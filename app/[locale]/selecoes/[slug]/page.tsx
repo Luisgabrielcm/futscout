@@ -1,5 +1,5 @@
 import { footballConfederation } from "../../../../lib/footballConfederations"
-import Link from "next/link"
+import { PageTrail } from '../../../components/PageNavigation'
 import { notFound } from "next/navigation"
 import { localizedHref } from "../../../../lib/i18n"
 import { clubText, SQUAD_SORTS } from "../../../../lib/i18n/clubExperience"
@@ -8,7 +8,7 @@ import { localizedMetadata } from "../../../../lib/i18n/metadata"
 import { countryName, countryCatalogQuery } from "../../../../lib/connectedNavigation"
 import { getCountry, getCountryPlayers } from "../../../../services/countryService"
 import { parsePlayerCatalogParams, type CatalogSearchParams } from "../../../../lib/playerCatalogParams"
-import { DirectoryNav, DirectoryPagination } from "../../../components/DirectoryCatalog"
+import { DirectoryPagination } from "../../../components/DirectoryCatalog"
 import { SquadSort, SquadList } from "../../../components/ClubExperience"
 import { getPlayers } from "../../../../services/playerService"
 import { getGameNationalRoster, getRealNationalRoster } from "../../../../services/nationalRepresentationCatalog.server"
@@ -40,7 +40,8 @@ export default async function CountryPage({ params, searchParams }: Props) {
     : await getCountryPlayers(country?.nationalities ?? [], filters, locale)
   const path = localizedHref(locale, `/selecoes/${encodeURIComponent(slug)}`)
   return <main className="playersPage directoryPage countryProfilePage">
-    <DirectoryNav locale={locale} /><nav className="entityBreadcrumb" aria-label={clubText(locale, "countries")}><Link className="backButton" href={localizedHref(locale, `/selecoes?${countryCatalogQuery(context)}`)}>{clubText(locale, "countries")}</Link><span aria-hidden="true">›</span><span aria-current="page">{countryName(name, locale)}</span></nav>
+    <PageTrail items={[{label:locale==='pt'?'Países e nacionalidades':'Countries and nationalities',href:localizedHref(locale,`/selecoes?${countryCatalogQuery(context)}`)},
+      {label:countryName(name,locale)}]} fallbackHref={localizedHref(locale,`/selecoes?${countryCatalogQuery(context)}`)} />
     <header className="playersPageHeader countryProfileHero"><div className="countryHeroFlag"><CountryFlag locale={locale} country={name} game={context === "GAME"} /></div>
       <div><span className="sectionEyebrow">{clubText(locale, "countries")}</span><h1>{countryName(name, locale)}</h1>
       {!squad && <p>{clubText(locale, "registeredFrom").replace("{country}", countryName(name, locale))}</p>}
