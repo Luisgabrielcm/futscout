@@ -7,8 +7,8 @@ import ClubBadge from './ClubBadge'
 import PlayerNationalityFlags from './PlayerNationalityFlags'
 import styles from './ComparisonFlow.module.css'
 
-export default function ComparisonPlayerIdentity({ player, locale, context, compact = false }: {
-  player: ComparisonIdentity; locale: Locale; context: ComparisonContext; compact?: boolean
+export default function ComparisonPlayerIdentity({ player, locale, context, compact = false, summary = false }: {
+  player: ComparisonIdentity; locale: Locale; context: ComparisonContext; compact?: boolean; summary?: boolean
 }) {
   return <div className={compact ? styles.compactIdentity : styles.identity}>
     <PlayerImage locale={locale} src={player.image} alt={player.name} width={compact ? 36 : 72} height={compact ? 36 : 72}
@@ -18,8 +18,8 @@ export default function ComparisonPlayerIdentity({ player, locale, context, comp
       <div className={styles.club}>{player.club ? <><ClubBadge locale={locale} name={player.club} src={player.clubImageUrl}
         size="small" /><span>{player.club}</span></> : <span>{locale === 'pt' ? 'Clube não informado' : 'Club unavailable'}</span>}</div>
       <p>{[player.position, ...player.secondaryPositions].filter((value, index, all) => all.indexOf(value) === index).map(value => displayPosition(value, locale)).join(' · ')}
-        {' · '}{player.age === null ? (locale === 'pt' ? 'Idade não informada' : 'Age unavailable') : `${player.age} ${locale === 'pt' ? 'anos' : 'years'}`}
-        {context === 'GAME' && player.overall !== null && <> · OVR EA {player.overall}</>}</p>
+        {!summary && <>{' · '}{player.age === null ? (locale === 'pt' ? 'Idade não informada' : 'Age unavailable') : `${player.age} ${locale === 'pt' ? 'anos' : 'years'}`}
+        {context === 'GAME' && player.overall !== null && <> · OVR EA {player.overall}</>}</>}</p>
     </>}</div>
   </div>
 }

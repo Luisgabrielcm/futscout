@@ -16,8 +16,9 @@ const cases = [
   ["Virgil van Dijk", "203376", 91],
 ] as const
 
-function assertPotential(html: string, displayed: string) {
-  assert.match(html, new RegExp(`(?:Potencial|POTENCIAL)</(?:span|dt|th)>[\\s\\S]*?(?:<strong>|<dd>|<td[^>]*>)(?:<a[^>]*>)?${displayed}(?:</a>)?(?:</strong>|</dd>|</td>)`))
+function assertPotential(html: string, displayed: string, centeredComparison = false) {
+  if (centeredComparison) assert.match(html, new RegExp(`data-indicator="potential"><td[^>]*>${displayed}</td><th scope="row">Potencial</th><td>—</td>`))
+  else assert.match(html, new RegExp(`(?:Potencial|POTENCIAL)</(?:span|dt|th)>[\\s\\S]*?(?:<strong>|<dd>|<td[^>]*>)(?:<a[^>]*>)?${displayed}(?:</a>)?(?:</strong>|</dd>|</td>)`))
   assert.doesNotMatch(html, /legacyPotential|potentialReadState|futurePeak|MISSING_CURRENT|EXPERIMENTAL/)
 }
 for (const [name, externalId, expected] of cases) {
@@ -26,8 +27,8 @@ for (const [name, externalId, expected] of cases) {
       estimate: { status: "EXPERIMENTAL", modelVersion: "potential-model-e-v1", inputOverall: 80, potentialRaw: 98 },
     } })
     const player = { ...mapDatabasePlayer(row), ...readFutscoutPotential(row) }
-    for (const html of Object.values(potentialUiViews(player))) {
-      assertPotential(html, String(expected))
+    for (const [view, html] of Object.entries(potentialUiViews(player))) {
+      assertPotential(html, String(expected), view === 'comparison')
       assert.doesNotMatch(html, />17<|>98</)
     }
   })
@@ -36,8 +37,8 @@ test("every display preserves null even when legacy and futurePeak exist", () =>
   const player = { ...mapDatabasePlayer(catalogPlayer({ potential: 97 })),
     potential: null, legacyPotential: 97, potentialReadState: "MISSING_CURRENT" as const,
     futscoutPotential: { futurePeak: 98, modelVersion: "potential-model-e-v1", status: "EXPERIMENTAL" } }
-  for (const html of Object.values(potentialUiViews(player))) {
-    assertPotential(html, "—")
+  for (const [view, html] of Object.entries(potentialUiViews(player))) {
+    assertPotential(html, "—", view === 'comparison')
     assert.doesNotMatch(html, />97<|>98</)
   }
 })

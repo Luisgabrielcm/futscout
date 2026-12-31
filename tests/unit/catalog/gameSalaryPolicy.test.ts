@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { createElement } from "react"
+import { createElement, Fragment } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { confirmedEconomicFreeAgent, zeroGameSalary, publicContractUntil } from "../../../lib/publicEconomicOverlay"
 import { jointTransferViews } from "../../../lib/jointTransferContexts"
@@ -24,6 +24,7 @@ const economic = { contract: { until: "2031", precision: "YEAR" as const } }
 const dependencies = { "../../utils/formatCurrency": { formatCurrency }, "../../utils/getOverallDifference": { getOverallDifference: () => null }, "./PlayerActions": () => null }
 const { default: Header } = loadCatalogModule<typeof import("../../../app/components/PlayerHeader")>("app/components/PlayerHeader.tsx", dependencies)
 const { default: Card } = loadCatalogModule<typeof import("../../../app/components/PlayerCard")>("app/components/PlayerCard.tsx", dependencies)
+const { default: Summary } = loadCatalogModule<typeof import('../../../app/components/ComparisonPlayerSummary')>('app/components/ComparisonPlayerSummary.tsx', {})
 
 const { default: GameTeams } = loadCatalogModule<typeof import("../../../app/components/PlayerGameTeams")>("app/components/PlayerGameTeams.tsx", {})
 
@@ -121,8 +122,12 @@ for (const state of ["RETIRED"] as const) test(`REAL-only ${state}: services ret
     const { default: Comparison } = loadCatalogModule<typeof import("../../../app/components/PlayerComparison")>("app/components/PlayerComparison.tsx", {
       ...dependencies, "../../lib/playerComparison": comparison,
     })
-    const compared = renderToStaticMarkup(createElement(Comparison, { players: [selected, { ...selected, id: "control", slug: "control", wage: undefined, gameSalaryZero: undefined }] }))
-    assert.match(compared, /Legacy GAME club/); assert.match(compared, /Salário semanal<\/th><td class="economicValue">€(?: |\u00a0)0<\/td>/); assert.doesNotMatch(compared, /123[.,]456|€(?: |\u00a0)123[,.]5K/)
+    const control = { ...selected, id: 'control', slug: 'control', wage: undefined, gameSalaryZero: undefined }
+    const compared = renderToStaticMarkup(createElement(Fragment, null,
+      createElement(Summary, { player: selected, locale: 'pt', context: 'GAME' }),
+      createElement(Summary, { player: control, locale: 'pt', context: 'GAME' }),
+      createElement(Comparison, { players: [selected, control] })))
+    assert.match(compared, /Legacy GAME club/); assert.match(compared, /data-indicator="salary"[^>]*><td class="economicValue">€(?: |\u00a0)0<\/td><th scope="row">Salário semanal<\/th>/); assert.doesNotMatch(compared, /123[.,]456|€(?: |\u00a0)123[,.]5K/)
   }
   assert.deepEqual(row, before)
 })

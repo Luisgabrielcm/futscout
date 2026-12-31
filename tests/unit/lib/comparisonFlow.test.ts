@@ -1,7 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { selectComparisonPlayer, comparisonContext, comparisonIdentity } from '../../../lib/comparisonFlow'
+import { selectComparisonPlayer, comparisonContext, comparisonIdentity, comparisonSingleSlot } from '../../../lib/comparisonFlow'
 import type { SelectedPlayer } from '../../../types/playerSelection'
+import { compareHref } from '../../../lib/comparisonNavigation'
+import { createScoutWorkspace, resumeWorkspaceArea, workspaceRoute, parseWorkspace } from '../../../lib/scoutWorkspace'
+
+test('shared workspace and menu/tray side resolution retain only the same lone right player', () => {
+  const href = '/pt/comparar?players=mbappe&context=GAME&selectionSlot=1'
+  assert.equal(new URL(workspaceRoute(href)!.href, 'https://fixture.invalid').searchParams.get('selectionSlot'), '1')
+  const store = createScoutWorkspace(() => undefined)
+  store.visit(href)
+  const params = new URLSearchParams(resumeWorkspaceArea(parseWorkspace(store.snapshot()), '/comparar').split('?')[1])
+  assert.equal(comparisonSingleSlot(params, ['mbappe']), 1)
+  assert.equal(comparisonSingleSlot(params, ['haaland']), 0)
+  assert.equal(comparisonSingleSlot(params, ['haaland','mbappe']), 0)
+  assert.equal(new URL(workspaceRoute('/pt/comparar?players=haaland,mbappe&selectionSlot=1')!.href, 'https://fixture.invalid').searchParams.has('selectionSlot'), false)
+})
+
+test('direct fields preserve left/right order without a parallel selection store', () => {
+  assert.deepEqual(selectComparisonPlayer(['mbappe'], 'haaland', undefined, 0), { slugs: ['haaland', 'mbappe'], status: 'added' })
+  assert.deepEqual(selectComparisonPlayer(['haaland'], 'mbappe', undefined, 1), { slugs: ['haaland', 'mbappe'], status: 'added' })
+  assert.equal(new URL(compareHref('pt', ['mbappe'], { selectionSlot: 1 }), 'https://fixture.invalid').searchParams.get('selectionSlot'), '1')
+  assert.equal(new URL(compareHref('en', ['haaland','mbappe'], { selectionSlot: 1 }), 'https://fixture.invalid').searchParams.has('selectionSlot'), false)
+  assert.deepEqual(selectComparisonPlayer(['haaland','mbappe'], 'keeper', undefined, 0), { slugs: ['haaland','mbappe'], status: 'full' })
+})
 
 test('selection fills free spaces in order and a full pair requires an explicit replacement', () => {
   assert.deepEqual(selectComparisonPlayer([], 'haaland'), { slugs: ['haaland'], status: 'added' })

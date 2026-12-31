@@ -85,8 +85,8 @@ test("comparison zeros GAME free-agent economics independently of the other play
   const inputs = [selected, { ...selected, id: "control", wage: { ...wage, playerId: "control" }, transferContexts: undefined }] as const
   const before = structuredClone(inputs)
   const html = renderToStaticMarkup(createElement(Comparison, { players: [...inputs] }))
-  assert.match(html, /Valor de mercado<\/th><td class="economicValue">€ 0<\/td><td class="economicValue">€ 765,4K<\/td>/)
-  assert.match(html, /Salário semanal<\/th><td class="economicValue">€ 0<\/td><td class="economicValue">€ 123,5K<\/td>/)
+  assert.match(html, /<td class="economicValue">€ 0<\/td><th scope="row">Valor de mercado<\/th><td class="economicValue">€ 765,4K<\/td>/)
+  assert.match(html, /<td class="economicValue">€ 0<\/td><th scope="row">Salário semanal<\/th><td class="economicValue">€ 123,5K<\/td>/)
   assert.match(html, /Sem contrato de clube/)
   assert.deepEqual(inputs, before)
 })

@@ -1,30 +1,51 @@
-.picker { margin-block: 24px; min-width: 0; }
-.slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
-.slot { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--ds-card); display: flex; flex-direction: column; gap: 12px; }
-.slot h2 { margin: 0; font-size: 17px; color: var(--ds-heading); }
-.filled { border-color: var(--green); }
-.identity { display: flex; gap: 14px; min-width: 0; }
+.page { padding-block-start: 12px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-end: 20px; }
+.header h1 { margin: 0; }
+.contextTabs { margin: 0; flex-shrink: 0; }
+.picker { margin-block: 0 4px; min-width: 0; }
+.searchFields, .slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+.slot { min-width: 0; padding-block: 12px 0; display: flex; }
+.identity { display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 164px; }
 .identity > div { min-width: 0; overflow-wrap: anywhere; }
-.identity strong { display: block; font-size: 19px; color: var(--ds-text); }
-.identity p { color: var(--ds-muted); font-size: 13px; margin-block: 8px 0; }
-.photo { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; }
-.club { display: flex; align-items: center; gap: 7px; font-size: 13px; margin-block-start: 8px; }
-.slotActions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: auto; }
-.selectionActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 16px; }
-.selectionActions p { flex: 1 1 200px; color: var(--ds-muted); }
-.search { padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--ds-surface); }
-.searchHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.searchHeading h2 { margin: 0; color: var(--ds-heading); font-size: 18px; }
-.search label { display: block; margin-block: 14px 6px; }
-.search input { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--ds-background); color: var(--ds-text); padding: 10px 12px; font: inherit; }
-.results { list-style: none; padding: 0; margin-block: 12px 0; max-height: min(420px,60dvh); overflow-y: auto; overscroll-behavior: contain; }
-.results li + li { margin-block-start: 6px; }
-.result { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; min-height: 64px; background: var(--ds-card); color: var(--ds-text); border: 1px solid var(--border); border-radius: 8px; text-align: start; font: inherit; }
-.result > :global(.dsButtonContent) { display: flex; align-items: center; gap: 12px; width: 100%; }
-.resultCopy { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.identity strong { display: block; font-size: clamp(18px,1.7vw,25px); line-height: 1.2; color: var(--ds-text); }
+.identity strong a { color: inherit; }
+.identity p { margin-block: 6px 0; font-size: 13px; }
+.identityTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block-end: 8px; }
+.identityTitle :global(.playerHeaderNationalities) { margin: 0; }
+.photo { width: 144px; height: 160px; object-fit: contain; align-self: end; flex-shrink: 0; }
+.club { display: flex; align-items: center; gap: 7px; font-size: 14px; margin-block-start: 8px; }
+.league { margin-block-start: 6px; font-size: 12px; }
+.emptyIdentity { display: grid; align-items: center; min-height: 164px; margin: 0; color: var(--ds-muted); font-size: 13px; }
+.searchField { position: relative; min-width: 0; }
+.inputRow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--ds-control-border); border-radius: 7px; padding-inline: 12px 4px; min-height: var(--ds-control-height); background: var(--ds-background); }
+.inputRow > svg { flex-shrink: 0; color: var(--ds-muted); }
+.inputRow input { min-width: 0; width: 100%; flex: 1; min-height: 42px; border: 0; background: transparent; color: var(--ds-text); font: inherit; padding: 6px 0; border-radius: 0; }
+.inputRow input::-webkit-search-cancel-button { display: none; }
+.inputRow button { flex-shrink: 0; width: 44px; min-height: 44px; padding: 0; font-size: 22px; }
+.searchPanel { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 12; padding: 10px; border: 1px solid var(--ds-border); border-radius: 8px; background: var(--ds-surface); box-shadow: 0 8px 20px var(--ds-background); }
+.searchPanel > p, .searchPanel p { color: var(--ds-muted); font-size: 13px; margin: 8px 0; }
+.results { list-style: none; padding: 0; margin: 0; max-height: min(360px,50dvh); overflow-y: auto; overscroll-behavior: contain; }
+.results li + li { margin-block-start: 4px; }
+.result { display: flex; align-items: center; width: 100%; padding: 8px; min-height: 56px; border: 1px solid var(--ds-border); background: var(--ds-card); border-radius: 6px; text-align: start; font: inherit; }
+.result > :global(.dsButtonContent) { display: flex; align-items: center; gap: 8px; width: 100%; }
+.resultCopy { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
 .resultCopy > span { color: var(--ds-muted); font-size: 12px; }
-.resultPhoto { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-start: 12px; }
+.resultPhoto { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; font-size: 12px; }
+.metricTable[class] { background: transparent; }
+.metricTable[class] :is(th,td) { padding: 6px 10px; line-height: 1.2; border: 0; border-block-end: 1px solid var(--ds-border); text-align: center; vertical-align: middle; }
+.metricTable[class] th:first-child { width: auto; text-align: center; }
+.metricTable[class] th { width: 34%; color: var(--ds-heading); font-size: var(--ds-body-size); font-weight: 600; }
+.metricTable[class] td { width: 33%; font-size: var(--ds-metric-size); font-weight: 700; font-variant-numeric: tabular-nums; }
+.metricTable[class] :global(.comparisonHigher) { font-weight: 800; }
+.metricTable[class] :global(.economicComparisonRow) > :global(.economicValue) { color: var(--ds-text); font-size: var(--ds-metric-size); line-height: 1.2; }
+.metricTable[class] :global(.economicComparisonRow) > :global(.economicLabel) { color: var(--ds-heading); font-size: var(--ds-body-size); }
+.details { margin-block-start: 10px; min-width: 0; }
+.details > summary { cursor: pointer; color: var(--ds-subtitle); font-weight: 600; padding: 11px 14px; min-height: var(--ds-control-height); }
+.details > :not(summary) { margin: 0; padding: 12px; min-width: 0; }
+.details > :global(.comparisonTable) { padding: 0; }
+.details :global(.comparisonActionGrid) { margin: 0; }
+.details :global(.comparisonAlternatives) { border: 0; margin: 0; }
 .tray { position: sticky; top: 0; z-index: 9; padding: 12px 24px; border-block-end: 1px solid var(--border); background: var(--ds-surface); min-width: 0; }
 .trayHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .trayHeading > strong { color: var(--ds-heading); }
@@ -35,21 +56,33 @@
 .smallPhoto { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
 .trayActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .guidance { color: var(--ds-muted); font-size: 13px; margin-block: 8px; }
+@media (max-width: 800px) {
+  .header { flex-wrap: wrap; gap: 12px; }
+  .searchFields, .slots { gap: 16px; }
+  .identity { gap: 10px; }
+  .photo { width: 88px; height: 112px; }
+  .identity, .emptyIdentity { min-height: 140px; }
+}
 @media (max-width: 600px) {
-  .slots { gap: 10px; }
-  .slot { padding: 12px; }
-  .identity { flex-direction: column; gap: 8px; }
-  .identity strong { font-size: 16px; }
-  .photo { width: 56px; height: 56px; }
-  .slotActions { flex-direction: column; }
-  .slotActions button { width: 100%; }
-  .search { padding: 12px; }
+  .searchFields, .slots { gap: 10px; }
+  .inputRow { gap: 6px; padding-inline-start: 7px; }
+  .inputRow > svg { width: 16px; }
+  .inputRow input { font-size: 13px; }
+  .inputRow button { width: 44px; }
+  .identity { flex-direction: column; align-items: flex-start; gap: 6px; padding-block-end: 10px; }
+  .photo { width: 64px; height: 72px; align-self: center; }
+  .identity strong { font-size: 15px; }
+  .identityTitle { display: grid; grid-template-rows: 20px minmax(36px,auto); gap: 4px; margin-block-end: 5px; }
+  .identityTitle > :global(.playerHeaderNationalities) { grid-row: 1; }
+  .identityTitle > strong { grid-row: 2; }
+  .club, .identity p { font-size: 12px; }
+  .league { font-size: 11px; }
+  .metricTable[class] :is(th,td) { padding: 6px 4px; }
+  .metricTable[class] th, .metricTable[class] :global(.economicComparisonRow) > :global(.economicLabel) { width: 40%; font-size: 12px; }
+  .metricTable[class] td, .metricTable[class] :global(.economicComparisonRow) > :global(.economicValue) { width: 30%; font-size: 15px; }
+  .details > summary { padding: 10px; font-size: 14px; }
   .tray { padding: 8px 12px; }
   .trayPlayers { flex-wrap: nowrap; }
   .trayPlayers li { flex: 1 1 0; }
   .trayActions > :last-child { flex: 1; }
-}
-@media (max-width: 480px) {
-  .slots { grid-template-columns: minmax(0,1fr); }
-  .identity { flex-direction: row; }
 }

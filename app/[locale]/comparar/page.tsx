@@ -9,7 +9,9 @@ import { ALTERNATIVE_MODES, compareHref } from "../../../lib/comparisonNavigatio
 import ComparisonPicker from "../../components/ComparisonPicker"
 import { comparisonIdentity } from '../../../lib/comparisonFlow'
 import PlayerComparison from "../../components/PlayerComparison"
-import ComparisonSelection from "../../components/ComparisonSelection"
+import ComparisonPlayerSummary from '../../components/ComparisonPlayerSummary'
+import styles from '../../components/ComparisonFlow.module.css'
+import { buttonClass } from '../../components/UiButton'
 import ComparisonResultsBoundary from '../../components/ComparisonResultsBoundary'
 import PlayerAlternatives from "../../components/PlayerAlternatives"
 import { getComparisonPlayers } from "../../../services/playerSelectionService"
@@ -30,35 +32,37 @@ export default async function ComparePage({ searchParams, params: routeParams }:
   const requested = parsePlayersParam(params.players)
   const query = scalar(params.q)?.trim().slice(0, 120) ?? ""
   const slot = scalar(params.slot) === "1" ? 1 : 0
+  const selectionSlot = requested.length === 1 && scalar(params.selectionSlot) === '1' ? 1 : 0
   const mode = ALTERNATIVE_MODES.find(item => item === scalar(params.alternatives)) ?? "similar"
   const statistics = {statSeason:scalar(params.statSeason),statA:scalar(params.statA),statB:scalar(params.statB),statMode:scalar(params.statMode)}
-  const state = { catalog, context, query, slot, alternatives: mode, ...statistics } as const
+  const state = { catalog, context, query, slot, selectionSlot, alternatives: mode, ...statistics } as const
   const players = await getComparisonPlayers(requested, locale, context)
   const slugs = players.map(player => player.slug)
   const missing = requested.filter(slug => !slugs.includes(slug))
   const reference = players[slot] ?? players[0]
 
-  return <main className="playersPage directoryPage comparisonPage">
+  return <main className={'playersPage directoryPage comparisonPage ' + styles.page}>
     <PageTrail items={[{label:t(locale,'Comparar jogadores')}]}
       fallbackHref={playerCatalogReturnHref(locale,catalog || new URLSearchParams({membershipContext:context}).toString())} />
-    <header className="playersPageHeader"><h1>{t(locale, "Comparar jogadores")}</h1></header>
-    <ComparisonSelection locale={locale} players={slugs} explicit={params.players !== undefined} context={context} catalog={catalog} />
-    <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
-      <Link prefetch={false} href={compareHref(locale, slugs, { ...state, context: "GAME" })} aria-current={context === "GAME" ? "page" : undefined}>EA FC 27</Link>
-      <Link prefetch={false} href={compareHref(locale, slugs, { ...state, context: "REAL" })} aria-current={context === "REAL" ? "page" : undefined}>{en ? "Real life" : "Vida real"}</Link>
+    <header className={styles.header}><h1>{t(locale, "Comparar jogadores")}</h1>
+    <nav className={'comparisonTabs ' + styles.contextTabs} aria-label={en ? "Context" : "Contexto"}>
+      <Link className={buttonClass(context === 'GAME' ? 'primary' : 'ghost', 'compact')} prefetch={false} href={compareHref(locale, slugs, { ...state, context: "GAME" })} aria-current={context === "GAME" ? "page" : undefined}>EA FC 27</Link>
+      <Link className={buttonClass(context === 'REAL' ? 'primary' : 'ghost', 'compact')} prefetch={false} href={compareHref(locale, slugs, { ...state, context: "REAL" })} aria-current={context === "REAL" ? "page" : undefined}>{en ? "Real life" : "Vida real"}</Link>
     </nav>
+    </header>
     <ComparisonPicker locale={locale} context={context} initial={players.map(player => comparisonIdentity(player, context))}
-      navigation={{ catalog, alternatives: mode, ...statistics }} initialQuery={query} />
+      navigation={{ catalog, alternatives: mode, ...statistics }} initialQuery={query} explicit={params.players !== undefined} initialSingleSlot={selectionSlot}
+      summaries={players.map(player => <ComparisonPlayerSummary key={player.slug} player={player} locale={locale} context={context} catalog={catalog} />)} />
     {missing.length > 0 && <p className="playersEmpty" role="status">{t(locale, "Jogador não encontrado:")} {missing.join(", ")}.</p>}
     <ComparisonResultsBoundary locale={locale} players={slugs}>
     {players.length === 2 && <section id="comparison-results" aria-label={en ? 'Comparison results' : 'Resultado da comparação'}>
       <PlayerComparison locale={locale} players={[players[0], players[1]]} context={context} catalog={catalog} />
     </section>}
-    {reference && <Suspense fallback={null}>
+    {reference && <details className={styles.details}><summary>{en ? 'Player alternatives and similar players' : 'Alternativas e jogadores semelhantes'}</summary><Suspense fallback={null}>
       <PlayerAlternatives reference={reference} locale={locale} context={context} catalog={catalog}
         statistics={statistics} mode={mode} selection={slugs} slot={players.length === 2 ? slot : 0} query={query}
         replacementName={players.length === 2 ? players[1 - slot]?.name : undefined} />
-    </Suspense>}
+    </Suspense></details>}
     </ComparisonResultsBoundary>
   </main>
 }

@@ -83,17 +83,18 @@ test("comparison destinations and profiles load on navigation in both contexts a
     }), 'each context keeps the selected pair')
     assert(links.every(item => item.prefetch === false))
     assert(pageHtml.includes(`data-return-fallback="/${locale}/jogadores?membershipContext=${context}"`))
-    for (const slug of ["a", "b"]) assert(links.some(item => item.href === `/${locale}/jogadores/${slug}${context === "REAL" ? "/vida-real" : ""}`))
+    for (const slug of ["a", "b"]) assert(pageHtml.includes(`href="/${locale}/jogadores/${slug}${context === "REAL" ? "/vida-real" : ""}"`), 'profile links are retained in the single player identity area')
   }
 })
 
 test("comparison empty URL renders selection guidance instead of an empty table", async () => {
   const f = comparePage([])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({}) }))
-  assert.equal((html.match(/>Selecionar jogador</g) ?? []).length, 2)
+  assert.equal((html.match(/type="search"/g) ?? []).length, 2)
   assert.match(html, /Primeiro jogador/)
   assert.match(html, /Segundo jogador/)
-  assert.match(html, /Selecione dois jogadores/)
+  assert.equal((html.match(/Pesquise um jogador acima/g) ?? []).length, 2)
+  assert.doesNotMatch(html, /Comparar agora/)
   assert.doesNotMatch(html, /<select[^>]*name="slot"|>Vaga</)
   assert.doesNotMatch(html, /<table/)
 })
@@ -143,7 +144,7 @@ test("a goalkeeper preserves general fields but suppresses outfield attribute co
   }))
   assert.match(html, /Radar de atributos/)
   assert.match(html, /OVR EA/)
-  assert.match(html, />99<\/td><td>—/)
+  assert.match(html, />99<\/td><th scope="row">Ritmo<\/th><td>—/)
   assert.doesNotMatch(html, /comparisonHigher/)
 })
 
@@ -153,7 +154,7 @@ test("two goalkeepers compare native skills without inventing missing values", (
     selected("b", { position: "GOL" }),
   ] }))
   assert.match(html, /Elasticidade/)
-  assert.match(html, />91<\/td><td>—/)
+  assert.match(html, />91<\/td><th scope="row">Elasticidade<\/th><td>—/)
   assert.doesNotMatch(html, /ainda não estão disponíveis/)
 })
 
@@ -164,7 +165,7 @@ test("comparison displays FC27 salary and annual contract, keeping a zero clause
   ] }))
   assert.match(html, /123,5K/)
   assert.match(html, /2029/)
-  assert.match(html, /Cláusula de rescisão<\/th><td class="economicValue">—<\/td><td class="economicValue">—/)
+  assert.match(html, /<td class="economicValue">—<\/td><th scope="row" class="economicLabel">Cláusula de rescisão<\/th><td class="economicValue">—/)
   assert.doesNotMatch(html, /comparisonHigher/)
 })
 
@@ -179,12 +180,12 @@ test("comparison distinguishes Plus and source-bound styles without declaring an
 
 test('comparison preserves confirmed visual absence separately from unknown PlayStyles',()=>{
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'UNKNOWN'}})]}))
-  assert.match(html,/<td>Sem PlayStyles<\/td><td>—<\/td>/)
+  assert.match(html,/<td>Sem PlayStyles<\/td><th scope="row">PlayStyles · EA FC<\/th><td>—<\/td>/)
 })
 
 test('comparison explicitly distinguishes observed absence from a baseline pattern inference',()=>{
   const html=renderToStaticMarkup(createElement(Comparison,{players:[selected('a',{playStyleAvailability:{status:'NONE_CONFIRMED',basis:'USER_CONFIRMED_VISUAL'}}),selected('b',{playStyleAvailability:{status:'NONE_INFERRED',basis:'VISUAL_PATTERN_1199'}})]}))
-  assert.match(html,/<td>Sem PlayStyles<\/td><td>Nenhum identificado<\/td>/)
+  assert.match(html,/<td>Sem PlayStyles<\/td><th scope="row">PlayStyles · EA FC<\/th><td>Nenhum identificado<\/td>/)
 })
 
 function favoritesView(slugs: string[], ready = true) {
