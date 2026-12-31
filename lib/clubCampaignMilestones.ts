@@ -33,6 +33,11 @@ const reviewed: readonly (ClubCampaignMilestone & {
   },
 ]
 
+/** Only clubs reviewed for the smaller-club history treatment show notable campaigns. */
+export function hasClubCampaignHighlights(eaClubId: string): boolean {
+  return reviewed.some(item => item.eaClubId === eaClubId)
+}
+
 export function clubCampaignMilestones(eaClubId: string): ClubCampaignMilestone[] {
   return reviewed
     .filter(item => item.eaClubId === eaClubId)
