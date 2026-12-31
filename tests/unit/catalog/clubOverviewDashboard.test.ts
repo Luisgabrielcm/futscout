@@ -5,7 +5,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {readFileSync} from 'node:fs'
 import * as overview from '../../../lib/clubOverview'
 import {CLUB_TABS,resolveClubTab} from '../../../lib/i18n/clubExperience'
-import {clubCampaignMilestones} from '../../../lib/clubCampaignMilestones'
+import {clubCampaignMilestones,hasClubCampaignHighlights} from '../../../lib/clubCampaignMilestones'
 import type {VerifiedClubCompetition} from '../../../lib/clubRealSeason'
 import type {FixtureRow} from '../../../lib/clubCompetitionSnapshot'
 import type {PitchPlayer} from '../../../lib/clubPitchLayout'
@@ -45,12 +45,14 @@ test('officially reviewed Villarreal semifinals remain distinct from titles and 
   const campaigns=clubCampaignMilestones('483')
   assert.deepEqual(campaigns.map(item=>item.edition),['2021/22','2005/06'])
   assert.deepEqual(clubCampaignMilestones('unknown'),[])
+  assert.equal(hasClubCampaignHighlights('483'),true)
+  assert.equal(hasClubCampaignHighlights('unknown'),false)
   assert.doesNotMatch(JSON.stringify(campaigns),/uefa\.com|70691|483/)
-  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns}))
+  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns,showCampaignHighlights:true}))
   assert.match(history,/Semifinalista/)
   assert.match(history,/2021\/22/)
   assert.match(history,/2005\/06/)
-  const compact=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns,compact:true}))
+  const compact=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'Villarreal CF',facts:{founded:null,stadium:null},records:[],campaigns,showCampaignHighlights:true,compact:true}))
   assert.match(compact,/Semi-finalist/)
   assert.match(compact,/2021\/22/)
   assert.doesNotMatch(compact,/2005\/06/)
@@ -79,7 +81,7 @@ const trophyComponents=loadCatalogModule<typeof import('../../../app/components/
 for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions only and verified runners-up appear in history`,()=>{
   const base={achievementKey:'title',result:'CHAMPION',competitionKey:'league',competitionName:'League',category:'DOMESTIC',phase:'CHAMPIONSHIP',edition:'2025/26',season:2025} as TrophyRecord
   const runner={...base,achievementKey:'runner',result:'RUNNER_UP' as const,competitionKey:'cup',competitionName:'Cup',edition:'2024/25',season:2024}
-  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[base,runner]}))
+  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[base,runner],showCampaignHighlights:true}))
   const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,name:'Club',facts:{founded:null,stadium:null},records:[base,runner]}))
   assert.match(titles,/League/)
   assert.doesNotMatch(titles,/Cup|runner-up|Vice-campeonato/)
@@ -89,6 +91,18 @@ for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions 
   const noTitles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[runner]}))
   assert.match(noTitles,locale==='pt'?/Títulos ainda não comprovados/:/Titles not yet verified/)
   assert.doesNotMatch(noTitles,/Cup/)
+})
+test('major clubs omit placement highlights while reviewed smaller clubs show the complete history',()=>{
+  const base={achievementKey:'runner',result:'RUNNER_UP',competitionKey:'cup',competitionName:'Cup',category:'CONTINENTAL',phase:'final',edition:'2023/24',season:2023} as TrophyRecord
+  const records=Array.from({length:4},(_,index)=>({...base,achievementKey:`runner-${index}`,edition:`20${20+index}/${21+index}`,season:2020+index}))
+  for(const name of ['Real Madrid','Milan','Barcelona']){
+    const html=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name,facts:{founded:1900,stadium:'Estádio'},records,campaigns:clubCampaignMilestones('unknown')}))
+    assert.doesNotMatch(html,/Campanhas de destaque|Vice-campeão|Semifinalista/)
+  }
+  const full=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'Smaller club',facts:{founded:null,stadium:null},records,showCampaignHighlights:true}))
+  assert.equal((full.match(/Vice-campeão/g)??[]).length,4)
+  const compact=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'pt',name:'Smaller club',facts:{founded:null,stadium:null},records,showCampaignHighlights:true,compact:true}))
+  assert.equal((compact.match(/Vice-campeão/g)??[]).length,1)
 })
 for(const locale of ['pt','en'] as const){
   test(`${locale}: missing history, economics and sources are explicit; no invented facts or technical envelopes`,()=>{
