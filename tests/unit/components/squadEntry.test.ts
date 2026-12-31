@@ -48,7 +48,7 @@ test('saved club squad reserves crest space; custom squad does not invent a club
 })
 test('explicit saved links open the existing editor and offer a canonical return to the introduction',()=>{
   const html=fixture('context=GAME&squad=saved-team').html()
-  assert.match(html,/Back to my squads/);assert.match(html,/href="\/en\/elencos\?context=GAME"/)
+  assert.match(html,/My squads/);assert.doesNotMatch(html,/Back to my squads/);assert.match(html,/href="\/en\/elencos\?context=GAME"/)
   assert.match(html,/squadPitch|Financial editor/);assert.match(html,/Complete squad list/)
   assert.doesNotMatch(html,/Build your squad/)
 })

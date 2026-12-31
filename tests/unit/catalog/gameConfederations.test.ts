@@ -155,17 +155,17 @@ test('PT/EN selection cards expose only public counts/links and an explicit cata
   }
 })
 
-test('PT/EN national teams and confederations have an explicit return link without linking the root back to itself', () => {
+test('PT/EN confederations supply the verified shared trail and safe fallback without a duplicate local return', () => {
   const { GameConfederationBreadcrumb } = loadCatalogModule<typeof import('../../../app/components/GameConfederations')>('app/components/GameConfederations.tsx', {
     '../../lib/gameNationalDirectory': model,
   })
   for (const locale of ['pt', 'en'] as const) {
-    const label = locale === 'pt' ? 'Voltar para Confederações' : 'Back to Confederations'
     const html = renderToStaticMarkup(createElement(GameConfederationBreadcrumb, { locale, confederation: 'CONMEBOL' }))
-    assert.match(html, new RegExp(`class="uiButton uiButtonSecondary" href="/${locale}/confederacoes"`))
-    assert(html.includes(label))
-    assert(html.includes(`/${locale}/confederacoes/conmebol`))
+    assert(html.includes(`data-return-fallback="/${locale}/confederacoes"`))
+    assert(html.includes(`href="/${locale}/confederacoes"`))
+    assert.match(html,/aria-current="page">CONMEBOL/)
+    assert(!html.includes('uiButton'))
     const root = renderToStaticMarkup(createElement(GameConfederationBreadcrumb, { locale }))
-    assert(!root.includes(label))
+    assert(!root.includes('href='))
   }
 })

@@ -40,7 +40,8 @@ for (const locale of ["pt", "en"] as const) {
       ...(context === "REAL" ? { membershipContext: context, economicContext: context } : {}) }
     const html = await f.render(f.pageModule.default(f.props(query)))
     assert.match(html, locale === "pt" ? /<h1>Espanha<\/h1>/ : /<h1>Spain<\/h1>/)
-    assert(html.includes(locale === "pt" ? 'aria-label="Países / nacionalidades"' : 'aria-label="Countries / nationalities"'))
+    assert(html.includes(locale === "pt" ? 'aria-label="Caminho de navegação"' : 'aria-label="Breadcrumb"'))
+    assert(html.includes(locale === 'pt' ? 'Países e nacionalidades' : 'Countries and nationalities'))
     assert(html.includes(locale === "pt" ? "Jogadores cadastrados: Espanha" : "Registered players from Spain"))
     assert.match(html, /class="countryTotal"><strong>48<\/strong>/)
     assert.doesNotMatch(html, /class="countryDisclaimer"/)

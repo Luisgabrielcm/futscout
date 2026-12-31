@@ -1,5 +1,5 @@
 import { CompetitionName } from '../../../../components/CompetitionIdentity'
-import Link from "next/link"
+import { PageTrail } from '../../../../components/PageNavigation'
 import { notFound } from "next/navigation"
 import { localizedHref, t } from "../../../../../lib/i18n"
 import { requireLocale } from "../../../../../lib/i18n/server"
@@ -29,9 +29,8 @@ export default async function CatalogueClubGroupPage({ params, searchParams }: P
   const path = localizedHref(locale, `/clubes/grupos/${encodeURIComponent(group.slug)}`)
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
-    <Link className="backButton" href={directoryHref(localizedHref(locale, "/ligas"), { membershipContext: input.membershipContext })}>
-      {t(locale, "← Todas as ligas")}
-    </Link>
+    <PageTrail items={[{label:t(locale,'Ligas'),href:directoryHref(localizedHref(locale,'/ligas'),{membershipContext:input.membershipContext})},{label:group.name}]}
+      fallbackHref={directoryHref(localizedHref(locale,'/ligas'),{membershipContext:input.membershipContext})} />
     <header className="playersPageHeader">
       <span>DATABASE</span>
       <div className="directoryHeader"><LeagueLogo locale={locale} name={group.name} asset={group.asset} size="large" /><h1><CompetitionName>{group.name}</CompetitionName></h1></div>

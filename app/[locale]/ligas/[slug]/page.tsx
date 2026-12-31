@@ -1,4 +1,5 @@
 import { CompetitionName } from '../../../components/CompetitionIdentity'
+import { PageTrail } from '../../../components/PageNavigation'
 import { t, localizedHref } from "../../../../lib/i18n"
 import { requireLocale } from "../../../../lib/i18n/server"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
@@ -42,7 +43,8 @@ export default async function LeaguePage({ params, searchParams }: Props) {
   }
   return <main className="playersPage directoryPage">
     <DirectoryNav locale={locale} />
-    <Link href={directoryHref(localizedHref(locale, "/ligas"), { membershipContext })} className="backButton">{t(locale, "← Todas as ligas")}</Link>
+    <PageTrail items={[{label:t(locale,'Ligas'),href:directoryHref(localizedHref(locale,'/ligas'),{membershipContext})},{label:league.name}]}
+      fallbackHref={directoryHref(localizedHref(locale,'/ligas'),{membershipContext})} />
     <header className="playersPageHeader directoryHeader">
       <LeagueLogo locale={locale} name={league.name} asset={league.asset} size="large" />
       <div><h1><CompetitionName>{league.name}</CompetitionName></h1>{country && <p>{countryHref ? <Link href={countryHref} className="countryNavigationLink" prefetch={false}>{displayNationality(country, locale)}</Link> : displayNationality(country, locale)}</p>}

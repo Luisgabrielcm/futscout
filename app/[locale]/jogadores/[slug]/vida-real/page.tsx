@@ -1,4 +1,3 @@
-import Link from "next/link"
 import PlayerActions from "../../../../components/PlayerActions"
 import ProfileAdSlot from "../../../../components/ProfileAdSlot"
 import { notFound } from "next/navigation"
@@ -20,6 +19,7 @@ import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOve
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
 import FavoriteListDestination from "../../../../components/FavoriteListDestination"
+import { PageTrail } from '../../../../components/PageNavigation'
 import { favoriteListIntent, withFavoriteList } from "../../../../../lib/favoriteListNavigation"
 
 type RealLifePageProps = { params: Promise<{ slug: string; locale?: string }>; searchParams?: Promise<CatalogSearchParams> }
@@ -40,11 +40,9 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   })
   return <main className="playerPage playerRealLifePage">
     <FavoriteListDestination locale={locale} listId={listId} catalog={catalogContext} context="REAL" />
-    <nav className="entityBreadcrumb" aria-label={t(locale, "Catálogo FutScout")}>
-      <Link href={playerCatalogReturnHref(locale, catalogContext)}>{t(locale, catalogContext ? "Voltar aos resultados" : "Jogadores")}</Link><span aria-hidden="true">›</span>
-      <Link href={playerProfileHref(locale, slug, catalogContext)}>{player.name}</Link><span aria-hidden="true">›</span>
-      <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
-    </nav>
+    <PageTrail items={[{label:t(locale,'Jogadores'),href:playerCatalogReturnHref(locale,catalogContext || 'membershipContext=REAL&economicContext=REAL')},
+      {label:player.name,href:playerProfileHref(locale,slug,catalogContext)},{label:playerExperienceText(locale,'realLife')}]}
+      fallbackHref={playerCatalogReturnHref(locale,catalogContext || 'membershipContext=REAL&economicContext=REAL')} />
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
     <div id="profile-summary">{publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}</div>
     <ProfileSectionLinks locale={locale} sections={[
