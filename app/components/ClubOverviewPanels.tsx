@@ -35,13 +35,13 @@ export function ClubInformation({locale, facts, country, league, players}:{local
 }
 
 export function ClubHistory({locale,name,facts,records,compact=false}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];compact?:boolean}) {
-  const pt=locale==='pt', titles=clubOverviewTitles(records)
+  const pt=locale==='pt', runners=records.filter(record=>record.result==='RUNNER_UP').sort((a,b)=>b.season-a.season)
   return <div className={styles.history}>
     {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
     {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
-    {titles.length>0&&<><p>{pt?'Conquistas registradas no acervo disponível:':'Achievements recorded in the available archive:'}</p><ul>{titles.slice(0,compact?1:3).map(group=><li key={group.name}><CompetitionName>{group.name}</CompetitionName> · {group.editions.join(', ')}</li>)}</ul></>}
-    {!facts.founded&&!facts.stadium&&!titles.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
-    {!compact&&<p className={styles.note}>{pt?'Acervo parcial. A ausência de um registro não significa ausência de história ou de títulos.':'Partial archive. A missing record does not mean a club has no history or titles.'}</p>}
+    {runners.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{runners.slice(0,compact?1:3).map(record=><li key={record.achievementKey}>{pt?'Vice-campeão':'Runner-up'} · <CompetitionName>{record.competitionName}</CompetitionName> ({record.edition})</li>)}</ul></>}
+    {!facts.founded&&!facts.stadium&&!runners.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
+    {!compact&&<p className={styles.note}>{pt?'Acervo parcial. Outras campanhas dependem de comprovação.':'Partial archive. Other campaigns require verification.'}</p>}
   </div>
 }
 
