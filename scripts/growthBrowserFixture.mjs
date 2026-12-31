@@ -9,6 +9,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
   const { build } = tooling('esbuild')
   const root = resolve(import.meta.dirname, '..')
   const modules = {
+    'next/image': `import React from 'react';export default function Image({unoptimized,priority,fill,...props}){return <img {...props}/>}`,
     'next/navigation': `import {useSyncExternalStore,useMemo} from 'react';
       const subscribe = callback => {addEventListener('popstate',callback);return()=>removeEventListener('popstate',callback)};
       const snapshot = () => location.pathname+location.search;
@@ -31,7 +32,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
     define: { 'process.env.NODE_ENV': '"development"' },
     plugins: [{ name: 'offline-growth-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
-      builder.onResolve({ filter: /^next\/(link|script|navigation)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
+      builder.onResolve({ filter: /^next\/(link|script|navigation|image)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
       builder.onLoad({ filter: /.*/, namespace: 'growth-framework' }, args => ({ contents: modules[args.path], loader: 'jsx', resolveDir: root }))
     } }],
     stdin: { resolveDir: root, loader: 'tsx', contents: `
