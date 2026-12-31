@@ -1252,6 +1252,7 @@ body, body *, body *::before, body *::after { text-shadow: none; -webkit-text-st
   object-fit: contain;
 }
 .playerNationality { display: inline-flex; align-items: center; gap: 6px; }
+.playerHeaderNationalities { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .countryFlag { width: 24px; height: 18px; object-fit: contain; flex-shrink: 0; }
 .countryFlagUnavailable { display: none; }
 

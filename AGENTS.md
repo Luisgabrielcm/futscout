@@ -10,6 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # AGENTS.md — FutScout
 
+## Nacionalidade no perfil e convocação
+
+- Concentrar as bandeiras de cidadania no cabeçalho compartilhado em Game/Vida Real e PT/EN. Preservar a principal e mostrar adicionais somente com evidência verificada, vinculada à identidade pessoal e ao contexto. Não inferir cidadania por nascimento, clube ou convocação.
+- Bandeiras têm o mesmo tamanho e espaçamento; links abrem o catálogo completo da nacionalidade, incluindo vínculos secundários comprovados, sem parâmetros de convocação.
+- Não repetir Nacionalidade/confederação abaixo do cabeçalho. Preservar a seção Seleção, seus dados, estilo e links exclusivamente para convocações comprovadas. Cidadania adicional nunca cria outra seleção.
+
 ## Ações compartilhadas de jogadores e listas
 
 - Aplicar a mesma geometria às ações em cards, perfis e superfícies equivalentes: quatro colunas no desktop, duas no celular (inclusive 320 px), controles de 44 px, mesma largura, tipografia, espaçamento e bordas; rótulos curtos sem quebra. Não criar botões fictícios para preencher ações condicionais.

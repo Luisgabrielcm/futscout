@@ -35,9 +35,10 @@ export function TeamCompetition({ label, children }: { label: string; children?:
   return <div className="gameTeamCompetition"><span>{label}</span><div className="teamCompetitionValue">{children ?? "—"}</div></div>
 }
 
-export function PlayerNationalContext({ locale, nationality, teams, game = false }: {
-  locale: Locale; nationality: string | null | undefined; teams: readonly NationalTeam[]; game?: boolean
+export function PlayerNationalContext({ locale, teams, game = false }: {
+  locale: Locale; nationality?: string | null; teams: readonly NationalTeam[]; game?: boolean
 }) {
+  if (!teams.length) return null
   const pt = locale === "pt"
   const label = pt ? "Confederação" : "Confederation"
   const context = game ? "GAME" : "REAL"
@@ -46,11 +47,6 @@ export function PlayerNationalContext({ locale, nationality, teams, game = false
         navigation={context} /></span>
     : <strong>—</strong>
   return <div className="teamRepresentations">
-    <h3>{pt ? "Nacionalidade" : "Nationality"}</h3>
-    <div className="teamRepresentation">
-      {country(nationality)}
-      <TeamCompetition label={label}>{footballConfederation(nationality)}</TeamCompetition>
-    </div>
     {teams.map(team => <div className="teamRepresentation" key={team.id}>
       <h4>{pt ? "Seleção" : "National team"}</h4>
       {country(team.name, team)}

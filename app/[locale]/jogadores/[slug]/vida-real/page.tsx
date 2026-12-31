@@ -16,6 +16,7 @@ import { publicSeasonStatistics } from "../../../../../lib/publicSeasonStatistic
 import ProfileSectionLinks from "../../../../components/ProfileSectionLinks"
 import PlayerExperienceNav from "../../../../components/PlayerExperienceNav"
 import PlayerRealLifeHeader from "../../../../components/PlayerRealLifeHeader"
+import { profileNationalityCodes } from '../../../../../services/nationalityEvidence.server'
 import { confirmedEconomicFreeAgent } from "../../../../../lib/publicEconomicOverlay"
 import PlayerPublishedEconomics from "../../../../components/PlayerPublishedEconomics"
 import { recoveredRealPortrait } from '../../../../../lib/gamePortraitRecovery'
@@ -31,12 +32,13 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
   if (!originalPlayer) notFound()
   const portrait = recoveredRealPortrait(originalPlayer)
   const player = portrait ? {...originalPlayer,imageUrl:portrait.src} : originalPlayer
+  const nationalities = profileNationalityCodes(player, 'REAL')
   const query = await searchParams
   const listId = favoriteListIntent(query?.list)
   const catalogContext = withFavoriteList(playerCatalogContext(query?.catalog), listId)
   const confirmedRealClub = player.transferContexts?.real?.playingClub?.name ?? player.clubContexts?.real?.club?.name ?? player.approvedCurrentClub?.name
   const publishedEconomics = await PlayerPublishedEconomics({ playerId: player.id, eaId: player.eaId, dateOfBirth: player.dateOfBirth, locale, presentation: "header", freeAgentConfirmed: confirmedEconomicFreeAgent(player, "REAL"), realMarketValue: player.realMarketValue, confirmedRealClub, retiredConfirmed: player.transferContexts?.real?.clubState === "RETIRED" || player.clubContexts?.real?.status === "RETIRED",
-    renderHeader: (economics) => <PlayerRealLifeHeader locale={locale} player={player} economics={economics} />,
+    renderHeader: (economics) => <PlayerRealLifeHeader locale={locale} player={player} economics={economics} confirmedAdditionalNationalities={nationalities} />,
   })
   return <main className="playerPage playerRealLifePage">
     <FavoriteListDestination locale={locale} listId={listId} catalog={catalogContext} context="REAL" />
@@ -46,7 +48,7 @@ export default async function PlayerRealLifePage({ params, searchParams }: RealL
       <span aria-current="page">{playerExperienceText(locale, "realLife")}</span>
     </nav>
     <PlayerExperienceNav locale={locale} slug={slug} active="real" catalogContext={catalogContext} />
-    <div id="profile-summary">{publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} />}</div>
+    <div id="profile-summary">{publishedEconomics ?? <PlayerRealLifeHeader locale={locale} player={player} confirmedAdditionalNationalities={nationalities} />}</div>
     <ProfileSectionLinks locale={locale} sections={[
       { id: "profile-summary", pt: "Resumo", en: "Summary" },
       ...(player.statistics?.length ? [{ id: "statistics", pt: "Estatísticas", en: "Statistics" }] : []),

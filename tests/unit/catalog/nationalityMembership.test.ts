@@ -70,13 +70,15 @@ test('optional evidence fails closed on corrupt bytes, wrong source/context and 
 })
 
 for (const locale of ['pt', 'en'] as const) for (const game of [true, false]) {
-  test(`${locale}/${game ? 'GAME' : 'REAL'}: nationality always exists independently of representation`, () => {
+  test(`${locale}/${game ? 'GAME' : 'REAL'}: only confirmed national teams appear below the header`, () => {
     const { PlayerNationalContext } = loadCatalogModule<typeof import('../../../app/components/PlayerTeamDetails')>('app/components/PlayerTeamDetails.tsx', {})
     const html = renderToStaticMarkup(createElement(PlayerNationalContext, { locale, game, nationality: 'Norway', teams: [{ id: '1352', name: 'Norway' }] }))
     const urls = [...html.matchAll(/href="([^"]+)"/g)].map(([, value]) => new URL(value.replaceAll('&amp;', '&'), 'https://test.invalid'))
-    assert.equal(urls.filter(url => !url.searchParams.has('squad')).length, 2)
+    assert.equal(urls.filter(url => !url.searchParams.has('squad')).length, 1)
     assert.equal(urls.filter(url => url.searchParams.has('squad')).length, 1)
-    assert(html.includes(locale === 'pt' ? '>Nacionalidade<' : '>Nationality<'))
+    assert(!html.includes(locale === 'pt' ? '>Nacionalidade<' : '>Nationality<'))
+    assert.equal((html.match(/class="gameTeamCompetition"/g) ?? []).length, 1)
+    assert.equal(renderToStaticMarkup(createElement(PlayerNationalContext, { locale, game, nationality: 'Norway', teams: [] })), '')
     assert(html.includes(locale === 'pt' ? 'Ver seleção' : 'View national team'))
     assert.equal(nationalityHref(locale, 'Norway', game ? 'GAME' : 'REAL')?.includes('squad='), false)
   })
