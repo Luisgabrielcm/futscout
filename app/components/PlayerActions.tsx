@@ -35,6 +35,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   function toggleList() {
     if (!list) { setFeedback({ text: t(locale, "favoriteListUnavailable"), listId: favoriteListId }); return }
     const result = scoutWorkspace.setListPlayer(list.id, slug, !inList)
+    if(result.status==='auth_required')return
     const text = result.status === "added" || result.status === "removed"
       ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })
       : result.status === "full" ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT })
@@ -44,6 +45,7 @@ export default function PlayerActions({ locale = "pt", slug, name, showDislike =
   }
   function toggle(kind: "favorites" | "comparison") {
     const result = (kind === "favorites" ? favorites : comparison).toggle(slug)
+    if(result.status==='auth_required')return
     if (result.status === "full") {
       setMessage(kind === "favorites" ? t(locale, "favoriteLimit", { count: FAVORITES_LIMIT })
         : (locale === 'pt' ? 'Dois jogadores selecionados. Use Trocar jogador para substituir um.' : 'Two players selected. Use Change player to replace one.'))

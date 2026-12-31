@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  webpack(config) {
+    // Optional local rehearsal mode for constrained disks. Compilation, type
+    // checks and all runtime caches remain unchanged; no persistent env change.
+    if (process.env.FUTSCOUT_ISOLATED_BUILD_NO_WEBPACK_CACHE === '1') config.cache = false
+    return config
+  },
   experimental: { cpus: 1 },
   async headers() {
     return [{

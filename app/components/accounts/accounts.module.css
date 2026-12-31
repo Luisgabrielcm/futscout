@@ -1,0 +1,37 @@
+.dialog { color:var(--ds-text);background:var(--ds-card);border:1px solid var(--ds-border);border-radius:10px;padding:24px;inline-size:min(480px,calc(100vw - 32px));max-block-size:90dvh;overflow:auto;margin:auto;box-sizing:border-box; }
+/* Preserve the shared 8/14 button inset against Tailwind's later preflight layer.
+   Scope to these new surfaces; existing catalogue controls keep their geometry. */
+.dialog :global(.dsButton),.page :global(.dsButton),.menu :global(.dsButton),.notice :global(.dsButton) { padding:8px 14px; }
+.dialog::backdrop { background:color-mix(in srgb,var(--ds-background) 75%,transparent); }
+.dialogHeading { display:flex;align-items:center;justify-content:space-between;gap:16px; }
+.dialogHeading h2 { margin:0; }
+.dialogHeading > button { flex:0 0 44px;min-width:44px; }
+.dialog p { line-height:1.5; }
+.dialog > button { margin-block-start:10px;margin-inline-end:8px; }
+.form { display:grid;gap:14px;margin-block:16px; }
+.form label { display:grid;gap:6px;min-width:0; }
+.form input,.form select { width:100%;min-height:44px;padding:10px 12px;background:var(--ds-card);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:10px;font:inherit;box-sizing:border-box; }
+.form .check { display:flex;align-items:center;gap:8px; }
+.check input { width:18px;min-height:18px; }
+.notice { position:fixed;inset:auto 16px 16px auto;z-index:50;width:min(440px,calc(100vw - 32px));max-height:75dvh;overflow:auto;padding:16px;border:1px solid var(--ds-border);border-radius:10px;background:var(--ds-card);color:var(--ds-text);box-shadow:0 4px 24px color-mix(in srgb,var(--ds-background) 55%,transparent); }
+.notice button { margin:6px 8px 0 0; }
+.menu { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.secret { display:block;overflow-wrap:anywhere;white-space:pre-wrap; }
+.menu details { position:relative; }
+.menu summary { display:inline-flex;align-items:center;gap:8px;max-width:180px;min-height:44px;padding:8px 14px;cursor:pointer; }
+.menu summary span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.menu img { width:24px;height:24px;border-radius:50%;object-fit:cover; }
+.menu nav { position:absolute;right:0;top:100%;min-width:220px;z-index:45;display:grid;gap:4px;padding:12px;background:var(--ds-card);border:1px solid var(--ds-border);border-radius:10px; }
+.menu nav a { display:block;padding:10px; }
+.page { max-width:1000px;width:100%;margin:auto;padding:24px; }
+.page h1,.page h2 { overflow-wrap:anywhere; }
+.page section { margin-block:24px;padding:20px;border:1px solid var(--ds-border);border-radius:10px; }
+.page dl { display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:10px; }
+.page dd { margin:0;overflow-wrap:anywhere; }
+.table { max-width:100%;overflow-x:auto; }
+.table table { width:100%;border-collapse:collapse; }
+.table th,.table td { padding:10px;text-align:left;border-bottom:1px solid var(--ds-border);white-space:nowrap; }
+.metrics { display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px; }
+.metrics article { padding:16px;border:1px solid var(--ds-border);border-radius:10px; }
+.metrics strong { display:block;font-size:24px;margin-top:8px; }
+@media(max-width:640px){.page{padding:16px}.dialog{padding:16px}.menu summary{max-width:130px}.page dl{grid-template-columns:1fr}.page dd{margin-bottom:12px}}

@@ -1,0 +1,38 @@
+name: Dedicated account retention rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dedicated-account-retention-preview
+  cancel-in-progress: false
+jobs:
+  retention:
+    if: vars.ACCOUNT_RETENTION_PREVIEW_READY == '1'
+    environment: account-maintenance-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Persist intent before request
+        run: node scripts/accountRetentionExecutor.mjs intent
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-retention-intent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: account-retention-intent.json
+      - name: Execute or reconcile dedicated retention
+        env:
+          ACCOUNT_MAINTENANCE_ORIGIN: ${{ vars.ACCOUNT_MAINTENANCE_ORIGIN }}
+          ACCOUNT_MAINTENANCE_SECRET: ${{ secrets.ACCOUNT_MAINTENANCE_SECRET }}
+        run: node scripts/accountRetentionExecutor.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: account-retention-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: account-retention-receipt.json
+          if-no-files-found: ignore

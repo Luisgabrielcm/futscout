@@ -5,3 +5,5 @@
 # These already-applied migrations must retain their exact Production checksums.
 /prisma/migrations/20261102000000_wage_strategy_a_release/migration.sql -text
 /prisma/migrations/20261104000000_wage_reference_classification/migration.sql -text
+# Account rehearsals and deployment use the exact same reviewed SQL bytes.
+/prisma/accounts/migrations/**/migration.sql -text

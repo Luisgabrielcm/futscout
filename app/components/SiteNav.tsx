@@ -14,6 +14,7 @@ import { switchLanguageHref, type Locale } from "../../lib/i18n/config"
 import { persistLocalePreference } from "../../lib/i18n/browser"
 import { clubText } from "../../lib/i18n/clubExperience"
 import { confederationText } from "../../lib/i18n/gameConfederations"
+import AccountMenu from './accounts/AccountMenu'
 
 const links = [
   ["/", "Início"], ["/jogadores", "Jogadores"], ["/clubes", "Clubes"],
@@ -80,6 +81,7 @@ export default function SiteNav({ locale = "pt", nationalTeamsEnabled = false }:
       <Link className="siteBrand" href={localizedHref(locale, "/")} onClick={() => setOpenedPath(null)} aria-label={t(locale, "FutScout — início")}>
         <span className="logoF" aria-hidden="true">F</span><span>FUT<span className="green">SCOUT</span></span>
       </Link>
+      <AccountMenu locale={locale}/>
       <nav className="languageSwitch" aria-label={t(locale, "selectLanguage")}>
         {(["pt", "en"] as const).map((next) =>
           <a key={next} href={switchLanguageHref(next, pathname, query)} hrefLang={localeTags[next]}

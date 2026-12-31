@@ -27,6 +27,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
     if (typeof title !== "string" || !title.trim()) return
     const id = crypto.randomUUID()
     const result = scoutWorkspace.createListWithPlayer(id, title, slug)
+    if(result.status==='auth_required')return
     if (result.status === "created") {
       setCreatedId(id)
       setCreating(false)
@@ -52,6 +53,7 @@ export default function PlayerFavoriteLists({ locale, slug, name }: { locale: Lo
           title={!saved && list.players.length >= FAVORITES_LIMIT ? t(locale, "favoriteListFull", { name: list.name, count: FAVORITES_LIMIT }) : undefined}
           onClick={() => {
             const result = scoutWorkspace.setListPlayer(list.id, slug, !saved)
+            if(result.status==='auth_required')return
             setCreatedId(null)
             setFeedback(result.status === "added" || result.status === "removed"
               ? t(locale, result.status === "added" ? "favoriteListAdded" : "favoriteListRemoved", { name: list.name })

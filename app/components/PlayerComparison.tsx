@@ -24,6 +24,7 @@ import PlayStyleIcon from "./PlayStyleIcon"
 import ComparisonRadar from "./ComparisonRadar"
 import RealComparisonStatistics from "./RealComparisonStatistics"
 import EaAvailability from "./EaAvailability"
+import SaveComparison from './accounts/SaveComparison'
 
 export default function PlayerComparison({ locale = "pt", players, context = "GAME", catalog }: {
   locale?: Locale; players: [SelectedPlayer, SelectedPlayer]; context?: ComparisonContext; catalog?: string
@@ -69,6 +70,7 @@ export default function PlayerComparison({ locale = "pt", players, context = "GA
   const compareAttributes = locale === "pt" ? "Atributos individuais" : "Individual attributes"
 
   return <section className="comparisonPanel" aria-label={t(locale, "Comparação de dois jogadores")}>
+    <SaveComparison locale={locale} players={players.map(x=>x.slug)} context={context}/>
     {context === "GAME" && <div className="comparisonRadarGrid">{radar(false)}{radar(true)}</div>}
     <table className="comparisonTable">
       <thead><tr><th scope="col">{t(locale, "Indicador")}</th>

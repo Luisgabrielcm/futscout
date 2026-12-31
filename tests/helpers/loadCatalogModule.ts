@@ -1,5 +1,7 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
 import * as comparisonFlow from '../../lib/comparisonFlow'
+import * as catalogViewSettings from '../../lib/catalogViewSettings'
+import * as accountBrowserBridge from '../../lib/accounts/browserBridge'
 import * as internalNavigation from '../../lib/internalNavigation'
 import * as matchPresentation from '../../lib/matchPresentation'
 import * as competitionVisualBindings from '../../lib/competitionVisualBindings'
@@ -371,6 +373,15 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if (['PlayerFcIq','FcIqRoleLinks','FcIqFilter','GameNationalIdentity','PlayStyleIcon','ComparisonRadar'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {})
     // Shared UI runs for real, with a strict finite list, never services.
     const component = name.split("/").at(-1)
+    if(name.endsWith('/catalogViewSettings'))return catalogViewSettings
+    if(name.endsWith('/accounts/browserBridge')&&!Object.hasOwn(allowed,name))return {...accountBrowserBridge,accountScopedStorage:(context?:'GAME'|'REAL')=>{
+      const browser=globals.window as {localStorage?:Storage}|undefined
+      return browser?.localStorage??globals.localStorage as Storage|undefined??accountBrowserBridge.accountScopedStorage(context)
+    }}
+    // These public-render tests run with accounts disabled. Authenticated UI has
+    // its own isolated integration tests and must not leak into public snapshots.
+    if(['AccountMenu','SaveComparison','AudienceMeasurement'].includes(component??'')&&!Object.hasOwn(allowed,name))return {__esModule:true,default:()=>null}
+    if(component==='AccountBoundary'&&!Object.hasOwn(allowed,name))return {__esModule:true,default:({children}:{children:ReactNode})=>children}
     if (name.endsWith('/internalNavigation')) return internalNavigation
     if (name === './internalNavigationStore' && !Object.hasOwn(allowed,name)) return {
       useNavigationView: () => ({value:undefined,save:()=>{}}), useNavigationRevision: () => 0,

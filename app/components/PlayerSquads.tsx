@@ -23,8 +23,7 @@ export default function PlayerSquads({ locale, slug, name }: { locale: Locale; s
     })}</ul>
     {allSquads.length < SQUAD_LIMIT && <button type="button" data-ui-variant="primary" onClick={() => {
       const id = crypto.randomUUID()
-      scoutWorkspace.createSquad(id, en ? "My squad" : "Meu elenco", context)
-      scoutWorkspace.updateSquad(id, { type: "add", slug })
+      scoutWorkspace.createSquadWithPlayer(id, en ? "My squad" : "Meu elenco", context,slug)
     }}>{en ? "New squad" : "Novo elenco"}</button>}
   </details>
 }

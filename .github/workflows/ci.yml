@@ -72,5 +72,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Account maintenance reconciliation regression
+        run: node --test scripts/accountRetentionExecutor.test.mjs
       - run: npm run validate:cloud
       - run: git diff --check

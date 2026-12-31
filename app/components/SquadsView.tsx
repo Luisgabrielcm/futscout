@@ -115,7 +115,7 @@ export default function SquadsView({ locale, context, requested, players: initia
     if (!fresh) return false
     if (command.type === "club" && command.replace && squadNeedsReplacementConfirmation(fresh) &&
       !window.confirm(en ? "Replace this squad, its lineup and transfer plans?" : "Substituir este elenco, sua escalação e os planos de transferências?")) return false
-    scoutWorkspace.updateSquad(active.id, command)
+    if(scoutWorkspace.updateSquad(active.id, command)===false)return false
     if (["club", "formation"].includes(command.type)) { setSlotPickerOpen(false); setGeneralSearch(undefined) }
     if (["assign", "arrange", "formation", "club", "plan", "role"].includes(command.type)) setMoving(undefined)
     if (command.type === "plan" && ["SELL", "LOAN_OUT"].includes(command.plan.kind)) setSelectedSlot(undefined)
@@ -257,14 +257,14 @@ export default function SquadsView({ locale, context, requested, players: initia
                 <button className="uiButton uiButtonSecondary">{en ? "Rename" : "Renomear"}</button>
               </form>
             </details>
-            <button type="button" disabled={workspace.squads.length >= SQUAD_LIMIT} onClick={() => {
+              <button type="button" data-ui-variant="secondary" disabled={workspace.squads.length >= SQUAD_LIMIT} onClick={() => {
               const id = crypto.randomUUID()
-              scoutWorkspace.createSquad(id, active.name + (en ? " copy" : " cópia"), context, active)
+              if(scoutWorkspace.createSquad(id, active.name + (en ? " copy" : " cópia"), context, active)===false)return
               navigate(id)
             }}>{en ? "Duplicate squad" : "Duplicar elenco"}</button>
             {workspace.squads.length < SQUAD_LIMIT && <button type="button" onClick={() => { setCreating(true); if (importingFirst) router.replace(href, { scroll: false }); closeManageMenu(false) }}>{en ? "Create empty squad" : "Criar elenco vazio"}</button>}
             <button data-ui-variant="danger" className="squadDelete" type="button" onClick={() => {
-              if (window.confirm(en ? `Delete ${active.name}?` : `Excluir ${active.name}?`)) { scoutWorkspace.removeSquad(active.id); navigate() }
+              if (window.confirm(en ? `Delete ${active.name}?` : `Excluir ${active.name}?`)) { if(scoutWorkspace.removeSquad(active.id)===false)return; navigate() }
             }}>{en ? "Delete squad" : "Excluir elenco"}</button>
           </div>
         </details>}
