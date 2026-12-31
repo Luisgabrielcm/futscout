@@ -23,7 +23,7 @@ import { nativeGoalkeeperGroups } from '../../../../lib/nativeFc27Profile'
 import ProfileSectionLinks from "../../../components/ProfileSectionLinks"
 import PlayerExperienceNav from "../../../components/PlayerExperienceNav"
 import PlayerHeader from "../../../components/PlayerHeader"
-import { profileNationalityCodes } from '../../../../services/nationalityEvidence.server'
+import { profileNationalityPresentation } from '../../../../services/nationalityEvidence.server'
 import PlayerPlayStyles from "../../../components/PlayerPlayStyles"
 import PlayerAlternatives from "../../../components/PlayerAlternatives"
 import { Suspense } from "react"
@@ -87,7 +87,8 @@ export default async function PlayerPage({ params, searchParams }: PlayerPagePro
   const research = (await readResearchEconomics([player.id])).get(player.id)
   const wage = manualWage(player.id, manual) ?? researchWage(player.id, research) ?? player.wage
   const economic = publicEconomicOverlay(manual, research)
-  const header = <PlayerHeader locale={locale} player={player} confirmedAdditionalNationalities={profileNationalityCodes({ id: player.id, eaId: player.nativeGameProfile?.eaId, dateOfBirth: player.dateOfBirth }, 'GAME')} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
+  const nationalities = profileNationalityPresentation({ id: player.id, eaId: player.nativeGameProfile?.eaId, dateOfBirth: player.dateOfBirth }, 'GAME')
+  const header = <PlayerHeader locale={locale} player={player} confirmedAdditionalNationalities={nationalities.codes} additionalNationalitySources={nationalities.sources} careerEconomics={{ active: fc27PublicationReady(FC27_POLICY), view: await readFC27Economics(player.id, "GAME") }} valueContext="career-mode" wage={wage}
     fixedSalary={!manual?.salary && !researchWage(player.id, research) ? researchFixedSalary(research, locale) : undefined} economicOverlay={economic} />
   return <main className="playerPage gameProfile">
     <FavoriteListDestination locale={locale} listId={favoriteListId} catalog={catalogContext} />

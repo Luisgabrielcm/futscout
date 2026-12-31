@@ -764,6 +764,8 @@ VELOCIDADE DE IMPLEMENTAÇÃO
 
 ## Sistema compartilhado de interações
 
+- Cidadania adicional pode usar Wikidata identificado como fonte comunitária não oficial, exclusivamente com P27 explícito, identidade pessoal corroborada e pacote admitido por hash. Usar `WIKIDATA`/`CORROBORATED`/`PERSONAL`; nunca rotular como fonte oficial ou dado nativo EA. Reutilizar o leitor de cidadania nos cabeçalhos e diretórios dos dois contextos, sem criar vínculo com seleção. Preservar conflitos e quarentena; P1532, convocação e nascimento não comprovam cidadania. As regras detalhadas estão em `docs/wikidata-citizenship.md`.
+
 > Todo elemento clicável, existente ou futuro, deverá utilizar o sistema visual compartilhado de interações. Alterações de padronização deverão ser aplicadas globalmente, salvo quando o proprietário solicitar expressamente uma alteração pontual.
 
 - A fonte única dos estados visuais é `app/interactions.css`, conforme o [design oficial](docs/design-system.md). Não reintroduzir efeitos locais de hover, sublinhados ou focos conflitantes em páginas e componentes.

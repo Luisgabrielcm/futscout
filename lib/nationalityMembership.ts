@@ -1,6 +1,6 @@
 import { nationalityKey } from './connectedNavigation'
 
-export const nationalityCountryProjectionKind = 'countries:list:v2'
+export const nationalityCountryProjectionKind = 'countries:list:v3'
 
 export type NationalityMember = { id: string; nationality: string | null }
 export type NationalityMembership = { slug: string; name: string; nationalities: string[]; playerIds: string[]; total: number }
