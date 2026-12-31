@@ -21,7 +21,7 @@ export function ClubTrophies({locale,records,realApplicable=true}:{locale:'pt'|'
         return <section key={category} className={styles.category} aria-label={category==='DOMESTIC'?(pt?'Títulos domésticos':'Domestic titles'):(pt?'Títulos continentais':'Continental titles')}>
           <h3>{category==='DOMESTIC'?(pt?'Domésticos':'Domestic'):(pt?'Continentais':'Continental')} <span>({number.format(selected.length)})</span></h3>
           <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={pt?'Competições e temporadas':'Competitions and seasons'}><table>
-            <thead><tr><th scope="col">{pt?'Competição':'Competition'}</th><th scope="col">{pt?'Temporadas':'Seasons'}</th><th scope="col">{pt?'Comprovados':'Verified'}</th></tr></thead>
+            <thead><tr><th scope="col">{pt?'Competição':'Competition'}</th><th scope="col">{pt?'Temporadas':'Seasons'}</th><th scope="col"><span className={styles.fullCount}>{pt?'Comprovados':'Verified'}</span><abbr className={styles.compactCount} title={pt?'Títulos comprovados':'Verified titles'}>{pt?'Qtd.':'Count'}</abbr></th></tr></thead>
             <tbody>{[...groups].map(([key,items])=><tr key={key}><th scope="row"><CompetitionName>{historicalCompetitionName(items[0].competitionName,locale)}</CompetitionName></th><td>{items.map(r=>r.edition).join(', ')}</td><td>{number.format(items.length)}</td></tr>)}</tbody>
           </table></div>
         </section>

@@ -12,5 +12,13 @@
 .placements {margin:1.5rem 0}
 .placements summary {cursor:pointer;padding:.65rem 0}
 .placements li {margin:.4rem 0}
-@media(max-width:480px){.tableScroll th,.tableScroll td {padding:.6rem .45rem;font-size:.85rem}}
+.compactCount {display:none}
+@media(max-width:480px){
+  .tableScroll table {table-layout:fixed}
+  .tableScroll th,.tableScroll td {padding:.6rem .45rem;font-size:.85rem}
+  .tableScroll th:first-child {width:42%}
+  .tableScroll th:last-child {width:4rem}
+  .fullCount {display:none}
+  .compactCount {display:inline;text-decoration:none}
+}
 .note { color: var(--ds-subtitle); line-height: 1.5; }
