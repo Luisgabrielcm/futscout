@@ -105,7 +105,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     </section>}
     {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition} context={context}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
-    {tab==='trophies'&&trophies&&<ClubTrophies locale={locale} records={trophies.records}/>}
-    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights} currentCompetitions={real.competitions}/></section>}
+    {tab==='trophies'&&trophies&&<ClubTrophies locale={locale} records={trophies.records} realApplicable={!noRealCompetition}/>}
+    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights} currentCompetitions={real.competitions} realApplicable={!noRealCompetition}/></section>}
   </main>
 }

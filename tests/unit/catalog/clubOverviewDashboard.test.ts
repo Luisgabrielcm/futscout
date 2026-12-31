@@ -152,6 +152,21 @@ test('title editions are presented newest first without changing the input archi
   assert(html.indexOf('2025/26')<html.indexOf('2000/01'))
   assert.equal(records[0].season,2000)
 })
+
+for(const locale of ['pt','en'] as const)test(`${locale}: Game-only identities do not receive invented Real history or titles`,()=>{
+  const history=renderToStaticMarkup(createElement(components.ClubHistory,{locale,name:'Game identity',facts:{founded:null,stadium:null},records:[],realApplicable:false}))
+  const titles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[],realApplicable:false}))
+  assert.match(history+titles,locale==='pt'?/exclusiva do EA SPORTS FC/:/exclusive to EA SPORTS FC/)
+  assert.doesNotMatch(history+titles,/never won|nunca ganhou|0 titles|Treinador atual/)
+})
+
+test('generic competition labels follow the requested locale without renaming official brands',()=>{
+  const record={achievementKey:'a',result:'CHAMPION',competitionKey:'league',competitionName:'Campeonato Austríaco',category:'DOMESTIC',phase:'CHAMPIONSHIP',edition:'2025/26',season:2025} as TrophyRecord
+  const en=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale:'en',records:[record]}))
+  const pt=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale:'pt',records:[record]}))
+  assert.match(en,/Austrian Championship/);assert.doesNotMatch(en,/Campeonato Austríaco/)
+  assert.match(pt,/Campeonato Austríaco/)
+})
 test('major clubs omit placement highlights while reviewed smaller clubs show the complete history',()=>{
   const base={achievementKey:'runner',result:'RUNNER_UP',competitionKey:'cup',competitionName:'Cup',category:'CONTINENTAL',phase:'final',edition:'2023/24',season:2023} as TrophyRecord
   const records=Array.from({length:4},(_,index)=>({...base,achievementKey:`runner-${index}`,edition:`20${20+index}/${21+index}`,season:2020+index}))

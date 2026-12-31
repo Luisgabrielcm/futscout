@@ -26,7 +26,7 @@ test('changed bytes, public scope, attribution and edition evidence fail closed'
   const a=fixture()
   assert.throws(()=>validateClubHistoricalHonours({...a,digest:'c'.repeat(64)},a.publicEaIds),/ARCHIVE_CHANGED/)
   assert.throws(()=>validateClubHistoricalHonours(a,['synthetic-ea']),/PUBLIC_SCOPE_CHANGED/)
-  for(const change of [{sha256:'wrong'},{authors:''},{url:'http://rsssf.org/not-secure'},{url:'https://example.com/unsupported'}]){
+  for(const change of [{sha256:'wrong'},{authors:''},{url:'http://rsssf.org/not-secure'},{url:'https://example.com/unsupported'},{url:'https://rsssf.org/archive?token=not-public'}]){
     const changed=seal({...a,sources:[{...a.sources[0],...change}]})
     assert.throws(()=>validateClubHistoricalHonours(changed,a.publicEaIds),/SOURCE_UNPROVED/)
   }

@@ -16,6 +16,7 @@ import CompetitionIdentity,{CompetitionName} from './CompetitionIdentity'
 import ClubBadge from './ClubBadge'
 import {matchOutcome,fixtureStatus} from '../../lib/matchPresentation'
 import {standingZone} from '../../lib/clubStandingZones'
+import {historicalCompetitionName} from '../../lib/i18n/clubHistory'
 
 export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null;realName?:string }
 
@@ -35,7 +36,7 @@ export function ClubInformation({locale, facts, country, league, players}:{local
   </aside>
 }
 
-export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false,currentCompetitions=[]}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean;currentCompetitions?:readonly Pick<VerifiedClubCompetition,'name'|'edition'|'fetchedAt'>[]}) {
+export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false,currentCompetitions=[],realApplicable=true}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean;currentCompetitions?:readonly Pick<VerifiedClubCompetition,'name'|'edition'|'fetchedAt'>[];realApplicable?:boolean}) {
   const pt=locale==='pt'
   const verifiedRunners=showCampaignHighlights?records.filter(record=>record.result==='RUNNER_UP'):[]
   const normalized=(value:string)=>value.toLocaleLowerCase('en').replace(/[^a-z0-9]/g,'')
@@ -55,6 +56,7 @@ export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaign
     const n=item.position,suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'} as Record<number,string>)[n%10]??'th'
     return `${n}${suffix} place`
   }
+  if(!realApplicable)return <p className={styles.note}>{pt?'Esta identidade é exclusiva do EA SPORTS FC. Não há histórico Real aplicável a este registro.':'This identity is exclusive to EA SPORTS FC. Real-world history does not apply to this record.'}</p>
   return <div className={styles.history} role="region" aria-label={pt?`História de ${name}`:`History of ${name}`}>
     {!compact&&<p className={styles.context}>{pt?'História · Vida real':'History · Real life'}</p>}
     {facts.founded&&<p>{facts.realName?(pt?`${facts.realName} foi fundado em ${facts.founded}.`:`${facts.realName} was founded in ${facts.founded}.`):(pt?`Fundação comprovada: ${facts.founded}.`:`Verified foundation: ${facts.founded}.`)}</p>}
@@ -102,7 +104,7 @@ export function ClubOverviewSummaries({locale,name,facts,competitions,primaryLea
     </li>)}</ul>:empty(pt?'Classificação ainda não disponível.':'Standings are not available yet.')}</>)}
     {panel('upcoming',pt?'Próximos jogos':'Upcoming fixtures','fixtures',<><p className={styles.context}>{pt?'Vida real · datas UTC':'Real life · UTC dates'}</p>{matchList(matches.upcoming,false)}</>)}
     {panel('results',pt?'Últimos resultados':'Latest results','fixtures',<><p className={styles.context}>{pt?'Vida real':'Real life'}</p>{matchList(matches.results,true)}</>)}
-    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><div className={styles.competition}><LeagueLogo locale={locale} name={group.name} asset={competitions.find(c=>'api-football-'+c.providerLeagueId===group.competitionKey)?.competitionAsset}/><strong><CompetitionName>{group.name}</CompetitionName></strong><b className={styles.titleCount}>{group.editions.length}</b></div><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
+    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><div className={styles.competition}><LeagueLogo locale={locale} name={group.name} asset={competitions.find(c=>'api-football-'+c.providerLeagueId===group.competitionKey)?.competitionAsset}/><strong><CompetitionName>{historicalCompetitionName(group.name,locale)}</CompetitionName></strong><b className={styles.titleCount}>{group.editions.length}</b></div><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
     {panel('history',pt?'História do clube':'Club history','history',<ClubHistory locale={locale} name={name} facts={facts} records={records} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights} compact/>)}
   </div>
 }

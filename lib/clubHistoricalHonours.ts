@@ -23,7 +23,7 @@ export function validateClubHistoricalHonours(archive:ClubHistoricalHonoursArchi
   const sourceKeys=new Set<string>()
   for(const source of archive.sources){
     const url=new URL(source.url)
-    if(url.protocol!=='https:'||url.username||url.password||!['rsssf.org','www.rsssf.org'].includes(url.hostname)||
+    if(url.protocol!=='https:'||url.username||url.password||url.search||!['rsssf.org','www.rsssf.org'].includes(url.hostname)||
       !hash(source.sha256)||!Number.isFinite(Date.parse(source.fetchedAt))||!source.authors.trim()||
       source.reuse!=='COPY_WITH_ACKNOWLEDGEMENT')throw Error('HISTORICAL_HONOURS_SOURCE_UNPROVED')
     if(sourceKeys.has(source.url))throw Error('HISTORICAL_HONOURS_DUPLICATE_SOURCE')
