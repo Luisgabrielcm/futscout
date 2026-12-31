@@ -17,7 +17,7 @@ import ClubBadge from './ClubBadge'
 import {matchOutcome,fixtureStatus} from '../../lib/matchPresentation'
 import {standingZone} from '../../lib/clubStandingZones'
 
-export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null }
+export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null;realName?:string }
 
 export function ClubInformation({locale, facts, country, league, players}:{locale:Locale;facts:ClubProfileFacts;country:ReactNode;league:ReactNode;players:PitchPlayer[]}) {
   const pt=locale==='pt', summary=clubOverviewEconomics(players), missing=pt?'Não informado':'Not available'
@@ -35,7 +35,7 @@ export function ClubInformation({locale, facts, country, league, players}:{local
   </aside>
 }
 
-export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean}) {
+export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false,currentCompetitions=[]}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean;currentCompetitions?:readonly Pick<VerifiedClubCompetition,'name'|'edition'|'fetchedAt'>[]}) {
   const pt=locale==='pt'
   const verifiedRunners=showCampaignHighlights?records.filter(record=>record.result==='RUNNER_UP'):[]
   const normalized=(value:string)=>value.toLocaleLowerCase('en').replace(/[^a-z0-9]/g,'')
@@ -55,11 +55,14 @@ export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaign
     const n=item.position,suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'} as Record<number,string>)[n%10]??'th'
     return `${n}${suffix} place`
   }
-  return <div className={styles.history}>
-    {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
+  return <div className={styles.history} role="region" aria-label={pt?`História de ${name}`:`History of ${name}`}>
+    {!compact&&<p className={styles.context}>{pt?'História · Vida real':'History · Real life'}</p>}
+    {facts.founded&&<p>{facts.realName?(pt?`${facts.realName} foi fundado em ${facts.founded}.`:`${facts.realName} was founded in ${facts.founded}.`):(pt?`Fundação comprovada: ${facts.founded}.`:`Verified foundation: ${facts.founded}.`)}</p>}
     {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
+    {!compact&&currentCompetitions.length>0&&<div><p>{pt?'Participação registrada na temporada:':'Recorded season participation:'}</p><ul>{currentCompetitions.map(item=><li key={item.name+':'+item.edition}><CompetitionName>{item.name}</CompetitionName> · {item.edition}{Number.isFinite(new Date(item.fetchedAt).getTime())&&<> · {pt?'atualizado em':'updated'} <time dateTime={new Date(item.fetchedAt).toISOString()}>{new Date(item.fetchedAt).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC'})}</time></>}</li>)}</ul></div>}
     {highlights.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{(compact?highlights.slice(0,1):highlights).map(item=><li key={item.key}>{label(item)} · <CompetitionName>{item.competitionName}</CompetitionName> ({item.edition})</li>)}</ul></>}
     {!facts.founded&&!facts.stadium&&!highlights.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
+    {!compact&&<p className={styles.note}>{pt?'Treinador atual ainda não comprovado. Uniformes autorizados desta edição ainda não disponíveis.':'Current coach not yet verified. Authorised kit images for this edition are not available yet.'}</p>}
     {!compact&&showCampaignHighlights&&<p className={styles.note}>{pt?'Acervo parcial. Outras campanhas dependem de comprovação.':'Partial archive. Other campaigns require verification.'}</p>}
   </div>
 }

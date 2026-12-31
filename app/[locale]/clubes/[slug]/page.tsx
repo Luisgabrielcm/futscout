@@ -60,8 +60,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const officialLineup = (overview || roster) && context === 'REAL' ? await getLatestOfficialClubLineup(club.id) : null
   const native = nativeClubRosterRoles(nativeRoster,context !== 'REAL' ? selectedEaCatalog() : null)
   const roles = context === 'REAL' ? {starters:officialLineup?.startXI.flatMap(row=>row.catalog?[row.catalog.id]:[])??[],substitutes:officialLineup?.substitutes?.flatMap(row=>row.catalog?[row.catalog.id]:[])??[]} : native
-  const real = (tab === "overview" || tab === "standings" || tab === "fixtures") ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId, context) : {primary:null,competitions:[]}
-  const trophies=['overview','trophies','history'].includes(tab)?await getClubTrophies(club.id):null
+  const real = (tab === "overview" || tab === "standings" || tab === "fixtures" || tab === 'history') ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId, context) : {primary:null,competitions:[]}
+  const trophies=['overview','trophies','history'].includes(tab)?await getClubTrophies(club.id,{id:club.id,slug:club.slug,externalId:club.externalId,apiFootballId:club.apiFootballId,leagueId:club.league.id}):null
   const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
   // Real competition summaries must not replace the Game league in the club identity.
   const competition=context==='REAL'||tab==='standings'||tab==='fixtures'?real.primary:null
@@ -106,6 +106,6 @@ export default async function ClubPage({ params, searchParams }: Props) {
     {tab === "standings" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2><ClubCompetitionSelector locale={locale} competitions={real.competitions} path={path} selected={rawCompetition} context={context}/>{real.competitions.length ? <ClubSelectedCompetition locale={locale} competition={selected} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab === "fixtures" && <section className="directorySection"><h2>{clubText(locale, tab)}</h2>{real.competitions.length ? <ClubAggregateCalendar locale={locale} competitions={real.competitions} teamId={real.primary?.providerTeamId??club.apiFootballId??0}/> : <p className="playersEmpty">{clubRealUnavailableText(club.id,locale,club)}</p>}</section>}
     {tab==='trophies'&&trophies&&<ClubTrophies locale={locale} records={trophies.records}/>}
-    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights}/></section>}
+    {tab==='history' && <section className="directorySection"><h2>{clubText(locale,'history')}</h2><ClubHistory locale={locale} name={club.name} facts={facts} records={trophies?.records??[]} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights} currentCompetitions={real.competitions}/></section>}
   </main>
 }

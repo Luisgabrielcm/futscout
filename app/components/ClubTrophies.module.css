@@ -13,3 +13,4 @@
 .placements summary {cursor:pointer;padding:.65rem 0}
 .placements li {margin:.4rem 0}
 @media(max-width:480px){.tableScroll th,.tableScroll td {padding:.6rem .45rem;font-size:.85rem}}
+.note { color: var(--ds-subtitle); line-height: 1.5; }

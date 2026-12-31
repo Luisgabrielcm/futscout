@@ -4,9 +4,11 @@ import styles from './ClubTrophies.module.css'
 
 export function ClubTrophies({locale,records}:{locale:'pt'|'en';records:readonly TrophyRecord[]}){
   const pt=locale==='pt',champions=records.filter(r=>r.result==='CHAMPION')
+    .toSorted((a,b)=>b.season-a.season||b.edition.localeCompare(a.edition)||a.competitionName.localeCompare(b.competitionName))
   const number=new Intl.NumberFormat(pt?'pt-BR':'en-US')
   return <section className="directorySection" aria-labelledby="club-trophies-title">
     <h2 id="club-trophies-title">{pt?'Títulos':'Titles'}</h2>
+    <p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas. Os registros abaixo não representam necessariamente o total histórico do clube.':'Partial archive of verified achievements. The records below do not necessarily represent the club’s historical total.'}</p>
     {champions.length ? <>
       <p className={styles.total}><strong>{number.format(champions.length)}</strong> {pt?(champions.length===1?'título comprovado':'títulos comprovados'):(champions.length===1?'verified title':'verified titles')}</p>
       {(['DOMESTIC','CONTINENTAL'] as const).map(category=>{
@@ -22,6 +24,6 @@ export function ClubTrophies({locale,records}:{locale:'pt'|'en';records:readonly
           </table></div>
         </section>
       })}
-    </> : <p className="playersEmpty">{pt?'Títulos ainda não comprovados':'Titles not yet verified'}</p>}
+    </> : <p className="playersEmpty">{pt?'Nenhum registro de título comprovado neste acervo.':'No verified title record in this archive.'}</p>}
   </section>
 }

@@ -88,6 +88,25 @@ test('Brighton and Brentford have distinct verified campaigns in PT/EN and no so
   assert.match(e,/9th place.*Premier League.*2022\/23/)
   assert.match(e,/Semi-finalist.*EFL Cup.*2020\/21/)
 })
+
+test('Fulham and Middlesbrough extend individual campaign review without making runner-up titles',()=>{
+  for(const [ea,edition,name] of [['144','2009/10','Fulham'],['12','2005/06','Middlesbrough']]){
+    assert.equal(hasClubCampaignHighlights(ea),true)
+    const campaigns=clubCampaignMilestones(ea)
+    assert.equal(campaigns.length,1);assert.equal(campaigns[0].stage,'RUNNER_UP');assert.equal(campaigns[0].edition,edition)
+    const html=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name,facts:{founded:null,stadium:null},records:[],campaigns,showCampaignHighlights:true}))
+    assert.match(html,/Runner-up/);assert(html.includes(edition));assert.doesNotMatch(html,/uefa\.com|editorialReason|EA_ID/)
+  }
+})
+
+test('history identifies Real facts separately from the Game name and preserves dated season context',()=>{
+ const html=renderToStaticMarkup(createElement(components.ClubHistory,{locale:'en',name:'Synthetic Game alias',facts:{founded:1908,stadium:'Verified stadium',realName:'Verified Real club'},records:[],currentCompetitions:[{name:'Verified league',edition:'2026/27',fetchedAt:new Date('2026-12-20T00:00:00Z')}]}))
+ assert.match(html,/History · Real life/);assert.match(html,/Verified Real club was founded in 1908/)
+ assert.doesNotMatch(html,/Synthetic Game alias was founded/)
+ assert.match(html,/Recorded season participation/);assert.match(html,/2026\/27/);assert.match(html,/<time dateTime="2026-12-20T00:00:00.000Z"/)
+ assert.match(html,/Current coach not yet verified/);assert.match(html,/Authorised kit images/)
+ assert.doesNotMatch(html,/sourceHash|providerTeamId|sourceEvidence|\.private\.json/)
+})
 test('economics deduplicates identities, separates currencies and discloses incomplete coverage',()=>{
   const p=(id:string,value:number|null,currency='EUR',age:number|null=20)=>({id,marketValue:value,card:{age,marketCurrency:currency}} as PitchPlayer)
   const result=overview.clubOverviewEconomics([p('a',100),p('a',100),p('b',200,'USD',null),p('c',null)])
@@ -120,8 +139,18 @@ for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions 
   assert.match(history,locale==='pt'?/Vice-campeão/:/Runner-up/)
   assert.doesNotMatch(history,/League/)
   const noTitles=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[runner]}))
-  assert.match(noTitles,locale==='pt'?/Títulos ainda não comprovados/:/Titles not yet verified/)
+  assert.match(noTitles,locale==='pt'?/Nenhum registro de título comprovado neste acervo/:/No verified title record in this archive/)
+  assert.match(titles,locale==='pt'?/não representam necessariamente o total histórico/:/do not necessarily represent the club’s historical total/)
+  assert.doesNotMatch(noTitles,/0 titles|never won|nunca ganhou|não tem títulos/)
   assert.doesNotMatch(noTitles,/Cup/)
+})
+
+test('title editions are presented newest first without changing the input archive',()=>{
+  const base={result:'CHAMPION',competitionKey:'league',competitionName:'League',category:'DOMESTIC',phase:'CHAMPIONSHIP'} as TrophyRecord
+  const records=[{...base,edition:'2000/01',season:2000},{...base,edition:'2025/26',season:2025}]
+  const html=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale:'en',records}))
+  assert(html.indexOf('2025/26')<html.indexOf('2000/01'))
+  assert.equal(records[0].season,2000)
 })
 test('major clubs omit placement highlights while reviewed smaller clubs show the complete history',()=>{
   const base={achievementKey:'runner',result:'RUNNER_UP',competitionKey:'cup',competitionName:'Cup',category:'CONTINENTAL',phase:'final',edition:'2023/24',season:2023} as TrophyRecord
