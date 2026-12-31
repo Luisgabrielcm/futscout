@@ -25,7 +25,7 @@ function keyFor(key:string,context?:'GAME'|'REAL'){
 /** Each user's cache has an independent key, including the storage-blocked fallback. */
 export function accountScopedStorage(context?:'GAME'|'REAL'){
   if(typeof window==='undefined')return undefined
-  if(!enabled)return localStorage
+  if(!enabled){try{return window.localStorage??(typeof localStorage==='undefined'?undefined:localStorage)}catch{return undefined}}
   return {getItem(key:string){const scoped=keyFor(key,context);if(memory.has(scoped))return memory.get(scoped)!;try{return localStorage.getItem(scoped)}catch{return null}},
     setItem(key:string,value:string){const scoped=keyFor(key,context);try{localStorage.setItem(scoped,value);memory.delete(scoped)}catch{memory.set(scoped,value)}emit(ACCOUNT_CHANGED_EVENT)}}
 }

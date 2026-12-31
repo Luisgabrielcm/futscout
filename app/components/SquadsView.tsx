@@ -257,7 +257,7 @@ export default function SquadsView({ locale, context, requested, players: initia
                 <button className="uiButton uiButtonSecondary">{en ? "Rename" : "Renomear"}</button>
               </form>
             </details>
-            <button type="button" disabled={workspace.squads.length >= SQUAD_LIMIT} onClick={() => {
+              <button type="button" data-ui-variant="secondary" disabled={workspace.squads.length >= SQUAD_LIMIT} onClick={() => {
               const id = crypto.randomUUID()
               if(scoutWorkspace.createSquad(id, active.name + (en ? " copy" : " cópia"), context, active)===false)return
               navigate(id)

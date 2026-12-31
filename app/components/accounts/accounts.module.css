@@ -1,5 +1,5 @@
 .dialog { color:var(--ds-text);background:var(--ds-card);border:1px solid var(--ds-border);border-radius:10px;padding:24px;inline-size:min(480px,calc(100vw - 32px));max-block-size:90dvh;overflow:auto;margin:auto;box-sizing:border-box; }
-.dialog::backdrop { background:#000b; }
+.dialog::backdrop { background:color-mix(in srgb,var(--ds-background) 75%,transparent); }
 .dialogHeading { display:flex;align-items:center;justify-content:space-between;gap:16px; }
 .dialogHeading h2 { margin:0; }
 .dialogHeading > button { flex:0 0 44px;min-width:44px; }
@@ -10,7 +10,7 @@
 .form input,.form select { width:100%;min-height:44px;padding:10px 12px;background:var(--ds-card);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:10px;font:inherit;box-sizing:border-box; }
 .form .check { display:flex;align-items:center;gap:8px; }
 .check input { width:18px;min-height:18px; }
-.notice { position:fixed;inset:auto 16px 16px auto;z-index:50;width:min(440px,calc(100vw - 32px));max-height:75dvh;overflow:auto;padding:16px;border:1px solid var(--ds-border);border-radius:10px;background:var(--ds-card);color:var(--ds-text);box-shadow:0 4px 24px #0008; }
+.notice { position:fixed;inset:auto 16px 16px auto;z-index:50;width:min(440px,calc(100vw - 32px));max-height:75dvh;overflow:auto;padding:16px;border:1px solid var(--ds-border);border-radius:10px;background:var(--ds-card);color:var(--ds-text);box-shadow:0 4px 24px color-mix(in srgb,var(--ds-background) 55%,transparent); }
 .notice button { margin:6px 8px 0 0; }
 .menu { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
 .secret { display:block;overflow-wrap:anywhere;white-space:pre-wrap; }

@@ -4,7 +4,7 @@ This is a review candidate, not an account release in Production. Public browsin
 
 ## Preserved base and data
 
-Reconciled with public commit `5275763115e15218822c1c66e22c9e6403df5f9e`. All 21 intervening club/history/trophy files are preserved. The original shared checkout was not edited. No writes, migrations, persistent variables or aliases were changed in Production. No EA/API-Football/AI calls or paid service provisioning were used for this implementation.
+Reconciled with public commit `aaa2ce1feed4278065cd2ee84b1d6f4a1013cfc9`. All 21 club/history/trophy files through `5275763` and 13 subsequent nationality files are preserved. The original shared checkout was not edited. No writes, migrations, persistent variables or aliases were changed in Production. No EA/API-Football/AI calls or paid service provisioning were used for this implementation.
 
 The account database is separate, has no Player/Club/League tables and has no catalogue connection fallback. The disposable local PostgreSQL 14.24 fixture was attested as `18bf84177a3278a1bd7d2f53452e111b876dbfcf1f9b934050d64c7b25554635`. Credentials and dumps stay outside the repository. Production PostgreSQL/provider recovery remains a separate activation gate.
 

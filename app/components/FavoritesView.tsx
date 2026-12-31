@@ -154,7 +154,7 @@ export default function FavoritesView({ locale = "pt", requested, availableSlugs
         <p className={styles.explanation}>{t(locale,"favoritesDeleteEffect")}</p>
         <div className={styles.formActions}>
           <button type="button" className="uiButton uiButtonSecondary" ref={cancelDelete} onClick={close}>{t(locale,"favoritesCancel")}</button>
-          <button type="button" className="uiButton uiButtonDanger" onClick={() => {
+          <button type="button" data-ui-variant="danger" className="uiButton uiButtonDanger" onClick={() => {
             if(scoutWorkspace.removeList(active.id)===false)return; setPanel(null); setMenuOpen(false)
             selector.current?.focus(); router.replace(favoritesUrl(locale,all.slugs,undefined,catalog),{scroll:false})
           }}>{t(locale,"favoritesDeleteList")}</button>
