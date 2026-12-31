@@ -82,7 +82,7 @@ test("directory and pagination destinations load on navigation in both locales a
       createElement(Pagination, { locale, page: 2, totalPages: 3, href: pageHref, label: "pages" }),
       createElement(Pagination, { locale, page: 4, totalPages: 3, href: pageHref, label: "pages" }),
     ))
-    assert.equal(links.length, 7)
+    assert.equal(links.length, 6) // Home belongs to the shared layout, not each directory.
     assert(links.every(link => link.prefetch === false))
     assert(links.some(link => link.href === `/${locale}/clubes/clube-teste?membershipContext=${context}`))
     assert(links.some(link => link.href === `/${locale}/ligas/liga-teste?membershipContext=${context}`))
@@ -171,7 +171,7 @@ for (const kind of ["clubes", "ligas"] as const) {
     assert.match(html, /method="get"/)
     assert.match(html, /value="Teste"/)
     assert.equal((f.calls[0].input as { page: number }).page, 1)
-    assert.match(html, /href="\/pt"/)
+    assert.doesNotMatch(html, /href="\/pt"/) // No duplicate local Home control.
     assert.ok(html.includes(`href="/pt/${kind}?membershipContext=GAME"`))
     assert.doesNotMatch(html, /href="#"/)
   })

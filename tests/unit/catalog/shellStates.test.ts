@@ -17,7 +17,7 @@ test("root error reuses the real accessible retry UI without exposing internal e
   const html = renderToStaticMarkup(node)
   assert.match(html, /role="alert"/)
   assert.match(html, /Tentar novamente/)
-  assert.match(html, /href="\/pt"/)
+  assert.doesNotMatch(html, /href="\/pt"/) // The surrounding public layout supplies Home.
   function clickRetry(value: ReactNode): void {
     if (Array.isArray(value)) { value.forEach(clickRetry); return }
     if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(value)) return

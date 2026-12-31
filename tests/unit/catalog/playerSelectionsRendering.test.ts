@@ -69,7 +69,7 @@ test("comparison destinations and profiles load on navigation in both contexts a
     }
     const players: [SelectedPlayer, SelectedPlayer] = [selected("a"), selected("b")]
     const fixture = comparePage(players, nextLink)
-    renderToStaticMarkup(await fixture.page.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({ players: "a,b", context }) }))
+    const pageHtml = renderToStaticMarkup(await fixture.page.default({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({ players: "a,b", context }) }))
     const { default: ScopedComparison } = loadCatalogModule<typeof import("../../../app/components/PlayerComparison")>(
       "app/components/PlayerComparison.tsx", {
         "next/link": nextLink, "./PlayerImage": image, "./PlayerActions": () => null,
@@ -77,9 +77,9 @@ test("comparison destinations and profiles load on navigation in both contexts a
       },
     )
     renderToStaticMarkup(createElement(ScopedComparison, { locale, context, players }))
-    assert(links.length >= 9)
+    assert(links.length >= 8)
     assert(links.every(item => item.prefetch === false))
-    assert(links.some(item => item.href.startsWith(`/${locale}/jogadores?membershipContext=${context}`)))
+    assert(pageHtml.includes(`data-return-fallback="/${locale}/jogadores?membershipContext=${context}"`))
     for (const slug of ["a", "b"]) assert(links.some(item => item.href === `/${locale}/jogadores/${slug}${context === "REAL" ? "/vida-real" : ""}`))
   }
 })
