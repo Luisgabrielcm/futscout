@@ -24,7 +24,7 @@ export function createAccountAuth(db:AccountDatabase,config:AccountAuthConfig):A
     user:{additionalFields:{role:{type:'string',defaultValue:'USER',input:false},plan:{type:'string',defaultValue:'FREE',input:false},locale:{type:'string',defaultValue:'pt',input:false}},
       deleteUser:{enabled:true,sendDeleteAccountVerification:async({user,url},request)=>config.send(user.email,'FutScout — confirmar exclusão / confirm deletion',url,mailLocale(user,request))},
       changeEmail:{enabled:true,sendChangeEmailConfirmation:async({user,url},request)=>config.send(user.email,'FutScout — confirmar alteração / confirm change',url,mailLocale(user,request))}},
-    session:{expiresIn:30*24*60*60,updateAge:24*60*60,freshAge:10*60,cookieCache:{enabled:false}},
+    session:{expiresIn:30*24*60*60,disableSessionRefresh:true,freshAge:10*60,cookieCache:{enabled:false}},
     advanced:{useSecureCookies:secure,cookiePrefix:'futscout_auth',defaultCookieAttributes:{httpOnly:true,secure,sameSite:'lax',path:'/'},
       ipAddress:{ipAddressHeaders:['x-futscout-client-ip']}},
     rateLimit:{enabled:true,window:60,max:60,

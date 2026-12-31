@@ -31,6 +31,18 @@ async function main(){
    const login=await request('sign-in/email',{email,password,rememberMe:true});const headers=login.headers.getSetCookie().join(';');assert.match(headers,/Secure/);assert.match(headers,/HttpOnly/);assert.match(headers,/Max-Age=2592000/);assert.equal((await login.json()).token,undefined)
   })
   const user=await db.user.findUniqueOrThrow({where:{email}})
+  await check('absolute session expiry rejects the old cookie and renewal needs authentication',async()=>{
+   const session=await auth.api.getSession({headers:new Headers({cookie:cookies()})});assert.ok(session)
+   const shortened=new Date(Date.now()+28*86400000)
+   await db.session.update({where:{id:session.session.id},data:{expiresAt:shortened,updatedAt:new Date(Date.now()-2*86400000)}})
+   assert.ok(await auth.api.getSession({headers:new Headers({cookie:cookies()})}))
+   assert.equal((await other.session.findUniqueOrThrow({where:{id:session.session.id}})).expiresAt.toISOString(),shortened.toISOString())
+   const oldCookie=cookies();await db.session.update({where:{id:session.session.id},data:{expiresAt:new Date(Date.now()-1000)}})
+   assert.equal(await auth.api.getSession({headers:new Headers({cookie:oldCookie})}),null)
+   assert.equal((await request('sign-in/email',{email,password,rememberMe:true})).status,200)
+   const renewed=await auth.api.getSession({headers:new Headers({cookie:cookies()})});assert.ok(renewed);assert.notEqual(renewed.session.id,session.session.id);assert.ok(+new Date(renewed.session.expiresAt)<=Date.now()+30*86400000)
+   assert.equal(await auth.api.getSession({headers:new Headers({cookie:oldCookie})}),null)
+  })
   await check('wrong origin and oversized body rejected before authentication',async()=>{
    await assert.rejects(accountAuthHttp(new Request(origin+'/api/auth/sign-in/email',{method:'POST',headers:{origin:'https://external.invalid','content-type':'application/json'},body:'{}'}),{origin,clientIp:'127.0.0.1',handler:auth.handler}),{code:'ORIGIN_REJECTED'})
    await assert.rejects(accountAuthHttp(new Request(origin+'/api/auth/sign-in/email',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({value:'a'.repeat(17000)})}),{origin,clientIp:'127.0.0.1',handler:auth.handler}),{code:'BODY_LIMIT'})
