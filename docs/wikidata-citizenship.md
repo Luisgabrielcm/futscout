@@ -13,3 +13,11 @@ A preparação local da seleção de 66 não ativa Production nem altera os 48 c
 Os resumos e contagens do diretório incluem o hash das evidências validadas na chave da projeção persistente. Trocar o artefato invalida a projeção sem escrita de dados; remover o binding recupera a chave anterior. Isso impede que as novas bandeiras direcionem a contagens antigas após uma futura promoção.
 
 Quando o cadastro canônico não possui nacionalidade primária, o leitor projeta os dois países explicitamente documentados no par P27 admitido. Os componentes e diretórios deduplicam a nacionalidade primária existente; não se escreve uma nacionalidade no banco nem se usa a convocação como substituto da evidência. As duas bandeiras provenientes do par identificam Wikidata quando não há bandeira nativa equivalente.
+
+## Revisão de provas pessoais e qualificadores
+
+Uma revisão v2 pode registrar separadamente consulta nominal arquivada, consulta regional arquivada por nome completo/alias e dia exato com entidade única, ou ID pessoal P2446 previamente corroborado e nascimento exato. ID externo não recebe hash de query fictício. O leitor exige identidade única, hashes de evidência/seleção/manifesto/quarentena e mapeamento explícito para os dois países. O gate de admissão continua vinculado aos bytes exatos do pacote, sem permissão genérica para futuras atualizações.
+
+O pacote conserva as afirmações P27 e seus qualificadores. Somente inícios P580 inequivocamente anteriores à observação, causas P828 e legendas P2096 podem ser revisados; esses qualificadores não geram cidadania. P582, qualificadores desconhecidos, conflitos entre dias exatos, três cidadanias e países não resolvidos continuam bloqueados. Um ano de nascimento menos preciso pode coexistir com o único dia exato compatível; nunca substitui o dia. A fonte permanece Wikidata comunitária não oficial, nos dois contextos, sem escrever nacionalidade ou vínculo de seleção.
+
+Os 66 registros anteriores são preservados integralmente. Incorporar os 30 revisados e manter os 18 retidos exige um novo artefato versionado, uma admissão exata própria e os gates completos; a autorização anterior não é reutilizada para ampliar seu escopo.

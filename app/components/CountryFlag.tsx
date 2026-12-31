@@ -16,7 +16,8 @@ export default function CountryFlag({ locale = "pt", country, verifiedCode, game
   const name = displayNationality(country, locale)
   const federation = showConfederation ? footballConfederation(verifiedCode ?? country) : undefined
   const href = typeof navigation === "string" ? nationalityHref(locale, country, navigation, verifiedCode) : navigation?.href
-  const directoryLabel = typeof navigation === "string" ? `${clubText(locale, 'allPlayers')} · ${name}${evidenceSource ? ` · ${locale === 'pt' ? 'Fonte' : 'Source'}: ${evidenceSource}` : ''}` : undefined
+  const sourceLabel = evidenceSource === 'Wikidata' ? `Wikidata (${locale === 'pt' ? 'não oficial' : 'non-official'})` : evidenceSource
+  const directoryLabel = typeof navigation === "string" ? `${clubText(locale, 'allPlayers')} · ${name}${sourceLabel ? ` · ${locale === 'pt' ? 'Fonte' : 'Source'}: ${sourceLabel}` : ''}` : undefined
   if (flagOnly && !iconSrc) return null
   const content = <>
     {iconSrc && <PlayerImage locale={locale} src={iconSrc} alt={t(locale, "flagFor", { name })} kind="asset"
