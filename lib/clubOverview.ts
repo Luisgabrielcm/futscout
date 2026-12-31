@@ -2,6 +2,7 @@ import { clubSchedule, competitionView } from './clubMultiCompetition'
 import type { VerifiedClubCompetition } from './clubRealSeason'
 import type { TrophyRecord } from './clubTrophies'
 import type { PitchPlayer } from './clubPitchLayout'
+import {historicalTitleDisplay} from './i18n/clubHistory'
 
 /** Summaries use the same verified snapshots as the full tabs. No inferred results. */
 export function clubOverviewMatches(teamId: number | null, competitions: readonly VerifiedClubCompetition[], now: Date) {
@@ -41,14 +42,14 @@ export function clubOverviewEconomics(players: readonly PitchPlayer[]) {
     ageCoverage: ages.length, total: unique.length, estimated: unique.some(p => p.economicMarketValue?.noticeRequired) }
 }
 
-export function clubOverviewTitles(records: readonly TrophyRecord[]) {
+export function clubOverviewTitles(records: readonly TrophyRecord[],locale:'pt'|'en'='pt') {
   const groups = new Map<string, { name: string; competitionKey:string; editions: string[] }>()
   const seen = new Set<string>()
   for (const record of records) {
     if (record.result !== 'CHAMPION' || seen.has(record.achievementKey)) continue
     seen.add(record.achievementKey)
     const key = record.competitionKey + ':' + record.phase
-    const group = groups.get(key) ?? { name: record.competitionName, competitionKey:record.competitionKey, editions: [] }
+    const group = groups.get(key) ?? { name: historicalTitleDisplay(record,locale), competitionKey:record.competitionKey, editions: [] }
     group.editions.push(record.edition); groups.set(key, group)
   }
   return [...groups.values()].sort((a, b) => b.editions.length - a.editions.length || a.name.localeCompare(b.name)).slice(0, 3)

@@ -15,6 +15,7 @@ import {verifiedClubCountry,type ClubCountrySource} from '../lib/clubCountryIden
 import {CLUB_HISTORY_ARCHIVE_DIGEST,historicalHonoursReader,type ClubHistoricalHonoursArchive} from '../lib/clubHistoricalHonours'
 import {realTeamProviderId} from '../lib/clubRealTeamIdentity'
 import {deduplicateTrophies,type TrophyRecord} from '../lib/clubTrophies'
+import {CLUB_HISTORY_SUPPLEMENT_DIGEST,clubHistorySupplementReader,type ClubHistorySupplement} from '../lib/clubHistoryAdmission'
 
 async function main(){
   const args=process.argv.slice(2)
@@ -52,15 +53,19 @@ async function main(){
         competitionKey:record.competitionKey,edition:record.edition,season:record.season,evidence:record.evidence})))
       allRecords.set(row.club_id,[...(allRecords.get(row.club_id)??[]),...payload.records as TrophyRecord[]])
     }
+    let supplementalRead:ReturnType<typeof clubHistorySupplementReader>|undefined
+    let supplement:ClubHistorySupplement|undefined
     if(includeArchive){
       const archive=JSON.parse(await readFile(join(process.cwd(),'private/club-history-honours/reviewed-v1.json'),'utf8')) as ClubHistoricalHonoursArchive
       if(archive.digest!==CLUB_HISTORY_ARCHIVE_DIGEST)throw Error('CLUB_HISTORY_PRIVATE_ARCHIVE_CHANGED')
       const read=historicalHonoursReader(archive,publicEaIds)
+      supplement=JSON.parse(await readFile(join(process.cwd(),'private/club-history-honours/supplement-v1.json'),'utf8')) as ClubHistorySupplement
+      supplementalRead=clubHistorySupplementReader(supplement,publicEaIds,CLUB_HISTORY_SUPPLEMENT_DIGEST)
       records.length=0
       for(const club of clubs){
         let providerId:number|null=null
         try{providerId=realTeamProviderId(club)}catch{ /* The per-ID coverage reports the held identity. */ }
-        const merged=deduplicateTrophies([...(allRecords.get(club.id)??[]),...read(club.externalId,providerId)])
+        const merged=deduplicateTrophies([...(allRecords.get(club.id)??[]),...read(club.externalId,providerId),...(supplementalRead(club,providerId)?.titles??[])])
         records.push(...merged.map(record=>({clubId:club.id,achievementKey:record.achievementKey,result:record.result,
           competitionKey:record.competitionKey,edition:record.edition,season:record.season,evidence:record.evidence})))
       }
@@ -82,8 +87,14 @@ async function main(){
       const club=row.clubId?byId.get(row.clubId):null,sources=row.clubId?grouped.get(row.clubId)??[]:[]
       const facts=club?clubProfileFactsFromEvidence(club,sources):{founded:null,stadium:null,stadiumMapUrl:null}
       const country=club?verifiedClubCountry(club,sources):{country:null,reason:'CATALOG_ABSENT',proofs:[]}
-      return {...row,...facts,country:country.country,countryReason:country.reason,sourceProofs:country.proofs,
-        coachReview:'NOT_INCLUDED_IN_PERSISTED_TEAM_EVIDENCE',kitReview:'EDITION_AND_IMAGE_RIGHTS_REVIEW_REQUIRED'}
+      let providerId:number|null=null
+      if(club)try{providerId=realTeamProviderId(club)}catch{/* Exact identity changes remain held. */}
+      const historical=club?supplementalRead?.(club,providerId)?.facts:null
+      return {...row,...facts,founded:facts.founded??historical?.founded??null,stadium:facts.stadium??historical?.stadium??null,
+        country:country.country,countryReason:country.reason,sourceProofs:country.proofs,
+        admittedHistoricalIdentity:!!historical,historicalCountry:supplement?.clubs.find(c=>c.eaClubId===row.eaClubId)?.country??null,
+        coachReview:historical?.coach?.status??'NOT_INCLUDED_IN_PERSISTED_TEAM_EVIDENCE',
+        kitReview:historical?.diagram?'ADMITTED_EDITION_AND_LICENSED_COMPONENTS':'EDITION_AND_IMAGE_RIGHTS_REVIEW_REQUIRED'}
     })
     await writeFile(output,JSON.stringify({scope:'EA_FC_PUBLIC_CLUB_DIRECTORY',readOnly:true,reviewedPrivateArchiveIncluded:includeArchive,archiveCompleteness:'UNKNOWN',...report,rows},null,2)+'\n',{flag:'wx'})
     const {rows:privateRows,...counts}=report

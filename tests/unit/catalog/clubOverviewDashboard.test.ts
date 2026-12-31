@@ -128,6 +128,20 @@ const components=loadCatalogModule<typeof import('../../../app/components/ClubOv
 const trophyComponents=loadCatalogModule<typeof import('../../../app/components/ClubTrophies')>('app/components/ClubTrophies.tsx',{
   './ClubTrophies.module.css':new Proxy({},{get:(_target,key)=>String(key)}),
 })
+for(const locale of ['pt','en'] as const)test(`${locale}: group champions remain explicitly qualified in both titles and overview`,()=>{
+  const r={achievementKey:'group',result:'CHAMPION',competitionKey:'regional',competitionName:'National 2',category:'DOMESTIC',phase:'GROUP_C',titleScope:'GROUP',groupName:'C',edition:'2023/24',season:2023} as TrophyRecord
+  const html=renderToStaticMarkup(createElement(trophyComponents.ClubTrophies,{locale,records:[r]}))
+  assert.match(html,locale==='pt'?/Campeão do grupo C/:/Group champion C/)
+  assert.match(overview.clubOverviewTitles([r],locale)[0].name,locale==='pt'?/Campeão do grupo C/:/Group champion C/)
+})
+for(const locale of ['pt','en'] as const)test(`${locale}: coach announcements, vacancies and dated evidence do not imply a hiring date`,()=>{
+  const render=(status:import('../../../lib/clubHistoryAdmission').CoachStatus,name:string|null)=>renderToStaticMarkup(createElement(components.ClubCoachHistory,{locale,coach:{name,status,sourceDate:null,asOf:'2026-12-31T00:00:00Z'}}))
+  assert.match(render('ANNOUNCED_2027','Coach'),/2027/)
+  assert.match(render('VACANT',null),locale==='pt'?/vago/:/vacant/)
+  assert.match(render('SUCCESSOR_UNPROVED',null),locale==='pt'?/sucessor ainda não comprovado/:/successor not yet verified/)
+  assert.match(render('ANNOUNCED_DEPARTURE','Coach'),locale==='pt'?/efetivação ainda não comprovada/:/effective date not yet verified/)
+  assert.doesNotMatch(render('REPORTED_CURRENT','Coach'),/contratado|hired|sha256|sourceEvidence/i)
+})
 for(const locale of ['pt','en'] as const)test(`${locale}: titles show champions only and verified runners-up appear in history`,()=>{
   const base={achievementKey:'title',result:'CHAMPION',competitionKey:'league',competitionName:'League',category:'DOMESTIC',phase:'CHAMPIONSHIP',edition:'2025/26',season:2025} as TrophyRecord
   const runner={...base,achievementKey:'runner',result:'RUNNER_UP' as const,competitionKey:'cup',competitionName:'Cup',edition:'2024/25',season:2024}

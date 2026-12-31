@@ -49,7 +49,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const tab = resolveClubTab(query.tab)
   const filters = { membershipContext: context, economicContext: context, search: parsed.search, page: parsed.page, sort: parsed.sort ?? "overall-desc" as const }
   const roster = tab === "squad" ? await getClubPlayers(club.id, filters, locale) : null
-  const [overview,country,nativeRoster,facts] = await Promise.all([
+  const [overview,country,nativeRoster,publishedFacts] = await Promise.all([
     tab === 'overview' ? getClubOverviewRoster(club.id,locale,context) : null,
     getClubCountry(club),
     (tab === 'overview' || tab === 'squad') && context !== 'REAL' ? getClubRoster(club.id,locale,context) : [],
@@ -62,6 +62,9 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const roles = context === 'REAL' ? {starters:officialLineup?.startXI.flatMap(row=>row.catalog?[row.catalog.id]:[])??[],substitutes:officialLineup?.substitutes?.flatMap(row=>row.catalog?[row.catalog.id]:[])??[]} : native
   const real = (tab === "overview" || tab === "standings" || tab === "fixtures" || tab === 'history') ? await getClubRealCompetitions(club.league.id, club.id, club.apiFootballId, context) : {primary:null,competitions:[]}
   const trophies=['overview','trophies','history'].includes(tab)?await getClubTrophies(club.id,{id:club.id,slug:club.slug,externalId:club.externalId,apiFootballId:club.apiFootballId,leagueId:club.league.id}):null
+  const historical=trophies?.historyFacts
+  const facts={...publishedFacts,founded:publishedFacts.founded??historical?.founded??null,stadium:publishedFacts.stadium??historical?.stadium??null,
+    ...(historical?.name&&!publishedFacts.realName?{realName:historical.name}:{}),...(historical?.coach?{coach:historical.coach}:{}),...(historical?.diagram?{diagram:historical.diagram}:{})}
   const noRealCompetition=clubRealApplicability(club)==='GAME_ONLY_NO_REAL_COMPETITION'
   // Real competition summaries must not replace the Game league in the club identity.
   const competition=context==='REAL'||tab==='standings'||tab==='fixtures'?real.primary:null

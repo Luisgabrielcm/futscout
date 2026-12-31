@@ -2,6 +2,7 @@ import {CompetitionName} from './CompetitionIdentity'
 import type {TrophyRecord} from '../../lib/clubTrophies'
 import styles from './ClubTrophies.module.css'
 import {historicalCompetitionName} from '../../lib/i18n/clubHistory'
+import {historicalTitleDisplay} from '../../lib/i18n/clubHistory'
 
 export function ClubTrophies({locale,records,realApplicable=true}:{locale:'pt'|'en';records:readonly TrophyRecord[];realApplicable?:boolean}){
   const pt=locale==='pt',champions=records.filter(r=>r.result==='CHAMPION')
@@ -22,7 +23,7 @@ export function ClubTrophies({locale,records,realApplicable=true}:{locale:'pt'|'
           <h3>{category==='DOMESTIC'?(pt?'Domésticos':'Domestic'):(pt?'Continentais':'Continental')} <span>({number.format(selected.length)})</span></h3>
           <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={pt?'Competições e temporadas':'Competitions and seasons'}><table>
             <thead><tr><th scope="col">{pt?'Competição':'Competition'}</th><th scope="col">{pt?'Temporadas':'Seasons'}</th><th scope="col"><span className={styles.fullCount}>{pt?'Comprovados':'Verified'}</span><abbr className={styles.compactCount} title={pt?'Títulos comprovados':'Verified titles'}>{pt?'Qtd.':'Count'}</abbr></th></tr></thead>
-            <tbody>{[...groups].map(([key,items])=><tr key={key}><th scope="row"><CompetitionName>{historicalCompetitionName(items[0].competitionName,locale)}</CompetitionName></th><td>{items.map(r=>r.edition).join(', ')}</td><td>{number.format(items.length)}</td></tr>)}</tbody>
+            <tbody>{[...groups].map(([key,items])=><tr key={key}><th scope="row"><CompetitionName>{historicalCompetitionName(historicalTitleDisplay(items[0],locale),locale)}</CompetitionName></th><td>{items.map(r=>r.edition).join(', ')}</td><td>{number.format(items.length)}</td></tr>)}</tbody>
           </table></div>
         </section>
       })}
