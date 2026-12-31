@@ -113,7 +113,7 @@ for (const locale of ['pt', 'en'] as const) for (const context of ['GAME', 'REAL
     const presentation = reader().profileNationalityPresentation(identity, context)
     const html = renderToStaticMarkup(createElement(Flags, { locale, context, primary: 'France', confirmedAdditional: presentation.codes, additionalSources: presentation.sources }))
     assert.equal((html.match(/width="24" height="18"/g) ?? []).length, 2)
-    assert(html.includes(`${locale === 'pt' ? 'Fonte' : 'Source'}: Wikidata`))
+    assert(html.includes(`${locale === 'pt' ? 'Fonte' : 'Source'}: Wikidata (${locale === 'pt' ? 'não oficial' : 'non-official'})`))
     assert(!html.includes('OFFICIAL') && !html.includes('CORROBORATED') && !html.includes('statementId') && !html.includes('sourceSha256'))
     const urls = [...html.matchAll(/href="([^"]+)"/g)].map(([,s]) => new URL(s.replaceAll('&amp;', '&'), 'https://test.invalid'))
     assert.deepEqual(urls.map(u => u.pathname), [`/${locale}/selecoes/fr`, `/${locale}/selecoes/it`])
