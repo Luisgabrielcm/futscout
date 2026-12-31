@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
 import { cache } from 'react'
 import { projectPublicRead, publicRootProofScope } from './publicReadProjection.server'
 import { prisma } from '../lib/prisma'
@@ -31,7 +32,7 @@ async function readMemberships(context: PlayerNationalityContext) {
         if (selected) row.nationality = gameNationalityLabel(row.nationality, selected.gameNationalityEaId, selectedEaCatalog()?.edition) ?? null
       }
     }
-    const evidence = readNationalityEvidence().filter(row => row.context === context)
+    const evidence = readNationalityEvidence().filter(row => row.context === context || row.context === 'PERSONAL')
     const identities = evidence.length ? await tx.player.findMany({ where: { id: { in: [...new Set(evidence.map(row => row.playerId))] } },
       select: { id: true, externalId: true, dateOfBirth: true } }) : []
     return nationalityMemberships(primary, provenAdditionalNationalities(evidence, identities, context))
@@ -41,8 +42,14 @@ const concurrent = concurrentCatalogueReads<PlayerNationalityContext, Awaited<Re
 export const getNationalityMemberships = cache((context: PlayerNationalityContext = 'GAME') => concurrent(context, () => readMemberships(context)))
 
 // Send only country summaries to the browser, never the player inventory.
-export const getCountries = cache((context: PlayerNationalityContext = 'GAME') => projectPublicRead(nationalityCountryProjectionKind, [context], async () =>
-  (await getNationalityMemberships(context)).map(country => ({ slug: country.slug, name: country.name, nationalities: country.nationalities, total: country.total }))))
+export const getCountries = cache((context: PlayerNationalityContext = 'GAME') => {
+  // File evidence does not emit a database source event. Bind its validated
+  // content to the projection key so deployment changes cannot reuse old counts.
+  const evidence = readNationalityEvidence()
+  const args = evidence.length ? [context, createHash('sha256').update(JSON.stringify(evidence)).digest('hex')] : [context]
+  return projectPublicRead(nationalityCountryProjectionKind, args, async () =>
+    (await getNationalityMemberships(context)).map(country => ({ slug: country.slug, name: country.name, nationalities: country.nationalities, total: country.total })))
+})
 export const getCountry = cache(async (slug: string, context: PlayerNationalityContext = 'GAME') =>
   (await getCountries(context)).find(country => country.slug === slug) ?? null)
 

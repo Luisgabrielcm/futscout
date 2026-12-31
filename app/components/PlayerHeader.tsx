@@ -26,6 +26,7 @@ import { confirmedEconomicFreeAgent, freeAgentContractLabel, publicClause, publi
 
 type PlayerHeaderProps = {
   confirmedAdditionalNationalities?: readonly string[]
+  additionalNationalitySources?: Readonly<Record<string, string>>
   locale?: Locale
   player: Player
   valueContext?: "market" | "career-mode"
@@ -37,6 +38,7 @@ type PlayerHeaderProps = {
 
 export default function PlayerHeader({ locale = "pt",
   confirmedAdditionalNationalities,
+  additionalNationalitySources,
   player,
   wage,
   fixedSalary,
@@ -100,7 +102,7 @@ export default function PlayerHeader({ locale = "pt",
         >
           <h1>{player.name}</h1>
           {player.transferContext !== 'REAL' && <PlayerNationalityFlags locale={locale} primary={player.nationality}
-            confirmedAdditional={confirmedAdditionalNationalities} context="GAME" />}
+            confirmedAdditional={confirmedAdditionalNationalities} additionalSources={additionalNationalitySources} context="GAME" />}
           <div className="playerHeaderPositions" aria-label={t(locale, "Posições do jogador")}>
             {positions.map((position, index) => <Link key={position} href={relatedPlayersHref(locale, { position })}
               data-position-family={profilePositionFamily(position)}
