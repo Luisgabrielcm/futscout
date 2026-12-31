@@ -6,7 +6,7 @@ import {loadCatalogModule} from '../../helpers/loadCatalogModule'
 
 test('calendar details are SSR-safe and closed on a fresh entry',()=>{
   const {default:Disclosure}=loadCatalogModule<typeof import('../../../app/components/NavigationDisclosure')>('app/components/NavigationDisclosure.tsx',{})
-  const html=renderToStaticMarkup(createElement(Disclosure,{stateKey:'club-calendar-results',summary:'Past results',children:'Published fixtures'}))
+  const html=renderToStaticMarkup(createElement(Disclosure,{stateKey:'club-calendar-results',summary:'Past results'} as Parameters<typeof Disclosure>[0],'Published fixtures'))
   assert.match(html,/<details><summary>Past results<\/summary>Published fixtures<\/details>/)
 })
 test('summary activation saves the selected state; restoring it cannot enqueue an async write',()=>{
