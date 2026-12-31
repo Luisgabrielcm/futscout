@@ -55,6 +55,7 @@ import * as squadNativeLineup from '../../lib/squadNativeLineup'
 import * as clubRosterGroups from '../../lib/clubRosterGroups'
 import * as clubCountryIdentity from '../../lib/clubCountryIdentity'
 import * as clubProfileFacts from '../../lib/clubProfileFacts'
+import * as clubCampaignMilestones from '../../lib/clubCampaignMilestones'
 import * as clubHistoryI18n from '../../lib/i18n/clubHistory'
 import * as gameCareerClubDirectory from "../../lib/gameCareerClubDirectory"
 import * as eaLeagueDirectory from "../../lib/eaLeagueDirectory"
@@ -199,6 +200,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
     if(name.endsWith('/clubRosterGroups'))return clubRosterGroups
     if(name.endsWith('/clubCountryIdentity'))return clubCountryIdentity
     if(name.endsWith('/clubProfileFacts'))return clubProfileFacts
+    if(name.endsWith('/clubCampaignMilestones'))return clubCampaignMilestones
     if(name.endsWith('/i18n/clubHistory'))return clubHistoryI18n
     if(name.endsWith('/ClubDirectory.module.css'))return {directory:'clubDirectory',profile:'clubProfile'}
     if(name==='./ClubStars.module.css')return {stars:'clubStars',icons:'starIcons',star:'star',number:'starNumber'}
