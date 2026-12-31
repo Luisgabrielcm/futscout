@@ -22,7 +22,7 @@ export default function CatalogRevisionObserver({ revision }: { revision?: strin
         if (typeof body.revision === 'string' && /^[a-f0-9]{64}$/.test(body.revision) && body.revision !== current.current) {
           enabled.current=true
           const changed=Boolean(current.current);current.current = body.revision
-          if(changed)router.refresh()
+          if(changed){window.dispatchEvent(new CustomEvent('futscout:catalog-revision',{detail:body.revision}));router.refresh()}
         }
       } catch { /* Retain the current valid page during transient network failure. */ }
       finally { pending = false }

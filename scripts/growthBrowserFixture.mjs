@@ -9,6 +9,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
   const { build } = tooling('esbuild')
   const root = resolve(import.meta.dirname, '..')
   const modules = {
+    'next/image': `import React from 'react';export default function Image({unoptimized,priority,fill,...props}){return <img {...props}/>}`,
     'next/navigation': `import {useSyncExternalStore,useMemo} from 'react';
       const subscribe = callback => {addEventListener('popstate',callback);return()=>removeEventListener('popstate',callback)};
       const snapshot = () => location.pathname+location.search;
@@ -31,7 +32,7 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
     define: { 'process.env.NODE_ENV': '"development"' },
     plugins: [{ name: 'offline-growth-fixture', setup(builder) {
       builder.onResolve({ filter: /^(react|react-dom)(\/.*)?$/ }, args => ({ path: tooling.resolve(args.path) }))
-      builder.onResolve({ filter: /^next\/(link|script|navigation)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
+      builder.onResolve({ filter: /^next\/(link|script|navigation|image)$/ }, args => ({ path: args.path, namespace: 'growth-framework' }))
       builder.onLoad({ filter: /.*/, namespace: 'growth-framework' }, args => ({ contents: modules[args.path], loader: 'jsx', resolveDir: root }))
     } }],
     stdin: { resolveDir: root, loader: 'tsx', contents: `
@@ -39,12 +40,13 @@ export async function buildGrowthFixture(toolingModule = import.meta.url) {
       import Link from 'next/link';import{usePathname}from'next/navigation';
       import Discovery from './app/components/PlayerDiscovery';import Recent from './app/components/RecentPlayers';
       import SiteNav from './app/components/SiteNav';
+      import ComparisonTray from './app/components/ComparisonTray';
       import Actions from './app/components/PlayerActions';import Measurement from './app/components/GrowthMeasurement';
       const measurementId=new URLSearchParams(location.search).get('measurement')==='off'?undefined:'G-TEST12345A';
       function Fixture(){const path=usePathname();const locale=path.startsWith('/en/')?'en':'pt';
         const slug=/\\/jogadores\\/(fixture-[ab])$/.exec(path)?.[1];
         const current=slug?{slug,name:slug==='fixture-a'?'Fixture A':'Fixture B'}:undefined;
-        return <><div className="siteShell"><SiteNav locale={locale}/><div className="siteContent"><main className="growthFixture"><p>OFFLINE TEST FIXTURE</p><h1>{current?.name||'Test catalog'}</h1>
+        return <><div className="siteShell"><SiteNav locale={locale}/><div className="siteContent"><ComparisonTray locale={locale}/><main className="growthFixture"><p>OFFLINE TEST FIXTURE</p><h1>{current?.name||'Test catalog'}</h1>
           <nav aria-label="Test navigation"><Link href={'/'+locale+'/jogadores/fixture-a'}>Fixture A</Link>
             <Link href={'/'+locale+'/jogadores/fixture-b'}>Fixture B</Link></nav>
           {current&&<><Actions locale={locale} {...current}/><Discovery locale={locale} position="MC" leagueSlug="fixture-league"/></>}

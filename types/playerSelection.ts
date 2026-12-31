@@ -4,6 +4,8 @@ export const COMPARISON_ATTRIBUTES = ["pace", "shooting", "passing", "dribbling"
 export type ComparisonAttribute = (typeof COMPARISON_ATTRIBUTES)[number]
 
 export type SelectedPlayer = {
+  confirmedAdditionalNationalities?: string[]
+  additionalNationalitySources?: Record<string, string>
   realStatistics?: import("../lib/publicSeasonStatistics").PublicSeasonStatistic[]
   eaAvailability?: import('./player').Player['eaAvailability']
   playStyleAvailability?: import('../lib/playStyleAvailability').PlayStyleAvailability

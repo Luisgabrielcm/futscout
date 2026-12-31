@@ -1,4 +1,5 @@
 import * as realPublicEconomics from '../../lib/realPublicEconomics'
+import * as comparisonFlow from '../../lib/comparisonFlow'
 import * as internalNavigation from '../../lib/internalNavigation'
 import * as matchPresentation from '../../lib/matchPresentation'
 import * as competitionVisualBindings from '../../lib/competitionVisualBindings'
@@ -148,6 +149,16 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
   const compiledModule = { exports: {} }
   const allowed: Record<string, unknown> = { "react/jsx-runtime": jsxRuntime, ...dependencies }
   const requireFake = (name: string): unknown => {
+    if (name.endsWith('/comparisonFlow')) return comparisonFlow
+    if (name === './ComparisonFlow.module.css') return Object.fromEntries(
+      'picker slots slot filled identity compactIdentity photo smallPhoto club slotActions selectionActions search searchHeading results result resultPhoto pagination tray trayHeading trayPlayers trayActions guidance'.split(' ').map(key => [key, key]))
+    if (name === './useComparisonIdentities') return loadCatalogModule('app/components/useComparisonIdentities.ts', { react: React })
+    if (['ComparisonPicker', 'ComparisonPlayerIdentity', 'ComparisonResultsBoundary'].includes(name.split('/').at(-1) ?? '')) return loadCatalogModule(`app/components/${name.split('/').at(-1)}.tsx`, {
+      react: React, 'next/navigation': { useRouter: () => ({ push: () => {} }) },
+    })
+    if (name.endsWith('/ComparisonTray')) return loadCatalogModule('app/components/ComparisonTray.tsx', {
+      react: React, 'next/navigation': { usePathname: () => '/pt', useSearchParams: () => new URLSearchParams() },
+    })
     if (name.endsWith('/tacticalPitch')) return tacticalPitch
     if (name === './TacticalPitch.module.css') return {pitch:'tacticalPitch',markings:'tacticalMarkings',band:'tacticalBand',slot:'tacticalSlot'}
     if (name === './TacticalPitch') return loadCatalogModule('app/components/TacticalPitch.tsx',{})
@@ -408,7 +419,7 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (name.endsWith('/services/nationalityEvidence.server') && !Object.hasOwn(allowed, name))
+    if (name.endsWith('/nationalityEvidence.server') && !Object.hasOwn(allowed, name))
       return loadCatalogModule('services/nationalityEvidence.server.ts', { 'server-only': {},
         'node:fs': { readFileSync: () => { throw Object.assign(new Error('Unit fixture has no admitted nationality artifact'), { code: 'ENOENT' }) } },
         '../lib/selectedEaCatalog.server': { selectedEaCatalog: () => null } })

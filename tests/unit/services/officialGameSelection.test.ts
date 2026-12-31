@@ -9,6 +9,7 @@ import * as nativeProfile from '../../../lib/nativeFc27Profile'
 import * as economicFallback from '../../../lib/realEconomicGameFallback'
 import * as readOnly from '../../../lib/prismaReadOnly'
 import * as concurrency from '../../../lib/concurrentCatalogueReads'
+import * as nationalityMembership from '../../../lib/nationalityMembership'
 import {normalizePlayerSlugs,FAVORITES_LIMIT} from '../../../lib/playerSelections'
 function fixture(existing?:string,birth='1991-04-23',game=true){
  const crest=Object.values(data.clubs)[0];const calls:unknown[]=[]
@@ -20,7 +21,11 @@ function fixture(existing?:string,birth='1991-04-23',game=true){
   './fcIqRead.server':{readFcIq:()=>undefined},'./playStyleAvailabilityRead.server':{readPlayStyleAvailability:()=>undefined},
   './selectedGameStyles':{selectedGameStyles:()=>[]},
   '../lib/concurrentCatalogueReads':concurrency,
-  '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined},
+  '../lib/selectedEaCatalog.server':{selectedEaPlayer:()=>null,selectedRosterMembership:()=>undefined,selectedEaCatalog:()=>({edition:'FC27'})},
+  '../lib/nationalityMembership':nationalityMembership,
+  './nationalityEvidence.server':{profileNationalityPresentation:(identity:{id:string;eaId:string;dateOfBirth:string},context:string)=>{
+   assert.deepEqual({...identity},{id:row.id,eaId:row.externalId,dateOfBirth:row.dateOfBirth.toISOString()});assert.equal(context,'GAME');return{codes:[],sources:{}}
+  }},
   './selectedEaPlayerRead':{selectedAvailability:()=>undefined,selectedClubBindings:async()=>new Map()},
   './brandAssetReadService':{getBrandAssetsForEntities:async()=>({clubs:new Map([[crest.entityId,official.officialGameClubAsset({id:crest.entityId,eaId:crest.eaId})]]),leagues:new Map()})},
   '../lib/futscoutPotential/read':{futscoutPotentialReadSelect:{},readFutscoutPotential:()=>({potential:75})},
@@ -40,6 +45,7 @@ test('Game comparison delivers the published exact-identity portrait and crest w
  const f=fixture();const rows=await f.service.getSelectedPlayers(['julio-gonzalez-187363'],2)
  assert.equal(rows.length,1);assert.equal(f.calls.length,1);assert(rows[0].image?.includes('/p187363.png'));assert.equal(rows[0].clubAsset?.storageUrl,f.crest.src)
  assert.equal(rows[0].marketValue,1000000);assert.equal(rows[0].potential,75)
+ assert.equal(rows[0].confirmedAdditionalNationalities?.length,0)
 })
 test('Game comparison preserves an existing correct portrait and rejects a DOB mismatch',async()=>{
  const existing=await fixture('/existing-photo.png').service.getSelectedPlayers(['julio-gonzalez-187363'],2);assert.equal(existing[0].image,'/existing-photo.png')

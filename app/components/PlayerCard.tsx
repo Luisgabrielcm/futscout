@@ -28,6 +28,7 @@ type PlayerCardProps = {
   league?: string | null
   leagueSlug?: string | null
   comparisonHref?: string | null
+  comparisonReplacement?: string
   leagueAsset?: AssetReference | null
   leagueLogoUrl?: string | null
   gameMarketReference?: import("../../lib/fc27Economics").EconomicCell
@@ -82,7 +83,7 @@ export default function PlayerCard({ locale = "pt",
   wage,
   careerEconomicCells,
   reviewedRealMarket,
-  clubShirtNumber, league, leagueSlug, leagueAsset, leagueLogoUrl, comparisonHref,
+  clubShirtNumber, league, leagueSlug, leagueAsset, leagueLogoUrl, comparisonHref, comparisonReplacement,
   gameMarketReference,
   name,
   slug,
@@ -148,7 +149,7 @@ export default function PlayerCard({ locale = "pt",
 
   return (
     <article className="playerCard" data-profile-card>
-      <PlayerActions locale={locale} slug={slug} name={name} comparisonHref={comparisonHref} favoriteListId={catalogFavoriteList(catalogContext, transferContext)} />
+      <PlayerActions locale={locale} slug={slug} name={name} comparisonHref={comparisonHref} comparisonReplacement={comparisonReplacement} favoriteListId={catalogFavoriteList(catalogContext, transferContext)} />
       <div className="playerCardLink">
         {/* ==================================
             TOPO

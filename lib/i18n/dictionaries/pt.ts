@@ -352,7 +352,7 @@ export const pt = {
   "favoriteAdd": "Adicionar {name} aos favoritos",
   "favoriteRemove": "Remover {name} dos favoritos",
   "compareAdd": "Selecionar {name} para comparação",
-  "compareRemove": "Remover {name} para comparação",
+  "compareRemove": "Remover {name} da comparação",
   "removeSelection": "Remover {name} da seleção",
   "favoriteLimit": "Limite de {count} favoritos. Remova um para adicionar outro.",
   "actionsFor": "Ações de {name}",

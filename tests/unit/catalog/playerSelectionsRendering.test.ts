@@ -77,7 +77,10 @@ test("comparison destinations and profiles load on navigation in both contexts a
       },
     )
     renderToStaticMarkup(createElement(ScopedComparison, { locale, context, players }))
-    assert(links.length >= 8)
+    for (const target of ['GAME', 'REAL']) assert(links.some(item => {
+      const url = new URL(item.href, 'https://fixture.invalid')
+      return url.pathname === `/${locale}/comparar` && url.searchParams.get('players') === 'a,b' && url.searchParams.get('context') === target
+    }), 'each context keeps the selected pair')
     assert(links.every(item => item.prefetch === false))
     assert(pageHtml.includes(`data-return-fallback="/${locale}/jogadores?membershipContext=${context}"`))
     for (const slug of ["a", "b"]) assert(links.some(item => item.href === `/${locale}/jogadores/${slug}${context === "REAL" ? "/vida-real" : ""}`))
@@ -87,7 +90,11 @@ test("comparison destinations and profiles load on navigation in both contexts a
 test("comparison empty URL renders selection guidance instead of an empty table", async () => {
   const f = comparePage([])
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({}) }))
-  assert.match(html, /Buscar jogador/)
+  assert.equal((html.match(/>Selecionar jogador</g) ?? []).length, 2)
+  assert.match(html, /Primeiro jogador/)
+  assert.match(html, /Segundo jogador/)
+  assert.match(html, /Selecione dois jogadores/)
+  assert.doesNotMatch(html, /<select[^>]*name="slot"|>Vaga</)
   assert.doesNotMatch(html, /<table/)
 })
 
@@ -345,7 +352,7 @@ test("comparison buttons fill two slots without a duplicate per-card link and re
   assert.match(selected, /aria-pressed="true"/)
   assert.doesNotMatch(selected, /href="[^"]*\/comparar/)
   buttons(f.render("c"))[1].props.onClick?.()
-  assert.match(renderToStaticMarkup(f.render("c")), /Seleção cheia/)
+  assert.match(renderToStaticMarkup(f.render("c")), /Dois jogadores selecionados[\s\S]*Trocar jogador/)
   assert.equal(f.values.get(selections.COMPARISON_KEY), '["a","b"]')
   buttons(f.render("a"))[1].props.onClick?.()
   buttons(f.render("c"))[1].props.onClick?.()
