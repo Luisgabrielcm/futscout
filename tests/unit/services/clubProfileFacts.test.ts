@@ -37,3 +37,11 @@ test('Maps uses the city from the same authenticated venue and withholds conflic
  const conflicting={...source,teams:[{...source.teams[0],city:'Other city'}]}
  assert.equal((await reader([source,conflicting]).getClubProfileFacts(f.club)).stadiumMapUrl,null)
 })
+
+test('a Real name is projected only from the same proven team and is not inferred from a Game alias',async()=>{
+ const f=fixture(),source={...f.source,teams:[{...f.source.teams[0],name:'Verified real counterpart'}]}
+ assert.equal((await reader([source]).getClubProfileFacts(f.club)).realName,'Verified real counterpart')
+ assert.equal((await reader([{...source,teams:[{...source.teams[0],id:999}]}]).getClubProfileFacts(f.club)).realName,undefined)
+ const conflicting={...source,teams:[{...source.teams[0],name:'Different counterpart'}]}
+ assert.equal((await reader([source,conflicting]).getClubProfileFacts(f.club)).realName,undefined)
+})

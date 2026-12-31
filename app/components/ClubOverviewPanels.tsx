@@ -3,6 +3,7 @@ import type { Locale } from '../../lib/i18n'
 import { localizedHref } from '../../lib/i18n'
 import type { VerifiedClubCompetition } from '../../lib/clubRealSeason'
 import type { TrophyRecord } from '../../lib/clubTrophies'
+import type { ClubCampaignMilestone } from '../../lib/clubCampaignMilestones'
 import type { PitchPlayer } from '../../lib/clubPitchLayout'
 import { clubOverviewEconomics, clubOverviewMatches, clubOverviewStandings, clubOverviewTitles, clubPublicReferences } from '../../lib/clubOverview'
 import { formatCompactCurrency } from '../../utils/formatCurrency'
@@ -15,8 +16,9 @@ import CompetitionIdentity,{CompetitionName} from './CompetitionIdentity'
 import ClubBadge from './ClubBadge'
 import {matchOutcome,fixtureStatus} from '../../lib/matchPresentation'
 import {standingZone} from '../../lib/clubStandingZones'
+import {historicalCompetitionName} from '../../lib/i18n/clubHistory'
 
-export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null }
+export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null;realName?:string }
 
 export function ClubInformation({locale, facts, country, league, players}:{locale:Locale;facts:ClubProfileFacts;country:ReactNode;league:ReactNode;players:PitchPlayer[]}) {
   const pt=locale==='pt', summary=clubOverviewEconomics(players), missing=pt?'Não informado':'Not available'
@@ -34,17 +36,38 @@ export function ClubInformation({locale, facts, country, league, players}:{local
   </aside>
 }
 
-export function ClubHistory({locale,name,facts,records,compact=false}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];compact?:boolean}) {
-  const pt=locale==='pt', titles=clubOverviewTitles(records)
-  return <div className={styles.history}>
-    {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
+export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false,currentCompetitions=[],realApplicable=true}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean;currentCompetitions?:readonly Pick<VerifiedClubCompetition,'name'|'edition'|'fetchedAt'>[];realApplicable?:boolean}) {
+  const pt=locale==='pt'
+  const verifiedRunners=showCampaignHighlights?records.filter(record=>record.result==='RUNNER_UP'):[]
+  const normalized=(value:string)=>value.toLocaleLowerCase('en').replace(/[^a-z0-9]/g,'')
+  const alreadyRecorded=(campaign:ClubCampaignMilestone)=>campaign.stage==='RUNNER_UP'&&verifiedRunners.some(record=>{
+    const a=normalized(record.competitionName),b=normalized(campaign.competitionName)
+    return record.season===campaign.season&&(a===b||(a.length>=5&&b.length>=5&&(a.includes(b)||b.includes(a))))
+  })
+  const highlights=[
+    ...verifiedRunners.map(record=>({key:record.achievementKey,season:record.season,competitionName:record.competitionName,edition:record.edition,stage:'RUNNER_UP' as const,position:undefined as number|undefined})),
+    ...campaigns.filter(campaign=>showCampaignHighlights&&!alreadyRecorded(campaign)).map(campaign=>({key:`${campaign.stage}:${campaign.competitionName}:${campaign.season}`,season:campaign.season,competitionName:campaign.competitionName,edition:campaign.edition,stage:campaign.stage,position:campaign.position})),
+  ].sort((a,b)=>b.season-a.season||a.key.localeCompare(b.key))
+  const label=(item:typeof highlights[number])=>{
+    if(item.stage==='SEMIFINAL')return pt?'Semifinalista':'Semi-finalist'
+    if(item.stage==='RUNNER_UP')return pt?'Vice-campeão':'Runner-up'
+    if(!item.position)return pt?'Campanha de liga':'League campaign'
+    if(pt)return `${item.position}º lugar`
+    const n=item.position,suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'} as Record<number,string>)[n%10]??'th'
+    return `${n}${suffix} place`
+  }
+  if(!realApplicable)return <p className={styles.note}>{pt?'Esta identidade é exclusiva do EA SPORTS FC. Não há histórico Real aplicável a este registro.':'This identity is exclusive to EA SPORTS FC. Real-world history does not apply to this record.'}</p>
+  return <div className={styles.history} role="region" aria-label={pt?`História de ${name}`:`History of ${name}`}>
+    {!compact&&<p className={styles.context}>{pt?'História · Vida real':'History · Real life'}</p>}
+    {facts.founded&&<p>{facts.realName?(pt?`${facts.realName} foi fundado em ${facts.founded}.`:`${facts.realName} was founded in ${facts.founded}.`):(pt?`Fundação comprovada: ${facts.founded}.`:`Verified foundation: ${facts.founded}.`)}</p>}
     {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
-    {titles.length>0&&<><p>{pt?'Conquistas registradas no acervo disponível:':'Achievements recorded in the available archive:'}</p><ul>{titles.slice(0,compact?1:3).map(group=><li key={group.name}><CompetitionName>{group.name}</CompetitionName> · {group.editions.join(', ')}</li>)}</ul></>}
-    {!facts.founded&&!facts.stadium&&!titles.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
-    {!compact&&<p className={styles.note}>{pt?'Acervo parcial. A ausência de um registro não significa ausência de história ou de títulos.':'Partial archive. A missing record does not mean a club has no history or titles.'}</p>}
+    {!compact&&currentCompetitions.length>0&&<div><p>{pt?'Participação registrada na temporada:':'Recorded season participation:'}</p><ul>{currentCompetitions.map(item=><li key={item.name+':'+item.edition}><CompetitionName>{item.name}</CompetitionName> · {item.edition}{Number.isFinite(new Date(item.fetchedAt).getTime())&&<> · {pt?'atualizado em':'updated'} <time dateTime={new Date(item.fetchedAt).toISOString()}>{new Date(item.fetchedAt).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC'})}</time></>}</li>)}</ul></div>}
+    {highlights.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{(compact?highlights.slice(0,1):highlights).map(item=><li key={item.key}>{label(item)} · <CompetitionName>{item.competitionName}</CompetitionName> ({item.edition})</li>)}</ul></>}
+    {!facts.founded&&!facts.stadium&&!highlights.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
+    {!compact&&<p className={styles.note}>{pt?'Treinador atual ainda não comprovado. Uniformes autorizados desta edição ainda não disponíveis.':'Current coach not yet verified. Authorised kit images for this edition are not available yet.'}</p>}
+    {!compact&&showCampaignHighlights&&<p className={styles.note}>{pt?'Acervo parcial. Outras campanhas dependem de comprovação.':'Partial archive. Other campaigns require verification.'}</p>}
   </div>
 }
-
 export function ClubReferences({locale,records}:{locale:Locale;records:readonly TrophyRecord[]}) {
   const pt=locale==='pt', urls=clubPublicReferences(records)
   return <div className={styles.references}>
@@ -54,7 +77,7 @@ export function ClubReferences({locale,records}:{locale:Locale;records:readonly 
   </div>
 }
 
-export function ClubOverviewSummaries({locale,name,facts,competitions,primaryLeagueId=null,teamId,records,href,now}:{locale:Locale;name:string;facts:ClubProfileFacts;competitions:VerifiedClubCompetition[];primaryLeagueId?:number|null;teamId:number|null;records:readonly TrophyRecord[];href:(tab:string)=>string;now:Date}) {
+export function ClubOverviewSummaries({locale,name,facts,competitions,primaryLeagueId=null,teamId,records,campaigns=[],showCampaignHighlights=false,href,now}:{locale:Locale;name:string;facts:ClubProfileFacts;competitions:VerifiedClubCompetition[];primaryLeagueId?:number|null;teamId:number|null;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;href:(tab:string)=>string;now:Date}) {
   const pt=locale==='pt', matches=clubOverviewMatches(teamId,competitions,now), standings=clubOverviewStandings(teamId,competitions), titles=clubOverviewTitles(records)
   const panel=(key:string,title:string,tab:string,content:ReactNode)=><section key={key} className={styles.summary} aria-labelledby={`club-summary-${key}`}><div className={styles.heading}><h2 id={`club-summary-${key}`}>{title}</h2><Link href={href(tab)}>{pt?'Ver tudo':'View all'} <span aria-hidden="true">↗</span></Link></div>{content}</section>
   const empty=(text:string)=><p className={styles.note}>{text}</p>
@@ -81,7 +104,7 @@ export function ClubOverviewSummaries({locale,name,facts,competitions,primaryLea
     </li>)}</ul>:empty(pt?'Classificação ainda não disponível.':'Standings are not available yet.')}</>)}
     {panel('upcoming',pt?'Próximos jogos':'Upcoming fixtures','fixtures',<><p className={styles.context}>{pt?'Vida real · datas UTC':'Real life · UTC dates'}</p>{matchList(matches.upcoming,false)}</>)}
     {panel('results',pt?'Últimos resultados':'Latest results','fixtures',<><p className={styles.context}>{pt?'Vida real':'Real life'}</p>{matchList(matches.results,true)}</>)}
-    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><div className={styles.competition}><LeagueLogo locale={locale} name={group.name} asset={competitions.find(c=>'api-football-'+c.providerLeagueId===group.competitionKey)?.competitionAsset}/><strong><CompetitionName>{group.name}</CompetitionName></strong><b className={styles.titleCount}>{group.editions.length}</b></div><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
-    {panel('history',pt?'História do clube':'Club history','history',<ClubHistory locale={locale} name={name} facts={facts} records={records} compact/>)}
+    {panel('trophies',pt?'Principais títulos':'Selected titles','trophies',<>{titles.length?<ul className={styles.titles}>{titles.map(group=><li key={group.name}><div className={styles.competition}><LeagueLogo locale={locale} name={group.name} asset={competitions.find(c=>'api-football-'+c.providerLeagueId===group.competitionKey)?.competitionAsset}/><strong><CompetitionName>{historicalCompetitionName(group.name,locale)}</CompetitionName></strong><b className={styles.titleCount}>{group.editions.length}</b></div><span>{group.editions.join(', ')}</span></li>)}</ul>:empty(pt?'Títulos ainda não comprovados.':'Titles not yet verified.')}<p className={styles.note}>{pt?'Acervo parcial de conquistas comprovadas.':'Partial archive of verified achievements.'}</p></>)}
+    {panel('history',pt?'História do clube':'Club history','history',<ClubHistory locale={locale} name={name} facts={facts} records={records} campaigns={campaigns} showCampaignHighlights={showCampaignHighlights} compact/>)}
   </div>
 }

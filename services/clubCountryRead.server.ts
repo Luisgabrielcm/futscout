@@ -6,13 +6,13 @@ import {projectPublicRead} from './publicReadProjection.server'
 import {gamePublicClubIds} from '../lib/gamePublicClubDirectory'
 import {selectedEaCatalog} from '../lib/selectedEaCatalog.server'
 import {cache} from 'react'
-import {stadiumMapsUrl} from '../lib/stadiumMaps'
+import {clubProfileFactsFromEvidence} from '../lib/clubProfileFacts'
 
 /** Narrow persisted evidence only: no provider call, roster write, or dependency on Game league. */
 const readClubSources=cache(async(clubId:string)=>{
   return prisma.$queryRaw<ClubCountrySource[]>`
     SELECT p.id AS "publicationId",p.manifest,
-      (SELECT jsonb_agg(jsonb_build_object('id',t->'team'->'id','country',t->'team'->'country','national',t->'team'->'national','founded',t->'team'->'founded','stadium',t->'venue'->'name','city',t->'venue'->'city'))
+      (SELECT jsonb_agg(jsonb_build_object('id',t->'team'->'id','name',t->'team'->'name','country',t->'team'->'country','national',t->'team'->'national','founded',t->'team'->'founded','stadium',t->'venue'->'name','city',t->'venue'->'city'))
        FROM jsonb_array_elements(p."sourceEvidence"->'teams'->'response') t
        WHERE t->'team'->>'id'=m->>'apiFootballId') AS teams
     FROM "ClubCompetitionCurrent" c JOIN "ClubCompetitionPublication" p ON p.id=c."publicationId"
@@ -26,27 +26,7 @@ export async function getClubCountry(club:CountryClub){
 
 /** Reuse the authenticated team evidence; never return evidence envelopes to the browser. */
 export async function getClubProfileFacts(club:CountryClub){
-  const sources=await readClubSources(club.id)
-  const country=verifiedClubCountry(club,sources)
-  const founded=new Set<number>(),stadiums=new Set<string>()
-  const locations=new Map<string,{name:string;city:string;country:string}>()
-  for(const source of sources){
-    const proof=country.proofs.find(row=>row.publicationId===source.publicationId)
-    if(!proof||!country.country||!Array.isArray(source.teams))continue
-    for(const team of source.teams as {id:number;founded?:unknown;stadium?:unknown;city?:unknown;country?:unknown}[]){
-      if(team.id!==proof.providerTeamId)continue
-      if(Number.isInteger(team.founded)&&Number(team.founded)>=1800&&Number(team.founded)<=new Date().getUTCFullYear())founded.add(Number(team.founded))
-      if(typeof team.stadium==='string'&&team.stadium.trim()&&team.stadium.length<=160)stadiums.add(team.stadium.trim())
-      if(typeof team.stadium==='string'&&typeof team.city==='string'&&typeof team.country==='string'&&team.city.trim()){
-        const location={name:team.stadium.trim(),city:team.city.trim(),country:team.country.trim()}
-        locations.set(JSON.stringify(location),location)
-      }
-    }
-  }
-  const stadium=stadiums.size===1?[...stadiums][0]:null
-  const location=locations.size===1?[...locations.values()][0]:null
-  return {founded:founded.size===1?[...founded][0]:null,stadium,
-    stadiumMapUrl:stadium&&location?.name===stadium?stadiumMapsUrl({...location,verified:true}):null}
+  return clubProfileFactsFromEvidence(club,await readClubSources(club.id))
 }
 
 /** One evidence read for the directory, never one query per card. Country is
