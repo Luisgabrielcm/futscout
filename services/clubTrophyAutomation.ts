@@ -36,7 +36,7 @@ export async function syncClubTrophiesAfterSeason(db:PoolClient,plan:ClubSeasonP
     if(!snapshot.payload.fixtures.some(raw=>{const f=raw as {league?:{round?:string};fixture?:{status?:{short?:string}}};return f.league?.round==='Final'&&['FT','AET','PEN'].includes(f.fixture?.status?.short??'')}))continue
     const decision=trophiesFromCupSeason(plan,snapshot.id)
     if(decision.state!=='CONFIRMED')continue
-    const teams=new Set(decision.records.map(r=>r.teamId))
+    const teams=new Set(decision.records.map(r=>{if(r.teamId===null)throw Error('TROPHY_AUTOMATION_PROVIDER_ID_REQUIRED');return r.teamId}))
     const members=await currentTrophyMembers(db,publicIds,[...teams])
     if(!members.length)continue
     const bundle=prepareTrophyPublication({kind:'SEASON',plan,snapshotId:snapshot.id},members)

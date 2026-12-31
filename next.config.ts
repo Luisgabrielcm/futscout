@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
     }];
   },
   outputFileTracingIncludes: {
-    "/\\[locale\\]/clubes/\\[slug\\]": ["./private/club-history-honours/reviewed-v1.json"],
-    "/\\[locale\\]/creditos": ["./private/club-history-honours/reviewed-v1.json"],
+    "/\\[locale\\]/clubes/\\[slug\\]": ["./private/club-history-honours/reviewed-v1.json", "./private/club-history-honours/supplement-v1.json"],
+    "/\\[locale\\]/creditos": ["./private/club-history-honours/reviewed-v1.json", "./private/club-history-honours/supplement-v1.json"],
     "/\\[locale\\]/jogadores/\\[slug\\]/vida-real": ["./public/ads/**/*"],
     "/*": ["./private/native-profile/1199.json", "./private/ea-catalog/*.json", "./private/nationality-evidence/*.json", "./private/joint-reader-scope/*.ids", "./private/joint-transition-roots/*.json", "./private/fciq/roles1199.json", "./private/playstyles/state1199.json"],
     "/admin/api/official1199": ["./private/official1199-import/*.json"],

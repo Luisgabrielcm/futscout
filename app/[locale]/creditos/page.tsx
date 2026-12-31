@@ -1,6 +1,7 @@
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
 import {clubHistoricalHonoursCredits} from '../../../services/clubHistoricalHonours.server'
+import {clubHistorySupplementCredits,clubDiagramCredits} from '../../../services/clubHistorySupplement.server'
 
 type PageProps = { params: Promise<{ locale: string }> }
 
@@ -16,6 +17,9 @@ const dataCredits = [
 export default async function CreditsPage({ params }: PageProps) {
   const pt = requireLocale((await params).locale) === "pt"
   const historicalCredits=clubHistoricalHonoursCredits()
+  const oldUrls=new Set(historicalCredits.map(c=>c.url.split('#')[0]))
+  const supplementCredits=clubHistorySupplementCredits().filter(c=>!oldUrls.has(c.url.split('#')[0]))
+  const diagrams=clubDiagramCredits()
   return <main className="playerPage">
     <section className="profileSection">
       <h1>{pt ? "Créditos e licenças" : "Credits and licences"}</h1>
@@ -32,6 +36,13 @@ export default async function CreditsPage({ params }: PageProps) {
       </ul>
       {historicalCredits.length>0&&<><h2>{pt?'Registros históricos de clubes':'Club historical records'}</h2><ul>
         {historicalCredits.map(credit=><li key={credit.url}><a href={credit.url}>{credit.authors} · RSSSF</a></li>)}
+      </ul></>}
+      {diagrams.length>0&&<section id="club-kit-diagrams" style={{overflowWrap:'anywhere'}}><h2>{pt?'Diagramas de uniformes':'Kit diagrams'}</h2>
+        <p>{pt?'Composição das peças por FutScout; cores e posicionamento conforme as referências. As licenças abaixo se aplicam aos diagramas e seus componentes.':'Components composed by FutScout; colours and placement follow the references. The licences below apply to the diagrams and their components.'}</p>
+        {diagrams.map(k=><section key={k.club+k.edition}><h3>{k.club} · {k.edition} · {k.licence}</h3><ul>{k.parts.map((p,i)=><li key={i}><a href={p.url} rel="noreferrer">{p.file}</a> · {p.author} · <a href={p.licenceUrl} rel="noreferrer">{p.licence}</a></li>)}</ul></section>)}
+      </section>}
+      {supplementCredits.length>0&&<><h2>{pt?'Fontes complementares de fatos dos clubes':'Additional sources of club facts'}</h2><ul style={{overflowWrap:'anywhere'}}>
+        {supplementCredits.map(c=><li key={c.url}><a href={c.url} rel="noreferrer">{c.authors}</a>{c.licenceUrl&&<> · <a href={c.licenceUrl}>CC BY-SA 4.0</a></>}</li>)}
       </ul></>}
     </section>
   </main>

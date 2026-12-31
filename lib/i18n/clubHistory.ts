@@ -1,4 +1,5 @@
 import type {Locale} from './config'
+import type {TrophyRecord} from '../clubTrophies'
 
 // Generic archive labels are translated; official competition names stay intact.
 const genericNames:Record<string,string>={
@@ -15,3 +16,6 @@ const genericNames:Record<string,string>={
   'Campeonato Ucraniano':'Ukrainian Championship',
 }
 export function historicalCompetitionName(name:string,locale:Locale){return locale==='en'?genericNames[name]??name:name}
+export function historicalTitleDisplay(record:Pick<TrophyRecord,'competitionName'|'titleScope'|'groupName'>,locale:Locale){
+  return record.titleScope==='GROUP'?record.competitionName+' · '+(locale==='pt'?'Campeão do grupo':'Group champion')+' '+record.groupName:record.competitionName
+}

@@ -24,7 +24,7 @@ export function prepareTrophyPublication(source:TrophySource,members:readonly Tr
   if(!members.length||new Set(members.map(m=>m.id)).size!==members.length||members.some(m=>!m.id||!m.eaClubId||!Number.isSafeInteger(m.providerTeamId)||m.providerTeamId<1||!/^cp-[a-f0-9]{64}$/.test(m.identityPublicationId)))throw Error('TROPHY_REAL_MEMBERSHIP_UNPROVED')
   const ids=new Set(members.map(m=>m.providerTeamId))
   const base={version:1 as const,editionKey:'cte-'+competitionHash([decision.competitionKey,decision.season]),competitionKey:decision.competitionKey,season:decision.season,
-    records:deduplicateTrophies(decision.records.filter(r=>ids.has(r.teamId))),
+    records:deduplicateTrophies(decision.records.filter(r=>r.teamId!==null&&ids.has(r.teamId))),
     members:[...members].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),sourceHash:competitionHash(source),state:decision.state==='CONFIRMED'?'CONFIRMED' as const:'REVIEW_REQUIRED' as const,reasons:decision.reasons}
   return {plan:{...base,contentHash:competitionHash(base)},source}
 }

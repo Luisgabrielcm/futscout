@@ -17,8 +17,10 @@ import ClubBadge from './ClubBadge'
 import {matchOutcome,fixtureStatus} from '../../lib/matchPresentation'
 import {standingZone} from '../../lib/clubStandingZones'
 import {historicalCompetitionName} from '../../lib/i18n/clubHistory'
+import type {PublicCoach,PublicDiagram} from '../../lib/clubHistoryAdmission'
+import {ClubKitDiagram} from './ClubKitDiagram'
 
-export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null;realName?:string }
+export type ClubProfileFacts = { founded: number | null; stadium: string | null; stadiumMapUrl?:string|null;realName?:string;coach?:PublicCoach;diagram?:PublicDiagram }
 
 export function ClubInformation({locale, facts, country, league, players}:{locale:Locale;facts:ClubProfileFacts;country:ReactNode;league:ReactNode;players:PitchPlayer[]}) {
   const pt=locale==='pt', summary=clubOverviewEconomics(players), missing=pt?'Não informado':'Not available'
@@ -64,9 +66,21 @@ export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaign
     {!compact&&currentCompetitions.length>0&&<div><p>{pt?'Participação registrada na temporada:':'Recorded season participation:'}</p><ul>{currentCompetitions.map(item=><li key={item.name+':'+item.edition}><CompetitionName>{item.name}</CompetitionName> · {item.edition}{Number.isFinite(new Date(item.fetchedAt).getTime())&&<> · {pt?'atualizado em':'updated'} <time dateTime={new Date(item.fetchedAt).toISOString()}>{new Date(item.fetchedAt).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC'})}</time></>}</li>)}</ul></div>}
     {highlights.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{(compact?highlights.slice(0,1):highlights).map(item=><li key={item.key}>{label(item)} · <CompetitionName>{item.competitionName}</CompetitionName> ({item.edition})</li>)}</ul></>}
     {!facts.founded&&!facts.stadium&&!highlights.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
-    {!compact&&<p className={styles.note}>{pt?'Treinador atual ainda não comprovado. Uniformes autorizados desta edição ainda não disponíveis.':'Current coach not yet verified. Authorised kit images for this edition are not available yet.'}</p>}
+    {!compact&&<ClubCoachHistory locale={locale} coach={facts.coach}/>}
+    {!compact&&(facts.diagram?<ClubKitDiagram locale={locale} name={facts.realName??name} diagram={facts.diagram}/>:<p className={styles.note}>{pt?'Uniformes autorizados desta edição ainda não disponíveis.':'Authorised kit images for this edition are not available yet.'}</p>)}
     {!compact&&showCampaignHighlights&&<p className={styles.note}>{pt?'Acervo parcial. Outras campanhas dependem de comprovação.':'Partial archive. Other campaigns require verification.'}</p>}
   </div>
+}
+export function ClubCoachHistory({locale,coach}:{locale:Locale;coach?:PublicCoach}){
+  const pt=locale==='pt'
+  if(!coach)return <p className={styles.note}>{pt?'Treinador atual ainda não comprovado.':'Current coach not yet verified.'}</p>
+  const labels={REPORTED_CURRENT:pt?'Treinador informado':'Reported coach',ANNOUNCED_2027:pt?'Treinador anunciado para 2027':'Coach announced for 2027',
+    ANNOUNCED_DEPARTURE:pt?'Saída anunciada; efetivação ainda não comprovada':'Departure announced; effective date not yet verified',
+    VACANT:pt?'Cargo de treinador informado como vago':'Coaching position reported vacant',SUCCESSOR_UNPROVED:pt?'Saída confirmada; sucessor ainda não comprovado':'Departure confirmed; successor not yet verified',
+    HISTORICAL:pt?'Clube histórico; treinador atual não se aplica':'Historical club; a current coach does not apply',DATED_APPOINTMENT:pt?'Última nomeação comprovada':'Latest verified appointment'}
+  const stamp=coach.sourceDate??coach.asOf
+  return <div><p>{labels[coach.status]}{coach.name?': '+coach.name:'.'}</p>
+    <p className={styles.note}>{coach.sourceDate?(pt?'Fonte de':'Source dated'):(pt?'Referência consultada em':'Reference checked on')} <time dateTime={stamp}>{new Date(stamp).toLocaleDateString(pt?'pt-BR':'en-US',{timeZone:'UTC'})}</time></p></div>
 }
 export function ClubReferences({locale,records}:{locale:Locale;records:readonly TrophyRecord[]}) {
   const pt=locale==='pt', urls=clubPublicReferences(records)
@@ -78,7 +92,7 @@ export function ClubReferences({locale,records}:{locale:Locale;records:readonly 
 }
 
 export function ClubOverviewSummaries({locale,name,facts,competitions,primaryLeagueId=null,teamId,records,campaigns=[],showCampaignHighlights=false,href,now}:{locale:Locale;name:string;facts:ClubProfileFacts;competitions:VerifiedClubCompetition[];primaryLeagueId?:number|null;teamId:number|null;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;href:(tab:string)=>string;now:Date}) {
-  const pt=locale==='pt', matches=clubOverviewMatches(teamId,competitions,now), standings=clubOverviewStandings(teamId,competitions), titles=clubOverviewTitles(records)
+  const pt=locale==='pt', matches=clubOverviewMatches(teamId,competitions,now), standings=clubOverviewStandings(teamId,competitions), titles=clubOverviewTitles(records,locale)
   const panel=(key:string,title:string,tab:string,content:ReactNode)=><section key={key} className={styles.summary} aria-labelledby={`club-summary-${key}`}><div className={styles.heading}><h2 id={`club-summary-${key}`}>{title}</h2><Link href={href(tab)}>{pt?'Ver tudo':'View all'} <span aria-hidden="true">↗</span></Link></div>{content}</section>
   const empty=(text:string)=><p className={styles.note}>{text}</p>
   const matchList=(list:typeof matches.results,results:boolean)=>list.length?<ul className={styles.matches}>{list.map(match=>{

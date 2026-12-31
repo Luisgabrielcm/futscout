@@ -1,0 +1,3 @@
+.figure{display:grid;justify-items:start;gap:.65rem;max-width:100%;margin:1rem 0;color:var(--ds-muted);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.figure svg{display:block;width:100px;height:135px;max-width:100%;background:#fff}
+.figure figcaption{max-width:100%}

@@ -7,7 +7,8 @@ export type TrophyCategory = 'DOMESTIC' | 'CONTINENTAL'
 export type TrophyResult = 'CHAMPION' | 'RUNNER_UP'
 export type TrophyEvidence = {provider:string; source:string; hash:string; fetchedAt:string; publicationId?:string}
 export type TrophyRecord = {
-  version:1; id:string; achievementKey:string; teamId:number; teamName:string;
+  version:1; id:string; achievementKey:string; teamId:number|null; teamName:string;
+  eaClubId?:string; titleScope?:'OVERALL'|'GROUP'|'REGIONAL'; groupName?:string;
   competitionKey:string; competitionName:string; category:TrophyCategory; titleKind:'LEAGUE'|'CUP'|'LEAGUE_PLAYOFF';
   season:number; edition:string; phase:string; result:TrophyResult;
   collectedAt:string; evidence:TrophyEvidence[]; decision:{rule:string; fixtures:number[]; tableHash?:string};
@@ -65,8 +66,10 @@ export function decisiveFinal(matches:readonly Match[]):{winner:number;runnerUp:
 
 export function trophyRecord(input:Omit<TrophyRecord,'version'|'id'|'achievementKey'>):TrophyRecord {
   if(!input.evidence.length||input.evidence.some(e=>!/^[a-f0-9]{64}$/.test(e.hash)||!Number.isFinite(Date.parse(e.fetchedAt)))||
-    !Number.isSafeInteger(input.teamId)||input.teamId<1||!Number.isFinite(Date.parse(input.collectedAt)))throw Error('TROPHY_EVIDENCE_INVALID')
-  const achievementKey=competitionHash([input.competitionKey,input.season,input.phase,input.titleKind,input.teamId,input.result])
+    !(input.teamId===null?/^[0-9]+$/.test(input.eaClubId??''):Number.isSafeInteger(input.teamId)&&input.teamId>0)||
+    (input.titleScope==='GROUP'&&(!input.groupName?.trim()||!input.phase.startsWith('GROUP_')))||
+    !Number.isFinite(Date.parse(input.collectedAt)))throw Error('TROPHY_EVIDENCE_INVALID')
+  const achievementKey=competitionHash([input.competitionKey,input.season,input.phase,input.titleKind,input.teamId??'ea:'+input.eaClubId,input.result])
   const base={version:1 as const,...input,achievementKey}
   return {...base,id:'ctr-'+competitionHash(base)}
 }
@@ -134,12 +137,13 @@ export function trophiesFromCompetition(bundle:CompetitionBundle):TrophyDecision
 
 /** Same achievement from two providers is one title. Conflicting winners are held, never added. */
 export function deduplicateTrophies(records:readonly TrophyRecord[]):TrophyRecord[] {
-  const result=new Map<string,TrophyRecord>(),winners=new Map<string,number>()
+  const result=new Map<string,TrophyRecord>(),winners=new Map<string,number|string>()
   for(const record of records){const {id,...body}=record
     if(id!=='ctr-'+competitionHash(body))throw Error('TROPHY_RECORD_DIGEST_CHANGED')
     const key=[record.competitionKey,record.season,record.phase,record.titleKind,record.result].join(':')
-    if(winners.has(key)&&winners.get(key)!==record.teamId)throw Error('TROPHY_WINNER_CONFLICT')
-    winners.set(key,record.teamId)
+    const winner=record.teamId??'ea:'+record.eaClubId
+    if(winners.has(key)&&winners.get(key)!==winner)throw Error('TROPHY_WINNER_CONFLICT')
+    winners.set(key,winner)
     const previous=result.get(record.achievementKey)
     if(!previous){result.set(record.achievementKey,record);continue}
     const evidence=[...new Map([...previous.evidence,...record.evidence].map(e=>[competitionHash(e),e])).values()].sort((a,b)=>competitionHash(a).localeCompare(competitionHash(b)))
