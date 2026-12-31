@@ -16,7 +16,7 @@ test('coverage accounts for every public EA club ID without equating missing pro
 
 test('coverage deduplicates published title records and keeps runner-ups separate',()=>{
   const clubs=[
-    {id:'v',externalId:'483',name:'Villarreal CF',slug:'villarreal-cf',apiFootballId:533},
+    {id:'v',externalId:'483',name:'Villarreal CF',slug:'villarreal-cf',apiFootballId:1},
     {id:'b',externalId:'1943',name:'AFC Bournemouth',slug:'afc-bournemouth',apiFootballId:null},
   ]
   const report=clubHistoryCoverage(['483','1943','unmapped'],clubs,[
