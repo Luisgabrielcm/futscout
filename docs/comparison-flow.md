@@ -14,6 +14,8 @@ A seleção continua no store `futscout:comparison:v1`, limitada a dois slugs ú
 
 A busca aplica debounce de 250 ms e cancela a requisição anterior ao mudar consulta, página ou contexto. Resultados obsoletos não substituem a consulta atual. Jogadores já selecionados permanecem identificados e desabilitados; não são removidos dos resultados para produzir uma falsa ausência. A seleção bem-sucedida fecha e limpa a busca. As posições de seleção são controles nativos com foco de teclado devolvido ao próximo passo.
 
+No catálogo, o campo de pesquisa acompanha o estado pendente do envio. Ele volta a aceitar a próxima consulta quando a navegação termina, impedindo que a resposta anterior recrie o campo e apague uma busca recém-digitada. A seleção do primeiro jogador continua disponível durante a navegação. A regressão usa uma resposta atrasada e completa Haaland → Mbappé → Comparar agora.
+
 Fotos, clubes e nacionalidades usam as projeções compartilhadas do contexto. Nacionalidades adicionais exigem a mesma prova pessoal/contextual dos perfis; convocação não comprova cidadania. Apenas URLs de imagens admitidas são projetadas, sem inventar escudos ou dados ausentes.
 
 A apresentação também preserva a identificação pública da fonte comunitária Wikidata nos países corroborados pelo leitor compartilhado. O DTO admite apenas esse rótulo de apresentação associado aos países retornados, sem hashes, declarações ou evidências pessoais do artefato privado.

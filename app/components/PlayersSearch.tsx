@@ -105,7 +105,7 @@ export default function PlayersSearch({ locale = "pt", applied = {}, leagues = [
       {(["nationalTeam", "parentClub",'positions','clubSearch','leagueSearch','nationality','fcIq','fcIqLevel','playStyle','playStyleLevel',...Object.keys(filterLabels)] as (keyof GetPlayersParams)[]).map(key => applied[key] !== undefined ? <input key={key} type="hidden" name={key} value={String(applied[key])} /> : null)}
       <label className="playerSearchField playerSearchQuery">
         <span className="srOnly">{t(locale, "Pesquisar jogador, clube ou nacionalidade")}</span>
-        <SmartSearchInput key={playerCatalogQuery(applied)} locale={locale} context={context} purpose="players" catalog={withFavoriteList(playerCatalogQuery(applied),favoriteListId)} id="player-search" name="search" maxLength={200} defaultValue={applied.search}
+        <SmartSearchInput key={playerCatalogQuery(applied)} locale={locale} context={context} purpose="players" catalog={withFavoriteList(playerCatalogQuery(applied),favoriteListId)} id="player-search" name="search" maxLength={200} defaultValue={applied.search} readOnly={pending}
           placeholder={t(locale, "Pesquisar jogador, clube ou nacionalidade")} />
       </label>
       <label className="playerSearchField">{en ? "Context" : "Contexto"}
