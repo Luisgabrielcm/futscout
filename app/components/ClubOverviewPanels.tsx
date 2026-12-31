@@ -37,14 +37,28 @@ export function ClubInformation({locale, facts, country, league, players}:{local
 
 export function ClubHistory({locale,name,facts,records,campaigns=[],showCampaignHighlights=false,compact=false}:{locale:Locale;name:string;facts:ClubProfileFacts;records:readonly TrophyRecord[];campaigns?:readonly ClubCampaignMilestone[];showCampaignHighlights?:boolean;compact?:boolean}) {
   const pt=locale==='pt'
+  const verifiedRunners=showCampaignHighlights?records.filter(record=>record.result==='RUNNER_UP'):[]
+  const normalized=(value:string)=>value.toLocaleLowerCase('en').replace(/[^a-z0-9]/g,'')
+  const alreadyRecorded=(campaign:ClubCampaignMilestone)=>campaign.stage==='RUNNER_UP'&&verifiedRunners.some(record=>{
+    const a=normalized(record.competitionName),b=normalized(campaign.competitionName)
+    return record.season===campaign.season&&(a===b||(a.length>=5&&b.length>=5&&(a.includes(b)||b.includes(a))))
+  })
   const highlights=[
-    ...records.filter(record=>showCampaignHighlights&&record.result==='RUNNER_UP').map(record=>({key:record.achievementKey,season:record.season,competitionName:record.competitionName,edition:record.edition,stage:'RUNNER_UP' as const})),
-    ...campaigns.filter(()=>showCampaignHighlights).map(campaign=>({key:`semifinal:${campaign.competitionName}:${campaign.season}`,season:campaign.season,competitionName:campaign.competitionName,edition:campaign.edition,stage:campaign.stage})),
+    ...verifiedRunners.map(record=>({key:record.achievementKey,season:record.season,competitionName:record.competitionName,edition:record.edition,stage:'RUNNER_UP' as const,position:undefined as number|undefined})),
+    ...campaigns.filter(campaign=>showCampaignHighlights&&!alreadyRecorded(campaign)).map(campaign=>({key:`${campaign.stage}:${campaign.competitionName}:${campaign.season}`,season:campaign.season,competitionName:campaign.competitionName,edition:campaign.edition,stage:campaign.stage,position:campaign.position})),
   ].sort((a,b)=>b.season-a.season||a.key.localeCompare(b.key))
+  const label=(item:typeof highlights[number])=>{
+    if(item.stage==='SEMIFINAL')return pt?'Semifinalista':'Semi-finalist'
+    if(item.stage==='RUNNER_UP')return pt?'Vice-campeão':'Runner-up'
+    if(!item.position)return pt?'Campanha de liga':'League campaign'
+    if(pt)return `${item.position}º lugar`
+    const n=item.position,suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'} as Record<number,string>)[n%10]??'th'
+    return `${n}${suffix} place`
+  }
   return <div className={styles.history}>
     {facts.founded&&<p>{pt?`${name} foi fundado em ${facts.founded}.`:`${name} was founded in ${facts.founded}.`}</p>}
     {facts.stadium&&<p>{pt?'Estádio':'Stadium'}: <StadiumLink locale={locale} name={facts.stadium} href={facts.stadiumMapUrl}/></p>}
-    {highlights.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{(compact?highlights.slice(0,1):highlights).map(item=><li key={item.key}>{item.stage==='SEMIFINAL'?(pt?'Semifinalista':'Semi-finalist'):(pt?'Vice-campeão':'Runner-up')} · <CompetitionName>{item.competitionName}</CompetitionName> ({item.edition})</li>)}</ul></>}
+    {highlights.length>0&&<><p>{pt?'Campanhas de destaque:':'Notable campaigns:'}</p><ul>{(compact?highlights.slice(0,1):highlights).map(item=><li key={item.key}>{label(item)} · <CompetitionName>{item.competitionName}</CompetitionName> ({item.edition})</li>)}</ul></>}
     {!facts.founded&&!facts.stadium&&!highlights.length&&<p>{pt?'Informações históricas ainda não disponíveis.':'Historical information is not available yet.'}</p>}
     {!compact&&showCampaignHighlights&&<p className={styles.note}>{pt?'Acervo parcial. Outras campanhas dependem de comprovação.':'Partial archive. Other campaigns require verification.'}</p>}
   </div>
