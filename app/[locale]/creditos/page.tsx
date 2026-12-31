@@ -1,5 +1,6 @@
 import { requireLocale } from "../../../lib/i18n/server"
 import { localizedMetadata } from "../../../lib/i18n/metadata"
+import {clubHistoricalHonoursCredits} from '../../../services/clubHistoricalHonours.server'
 
 type PageProps = { params: Promise<{ locale: string }> }
 
@@ -14,6 +15,7 @@ const dataCredits = [
 
 export default async function CreditsPage({ params }: PageProps) {
   const pt = requireLocale((await params).locale) === "pt"
+  const historicalCredits=clubHistoricalHonoursCredits()
   return <main className="playerPage">
     <section className="profileSection">
       <h1>{pt ? "Créditos e licenças" : "Credits and licences"}</h1>
@@ -28,6 +30,9 @@ export default async function CreditsPage({ params }: PageProps) {
           {credit.licenseUrl && <> · <a href={credit.licenseUrl}>{credit.license}</a></>}
         </li>)}
       </ul>
+      {historicalCredits.length>0&&<><h2>{pt?'Registros históricos de clubes':'Club historical records'}</h2><ul>
+        {historicalCredits.map(credit=><li key={credit.url}><a href={credit.url}>{credit.authors} · RSSSF</a></li>)}
+      </ul></>}
     </section>
   </main>
 }
