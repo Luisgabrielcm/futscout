@@ -28,7 +28,7 @@ const reviewed: readonly (ClubCampaignMilestone & {
   ...(['2015/16','2010/11','2003/04'] as const).map(edition=>({
     eaClubId: '483',
     identitySourceUrl: 'https://www.ea.com/games/ea-sports-fc/ratings/teams-ratings/villarreal-cf/483',
-    competitionName: 'UEFA Europa League', edition, season: Number(edition.slice(0,4)), stage: 'SEMIFINAL' as const,
+    competitionName: edition==='2003/04'?'UEFA Cup':'UEFA Europa League', edition, season: Number(edition.slice(0,4)), stage: 'SEMIFINAL' as const,
     sourceUrl: 'https://www.uefa.com/uefaeuropaleague/history/clubs/70691--villarreal/',
   })),
   {
