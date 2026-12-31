@@ -1,5 +1,5 @@
 import {competitionHash} from './clubCompetitionIntegrity'
-import {deduplicateTrophies,trophyRecord,type TrophyRecord} from './clubTrophies'
+import {deduplicateTrophies,trophyRecord} from './clubTrophies'
 import type {RealTeamClub} from './clubRealTeamIdentity'
 import {clubRealApplicability} from './clubRealAvailability'
 import {createHash} from 'node:crypto'
