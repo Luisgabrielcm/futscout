@@ -67,7 +67,14 @@ test('bounded directory sections preserve complete root coverage and reject arbi
 
 test('country preparation requires the context-versioned nationality root, never the legacy aggregate',()=>{
   for(const context of ['GAME','REAL'] as const)assert.deepEqual(
-    [...publicCompilationRootKinds([{kind:'directory',context,locale:'en',section:'countries'}])],['countries:list:v2'])
+    [...publicCompilationRootKinds([{kind:'directory',context,locale:'en',section:'countries'}])],['countries:list:v3'])
+})
+
+test('evidence-bound v3 preparation cannot reuse a v2 nationality receipt',()=>{
+ const tasks=parsePublicCompilationTasks(JSON.stringify([{kind:'directory',context:'GAME',locale:'pt',section:'countries'}]))
+ const now=new Date('2026-12-31T00:00:00Z'),receipt={schema:1,tasks,manifest:'f'.repeat(64),records:1,skipped:[],roots:[{revision:'a'.repeat(64),kind:'countries:list:v3',input:records.publicReadHash(codec.encodePublicRead(['GAME','b'.repeat(64)])),digest:'c'.repeat(64),validUntil:'2027-01-01T00:00:00Z'}]}
+ assert(preparedCompilation(receipt,tasks,now))
+ const stale=structuredClone(receipt);stale.roots[0].kind='countries:list:v2';assert.equal(preparedCompilation(stale,tasks,now),null)
 })
 
 test('the real compiler prepares both nationality contexts for a single deduplicated country task',async()=>{
@@ -76,7 +83,7 @@ test('the real compiler prepares both nationality contexts for a single deduplic
  const bridge={...records,publicReadRecord:(value:unknown,now:Date,until?:Date)=>records.publicReadRecord(JSON.parse(JSON.stringify(value)),new Date(now),until?new Date(until):undefined)}
  const mocks:Record<string,unknown>={'server-only':{},'../lib/prisma':{prisma:{}},'../lib/publicReadProjection':bridge,'../lib/publicReadCodec':codec,'../lib/publicReadCompilation':compilation,
   './publicReadProjection.server':{currentPublicReadRevision:async()=>({token:revision}),collectPublicReadProjections:async(run:()=>Promise<void>)=>{
-    await run();return{revision:{token:revision},skipped:[],records:contexts.map(context=>({revision,kind:'countries:list:v2',input:records.publicReadHash(codec.encodePublicRead([context])),record:records.publicReadRecord([{slug:'no',total:context==='GAME'?510:385}],new Date())}))}
+    await run();return{revision:{token:revision},skipped:[],records:contexts.map(context=>({revision,kind:'countries:list:v3',input:records.publicReadHash(codec.encodePublicRead([context])),record:records.publicReadRecord([{slug:'no',total:context==='GAME'?510:385}],new Date())}))}
   }},'./countryService':{getCountries:async(context:string)=>{contexts.push(context)}},
   '../lib/publicReadRetention':{pruneExpiredPublicReadProjections:async()=>{}},'../lib/publicReadPersistence':{persistPublicReadBatch:async(_db:unknown,rows:unknown[])=>{persisted.push(...rows)}}}
  for(const name of ['playerService','homeDiscovery.server','searchEntities.server','playerRealLifeService','clubService','leagueService','adminEconomic.server','researchEconomicRead.server','fc27EconomicRead.server','realStatisticsRead.server','publicMembershipDirectory.server'])mocks['./'+name]={}
