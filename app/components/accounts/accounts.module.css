@@ -1,4 +1,7 @@
 .dialog { color:var(--ds-text);background:var(--ds-card);border:1px solid var(--ds-border);border-radius:10px;padding:24px;inline-size:min(480px,calc(100vw - 32px));max-block-size:90dvh;overflow:auto;margin:auto;box-sizing:border-box; }
+/* Preserve the shared 8/14 button inset against Tailwind's later preflight layer.
+   Scope to these new surfaces; existing catalogue controls keep their geometry. */
+.dialog :global(.dsButton),.page :global(.dsButton),.menu :global(.dsButton),.notice :global(.dsButton) { padding:8px 14px; }
 .dialog::backdrop { background:color-mix(in srgb,var(--ds-background) 75%,transparent); }
 .dialogHeading { display:flex;align-items:center;justify-content:space-between;gap:16px; }
 .dialogHeading h2 { margin:0; }
