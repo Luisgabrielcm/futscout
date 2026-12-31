@@ -239,7 +239,8 @@ for (const locale of ["pt", "en"] as const) {
     const ea = renderToStaticMarkup(await profilePage().default({ params, searchParams }))
     const back = hrefs(ea)[0]
     assert.equal(back, `/${locale}/jogadores?${context}`)
-    assert.match(ea, locale === "pt" ? /Voltar aos resultados/ : /Back to results/)
+    assert.match(ea, /data-return-fallback=/)
+    assert.match(ea, locale === "pt" ? />Jogadores<\/a>/ : />Players<\/a>/)
     const realLink = hrefs(ea).find(href => href.includes("/vida-real?"))
     assert.ok(realLink)
     const realUrl = new URL(realLink, "https://example.invalid")

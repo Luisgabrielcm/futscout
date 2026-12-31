@@ -19,10 +19,7 @@ import {fc27ClubGameData} from '../../lib/fc27ClubGameData'
 export { default as DirectoryPagination } from "./CatalogPagination"
 
 export function DirectoryNav({ locale = "pt", children }: LocaleProps & { children?: ReactNode } = {}) {
-  return <nav className="directoryNav" aria-label={t(locale, "Catálogo FutScout")}>
-    <Link href={localizedHref(locale, "/")} prefetch={false}>{t(locale, "← Início")}</Link>
-    {children}
-  </nav>
+  return children ? <nav className="directoryNav" aria-label={t(locale, "Catálogo FutScout")}>{children}</nav> : null
 }
 
 export function DirectorySearch({ locale = "pt", action, search, league, leagues, sort, membershipContext, country, countries, showSort = false }: { locale?: Locale;

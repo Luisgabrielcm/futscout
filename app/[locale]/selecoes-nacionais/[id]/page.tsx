@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { PageTrail } from '../../../components/PageNavigation'
 import { notFound } from "next/navigation"
 import { localizedHref } from "../../../../lib/i18n"
 import { localizedMetadata } from "../../../../lib/i18n/metadata"
@@ -34,8 +35,8 @@ export default async function NationalTeamPage({ params, searchParams }: Props) 
   const pageHref = (next: number) => `${path}?${new URLSearchParams({ ...(search ? { search } : {}), page: String(next) })}`
   return <main className="playersPage directoryPage countryProfilePage">
     <DirectoryNav locale={locale} />
-    <nav className="entityBreadcrumb"><Link href={localizedHref(locale, "/selecoes-nacionais")}>{locale === "pt" ? "Seleções" : "National teams"}</Link>
-      <span aria-hidden="true">›</span><span aria-current="page">{team.name}</span></nav>
+    <PageTrail items={[{label:locale==='pt'?'Seleções':'National teams',href:localizedHref(locale,'/selecoes-nacionais')},{label:team.name}]}
+      fallbackHref={localizedHref(locale,'/selecoes-nacionais')} />
     <header className="playersPageHeader countryProfileHero">
       <div className="countryHeroFlag"><CountryFlag locale={locale} country={team.countryName} navigation={{ href: countryHref }} /></div>
       <div><h1>{team.name}</h1>

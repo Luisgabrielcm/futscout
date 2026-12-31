@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { PageTrail } from '../../../../components/PageNavigation'
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { localizedHref } from "../../../../../lib/i18n"
@@ -16,7 +16,9 @@ export default async function HistoryPage({ params }: HistoryPageProps) {
   const pt = locale === "pt", history = await readPlayerGameHistory(slug)
   if (!history) notFound()
   return <main className="playerPage">
-    <Link className="backButton" href={localizedHref(locale, `/jogadores/${encodeURIComponent(slug)}`)}>{pt ? "Voltar ao perfil Game" : "Back to Game profile"}</Link>
+    <PageTrail items={[{label:pt?'Jogadores':'Players',href:localizedHref(locale,'/jogadores')},
+      {label:history.name,href:localizedHref(locale,`/jogadores/${encodeURIComponent(slug)}`)},
+      {label:pt?'Histórico Game':'Game history'}]} fallbackHref={localizedHref(locale,`/jogadores/${encodeURIComponent(slug)}`)} />
     <h1>{history.name} · {pt ? "Histórico Game" : "Game history"}</h1>
     <PlayerExperienceNav locale={locale} slug={slug} active="history" />
     <section className="profileSection">

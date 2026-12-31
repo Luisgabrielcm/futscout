@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { PageTrail } from '../../components/PageNavigation'
 import { Suspense } from "react"
 import { t, localizedHref } from "../../../lib/i18n"
 import { requireLocale } from "../../../lib/i18n/server"
@@ -6,7 +7,6 @@ import { localizedMetadata } from "../../../lib/i18n/metadata"
 import { playerCatalogContext, playerCatalogReturnHref } from "../../../lib/connectedNavigation"
 import { ALTERNATIVE_MODES, compareHref, replaceComparisonPlayer } from "../../../lib/comparisonNavigation"
 import PlayerPickerResults from "../../components/PlayerPickerResults"
-import { DirectoryNav } from "../../components/DirectoryCatalog"
 import PlayerCollection from "../../components/PlayerCollection"
 import PlayerComparison from "../../components/PlayerComparison"
 import ComparisonSelection from "../../components/ComparisonSelection"
@@ -46,11 +46,8 @@ export default async function ComparePage({ searchParams, params: routeParams }:
   const subtitle = en ? "Selected players" : "Jogadores selecionados"
 
   return <main className="playersPage directoryPage comparisonPage">
-    <DirectoryNav locale={locale}>
-      <Link prefetch={false} href={playerCatalogReturnHref(locale, catalog || new URLSearchParams({ membershipContext: context }).toString())}>
-        {catalog ? t(locale, "Voltar aos resultados") : t(locale, "Jogadores")}
-      </Link>
-    </DirectoryNav>
+    <PageTrail items={[{label:t(locale,'Comparar jogadores')}]}
+      fallbackHref={playerCatalogReturnHref(locale,catalog || new URLSearchParams({membershipContext:context}).toString())} />
     <header className="playersPageHeader"><h1>{t(locale, "Comparar jogadores")}</h1></header>
     <ComparisonSelection locale={locale} players={slugs} explicit={params.players !== undefined} context={context} catalog={catalog} />
     <nav className="comparisonTabs" aria-label={en ? "Context" : "Contexto"}>
