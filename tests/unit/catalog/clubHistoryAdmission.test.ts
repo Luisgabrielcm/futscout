@@ -43,6 +43,14 @@ test('different EA-only winners conflict, while duplicate evidence does not crea
  const b=structuredClone(a);b.clubs.push({...structuredClone(b.clubs[0]),eaClubId:'9002',catalogue:{...b.clubs[0].catalogue,id:'club-two',slug:'other'}});const sealed=reseal(b)
  assert.throws(()=>validateClubHistorySupplement(sealed,sealed.publicEaIds,sealed.digest),/WINNER_CONFLICT/)
 })
+
+test('a calendar-year title and the following split-year edition remain distinct',()=>{
+ const a=fixture(),t=a.clubs[0].titles[0];t.edition='2005';t.season=2005
+ a.clubs[0].titles.push({...t,edition:'2005/06',season:2006,factHash:'d'.repeat(64)})
+ const b=reseal(a),records=clubHistorySupplementReader(b,b.publicEaIds,b.digest)({...b.clubs[0].catalogue,externalId:'9001'},null)!.titles
+ assert.equal(records.length,2);assert.deepEqual(records.map(r=>r.edition),['2005/06','2005'])
+ assert.notEqual(records[0].achievementKey,records[1].achievementKey)
+})
 test('future editions, non-champions and photographs are not admitted as title facts',()=>{
  for(const patch of [{edition:'2026/27',season:2026},{result:'RUNNER_UP'},{phase:'Promoted'},{country:'France'}]){
   const a=fixture();Object.assign(a.clubs[0].titles[0],patch);const b=reseal(a);assert.throws(()=>validateClubHistorySupplement(b,b.publicEaIds,b.digest),/EDITION_UNPROVED|COUNTRY_CONFLICT/)

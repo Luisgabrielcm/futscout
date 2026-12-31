@@ -23,6 +23,12 @@ placements, friendlies and uncertain editions remain outside the title count.
 Absent records do not assert a lifetime total of zero. Game-only identities have
 no invented Real history.
 
+The supplement uses the ending year as its normalized season key, retaining the
+source edition label. This distinguishes a calendar-year championship from a
+separate split-year edition starting in that year. A split-year container for
+an Apertura is not a second conquest: it is reconciled only against an exact
+same-club, competition, phase and year proof, with both evidence views retained.
+
 Coaches retain the distinction between current reports, dated appointments,
 future announcements, departures, vacancies and historical clubs. A consultation
 timestamp never becomes a hiring date. Identical short names do not merge people.

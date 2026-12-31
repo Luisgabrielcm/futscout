@@ -3,7 +3,7 @@ import {deduplicateTrophies,trophyRecord} from './clubTrophies'
 import type {RealTeamClub} from './clubRealTeamIdentity'
 import {clubRealApplicability} from './clubRealAvailability'
 import {createHash} from 'node:crypto'
-export const CLUB_HISTORY_SUPPLEMENT_DIGEST='7f151095a83f66153dcf6f462cc6d48b235ebf563ec47e6e1518d864a40334d9'
+export const CLUB_HISTORY_SUPPLEMENT_DIGEST='d8b99f6e6d45770951949143baf3b86469249c7478eeb8ec481dc074e2bfcd07'
 
 export type HistorySourceUse='IDENTITY'|'TITLE'|'COACH'|'DIAGRAM'
 export type HistorySourcePolicy={url:string;kind:'RSSSF'|'CLUB'|'FEDERATION'|'PUBLIC_AUTHORITY'|'NEWS'|'ENCYCLOPEDIA'|'COMMONS';
@@ -66,7 +66,7 @@ export function validateClubHistorySupplement(a:ClubHistorySupplement,publicIds:
     for(const t of c.titles){
       const s=source(t.source,'TITLE'),m=/^(\d{4})(?:\/(\d{2}|\d{4}))?$/.exec(t.edition),start=m?Number(m[1]):NaN
       let end=m?.[2]?Number(m[2]):start;if(m?.[2]?.length===2){end+=Math.floor(start/100)*100;if(end<start)end+=100}
-      if(t.result!=='CHAMPION'||!m||!(t.season===start||!m[2]&&t.season===start-1)||end<start||end-start>1||end>new Date(s.fetchedAt).getUTCFullYear()||
+      if(t.result!=='CHAMPION'||!m||!(t.season===start||t.season===end||!m[2]&&t.season===start-1)||end<start||end-start>1||end>new Date(s.fetchedAt).getUTCFullYear()||
         !/^[A-Z][A-Z0-9_]*$/.test(t.phase)||!t.competitionKey||!t.competitionName||!t.country||!isHash(t.factHash)||
         !['DOMESTIC','CONTINENTAL'].includes(t.category)||!['LEAGUE','CUP','LEAGUE_PLAYOFF'].includes(t.titleKind)||
         !['OVERALL','GROUP','REGIONAL'].includes(t.scope)||t.scope==='GROUP'&&(!t.groupName?.trim()||!t.phase.startsWith('GROUP_'))||
