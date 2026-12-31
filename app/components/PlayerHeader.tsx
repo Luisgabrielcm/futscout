@@ -1,4 +1,4 @@
-import CountryFlag from './CountryFlag'
+import PlayerNationalityFlags from './PlayerNationalityFlags'
 import { t, type Locale } from "../../lib/i18n"
 import { displayPosition } from "../../lib/i18n/presentation"
 
@@ -25,6 +25,7 @@ import EconomicSummary from "./EconomicSummary"
 import { confirmedEconomicFreeAgent, freeAgentContractLabel, publicClause, publicContractUntil, zeroGameFreeAgentEconomics, zeroGameSalary, type PublicEconomicOverlay } from "../../lib/publicEconomicOverlay"
 
 type PlayerHeaderProps = {
+  confirmedAdditionalNationalities?: readonly string[]
   locale?: Locale
   player: Player
   valueContext?: "market" | "career-mode"
@@ -35,6 +36,7 @@ type PlayerHeaderProps = {
 }
 
 export default function PlayerHeader({ locale = "pt",
+  confirmedAdditionalNationalities,
   player,
   wage,
   fixedSalary,
@@ -97,7 +99,8 @@ export default function PlayerHeader({ locale = "pt",
           className="playerHeaderInfo"
         >
           <h1>{player.name}</h1>
-          {player.transferContext !== 'REAL' && player.nationality && <CountryFlag locale={locale} country={player.nationality} game navigation="GAME" />}
+          {player.transferContext !== 'REAL' && <PlayerNationalityFlags locale={locale} primary={player.nationality}
+            confirmedAdditional={confirmedAdditionalNationalities} context="GAME" />}
           <div className="playerHeaderPositions" aria-label={t(locale, "Posições do jogador")}>
             {positions.map((position, index) => <Link key={position} href={relatedPlayersHref(locale, { position })}
               data-position-family={profilePositionFamily(position)}

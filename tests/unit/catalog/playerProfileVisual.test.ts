@@ -112,12 +112,12 @@ test("quick profile retains six factual fields without repeating header position
   assert.doesNotMatch(html, /POSIÇÃO|POSIÇÕES/)
 })
 
-test("Game displays nationality independently and leaves the unconfirmed national shirt blank", () => {
+test("Game keeps citizenship in the header and leaves the unconfirmed national shirt blank", () => {
   const player = mapDatabasePlayer(catalogPlayer({ nationality: "Egypt" }))
   const html = renderToStaticMarkup(createElement(GameTeams, { locale: "pt", player }))
-  assert.match(html, /<h3>Nacionalidade<\/h3>/)
-  assert.match(html, /Egito/)
-  assert.match(html, /CAF/)
+  const header = renderToStaticMarkup(createElement(Header, { locale: "pt", player }))
+  assert.match(header, /Egito/)
+  assert.doesNotMatch(html, /<h3>Nacionalidade<\/h3>|CAF/)
   assert.doesNotMatch(html, /<h4>Seleção<\/h4>/)
   for (const [name, confederation] of [["Egypt", "CAF"], ["France", "UEFA"]]) {
     const game = projectLoanMembership({ membership: { eaId: "1", context: "GAME", state: "UNKNOWN", club: null, nationalTeams: [{ eaTeamId: "1", name }] }, loan: null, asOf: "2026-12-10" })

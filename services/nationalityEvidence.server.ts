@@ -47,3 +47,13 @@ export function provenAdditionalNationalities(records: readonly Evidence[], iden
       ? [{ id: row.playerId, nationality: row.countryCode }] : []
   })
 }
+
+// The profile already supplies its identity; this projection performs no SQL.
+// National-team membership and birthplace are never citizenship evidence.
+export function profileNationalityCodes(identity: { id: string; eaId?: string | null; dateOfBirth?: string | null }, context: 'GAME' | 'REAL'): string[] {
+  if (!identity.eaId || !identity.dateOfBirth) return []
+  const dateOfBirth = new Date(identity.dateOfBirth)
+  if (!Number.isFinite(dateOfBirth.getTime())) return []
+  return [...new Set(provenAdditionalNationalities(readNationalityEvidence(),
+    [{ id: identity.id, externalId: identity.eaId, dateOfBirth }], context).map(row => row.nationality).filter((country): country is string => !!country))]
+}

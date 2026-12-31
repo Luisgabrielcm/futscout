@@ -400,7 +400,11 @@ export function loadCatalogModule<T>(path: string, dependencies: Record<string, 
       return loadCatalogModule("app/components/PlayerLoanContext.tsx", {})
     if (component === "JointTransferFilters" && !Object.hasOwn(allowed, name))
       return loadCatalogModule("app/components/JointTransferFilters.tsx", {})
-    if (component && ["EconomicSummary", "PlayerTeamDetails"].includes(component) && !Object.hasOwn(allowed, name))
+    if (name.endsWith('/services/nationalityEvidence.server') && !Object.hasOwn(allowed, name))
+      return loadCatalogModule('services/nationalityEvidence.server.ts', { 'server-only': {},
+        'node:fs': { readFileSync: () => { throw Object.assign(new Error('Unit fixture has no admitted nationality artifact'), { code: 'ENOENT' }) } },
+        '../lib/selectedEaCatalog.server': { selectedEaCatalog: () => null } })
+    if (component && ["EconomicSummary", "PlayerTeamDetails", "PlayerNationalityFlags"].includes(component) && !Object.hasOwn(allowed, name))
       return loadCatalogModule(`app/components/${component}.tsx`, {})
     if (!Object.hasOwn(allowed, name) && component === "ProfileAdSlot") {
       const unavailable = () => { throw Error("UNMOCKED_AD_FILE") }
